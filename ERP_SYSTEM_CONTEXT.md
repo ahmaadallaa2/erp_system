@@ -1,7 +1,7 @@
-# ERP System Context
+# وثاق | Wethaq ERP — System Context
 
-Master handover document for the `erp_system` repository. This document reflects
-the current ERP MVP state after the recent backend and frontend updates.
+Master handover document for the `erp_system` repository (product brand: **وثاق** / Wethaq).
+This document reflects the current ERP MVP state after the recent backend and frontend updates.
 
 ## Project Overview
 

@@ -3,7 +3,7 @@ import { theme } from "../../styles/theme";
 function Footer() {
   return (
     <footer style={footerStyle}>
-      <span>TB ERP System</span>
+      <span>وثاق ERP</span>
       <span style={versionStyle}>Frontend MVP</span>
     </footer>
   );

@@ -289,8 +289,8 @@ REST_FRAMEWORK = {
 }
 
 SPECTACULAR_SETTINGS = {
-    "TITLE": "ERP System API",
-    "DESCRIPTION": "ERP Backend APIs for Sales, Purchases, Inventory and Accounting",
+    "TITLE": "Wethaq ERP API",
+    "DESCRIPTION": "وثاق — Backend APIs for Sales, Purchases, Inventory and Accounting",
     "VERSION": "1.0.0",
     "SERVE_INCLUDE_SCHEMA": False,
     "SERVE_PERMISSIONS": (
@@ -378,8 +378,8 @@ def environment_callback(request):
 # Unfold Admin Settings
 # -----------------------------------------------------------------------------
 UNFOLD = {
-    "SITE_TITLE": "ERP System | Enterprise",
-    "SITE_HEADER": "نظام الإدارة المتكامل",
+    "SITE_TITLE": "وثاق | Wethaq ERP",
+    "SITE_HEADER": "وثاق",
     "SITE_SYMBOL": "account_balance",
     "SITE_URL": "/",
     "ENVIRONMENT": "config.settings.environment_callback",

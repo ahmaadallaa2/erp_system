@@ -1,6 +1,6 @@
-# ERP Frontend
+# وثاق | Wethaq ERP Frontend
 
-React + TypeScript + Vite frontend for the ERP MVP.
+React + TypeScript + Vite frontend for the وثاق (Wethaq) ERP MVP.
 
 ## Current Routes
 

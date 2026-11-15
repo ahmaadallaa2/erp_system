@@ -126,11 +126,11 @@ function Sidebar({ isOpen }: SidebarProps) {
   return (
     <aside className="erp-sidebar-scroll" style={getSidebarStyle(isCollapsed)}>
       <div style={getBrandAreaStyle(isCollapsed)}>
-        <div style={brandMarkStyle}>TB</div>
+        <div style={brandMarkStyle}>و</div>
         {!isCollapsed && (
           <div style={brandTextStyle}>
-            <h2 style={brandTitleStyle}>TRUST ERP</h2>
-            <div style={brandSubtitleStyle}>Business Operations</div>
+            <h2 style={brandTitleStyle}>وثاق</h2>
+            <div style={brandSubtitleStyle}>نظام إدارة المؤسسات</div>
           </div>
         )}
       </div>
