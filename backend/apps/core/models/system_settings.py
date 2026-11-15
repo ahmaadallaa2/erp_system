@@ -12,7 +12,7 @@ class SystemSetting(BaseModel):
     يوجد صف واحد فقط، ويتم تخزينه في الذاكرة (Cache) لسرعة الأداء.
     """
     # --- إعدادات عامة ---
-    system_name = models.CharField(_("اسم النظام"), max_length=100, default="My ERP")
+    system_name = models.CharField(_("اسم النظام"), max_length=100, default="وثاق")
     is_maintenance_mode = models.BooleanField(
         _("وضع الصيانة"),
         default=False,

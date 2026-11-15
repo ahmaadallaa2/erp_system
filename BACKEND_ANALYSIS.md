@@ -1,4 +1,4 @@
-# Django ERP Backend - Comprehensive Technical Analysis
+# وثاق | Wethaq ERP — Django Backend Technical Analysis
 
 **Date**: May 18, 2026  
 **Scope**: backend/apps/* (models, services, API views/serializers)  

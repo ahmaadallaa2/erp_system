@@ -452,7 +452,7 @@ function LoginPage() {
           <div className="tb-form-side">
             <div className="tb-brand-logo">
               <span className="tb-brand-logo-icon" />
-              BUILD&TRUST
+              وثاق
             </div>
 
             <div className="tb-form-header">
@@ -516,9 +516,9 @@ function LoginPage() {
 
             <div className="tb-visual-content">
               <h1>
-                BUILD <span className="tb-highlight">&</span> TRUST
+                <span className="tb-highlight">وثاق</span>
               </h1>
-              <p>Enterprise Resource Planning</p>
+              <p>Wethaq ERP · نظام تخطيط موارد المؤسسات</p>
 
               <div className="tb-dots">
                 <span className="tb-dot tb-dot-active" />

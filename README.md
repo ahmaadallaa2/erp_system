@@ -1,8 +1,8 @@
-# TRUST ERP
+# وثاق | Wethaq ERP
 
 Commercial ERP for multi-company, multi-branch operations. The Django backend is the source of business truth and exposes a JWT-protected REST API. The React frontend is the operational UI for the workflows that are wired today.
 
-The UI brand in the sidebar is **TRUST ERP**. Navigation labels are Arabic. Most operational pages are English, with some Arabic titles (general ledger, users placeholder).
+The product brand is **وثاق** (Wethaq). The UI brand in the sidebar is **وثاق**. Navigation labels are Arabic. Most operational pages are English, with some Arabic titles (general ledger, users placeholder).
 
 ## Project Overview
 
