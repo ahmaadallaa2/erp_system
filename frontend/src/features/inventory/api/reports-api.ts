@@ -10,16 +10,19 @@ export type ProductMovementFilters = {
 };
 
 export type ProductMovementRow = {
-  id?: string;
   date: string;
-  transaction: unknown;
+  transaction_id: string;
+  transaction_number: string;
+  reference: string | null;
   transaction_type: string;
-  type?: string;
-  product: unknown;
-  warehouse: unknown;
+  product_id: string;
+  product_name: string;
+  warehouse_id: string;
+  warehouse_name: string;
   quantity_in: string | number;
   quantity_out: string | number;
-  cost: string | number;
+  unit_cost: string | number;
+  notes: string | null;
 };
 
 export type WarehouseBalanceFilters = {
@@ -29,12 +32,14 @@ export type WarehouseBalanceFilters = {
 };
 
 export type WarehouseBalanceReportRow = {
-  id?: string;
-  warehouse: unknown;
-  product: unknown;
+  warehouse_id: string;
+  warehouse_name: string;
+  product_id: string;
+  product_name: string;
+  product_code: string;
   quantity: string | number;
   reorder_point: string | number;
-  low_stock: boolean;
+  is_low_stock: boolean;
   average_cost: string | number;
   estimated_value: string | number;
 };

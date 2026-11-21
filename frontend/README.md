@@ -160,6 +160,8 @@ Axios client code is in:
 
 - `src/lib/api/axios.ts`
 
+Configure the backend root with `VITE_API_BASE_URL` (see `.env.example`). The default is `http://127.0.0.1:9000/api`. On HTTP 401 the client calls `POST /auth/refresh/` once, retries the original request, and redirects to `/login` if refresh fails.
+
 The frontend currently consumes these API groups:
 
 - Auth.

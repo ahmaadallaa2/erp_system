@@ -10,6 +10,7 @@ type AuthState = {
   user: AuthUser | null;
   isContextLoading: boolean;
   setTokens: (access: string, refresh: string) => void;
+  setAccessToken: (access: string) => void;
   setAuthContext: (context: AuthContext | null) => void;
   setContextLoading: (isLoading: boolean) => void;
   logout: () => void;
@@ -32,6 +33,12 @@ export const useAuthStore = create<AuthState>()(
           isAuthenticated: true,
           authContext: null,
           user: null,
+        }),
+
+      setAccessToken: (access) =>
+        set({
+          accessToken: access,
+          isAuthenticated: true,
         }),
 
       setAuthContext: (context) =>

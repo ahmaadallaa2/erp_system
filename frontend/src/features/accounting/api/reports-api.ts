@@ -9,12 +9,13 @@ export type GeneralLedgerFilters = {
 };
 
 export type GeneralLedgerRow = {
-  id?: string;
   date: string;
+  journal_entry_id: string;
   entry_number: string;
   reference: string | null;
-  account: unknown;
-  partner: unknown;
+  account_code: string;
+  account_name: string;
+  partner: string | null;
   debit: string | number;
   credit: string | number;
   running_balance: string | number;

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router";
 import {
   EmptyState,
   ErrorMessage,
@@ -124,12 +125,18 @@ function GeneralLedgerPage() {
                 </thead>
                 <tbody>
                   {rows.map((row, index) => (
-                    <tr key={row.id || `${row.entry_number}-${index}`}>
+                    <tr key={`${row.journal_entry_id}-${row.account_code}-${index}`}>
                       <td style={tdStyle}>{row.date}</td>
-                      <td style={tdStrongStyle}>{row.entry_number}</td>
+                      <td style={tdStrongStyle}>
+                        <Link to={`/accounting/journal-entries/${row.journal_entry_id}`} style={linkStyle}>
+                          {row.entry_number}
+                        </Link>
+                      </td>
                       <td style={tdStyle}>{row.reference || "-"}</td>
-                      <td style={tdStyle}>{formatValue(row.account)}</td>
-                      <td style={tdStyle}>{formatValue(row.partner)}</td>
+                      <td style={tdStyle}>
+                        {row.account_code} - {row.account_name}
+                      </td>
+                      <td style={tdStyle}>{row.partner || "-"}</td>
                       <td style={rightTdStyle}>{row.debit}</td>
                       <td style={rightTdStyle}>{row.credit}</td>
                       <td style={rightTdStyle}>{row.running_balance}</td>
@@ -165,17 +172,8 @@ function FilterSelect({ label, value, onChange, children }: { label: string; val
   );
 }
 
-function formatValue(value: unknown) {
-  if (!value) return "-";
-  if (typeof value === "string" || typeof value === "number") return String(value);
-  if (typeof value === "object") {
-    const record = value as Record<string, unknown>;
-    return String(record.name || record.code || record.label || record.id || "-");
-  }
-  return "-";
-}
-
 const pageStyle: React.CSSProperties = { display: "grid", gap: "16px", minWidth: 0 };
+const linkStyle: React.CSSProperties = { color: theme.colors.primary, textDecoration: "none", fontWeight: 800 };
 const filtersStyle: React.CSSProperties = { display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr)) auto", gap: "12px", alignItems: "end" };
 const fieldStyle: React.CSSProperties = { display: "grid", gap: "6px", minWidth: 0 };
 const labelStyle: React.CSSProperties = { color: theme.colors.textSecondary, fontSize: "12px", fontWeight: 800 };

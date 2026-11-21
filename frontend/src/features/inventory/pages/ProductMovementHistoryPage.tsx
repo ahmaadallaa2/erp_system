@@ -86,9 +86,9 @@ function ProductMovementHistoryPage() {
           <FilterInput label="إلى تاريخ" type="date" value={filters.end_date || ""} onChange={(value) => updateFilter("end_date", value)} />
           <FilterSelect label="نوع الحركة" value={filters.transaction_type || ""} onChange={(value) => updateFilter("transaction_type", value)}>
             <option value="">كل الأنواع</option>
-            <option value="in">IN</option>
-            <option value="out">OUT</option>
-            <option value="transfer">TRANSFER</option>
+            <option value="IN">IN</option>
+            <option value="OUT">OUT</option>
+            <option value="TRANSFER">TRANSFER</option>
           </FilterSelect>
           <div style={actionsStyle}>
             <button type="submit" style={primaryButtonStyle}>تطبيق</button>
@@ -121,15 +121,15 @@ function ProductMovementHistoryPage() {
                 </thead>
                 <tbody>
                   {rows.map((row, index) => (
-                    <tr key={row.id || `${row.date}-${index}`}>
+                    <tr key={`${row.transaction_id}-${row.product_id}-${row.warehouse_id}-${index}`}>
                       <td style={tdStyle}>{row.date}</td>
-                      <td style={tdStrongStyle}>{formatValue(row.transaction)}</td>
-                      <td style={tdStyle}>{row.transaction_type || row.type || "-"}</td>
-                      <td style={tdStyle}>{formatValue(row.product)}</td>
-                      <td style={tdStyle}>{formatValue(row.warehouse)}</td>
+                      <td style={tdStrongStyle}>{row.transaction_number}</td>
+                      <td style={tdStyle}>{row.transaction_type || "-"}</td>
+                      <td style={tdStyle}>{row.product_name}</td>
+                      <td style={tdStyle}>{row.warehouse_name}</td>
                       <td style={rightTdStyle}>{row.quantity_in}</td>
                       <td style={rightTdStyle}>{row.quantity_out}</td>
-                      <td style={rightTdStyle}>{row.cost}</td>
+                      <td style={rightTdStyle}>{row.unit_cost}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -148,16 +148,6 @@ function FilterInput({ label, type, value, onChange }: { label: string; type: st
 
 function FilterSelect({ label, value, onChange, children }: { label: string; value: string; onChange: (value: string) => void; children: React.ReactNode }) {
   return <label style={fieldStyle}><span style={labelStyle}>{label}</span><select value={value} onChange={(event) => onChange(event.target.value)} style={inputStyle}>{children}</select></label>;
-}
-
-function formatValue(value: unknown) {
-  if (!value) return "-";
-  if (typeof value === "string" || typeof value === "number") return String(value);
-  if (typeof value === "object") {
-    const record = value as Record<string, unknown>;
-    return String(record.name || record.code || record.reference || record.id || "-");
-  }
-  return "-";
 }
 
 const pageStyle: React.CSSProperties = { display: "grid", gap: "16px", minWidth: 0 };
