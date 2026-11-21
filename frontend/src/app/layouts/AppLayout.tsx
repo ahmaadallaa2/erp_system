@@ -10,13 +10,15 @@ import type { AuthContext } from "../../features/auth/types";
 
 function AppLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(true);
+  const hasHydrated = useAuthStore((state) => state.hasHydrated);
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
+  const accessToken = useAuthStore((state) => state.accessToken);
   const setAuthContext = useAuthStore((state) => state.setAuthContext);
   const setContextLoading = useAuthStore((state) => state.setContextLoading);
   useAutoLogout();
 
   useEffect(() => {
-    if (!isAuthenticated) return;
+    if (!hasHydrated || !isAuthenticated || !accessToken) return;
 
     let isMounted = true;
 
@@ -45,7 +47,7 @@ function AppLayout() {
     return () => {
       isMounted = false;
     };
-  }, [isAuthenticated, setAuthContext, setContextLoading]);
+  }, [hasHydrated, isAuthenticated, accessToken, setAuthContext, setContextLoading]);
 
   const handleToggleSidebar = () => {
     setSidebarOpen((prev) => !prev);

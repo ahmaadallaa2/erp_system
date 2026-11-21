@@ -22,6 +22,11 @@ function LoginPage() {
       setError("");
 
       const data = await login({ email, password });
+
+      if (!data?.access || !data?.refresh) {
+        throw new Error("Login response did not include tokens.");
+      }
+
       setTokens(data.access, data.refresh);
 
       if (rememberMe) {

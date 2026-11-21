@@ -25,9 +25,9 @@ permission code. The interactive version is at `/api/docs/` (Swagger) and
 
 | Topic | Rule |
 | --- | --- |
-| Base URL | `http://127.0.0.1:9000/api` locally (see `src/lib/api/axios.ts`). All paths below are relative to the host and end with `/`. |
+| Base URL | Set `VITE_API_BASE_URL` (see `frontend/.env.example`). Default locally is `http://127.0.0.1:9000/api` (`src/lib/api/axios.ts`). All paths below are relative to that root and end with `/`. |
 | Auth header | `Authorization: Bearer <access>` on every endpoint except login and refresh. |
-| Tokens | Access token lives 60 minutes, refresh token 7 days. Login and refresh are rate limited per IP (default `10/minute`, HTTP 429). |
+| Tokens | Access token lives 60 minutes, refresh token 7 days. The Axios client refreshes once on `401` via `POST /auth/refresh/` and retries the request; failed refresh clears the session and sends the user to `/login`. Login and refresh are rate limited per IP (default `10/minute`, HTTP 429). |
 | Content type | `application/json`, except AI document upload (`multipart/form-data`). |
 | IDs | Every primary key and foreign key is a UUID string. |
 | Money / quantities | Decimal values are sent and returned as **strings**, e.g. `"1250.00"`. Send strings (or numbers) and never do float math on them. |

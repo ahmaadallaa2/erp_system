@@ -115,13 +115,18 @@ function WarehouseBalancesReportPage() {
                 </thead>
                 <tbody>
                   {rows.map((row, index) => (
-                    <tr key={row.id || `${formatValue(row.warehouse)}-${formatValue(row.product)}-${index}`}>
-                      <td style={tdStyle}>{formatValue(row.warehouse)}</td>
-                      <td style={tdStrongStyle}>{formatValue(row.product)}</td>
+                    <tr key={`${row.warehouse_id}-${row.product_id}-${index}`}>
+                      <td style={tdStyle}>{row.warehouse_name}</td>
+                      <td style={tdStrongStyle}>
+                        {row.product_code ? `${row.product_code} - ${row.product_name}` : row.product_name}
+                      </td>
                       <td style={rightTdStyle}>{row.quantity}</td>
                       <td style={rightTdStyle}>{row.reorder_point}</td>
                       <td style={tdStyle}>
-                        <StatusBadge status={row.low_stock ? "منخفض" : "طبيعي"} tone={row.low_stock ? "warning" : "success"} />
+                        <StatusBadge
+                          status={row.is_low_stock ? "منخفض" : "طبيعي"}
+                          tone={row.is_low_stock ? "warning" : "success"}
+                        />
                       </td>
                       <td style={rightTdStyle}>{row.average_cost}</td>
                       <td style={rightTdStyle}>{row.estimated_value}</td>
@@ -139,16 +144,6 @@ function WarehouseBalancesReportPage() {
 
 function FilterSelect({ label, value, onChange, children }: { label: string; value: string; onChange: (value: string) => void; children: React.ReactNode }) {
   return <label style={fieldStyle}><span style={labelStyle}>{label}</span><select value={value} onChange={(event) => onChange(event.target.value)} style={inputStyle}>{children}</select></label>;
-}
-
-function formatValue(value: unknown) {
-  if (!value) return "-";
-  if (typeof value === "string" || typeof value === "number") return String(value);
-  if (typeof value === "object") {
-    const record = value as Record<string, unknown>;
-    return String(record.name || record.code || record.sku || record.id || "-");
-  }
-  return "-";
 }
 
 const pageStyle: React.CSSProperties = { display: "grid", gap: "16px", minWidth: 0 };
