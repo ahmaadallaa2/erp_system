@@ -4,12 +4,20 @@ import { API_ENDPOINTS } from "./endpoints";
 
 const DEFAULT_API_BASE_URL = "http://127.0.0.1:9000/api";
 
+function resolveApiBaseUrl() {
+  const configured = import.meta.env.VITE_API_BASE_URL?.trim();
+  if (!configured || configured === "undefined" || configured === "null") {
+    return DEFAULT_API_BASE_URL;
+  }
+  return configured.replace(/\/+$/, "");
+}
+
 export const api = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE_URL || DEFAULT_API_BASE_URL,
+  baseURL: resolveApiBaseUrl(),
 });
 
 const refreshClient = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE_URL || DEFAULT_API_BASE_URL,
+  baseURL: resolveApiBaseUrl(),
 });
 
 type RetriableRequestConfig = InternalAxiosRequestConfig & {
@@ -22,7 +30,7 @@ api.interceptors.request.use((config) => {
   const accessToken = useAuthStore.getState().accessToken;
 
   if (accessToken) {
-    config.headers.Authorization = `Bearer ${accessToken}`;
+    setAuthorizationHeader(config, accessToken);
   }
 
   return config;
@@ -38,11 +46,19 @@ api.interceptors.response.use(
       return Promise.reject(error);
     }
 
-    const requestUrl = originalRequest.url || "";
-    if (
-      requestUrl.includes(API_ENDPOINTS.auth.login) ||
-      requestUrl.includes(API_ENDPOINTS.auth.refresh)
-    ) {
+    const requestUrl = String(originalRequest.url || "");
+    if (isAuthEndpoint(requestUrl)) {
+      return Promise.reject(error);
+    }
+
+    // No bearer was sent: usually a hydration race or a public call.
+    // Refreshing/logging out here clears a valid session incorrectly.
+    if (!requestHadAuthorization(originalRequest)) {
+      return Promise.reject(error);
+    }
+
+    const refreshToken = useAuthStore.getState().refreshToken;
+    if (!refreshToken) {
       return Promise.reject(error);
     }
 
@@ -54,10 +70,43 @@ api.interceptors.response.use(
       return Promise.reject(error);
     }
 
-    originalRequest.headers.Authorization = `Bearer ${accessToken}`;
+    setAuthorizationHeader(originalRequest, accessToken);
     return api(originalRequest);
   }
 );
+
+function isAuthEndpoint(url: string) {
+  return (
+    url.includes(API_ENDPOINTS.auth.login) ||
+    url.includes(API_ENDPOINTS.auth.refresh)
+  );
+}
+
+function requestHadAuthorization(config: InternalAxiosRequestConfig) {
+  const headers = config.headers;
+  if (!headers) return false;
+
+  if (typeof headers.get === "function") {
+    return Boolean(headers.get("Authorization") || headers.get("authorization"));
+  }
+
+  const record = headers as Record<string, unknown>;
+  return Boolean(record.Authorization || record.authorization);
+}
+
+function setAuthorizationHeader(config: InternalAxiosRequestConfig, accessToken: string) {
+  const value = `Bearer ${accessToken}`;
+  if (!config.headers) {
+    config.headers = {} as InternalAxiosRequestConfig["headers"];
+  }
+
+  if (typeof config.headers.set === "function") {
+    config.headers.set("Authorization", value);
+    return;
+  }
+
+  (config.headers as Record<string, string>).Authorization = value;
+}
 
 async function refreshAccessToken(): Promise<string | null> {
   if (!refreshPromise) {
@@ -73,7 +122,6 @@ async function doRefreshAccessToken(): Promise<string | null> {
   const { refreshToken, setAccessToken, logout } = useAuthStore.getState();
 
   if (!refreshToken) {
-    logout();
     return null;
   }
 
