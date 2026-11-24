@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 256" width="880" height="256" role="img" aria-labelledby="title">
+  <title id="title">Wethak — Horizontal Lockup (Dark Surface)</title>
+  <g id="symbol">
+    <path fill="#10B981" d="M 24 40 H 64 V 156 L 84 176 L 140 120 L 168 148 L 84 232 L 24 172 Z"/>
+    <path fill="#FFFFFF" d="M 192 40 H 232 V 172 L 172 232 L 144 204 L 192 156 Z"/>
+    <path fill="#F59E0B" d="M 128 24 L 164 60 L 128 96 L 92 60 Z"/>
+  </g>
+  <g id="wordmark" fill="#FFFFFF">
+    <path d="M 276 80 H 296 V 144 L 310 158 L 336 132 L 362 158 L 376 144 V 80 H 396 V 152 L 372 176 H 352 L 336 160 L 320 176 H 300 L 276 152 Z"/>
+    <path d="M 416 80 H 484 V 100 H 436 V 118 H 476 L 456 138 H 436 V 156 H 484 V 176 H 416 Z"/>
+    <path d="M 500 80 H 572 V 100 H 546 V 176 H 526 V 100 H 500 Z"/>
+    <path d="M 588 80 H 608 V 118 H 644 V 80 H 664 V 176 H 644 V 138 H 608 V 176 H 588 Z"/>
+    <path fill-rule="evenodd" d="M 708 80 H 736 L 760 104 V 176 H 740 V 144 H 704 V 176 H 684 V 104 Z M 704 112 V 126 H 740 V 112 L 728 100 H 716 Z"/>
+    <path d="M 780 80 V 176 H 800 V 142 L 834 176 H 854 V 170 L 812 128 L 854 86 V 80 H 834 L 800 114 V 80 Z"/>
+  </g>
+</svg>

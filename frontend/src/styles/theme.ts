@@ -1,19 +1,29 @@
 export const theme = {
   colors: {
-    primary: "#14B8D4",
-    primaryDark: "#0891B2",
-    primaryLight: "#67E8F9",
+    primary: "#0B6E4F",
+    primaryDark: "#074D37",
+    primaryLight: "#D1FAE5",
 
-    background: "#F6F8FB",
-    surface: "rgba(255, 255, 255, 0.82)",
+    secondary: "#0B132B",
+    secondaryDark: "#050914",
+    secondaryLight: "#1C2541",
+
+    accent: "#D97706",
+    accentDark: "#B45309",
+    accentLight: "#FEF3C7",
+
+    background: "#F3F6F4",
+    surface: "#F7FAF8",
+    surfaceMuted: "#E9EFE9",
 
     textPrimary: "#0F172A",
     textSecondary: "#64748B",
 
-    border: "rgba(148, 163, 184, 0.24)",
+    border: "#E2E8F0",
 
-    success: "#16A34A",
-    warning: "#F59E0B",
+    success: "#0B6E4F",
+    warning: "#D97706",
     danger: "#DC2626",
+    info: "#0284C7",
   },
 };

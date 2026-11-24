@@ -185,30 +185,41 @@ WSGI_APPLICATION = 'config.wsgi.application'
 # -----------------------------------------------------------------------------
 # Database
 # -----------------------------------------------------------------------------
+# Opt-in SQLite for local DX only: USE_SQLITE=True is honored when DEBUG=True.
+# Production (DEBUG=False) always uses PostgreSQL regardless of USE_SQLITE.
+USE_SQLITE = env_bool('USE_SQLITE', default=False)
 LOCAL_DB_DEFAULTS = {
     'DB_NAME': 'erp_db',
     'DB_USER': 'postgres',
     'DB_PASSWORD': '',
     'DB_HOST': 'localhost',
 }
-if not DEBUG:
-    missing_db_vars = [name for name in LOCAL_DB_DEFAULTS if not os.getenv(name)]
-    if missing_db_vars:
-        raise RuntimeError(
-            'Database environment variables are required when DEBUG=False: '
-            + ', '.join(missing_db_vars)
-        )
-
-DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.postgresql',
-        'NAME': os.getenv('DB_NAME', LOCAL_DB_DEFAULTS['DB_NAME']),
-        'USER': os.getenv('DB_USER', LOCAL_DB_DEFAULTS['DB_USER']),
-        'PASSWORD': os.getenv('DB_PASSWORD', LOCAL_DB_DEFAULTS['DB_PASSWORD']),
-        'HOST': os.getenv('DB_HOST', LOCAL_DB_DEFAULTS['DB_HOST']),
-        'PORT': os.getenv('DB_PORT', '5432'),
+if USE_SQLITE and DEBUG:
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.sqlite3',
+            'NAME': BASE_DIR / 'db.sqlite3',
+        }
     }
-}
+else:
+    if not DEBUG:
+        missing_db_vars = [name for name in LOCAL_DB_DEFAULTS if not os.getenv(name)]
+        if missing_db_vars:
+            raise RuntimeError(
+                'Database environment variables are required when DEBUG=False: '
+                + ', '.join(missing_db_vars)
+            )
+
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.postgresql',
+            'NAME': os.getenv('DB_NAME', LOCAL_DB_DEFAULTS['DB_NAME']),
+            'USER': os.getenv('DB_USER', LOCAL_DB_DEFAULTS['DB_USER']),
+            'PASSWORD': os.getenv('DB_PASSWORD', LOCAL_DB_DEFAULTS['DB_PASSWORD']),
+            'HOST': os.getenv('DB_HOST', LOCAL_DB_DEFAULTS['DB_HOST']),
+            'PORT': os.getenv('DB_PORT', '5432'),
+        }
+    }
 
 # -----------------------------------------------------------------------------
 # Password validation

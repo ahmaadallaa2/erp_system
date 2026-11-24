@@ -2,39 +2,35 @@ import React from "react";
 import ReactDOM from "react-dom/client";
 import { Toaster } from "react-hot-toast";
 import App from "./App";
+import "./lib/i18n";
 import "./index.css";
 
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
     <App />
     <Toaster
-      position="top-right"
+      position="bottom-center"
       toastOptions={{
-        duration: 3000,
+        duration: 2800,
         style: {
-          background: "#0f172a",
-          color: "#ffffff",
-          border: "1px solid rgba(255,255,255,0.08)",
-          borderRadius: "12px",
-          padding: "12px 14px",
-          fontSize: "14px",
+          background: "#0B132B",
+          color: "#FFFFFF",
+          border: "1px solid rgba(255, 255, 255, 0.12)",
+          borderRadius: "10px",
+          padding: "11px 16px",
+          fontSize: "13.5px",
+          fontFamily: "var(--font-arabic)",
         },
         success: {
-          style: {
-            border: "1px solid rgba(0, 229, 255, 0.25)",
-          },
           iconTheme: {
-            primary: "#00e5ff",
-            secondary: "#0f172a",
+            primary: "#10B981",
+            secondary: "#0B132B",
           },
         },
         error: {
-          style: {
-            border: "1px solid rgba(255, 77, 77, 0.25)",
-          },
           iconTheme: {
-            primary: "#ff6b6b",
-            secondary: "#0f172a",
+            primary: "#EF4444",
+            secondary: "#0B132B",
           },
         },
       }}

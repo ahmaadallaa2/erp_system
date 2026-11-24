@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-labelledby="title">
+  <title id="title">Wethak — The Covenant Knot</title>
+  <g id="symbol">
+    <path fill="#0B6E4F" d="M 24 40 H 64 V 156 L 84 176 L 140 120 L 168 148 L 84 232 L 24 172 Z"/>
+    <path fill="#0B132B" d="M 192 40 H 232 V 172 L 172 232 L 144 204 L 192 156 Z"/>
+    <path fill="#D97706" d="M 128 24 L 164 60 L 128 96 L 92 60 Z"/>
+  </g>
+</svg>
