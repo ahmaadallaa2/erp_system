@@ -1,0 +1,10 @@
+%% State — ai_assistant.Document.Status — Implemented
+stateDiagram-v2
+  [*] --> uploaded
+  uploaded --> processing: process()
+  processing --> ready: success
+  processing --> failed: exception
+  note right of failed
+    @transaction.atomic may roll back
+    FAILED persistence — see workflows
+  end note

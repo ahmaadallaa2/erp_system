@@ -1,10 +1,17 @@
+%% System context — Wethaq ERP (from code: Django apps, React SPA, settings, railway.toml)
+%% Status: Implemented topology; Celery/Docker/CI Not Implemented
 flowchart LR
-  Browser["React SPA"]
-  API["Django + DRF"]
+  Browser["React SPA<br/>Vite / React 19"]
+  Admin["Unfold Admin<br/>/admin/"]
+  API["Django + DRF<br/>Gunicorn + WhiteNoise"]
   PG[(PostgreSQL)]
-  Media["MEDIA_ROOT / FAISS"]
-  Ollama["Ollama llama3"]
-  Browser -->|"JWT /api"| API
+  Media["MEDIA_ROOT<br/>files + FAISS indexes"]
+  Ollama["Local Ollama<br/>llama3"]
+  Emb["sentence-transformers<br/>all-MiniLM-L6-v2"]
+
+  Browser -->|"HTTPS/HTTP JWT Bearer<br/>/api/*"| API
+  Admin -->|"session auth"| API
   API --> PG
   API --> Media
-  API -.-> Ollama
+  API -.->|"ask only"| Ollama
+  API -.->|"process embeddings"| Emb

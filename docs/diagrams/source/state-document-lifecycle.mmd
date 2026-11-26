@@ -1,0 +1,12 @@
+%% State — SalesInvoice / PurchaseInvoice / Payment (+ StockTransaction post only)
+stateDiagram-v2
+  [*] --> draft: create
+  draft --> posted: post_* service
+  posted --> cancelled: cancel_* service
+  draft --> [*]: delete draft (API)
+  cancelled --> [*]
+
+  note right of posted
+    Side effects: stock + journal
+    StockTransaction: no cancel service
+  end note

@@ -144,9 +144,10 @@ Editable sources: [diagrams/source/](./diagrams/source/). Embedded Mermaid throu
 | Abstract bases | **2** |
 | Business relationship edges (catalog) | **52** |
 | API endpoint rows (method×path, domain inventory) | **~87** |
-| Mermaid/PlantUML source files in `diagrams/source/` | **5** |
-| Exported SVG diagrams | **4** |
-| Markdown files under `docs/` | **42** |
+| Mermaid/PlantUML source files in `diagrams/source/` | **22** |
+| Exported SVG diagrams | **22** |
+| Exported PNG diagrams | **22** |
+| Markdown files under `docs/` | **42+** (includes diagram index) |
 | Major workflows documented | **10+** (auth, sales post/cancel, purchase post/cancel, stock post, payment post/cancel/allocate, reports, RAG process/ask, dashboard) |
 | Proposed AI components documented | **4** (analytics pipeline, tool catalog, forecasting, guardrails) — all NOT IMPLEMENTED |
 

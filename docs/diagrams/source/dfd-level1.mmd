@@ -1,0 +1,24 @@
+%% DFD Level-1 — major processes from Django apps / services
+flowchart TB
+  User([User / SPA])
+  Auth[1.0 Authenticate JWT]
+  Ops[2.0 Commercial ops<br/>sales / purchases / stock]
+  Pay[3.0 Payments and allocation]
+  GL[4.0 Accounting reports]
+  AI[5.0 Document RAG]
+  PG[(D1 PostgreSQL)]
+  FS[(D2 MEDIA / FAISS)]
+  Ollama([Ollama])
+
+  User --> Auth
+  Auth --> PG
+  User --> Ops
+  Ops --> PG
+  User --> Pay
+  Pay --> PG
+  User --> GL
+  GL --> PG
+  User --> AI
+  AI --> PG
+  AI --> FS
+  AI -.-> Ollama

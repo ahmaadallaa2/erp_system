@@ -1,0 +1,24 @@
+%% Use cases from implemented API/SPA surfaces + users/roles.py groups
+%% Partial = backend yes, SPA incomplete
+flowchart TB
+  subgraph Actors
+    Member["Company member"]
+    Sales["Sales role"]
+    Purchase["Purchase role"]
+    Inv["Inventory role"]
+    Acct["Accountant"]
+    Admin["Company / system admin"]
+  end
+
+  Member --> UC1["Login / refresh / me<br/>Implemented"]
+  Member --> UC2["View dashboard KPIs<br/>Implemented"]
+  Member --> UC3["AI document Q&A<br/>Implemented"]
+  Sales --> UC4["Create/post/cancel sales invoice<br/>Implemented"]
+  Purchase --> UC5["Create/post/cancel purchase invoice<br/>Implemented"]
+  Inv --> UC6["Stock tx create/post<br/>Partial UI"]
+  Acct --> UC7["Payments post/cancel<br/>Implemented"]
+  Acct --> UC8["Allocate payment<br/>Partial UI"]
+  Acct --> UC9["GL / TB / IS / BS<br/>Partial UI GL only"]
+  Admin --> UC10["Manage users<br/>Partial UI"]
+  Admin --> UC11["Master data via Unfold<br/>Implemented"]
+  Member --> UC12["List partners / products<br/>Partial CRUD UI"]

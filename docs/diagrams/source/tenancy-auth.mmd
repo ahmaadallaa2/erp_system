@@ -1,0 +1,23 @@
+%% Tenancy + authz layers — Company / Branch / roles (from models + roles.py)
+flowchart TD
+  Company --> Branch
+  Company --> User
+  Branch --> User
+  Company --> Partner
+  Company --> Product
+  Company --> Warehouse
+  Company --> Invoice
+  Company --> Payment
+  Company --> Document
+  Branch --> Warehouse
+  Branch --> Invoice
+  Branch --> Payment
+
+  subgraph AuthZ["Authorization layers — Implemented"]
+    A1[IsAuthenticated]
+    A2[IsCompanyMember]
+    A3[HasBranchAccess / scope]
+    A4[HasERPActionPermission]
+  end
+
+  A1 --> A2 --> A3 --> A4

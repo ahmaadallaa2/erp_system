@@ -1,0 +1,19 @@
+%% DFD Level-0 context — external entities vs Wethaq ERP process
+%% Derived from runtime topology (SPA, admin, DB, Ollama, disk)
+flowchart TB
+  User([Ops / accountant user])
+  AdminUser([Admin user])
+  ERP["0 Wethaq ERP<br/>Django monolith + React SPA"]
+  PG[(PostgreSQL datastore)]
+  Files[(MEDIA / FAISS files)]
+  LLM([Ollama llama3])
+
+  User -->|"JWT API requests"| ERP
+  ERP -->|"JSON responses / UI"| User
+  AdminUser -->|"/admin session"| ERP
+  ERP -->|"CRUD / journals"| PG
+  PG -->|"query results"| ERP
+  ERP -->|"uploads + indexes"| Files
+  Files -->|"retrieve chunks"| ERP
+  ERP -.->|"ask prompts"| LLM
+  LLM -.->|"answers"| ERP

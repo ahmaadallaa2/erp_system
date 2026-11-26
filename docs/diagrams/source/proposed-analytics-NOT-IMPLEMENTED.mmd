@@ -1,0 +1,10 @@
+%% PROPOSED conversational analytics — NOT IMPLEMENTED
+%% Do not treat as current system behavior
+flowchart LR
+  Q[NL question] --> Intent[LLM intent + params]
+  Intent --> Val[Server-side validation]
+  Val --> Tools[Read-only tools]
+  Tools --> APIs[Existing report APIs]
+  APIs --> Pack[Numeric package]
+  Pack --> Viz[Auto chart/table/KPI]
+  Pack --> Explain[LLM explanation grounded in tool output]

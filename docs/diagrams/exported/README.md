@@ -1,12 +1,13 @@
-# Exported Diagrams
+# Exported diagrams
 
-Generated SVG from Mermaid sources via `@mermaid-js/mermaid-cli`:
+SVG and PNG renders of every file under [`../source/`](../source/).
 
-| File | Source |
-| --- | --- |
-| `system-context.svg` | `../source/system-context.mmd` |
-| `sales-post-sequence.svg` | `../source/sales-post-sequence.mmd` |
-| `ai-rag-flow.svg` | `../source/ai-rag-flow.mmd` |
-| `erd-overview.svg` | `../source/erd-overview.mmd` |
+Regenerate from repo root:
 
-PlantUML `document-lifecycle.puml` was not rendered here (no PlantUML binary). Render locally if needed.
+```bash
+MMDC=/path/to/mmdc ./docs/diagrams/export.sh
+```
+
+Requires: `@mermaid-js/mermaid-cli`, Google Chrome (or Chromium), PlantUML, `rsvg-convert`.
+
+See the student index: [`../README.md`](../README.md).

@@ -1,0 +1,17 @@
+%% Posting / cancel side-effects — from services (Implemented except stock cancel)
+flowchart LR
+  SI[Sales invoice post] --> SOUT[Stock OUT]
+  SI --> SJ[AR + revenue + COGS JE]
+  SIC[Sales cancel] --> SREV[Reverse stock + JE]
+  SIC --> SREL[Release allocations]
+
+  PI[Purchase invoice post] --> PIN[Stock IN]
+  PI --> PJ[AP + inventory JE]
+  PIC[Purchase cancel] --> PREV[Reverse stock + JE]
+
+  ST[Stock tx post] --> SB[Update StockBalance]
+  ST -.->|"no cancel service"| SN[N/A]
+
+  PAY[Payment post] --> PJ2[Cash/bank ↔ AR/AP JE]
+  PAYC[Payment cancel] --> PREVJ[Reverse JE]
+  ALLOC[Allocate] --> GFK[PaymentAllocation GFK]

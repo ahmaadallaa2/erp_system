@@ -1,7 +1,14 @@
-@startuml
-[*] --> draft
-draft --> posted : post
-posted --> cancelled : cancel
-draft --> [*] : delete draft
+@startuml document-lifecycle
+title Business document lifecycle (SalesInvoice / PurchaseInvoice / Payment)
+[*] --> draft : create
+draft --> posted : post_* service
+posted --> cancelled : cancel_* service
+draft --> [*] : delete draft (API)
 cancelled --> [*]
+
+note right of posted
+  Side effects: stock + journal
+  (varies by document type)
+  StockTransaction has no cancel service
+end note
 @enduml

@@ -1,0 +1,10 @@
+%% Deployment — Railway path from backend/railway.toml (Implemented)
+%% Docker / Celery / CI: Not Implemented
+flowchart LR
+  Client[Browser / SPA] --> Railway["Railway service"]
+  Pre["preDeploy:<br/>migrate + collectstatic"] --> Railway
+  Railway --> Gunicorn["gunicorn config.wsgi"]
+  Gunicorn --> Django[Django + DRF]
+  Django --> PG[(PostgreSQL)]
+  Django --> Disk["MEDIA / FAISS<br/>volume — Not Verified"]
+  Health["GET /health/"] -.-> Railway

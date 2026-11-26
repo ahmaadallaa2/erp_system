@@ -1,0 +1,15 @@
+%% HTTP request lifecycle — MIDDLEWARE + DRF + services
+flowchart TD
+  A[HTTP request] --> B[Security / WhiteNoise / CORS]
+  B --> C[Session / Common / CSRF]
+  C --> D[AuthenticationMiddleware]
+  D --> E[ThreadLocalMiddleware]
+  E --> F[URL to ViewSet/APIView]
+  F --> G[JWTAuthentication]
+  G --> H[Permission classes]
+  H --> I{Mutating business action?}
+  I -->|yes| J[Service @transaction.atomic]
+  I -->|no| K[Serializer + queryset]
+  J --> L[(PostgreSQL)]
+  K --> L
+  J --> M[Optional FAISS/Ollama]

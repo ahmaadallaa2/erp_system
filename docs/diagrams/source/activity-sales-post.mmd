@@ -1,0 +1,14 @@
+%% Activity — post sales invoice (from SalesService.post_invoice) — Implemented
+flowchart TD
+  Start([POST post action]) --> Perm{CanPostSalesInvoice?}
+  Perm -->|deny| Deny([403])
+  Perm -->|ok| Load[Load draft invoice]
+  Load --> Val{draft + items + total > 0?}
+  Val -->|no| Err([Validation error])
+  Val -->|yes| StockQ{non-service stock lines?}
+  StockQ -->|yes| CreateST[Create StockTransaction OUT]
+  CreateST --> PostST[StockService.post_transaction]
+  PostST --> JE
+  StockQ -->|no| JE[AccountingService.create_sales_invoice_entry]
+  JE --> Mark[status = posted; link JournalEntry]
+  Mark --> Done([200 posted invoice])

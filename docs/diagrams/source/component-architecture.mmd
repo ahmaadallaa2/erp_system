@@ -1,0 +1,57 @@
+%% Component architecture — Django apps + React SPA + services (Implemented)
+flowchart TB
+  subgraph Presentation
+    SPA["React SPA<br/>features + Zustand"]
+    Admin["Unfold Admin"]
+    Landing["Landing HTML"]
+  end
+
+  subgraph API["Django REST API"]
+    AuthAPI["users.api"]
+    CoreAPI["core.api dashboard"]
+    PartAPI["partners.api"]
+    InvAPI["inventory.api"]
+    SalesAPI["sales.api"]
+    PurchAPI["purchases.api"]
+    AcctAPI["accounting.api"]
+    AIAPI["ai_assistant.api"]
+  end
+
+  subgraph Domain
+    SalesSvc["SalesService"]
+    PurchSvc["PurchaseService"]
+    StockSvc["StockService"]
+    PaySvc["PaymentService"]
+    AllocSvc["PaymentAllocationService"]
+    AcctSvc["AccountingService"]
+    AIPipe["DocumentProcessing + QA"]
+  end
+
+  subgraph Data
+    PG[(PostgreSQL)]
+    FS["MEDIA_ROOT / FAISS"]
+  end
+
+  SPA --> AuthAPI
+  SPA --> CoreAPI
+  SPA --> PartAPI
+  SPA --> InvAPI
+  SPA --> SalesAPI
+  SPA --> PurchAPI
+  SPA --> AcctAPI
+  SPA --> AIAPI
+  Admin --> Domain
+  SalesAPI --> SalesSvc
+  SalesSvc --> StockSvc
+  SalesSvc --> AcctSvc
+  PurchAPI --> PurchSvc
+  PurchSvc --> StockSvc
+  PurchSvc --> AcctSvc
+  InvAPI --> StockSvc
+  AcctAPI --> PaySvc
+  AcctAPI --> AllocSvc
+  AcctAPI --> AcctSvc
+  AIAPI --> AIPipe
+  Domain --> PG
+  AIPipe --> PG
+  AIPipe --> FS
