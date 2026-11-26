@@ -1,0 +1,7 @@
+@startuml
+[*] --> draft
+draft --> posted : post
+posted --> cancelled : cancel
+draft --> [*] : delete draft
+cancelled --> [*]
+@enduml

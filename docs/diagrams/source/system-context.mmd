@@ -1,0 +1,10 @@
+flowchart LR
+  Browser["React SPA"]
+  API["Django + DRF"]
+  PG[(PostgreSQL)]
+  Media["MEDIA_ROOT / FAISS"]
+  Ollama["Ollama llama3"]
+  Browser -->|"JWT /api"| API
+  API --> PG
+  API --> Media
+  API -.-> Ollama

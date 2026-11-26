@@ -1,0 +1,7 @@
+erDiagram
+  COMPANY ||--o{ BRANCH : has
+  COMPANY ||--o{ PARTNER : owns
+  COMPANY ||--o{ PRODUCT : owns
+  SALES_INVOICE ||--o{ SALES_INVOICE_ITEM : lines
+  PAYMENT ||--o{ PAYMENT_ALLOCATION : allocates
+  DOCUMENT ||--o{ DOCUMENT_CHUNK : chunks
