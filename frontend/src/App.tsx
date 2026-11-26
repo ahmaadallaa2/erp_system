@@ -18,6 +18,7 @@ import SalesInvoicesPage from "./features/sales-invoices/pages/SalesInvoicesPage
 import CreateSalesInvoicePage from "./features/sales-invoices/pages/CreateSalesInvoicePage";
 import SalesInvoiceDetailsPage from "./features/sales-invoices/pages/SalesInvoiceDetailsPage";
 import AiAssistantPage from "./features/ai-assistant/pages/AiAssistantPage";
+import ConversationalAnalyticsPage from "./features/conversational-analytics/pages/ConversationalAnalyticsPage";
 import PaymentsPage from "./features/payments/pages/PaymentsPage";
 import JournalEntryDetailPage from "./features/accounting/pages/JournalEntryDetailPage";
 import GeneralLedgerPage from "./features/accounting/pages/GeneralLedgerPage";
@@ -54,6 +55,7 @@ function App() {
             </Route>
             <Route path="/accounting/journal-entries/:id" element={<JournalEntryDetailPage />} />
             <Route path="/ai-assistant" element={<AiAssistantPage />} />
+            <Route path="/analytics" element={<ConversationalAnalyticsPage />} />
           </Route>
         </Route>
       </Routes>

@@ -79,7 +79,8 @@ erp_system/
 │       ├── sales/           # sales invoices and posting/cancellation service
 │       ├── purchases/       # purchase invoices and posting/cancellation service
 │       ├── accounting/      # chart, journals, entries, payments, financial reports
-│       └── ai_assistant/    # PDF/DOCX upload, embeddings, FAISS, Q&A
+│       ├── ai_assistant/    # PDF/DOCX upload, embeddings, FAISS, Q&A (prior work)
+│       └── analytics_agent/ # conversational analytics tools (graduation P0)
 └── frontend/
     ├── package.json
     ├── vite.config.ts
@@ -96,7 +97,7 @@ erp_system/
         └── styles/
 ```
 
-Frontend feature folders: `dashboard`, `partners`, `products`, `warehouses`, `stock-transactions`, `stock-balances`, `stock-movements`, `inventory` (reports), `sales-invoices`, `purchase-invoices`, `payments`, `accounting`, `ai-assistant`, `auth`.
+Frontend feature folders: `dashboard`, `partners`, `products`, `warehouses`, `stock-transactions`, `stock-balances`, `stock-movements`, `inventory` (reports), `sales-invoices`, `purchase-invoices`, `payments`, `accounting`, `ai-assistant`, `conversational-analytics`, `auth`.
 
 ## Implemented Modules & Features
 
@@ -111,7 +112,8 @@ Frontend feature folders: `dashboard`, `partners`, `products`, `warehouses`, `st
 | `sales` | `/api/sales/` | Sales invoices and line items, post, cancel. |
 | `purchases` | `/api/purchases/` | Purchase invoices and line items, post, cancel. |
 | `accounting` | `/api/accounting/` | Account lookup, journal-entry detail, payments, general ledger, trial balance, income statement, balance sheet. |
-| `ai_assistant` | `/api/ai-assistant/` | Document upload, process, search, and question answering. |
+| `ai_assistant` | `/api/ai-assistant/` | Document upload, process, search, and question answering (**prior work** / document RAG). |
+| `analytics_agent` | `/api/analytics/` | Tool-mediated conversational analytics over ERP reports (ask + tool catalog). No free SQL. |
 
 Root routes outside `/api/`:
 
@@ -308,7 +310,8 @@ Protected (JWT in the Zustand store; Axios sends `Authorization: Bearer`):
 | `/payments` | Payments |
 | `/general-ledger` | General ledger |
 | `/accounting/journal-entries/:id` | Journal entry detail |
-| `/ai-assistant` | AI assistant |
+| `/ai-assistant` | AI document assistant (prior work) |
+| `/analytics` | Conversational analytics (tool-mediated ERP Q&A) |
 
 `AppLayout` logs the user out after 30 minutes without mouse, keyboard, click, scroll, or touch activity. That timer is independent of the API access-token lifetime (60 minutes) and of `SystemSetting.session_timeout_minutes` (default 60, stored for admin settings, not read by the React timer).
 

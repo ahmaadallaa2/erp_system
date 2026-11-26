@@ -118,8 +118,13 @@ function Sidebar({ isOpen }: SidebarProps) {
     {
       label: "AI",
       icon: "ai",
-      isActive: location.pathname.startsWith("/ai-assistant"),
-      items: [{ to: "/ai-assistant", label: "المساعد الذكي", icon: "ai" }],
+      isActive:
+        location.pathname.startsWith("/ai-assistant") ||
+        location.pathname.startsWith("/analytics"),
+      items: [
+        { to: "/ai-assistant", label: "المساعد الذكي (مستندات)", icon: "ai" },
+        { to: "/analytics", label: "تحليلات محادثية", icon: "ai" },
+      ],
     },
   ];
 

@@ -40,6 +40,7 @@ urlpatterns = [
     path("api/purchases/", include("apps.purchases.api.urls")),
     path("api/accounting/", include("apps.accounting.api.urls")),
     path("api/ai-assistant/", include("apps.ai_assistant.api.urls")),
+    path("api/analytics/", include("apps.analytics_agent.api.urls")),
 ]
 
 # Access is governed by SPECTACULAR_SETTINGS["SERVE_PERMISSIONS"]: open in DEBUG,

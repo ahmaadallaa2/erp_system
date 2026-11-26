@@ -106,6 +106,13 @@ SECURE_CROSS_ORIGIN_OPENER_POLICY = 'same-origin'
 API_DOCS_ENABLED = env_bool('API_DOCS_ENABLED', default=True)
 AI_DOCUMENT_MAX_UPLOAD_MB = env_int('AI_DOCUMENT_MAX_UPLOAD_MB', default=20)
 
+# Conversational analytics (structured ERP tools — distinct from document RAG).
+ANALYTICS_FORECASTING_ENABLED = env_bool('ANALYTICS_FORECASTING_ENABLED', default=False)
+ANALYTICS_FORECAST_MIN_MONTHS = env_int('ANALYTICS_FORECAST_MIN_MONTHS', default=12)
+ANALYTICS_USE_OLLAMA_EXPLANATION = env_bool('ANALYTICS_USE_OLLAMA_EXPLANATION', default=True)
+ANALYTICS_USE_OLLAMA_INTENT = env_bool('ANALYTICS_USE_OLLAMA_INTENT', default=False)
+ANALYTICS_OLLAMA_MODEL = os.getenv('ANALYTICS_OLLAMA_MODEL', 'llama3')
+
 LOGIN_URL = '/admin/login/'
 LOGIN_REDIRECT_URL = '/admin/'
 LOGOUT_REDIRECT_URL = '/admin/login/'
@@ -143,6 +150,7 @@ INSTALLED_APPS = [
     'apps.accounting',
     'apps.sales',
     'apps.ai_assistant',
+    'apps.analytics_agent',
 ]
 
 # -----------------------------------------------------------------------------

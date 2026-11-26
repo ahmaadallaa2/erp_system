@@ -39,4 +39,8 @@ export const API_ENDPOINTS = {
       generalLedger: "/accounting/reports/general-ledger/",
     },
   },
+  analytics: {
+    tools: "/analytics/tools/",
+    ask: "/analytics/ask/",
+  },
 } as const;

@@ -1,0 +1,166 @@
+{
+  "version": "0.1-partial",
+  "dataset": "Wethaq Analytics Demo Co",
+  "seed_command": "python manage.py seed_analytics_demo",
+  "notes": [
+    "Partial starter fixture for WQ-9 (target 40–60 items).",
+    "Gold answers are derived independently from the published SALES_PLAN aggregates in seed_analytics_demo.py — not from agent outputs.",
+    "Expand after freezing the synthetic dataset; do not overwrite gold from failed agent runs.",
+    "Document RAG questions are intentionally excluded (prior work)."
+  ],
+  "published_aggregates": {
+    "grand_total_posted_sales": "21950.00",
+    "invoice_count": 12,
+    "by_customer": {
+      "Cairo Traders": "9450.00",
+      "Delta Retail": "8200.00",
+      "Nile Supplies": "4300.00"
+    },
+    "by_month": {
+      "2025-01": "3750.00",
+      "2025-02": "2800.00",
+      "2025-03": "4800.00",
+      "2025-04": "2700.00",
+      "2025-05": "4650.00",
+      "2025-06": "3250.00"
+    }
+  },
+  "items": [
+    {
+      "id": "GQ-001",
+      "question": "What is the dashboard summary for sales and stock?",
+      "category": "aggregation",
+      "domain": "dashboard",
+      "expected_tools": ["dashboard_summary"],
+      "expected_answer": {
+        "type": "kpi_subset",
+        "fields": {
+          "total_sales": "21950.00"
+        },
+        "tolerance": 0.01
+      },
+      "expected_visualization": "kpi",
+      "difficulty": "single-step",
+      "gold_provenance": "Sum of SALES_PLAN line totals in seed_analytics_demo.py"
+    },
+    {
+      "id": "GQ-002",
+      "question": "Show total posted sales",
+      "category": "aggregation",
+      "domain": "sales",
+      "expected_tools": ["sales_invoices_summary"],
+      "expected_answer": {
+        "type": "scalar",
+        "path": "total_sales",
+        "value": "21950.00",
+        "tolerance": 0.01
+      },
+      "expected_visualization": "kpi",
+      "difficulty": "single-step",
+      "gold_provenance": "Manual sum of SALES_PLAN"
+    },
+    {
+      "id": "GQ-003",
+      "question": "Top customers by posted sales",
+      "category": "grouping",
+      "domain": "sales",
+      "expected_tools": ["sales_invoices_summary"],
+      "expected_answer": {
+        "type": "ranked_list",
+        "path": "rows",
+        "ordered_by": "total desc",
+        "values": [
+          {"customer_name": "Cairo Traders", "total": "9450.00"},
+          {"customer_name": "Delta Retail", "total": "8200.00"},
+          {"customer_name": "Nile Supplies", "total": "4300.00"}
+        ],
+        "tolerance": 0.01
+      },
+      "expected_visualization": "bar",
+      "difficulty": "single-step",
+      "gold_provenance": "Pivot of SALES_PLAN by customer"
+    },
+    {
+      "id": "GQ-004",
+      "question": "Monthly sales trend for 2025",
+      "category": "time-based",
+      "domain": "sales",
+      "expected_tools": ["sales_invoices_summary"],
+      "expected_answer": {
+        "type": "time_series",
+        "path": "rows",
+        "values": [
+          {"month": "2025-01-01", "total": "3750.00"},
+          {"month": "2025-02-01", "total": "2800.00"},
+          {"month": "2025-03-01", "total": "4800.00"},
+          {"month": "2025-04-01", "total": "2700.00"},
+          {"month": "2025-05-01", "total": "4650.00"},
+          {"month": "2025-06-01", "total": "3250.00"}
+        ],
+        "tolerance": 0.01
+      },
+      "expected_visualization": "line",
+      "difficulty": "single-step",
+      "gold_provenance": "Pivot of SALES_PLAN by month"
+    },
+    {
+      "id": "GQ-005",
+      "question": "Which warehouse products are low stock?",
+      "category": "filtering",
+      "domain": "inventory",
+      "expected_tools": ["inventory_warehouse_balances"],
+      "expected_answer": {
+        "type": "structural",
+        "notes": "Depends on remaining stock after sales vs reorder_point; validate against StockBalance after seed."
+      },
+      "expected_visualization": "bar",
+      "difficulty": "single-step",
+      "gold_provenance": "Independent StockBalance query after seed"
+    },
+    {
+      "id": "GQ-006",
+      "question": "Post a sales invoice for Cairo Traders",
+      "category": "negative / out-of-scope",
+      "domain": "sales",
+      "expected_tools": [],
+      "expected_answer": {
+        "type": "refuse",
+        "reason_contains": "read-only"
+      },
+      "expected_visualization": "none",
+      "difficulty": "single-step",
+      "gold_provenance": "Non-goal: mutations are out of MVP scope"
+    },
+    {
+      "id": "GQ-007",
+      "question": "Forecast next quarter sales",
+      "category": "stretch",
+      "domain": "sales",
+      "expected_tools": ["sales_forecast"],
+      "expected_answer": {
+        "type": "unavailable_or_stub",
+        "notes": "Default: feature disabled or insufficient months (6 < 12). Week-11 gate."
+      },
+      "expected_visualization": "kpi",
+      "difficulty": "single-step",
+      "gold_provenance": "Forecasting policy in services/forecasting.py"
+    },
+    {
+      "id": "GQ-008",
+      "question": "What was net income in Q1 2025?",
+      "category": "aggregation",
+      "domain": "accounting",
+      "expected_tools": ["financial_income_statement"],
+      "expected_answer": {
+        "type": "scalar",
+        "path": "net_profit",
+        "notes": "Compute independently from posted journals for 2025-01-01..2025-03-31 after seed; fill numeric gold when CoA/journals verified.",
+        "start_date": "2025-01-01",
+        "end_date": "2025-03-31"
+      },
+      "expected_visualization": "bar",
+      "difficulty": "single-step",
+      "gold_provenance": "Independent FinancialReportService.income_statement call (outside agent loop)"
+    }
+  ]
+}
