@@ -60,8 +60,7 @@ There is no CSS framework and no component library. Layout and pages use inline 
 ```text
 erp_system/
 ├── README.md
-├── ERP_SYSTEM_CONTEXT.md
-├── BACKEND_ANALYSIS.md
+├── docs/                # all project documentation (see docs/README.md)
 ├── backend/
 │   ├── manage.py
 │   ├── requirements.txt
@@ -131,7 +130,7 @@ Default API permission is authenticated. Login and token refresh are public. In 
 - `python manage.py setup_roles` creates Django groups: CompanyAdmin, BranchManager, SalesUser, SalesManager, PurchaseUser, PurchaseManager, InventoryUser, InventoryManager, Accountant, AccountingManager, Auditor, AIUser, AIAdmin.
 - Company-wide access: superuser, `system_admin`, `company_admin`, CompanyAdmin, AccountingManager, Auditor.
 - Action permissions gate posting and cancelling sales invoices, purchase invoices, payments, and stock transactions, and viewing accounting reports.
-- There is no user-management REST API. Users are created in the admin.
+- The React users page does not call `/api/auth/users/` yet, so in practice users are created in the admin.
 
 ### Partners
 
@@ -428,9 +427,10 @@ Sign in with the email and password of a user that has a company. The access tok
 
 Processing and search need the Python AI packages from `requirements.txt` (sentence-transformers and FAISS download or load a local embedding model on first use). Question answering also needs Ollama running locally with `llama3` pulled. Uploaded files are stored under the Django media directory.
 
-### Other docs in the repo
+## Documentation
 
-- `ERP_SYSTEM_CONTEXT.md` — longer project context. Treat this README as the description of the code that is present now.
-- `frontend/README.md` — frontend route and UI notes.
-- `frontend/API_REFERENCE.md` — endpoint, payload and permission reference for the frontend.
-- `backend/apps/ai_assistant/README.md` — AI pipeline and request examples.
+All project documentation lives in [`docs/`](docs/README.md), which is the single source of truth. The code is the final authority.
+
+- `docs/03-as-is/api-reference.md` — endpoint, payload and permission reference.
+- `backend/apps/ai_assistant/README.md` — AI document assistant pipeline and request examples.
+- `docs/archive/` — superseded documents. Do not rely on them.
