@@ -1,6 +1,8 @@
 # 02 — Requirements
 
-Expected documents:
+Documents:
 
-- `srs.md`: functional requirements per module (ERP core and AI layer) and non-functional requirements.
-- `user-stories.md`: personas and user stories with acceptance criteria.
+- `srs.md`: requirements for the graduation release (conversational analytics and automated visualization): functional, non-functional, user stories, traceability.
+- `tool-catalog.md`: the analytics tools the agent may call, with parameters, permissions and limits.
+
+User stories are part of `srs.md` (Section 5).

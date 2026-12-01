@@ -68,7 +68,7 @@ Runs the full trading cycle and produces the clean, trusted data the AI layer de
 
 In priority order:
 
-1. **AI Assistant (Conversational Analytics).** The manager asks questions in Arabic or English ("What were my top 5 products by profit last month?") and gets an answer grounded in the company's live ERP data, with tables and charts when useful. Read-only: the assistant never changes ERP records.
+1. **AI Assistant (Conversational Analytics).** The manager asks questions in Arabic or English ("What were my top 5 products by sales last month?") and gets an answer grounded in the company's live ERP data, with tables and charts when useful. Read-only: the assistant never changes ERP records.
 2. **Forecasting.** Sales and demand forecasts per product, expected stock-out dates and reorder suggestions, and later cash-flow outlook.
 3. **Auto Insights & Dashboards.** Dashboards and written insights that the system generates on its own: trends, anomalies, slow-moving stock, overdue receivables. This is the "data analyst" role.
 
@@ -93,7 +93,7 @@ If this document and the proposal disagree about graduation scope, the proposal 
 | 1 | Forecasting (if not delivered as a graduation stretch goal) and auto insights |
 | 2 | Saudi compliance: 15% VAT and ZATCA e-invoicing (Phase 1 content and QR code, then Phase 2 integration) |
 | 3 | Mobile manager app: indicators, assistant, forecasts, alerts, quick approvals |
-| 4 | Consistent branch scoping, remaining frontend screens, Hijri dates, cash-flow forecast |
+| 4 | Remaining frontend screens, Hijri dates, cash-flow forecast |
 | 5 | Production SaaS hosting in line with PDPL, onboarding and billing |
 
 Not planned: manufacturing, HR and payroll, CRM, point of sale, multi-currency.

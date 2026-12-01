@@ -10,7 +10,7 @@
 | Supervisor | Dr. Hesham Elkady |
 | Duration | 14 weeks (start date: Decision D1) |
 | Base platform | Existing Wethaq ERP: Django REST Framework + PostgreSQL backend and React frontend (repository `erp_system`, tag `v0-prototype`) |
-| Version | 2.0 |
+| Version | 2.1 |
 | Date | 1 December 2026 |
 | Status | Final — submitted for supervisor approval |
 
@@ -21,6 +21,7 @@
 | 1.0 | 28 October 2026 | First version. |
 | 1.1 | 1 December 2026 | Product name fixed to Wethaq (the earlier "TRUST" name was retired in the repository). Repository evidence re-verified against the code; references to a repository assessment file that does not exist were replaced with code and documentation paths. The "API host hardcoded to localhost" risk was removed (now configurable). Arabic-first bilingual UX and the Saudi pilot context recorded. Product context section added (1.6). Resolved items removed from Section 15. |
 | 2.0 | 1 December 2026 | Final version. All inline open markers replaced by a decisions table (Section 15) in which the team proposes an answer for each decision (D1–D12). Cover completed with team members, student IDs and supervisor. Cross-company isolation added to the evaluation. Reference formatting finalized. |
+| 2.1 | 1 December 2026 | Corrected the branch-scoping risk in Section 10: the existing list and report endpoints are branch-scoped (verified in the code); the risk applies to new aggregate helpers. |
 
 ---
 
@@ -470,7 +471,7 @@ Precision, recall, F1; ROC-AUC if scores are available; confusion matrix on synt
 | Late or dirty Excel data | Schedule slip; confidentiality incidents | Profiling gate; refuse to load without approval |
 | Temptation to use unrestricted SQL | Security failure | Architecture ban; code-review checklist |
 | Ollama unstable, or no GPU on examiner machines | Demo failure | Deterministic tool path; recorded traces; optional cloud model (Decision D2) |
-| Branch-scoping edge cases (for example, the stock balance list is filtered by company only) | Wrong figures for branch users | Prefer tested report services; add authorization tests |
+| Branch-scoping errors in new aggregate helpers | Wrong figures for branch users | Reuse the existing scoping helpers (`scope_queryset_to_user_branch`, `has_company_wide_access`) and tested report services; add authorization tests per tool |
 | Over-scoping (forecasting + anomalies + RAG + full BI) | Incomplete MVP | Hard P0 freeze at Week 6; stretch gate at Week 11 |
 | Misrepresenting prior ERP work | Academic integrity issue | Contribution matrix in the report and demos |
 | LLM hallucinated explanations | Loss of user trust | Bind prose to tool JSON; show provenance |

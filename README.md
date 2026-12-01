@@ -401,7 +401,7 @@ python manage.py migrate
 python manage.py createsuperuser
 ```
 
-5. Run the API on port **9000**. The frontend client is hardcoded to `http://127.0.0.1:9000/api`.
+5. Run the API on port **9000**. The frontend uses `VITE_API_BASE_URL` (see `frontend/.env.example`) and defaults to `http://127.0.0.1:9000/api`.
 
 ```powershell
 python manage.py runserver 9000
