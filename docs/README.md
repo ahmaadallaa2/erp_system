@@ -8,9 +8,9 @@ This folder is the single source of truth for Wethaq (وثاق). The code is the
 | `01-vision/` | Problem statement, vision, scope, users | Draft v0.2 |
 | `02-requirements/` | SRS: functional and non-functional requirements, user stories; tool catalog | Draft v0.1 |
 | `03-as-is/` | What the code does today, verified against the code (ERD, workflows, API reference) | API reference only |
-| `04-design/` | Target architecture, AI layer design, diagrams, UI design system | Not started |
+| `04-design/` | Target architecture, AI layer design, diagrams, UI design system | architecture.md draft v0.1 |
 | `05-roadmap/` | Gap analysis (keep / fix / rebuild / new), backlog, milestones | Not started |
-| `adr/` | Architecture Decision Records, one file per decision | Empty |
+| `adr/` | Architecture Decision Records, one file per decision | 0001–0004 accepted |
 | `archive/` | Superseded documents kept for reference only. Do not trust them. | 4 files |
 
 ## Rules
