@@ -1,1 +1,6 @@
 .DS_Store
+
+# Environment files (secrets) — keep templates only
+.env
+.env.*
+!.env.example
