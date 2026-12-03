@@ -1,0 +1,88 @@
+# CLAUDE.md
+
+Guidance for Claude Code in this repository. Read this first, then the documents it points to.
+
+## What this repo is
+
+Wethaq (وثاق) is a multi-company, multi-branch ERP (Django + DRF backend, React frontend). It is also an AI Engineering graduation project at New Mansoura University (team of four, leader Ahmed Alaa, supervisor Dr. Hesham Elkady).
+
+The graduation work adds a **conversational analytics agent**: a new Django app `analytics_agent` that answers Arabic/English questions about ERP data by calling validated, read-only tools, then returns grounded numbers and an automatic chart.
+
+## Sources of truth
+
+Read the relevant document before changing behaviour. If documents disagree, this order wins:
+
+1. **The code** is the final authority on what exists today.
+2. `docs/00-proposal/graduation-proposal.md` (v2.1, approved) wins on **scope**.
+3. `docs/02-requirements/srs.md` and `tool-catalog.md` for requirements (FR-xx, NFR-xx).
+4. `docs/04-design/architecture.md` and `docs/adr/` for design decisions.
+5. `docs/01-vision/vision-and-scope.md` is the long-term product (ZATCA, mobile). It is **not** graduation scope.
+
+Never trust or edit `docs/archive/`.
+
+## Hard rules for the analytics agent
+
+These come from the proposal, SRS and ADRs. Do not break them, even if asked casually; raise it instead.
+
+- **The LLM proposes, the server decides.** LLM output is untrusted input. Every number shown to the user comes from a tool, never from the model.
+- **No LLM-generated SQL.** The model chooses a tool and parameters from the tool catalog; a validator checks them against a JSON Schema.
+- **Read-only.** No tool writes data. Tools run inside a read-only transaction.
+- **Scope comes from the JWT only** (company, branch, role). Never from the question or the LLM output.
+- **Reuse the ERP's service layer and scoping helpers.** Do not re-implement reports or authorization.
+- **Contribution boundary:** new code lives only in `backend/apps/analytics_agent/` and `frontend/src/features/analytics/`. Do **not** modify `backend/apps/ai_assistant/` (the existing document RAG).
+- **Local model only** for development and all evaluation (ADR-0001): Ollama, `qwen3:8b`, `think: false`, temperature 0, fixed seed, `num_ctx` 8192. A cloud model is a demo fallback with synthetic data only, and is off by default (`ANALYTICS_ALLOW_CLOUD=false`).
+- Forecasting and anomaly detection are stretch goals, not to be started before the Week 11 gate.
+
+## Repository layout
+
+```text
+backend/            Django 6 project (Python 3.12)
+  config/           settings.py reads backend/.env
+  apps/             core, users, partners, inventory, sales, purchases, accounting, ai_assistant
+frontend/           React 19 + TypeScript + Vite
+docs/               all documentation (see docs/README.md)
+```
+
+## Development environment
+
+- Dev machine: macOS. Server: `wethaq-server` (Windows PC, WSL2 Ubuntu 24.04, RTX 3050), reachable only over Tailscale.
+- Postgres 16 runs on the server (`wethaq-server:5432`, DB and user `wethaq`).
+- Ollama runs on the server GPU (`http://wethaq-server:11434`).
+- GPU latency numbers are **not** evidence for the thesis. The demo must run without a GPU (NFR-12); benchmark timing is measured on the reference demo machine.
+- Configuration comes from `backend/.env` (template: `backend/.env.example`). Never print, log or commit secrets.
+
+## Commands
+
+Backend (from `backend/`, with `.venv` active):
+
+```bash
+python manage.py runserver 9000
+python manage.py test                       # whole suite
+python manage.py test apps.sales            # one app
+python manage.py makemigrations --check --dry-run
+python manage.py migrate
+```
+
+Frontend (from `frontend/`):
+
+```bash
+npm run dev      # http://localhost:5173
+npm run build    # tsc -b && vite build
+npm run lint
+```
+
+## Working rules
+
+- **Never commit to `main` directly.** Create a branch (`feat/…`, `fix/…`, `docs/…`, `chore/…`), open a PR with `gh pr create`, and squash-merge.
+- Conventional commit messages: `feat(analytics): …`, `fix(core): …`, `docs: …`.
+- Keep fixes to existing ERP code in **separate PRs** from analytics-agent work, so the contribution boundary stays visible.
+- Every model change comes with its migration. Before a PR, `makemigrations --check --dry-run` must report no changes and the tests must pass.
+- Never commit `.env` files, `.venv/`, `node_modules/` or `__pycache__/`.
+- Update the document in the same change as the code it describes. Record significant technical decisions as a new ADR in `docs/adr/`.
+- Verify claims against the code before stating them. If unsure, read the file.
+
+## Language
+
+- Code, comments, commit messages and documentation: **English**.
+- Discussion with the team may be in Arabic (Egyptian dialect is fine).
+- User-facing analytics answers are written in the question's language.
