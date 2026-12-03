@@ -42,6 +42,9 @@ services:
       retries: 20
 
   # One-shot job: pulls the model on first start, then exits (ADR-0001).
+  # Retries on network errors; Ollama resumes partial downloads.
+  # The backend does not wait for it: without the model only the analytics
+  # endpoint fails (with a clear error); the rest of the ERP works.
   ollama-init:
     image: ollama/ollama:0.40.19
     depends_on:
@@ -50,7 +53,7 @@ services:
     environment:
       OLLAMA_HOST: http://ollama:11434
     entrypoint: ["ollama", "pull", "${ANALYTICS_MODEL:-qwen3:8b}"]
-    restart: "no"
+    restart: on-failure:5
 
   backend:
     build:
@@ -59,8 +62,8 @@ services:
     depends_on:
       db:
         condition: service_healthy
-      ollama-init:
-        condition: service_completed_successfully
+      ollama:
+        condition: service_healthy
     environment:
       SKIP_DOTENV: "True"
       DEBUG: "False"
