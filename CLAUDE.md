@@ -48,6 +48,7 @@ docs/               all documentation (see docs/README.md)
 - Postgres 16 runs on the server (`wethaq-server:5432`, DB and user `wethaq`).
 - Ollama runs on the server GPU (`http://wethaq-server:11434`).
 - GPU latency numbers are **not** evidence for the thesis. The demo must run without a GPU (NFR-12); benchmark timing is measured on the reference demo machine.
+- Machine setup, server access and troubleshooting: `docs/06-dev/dev-environment.md`.
 - Configuration comes from `backend/.env` (template: `backend/.env.example`). Never print, log or commit secrets.
 
 ## Commands
