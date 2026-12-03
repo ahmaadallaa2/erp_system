@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { EmptyState, ErrorMessage, LoadingState, PageHeader, SectionCard, StatusBadge } from "../../../components/ui/mvp";
 import { getApiErrorMessage } from "../../../lib/api/errors";
 import { theme } from "../../../styles/theme";
@@ -23,7 +23,7 @@ function WarehouseBalancesReportPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  async function loadReport(nextFilters = filters) {
+  const loadReport = useCallback(async (nextFilters: WarehouseBalanceFilters) => {
     try {
       setLoading(true);
       setError("");
@@ -42,11 +42,11 @@ function WarehouseBalancesReportPage() {
     } finally {
       setLoading(false);
     }
-  }
+  }, []);
 
   useEffect(() => {
     loadReport(initialFilters);
-  }, []);
+  }, [loadReport]);
 
   function updateFilter(key: keyof WarehouseBalanceFilters, value: string) {
     setFilters((current) => ({ ...current, [key]: value }));

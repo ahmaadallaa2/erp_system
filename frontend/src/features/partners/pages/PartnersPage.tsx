@@ -6,9 +6,8 @@ import {
   MetricCard,
   PageHeader,
   StatusBadge,
-  formatNumber,
-  toBusinessLabel,
 } from "../../../components/ui/mvp";
+import { formatNumber, toBusinessLabel } from "../../../components/ui/mvp-format";
 import { theme } from "../../../styles/theme";
 import { listPartners } from "../api/list-partners";
 import type { Partner } from "../types/partner";

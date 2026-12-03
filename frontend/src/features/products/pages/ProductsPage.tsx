@@ -8,9 +8,8 @@ import {
   PageHeader,
   SearchField,
   StatusBadge,
-  formatNumber,
-  toBusinessLabel,
 } from "../../../components/ui/mvp";
+import { formatNumber, toBusinessLabel } from "../../../components/ui/mvp-format";
 import { getApiErrorMessage } from "../../../lib/api/errors";
 import { theme } from "../../../styles/theme";
 import { listProducts } from "../api/list-products";

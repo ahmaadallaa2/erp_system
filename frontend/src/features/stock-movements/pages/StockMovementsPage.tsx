@@ -7,8 +7,8 @@ import {
   MetricCard,
   PageHeader,
   SearchField,
-  formatNumber,
 } from "../../../components/ui/mvp";
+import { formatNumber } from "../../../components/ui/mvp-format";
 import { getApiErrorMessage } from "../../../lib/api/errors";
 import { theme } from "../../../styles/theme";
 import { listProducts } from "../../products/api/list-products";

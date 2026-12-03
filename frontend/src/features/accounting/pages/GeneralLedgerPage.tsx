@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router";
 import {
   EmptyState,
@@ -31,7 +31,7 @@ function GeneralLedgerPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  async function loadReport(nextFilters = filters) {
+  const loadReport = useCallback(async (nextFilters: GeneralLedgerFilters) => {
     try {
       setLoading(true);
       setError("");
@@ -50,11 +50,11 @@ function GeneralLedgerPage() {
     } finally {
       setLoading(false);
     }
-  }
+  }, []);
 
   useEffect(() => {
     loadReport(initialFilters);
-  }, []);
+  }, [loadReport]);
 
   function updateFilter(key: keyof GeneralLedgerFilters, value: string) {
     setFilters((current) => ({ ...current, [key]: value }));

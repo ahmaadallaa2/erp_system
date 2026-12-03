@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { EmptyState, ErrorMessage, LoadingState, PageHeader, SectionCard } from "../../../components/ui/mvp";
 import { getApiErrorMessage } from "../../../lib/api/errors";
 import { theme } from "../../../styles/theme";
@@ -25,7 +25,7 @@ function ProductMovementHistoryPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  async function loadReport(nextFilters = filters) {
+  const loadReport = useCallback(async (nextFilters: ProductMovementFilters) => {
     try {
       setLoading(true);
       setError("");
@@ -44,11 +44,11 @@ function ProductMovementHistoryPage() {
     } finally {
       setLoading(false);
     }
-  }
+  }, []);
 
   useEffect(() => {
     loadReport(initialFilters);
-  }, []);
+  }, [loadReport]);
 
   function updateFilter(key: keyof ProductMovementFilters, value: string) {
     setFilters((current) => ({ ...current, [key]: value }));

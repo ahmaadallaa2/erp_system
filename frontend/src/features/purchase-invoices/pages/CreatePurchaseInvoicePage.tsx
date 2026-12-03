@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router";
+import axios from "axios";
 import { listSuppliers } from "../../partners/api/list-suppliers";
 import { listWarehouses } from "../../warehouses/api/list-warehouses";
 import { createPurchaseInvoice } from "../api/create-purchase-invoice";
@@ -93,10 +94,10 @@ function CreatePurchaseInvoicePage() {
       });
 
         navigate(`/purchase-invoices/${created.id}`);
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error("Create purchase invoice error:", err);
       setError(
-        err?.response?.data
+        axios.isAxiosError(err) && err.response?.data
           ? JSON.stringify(err.response.data)
           : "Failed to create purchase invoice."
       );

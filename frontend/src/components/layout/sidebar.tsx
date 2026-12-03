@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
 import { useAuthStore } from "../../app/store/auth-store";
 
@@ -172,13 +172,17 @@ function SidebarSection({
   pathname: string;
 }) {
   const [isOpen, setIsOpen] = useState(true);
+  const [wasActive, setWasActive] = useState(section.isActive);
   const hasChildren = section.items.length > 1;
 
-  useEffect(() => {
+  // Open the section when it becomes active (adjusting state during render,
+  // as recommended by React instead of calling setState in an effect).
+  if (section.isActive !== wasActive) {
+    setWasActive(section.isActive);
     if (section.isActive) {
       setIsOpen(true);
     }
-  }, [section.isActive]);
+  }
 
   if (!hasChildren) {
     const item = section.items[0];

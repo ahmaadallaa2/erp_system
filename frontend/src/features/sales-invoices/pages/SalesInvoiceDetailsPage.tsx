@@ -154,7 +154,7 @@ function SalesInvoiceDetailsPage() {
 
       setQuantity("1.00");
       setItemNotes("");
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error("Add sales invoice item error:", err);
       setItemError(getApiErrorMessage(err));
     } finally {
@@ -184,7 +184,7 @@ function SalesInvoiceDetailsPage() {
       await postSalesInvoice(id);
       await loadInvoiceData(id);
       setActionMessage("Invoice posted successfully.");
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error("Post sales invoice error:", err);
       setPostError(getApiErrorMessage(err));
     } finally {
@@ -209,7 +209,7 @@ function SalesInvoiceDetailsPage() {
       await cancelSalesInvoice(id);
       await loadInvoiceData(id);
       setActionMessage("Invoice cancelled / reversed successfully.");
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error("Cancel sales invoice error:", err);
       setPostError(getApiErrorMessage(err));
     } finally {

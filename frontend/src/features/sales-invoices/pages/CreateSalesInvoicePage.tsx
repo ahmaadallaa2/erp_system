@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router";
+import axios from "axios";
 import { listCustomers } from "../../partners/api/list-customers";
 import { listWarehouses } from "../../warehouses/api/list-warehouses";
 import { createSalesInvoice } from "../api/create-sales-invoice";
@@ -85,10 +86,10 @@ function CreateSalesInvoicePage() {
       });
 
       navigate(`/sales-invoices/${created.id}`);
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error("Create sales invoice error:", err);
       setError(
-        err?.response?.data
+        axios.isAxiosError(err) && err.response?.data
           ? JSON.stringify(err.response.data)
           : "Failed to create sales invoice."
       );

@@ -10,8 +10,8 @@ import {
   ProgressBar,
   SectionCard,
   StatusBadge,
-  formatNumber,
 } from "../../../components/ui/mvp";
+import { formatNumber } from "../../../components/ui/mvp-format";
 import { getPayments } from "../../payments/api/payments-api";
 import type { Payment } from "../../payments/types/payment";
 import { listPurchaseInvoices } from "../../purchase-invoices/api/list-purchase-invoices";

@@ -1,5 +1,6 @@
 import type { KeyboardEvent, ReactNode } from "react";
 import { theme } from "../../styles/theme";
+import { formatNumber, toBusinessLabel } from "./mvp-format";
 
 type PageHeaderProps = {
   title: string;
@@ -290,16 +291,6 @@ export function ProgressBar({
       </div>
     </div>
   );
-}
-
-export function formatNumber(value: number) {
-  return new Intl.NumberFormat("en", { maximumFractionDigits: 2 }).format(value);
-}
-
-export function toBusinessLabel(value: string) {
-  return value
-    .replace(/_/g, " ")
-    .replace(/\b\w/g, (letter) => letter.toUpperCase());
 }
 
 function getStatusTone(status: string): StatusTone {

@@ -9,8 +9,8 @@ import {
   PageHeader,
   SearchField,
   StatusBadge,
-  formatNumber,
 } from "../../../components/ui/mvp";
+import { formatNumber } from "../../../components/ui/mvp-format";
 import { getApiErrorMessage } from "../../../lib/api/errors";
 import { theme } from "../../../styles/theme";
 import { listSuppliers } from "../../partners/api/list-suppliers";
