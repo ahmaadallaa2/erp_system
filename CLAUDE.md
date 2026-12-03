@@ -57,11 +57,13 @@ Backend (from `backend/`, with `.venv` active):
 
 ```bash
 python manage.py runserver 9000
-python manage.py test                       # whole suite
-python manage.py test apps.sales            # one app
+DEBUG=False ALLOWED_HOSTS=testserver,localhost python manage.py test          # whole suite
+DEBUG=False ALLOWED_HOSTS=testserver,localhost python manage.py test apps.sales  # one app
 python manage.py makemigrations --check --dry-run
 python manage.py migrate
 ```
+
+Tests must run with `DEBUG=False` (as CI does): some security tests assume production settings, which are fixed when Django starts.
 
 Frontend (from `frontend/`):
 
