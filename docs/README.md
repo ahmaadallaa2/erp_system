@@ -10,6 +10,7 @@ This folder is the single source of truth for Wethaq (وثاق). The code is the
 | `03-as-is/` | What the code does today, verified against the code (ERD, workflows, API reference) | API reference only |
 | `04-design/` | Target architecture, AI layer design, diagrams, UI design system | architecture.md draft v0.1 |
 | `05-roadmap/` | Gap analysis (keep / fix / rebuild / new), backlog, milestones | Not started |
+| `06-dev/` | Development environment runbook: Windows laptop setup, server access, workflow, server operations, troubleshooting | v1.0 |
 | `adr/` | Architecture Decision Records, one file per decision | 0001–0004 accepted |
 | `archive/` | Superseded documents kept for reference only. Do not trust them. | 4 files |
 
