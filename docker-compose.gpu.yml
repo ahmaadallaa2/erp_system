@@ -1,0 +1,11 @@
+# GPU override for machines with an NVIDIA GPU and the NVIDIA Container Toolkit.
+# Development speed only: evaluation timings are measured CPU-only (NFR-12).
+services:
+  ollama:
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
