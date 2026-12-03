@@ -1,6 +1,6 @@
 # وثاق | Wethaq ERP
 
-Commercial ERP for multi-company, multi-branch operations. The Django backend is the source of business truth and exposes a JWT-protected REST API. The React frontend is the operational UI for the workflows that are wired today.
+Commercial ERP for multi-company, multi-branch operations. The Django backend is the source of business truth and exposes a JWT-protected REST API. There is no frontend in this repository right now: the old React prototype was removed (it is kept at git tag `v0-prototype`) and a new UI is being designed in Figma.
 
 The product brand is **وثاق** (Wethaq). The UI brand in the sidebar is **وثاق**. Navigation labels are Arabic. Most operational pages are English, with some Arabic titles (general ledger, users placeholder).
 
@@ -12,7 +12,7 @@ Documents move through `draft` → `posted` → `cancelled`. Posting sales, purc
 
 Company data is scoped to the authenticated user's company. Branch users are further scoped to their branch. Company-wide roles can see all branches of that company.
 
-Master data such as companies, branches, users, chart of accounts, journals, units, and categories is maintained in the Django admin (Unfold). The React app operates the day-to-day documents and reports listed below.
+Master data such as companies, branches, users, chart of accounts, journals, units, and categories is maintained in the Django admin (Unfold). The day-to-day documents and reports listed below are available through the REST API.
 
 ## Tech Stack
 
@@ -35,21 +35,6 @@ Django 6.0 requires Python 3.12 or newer.
 
 List and report filters are implemented with serializers and queryset parameters.
 
-### Frontend
-
-From `frontend/package.json`:
-
-| Area | Packages |
-| --- | --- |
-| UI | React 19, React DOM 19 |
-| Build | Vite 8, TypeScript 6, `@vitejs/plugin-react` |
-| Routing | React Router 7 |
-| Data / state | Axios, Zustand (persisted auth store) |
-| Feedback | `react-hot-toast` |
-| Lint | ESLint 9, `typescript-eslint`, React Hooks and React Refresh plugins |
-
-There is no CSS framework and no component library. Layout and pages use inline styles plus `src/index.css` and `src/styles/theme.ts`.
-
 ### Runtime services
 
 - PostgreSQL database.
@@ -61,41 +46,25 @@ There is no CSS framework and no component library. Layout and pages use inline 
 erp_system/
 ├── README.md
 ├── docs/                # all project documentation (see docs/README.md)
-├── backend/
-│   ├── manage.py
-│   ├── requirements.txt
-│   ├── .env.example
-│   ├── config/
-│   │   ├── settings.py
-│   │   ├── urls.py
-│   │   ├── asgi.py
-│   │   └── wsgi.py
-│   └── apps/
-│       ├── core/            # company, branch, sequences, audit, fiscal year, settings, dashboard
-│       ├── users/           # custom user, JWT auth, roles, permissions
-│       ├── partners/        # customers and suppliers
-│       ├── inventory/       # products, warehouses, stock documents, balances, reports
-│       ├── sales/           # sales invoices and posting/cancellation service
-│       ├── purchases/       # purchase invoices and posting/cancellation service
-│       ├── accounting/      # chart, journals, entries, payments, financial reports
-│       └── ai_assistant/    # PDF/DOCX upload, embeddings, FAISS, Q&A
-└── frontend/
-    ├── package.json
-    ├── vite.config.ts
-    ├── index.html
-    └── src/
-        ├── main.tsx
-        ├── App.tsx
-        ├── app/             # layout, protected routes, Zustand auth store
-        ├── components/      # navbar, sidebar, footer, shared MVP UI, Guard
-        ├── features/        # one folder per operational screen and its API client
-        ├── hooks/           # inactivity auto-logout
-        ├── lib/api/         # Axios client, endpoints, login, errors
-        ├── pages/           # login, users placeholder
-        └── styles/
+└── backend/
+    ├── manage.py
+    ├── requirements.txt
+    ├── .env.example
+    ├── config/
+    │   ├── settings.py
+    │   ├── urls.py
+    │   ├── asgi.py
+    │   └── wsgi.py
+    └── apps/
+        ├── core/            # company, branch, sequences, audit, fiscal year, settings, dashboard
+        ├── users/           # custom user, JWT auth, roles, permissions
+        ├── partners/        # customers and suppliers
+        ├── inventory/       # products, warehouses, stock documents, balances, reports
+        ├── sales/           # sales invoices and posting/cancellation service
+        ├── purchases/       # purchase invoices and posting/cancellation service
+        ├── accounting/      # chart, journals, entries, payments, financial reports
+        └── ai_assistant/    # PDF/DOCX upload, embeddings, FAISS, Q&A
 ```
-
-Frontend feature folders: `dashboard`, `partners`, `products`, `warehouses`, `stock-transactions`, `stock-balances`, `stock-movements`, `inventory` (reports), `sales-invoices`, `purchase-invoices`, `payments`, `accounting`, `ai-assistant`, `auth`.
 
 ## Implemented Modules & Features
 
@@ -130,13 +99,10 @@ Default API permission is authenticated. Login and token refresh are public. In 
 - `python manage.py setup_roles` creates Django groups: CompanyAdmin, BranchManager, SalesUser, SalesManager, PurchaseUser, PurchaseManager, InventoryUser, InventoryManager, Accountant, AccountingManager, Auditor, AIUser, AIAdmin.
 - Company-wide access: superuser, `system_admin`, `company_admin`, CompanyAdmin, AccountingManager, Auditor.
 - Action permissions gate posting and cancelling sales invoices, purchase invoices, payments, and stock transactions, and viewing accounting reports.
-- The React users page does not call `/api/auth/users/` yet, so in practice users are created in the admin.
 
 ### Partners
 
 `Partner` types: customer, supplier, or both. Codes are generated (`CUST-`, `SUP-`, `PRT-`). The API is a full viewset, plus `GET /api/partners/partners/customers/` and `GET /api/partners/partners/suppliers/`.
-
-The React partners page lists partners and shows counts. It does not create or edit them.
 
 ### Inventory
 
@@ -160,7 +126,7 @@ Reports:
 - `GET /api/inventory/reports/product-movements/` — posted movements, filterable by product, warehouse, date range, and transaction type. Branch users see their branch.
 - `GET /api/inventory/reports/warehouse-balances/` — current balances, filterable by warehouse, product, and low stock.
 
-React pages for products, warehouses, stock transactions, stock balances, and stock movements are searchable/filterable lists. Creating and posting stock documents is done through the API or admin. Product movement history and warehouse balances are filterable report pages.
+Creating and posting stock documents is done through the API or admin.
 
 ### Sales invoices
 
@@ -178,8 +144,6 @@ Journal on post (standard chart codes):
 - Credit Sales Revenue `4001`.
 - Debit Cost of Goods Sold `5001` and credit Inventory `1004` when stock COGS is greater than zero.
 
-The React flow is list, create draft, open details, add lines while draft, post, and cancel/reverse a posted invoice, with a link to the journal entry.
-
 ### Purchase invoices
 
 - Draft invoice, line items, post, cancel.
@@ -194,8 +158,6 @@ Journal on post:
 - Debit Inventory `1004` for the invoice total.
 - Credit Accounts Payable `2001` for the supplier.
 
-The React flow matches sales: list, create, details, add lines, post, cancel/reverse, journal drill-down.
-
 ### Payments
 
 - Types: `inbound` (customer receipt) and `outbound` (supplier payment).
@@ -209,8 +171,6 @@ The React flow matches sales: list, create, details, add lines, post, cancel/rev
 - Payments settle partner AR/AP at account level. They can also be allocated to specific invoices with `POST /api/accounting/payments/{id}/allocate/` (`invoice_id`, `invoice_type` = `sales` or `purchase`, `amount`). Rules: payment and invoice both posted, same company and partner, inbound payments only to sales invoices and outbound only to purchase invoices, and the amount cannot exceed the payment's unallocated balance or the invoice's outstanding balance. Requires CompanyAdmin, Accountant, or AccountingManager; branch-scoped users can only allocate to invoices of their branch.
 - Allocation writes no journal entry (the AR/AP posting already happened); it only tracks settlement. Invoices expose `amount_paid`, `amount_due`, and `payment_status` (`unpaid`, `partially_paid`, `paid`); their `status` stays `posted`. Payments expose `allocated_amount` and `unallocated_amount`.
 - Cancelling a payment or an invoice releases its allocations and reduces the invoices' `amount_paid` accordingly.
-
-The React payments page lists payments, creates a draft, posts it, cancels/reverses a posted payment, and links to the journal entry. Summary cards count received, paid, and draft payments.
 
 ### Accounting
 
@@ -249,10 +209,6 @@ API:
 
 All four reports accept `start_date` and `end_date`, use posted, non-deleted entries of the user's company only, and require an accounting-report role (CompanyAdmin, Accountant, AccountingManager, Auditor, or a company-wide user type / superuser). Branch-scoped users (Accountant) only see entries linked to their branch through a payment, invoice, or stock transaction; manual journal entries are company-wide only. A branch-scoped user with no branch gets 403.
 
-The React general ledger page calls that report and filters by date, account, and partner. The journal entry page is a detail view opened from invoices and payments.
-
-The sidebar still shows Trial Balance, Balance Sheet, and Income Statement as disabled “coming soon” items; the APIs exist but there are no React pages for them yet.
-
 ### Dashboard
 
 `GET /api/dashboard/summary/` returns, for posted documents in the user's company and branch scope:
@@ -265,8 +221,6 @@ The sidebar still shows Trial Balance, Balance Sheet, and Income Statement as di
 - suppliers payable (`posted purchases − posted outbound payments`)
 - low-stock balance count (`quantity <= reorder_point`)
 
-The React dashboard shows those metrics and also loads invoice, payment, and stock-balance lists for status counts and comparisons. Receivable and payable figures are operational summaries, not a full subledger.
-
 ### AI assistant
 
 Isolated from ERP posting. It does not write accounting, inventory, sales, or purchase records.
@@ -278,48 +232,10 @@ Isolated from ERP posting. It does not write accounting, inventory, sales, or pu
 
 Endpoints under `/api/ai-assistant/documents/`: list/create, `DELETE {id}/`, `POST {id}/process/`, `GET {id}/chunks/`, `POST {id}/search/`, `POST {id}/keyword-search/`, `POST {id}/ask/`.
 
-The React page uploads, processes, deletes, asks questions, and compares keyword vs semantic retrieval.
-
-### Frontend routes
-
-Public: `/login`.
-
-Protected (JWT in the Zustand store; Axios sends `Authorization: Bearer`):
-
-| Path | Page |
-| --- | --- |
-| `/` | Redirects to `/dashboard` |
-| `/dashboard` | Dashboard |
-| `/partners` | Partner list |
-| `/products` | Product list with search and type filter |
-| `/warehouses` | Warehouse list |
-| `/stock-transactions` | Stock document list |
-| `/stock-balances` | Balance list |
-| `/stock-movements` | Movement lines |
-| `/product-movements` | Product movement history report |
-| `/warehouse-balances` | Warehouse balance report |
-| `/purchase-invoices` | Purchase invoice list |
-| `/purchase-invoices/new` | Create draft |
-| `/purchase-invoices/:id` | Details, add lines, post, cancel |
-| `/sales-invoices` | Sales invoice list |
-| `/sales-invoices/new` | Create draft |
-| `/sales-invoices/:id` | Details, add lines, post, cancel |
-| `/payments` | Payments |
-| `/general-ledger` | General ledger |
-| `/accounting/journal-entries/:id` | Journal entry detail |
-| `/ai-assistant` | AI assistant |
-
-`AppLayout` logs the user out after 30 minutes without mouse, keyboard, click, scroll, or touch activity. That timer is independent of the API access-token lifetime (60 minutes) and of `SystemSetting.session_timeout_minutes` (default 60, stored for admin settings, not read by the React timer).
-
-`UsersPage` (`/src/pages/UsersPage.tsx`) is a static Arabic placeholder routed at `/users` for `system_admin` and `company_admin` user types. It does not call `/api/auth/users/` yet. `Guard` and `ProtectedRoute` check `user.user_type` from the auth store.
-
 ### Not implemented
 
-- React pages for the trial balance, balance sheet, and income statement (the APIs exist).
-- A React screen for payment allocation (the API exists).
+- A user interface (being redesigned; see the top of this file). The trial balance, balance sheet, income statement, payment allocation and user administration APIs exist.
 - Cash sales at invoice time.
-- Frontend create/edit screens for partners, products, warehouses, and stock documents.
-- A working users page (the user administration API exists).
 - Using product income/expense accounts, or purchase commission, in automatic journals.
 - Fiscal-year close. `FiscalYear` exists in the admin and is not enforced by posting services.
 - VAT calculation. `SystemSetting.default_vat_percentage` is stored and not applied to invoices.
@@ -401,7 +317,7 @@ python manage.py migrate
 python manage.py createsuperuser
 ```
 
-5. Run the API on port **9000**. The frontend uses `VITE_API_BASE_URL` (see `frontend/.env.example`) and defaults to `http://127.0.0.1:9000/api`.
+5. Run the API on port **9000**.
 
 ```powershell
 python manage.py runserver 9000
@@ -410,18 +326,6 @@ python manage.py runserver 9000
 6. In `/admin/`, create a company, branch, and a non-superuser linked to that company (and branch, unless the user is a company-wide admin). Assign the role groups that match the work they should post or cancel. The standard chart of accounts is created automatically when a company is created (migration `0005` seeded companies that already existed); posting looks up codes `1001`–`1004`, `2001`, `4001`, and `5001`.
 
 API docs (when `DEBUG=True`): [http://127.0.0.1:9000/api/docs/](http://127.0.0.1:9000/api/docs/).
-
-### Frontend
-
-```powershell
-cd frontend
-npm install
-npm run dev
-```
-
-Vite’s default dev server is [http://localhost:5173](http://localhost:5173). `npm run build` runs `tsc -b` and then the production build. `npm run lint` runs ESLint.
-
-Sign in with the email and password of a user that has a company. The access token is stored by Zustand and sent on later API calls.
 
 ### AI assistant
 
