@@ -482,12 +482,12 @@ The fake LLM is what makes most tests fast and deterministic; the real model is 
 
 | # | Item | Proposed handling | Owner |
 | --- | --- | --- | --- |
-| 1 | Gunicorn 30 s default timeout in `railway.toml` | Set `--timeout 150 --workers 2 --threads 4` in Compose and Railway | Integration |
+| 1 | Gunicorn 30 s default timeout in `railway.toml` | Set `--timeout 150 --workers 2 --threads 4` in Compose and Railway. **Done for Compose** (`backend/Dockerfile`); `railway.toml` still open | Integration |
 | 2 | No company time zone / per-company currency | Settings for this release (§5.3); roadmap item | Backend |
 | 3 | Dashboard logic inside the view | Extract to `apps/core/services/dashboard.py`, behavior-preserving, with a test | Backend |
 | 4 | `EntityRef` change to the tool catalog | Team decision; update catalog to v0.2 | Team |
 | 5 | Grammar support for unions in Ollama `format` | Week 3 spike; flat-params fallback (ADR-0003) | AI |
-| 6 | No Docker Compose file in the repo yet | Add in Week 3 with `db`, `ollama`, `backend`, `frontend` | Integration |
+| 6 | No Docker Compose file in the repo yet | **Done** for `db`, `ollama` (+ one-shot model pull), `backend`; GPU override in `docker-compose.gpu.yml`. `frontend` is added when the new UI exists | Integration |
 | 7 | `index.html` is `lang="en"`; font has no Arabic glyphs | Fix in the Week 5 RTL spike (ADR-0002) | Frontend |
 | 8 | CPU latency may approach 120 s on multi-step items | Measure in bake-off; §4.3 and KV-cache ordering reduce calls; SSE as fallback ADR | AI |
 | 9 | SRS open item 5 (product-margin helper) | Not decided here; stays out of scope unless the team agrees a backend change | Team |

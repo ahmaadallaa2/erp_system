@@ -66,6 +66,15 @@ Tests must run with `DEBUG=False` (as CI does): some security tests assume produ
 
 Do not create or change frontend code unless the team asks for it explicitly.
 
+Full stack in Docker (from the repo root; CPU only, as in the demo):
+
+```bash
+cp .env.example .env     # set DB_PASSWORD and SECRET_KEY
+docker compose up -d --build
+curl http://localhost:9000/health/
+# with an NVIDIA GPU: docker compose -f docker-compose.yml -f docker-compose.gpu.yml up -d --build
+```
+
 ## Working rules
 
 - **Never commit to `main` directly.** Create a branch (`feat/…`, `fix/…`, `docs/…`, `chore/…`), open a PR with `gh pr create`, and squash-merge.
