@@ -4,7 +4,7 @@ Guidance for Claude Code in this repository. Read this first, then the documents
 
 ## What this repo is
 
-Wethaq (وثاق) is a multi-company, multi-branch ERP (Django + DRF backend, React frontend). It is also an AI Engineering graduation project at New Mansoura University (team of four, leader Ahmed Alaa, supervisor Dr. Hesham Elkady).
+Wethaq (وثاق) is a multi-company, multi-branch ERP with a Django + DRF backend. There is no frontend in the repo right now: the old React prototype was removed (kept at tag `v0-prototype`) and a new UI is being designed in Figma by another team member. It is also an AI Engineering graduation project at New Mansoura University (team of four, leader Ahmed Alaa, supervisor Dr. Hesham Elkady).
 
 The graduation work adds a **conversational analytics agent**: a new Django app `analytics_agent` that answers Arabic/English questions about ERP data by calling validated, read-only tools, then returns grounded numbers and an automatic chart.
 
@@ -29,7 +29,7 @@ These come from the proposal, SRS and ADRs. Do not break them, even if asked cas
 - **Read-only.** No tool writes data. Tools run inside a read-only transaction.
 - **Scope comes from the JWT only** (company, branch, role). Never from the question or the LLM output.
 - **Reuse the ERP's service layer and scoping helpers.** Do not re-implement reports or authorization.
-- **Contribution boundary:** new code lives only in `backend/apps/analytics_agent/` and `frontend/src/features/analytics/`. Do **not** modify `backend/apps/ai_assistant/` (the existing document RAG).
+- **Contribution boundary:** new backend code lives only in `backend/apps/analytics_agent/`. Do **not** modify `backend/apps/ai_assistant/` (the existing document RAG).
 - **Local model only** for development and all evaluation (ADR-0001): Ollama, `qwen3:8b`, `think: false`, temperature 0, fixed seed, `num_ctx` 8192. A cloud model is a demo fallback with synthetic data only, and is off by default (`ANALYTICS_ALLOW_CLOUD=false`).
 - Forecasting and anomaly detection are stretch goals, not to be started before the Week 11 gate.
 
@@ -39,7 +39,6 @@ These come from the proposal, SRS and ADRs. Do not break them, even if asked cas
 backend/            Django 6 project (Python 3.12)
   config/           settings.py reads backend/.env
   apps/             core, users, partners, inventory, sales, purchases, accounting, ai_assistant
-frontend/           React 19 + TypeScript + Vite
 docs/               all documentation (see docs/README.md)
 ```
 
@@ -65,13 +64,7 @@ python manage.py migrate
 
 Tests must run with `DEBUG=False` (as CI does): some security tests assume production settings, which are fixed when Django starts.
 
-Frontend (from `frontend/`):
-
-```bash
-npm run dev      # http://localhost:5173
-npm run build    # tsc -b && vite build
-npm run lint
-```
+Do not create or change frontend code unless the team asks for it explicitly.
 
 ## Working rules
 
