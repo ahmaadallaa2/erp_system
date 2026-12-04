@@ -5,7 +5,7 @@
 ' sources: architecture.md §5.1 (steps 1–13), §5.2 (outcomes), §6 (grounding), §3.1 (budgets); ADR-0003 decisions 3–7; srs.md FR-01..FR-17, FR-24, NFR-06, NFR-07
 ' verified-at: 8bf0922 (2026-12-03)
 ' requirements: FR-01, FR-03, FR-06..FR-17, FR-24, NFR-06, NFR-07
-' proposed: OI-05 (explanation fallback), OI-06 (plan field final), OI-12 (three kinds of validator result) — see architecture.md §16.1
+' decided 2026-12-04: OI-05 (explanation fallback), OI-06 (plan field final), OI-12 (three kinds of validator result) — see architecture.md §16.1
 
 title Wethaq — Answering a question: activity and outcomes (Target)
 skinparam shadowing false
@@ -91,12 +91,12 @@ if (Outcome already decided?) then (no)
         :**answered**
         explanation_source = template;
       endif
-    else (no «proposed»)
+    else (no, OI-05)
       :**answered**
       explanation_source = template
       error_code = explanation_failed;
     endif
-  else (no «proposed»)
+  else (no, OI-05)
     :**answered**
     explanation_source = template;
   endif
@@ -113,6 +113,6 @@ legend bottom
   Every path that reaches the orchestrator ends in exactly one outcome:
   answered · clarification · refused · not_available · failed (architecture §5.2).
   Only "answered" shows numbers, and every number comes from tool facts or derived values (FR-13).
-  «proposed» and the validator kinds, final and answer rules: OI-05, OI-06, OI-12 (architecture.md §16.1).
+  Validator kinds, the final and answer rules and the explanation fallback: OI-05, OI-06, OI-12 (architecture.md §16.1).
 endlegend
 @enduml

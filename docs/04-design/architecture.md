@@ -14,7 +14,7 @@
 
 This document describes **how** the graduation release is built. The SRS says **what** it must do; requirement IDs (FR-xx, NFR-xx) refer to it. Detailed AI-layer prompts and the visualization rules catalogue will go into `ai-layer.md`; UI foundations into `design-system.md`.
 
-**Changes in 0.2 (DOC-05, 2026-12-04):** all inline diagrams replaced by the generated diagrams in [diagrams/](diagrams/README.md); new deployment views (§3.2) and data contracts (§4.4); validator result kinds, the plan field `final` and the explanation fallback in §5.1; `run_id` removed from the API and the data model (§8, §9); two new trust-boundary rows (§12); the open items found while drawing are listed in §16.1. Items marked «proposed» still need team agreement.
+**Changes in 0.2 (DOC-05, 2026-12-04):** all inline diagrams replaced by the generated diagrams in [diagrams/](diagrams/README.md); new deployment views (§3.2) and data contracts (§4.4); validator result kinds, the plan field `final` and the explanation fallback in §5.1; `run_id` removed from the API and the data model (§8, §9); two new trust-boundary rows (§12); the open items found while drawing are listed in §16.1. All design changes listed in §16.1 as decided were agreed by the team on 2026-12-04.
 
 ---
 
@@ -167,15 +167,15 @@ This needs a catalog update (v0.2) and team agreement; it does not change any re
 | 2 | Language | `resolvers.detect_language` | Share of Arabic-script letters; stored on the turn and used for the reply (FR-02) |
 | 3 | Context | Orchestrator | Last 5 turns of the same conversation: question, plan and resolved params, **not** facts (keeps the prompt small) |
 | 4 | Plan | LLM | JSON Schema-constrained (ADR-0003). Stable system prompt first, then tool list, then context, then question (Ollama KV-cache reuse) |
-| 5 | Validate | Validator | L1 parse (guaranteed by the grammar) → L2 Pydantic per tool → L3 semantics: tool exists, permission, `Period` resolved, `EntityRef` resolved (through `lookup_entity`, read-only, OI-17), budget ≤ 3 calls, injected scope keys dropped and logged (FR-07–FR-10). The result has one of three kinds «proposed OI-12»: **valid**; **repairable error** (types, ranges, unknown tool, `answer` before any facts) → step 6; **terminal verdict** (no permission → `refused`; 0 or several entity matches or a missing period → `clarification`) |
+| 5 | Validate | Validator | L1 parse (guaranteed by the grammar) → L2 Pydantic per tool → L3 semantics: tool exists, permission, `Period` resolved, `EntityRef` resolved (through `lookup_entity`, read-only, OI-17), budget ≤ 3 calls, injected scope keys dropped and logged (FR-07–FR-10). The result has one of three kinds (OI-12): **valid**; **repairable error** (types, ranges, unknown tool, `answer` before any facts) → step 6; **terminal verdict** (no permission → `refused`; 0 or several entity matches or a missing period → `clarification`) |
 | 6 | Repair | Orchestrator | Repairable errors only: one repair call with the validation errors; still invalid → structured failure (FR-06) |
 | 7 | Execute | Tool | `transaction.atomic()` + `SET TRANSACTION READ ONLY` + `SET LOCAL statement_timeout = '10s'` (FR-12, NFR-07) |
-| 8 | Re-plan | LLM | Only when the plan says `final = false` «proposed OI-06» and budget remains; total LLM planning calls ≤ 3. A plan with `final = false` and no budget left → `failed` |
+| 8 | Re-plan | LLM | Only when the plan says `final = false` (OI-06) and budget remains; total LLM planning calls ≤ 3. A plan with `final = false` and no budget left → `failed` |
 | 9 | Derive | Orchestrator | Server computes derived numbers the explanation may need (totals, share %, change vs previous period) and adds them to the facts as `derived` |
 | 10 | Visualize | `viz/planner` | Rules → `VizSpec` (Section 7) |
-| 11 | Explain | LLM | Free text, 2–4 sentences, question language, prompt contains only the compact facts + derived values (FR-22). If the call fails or no time is left: template explanation, `error_code = explanation_failed` «proposed OI-05» |
+| 11 | Explain | LLM | Free text, 2–4 sentences, question language, prompt contains only the compact facts + derived values (FR-22). If the call fails or no time is left: template explanation, `error_code = explanation_failed` (OI-05) |
 | 12 | Ground | `grounding` | Section 6. Pass → LLM text; fail → deterministic template text, flagged in the trace (FR-13) |
-| 13 | Trace | Orchestrator | Single write in `finally` (ADR-0004), including the derived values and any clarification with its candidates «proposed OI-13» |
+| 13 | Trace | Orchestrator | Single write in `finally` (ADR-0004), including the derived values and any clarification with its candidates (OI-13) |
 
 ### 5.2 Outcomes
 
@@ -300,7 +300,7 @@ No PUT/PATCH/DELETE on traces (NFR-11). The evaluation harness uses no special h
 
 Constraints and indexes: unique `(conversation, turn_index)`; index `(company, created_at)`. Append-only trigger on `AgentTurn` and `ToolCallRecord`. `run_id` was removed (OI-03, decided).
 
-Proposed in DOC-05 (shown in Figure 9.1): trace models are plain `models.Model` with a UUID key, not `BaseModel`, which writes `AuditLog` rows and `updated_*` on every save (OI-07); trace FKs use `on_delete=PROTECT` (OI-08); `AgentTurn.branch_id` records the scope used (OI-09); `UNIQUE (turn_id, seq)` and `status` ∈ {ok, error, timeout, denied} (OI-10); `AgentTurn.derived` and `AgentTurn.clarification` (OI-13); the trigger also covers `TRUNCATE` and `turn_index` is allocated with `select_for_update` (OI-15).
+Decided in DOC-05 (shown in Figure 9.1): trace models are plain `models.Model` with a UUID key, not `BaseModel`, which writes `AuditLog` rows and `updated_*` on every save (OI-07); trace FKs use `on_delete=PROTECT` (OI-08); `AgentTurn.branch_id` records the scope used (OI-09); `UNIQUE (turn_id, seq)` and `status` ∈ {ok, error, timeout, denied} (OI-10); `AgentTurn.derived` and `AgentTurn.clarification` (OI-13); the trigger also covers `TRUNCATE` and `turn_index` is allocated with `select_for_update` (OI-15).
 
 ---
 
@@ -362,7 +362,7 @@ A static check in CI fails if `analytics_agent` contains `cursor(`, `.raw(` or `
 | `ANALYTICS_MODEL` / `ANALYTICS_MODEL_DIGEST` | `qwen3:8b` / pinned after bake-off | ADR-0001 |
 | `ANALYTICS_NUM_CTX` | `8192` | Prompt + schema fit |
 | `ANALYTICS_DEFAULT_TIMEZONE` | `Asia/Riyadh` | FR-04, SRS A-4 |
-| `ANALYTICS_FIXED_TODAY` | unset | Evaluation settings only: fixed "today" for every default date, so relative dates are reproducible «proposed OI-11» |
+| `ANALYTICS_FIXED_TODAY` | unset | Evaluation settings only: fixed "today" for every default date, so relative dates are reproducible (OI-11) |
 | `ANALYTICS_MAX_TOOL_CALLS` | `3` | FR-10 |
 | `ANALYTICS_TOOL_TIMEOUT_S` / `_LLM_TIMEOUT_S` / `_QUESTION_TIMEOUT_S` | `10` / `60` / `120` | NFR-07 |
 | `ANALYTICS_CONTEXT_TURNS` | `5` | FR-03 |
@@ -421,7 +421,7 @@ The fake LLM is what makes most tests fast and deterministic; the real model is 
 
 ### 16.1 Open items found while drawing the diagrams (DOC-05)
 
-Found while drawing and in the independent review of the diagrams (2026-12-04). "Decided" items were agreed by the team leader on 2026-12-04; "Proposed" items need team agreement and then go into the ADRs named in the last column; "Open" items still need a decision. Diagrams cite these numbers as `OI-nn`.
+Found while drawing and in the independent review of the diagrams (2026-12-04). "Decided" items were agreed by the team on 2026-12-04 and are recorded in the ADRs named in the last column (ADR-0003 and ADR-0004 Amendment 1); "Open" items still need a decision. Diagrams cite these numbers as `OI-nn`.
 
 | # | Item | Proposal | Status | Affects |
 | --- | --- | --- | --- | --- |
@@ -429,18 +429,18 @@ Found while drawing and in the independent review of the diagrams (2026-12-04). 
 | OI-02 | First start downloads the Ollama model and the Hugging Face embedding model | Pre-warm the `ollama` and `hf-cache` volumes before demo day | Open | deploy-demo, ADR-0005 |
 | OI-03 | Harness location, trace export and `run_id` | Harness runs inside the backend container (`manage.py`): API at `localhost:8000`, Ollama at `ollama:11434` for B1, trace export by `turn_id` with a hash manifest. `run_id` column, index and filter are removed. `evaluation/` moves under `backend/`, because the image is built from `./backend` | **Decided** | c4-1, c4-2, eval-pipeline, erd-traces, architecture §8/§9 |
 | OI-04 | `~/wethaq-infra/docker-compose.yml` on the server is not in git | Add it under `infra/dev-server/` | Open | deploy-dev |
-| OI-05 | Explanation call fails, or no time is left, after the tools succeeded | Answer with the template explanation; `error_code = explanation_failed` | Proposed | act-ask-outcomes, seq-ask-failures |
-| OI-06 | When does the orchestrator re-plan? | Plan field `final` (default `true`); re-plan only if `final = false` and budget remains; `answer` is valid only after observations | Proposed | class-contracts, act, seq, ADR-0003 |
-| OI-07 | Trace model base class | Plain `models.Model` with a UUID key (like `DocumentChunk`), not `BaseModel`, which writes `AuditLog` and `updated_*` on every save | Proposed | erd-traces |
-| OI-08 | Foreign keys from trace tables | `on_delete=PROTECT` (User is hard-deleted and `User.company` is `CASCADE`) | Proposed | erd-traces |
-| OI-09 | Trace does not record the scope used | `AgentTurn.branch_id`: snapshot of `ToolContext.branch` (null for company-wide users) | Proposed | erd-traces |
-| OI-10 | Tool-call records | `UNIQUE (turn_id, seq)`; `status` ∈ {ok, error, timeout, denied} | Proposed | erd-traces |
-| OI-11 | Relative dates during evaluation depend on the run day | Server setting `ANALYTICS_FIXED_TODAY`, honored only in evaluation settings, used by every default date | Proposed | eval-pipeline |
-| OI-12 | Validator results | Three kinds: `valid`; `repairable error` (types, ranges, unknown tool, `answer` before observations) → one repair; `terminal verdict` (permission → refused; 0 or several entity matches, missing period → clarification) | Proposed | act, seq-ask-failures, architecture §5.1 |
-| OI-13 | Values not stored in the trace | `AgentTurn.derived` (grounding allow-list) and `AgentTurn.clarification` (text + candidates, for the next turn) | Proposed | erd-traces, class-contracts |
-| OI-14 | `facts_sha256` overstated in ADR-0004 | It detects accidental change only; tamper evidence comes from the hash manifest written at export (OI-03) | Proposed | erd-traces, ADR-0004 |
-| OI-15 | Append-only gaps | Trigger also `BEFORE TRUNCATE`; allocate `turn_index` with `select_for_update` (concurrent asks); the purge variable guards against accidents, not against the app's own DB role | Proposed | erd-traces, ADR-0004 |
+| OI-05 | Explanation call fails, or no time is left, after the tools succeeded | Answer with the template explanation; `error_code = explanation_failed` | **Decided** | act-ask-outcomes, seq-ask-failures |
+| OI-06 | When does the orchestrator re-plan? | Plan field `final` (default `true`); re-plan only if `final = false` and budget remains; `answer` is valid only after observations | **Decided** | class-contracts, act, seq, ADR-0003 |
+| OI-07 | Trace model base class | Plain `models.Model` with a UUID key (like `DocumentChunk`), not `BaseModel`, which writes `AuditLog` and `updated_*` on every save | **Decided** | erd-traces |
+| OI-08 | Foreign keys from trace tables | `on_delete=PROTECT` (User is hard-deleted and `User.company` is `CASCADE`) | **Decided** | erd-traces |
+| OI-09 | Trace does not record the scope used | `AgentTurn.branch_id`: snapshot of `ToolContext.branch` (null for company-wide users) | **Decided** | erd-traces |
+| OI-10 | Tool-call records | `UNIQUE (turn_id, seq)`; `status` ∈ {ok, error, timeout, denied} | **Decided** | erd-traces |
+| OI-11 | Relative dates during evaluation depend on the run day | Server setting `ANALYTICS_FIXED_TODAY`, honored only in evaluation settings, used by every default date | **Decided** | eval-pipeline |
+| OI-12 | Validator results | Three kinds: `valid`; `repairable error` (types, ranges, unknown tool, `answer` before observations) → one repair; `terminal verdict` (permission → refused; 0 or several entity matches, missing period → clarification) | **Decided** | act, seq-ask-failures, architecture §5.1 |
+| OI-13 | Values not stored in the trace | `AgentTurn.derived` (grounding allow-list) and `AgentTurn.clarification` (text + candidates, for the next turn) | **Decided** | erd-traces, class-contracts |
+| OI-14 | `facts_sha256` overstated in ADR-0004 | It detects accidental change only; tamper evidence comes from the hash manifest written at export (OI-03) | **Decided** | erd-traces, ADR-0004 |
+| OI-15 | Append-only gaps | Trigger also `BEFORE TRUNCATE`; allocate `turn_index` with `select_for_update` (concurrent asks); the purge variable guards against accidents, not against the app's own DB role | **Decided** | erd-traces, ADR-0004 |
 | OI-16 | How the frontend is served | nginx serves the React build and proxies `/api/` to the backend (one origin, no CORS) | **Decided** | c4-2, deploy-demo |
-| OI-17 | Entity lookup during validation | Resolvers call `lookup_entity` (helper tool), so it runs read-only with the 10 s timeout | Proposed | c4-3, sequences |
+| OI-17 | Entity lookup during validation | Resolvers call `lookup_entity` (helper tool), so it runs read-only with the 10 s timeout | **Decided** | c4-3, sequences |
 | OI-18 | ADR-0001 and architecture §3 tell Mac developers to run Ollama natively; dev-environment.md uses the shared server | Reconcile the docs (server by default, native Ollama as an offline option) | Open | ADR-0001, architecture §3 |
 | OI-19 | Demo-day deployment | ADR-0005: server with GPU over Tailscale, Mac fallback, recorded video | Open | deploy-demo |

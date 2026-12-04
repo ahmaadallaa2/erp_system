@@ -11,7 +11,7 @@ config:
 %% sources: graduation-proposal.md §8.1–8.5, D2, D8, D10, D11, D12; srs.md FR-27..FR-33, NFR-07, NFR-10; architecture.md §4.1 (evaluation/), §5.3 (injectable today), §8; ADR-0001; ADR-0004
 %% verified-at: 8bf0922 (2026-12-03)
 %% requirements: FR-24, FR-27..FR-33, NFR-04, NFR-07, NFR-10
-%% decided: OI-03 (harness inside the backend container, export by turn_id with a hash manifest, no run_id). Proposed: OI-11 (fixed "today" setting). B1 / B2 details belong to the evaluation design doc.
+%% decided: OI-03 (harness inside the backend container, export by turn_id with a hash manifest, no run_id). Decided 2026-12-04: OI-11 (fixed "today" setting). B1 / B2 details belong to the evaluation design doc.
 flowchart TB
     subgraph DATA["1 · Data (FR-27..FR-29)"]
         GEN["<b>Synthetic data generator</b><br/>manage.py command · fixed seed"]
@@ -27,7 +27,7 @@ flowchart TB
     end
 
     subgraph RUN["3 · Runs inside the backend container (FR-31, FR-32) — one command"]
-        TODAY["<b>Backend in evaluation settings</b><br/>ANALYTICS_FIXED_TODAY «proposed OI-11»<br/>used by every default date"]
+        TODAY["<b>Backend in evaluation settings</b><br/>ANALYTICS_FIXED_TODAY (OI-11)<br/>used by every default date"]
         HAR["<b>Harness</b><br/>test users per role and company"]
         B3["<b>B3 · full agent</b><br/>POST /api/analytics/ask/ (localhost:8000)"]
         B1["<b>B1 · LLM without tools</b><br/>ollama:11434 · same model and digest"]

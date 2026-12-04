@@ -7,7 +7,7 @@
 '          backend/apps/users/models/user.py:39-53 (company CASCADE, branch SET_NULL), backend/apps/ai_assistant/models/document.py:115 (UUID key)
 ' verified-at: 8bf0922 (2026-12-03)
 ' requirements: FR-03, FR-13, FR-15, FR-23..FR-25, FR-31, NFR-02, NFR-05, NFR-10, NFR-11
-' changes to architecture §9: run_id removed (OI-03, decided); proposed OI-07, OI-08, OI-09, OI-10, OI-13, OI-14, OI-15 — see architecture.md §16.1
+' changes to architecture §9: run_id removed (OI-03); decided 2026-12-04: OI-07, OI-08, OI-09, OI-10, OI-13, OI-14, OI-15 — see architecture.md §16.1
 
 title Wethaq — Trace tables (analytics_agent, Target)
 hide circle
@@ -52,7 +52,7 @@ package "analytics_agent (Target)" {
     * conversation_id : uuid <<FK>>
     * company_id : uuid <<FK>>
     * user_id : uuid <<FK>>
-    branch_id : uuid <<FK>> «proposed OI-09»
+    branch_id : uuid <<FK>> (OI-09)
     * turn_index : integer
     .. question ..
     * question : text
@@ -62,8 +62,8 @@ package "analytics_agent (Target)" {
       refused, not_available, failed}
     intent : varchar  {kpi, trend, comparison,
       composition, distribution, table}
-    derived : jsonb «proposed OI-13»
-    clarification : jsonb  (text + candidates) «proposed OI-13»
+    derived : jsonb (OI-13)
+    clarification : jsonb  (text + candidates) (OI-13)
     viz_spec : jsonb
     answer_text : text
     explanation_source : varchar  {llm, template}
@@ -90,7 +90,7 @@ package "analytics_agent (Target)" {
     * tool_name : varchar
     params_proposed : jsonb  (from the LLM)
     params_resolved : jsonb  (after validation)
-    * status : varchar  {ok, error, timeout, denied} «proposed OI-10»
+    * status : varchar  {ok, error, timeout, denied} (OI-10)
     facts : jsonb
     facts_sha256 : char(64)
     row_count : integer
@@ -128,7 +128,7 @@ note right of turn
 end note
 
 note right of call
-  UNIQUE (turn_id, seq) «proposed OI-10»
+  UNIQUE (turn_id, seq) (OI-10)
   facts_sha256: SHA-256 of the canonical JSON of facts.
   Detects accidental change only: it sits in the same row.
   Tamper evidence = hash manifest written at export «OI-03, OI-14».
@@ -136,9 +136,9 @@ note right of call
 end note
 
 legend bottom
-  * = NOT NULL. Trace FKs to Company, Branch, User and Conversation use on_delete=PROTECT «proposed OI-08»:
+  * = NOT NULL. Trace FKs to Company, Branch, User and Conversation use on_delete=PROTECT (OI-08):
   User is hard-deleted and User.company is CASCADE, which would otherwise try to delete append-only rows.
-  Trace models are plain models.Model with a UUID key, like DocumentChunk «proposed OI-07»:
+  Trace models are plain models.Model with a UUID key, like DocumentChunk (OI-07):
   BaseModel would add updated_at / updated_by and write an AuditLog row on every save.
   Never stored: credentials, API keys, JWTs, full prompt text (prompt_version only), NFR-02.
 endlegend
