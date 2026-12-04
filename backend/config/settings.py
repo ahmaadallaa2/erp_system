@@ -143,6 +143,9 @@ INSTALLED_APPS = [
     'apps.accounting',
     'apps.sales',
     'apps.ai_assistant',
+
+    # Evaluation tooling (synthetic data generator, later the harness; OI-03)
+    'evaluation',
 ]
 
 # -----------------------------------------------------------------------------

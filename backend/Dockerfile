@@ -20,9 +20,14 @@ COPY . .
 # Static files are collected at build time; this needs no database and no real secret.
 RUN SKIP_DOTENV=True DEBUG=True SECRET_KEY=build-only python manage.py collectstatic --noinput
 
+# Commit of the code in this image, recorded in synthetic dataset manifests (spec F-17).
+# The build context has no .git: pass --build-arg GIT_COMMIT=$(git rev-parse HEAD).
+ARG GIT_COMMIT=unknown
+ENV GIT_COMMIT=${GIT_COMMIT}
+
 RUN useradd --create-home --uid 1000 app \
- && mkdir -p /app/media /app/.cache/huggingface \
- && chown -R app:app /app/media /app/.cache
+ && mkdir -p /app/media /app/.cache/huggingface /app/evaluation/datasets \
+ && chown -R app:app /app/media /app/.cache /app/evaluation/datasets
 USER app
 
 EXPOSE 8000
