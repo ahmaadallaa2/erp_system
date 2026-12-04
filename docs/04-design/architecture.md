@@ -8,7 +8,7 @@
 | Owner | Ahmed Alaa Mahmoud Abdeldayem (Team Leader) |
 | Status | Draft, for team review |
 | Diagrams | [diagrams/README.md](diagrams/README.md): 13 diagrams, text sources in `diagrams/source/`, embedded below |
-| Inputs | [Proposal v2.1](../00-proposal/graduation-proposal.md) · [SRS](../02-requirements/srs.md) · [Tool catalog](../02-requirements/tool-catalog.md) · [API reference](../03-as-is/api-reference.md) |
+| Inputs | [Proposal v2.1](../00-proposal/graduation-proposal.md) · [SRS v1.0](../02-requirements/srs.md) · [Tool catalog v0.2](../02-requirements/tool-catalog.md) · [API reference](../03-as-is/api-reference.md) · [Generator spec](synthetic-data-generator.md) |
 | Decisions | [ADR-0001 LLM](../adr/0001-local-llm-model.md) · [ADR-0002 Charts](../adr/0002-chart-library.md) · [ADR-0003 Structured output](../adr/0003-structured-output.md) · [ADR-0004 Traces](../adr/0004-trace-storage.md) |
 | Verified against code | `erp_system` commit `8bf0922` (2026-12-03) |
 
@@ -127,13 +127,13 @@ class ToolContext:                   # built ONLY from request.user, never from 
 - **Output** is serialized with the same DRF serializers the endpoints use where they exist, so tool facts equal API responses. Decimals are strings.
 - The **registry** is the single list of tools (NFR-09). The prompt's tool list and the JSON Schema are generated from it.
 
-### 4.3 Proposed change to the tool catalog: entity references
+### 4.3 Change to the tool catalog: entity references (accepted)
 
 The catalog makes `lookup_entity` a tool that the agent calls before, for example, `sales_summary`. On CPU, that costs a whole extra LLM round trip (10–30 s) for most entity questions.
 
 **Proposal:** entity parameters accept an `EntityRef` that is **either** a UUID **or** `{ "name": "..." }`. The validator resolves names deterministically with the same lookup helper (name, code or SKU, company-scoped). Exactly one match → the UUID is used and shown in provenance; zero or several matches → `clarify` with the candidates (FR-05, FR-15). `lookup_entity` stays in the catalog for direct "do we have a customer called X?" questions.
 
-This needs a catalog update (v0.2) and team agreement; it does not change any requirement.
+**Accepted 2026-12-04** and specified in [tool catalog v0.2](../02-requirements/tool-catalog.md) (*Entity references* and the `lookup_entity` matching rules: normalization, three tiers, the first tier with a match decides).
 
 ---
 
@@ -362,7 +362,7 @@ A static check in CI fails if `analytics_agent` contains `cursor(`, `.raw(` or `
 | `ANALYTICS_MODEL` / `ANALYTICS_MODEL_DIGEST` | `qwen3:8b` / pinned after bake-off | ADR-0001 |
 | `ANALYTICS_NUM_CTX` | `8192` | Prompt + schema fit |
 | `ANALYTICS_DEFAULT_TIMEZONE` | `Asia/Riyadh` | FR-04, SRS A-4 |
-| `ANALYTICS_FIXED_TODAY` | unset | Evaluation settings only: fixed "today" for every default date, so relative dates are reproducible (OI-11) |
+| `ANALYTICS_FIXED_TODAY` | unset | Evaluation and demo settings: fixed "today" for every default date, so relative dates are reproducible (OI-11). Must equal the dataset manifest's `fixed_today` (2026-11-15 for `wethaq-syn-v1`); the demo UI shows "data as of" this date (generator spec S-09, 2026-12-04) |
 | `ANALYTICS_MAX_TOOL_CALLS` | `3` | FR-10 |
 | `ANALYTICS_TOOL_TIMEOUT_S` / `_LLM_TIMEOUT_S` / `_QUESTION_TIMEOUT_S` | `10` / `60` / `120` | NFR-07 |
 | `ANALYTICS_CONTEXT_TURNS` | `5` | FR-03 |
@@ -400,7 +400,7 @@ The fake LLM is what makes most tests fast and deterministic; the real model is 
 | FR-14–FR-17 | §5.2 |
 | FR-18–FR-21 | §7, ADR-0002, §11 |
 | FR-23–FR-26 | §8, §9, ADR-0004 |
-| FR-27–FR-33 | `backend/evaluation/` and the data generator; [eval-pipeline](diagrams/source/eval-pipeline.mmd); detailed in the evaluation design doc (to be written) |
+| FR-27–FR-33 | `backend/evaluation/`; data generator: [synthetic-data-generator.md](synthetic-data-generator.md); [eval-pipeline](diagrams/source/eval-pipeline.mmd); benchmark, gold and harness in the evaluation design doc (to be written) |
 | NFR-01–NFR-12 | §12, §13, §3, ADR-0001 |
 
 ---
@@ -412,12 +412,12 @@ The fake LLM is what makes most tests fast and deterministic; the real model is 
 | 1 | Gunicorn 30 s default timeout in `railway.toml` | Set `--timeout 150 --workers 2 --threads 4` in Compose and Railway. **Done for Compose** (`backend/Dockerfile`); `railway.toml` still open | Integration |
 | 2 | No company time zone / per-company currency | Settings for this release (§5.3); roadmap item | Backend |
 | 3 | Dashboard logic inside the view | Extract to `apps/core/services/dashboard.py`, behavior-preserving, with a test | Backend |
-| 4 | `EntityRef` change to the tool catalog | Team decision; update catalog to v0.2 | Team |
+| 4 | `EntityRef` change to the tool catalog | **Done**: accepted 2026-12-04, tool catalog v0.2 | Team |
 | 5 | Grammar support for unions in Ollama `format` | Week 3 spike; flat-params fallback (ADR-0003) | AI |
 | 6 | No Docker Compose file in the repo yet | **Done** for `db`, `ollama` (+ one-shot model pull), `backend`; GPU override in `docker-compose.gpu.yml`. `frontend` is added when the new UI exists | Integration |
 | 7 | `index.html` is `lang="en"`; font has no Arabic glyphs | Fix in the Week 5 RTL spike (ADR-0002) | Frontend |
 | 8 | CPU latency may approach 120 s on multi-step items | Measure in bake-off; §4.3 and KV-cache ordering reduce calls; SSE as fallback ADR | AI |
-| 9 | SRS open item 5 (product-margin helper) | Not decided here; stays out of scope unless the team agrees a backend change | Team |
+| 9 | SRS open item 5 (product-margin helper) | **Decided 2026-12-04**: not in this release; answered with FR-17 (SRS v1.0 §8) | Team |
 
 ### 16.1 Open items found while drawing the diagrams (DOC-05)
 
@@ -435,7 +435,7 @@ Found while drawing and in the independent review of the diagrams (2026-12-04). 
 | OI-08 | Foreign keys from trace tables | `on_delete=PROTECT` (User is hard-deleted and `User.company` is `CASCADE`) | **Decided** | erd-traces |
 | OI-09 | Trace does not record the scope used | `AgentTurn.branch_id`: snapshot of `ToolContext.branch` (null for company-wide users) | **Decided** | erd-traces |
 | OI-10 | Tool-call records | `UNIQUE (turn_id, seq)`; `status` ∈ {ok, error, timeout, denied} | **Decided** | erd-traces |
-| OI-11 | Relative dates during evaluation depend on the run day | Server setting `ANALYTICS_FIXED_TODAY`, honored only in evaluation settings, used by every default date | **Decided** | eval-pipeline |
+| OI-11 | Relative dates during evaluation depend on the run day | Server setting `ANALYTICS_FIXED_TODAY`, honored in evaluation settings and (since 2026-12-04, generator spec S-09) demo settings, used by every default date | **Decided** | eval-pipeline |
 | OI-12 | Validator results | Three kinds: `valid`; `repairable error` (types, ranges, unknown tool, `answer` before observations) → one repair; `terminal verdict` (permission → refused; 0 or several entity matches, missing period → clarification) | **Decided** | act, seq-ask-failures, architecture §5.1 |
 | OI-13 | Values not stored in the trace | `AgentTurn.derived` (grounding allow-list) and `AgentTurn.clarification` (text + candidates, for the next turn) | **Decided** | erd-traces, class-contracts |
 | OI-14 | `facts_sha256` overstated in ADR-0004 | It detects accidental change only; tamper evidence comes from the hash manifest written at export (OI-03) | **Decided** | erd-traces, ADR-0004 |
