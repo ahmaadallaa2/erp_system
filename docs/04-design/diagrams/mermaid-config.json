@@ -1,0 +1,26 @@
+{
+  "theme": "neutral",
+  "themeVariables": {
+    "fontFamily": "Arial, Liberation Sans, sans-serif",
+    "fontSize": "22px"
+  },
+  "flowchart": {
+    "nodeSpacing": 30,
+    "rankSpacing": 40,
+    "padding": 10
+  },
+  "sequence": {
+    "width": 180,
+    "wrap": true,
+    "noteFontSize": 18,
+    "messageFontSize": 18,
+    "actorFontSize": 18,
+    "noteMargin": 12,
+    "noteFontFamily": "Arial, Liberation Sans, sans-serif",
+    "messageFontFamily": "Arial, Liberation Sans, sans-serif",
+    "actorFontFamily": "Arial, Liberation Sans, sans-serif"
+  },
+  "er": {
+    "fontSize": 20
+  }
+}

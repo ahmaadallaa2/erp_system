@@ -1,0 +1,41 @@
+---
+title: "Wethaq — System Context (C4 level 1, Target)"
+config:
+  layout: elk
+  flowchart:
+    wrappingWidth: 420
+---
+%% id: c4-1-context
+%% title: C4 level 1 — System context of Wethaq with conversational analytics
+%% status: Target
+%% sources: architecture.md §2, §10; srs.md §2.1, §2.2, §2.4 (C-1..C-4); graduation-proposal.md D2, D3, D4; docker-compose.yml (ollama-init); backend/apps/ai_assistant/services/embedding_service.py
+%% verified-at: 8bf0922 (2026-12-03)
+%% requirements: FR-01, FR-25, FR-26, FR-27, FR-31, NFR-05, C-4
+%% decided: OI-03 (the evaluation harness is part of Wethaq and runs inside the backend container). Ollama and PostgreSQL are deployed by us, so they are containers (c4-2), not external systems.
+flowchart TB
+    USER["<b>ERP user</b><br/>[Person]<br/>Manager, accountant or branch manager.<br/>Uses the ERP; with the AIUser role, asks<br/>business questions in Arabic or English."]
+    ADMIN["<b>AI admin</b><br/>[Person]<br/>Reviews the traces of the<br/>company's questions (AIAdmin role)."]
+    EVAL["<b>Evaluator</b><br/>[Person]<br/>Team member. Generates the synthetic<br/>dataset and runs the benchmark."]
+
+    WETHAQ["<b>Wethaq ERP</b><br/>[Software system]<br/>Sales, purchases, inventory, accounting, document Q&A,<br/>and the new conversational analytics: questions answered<br/>only through validated, read-only tools, with charts, tables<br/>and explanations. Runs its LLM locally (Ollama) and<br/>includes the evaluation harness."]
+
+    CLOUD["<b>Cloud LLM API</b><br/>[External system · optional]<br/>Demo fallback only. Off by default<br/>(ANALYTICS_ALLOW_CLOUD=false)."]
+    REG["<b>Model registries</b><br/>[External systems]<br/>Ollama registry, Hugging Face Hub"]
+
+    USER -->|"Uses ERP pages, asks questions,<br/>reads answers [HTTP(S), REST + JWT]"| WETHAQ
+    ADMIN -->|"Lists and inspects traces<br/>[HTTP(S), REST + JWT]"| WETHAQ
+    EVAL -->|"Generates data, runs the benchmark,<br/>reads results [CLI in the backend container]"| WETHAQ
+    WETHAQ -.->|"Plan and explanation prompts,<br/>synthetic companies only (D2) [HTTPS]"| CLOUD
+    WETHAQ -.->|"Downloads models at first start<br/>[HTTPS]"| REG
+
+    KEY["<b>Key</b><br/>Light grey = person · dark grey, thick border = system in scope<br/>dotted = external system · dashed arrow = optional or one-time<br/>Ollama, PostgreSQL and the harness run inside Wethaq: see the container diagram"]
+    REG ~~~ KEY
+
+    classDef person fill:#ececec,stroke:#333,stroke-width:1.5px,color:#000
+    classDef system fill:#bdbdbd,stroke:#000,stroke-width:2.5px,color:#000
+    classDef external fill:#ffffff,stroke:#666,stroke-width:1px,stroke-dasharray:2 3,color:#333
+    classDef key fill:#ffffff,stroke:#999,stroke-width:1px,color:#333
+    class USER,ADMIN,EVAL person
+    class WETHAQ system
+    class CLOUD,REG external
+    class KEY key

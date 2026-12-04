@@ -1,0 +1,71 @@
+---
+title: "Wethaq — Evaluation pipeline (Target)"
+config:
+  layout: elk
+  flowchart:
+    wrappingWidth: 300
+---
+%% id: eval-pipeline
+%% title: Evaluation pipeline — from a seeded synthetic dataset to a reproducible results package, with independent gold answers
+%% status: Target
+%% sources: graduation-proposal.md §8.1–8.5, D2, D8, D10, D11, D12; srs.md FR-27..FR-33, NFR-07, NFR-10; architecture.md §4.1 (evaluation/), §5.3 (injectable today), §8; ADR-0001; ADR-0004
+%% verified-at: 8bf0922 (2026-12-03)
+%% requirements: FR-24, FR-27..FR-33, NFR-04, NFR-07, NFR-10
+%% decided: OI-03 (harness inside the backend container, export by turn_id with a hash manifest, no run_id). Proposed: OI-11 (fixed "today" setting). B1 / B2 details belong to the evaluation design doc.
+flowchart TB
+    subgraph DATA["1 · Data (FR-27..FR-29)"]
+        GEN["<b>Synthetic data generator</b><br/>manage.py command · fixed seed"]
+        DB[("<b>Frozen dataset</b><br/>2 companies (D11) · ≥ 24 months<br/>posted documents · SAR<br/>seed + generator commit")]
+        CARD["<b>Dataset card</b><br/>ground-truth aggregates"]
+        PROF["<b>Profiling report</b><br/>coverage, distributions,<br/>duplicates"]
+    end
+
+    subgraph GOLDZ["2 · Independent gold (proposal §8.2, FR-30, FR-33)"]
+        REF["<b>Reference queries</b><br/>reviewed scripts,<br/>outside the agent loop"]
+        GOLD["<b>Gold answers</b><br/>read-only file · second-person<br/>check · changes only by PR"]
+        BENCH["<b>Benchmark</b><br/>40–60 items, Arabic + English,<br/>versioned YAML + schema"]
+    end
+
+    subgraph RUN["3 · Runs inside the backend container (FR-31, FR-32) — one command"]
+        TODAY["<b>Backend in evaluation settings</b><br/>ANALYTICS_FIXED_TODAY «proposed OI-11»<br/>used by every default date"]
+        HAR["<b>Harness</b><br/>test users per role and company"]
+        B3["<b>B3 · full agent</b><br/>POST /api/analytics/ask/ (localhost:8000)"]
+        B1["<b>B1 · LLM without tools</b><br/>ollama:11434 · same model and digest"]
+        B2["<b>B2 · keyword → fixed report</b><br/>existing report endpoints"]
+        TR[("<b>Traces</b><br/>AgentTurn, ToolCallRecord")]
+    end
+
+    subgraph OUT["4 · Results (proposal §8.3–8.5)"]
+        HUM["<b>Human rating</b><br/>soft correctness · visualization<br/>rubric 1–5 · two raters, κ"]
+        SCORE["<b>Scoring</b><br/>numeric match ε · tool and params ·<br/>abstention · hallucination ·<br/>viz class · latency p50 / p95"]
+        PKG["<b>Results package</b><br/>raw traces + hash manifest ·<br/>metric tables B1 / B2 / B3 ·<br/>hardware, model, digest, versions"]
+    end
+
+    GEN -->|"same seed → same data"| DB
+    GEN --> CARD
+    DB --> PROF
+    DB -->|"read-only"| REF
+    CARD --> GOLD
+    REF --> GOLD
+    BENCH --> HAR
+    TODAY -.->|"frozen relative dates"| B3
+    HAR --> B3
+    HAR --> B1
+    HAR --> B2
+    B3 -->|"answers + turn_id"| HAR
+    B3 --> TR
+    TR -->|"tool calls, params,<br/>ungrounded numbers (by turn_id)"| SCORE
+    TR -->|"export by turn_id · manage.py"| PKG
+    HAR -->|"answers B1, B2, B3"| SCORE
+    HAR -->|"answers to rate"| HUM
+    HUM --> SCORE
+    GOLD -->|"read, never written"| SCORE
+    SCORE --> PKG
+
+    KEY["<b>Key</b> · gold never comes from the agent under test (no circular evaluation).<br/>Evaluation runs use local Ollama; latency is measured CPU-only and<br/>reported with hardware (D12, NFR-12)."]
+    PKG ~~~ KEY
+
+    classDef node fill:#ffffff,stroke:#000,stroke-width:1.2px,color:#000
+    classDef key fill:#ffffff,stroke:#999,stroke-width:1px,color:#333
+    class GEN,DB,CARD,PROF,REF,GOLD,BENCH,TODAY,HAR,B3,B1,B2,TR,HUM,SCORE,PKG node
+    class KEY key

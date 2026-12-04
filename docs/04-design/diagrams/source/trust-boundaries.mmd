@@ -1,0 +1,67 @@
+---
+title: "Wethaq — Trust boundaries of the ask path (Target)"
+config:
+  layout: elk
+  flowchart:
+    wrappingWidth: 320
+---
+%% id: trust-boundaries
+%% title: Trust boundaries — where untrusted text crosses into trusted code, and the control at each crossing
+%% status: Target
+%% sources: architecture.md §1 (principle 1), §4.2, §5.1, §6, §10, §12 (table), §13; ADR-0003 decision 4; ADR-0004 decisions 3, 6; srs.md C-1..C-4, NFR-01..NFR-05, NFR-11
+%% verified-at: 8bf0922 (2026-12-03)
+%% requirements: FR-06..FR-09, FR-11..FR-13, FR-26, C-1, C-2, C-4, NFR-01..NFR-05, NFR-11
+%% note: crossings ③ (second-order injection) and ⑦ (grounding) are not yet rows in architecture §12; they are added in the v0.2 update.
+flowchart TB
+    U["<b>Question</b><br/>untrusted text from the user"]
+
+    subgraph TRUSTED["Trusted code — Backend API, analytics_agent"]
+        API["<b>Analytics API</b>"]
+        CTX["<b>ToolContext</b> [object]<br/>company, branch, roles, tz<br/>from request.user only"]
+        PR["<b>Prompts</b><br/>versioned templates"]
+        VAL["<b>Validator</b>"]
+        TOOLS["<b>Tools</b><br/>registry allowlist"]
+        GRD["<b>Grounding check</b>"]
+        TRC["<b>Trace models</b>"]
+    end
+
+    subgraph UNTRUSTED["Untrusted output — even though it runs locally"]
+        OLL["<b>Ollama</b><br/>local LLM"]
+    end
+
+    subgraph DATA["Data — PostgreSQL"]
+        DB[("ERP data<br/>+ trace tables")]
+    end
+
+    CLOUD["<b>Cloud LLM API</b><br/>external, off by default"]
+
+    U -->|"① JWT · company member · AIUser role (FR-26)"| API
+    API --> CTX
+    API --> PR
+    PR -->|"② question sent as delimited data,<br/>never as instructions (NFR-03)"| OLL
+    TOOLS -->|"③ facts and entity names are data too:<br/>delimited in re-plan and explanation prompts<br/>(second-order injection, NFR-03)"| PR
+    OLL -->|"④ plan: JSON Schema grammar, then L2/L3<br/>validation · tool allowlist · no SQL path ·<br/>scope keys not in the schema<br/>(FR-06..FR-09, C-1, NFR-01)"| VAL
+    CTX -->|"scope"| VAL
+    VAL -->|"⑤ only validated params + ToolContext ·<br/>existing permission and scoping helpers<br/>(FR-09, FR-11, NFR-04)"| TOOLS
+    TOOLS -->|"⑥ READ ONLY transaction,<br/>statement_timeout 10 s (FR-12, C-2)"| DB
+    OLL -->|"⑦ explanation: every number checked<br/>against facts and derived (FR-13)"| GRD
+    GRD -->|"answer or template"| TRC
+    PR -.->|"⑧ cloud guard: ANALYTICS_ALLOW_CLOUD +<br/>synthetic company IDs only · question and<br/>facts leave the system (C-4, NFR-05)"| CLOUD
+    TRC -->|"⑨ append-only trigger · no secrets,<br/>JWTs or keys (NFR-02, NFR-11)"| DB
+
+    KEY["<b>Key</b> · ①–⑨ = a boundary crossing and its control<br/>(architecture §12; ③ and ⑦ added in v0.2).<br/>LLM output is treated like user input: it proposes, the server decides.<br/>CI also fails if analytics_agent contains cursor(, .raw( or .extra( (NFR-01)."]
+    CLOUD ~~~ KEY
+
+    classDef trusted fill:#ffffff,stroke:#000,stroke-width:1.2px,color:#000
+    classDef untrusted fill:#e0e0e0,stroke:#000,stroke-width:1.5px,stroke-dasharray:5 3,color:#000
+    classDef data fill:#f2f2f2,stroke:#333,stroke-width:1.2px,color:#000
+    classDef external fill:#ffffff,stroke:#666,stroke-width:1px,stroke-dasharray:2 3,color:#333
+    classDef key fill:#ffffff,stroke:#999,stroke-width:1px,color:#333
+    class API,CTX,PR,VAL,TOOLS,GRD,TRC trusted
+    class U,OLL untrusted
+    class DB data
+    class CLOUD external
+    class KEY key
+    style TRUSTED fill:#fafafa,stroke:#000,stroke-width:2.5px
+    style UNTRUSTED fill:#f0f0f0,stroke:#000,stroke-width:1.5px,stroke-dasharray:6 4
+    style DATA fill:#fafafa,stroke:#333,stroke-width:1.5px

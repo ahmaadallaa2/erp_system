@@ -1,0 +1,52 @@
+---
+title: "Wethaq — Demo deployment with Docker Compose (As-is + Target)"
+config:
+  layout: elk
+  flowchart:
+    wrappingWidth: 360
+---
+%% id: deploy-demo
+%% title: Demo deployment with Docker Compose (one machine, CPU-only by default)
+%% status: As-is (db, ollama, ollama-init, backend, volumes) + Target (frontend with nginx, harness commands)
+%% sources: docker-compose.yml, docker-compose.gpu.yml, backend/Dockerfile, .env.example, architecture.md §3, ADR-0001;
+%%          backend/apps/ai_assistant/services/embedding_service.py:21 (downloads the embedding model on first use)
+%% verified-at: 8bf0922 (2026-12-03)
+%% requirements: D7, NFR-07, NFR-12, NFR-02
+%% decided: OI-03 (harness runs inside the backend container), OI-16 (nginx serves the build and proxies /api/). Open: OI-01, OI-02, OI-19 (demo day, ADR-0005).
+flowchart TB
+    USER["«actor» Browser<br/>(same machine)"]
+    EVAL["«actor» Evaluator<br/>terminal"]
+
+    subgraph HOST["«device» Docker host · any machine, no GPU required (NFR-12)"]
+        subgraph ENG["«execution env» Docker Engine · Compose project wethaq · default network"]
+            FE["«container» frontend · Target<br/>nginx: React build + proxy /api/ → backend:8000"]
+            BE["«container» backend<br/>build ./backend · python:3.12-slim<br/>migrate → gunicorn 2 workers × 4 threads, --timeout 150<br/>healthcheck /health/ · volumes: media, hf-cache<br/>Target: harness commands (manage.py)"]
+            DB[("«container» db<br/>postgres:16 · volume: pgdata")]
+            OL["«container» ollama<br/>ollama/ollama:0.40.19 · volume: ollama<br/>context 8192 · keep-alive 24h"]
+            INIT["«container» ollama-init<br/>one-shot: ollama pull qwen3:8b, then exits"]
+        end
+        GPU["«device» NVIDIA GPU · optional<br/>docker-compose.gpu.yml<br/>dev speed only, not for evaluation"]
+    end
+
+    REG["«external» Model registries<br/>Ollama registry · Hugging Face Hub"]
+
+    USER -->|"HTTP 127.0.0.1:9000 → :8000 (today)"| BE
+    USER -.->|"HTTP (Target, port not fixed yet)"| FE
+    FE -.->|"/api/* proxied, same origin, no CORS"| BE
+    EVAL -->|"docker compose exec backend<br/>python manage.py …"| BE
+    BE -->|"ORM · db:5432"| DB
+    BE -->|"HTTP · ollama:11434"| OL
+    INIT -->|"pull model · ollama:11434"| OL
+    GPU -.->|"device reservation"| OL
+    INIT -.->|"first start only (OI-02)"| REG
+    BE -.->|"embedding model, first use only (OI-02)"| REG
+
+    KEY["Key · dashed border = Target · dotted border = optional device or external system<br/>dashed arrow = Target, optional or first start only · only port published: 127.0.0.1:9000"]
+    REG ~~~ KEY
+
+    classDef target fill:#ffffff,stroke:#000,stroke-width:1.2px,stroke-dasharray:6 4,color:#333
+    classDef optional fill:#ffffff,stroke:#666,stroke-width:1px,stroke-dasharray:2 3,color:#333
+    classDef key fill:#ffffff,stroke:#999,stroke-width:1px,color:#333
+    class FE target
+    class GPU,REG optional
+    class KEY key

@@ -3,15 +3,18 @@
 | | |
 | --- | --- |
 | Document | DOC-04 System Design: Architecture |
-| Version | 0.1 (draft) |
-| Date | 2026-12-01 |
+| Version | 0.2 (draft) |
+| Date | 2026-12-04 |
 | Owner | Ahmed Alaa Mahmoud Abdeldayem (Team Leader) |
 | Status | Draft, for team review |
+| Diagrams | [diagrams/README.md](diagrams/README.md): 13 diagrams, text sources in `diagrams/source/`, embedded below |
 | Inputs | [Proposal v2.1](../00-proposal/graduation-proposal.md) · [SRS](../02-requirements/srs.md) · [Tool catalog](../02-requirements/tool-catalog.md) · [API reference](../03-as-is/api-reference.md) |
 | Decisions | [ADR-0001 LLM](../adr/0001-local-llm-model.md) · [ADR-0002 Charts](../adr/0002-chart-library.md) · [ADR-0003 Structured output](../adr/0003-structured-output.md) · [ADR-0004 Traces](../adr/0004-trace-storage.md) |
-| Verified against code | `erp_system` commit `b50d2f2` (2026-12-01) |
+| Verified against code | `erp_system` commit `8bf0922` (2026-12-03) |
 
 This document describes **how** the graduation release is built. The SRS says **what** it must do; requirement IDs (FR-xx, NFR-xx) refer to it. Detailed AI-layer prompts and the visualization rules catalogue will go into `ai-layer.md`; UI foundations into `design-system.md`.
+
+**Changes in 0.2 (DOC-05, 2026-12-04):** all inline diagrams replaced by the generated diagrams in [diagrams/](diagrams/README.md); new deployment views (§3.2) and data contracts (§4.4); validator result kinds, the plan field `final` and the explanation fallback in §5.1; `run_id` removed from the API and the data model (§8, §9); two new trust-boundary rows (§12); the open items found while drawing are listed in §16.1. Items marked «proposed» still need team agreement.
 
 ---
 
@@ -27,16 +30,11 @@ This document describes **how** the graduation release is built. The SRS says **
 
 ## 2. System context
 
-```mermaid
-flowchart LR
-    U[ERP user<br/>AIUser role] -->|question, JWT| FE[React SPA<br/>Conversational Analytics page]
-    A[AI admin / evaluator<br/>AIAdmin role] -->|traces| FE
-    H[Evaluation harness<br/>evaluation/] -->|HTTP, test users| BE
-    FE -->|REST + JWT| BE[Django backend<br/>analytics_agent + existing apps]
-    BE -->|ORM, read-only tx| DB[(PostgreSQL)]
-    BE -->|HTTP, JSON Schema| OL[Ollama<br/>local LLM]
-    BE -.->|synthetic data only, D2| CL[Cloud LLM API<br/>demo fallback]
-```
+![System context, C4 level 1](diagrams/exported/c4-1-context.svg)
+
+*Figure 2.1 — System context (C4 level 1, Target). Source: [c4-1-context.mmd](diagrams/source/c4-1-context.mmd).*
+
+Ollama and PostgreSQL are not external systems: we deploy, configure and pin them, so they are containers of Wethaq (§3). The only external systems are the optional cloud LLM (D2) and the model registries used at first start. The evaluation harness is part of Wethaq and runs inside the backend container (OI-03).
 
 ---
 
@@ -44,53 +42,42 @@ flowchart LR
 
 | Container | Technology | Notes |
 | --- | --- | --- |
-| `frontend` | React 19 + TS + Vite, built and served statically | New dependency: Recharts (ADR-0002) |
-| `backend` | Django 6 + DRF under gunicorn | New app `analytics_agent`. Gunicorn **must** run with `--timeout 150` (see 3.1) |
-| `db` | PostgreSQL | Existing schema plus three new trace tables |
-| `ollama` | `ollama/ollama`, CPU | Model pulled at first start, pinned by digest (ADR-0001) |
+| `frontend` | nginx serving the React 19 + TS + Vite build; proxies `/api/` to the backend (OI-16) | New dependency: Recharts (ADR-0002). Added to Compose when the new UI exists |
+| `backend` | Django 6 + DRF under gunicorn | New app `analytics_agent`; the evaluation harness runs here as `manage.py` commands (OI-03). Gunicorn runs with `--timeout 150` (see 3.1) |
+| `db` | PostgreSQL 16 | Existing schema plus three new trace tables |
+| `ollama` | `ollama/ollama:0.40.19`, CPU by default | Model pulled by the one-shot `ollama-init` service, pinned by digest (ADR-0001); GPU override in `docker-compose.gpu.yml` |
 
-Docker Compose (D7, NFR-12) brings up these four services on one machine without a GPU. On a Mac during development, run Ollama natively (Docker on macOS has no Metal access) and set `OLLAMA_HOST`.
+![Containers, C4 level 2](diagrams/exported/c4-2-containers.svg)
+
+*Figure 3.1 — Containers (C4 level 2, Target + As-is). Source: [c4-2-containers.mmd](diagrams/source/c4-2-containers.mmd).*
+
+Docker Compose (D7, NFR-12) brings up `db`, `ollama`, `ollama-init` and `backend` on one machine without a GPU; only `127.0.0.1:9000` is published. Developers use PostgreSQL and Ollama on the shared `wethaq-server` ([dev-environment.md](../06-dev/dev-environment.md)); running Ollama natively on a Mac stays an offline option (Docker on macOS has no Metal access), see OI-18.
 
 ### 3.1 Request model: synchronous, with explicit budgets
 
 The ask endpoint is **synchronous** for the MVP: one HTTP request per question, answered within the 120 s budget (NFR-07). No task queue is added; that keeps the stack small and the latency measurement honest.
 
-⚠️ **Found in the code:** `backend/railway.toml` starts gunicorn with the default 30 s worker timeout, which would kill CPU LLM requests. The Compose and Railway commands must use `--timeout 150` and a threaded worker (`--workers 2 --threads 4`) so one slow question does not block other users. If the bake-off shows p95 close to 120 s, the fallback is streaming progress events (SSE); that would need its own ADR.
+⚠️ **Found in the code:** `backend/railway.toml` starts gunicorn with the default 30 s worker timeout, which would kill CPU LLM requests. `backend/Dockerfile` (Compose) now runs gunicorn with `--timeout 150 --workers 2 --threads 4`, so one slow question does not block other users; `railway.toml` still needs the same change (§16 item 1). If the bake-off shows p95 close to 120 s, the fallback is streaming progress events (SSE); that would need its own ADR.
+
+---
+
+### 3.2 Deployment views
+
+![Development environment](diagrams/exported/deploy-dev.svg)
+
+*Figure 3.2 — Development environment: laptops, `wethaq-server` over Tailscale, GitHub CI (As-is). Source: [deploy-dev.mmd](diagrams/source/deploy-dev.mmd).*
+
+![Demo deployment](diagrams/exported/deploy-demo.svg)
+
+*Figure 3.3 — Demo deployment with Docker Compose (As-is + Target). Source: [deploy-demo.mmd](diagrams/source/deploy-demo.mmd). Demo-day choices (server with GPU, offline fallback) are open item OI-19 (ADR-0005).*
 
 ---
 
 ## 4. Backend components
 
-```mermaid
-flowchart TB
-    subgraph analytics_agent
-      API[api/<br/>views, serializers, permissions]
-      ORC[agent/orchestrator.py<br/>bounded loop + budgets]
-      LLM[agent/llm_client.py<br/>Ollama · Cloud guard]
-      SCH[agent/plan_schema.py<br/>Plan, Period, EntityRef]
-      VAL[agent/validator.py<br/>L2 types · L3 semantics]
-      RES[agent/resolvers.py<br/>dates · entities · language]
-      GRD[agent/grounding.py<br/>number check · template fallback]
-      REG[tools/registry.py]
-      TR[tools/report_tools.py]
-      TH[tools/helper_tools.py]
-      VIZ[viz/planner.py + viz/spec.py]
-      TRC[models/ Conversation, AgentTurn, ToolCallRecord]
-    end
-    API --> ORC
-    ORC --> LLM
-    ORC --> VAL
-    VAL --> SCH
-    VAL --> RES
-    VAL --> REG
-    ORC --> REG
-    REG --> TR & TH
-    ORC --> VIZ
-    ORC --> GRD
-    ORC --> TRC
-    TR --> SVC[Existing services<br/>FinancialReportService, GeneralLedgerReportService,<br/>WarehouseBalanceReportService, ProductMovementHistoryReportService,<br/>dashboard service*]
-    TH --> ORM[ORM aggregations<br/>+ scope_queryset_to_user_branch]
-```
+![Components of analytics_agent, C4 level 3](diagrams/exported/c4-3-analytics-agent.svg)
+
+*Figure 4.1 — Components of `analytics_agent` (C4 level 3, Target). Source: [c4-3-analytics-agent.mmd](diagrams/source/c4-3-analytics-agent.mmd).*
 
 \* The dashboard aggregation lives inside `DashboardSummaryAPIView.get` (`backend/apps/core/api/dashboard.py`). It is extracted, unchanged, into `apps/core/services/dashboard.py`, which the view and the tool both call. This is the only change to existing apps, and it is behavior-preserving.
 
@@ -107,7 +94,9 @@ backend/apps/analytics_agent/
 ├── management/commands/   purge_analytics_traces.py
 ├── migrations/     incl. RunSQL append-only trigger (ADR-0004)
 └── tests/
-evaluation/         (repo root) benchmark YAML, gold answers (read-only), harness, baselines B1/B2
+backend/evaluation/ benchmark YAML, gold answers (read-only), harness, baselines B1/B2,
+                    run as manage.py commands inside the backend container (OI-03);
+                    under backend/ because the image is built from ./backend
 ```
 
 ### 4.2 Tool interface
@@ -148,47 +137,27 @@ This needs a catalog update (v0.2) and team agreement; it does not change any re
 
 ---
 
+### 4.4 Data contracts
+
+![Data contracts](diagrams/exported/class-contracts.svg)
+
+*Figure 4.2 — Data contracts of the ask pipeline: Plan, Period, EntityRef, ToolContext, Tool, ValidationResult, Facts, VizSpec, AskResponse (Target). Source: [class-contracts.puml](diagrams/source/class-contracts.puml).*
+
+---
+
 ## 5. The ask pipeline
 
-```mermaid
-sequenceDiagram
-    autonumber
-    participant FE as React page
-    participant API as AskView
-    participant O as Orchestrator
-    participant L as LLM (Ollama)
-    participant V as Validator
-    participant T as Tool
-    participant DB as PostgreSQL
-    FE->>API: POST /api/analytics/ask/ {question, conversation_id}
-    API->>API: JWT, IsCompanyMember, AIUser (FR-26)
-    API->>O: ask(ctx, question)
-    O->>DB: load last 5 turns (FR-03)
-    O->>L: plan call, format = PlanSchema (ADR-0003)
-    L-->>O: Plan JSON
-    O->>V: validate(plan, ctx)
-    alt clarify / refuse / not_available
-        V-->>O: terminal outcome
-    else call_tools
-        V-->>O: resolved calls (dates, entities, budget)
-        loop each call (≤ 3 total)
-            O->>T: run(ctx, params)
-            T->>DB: read-only tx, statement_timeout 10 s
-            DB-->>T: rows
-            T-->>O: facts
-        end
-        opt more steps needed
-            O->>L: re-plan with observations
-        end
-        O->>O: viz planner (rules) → VizSpec
-        O->>L: explanation call (facts + language)
-        L-->>O: text
-        O->>O: grounding check → pass, or template fallback
-    end
-    O->>DB: write trace (own tx, always)
-    O-->>API: AskResponse
-    API-->>FE: 200 + answer, viz, table, provenance
-```
+![Activity: from question to one of five outcomes](diagrams/exported/act-ask-outcomes.svg)
+
+*Figure 5.1 — Activity: validation kinds, one repair, budgets, re-planning, grounding and the five outcomes (Target). Source: [act-ask-outcomes.puml](diagrams/source/act-ask-outcomes.puml).*
+
+![Sequence: a two-step question](diagrams/exported/seq-ask-pipeline.svg)
+
+*Figure 5.2 — Sequence: a two-step question answered with grounded numbers (Target). Source: [seq-ask-pipeline.mmd](diagrams/source/seq-ask-pipeline.mmd).*
+
+![Sequence: failure paths and fallbacks](diagrams/exported/seq-ask-failures.svg)
+
+*Figure 5.3 — Sequence: every non-happy path ends in a structured outcome and a trace (Target). Source: [seq-ask-failures.mmd](diagrams/source/seq-ask-failures.mmd).*
 
 ### 5.1 Steps in detail
 
@@ -198,15 +167,15 @@ sequenceDiagram
 | 2 | Language | `resolvers.detect_language` | Share of Arabic-script letters; stored on the turn and used for the reply (FR-02) |
 | 3 | Context | Orchestrator | Last 5 turns of the same conversation: question, plan and resolved params, **not** facts (keeps the prompt small) |
 | 4 | Plan | LLM | JSON Schema-constrained (ADR-0003). Stable system prompt first, then tool list, then context, then question (Ollama KV-cache reuse) |
-| 5 | Validate | Validator | L1 parse (guaranteed by the grammar) → L2 Pydantic per tool → L3 semantics: tool exists, permission, `Period` resolved, `EntityRef` resolved, budget ≤ 3 calls, injected scope keys dropped and logged (FR-07–FR-10) |
-| 6 | Repair | Orchestrator | One repair call with the validation errors; else structured failure (FR-06) |
+| 5 | Validate | Validator | L1 parse (guaranteed by the grammar) → L2 Pydantic per tool → L3 semantics: tool exists, permission, `Period` resolved, `EntityRef` resolved (through `lookup_entity`, read-only, OI-17), budget ≤ 3 calls, injected scope keys dropped and logged (FR-07–FR-10). The result has one of three kinds «proposed OI-12»: **valid**; **repairable error** (types, ranges, unknown tool, `answer` before any facts) → step 6; **terminal verdict** (no permission → `refused`; 0 or several entity matches or a missing period → `clarification`) |
+| 6 | Repair | Orchestrator | Repairable errors only: one repair call with the validation errors; still invalid → structured failure (FR-06) |
 | 7 | Execute | Tool | `transaction.atomic()` + `SET TRANSACTION READ ONLY` + `SET LOCAL statement_timeout = '10s'` (FR-12, NFR-07) |
-| 8 | Re-plan | LLM | Only when a step depends on earlier facts; total LLM planning calls ≤ 3 |
+| 8 | Re-plan | LLM | Only when the plan says `final = false` «proposed OI-06» and budget remains; total LLM planning calls ≤ 3. A plan with `final = false` and no budget left → `failed` |
 | 9 | Derive | Orchestrator | Server computes derived numbers the explanation may need (totals, share %, change vs previous period) and adds them to the facts as `derived` |
 | 10 | Visualize | `viz/planner` | Rules → `VizSpec` (Section 7) |
-| 11 | Explain | LLM | Free text, 2–4 sentences, question language, prompt contains only the compact facts + derived values (FR-22) |
+| 11 | Explain | LLM | Free text, 2–4 sentences, question language, prompt contains only the compact facts + derived values (FR-22). If the call fails or no time is left: template explanation, `error_code = explanation_failed` «proposed OI-05» |
 | 12 | Ground | `grounding` | Section 6. Pass → LLM text; fail → deterministic template text, flagged in the trace (FR-13) |
-| 13 | Trace | Orchestrator | Single write in `finally` (ADR-0004) |
+| 13 | Trace | Orchestrator | Single write in `finally` (ADR-0004), including the derived values and any clarification with its candidates «proposed OI-13» |
 
 ### 5.2 Outcomes
 
@@ -300,11 +269,11 @@ All endpoints are under `/api/analytics/`, use JWT, and require `IsCompanyMember
 | POST | `ask/` | AIUser | Ask a question; optional `conversation_id` |
 | GET | `conversations/` | AIUser | The caller's own conversations |
 | GET | `conversations/{id}/` | AIUser (owner) | Turns with answers and viz specs |
-| GET | `traces/` | AIAdmin | Company traces; filters: date, user, outcome, `run_id` (FR-25) |
+| GET | `traces/` | AIAdmin | Company traces; filters: date, user, outcome (FR-25) |
 | GET | `traces/{id}/` | AIAdmin | Full trace incl. tool calls and facts |
 | GET | `tools/` | AIUser | Tool names and descriptions, for the UI's help and provenance |
 
-No PUT/PATCH/DELETE on traces (NFR-11). Response for `ask/`:
+No PUT/PATCH/DELETE on traces (NFR-11). The evaluation harness uses no special header: it records the `turn_id` of every benchmark answer and exports those traces with a management command that also writes a hash manifest (OI-03). Response for `ask/`:
 
 ```json
 {
@@ -325,62 +294,13 @@ No PUT/PATCH/DELETE on traces (NFR-11). Response for `ask/`:
 
 ## 9. Data model (ADR-0004)
 
-```mermaid
-erDiagram
-    Company ||--o{ Conversation : has
-    User ||--o{ Conversation : owns
-    Conversation ||--o{ AgentTurn : contains
-    AgentTurn ||--o{ ToolCallRecord : records
-    Conversation {
-      uuid id PK
-      uuid company_id FK
-      uuid user_id FK
-      datetime created_at
-    }
-    AgentTurn {
-      uuid id PK
-      uuid conversation_id FK
-      uuid company_id FK
-      uuid user_id FK
-      int turn_index
-      text question
-      string language
-      string outcome
-      string intent
-      jsonb llm_outputs
-      jsonb validation_errors
-      jsonb viz_spec
-      text answer_text
-      string explanation_source
-      bool grounding_passed
-      jsonb ungrounded_numbers
-      string model_name
-      string model_digest
-      string llm_endpoint
-      string prompt_version
-      string agent_version
-      string run_id
-      jsonb timings
-      string error_code
-      datetime created_at
-    }
-    ToolCallRecord {
-      uuid id PK
-      uuid turn_id FK
-      int seq
-      string tool_name
-      jsonb params_proposed
-      jsonb params_resolved
-      string status
-      jsonb facts
-      string facts_sha256
-      int row_count
-      int duration_ms
-      text error_message
-    }
-```
+![Trace tables ERD](diagrams/exported/erd-traces.svg)
 
-Constraints and indexes: unique `(conversation, turn_index)`; index `(company, created_at)`; index `run_id`. Append-only trigger on `AgentTurn` and `ToolCallRecord`. `run_id` is set by the harness through a request header that only AIAdmin users may send.
+*Figure 9.1 — Trace tables (crow's foot, Target). Source: [erd-traces.puml](diagrams/source/erd-traces.puml).*
+
+Constraints and indexes: unique `(conversation, turn_index)`; index `(company, created_at)`. Append-only trigger on `AgentTurn` and `ToolCallRecord`. `run_id` was removed (OI-03, decided).
+
+Proposed in DOC-05 (shown in Figure 9.1): trace models are plain `models.Model` with a UUID key, not `BaseModel`, which writes `AuditLog` rows and `updated_*` on every save (OI-07); trace FKs use `on_delete=PROTECT` (OI-08); `AgentTurn.branch_id` records the scope used (OI-09); `UNIQUE (turn_id, seq)` and `status` ∈ {ok, error, timeout, denied} (OI-10); `AgentTurn.derived` and `AgentTurn.clarification` (OI-13); the trigger also covers `TRUNCATE` and `turn_index` is allocated with `select_for_update` (OI-15).
 
 ---
 
@@ -414,6 +334,10 @@ frontend/src/features/analytics/
 
 ## 12. Security and trust boundaries
 
+![Trust boundaries](diagrams/exported/trust-boundaries.svg)
+
+*Figure 12.1 — Trust boundaries of the ask path (Target). Source: [trust-boundaries.mmd](diagrams/source/trust-boundaries.mmd).*
+
 | Boundary | Threat | Control | Req |
 | --- | --- | --- | --- |
 | User → API | Unauthorized use | JWT, `IsCompanyMember`, `AIUser` | FR-26 |
@@ -421,7 +345,9 @@ frontend/src/features/analytics/
 | Validator → Tools | Cross-company or cross-branch data | `ToolContext` built from `request.user` only; existing scoping helpers; per-tool tenancy tests | FR-09, FR-11, NFR-04 |
 | Tools → DB | Writes | Read-only transaction; tools only call read services | FR-12, C-2 |
 | Prompt content | Prompt injection in the question or in entity names | Delimited user content; instructions never taken from data; injection items in the benchmark | NFR-03 |
-| Backend → Cloud | Real data leaving | Cloud guard (Section 10) | C-4, NFR-05 |
+| Tool facts → prompts | Second-order injection: names and text from the database go back into re-plan and explanation prompts | Facts and entity names are delimited as data, like the question | NFR-03 |
+| LLM → answer | Numbers that are not in the facts | Grounding check against facts and derived values; template explanation on failure | FR-13 |
+| Backend → Cloud | Real data leaving (the question and the facts) | Cloud guard (Section 10) | C-4, NFR-05 |
 | Traces | Tampering, secret leakage | Append-only trigger; no secrets or JWTs stored | NFR-02, NFR-11 |
 
 A static check in CI fails if `analytics_agent` contains `cursor(`, `.raw(` or `.extra(` (NFR-01).
@@ -436,6 +362,7 @@ A static check in CI fails if `analytics_agent` contains `cursor(`, `.raw(` or `
 | `ANALYTICS_MODEL` / `ANALYTICS_MODEL_DIGEST` | `qwen3:8b` / pinned after bake-off | ADR-0001 |
 | `ANALYTICS_NUM_CTX` | `8192` | Prompt + schema fit |
 | `ANALYTICS_DEFAULT_TIMEZONE` | `Asia/Riyadh` | FR-04, SRS A-4 |
+| `ANALYTICS_FIXED_TODAY` | unset | Evaluation settings only: fixed "today" for every default date, so relative dates are reproducible «proposed OI-11» |
 | `ANALYTICS_MAX_TOOL_CALLS` | `3` | FR-10 |
 | `ANALYTICS_TOOL_TIMEOUT_S` / `_LLM_TIMEOUT_S` / `_QUESTION_TIMEOUT_S` | `10` / `60` / `120` | NFR-07 |
 | `ANALYTICS_CONTEXT_TURNS` | `5` | FR-03 |
@@ -473,7 +400,7 @@ The fake LLM is what makes most tests fast and deterministic; the real model is 
 | FR-14–FR-17 | §5.2 |
 | FR-18–FR-21 | §7, ADR-0002, §11 |
 | FR-23–FR-26 | §8, §9, ADR-0004 |
-| FR-27–FR-33 | `evaluation/` and the data generator; designed in a later DOC |
+| FR-27–FR-33 | `backend/evaluation/` and the data generator; [eval-pipeline](diagrams/source/eval-pipeline.mmd); detailed in the evaluation design doc (to be written) |
 | NFR-01–NFR-12 | §12, §13, §3, ADR-0001 |
 
 ---
@@ -491,3 +418,29 @@ The fake LLM is what makes most tests fast and deterministic; the real model is 
 | 7 | `index.html` is `lang="en"`; font has no Arabic glyphs | Fix in the Week 5 RTL spike (ADR-0002) | Frontend |
 | 8 | CPU latency may approach 120 s on multi-step items | Measure in bake-off; §4.3 and KV-cache ordering reduce calls; SSE as fallback ADR | AI |
 | 9 | SRS open item 5 (product-margin helper) | Not decided here; stays out of scope unless the team agrees a backend change | Team |
+
+### 16.1 Open items found while drawing the diagrams (DOC-05)
+
+Found while drawing and in the independent review of the diagrams (2026-12-04). "Decided" items were agreed by the team leader on 2026-12-04; "Proposed" items need team agreement and then go into the ADRs named in the last column; "Open" items still need a decision. Diagrams cite these numbers as `OI-nn`.
+
+| # | Item | Proposal | Status | Affects |
+| --- | --- | --- | --- | --- |
+| OI-01 | `ai_assistant` asks Ollama for `llama3` (`qa_service.py:5`); Compose pulls only `qwen3:8b` | Pull `llama3` in `ollama-init` too, or leave document Q&A out of the demo (C-5 forbids changing `ai_assistant`) | Open | c4-2, deploy-demo, ADR-0005 |
+| OI-02 | First start downloads the Ollama model and the Hugging Face embedding model | Pre-warm the `ollama` and `hf-cache` volumes before demo day | Open | deploy-demo, ADR-0005 |
+| OI-03 | Harness location, trace export and `run_id` | Harness runs inside the backend container (`manage.py`): API at `localhost:8000`, Ollama at `ollama:11434` for B1, trace export by `turn_id` with a hash manifest. `run_id` column, index and filter are removed. `evaluation/` moves under `backend/`, because the image is built from `./backend` | **Decided** | c4-1, c4-2, eval-pipeline, erd-traces, architecture §8/§9 |
+| OI-04 | `~/wethaq-infra/docker-compose.yml` on the server is not in git | Add it under `infra/dev-server/` | Open | deploy-dev |
+| OI-05 | Explanation call fails, or no time is left, after the tools succeeded | Answer with the template explanation; `error_code = explanation_failed` | Proposed | act-ask-outcomes, seq-ask-failures |
+| OI-06 | When does the orchestrator re-plan? | Plan field `final` (default `true`); re-plan only if `final = false` and budget remains; `answer` is valid only after observations | Proposed | class-contracts, act, seq, ADR-0003 |
+| OI-07 | Trace model base class | Plain `models.Model` with a UUID key (like `DocumentChunk`), not `BaseModel`, which writes `AuditLog` and `updated_*` on every save | Proposed | erd-traces |
+| OI-08 | Foreign keys from trace tables | `on_delete=PROTECT` (User is hard-deleted and `User.company` is `CASCADE`) | Proposed | erd-traces |
+| OI-09 | Trace does not record the scope used | `AgentTurn.branch_id`: snapshot of `ToolContext.branch` (null for company-wide users) | Proposed | erd-traces |
+| OI-10 | Tool-call records | `UNIQUE (turn_id, seq)`; `status` ∈ {ok, error, timeout, denied} | Proposed | erd-traces |
+| OI-11 | Relative dates during evaluation depend on the run day | Server setting `ANALYTICS_FIXED_TODAY`, honored only in evaluation settings, used by every default date | Proposed | eval-pipeline |
+| OI-12 | Validator results | Three kinds: `valid`; `repairable error` (types, ranges, unknown tool, `answer` before observations) → one repair; `terminal verdict` (permission → refused; 0 or several entity matches, missing period → clarification) | Proposed | act, seq-ask-failures, architecture §5.1 |
+| OI-13 | Values not stored in the trace | `AgentTurn.derived` (grounding allow-list) and `AgentTurn.clarification` (text + candidates, for the next turn) | Proposed | erd-traces, class-contracts |
+| OI-14 | `facts_sha256` overstated in ADR-0004 | It detects accidental change only; tamper evidence comes from the hash manifest written at export (OI-03) | Proposed | erd-traces, ADR-0004 |
+| OI-15 | Append-only gaps | Trigger also `BEFORE TRUNCATE`; allocate `turn_index` with `select_for_update` (concurrent asks); the purge variable guards against accidents, not against the app's own DB role | Proposed | erd-traces, ADR-0004 |
+| OI-16 | How the frontend is served | nginx serves the React build and proxies `/api/` to the backend (one origin, no CORS) | **Decided** | c4-2, deploy-demo |
+| OI-17 | Entity lookup during validation | Resolvers call `lookup_entity` (helper tool), so it runs read-only with the 10 s timeout | Proposed | c4-3, sequences |
+| OI-18 | ADR-0001 and architecture §3 tell Mac developers to run Ollama natively; dev-environment.md uses the shared server | Reconcile the docs (server by default, native Ollama as an offline option) | Open | ADR-0001, architecture §3 |
+| OI-19 | Demo-day deployment | ADR-0005: server with GPU over Tailscale, Mac fallback, recorded video | Open | deploy-demo |
