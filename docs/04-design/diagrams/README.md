@@ -8,7 +8,7 @@ Diagrams for the graduation release (DOC-05). The text files in `source/` are th
 - These diagrams are complete for the docs (SVG zooms without loss). Several are too dense to print at a readable size (about 7 pt) on an A4 page; the final report uses simplified "book cuts" of those figures, made when the thesis chapters are written.
 - Every source file starts with a header: id, title, status, sources, verified-at commit, requirements.
 - Status: **As-is** = exists in `main` (verified at the commit shown) · **Target** = designed, not built (dashed) · **Stretch** = only after the Week 11 gate.
-- Diagrams mark design changes that are not yet in architecture.md or the ADRs as «proposed» and cite an open item (`OI-nn`) from [architecture.md §16.1](../architecture.md#161-open-items-found-while-drawing-the-diagrams-doc-05).
+- Diagrams cite the design decisions and open items they depend on as `OI-nn` from [architecture.md §16.1](../architecture.md#161-open-items-found-while-drawing-the-diagrams-doc-05).
 - Documents embed `exported/<id>.svg` and link the source. Do not paste the same diagram inline elsewhere.
 
 ## Index

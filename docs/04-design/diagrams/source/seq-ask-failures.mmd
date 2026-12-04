@@ -12,7 +12,7 @@ config:
 %% sources: architecture.md §5.1 (steps 5–7, 12–13), §5.2, §6, §10; ADR-0003 decisions 4–6; ADR-0004 decisions 3–4; srs.md FR-05, FR-06, FR-09..FR-11, FR-13..FR-17, NFR-03, NFR-06, NFR-07; tool-catalog.md
 %% verified-at: 8bf0922 (2026-12-03)
 %% requirements: FR-06, FR-10, FR-11, FR-13..FR-17, FR-24, NFR-03, NFR-06, NFR-07
-%% proposed: OI-05 (explanation fallback), OI-10 (status values), OI-12 (validator kinds), OI-17 (lookup through tools) — see architecture.md §16.1
+%% decided 2026-12-04: OI-05 (explanation fallback), OI-10 (status values), OI-12 (validator kinds), OI-17 (lookup through tools) — see architecture.md §16.1
 %% note: messages are not numbered because the operands of alt are alternatives, not one run.
 sequenceDiagram
     participant FE as Web application
@@ -89,7 +89,7 @@ sequenceDiagram
         O->>+L: explanation call (facts + derived)
         L-->>-O: "Sales were 126,000 SAR …"
         note over O,L: 126000 is not in facts or derived<br/>→ template text · outcome = answered<br/>explanation_source = template<br/>ungrounded_numbers = [126000]
-    else 9 · Explanation call fails «proposed» (OI-05)
+    else 9 · Explanation call fails (OI-05)
         note over O,L: tools succeeded and facts are valid
         O-)L: explanation call
         note over O,L: no reply within the time left<br/>→ template text · outcome = answered<br/>error_code = explanation_failed

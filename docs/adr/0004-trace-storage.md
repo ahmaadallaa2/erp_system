@@ -57,11 +57,11 @@ Options:
 
 From the diagrams and their independent review ([architecture §16.1](../04-design/architecture.md#161-open-items-found-while-drawing-the-diagrams-doc-05), [erd-traces](../04-design/diagrams/source/erd-traces.puml)).
 
-**Decided** (team leader, 2026-12-04):
+**Decided** (team leader, 2026-12-04, during DOC-05):
 
 - **OI-03, harness and export.** The harness runs inside the backend container. It records the `turn_id` of every benchmark answer and exports those traces with a management command that writes a manifest of `(turn_id, facts_sha256)` into the results package. The manifest is committed with the package, which gives the tamper evidence the in-row hash cannot. `run_id` (column, index, API filter, request header) is removed.
 
-**Proposed** (needs team agreement):
+**Decided** (team, 2026-12-04):
 
 - **OI-07**: trace models are plain `models.Model` with a UUID key (like `DocumentChunk`), not `BaseModel`, which writes an `AuditLog` row and `updated_*` fields on every save.
 - **OI-08**: trace FKs use `on_delete=PROTECT`. `User` is hard-deleted and `User.company` is `CASCADE`, so without it a delete would try to remove append-only rows and fail inside the trigger.

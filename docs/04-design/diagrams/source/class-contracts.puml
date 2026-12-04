@@ -5,7 +5,7 @@
 ' sources: ADR-0003 decision 3 (plan shape); architecture.md §4.2 (Tool, ToolContext), §4.3 (EntityRef), §5.2 (outcomes), §5.3 (Period), §7.1 (VizSpec v1), §8 (AskResponse); tool-catalog.md (output shapes)
 ' verified-at: 8bf0922 (2026-12-03)
 ' requirements: FR-04..FR-10, FR-18..FR-23
-' proposed: OI-06 (Plan.final), OI-12 (ValidationResult kinds), OI-13 (derived, clarification) — see architecture.md §16.1
+' decided 2026-12-04: OI-06 (Plan.final), OI-12 (ValidationResult kinds), OI-13 (derived, clarification) — see architecture.md §16.1
 
 title Wethaq — Data contracts of the ask pipeline (Target)
 skinparam shadowing false
@@ -19,7 +19,7 @@ package "LLM output (untrusted, JSON Schema from Pydantic)" {
   class Plan <<Pydantic>> {
     action : Action
     intent : Intent [0..1]
-    final : bool = true «proposed»
+    final : bool = true  (OI-06)
     tool_calls : ToolCall [0..3]
     clarification : str [0..1]
     reason_code : str [0..1]
@@ -69,7 +69,7 @@ package "Server side (trusted)" {
     plan_schema() : JSON Schema
   }
   class ValidationResult {
-    kind : {valid, repairable, terminal} «proposed»
+    kind : {valid, repairable, terminal}  (OI-12)
     errors : str [*]
     verdict : {refused, clarification} [0..1]
     candidates : EntityRef [*]
@@ -174,7 +174,7 @@ VizSpec --> Mark
 Tool --> OutputShape
 
 legend bottom
-  Derived values (totals, shares, changes) are added next to the facts and stored on the turn «proposed OI-13».
+  Derived values (totals, shares, changes) are added next to the facts and stored on the turn (OI-13).
   A plan never carries company, branch or user: those fields are not in the schema and are dropped if they appear (FR-09).
   Tool parameter models and output fields per tool: tool-catalog.md.
 endlegend

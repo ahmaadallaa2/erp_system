@@ -1,7 +1,7 @@
 # 0003. Structured-output method for the LLM plan
 
 Date: 2026-12-01
-Status: Accepted · Amendment 1 proposed 2026-12-04 (see the end)
+Status: Accepted · Amendment 1 accepted 2026-12-04 (see the end)
 Deciders: Ahmed Alaa (Team Leader), for team review
 Related: [SRS](../02-requirements/srs.md) open item 3 · FR-04–FR-10, FR-14, FR-15, FR-17 · C-1 · NFR-03, NFR-10 · [Tool catalog](../02-requirements/tool-catalog.md) · [ADR-0001](0001-local-llm-model.md)
 
@@ -55,9 +55,9 @@ Options:
 - Large schemas lengthen the prompt and slow CPU prompt processing. Keep descriptions short and put the stable parts first so Ollama can reuse its KV cache.
 - Constrained decoding can force a syntactically valid but wrong plan where a free-form model would have refused. The benchmark's negative items measure this.
 
-## Amendment 1 (proposed, 2026-12-04, DOC-05)
+## Amendment 1 (accepted 2026-12-04, DOC-05)
 
-Found while drawing the activity and sequence diagrams and in their independent review ([architecture §16.1](../04-design/architecture.md#161-open-items-found-while-drawing-the-diagrams-doc-05)). Needs team agreement; decisions 1–7 above stay as they are.
+Found while drawing the activity and sequence diagrams and in their independent review ([architecture §16.1](../04-design/architecture.md#161-open-items-found-while-drawing-the-diagrams-doc-05)). Agreed by the team on 2026-12-04; decisions 1–7 above stay as they are.
 
 1. **Plan field `final`** (OI-06): `final: bool`, default `true`. The orchestrator re-plans only when `final = false` and budget remains (decision 5). This keeps single-step questions at one planning call, which saves 10–30 s on CPU. A plan with `final = false` when no budget is left is rejected (`failed`, budget exceeded).
 2. **`answer` only after observations** (OI-06): `action = answer` is valid only when tool facts already exist in this turn; on the first planning call it is a repairable error.
