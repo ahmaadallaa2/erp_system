@@ -1,0 +1,70 @@
+---
+title: "Wethaq — Ask pipeline, multi-step question (Target)"
+config:
+  sequence:
+    mirrorActors: true
+    noteAlign: left
+    wrap: true
+---
+%% id: seq-ask-pipeline
+%% title: Sequence — a two-step question answered with grounded numbers
+%% status: Target
+%% sources: architecture.md §4.3, §5, §5.1, §5.3, §6, §7, §8, §10; ADR-0003 (plan, bounded loop), ADR-0004 (one trace write, own transaction); tool-catalog.md §3, §5 (open_receivables, sales_summary, lookup_entity)
+%% verified-at: 8bf0922 (2026-12-03)
+%% requirements: FR-01..FR-04, FR-06..FR-13, FR-18..FR-24, NFR-07
+%% proposed: OI-06 (plan field final), OI-13 (derived stored on the turn), OI-17 (entity check through lookup_entity) — see architecture.md §16.1
+sequenceDiagram
+    autonumber
+    actor U as ERP user
+    participant FE as Web application
+    participant API as Analytics API
+    participant O as Orchestrator
+    participant L as Ollama (LLM)
+    participant V as Validator + Resolvers
+    participant T as Tools
+    participant DB as PostgreSQL
+
+    U->>FE: "Which customer owes us the most, and how much did they buy this year?"
+    FE->>+API: POST /api/analytics/ask/ {question, conversation_id}
+    note over API,O: JWT, IsCompanyMember, AIUser role (FR-26)
+    API->>+O: ask(ctx, question) · ToolContext from request.user only
+    O->>DB: load last 5 turns of the conversation (FR-03)
+    note over O,L: detect language: en
+
+    rect rgb(245, 245, 245)
+    note over O,DB: Step 1 · planning call 1 of ≤ 3 · tool call 1 of ≤ 3
+    O->>+L: plan call · format = plan JSON Schema · temperature 0
+    L-->>-O: {action: call_tools, final: false, tool_calls: [open_receivables(top_n: 1)]}
+    O->>+V: validate(plan, ctx)
+    V-->>-O: valid · scope comes from ctx, not from the plan
+    O->>+T: run open_receivables(ctx, params)
+    T->>+DB: SELECT … READ ONLY · statement_timeout 10 s
+    DB-->>-T: rows
+    T-->>-O: facts 1: {rows: [{customer: {id, name: "Al-Noor Trading"}, amount_due: "48250.00"}], total}
+    end
+
+    rect rgb(245, 245, 245)
+    note over O,DB: Step 2 depends on step 1 · planning call 2 · tool call 2
+    O->>+L: re-plan with observations (facts 1)
+    L-->>-O: {action: call_tools, final: true, tool_calls: [sales_summary(customer: {id: <from facts 1>}, period: this_year)]}
+    O->>+V: validate(plan, ctx)
+    V->>+T: lookup_entity(customer, id) · read-only, 10 s
+    T->>DB: SELECT … company-scoped
+    T-->>-V: exists in the user's company
+    note over V,T: Period this_year → 2026-01-01 … 2026-12-04 (Asia/Riyadh)
+    V-->>-O: valid · resolved params
+    O->>+T: run sales_summary(ctx, params)
+    T->>+DB: SELECT … READ ONLY · statement_timeout 10 s
+    DB-->>-T: rows
+    T-->>-O: facts 2: {metric: revenue, group_by: none, rows: [], total: "312400.00"}
+    end
+
+    note over O,L: derive: receivable = 15.4 % of this year's sales (stored as derived)
+    note over O,L: viz planner: two named values → kpi cards + table (VizSpec v1)
+    O->>+L: explanation call · facts + derived only · language en
+    L-->>-O: 2–4 sentences
+    note over O,L: grounding: every number is in facts or derived → pass
+    O->>DB: write AgentTurn + 2 ToolCallRecords (own transaction, finally)
+    O-->>-API: AskResponse
+    API-->>-FE: 200 {outcome: answered, answer, viz, provenance, timings_ms}
+    FE-->>U: KPI cards, "show data" table, provenance panel

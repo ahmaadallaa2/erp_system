@@ -1,0 +1,95 @@
+---
+title: "Wethaq — Components of analytics_agent (C4 level 3, Target)"
+config:
+  layout: elk
+  flowchart:
+    wrappingWidth: 300
+---
+%% id: c4-3-analytics-agent
+%% title: C4 level 3 — Components of the analytics_agent Django app inside the Backend API container
+%% status: Target (all analytics_agent components, dashboard service) + As-is (reused ERP services and authorization helpers)
+%% sources: architecture.md §4, §4.1, §4.2, §5.1, §6, §7, §10; tool-catalog.md v0.1 (7 report + 6 helper tools); ADR-0003, ADR-0004;
+%%          backend/apps/users/roles.py (has_role, scope_queryset_to_user_branch, has_erp_action_permission),
+%%          backend/apps/users/api/permissions.py:12 (IsCompanyMember), backend/apps/accounting/api/report_views.py:24 (report_branch),
+%%          backend/apps/core/api/dashboard.py:16 (dashboard logic still inside the view)
+%% verified-at: 8bf0922 (2026-12-03)
+%% requirements: FR-01..FR-26, NFR-01, NFR-04, NFR-09
+%% proposed: OI-17 (resolvers look up entities through lookup_entity)
+flowchart TB
+    CALL["<b>Web application · Evaluation harness</b><br/>[callers]"]
+
+    subgraph BACKEND["Backend API [Container: Django 6 + DRF]"]
+        subgraph AA["analytics_agent [Django app · new]"]
+            API["<b>Analytics API</b><br/>[api/]<br/>ask, conversations, traces, tools"]
+            ORC["<b>Orchestrator</b><br/>[agent/orchestrator.py]<br/>≤ 3 tool calls, 120 s budget"]
+            PRM["<b>Prompts</b><br/>[agent/prompts/]<br/>versioned templates"]
+            LLMC["<b>LLM client</b><br/>[agent/llm_client.py]<br/>Ollama · cloud guard"]
+            SCH["<b>Plan schema</b><br/>[agent/plan_schema.py]<br/>Pydantic → JSON Schema"]
+            VAL["<b>Validator</b><br/>[agent/validator.py]<br/>valid · repairable · terminal"]
+            RES["<b>Resolvers</b><br/>[agent/resolvers.py]<br/>language, dates, entities"]
+            REG["<b>Tool registry</b><br/>[tools/registry.py]<br/>the only list of tools"]
+            RT["<b>Report tools (7)</b><br/>[tools/report_tools.py]<br/>wrap existing reports"]
+            HT["<b>Helper tools (6)</b><br/>[tools/helper_tools.py]<br/>scoped ORM aggregations"]
+            VIZ["<b>Viz planner</b><br/>[viz/]<br/>facts → VizSpec"]
+            GRD["<b>Grounding check</b><br/>[agent/grounding.py]<br/>numbers in facts or derived"]
+            TRC["<b>Trace models</b><br/>[models/]<br/>append-only traces"]
+        end
+        SVC["<b>ERP report services</b><br/>[existing]<br/>financial, ledger,<br/>inventory reports"]
+        DSH["<b>Dashboard service</b><br/>[core/services/dashboard.py]<br/>extracted from the view, unchanged"]
+        AUTH["<b>Authorization helpers</b><br/>[existing: users/roles.py,<br/>users/api/permissions.py,<br/>accounting report_branch()]"]
+    end
+
+    DB[("<b>Database</b><br/>[PostgreSQL 16]")]
+    OLL["<b>LLM runtime</b><br/>[Ollama]"]
+    CLOUD["<b>Cloud LLM API</b><br/>[external · optional]"]
+
+    CALL -->|"REST + JWT"| API
+    API -->|"role checks"| AUTH
+    API -->|"ask(ctx, question)"| ORC
+    API -->|"read"| TRC
+
+    ORC -->|"plan · explain"| LLMC
+    LLMC -->|"render"| PRM
+    LLMC -->|"format"| SCH
+    LLMC -->|"HTTP"| OLL
+    LLMC -.->|"guarded"| CLOUD
+
+    ORC -->|"validate"| VAL
+    VAL -->|"params models"| SCH
+    VAL -->|"resolve"| RES
+    VAL -->|"check tool"| REG
+    ORC -->|"run, read-only tx"| REG
+    REG --> RT
+    REG --> HT
+    RES -->|"lookup_entity"| HT
+
+    RT -->|"call"| SVC
+    RT -->|"call"| DSH
+    RT -->|"permission, branch"| AUTH
+    HT -->|"scope"| AUTH
+    HT -->|"ORM"| DB
+    SVC -->|"ORM"| DB
+    DSH -->|"ORM"| DB
+
+    ORC -->|"facts"| VIZ
+    ORC -->|"text"| GRD
+    ORC -->|"write, always"| TRC
+    TRC -->|"ORM"| DB
+
+    KEY["<b>Key</b> · white = new (Target) · grey = existing ERP code<br/>dashed = Target change to existing code (the only one)<br/>Tool names and parameters: tool-catalog.md"]
+    CLOUD ~~~ KEY
+
+    classDef comp fill:#ffffff,stroke:#000,stroke-width:1.2px,color:#000
+    classDef existing fill:#dedede,stroke:#333,stroke-width:1.2px,color:#000
+    classDef changed fill:#dedede,stroke:#333,stroke-width:1.2px,stroke-dasharray:6 4,color:#000
+    classDef cont fill:#f2f2f2,stroke:#333,stroke-width:1px,color:#000
+    classDef external fill:#ffffff,stroke:#666,stroke-width:1px,stroke-dasharray:2 3,color:#333
+    classDef key fill:#ffffff,stroke:#999,stroke-width:1px,color:#333
+    class API,ORC,PRM,LLMC,SCH,VAL,RES,REG,RT,HT,VIZ,GRD,TRC comp
+    class SVC,AUTH existing
+    class DSH changed
+    class CALL,DB,OLL cont
+    class CLOUD external
+    class KEY key
+    style AA fill:#fafafa,stroke:#000,stroke-width:2px,stroke-dasharray:6 4
+    style BACKEND fill:#f5f5f5,stroke:#333,stroke-width:1.5px

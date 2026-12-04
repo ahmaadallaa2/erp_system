@@ -1,0 +1,145 @@
+@startuml erd-traces
+' id: erd-traces
+' title: ERD — trace tables of analytics_agent and their links to the ERP
+' status: Target (Conversation, AgentTurn, ToolCallRecord) + As-is (Company, Branch, User)
+' sources: architecture.md §5.1, §6, §9; ADR-0004 decisions 1–7;
+'          backend/apps/core/models/base.py (BaseModel writes AuditLog and updated_*), backend/apps/core/models/company.py,
+'          backend/apps/users/models/user.py:39-53 (company CASCADE, branch SET_NULL), backend/apps/ai_assistant/models/document.py:115 (UUID key)
+' verified-at: 8bf0922 (2026-12-03)
+' requirements: FR-03, FR-13, FR-15, FR-23..FR-25, FR-31, NFR-02, NFR-05, NFR-10, NFR-11
+' changes to architecture §9: run_id removed (OI-03, decided); proposed OI-07, OI-08, OI-09, OI-10, OI-13, OI-14, OI-15 — see architecture.md §16.1
+
+title Wethaq — Trace tables (analytics_agent, Target)
+hide circle
+hide methods
+skinparam shadowing false
+skinparam monochrome true
+skinparam defaultFontName Arial
+skinparam defaultFontSize 16
+skinparam linetype ortho
+
+package "Existing ERP (As-is)" {
+  entity "Company" as company {
+    * id : uuid <<PK>>
+    --
+    name, … (SoftDeleteModel)
+  }
+  entity "Branch" as branch {
+    * id : uuid <<PK>>
+    --
+    * company_id : uuid <<FK>>
+  }
+  entity "User" as user {
+    * id : uuid <<PK>>
+    --
+    company_id : uuid <<FK>> (CASCADE)
+    branch_id : uuid <<FK>> (SET_NULL)
+  }
+}
+
+package "analytics_agent (Target)" {
+  entity "Conversation" as conv {
+    * id : uuid <<PK>>
+    --
+    * company_id : uuid <<FK>>
+    * user_id : uuid <<FK>>
+    * created_at : timestamptz
+  }
+
+  entity "AgentTurn\n«append-only»" as turn {
+    * id : uuid <<PK>>
+    --
+    * conversation_id : uuid <<FK>>
+    * company_id : uuid <<FK>>
+    * user_id : uuid <<FK>>
+    branch_id : uuid <<FK>> «proposed OI-09»
+    * turn_index : integer
+    .. question ..
+    * question : text
+    * language : varchar  {ar, en}
+    .. result ..
+    * outcome : varchar  {answered, clarification,
+      refused, not_available, failed}
+    intent : varchar  {kpi, trend, comparison,
+      composition, distribution, table}
+    derived : jsonb «proposed OI-13»
+    clarification : jsonb  (text + candidates) «proposed OI-13»
+    viz_spec : jsonb
+    answer_text : text
+    explanation_source : varchar  {llm, template}
+    grounding_passed : boolean
+    ungrounded_numbers : jsonb
+    error_code : varchar
+    .. LLM and reproducibility ..
+    llm_outputs : jsonb  (raw plan, repair, explanation)
+    validation_errors : jsonb
+    * model_name : varchar
+    model_digest : varchar
+    * llm_endpoint : varchar  {local, cloud}
+    * prompt_version : varchar
+    * agent_version : varchar  (git SHA)
+    timings : jsonb  (total, llm, tools, Ollama counters)
+    * created_at : timestamptz
+  }
+
+  entity "ToolCallRecord\n«append-only»" as call {
+    * id : uuid <<PK>>
+    --
+    * turn_id : uuid <<FK>>
+    * seq : integer  (1..3)
+    * tool_name : varchar
+    params_proposed : jsonb  (from the LLM)
+    params_resolved : jsonb  (after validation)
+    * status : varchar  {ok, error, timeout, denied} «proposed OI-10»
+    facts : jsonb
+    facts_sha256 : char(64)
+    row_count : integer
+    duration_ms : integer
+    error_message : text
+  }
+}
+
+company ||--o{ branch
+company |o--o{ user
+branch |o--o{ user
+company ||--o{ conv
+user ||--o{ conv
+conv ||--o{ turn
+company ||--o{ turn
+user ||--o{ turn
+branch |o--o{ turn
+turn ||--o{ call
+
+note right of turn
+  **Constraints and indexes**
+  UNIQUE (conversation_id, turn_index)
+  INDEX (company_id, created_at)
+  turn_index allocated with select_for_update «OI-15»
+  **Append-only, three layers (ADR-0004)**
+  1. save() on an existing row and delete() raise
+  2. no update or delete endpoints
+  3. PostgreSQL trigger raises on UPDATE, DELETE
+     and TRUNCATE «OI-15» unless
+     wethaq.allow_trace_purge is set
+     (purge_analytics_traces --confirm).
+     It guards against accidents, not against
+     the application's own database role.
+  Written once per question, own transaction, finally.
+end note
+
+note right of call
+  UNIQUE (turn_id, seq) «proposed OI-10»
+  facts_sha256: SHA-256 of the canonical JSON of facts.
+  Detects accidental change only: it sits in the same row.
+  Tamper evidence = hash manifest written at export «OI-03, OI-14».
+  Facts are stored in full, not only the hash (ADR-0004 §2).
+end note
+
+legend bottom
+  * = NOT NULL. Trace FKs to Company, Branch, User and Conversation use on_delete=PROTECT «proposed OI-08»:
+  User is hard-deleted and User.company is CASCADE, which would otherwise try to delete append-only rows.
+  Trace models are plain models.Model with a UUID key, like DocumentChunk «proposed OI-07»:
+  BaseModel would add updated_at / updated_by and write an AuditLog row on every save.
+  Never stored: credentials, API keys, JWTs, full prompt text (prompt_version only), NFR-02.
+endlegend
+@enduml

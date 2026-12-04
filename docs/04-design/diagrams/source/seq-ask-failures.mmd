@@ -1,0 +1,100 @@
+---
+title: "Wethaq — Ask pipeline, failure paths and fallbacks (Target)"
+config:
+  sequence:
+    mirrorActors: true
+    noteAlign: left
+    wrap: true
+---
+%% id: seq-ask-failures
+%% title: Sequence — every non-happy path ends in a structured outcome and a trace
+%% status: Target
+%% sources: architecture.md §5.1 (steps 5–7, 12–13), §5.2, §6, §10; ADR-0003 decisions 4–6; ADR-0004 decisions 3–4; srs.md FR-05, FR-06, FR-09..FR-11, FR-13..FR-17, NFR-03, NFR-06, NFR-07; tool-catalog.md
+%% verified-at: 8bf0922 (2026-12-03)
+%% requirements: FR-06, FR-10, FR-11, FR-13..FR-17, FR-24, NFR-03, NFR-06, NFR-07
+%% proposed: OI-05 (explanation fallback), OI-10 (status values), OI-12 (validator kinds), OI-17 (lookup through tools) — see architecture.md §16.1
+%% note: messages are not numbered because the operands of alt are alternatives, not one run.
+sequenceDiagram
+    participant FE as Web application
+    participant API as Analytics API
+    participant O as Orchestrator
+    participant L as Ollama (LLM)
+    participant V as Validator + Resolvers
+    participant T as Tools
+    participant DB as PostgreSQL
+
+    FE->>+API: POST /api/analytics/ask/
+    API->>+O: ask(ctx, question)
+
+    alt 1 · LLM unavailable or no reply within 60 s
+        O-)L: plan call
+        note over O,L: Orchestrator timer fires at 60 s, no plan<br/>outcome = failed · no numbers (FR-16, NFR-06)
+    else 2 · Repairable error, still invalid after one repair (FR-06)
+        O->>+L: plan call
+        L-->>-O: plan: sales_summary(top_n: 80)
+        O->>+V: validate(plan, ctx)
+        V-->>-O: repairable error: top_n must be 1–50
+        O->>+L: repair call with the errors (only once)
+        L-->>-O: repaired plan, still top_n: 80
+        O->>+V: validate(repaired plan, ctx)
+        V-->>-O: still a repairable error
+        note over O,L: outcome = failed · both raw outputs kept in the trace
+    else 3 · Terminal verdict: ambiguous entity (FR-05, FR-15)
+        O->>+L: plan call
+        L-->>-O: plan: sales_summary(customer: {name: "Noor"}, period: last_month)
+        O->>+V: validate(plan, ctx)
+        V->>+T: lookup_entity(customer, "Noor") · read-only
+        T->>DB: SELECT … company-scoped
+        T-->>-V: 2 matches
+        V-->>-O: terminal: clarify · candidates [Al-Noor Trading, Noor Foods]
+        note over O,L: outcome = clarification · no report tool runs
+    else 4 · Terminal verdict: no permission (FR-11, US-10)
+        O->>+L: plan call
+        L-->>-O: plan: balance_sheet(period: last_year)
+        O->>+V: validate(plan, ctx)
+        V-->>-O: terminal: user lacks accounting.reports.view
+        note over O,L: outcome = refused · permission message, no numbers
+    else 5 · Plan action refuse or not_available (FR-14, FR-17, NFR-03)
+        O->>+L: plan call
+        L-->>-O: plan: action = refuse (write request or injection) / not_available (profit per product)
+        O->>+V: validate(plan, ctx)
+        V-->>-O: valid
+        note over O,L: outcome = refused / not_available
+    else 6 · Tool timeout (FR-16)
+        O->>+L: plan call
+        L-->>-O: plan: income_statement(period: last_year)
+        O->>+V: validate(plan, ctx)
+        V-->>-O: valid
+        O->>+T: run(ctx, params)
+        T->>+DB: SELECT … READ ONLY · statement_timeout 10 s
+        DB--x-T: canceling statement due to statement timeout
+        T-->>-O: tool timeout
+        note over O,L: outcome = failed · ToolCallRecord.status = timeout
+    else 7 · Budget exceeded (FR-10)
+        note over O,L: 3 tool calls already ran
+        O->>+L: re-plan with observations
+        L-->>-O: plan: final = false, one more tool call
+        O->>+V: validate(plan, ctx)
+        V-->>-O: no budget left (4th tool call)
+        note over O,L: outcome = failed · budget exceeded
+    else 8 · Grounding fails (FR-13)
+        O->>+L: plan call
+        L-->>-O: plan: sales_summary(period: last_month)
+        O->>+V: validate(plan, ctx)
+        V-->>-O: valid
+        O->>+T: run(ctx, params)
+        T->>+DB: SELECT … READ ONLY
+        DB-->>-T: rows
+        T-->>-O: facts {total: "125000.00"}
+        O->>+L: explanation call (facts + derived)
+        L-->>-O: "Sales were 126,000 SAR …"
+        note over O,L: 126000 is not in facts or derived<br/>→ template text · outcome = answered<br/>explanation_source = template<br/>ungrounded_numbers = [126000]
+    else 9 · Explanation call fails «proposed» (OI-05)
+        note over O,L: tools succeeded and facts are valid
+        O-)L: explanation call
+        note over O,L: no reply within the time left<br/>→ template text · outcome = answered<br/>error_code = explanation_failed
+    end
+
+    O->>DB: write AgentTurn (+ ToolCallRecords) in its own transaction, finally, on every path
+    O-->>-API: AskResponse {outcome, …}
+    API-->>-FE: 200 with a structured outcome (no unhandled 500, NFR-06)

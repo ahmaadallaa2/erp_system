@@ -1,0 +1,77 @@
+@startuml uc-analytics
+' id: uc-analytics
+' title: Use cases of the conversational analytics subsystem
+' status: Target
+' sources: srs.md §2.2, §3, §5 (US-01..US-10); architecture.md §8, §9; graduation-proposal.md D3; backend/apps/users/roles.py (AIUser, AIAdmin)
+' verified-at: 8bf0922 (2026-12-03)
+' requirements: FR-01..FR-05, FR-14..FR-27, FR-31, FR-32
+' note: the LLM is not an actor: it runs inside Wethaq (see c4-2), so it is part of the subject's realization, not of its environment.
+
+title Wethaq — Conversational Analytics: Use Cases (Target)
+left to right direction
+skinparam shadowing false
+skinparam monochrome true
+skinparam defaultFontName Arial
+skinparam defaultFontSize 16
+skinparam packageStyle rectangle
+skinparam actorStyle awesome
+
+actor "ERP user\n«AIUser»" as User
+actor "General manager\n(company-wide)" as GM
+actor "Accountant / Auditor" as ACC
+actor "Branch / operations\nmanager (branch-scoped)" as BM
+actor "AI admin\n«AIAdmin»" as Admin
+actor "Evaluator\n(team member, CLI)" as Eval
+
+GM --|> User
+ACC --|> User
+BM --|> User
+Eval --|> Admin
+
+rectangle "Wethaq — analytics_agent + evaluation" {
+  package "Conversational analytics" {
+    usecase "Ask a business question\n(Arabic or English)" as UC1
+    usecase "Ask a follow-up\nin the same conversation" as UC3
+    usecase "Answer a clarification\n(pick a candidate)" as UC2
+    usecase "Browse my conversations" as UC7
+    usecase "Open a conversation" as UC8
+    usecase "View an answer\n(chart, KPI card or table)" as UC4
+    usecase "Show the underlying\ndata table" as UC5
+    usecase "View provenance\n(tools, dates, entities, source)" as UC6
+  }
+  package "Administration and evaluation" {
+    usecase "List and filter\ncompany traces" as UC9
+    usecase "Inspect a trace\n(tool calls, facts, timings)" as UC10
+    usecase "Generate the synthetic\ndataset and dataset card" as UC11
+    usecase "Run the benchmark\nwith the harness" as UC12
+    usecase "Run baselines B1 / B2\non the same items" as UC13
+  }
+}
+
+User -- UC1
+User -- UC7
+
+UC1 <.. UC3 : <<extend>>\n[previous turn exists]
+UC3 <|-- UC2
+UC1 ..> UC4 : <<include>>
+UC7 <.. UC8 : <<extend>>\n[user opens one]
+UC8 ..> UC4 : <<include>>
+UC4 <.. UC5 : <<extend>>\n[user opens "show data"]
+UC4 <.. UC6 : <<extend>>\n[user opens provenance]
+
+Admin -- UC9
+UC9 <.. UC10 : <<extend>>\n[admin opens a trace]
+Eval -- UC12
+Eval -- UC11
+UC12 ..> UC13 : <<include>>
+
+legend bottom
+  All use cases require JWT login and company membership (FR-26).
+  The ERP role decides which data the tools may return (FR-11).
+  Write requests, missing permissions and unknown metrics end as refused,
+  not_available or clarification outcomes, never as numbers (FR-14..FR-17).
+  "Answer a clarification" is a follow-up whose content is one of the offered candidates.
+  The harness runs each benchmark item through "Ask a business question" via the API (FR-31).
+  Dataset generation and the harness are command-line tools run inside the backend container (FR-27, FR-31, OI-03).
+endlegend
+@enduml

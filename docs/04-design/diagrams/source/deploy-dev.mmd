@@ -1,0 +1,51 @@
+---
+title: "Wethaq — Development environment (As-is)"
+config:
+  layout: elk
+  flowchart:
+    wrappingWidth: 360
+---
+%% id: deploy-dev
+%% title: Development environment deployment (shared server over Tailscale)
+%% status: As-is
+%% sources: docs/06-dev/dev-environment.md (overview, A5, Part B lines 223-233), .github/workflows/ci.yml, claude/status.md
+%% verified-at: dev-environment.md Part B (server stack ~/wethaq-infra is outside the repo, OI-04); ci.yml at 8bf0922
+%% requirements: NFR-02, NFR-12 (GPU timings are dev-only)
+%% open: OI-04 (~/wethaq-infra not in git), OI-18 (ADR-0001 / architecture §3 still describe native Ollama on the Mac)
+flowchart LR
+    subgraph LAPTOP["«device» Developer laptop · macOS, or Windows + WSL2 Ubuntu 24.04"]
+        DJ["«execution env» Django dev server<br/>runserver 9000 · venv · backend/.env"]
+        TSC["«service» Tailscale client"]
+        GIT["«tool» git + gh CLI"]
+    end
+
+    subgraph SRV["«device» wethaq-server · Windows 11 PC, RTX 3050 8 GB, 32 GB RAM"]
+        subgraph WSL["«execution env» WSL2 Ubuntu 24.04 · disk on D: · systemd"]
+            TSS["«service» tailscaled (wethaq-server)<br/>tailscale serve TCP 5432, 11434 · tailnet only<br/>tailscale --ssh"]
+            subgraph DOCK["«execution env» Docker Engine + NVIDIA Container Toolkit"]
+                PG[("«container» wethaq-db<br/>postgres:16 · 127.0.0.1:5432")]
+                OL["«container» wethaq-ollama<br/>ollama/ollama:0.40.19 · qwen3:8b · GPU<br/>127.0.0.1:11434"]
+                DEMO["«container set» demo stack<br/>repo docker-compose.yml<br/>stopped by default (see deploy-demo)"]
+            end
+        end
+    end
+
+    subgraph GH["«cloud» GitHub"]
+        REPO[("«artifact» ahmaadallaa2/erp_system")]
+        CI["«execution env» GitHub Actions · ubuntu-latest<br/>service container postgres:16<br/>makemigrations --check · manage.py test"]
+    end
+
+    DJ -->|"DB_HOST=wethaq-server:5432<br/>OLLAMA_HOST=http://wethaq-server:11434"| TSC
+    TSC ==>|"tailnet · WireGuard, encrypted"| TSS
+    TSS -->|"TCP proxy → 127.0.0.1:5432"| PG
+    TSS -->|"TCP proxy → 127.0.0.1:11434"| OL
+    GIT -->|"git push · PR (HTTPS)"| REPO
+    REPO -->|"PR to main, push to main"| CI
+
+    KEY["Key · dev services come from ~/wethaq-infra on the server (not in git, OI-04)<br/>dashed = stopped by default · only one Ollama may hold the 8 GB GPU at a time"]
+    CI ~~~ KEY
+
+    classDef stopped stroke-dasharray: 5 5,color:#555
+    classDef key fill:#ffffff,stroke:#999,stroke-width:1px,color:#333
+    class DEMO stopped
+    class KEY key

@@ -1,0 +1,181 @@
+@startuml class-contracts
+' id: class-contracts
+' title: UML class diagram — data contracts of the ask pipeline
+' status: Target
+' sources: ADR-0003 decision 3 (plan shape); architecture.md §4.2 (Tool, ToolContext), §4.3 (EntityRef), §5.2 (outcomes), §5.3 (Period), §7.1 (VizSpec v1), §8 (AskResponse); tool-catalog.md (output shapes)
+' verified-at: 8bf0922 (2026-12-03)
+' requirements: FR-04..FR-10, FR-18..FR-23
+' proposed: OI-06 (Plan.final), OI-12 (ValidationResult kinds), OI-13 (derived, clarification) — see architecture.md §16.1
+
+title Wethaq — Data contracts of the ask pipeline (Target)
+skinparam shadowing false
+skinparam monochrome true
+skinparam defaultFontName Arial
+skinparam defaultFontSize 15
+skinparam classAttributeIconSize 0
+hide empty members
+
+package "LLM output (untrusted, JSON Schema from Pydantic)" {
+  class Plan <<Pydantic>> {
+    action : Action
+    intent : Intent [0..1]
+    final : bool = true «proposed»
+    tool_calls : ToolCall [0..3]
+    clarification : str [0..1]
+    reason_code : str [0..1]
+    language : Language
+  }
+  class ToolCall <<Pydantic>> {
+    tool : str  {must be in the registry}
+    params : <tool>.params_model
+  }
+  class Period <<Pydantic>> {
+    relative : RelativeToken [0..1]
+    n : int [0..1]  {last_n_days}
+    month : str [0..1]  {"YYYY-MM"}
+    start_date : date [0..1]
+    end_date : date [0..1]
+  }
+  class EntityRef <<Pydantic>> {
+    id : UUID [0..1]
+    name : str [0..1]
+  }
+  note bottom of EntityRef : exactly one of id or name\n(architecture §4.3, catalog v0.2)
+  note bottom of Period : relative token or explicit dates;\nthe server resolves it (FR-04)
+}
+
+package "Server side (trusted)" {
+  class ToolContext <<frozen dataclass>> {
+    user : User
+    company : Company
+    branch : Branch [0..1]
+    tz : ZoneInfo
+    currency : str
+    deadline : float
+  }
+  note right of ToolContext : built only from request.user,\nnever from the LLM
+
+  interface Tool <<Protocol>> {
+    name : str
+    kind : {report, helper}
+    params_model : type[BaseModel]
+    output_shape : OutputShape
+    default_intent : Intent
+    is_permitted(ctx : ToolContext) : bool
+    run(ctx : ToolContext, params : BaseModel) : Facts
+  }
+  class ToolRegistry {
+    tools : Tool [13]
+    plan_schema() : JSON Schema
+  }
+  class ValidationResult {
+    kind : {valid, repairable, terminal} «proposed»
+    errors : str [*]
+    verdict : {refused, clarification} [0..1]
+    candidates : EntityRef [*]
+    resolved_calls : ToolCall [*]
+  }
+  class Facts {
+    tool : str
+    shape : OutputShape
+    data : JSON  {decimals as strings}
+    sha256 : str
+  }
+}
+
+package "API output" {
+  class AskResponse {
+    turn_id : UUID
+    conversation_id : UUID
+    outcome : Outcome
+    language : Language
+    answer : str [0..1]
+    explanation_source : {llm, template} [0..1]
+    viz : VizSpec
+    clarification : str [0..1]
+    candidates : EntityRef [*]
+    provenance : Provenance
+    timings_ms : {total, llm, tools}
+  }
+  class VizSpec <<Pydantic v1>> {
+    version = "1"
+    intent : Intent
+    mark : Mark
+    language : Language
+    direction : {rtl, ltr}
+    title : str
+    x : Encoding [0..1]
+    y : Encoding [0..1]
+    kpis : Kpi [*]
+    table : Table  {always present, FR-20}
+    source : {tool_call_seq}
+  }
+  class Provenance {
+    tools : {name, params} [*]
+    data_source : str
+    currency : str
+    timezone : str
+  }
+}
+
+enum Action {
+  call_tools
+  clarify
+  refuse
+  not_available
+  answer
+}
+enum Intent {
+  kpi
+  trend
+  comparison
+  composition
+  distribution
+  table
+}
+enum Outcome {
+  answered
+  clarification
+  refused
+  not_available
+  failed
+}
+enum Mark {
+  kpi
+  line
+  bar
+  table
+  none
+}
+enum OutputShape {
+  scalar
+  series
+  ranked
+  table
+  sections
+}
+
+Plan *-- "0..3" ToolCall
+ToolCall ..> Period : params may use
+ToolCall ..> EntityRef : params may use
+ToolRegistry o-- "13" Tool
+ToolRegistry ..> Plan : generates the schema of
+ValidationResult ..> Plan : checks
+ValidationResult ..> ToolContext : uses
+Tool ..> ToolContext : runs with
+Tool ..> Facts : returns
+VizSpec ..> Facts : built from
+AskResponse *-- VizSpec
+AskResponse *-- Provenance
+Plan --> Action
+Plan --> Intent
+AskResponse --> Outcome
+VizSpec --> Mark
+Tool --> OutputShape
+
+legend bottom
+  Derived values (totals, shares, changes) are added next to the facts and stored on the turn «proposed OI-13».
+  A plan never carries company, branch or user: those fields are not in the schema and are dropped if they appear (FR-09).
+  Tool parameter models and output fields per tool: tool-catalog.md.
+endlegend
+@enduml

@@ -1,7 +1,7 @@
 # 0003. Structured-output method for the LLM plan
 
 Date: 2026-12-01
-Status: Accepted
+Status: Accepted · Amendment 1 proposed 2026-12-04 (see the end)
 Deciders: Ahmed Alaa (Team Leader), for team review
 Related: [SRS](../02-requirements/srs.md) open item 3 · FR-04–FR-10, FR-14, FR-15, FR-17 · C-1 · NFR-03, NFR-10 · [Tool catalog](../02-requirements/tool-catalog.md) · [ADR-0001](0001-local-llm-model.md)
 
@@ -54,3 +54,17 @@ Options:
 - Grammar support for `anyOf`/`oneOf` with `$defs` must be confirmed on our Ollama version. **Fallback**: a flat `params` object containing the union of all optional fields, with the per-tool Pydantic model enforcing the rest in L2. Verify in the Week 3 spike.
 - Large schemas lengthen the prompt and slow CPU prompt processing. Keep descriptions short and put the stable parts first so Ollama can reuse its KV cache.
 - Constrained decoding can force a syntactically valid but wrong plan where a free-form model would have refused. The benchmark's negative items measure this.
+
+## Amendment 1 (proposed, 2026-12-04, DOC-05)
+
+Found while drawing the activity and sequence diagrams and in their independent review ([architecture §16.1](../04-design/architecture.md#161-open-items-found-while-drawing-the-diagrams-doc-05)). Needs team agreement; decisions 1–7 above stay as they are.
+
+1. **Plan field `final`** (OI-06): `final: bool`, default `true`. The orchestrator re-plans only when `final = false` and budget remains (decision 5). This keeps single-step questions at one planning call, which saves 10–30 s on CPU. A plan with `final = false` when no budget is left is rejected (`failed`, budget exceeded).
+2. **`answer` only after observations** (OI-06): `action = answer` is valid only when tool facts already exist in this turn; on the first planning call it is a repairable error.
+3. **Three kinds of validation result** (OI-12), refining decision 6:
+   - **valid**;
+   - **repairable error**: types, ranges, unknown tool, `answer` before any facts → one repair call;
+   - **terminal verdict**: missing permission → `refused`; zero or several entity matches, or a missing period → `clarification` with candidates. No repair call is made, because a repair cannot fix these.
+4. **Explanation fallback** (OI-05), extending decision 7: if the explanation call fails or no time is left in the 120 s budget, the answer uses the deterministic template explanation, with `error_code = explanation_failed`. The facts are already validated, so failing the whole question would throw away a correct answer.
+
+Diagrams: [act-ask-outcomes](../04-design/diagrams/source/act-ask-outcomes.puml), [seq-ask-pipeline](../04-design/diagrams/source/seq-ask-pipeline.mmd), [seq-ask-failures](../04-design/diagrams/source/seq-ask-failures.mmd), [class-contracts](../04-design/diagrams/source/class-contracts.puml).

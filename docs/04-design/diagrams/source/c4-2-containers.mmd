@@ -1,0 +1,60 @@
+---
+title: "Wethaq — Containers (C4 level 2, Target)"
+config:
+  layout: elk
+  flowchart:
+    wrappingWidth: 420
+---
+%% id: c4-2-containers
+%% title: C4 level 2 — Containers of Wethaq
+%% status: Target (web app, analytics_agent, harness and trace tables) + As-is (backend, db, ollama, volumes)
+%% sources: docker-compose.yml, backend/Dockerfile, backend/requirements.txt, backend/config/settings.py, backend/config/urls.py:35-42,
+%%          backend/apps/ai_assistant/services/qa_service.py:5, embedding_service.py, faiss_store_service.py, architecture.md §3, §4.1, §8, §10, ADR-0001, ADR-0002, ADR-0004
+%% verified-at: 8bf0922 (2026-12-03)
+%% requirements: FR-12, FR-24, FR-31, FR-32, NFR-05, NFR-12, C-1, C-4, C-5
+%% decided: OI-03 (harness in the backend container), OI-16 (nginx serves the web app and proxies /api/). Open: OI-01 (llama3 not pulled).
+flowchart TB
+    USER["<b>ERP user</b><br/>[Person]"]
+    ADMIN["<b>AI admin</b><br/>[Person]"]
+    EVAL["<b>Evaluator</b><br/>[Person]"]
+
+    subgraph WETHAQ["Wethaq ERP [Software system]"]
+        SPA["<b>Web application</b><br/>[Container: nginx + React 19, TypeScript, Vite, Recharts]<br/>ERP pages, Conversational Analytics page, trace viewer.<br/>Arabic-first, RTL. nginx serves the build and proxies /api/.<br/><i>Target: being redesigned (Figma)</i>"]
+        API["<b>Backend API</b><br/>[Container: Django 6, DRF, gunicorn 2 × 4 threads, --timeout 150]<br/>Existing apps: core, users, partners, sales, purchases,<br/>inventory, accounting, ai_assistant.<br/><b>New: analytics_agent</b> (ask, conversations, traces, tools).<br/>JWT (simplejwt), /admin (Unfold), /health.<br/>Embeddings in-process (sentence-transformers)."]
+        HAR["<b>Evaluation harness</b><br/>[Container image: same as backend · manage.py commands]<br/><b>New:</b> dataset generator, benchmark runs B1 / B2 / B3,<br/>trace export with hash manifest. <i>Target</i>"]
+        DB[("<b>Database</b><br/>[Container: PostgreSQL 16]<br/>ERP schema.<br/><b>New:</b> Conversation, AgentTurn, ToolCallRecord<br/>(append-only trace tables)")]
+        LLM["<b>LLM runtime</b><br/>[Container: Ollama 0.40.19]<br/>qwen3:8b for analytics (digest pinned after the Week 4 bake-off).<br/>llama3 for document Q&A: not pulled by Compose (OI-01)"]
+        FILES[("<b>Volumes</b><br/>[Docker volumes]<br/>media: uploaded documents, FAISS indexes<br/>hf-cache: embedding model")]
+    end
+
+    CLOUD["<b>Cloud LLM API</b><br/>[External system · optional]<br/>Synthetic companies only (D2)"]
+    REG["<b>Model registries</b><br/>[External systems]<br/>Ollama registry, Hugging Face Hub"]
+
+    USER -->|"Uses [HTTP(S)]"| SPA
+    ADMIN -->|"Reads traces [HTTP(S)]"| SPA
+    SPA -->|"Proxies /api/* [HTTP, REST + JWT]"| API
+    EVAL -->|"docker compose exec backend<br/>python manage.py … [CLI]"| HAR
+    HAR -->|"Benchmark questions as test users (B3)<br/>[HTTP localhost:8000, REST + JWT]"| API
+    HAR -->|"B1: same model, no tools<br/>[HTTP ollama:11434]"| LLM
+    HAR -->|"Writes the synthetic dataset ·<br/>exports traces by turn_id [Django ORM]"| DB
+    API -->|"Reads and writes ERP data and traces ·<br/>tools use read-only transactions<br/>[Django ORM, TCP 5432]"| DB
+    API -->|"Plan and explanation calls,<br/>JSON Schema output [HTTP 11434]"| LLM
+    API -->|"Reads and writes files<br/>[filesystem]"| FILES
+    API -.->|"Only if ANALYTICS_ALLOW_CLOUD=true<br/>[HTTPS]"| CLOUD
+    LLM -.->|"Model pull at first start [HTTPS]"| REG
+    API -.->|"Embedding model download<br/>at first use [HTTPS]"| REG
+
+    KEY["<b>Key</b><br/>Solid border = exists in main · dashed border = Target<br/>Bold <b>New</b> = graduation contribution inside an existing container<br/>Dotted border = external system · dashed arrow = optional or one-time"]
+    REG ~~~ KEY
+
+    classDef person fill:#ececec,stroke:#333,stroke-width:1.5px,color:#000
+    classDef container fill:#f2f2f2,stroke:#000,stroke-width:1.5px,color:#000
+    classDef target fill:#ffffff,stroke:#000,stroke-width:1.5px,stroke-dasharray:6 4,color:#000
+    classDef external fill:#ffffff,stroke:#666,stroke-width:1px,stroke-dasharray:2 3,color:#333
+    classDef key fill:#ffffff,stroke:#999,stroke-width:1px,color:#333
+    class USER,ADMIN,EVAL person
+    class API,DB,LLM,FILES container
+    class SPA,HAR target
+    class CLOUD,REG external
+    class KEY key
+    style WETHAQ fill:#fafafa,stroke:#000,stroke-width:2.5px

@@ -20,5 +20,5 @@ Status: Proposed | Accepted | Superseded by NNNN
 | --- | --- | --- |
 | [0001](0001-local-llm-model.md) | Local LLM model for Arabic on CPU | Accepted (default `qwen3:8b`; final pick after the Week 4 bake-off) |
 | [0002](0002-chart-library.md) | Chart library and visualization spec (RTL) | Accepted |
-| [0003](0003-structured-output.md) | Structured-output method for the LLM plan | Accepted |
-| [0004](0004-trace-storage.md) | Trace storage and retention | Accepted |
+| [0003](0003-structured-output.md) | Structured-output method for the LLM plan | Accepted · Amendment 1 proposed (2026-12-04) |
+| [0004](0004-trace-storage.md) | Trace storage and retention | Accepted · corrected, Amendment 1 (2026-12-04) |

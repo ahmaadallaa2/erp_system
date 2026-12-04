@@ -1,0 +1,118 @@
+@startuml act-ask-outcomes
+' id: act-ask-outcomes
+' title: Activity — from question to one of the five outcomes, with validation kinds, repair and budgets
+' status: Target
+' sources: architecture.md §5.1 (steps 1–13), §5.2 (outcomes), §6 (grounding), §3.1 (budgets); ADR-0003 decisions 3–7; srs.md FR-01..FR-17, FR-24, NFR-06, NFR-07
+' verified-at: 8bf0922 (2026-12-03)
+' requirements: FR-01, FR-03, FR-06..FR-17, FR-24, NFR-06, NFR-07
+' proposed: OI-05 (explanation fallback), OI-06 (plan field final), OI-12 (three kinds of validator result) — see architecture.md §16.1
+
+title Wethaq — Answering a question: activity and outcomes (Target)
+skinparam shadowing false
+skinparam monochrome true
+skinparam defaultFontName Arial
+skinparam defaultFontSize 16
+skinparam ActivityBorderThickness 1
+
+start
+:Receive question
+<size:13>[Analytics API]</size>;
+if (Authenticated, company member,\nAIUser role, 1–1000 chars?) then (no)
+  :HTTP 401 / 403 / 400
+  no turn stored, no trace;
+  stop
+else (yes)
+endif
+:Detect language; load last 5 turns
+<size:13>[Orchestrator]</size>;
+
+repeat
+  :Planning call, format = plan JSON Schema,
+  60 s timeout <size:13>[LLM]</size>;
+  if (Plan received?) then (no)
+    :**failed**
+    LLM unavailable or timeout;
+  else (yes)
+    :Validate the plan <size:13>[Validator]</size>
+    L2 types and ranges · L3 tool, permission,
+    Period, EntityRef, budget · drop scope keys;
+    if (Repairable error?\n(types, ranges, unknown tool,\nanswer before any facts)) then (yes)
+      :One repair call with the errors <size:13>[LLM]</size>
+      then validate again <size:13>[Validator]</size>;
+    else (no)
+    endif
+    if (Still a repairable error\nor no repaired plan?) then (yes)
+      :**failed**
+      invalid plan after one repair;
+    elseif (Terminal verdict?) then (permission denied)
+      :**refused**
+      no permission (US-10);
+    elseif (Terminal verdict?) then (0 or several matches,\nmissing period)
+      :**clarification**
+      question + candidates;
+    elseif (Plan action?) then (clarify)
+      :**clarification**
+      asked by the LLM;
+    elseif (Plan action?) then (refuse: write request,\ninjection attempt)
+      :**refused**
+      read-only assistant;
+    elseif (Plan action?) then (not_available)
+      :**not_available**
+      no tool can answer;
+    elseif (Plan action?) then (call_tools)
+      :Run tool calls: read-only transaction,
+      statement_timeout 10 s <size:13>[Tools]</size>;
+      if (All calls\nsucceeded?) then (no)
+        :**failed**
+        tool error or timeout;
+      elseif (final = false and no budget left?\n(3 tool calls, 3 planning calls, 120 s)) then (yes)
+        :**failed**
+        budget exceeded;
+      else (no)
+      endif
+    else (answer:\nfacts collected suffice)
+    endif
+  endif
+repeat while (Re-plan? (tools ran, final = false,\nbudget left)) is (yes: with observations)
+->no;
+
+if (Outcome already decided?) then (no)
+  :Derive totals, shares,
+  change vs previous period <size:13>[Orchestrator]</size>;
+  :Facts → VizSpec by rules <size:13>[Viz planner]</size>;
+  if (Time left in the 120 s budget?) then (yes)
+    :Explanation call: facts + derived only
+    <size:13>[LLM]</size>;
+    if (Explanation returned?) then (yes)
+      if (Every number in the text is\nin the facts or derived?) then (yes)
+        :**answered**
+        explanation_source = llm;
+      else (no)
+        :**answered**
+        explanation_source = template;
+      endif
+    else (no «proposed»)
+      :**answered**
+      explanation_source = template
+      error_code = explanation_failed;
+    endif
+  else (no «proposed»)
+    :**answered**
+    explanation_source = template;
+  endif
+else (yes)
+endif
+
+:Write one trace in its own transaction
+(finally, for every outcome) <size:13>[Trace models]</size>;
+:Return AskResponse:
+outcome, answer, viz, provenance;
+stop
+
+legend bottom
+  Every path that reaches the orchestrator ends in exactly one outcome:
+  answered · clarification · refused · not_available · failed (architecture §5.2).
+  Only "answered" shows numbers, and every number comes from tool facts or derived values (FR-13).
+  «proposed» and the validator kinds, final and answer rules: OI-05, OI-06, OI-12 (architecture.md §16.1).
+endlegend
+@enduml
