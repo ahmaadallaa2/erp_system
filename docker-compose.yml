@@ -58,6 +58,8 @@ services:
   backend:
     build:
       context: ./backend
+      args:
+        GIT_COMMIT: ${GIT_COMMIT:-unknown}
     restart: unless-stopped
     depends_on:
       db:
@@ -87,9 +89,15 @@ services:
       ANALYTICS_MODEL_DIGEST: ${ANALYTICS_MODEL_DIGEST:-}
       ANALYTICS_NUM_CTX: "8192"
       ANALYTICS_ALLOW_CLOUD: "false"
+      # Synthetic data generator (docs/04-design/synthetic-data-generator.md §16).
+      # Off unless set in .env; never enable it on a database with real data.
+      WETHAQ_ALLOW_SYNTHETIC_DATA: ${WETHAQ_ALLOW_SYNTHETIC_DATA:-false}
+      SYNTHETIC_USERS_PASSWORD: ${SYNTHETIC_USERS_PASSWORD:-}
     volumes:
       - media:/app/media
       - hf-cache:/app/.cache/huggingface
+      # Generator outputs (dataset card, ground truth, profile) land in the repo.
+      - ./backend/evaluation/datasets:/app/evaluation/datasets
     ports:
       - "127.0.0.1:9000:8000"
 
