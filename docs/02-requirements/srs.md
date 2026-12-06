@@ -5,11 +5,11 @@
 | | |
 | --- | --- |
 | Document | DOC-02 SRS |
-| Version | 0.1 (draft) |
-| Date | 2026-12-01 |
+| Version | 1.0 |
+| Date | 2026-12-04 |
 | Owner | Ahmed Alaa Mahmoud Abdeldayem (Team Leader) |
-| Status | Draft — for team review (proposal Week 1: requirements freeze) |
-| Source documents | [Proposal v2.1](../00-proposal/graduation-proposal.md) · [Vision & Scope](../01-vision/vision-and-scope.md) · [API reference](../03-as-is/api-reference.md) · [Tool catalog](tool-catalog.md) |
+| Status | **Frozen** (requirements freeze, 2026-12-04). Changes only through the change log (Section 9) |
+| Source documents | [Proposal v2.1](../00-proposal/graduation-proposal.md) · [Vision & Scope](../01-vision/vision-and-scope.md) · [API reference](../03-as-is/api-reference.md) · [Tool catalog v0.2](tool-catalog.md) · [Generator spec](../04-design/synthetic-data-generator.md) |
 
 ---
 
@@ -82,7 +82,7 @@ Every user who asks questions needs the **AIUser** role (D3). The ERP role decid
 ### 2.3 Operating environment
 
 - Backend: Python 3.12+, Django 6, DRF, PostgreSQL (existing stack).
-- Frontend: React 19 + TypeScript + Vite (existing), plus one chart library (to be chosen in DOC-04, ADR).
+- Frontend: React 19 + TypeScript + Vite (existing), plus one chart library (ADR-0002).
 - LLM: local Ollama for development and evaluation; a cloud API only as a demo fallback with synthetic data (D2).
 - Demo: reproducible local deployment with Docker Compose (D7).
 
@@ -99,10 +99,12 @@ Every user who asks questions needs the **AIUser** role (D3). The ERP role decid
 
 ### 2.5 Assumptions and dependencies
 
-- A-1: Existing report endpoints and services return correct, branch-scoped data (verified 2026-12-01; covered by existing tests).
+- A-1: Existing report endpoints and services return correct, branch-scoped data (verified 2026-12-01; covered by existing tests). Exception found on 2026-12-04: branch-scoped accounting reports do not attribute reversal entries (cancellations) to a branch; this is fixed before the dataset freeze (generator spec F-02, S-10). Manual journal entries (opening capital, expenses) have no branch and appear only in company-wide reports.
 - A-2: List endpoints are **not paginated** and return full arrays; aggregations over invoices therefore need controlled helper tools rather than client-side summing of large lists.
-- A-3: Sales invoice lines store `line_total` but **not** line cost. Profit per product or per customer is therefore not available from current data; company-level profit comes from the income statement. A product-margin tool would need a backend change (out of scope unless agreed).
-- A-4: The server time zone is UTC and the default currency setting is EGP. The synthetic demo companies use **SAR** and **Asia/Riyadh** for relative dates ("last month").
+- A-3: Sales invoice lines store `line_total` but **not** line cost. Profit per product or per customer is therefore not available from current data; company-level profit comes from the income statement. A product-margin tool would need a backend change; it is not in this release (Section 8, item 5).
+- A-4: The server time zone is UTC and the default currency setting is EGP. The synthetic demo companies use **SAR** and **Asia/Riyadh** for relative dates ("last month"). In evaluation and demo settings, "today" is the fixed date `ANALYTICS_FIXED_TODAY` (2026-11-15 for dataset v1); otherwise it is the current date in the company time zone.
+- A-5: No service or API creates manual journal entries. The synthetic opening capital and monthly expenses are created through the model API (`JournalEntry` + `entry.post()`), with the same validation as the admin (generator spec S-12).
+- A-6: Some questions have two legitimate measures, and answers must name the one used: the dashboard's receivable is posted sales minus all posted inbound payments, while `open_receivables` is `total_amount − amount_paid` (allocated payments only); the dashboard's purchases include shipping and clearance, while `purchases_summary` sums line totals (tool catalog v0.2).
 
 ---
 
@@ -116,7 +118,7 @@ Every user who asks questions needs the **AIUser** role (D3). The ERP role decid
 | FR-02 | P0 | The system shall reply in the language of the question. | Arabic question → Arabic explanation; English → English; verified on all benchmark items. | O2 |
 | FR-03 | P0 | The system shall keep a conversation so that a follow-up can reuse the previous context (for example "and last month?"). | A follow-up that changes only the period reuses the previous tool and filters. Context is limited to the last 5 turns. | O2 |
 | FR-04 | P0 | The system shall resolve relative dates ("this month", "last quarter", "الشهر اللي فات") on the server, using the company time zone. | Relative dates map to explicit `YYYY-MM-DD` ranges shown in the provenance panel. | O2 |
-| FR-05 | P0 | The system shall resolve named entities (product, customer, supplier, warehouse, account) to IDs through a lookup tool, within the user's company. | "Product X" resolves to one ID; zero or several matches trigger a clarification (FR-15). | O1 |
+| FR-05 | P0 | The system shall resolve named entities (product, customer, supplier, warehouse, account) to IDs within the user's company, with the matching rules of the tool catalog (`lookup_entity`, `EntityRef`). | "Product X" resolves to one ID; zero or several matches in the deciding tier trigger a clarification (FR-15); Arabic spelling variants resolve after normalization. | O1 |
 
 ### 3.2 Tool selection and validation
 
@@ -163,9 +165,9 @@ Every user who asks questions needs the **AIUser** role (D3). The ERP role decid
 
 | ID | Pri | Requirement | Acceptance criterion | Obj |
 | --- | --- | --- | --- | --- |
-| FR-27 | P0 | A management command shall generate a deterministic synthetic dataset: **two** companies (D11), at least 24 months of posted sales, purchases, stock movements and payments (enough to meet D10 if forecasting is unlocked), SAR currency. | Same seed → identical database; generator commit hash recorded. | O5 |
-| FR-28 | P0 | The generator shall publish a dataset card with independently computed ground-truth aggregates. | Card lists totals per month, per customer, per product, used to build gold answers. | O5 |
-| FR-29 | P0 | A data profiling report shall be produced for every dataset (completeness, date coverage, distributions, duplicates). | Report exists for the frozen synthetic dataset. | O5 |
+| FR-27 | P0 | A management command shall generate a deterministic synthetic dataset: **two** companies (D11), at least 24 months of posted sales, purchases, stock movements and payments (enough to meet D10 if forecasting is unlocked), SAR currency. | Same seed + same generator commit + same backend image → identical **dataset fingerprint** (SHA-256 over canonical snapshots keyed by natural keys; UUID values, password hashes and audit rows excluded, because primary keys are random UUIDs). Seed, commit and versions recorded in the manifest. Documents are created through the existing posting services. | O5 |
+| FR-28 | P0 | The generator shall publish a dataset card with independently computed ground-truth aggregates. | Card and ground-truth files GT-01..GT-13 (generator spec §14) validate against their schemas; every plan-derived measure equals the independent reference query exactly. | O5 |
+| FR-29 | P0 | A data profiling report shall be produced for every dataset (completeness, date coverage, distributions, duplicates). | Report with checks P-01..P-13 (generator spec §15) exists for the frozen dataset; no failing check. | O5 |
 | FR-30 | P0 | The benchmark shall be a versioned YAML/JSON file of 40–60 items with the fields in proposal 8.1, in Arabic and English. | File validates against a schema; category coverage map produced. | O4 |
 | FR-31 | P0 | The evaluation harness shall run every benchmark item through the API and export a results package (raw traces + metric tables). | One command produces the package from a frozen database. | O4 |
 | FR-32 | P0 | The harness shall run baselines B1 (LLM without tools) and B2 (keyword → fixed report) on the same items. | Results package contains B1, B2 and B3 columns. | O4 |
@@ -235,18 +237,27 @@ Every user who asks questions needs the **AIUser** role (D3). The ERP role decid
 - Any write action by the agent (C-2).
 - Free-form SQL or a general Text-to-SQL model (C-1).
 - Document RAG changes; hybrid document + numbers answers.
-- Profit or margin per product / customer (A-3), unless a backend change is agreed.
+- Profit or margin per product / customer (A-3).
 - ZATCA e-invoicing, VAT, mobile app, multi-currency (product roadmap, see Vision).
 - Trial balance, income statement and balance sheet React pages (D6).
 
 ---
 
-## 8. Open Items (to close in DOC-04 as ADRs)
+## 8. Open Items (closed)
 
-| # | Item |
-| --- | --- |
-| 1 | Local model choice for Ollama (Arabic quality vs speed on CPU) |
-| 2 | Chart library (must support RTL): Vega-Lite, Recharts or Chart.js |
-| 3 | Structured-output method for the LLM plan (JSON schema / function calling) |
-| 4 | Trace storage design and retention |
-| 5 | Whether a product-margin helper (A-3) is worth a backend change |
+| # | Item | Resolution |
+| --- | --- | --- |
+| 1 | Local model choice for Ollama (Arabic quality vs speed on CPU) | ADR-0001 (provisional until the Week 4 bake-off) |
+| 2 | Chart library (must support RTL) | ADR-0002 |
+| 3 | Structured-output method for the LLM plan | ADR-0003 |
+| 4 | Trace storage design and retention | ADR-0004 |
+| 5 | Whether a product-margin helper (A-3) is worth a backend change | Not in this release: profit per product or customer stays out of scope and is answered with FR-17 (decided 2026-12-04) |
+
+---
+
+## 9. Change Log
+
+| Version | Date | Changes |
+| --- | --- | --- |
+| 0.1 | 2026-12-01 | First draft |
+| 1.0 | 2026-12-04 | Requirements freeze. FR-05: catalog matching rules and `EntityRef`. FR-27: determinism defined as a dataset fingerprint. FR-28, FR-29: acceptance tied to the generator spec. A-1 exception (branch attribution of reversals), A-4 fixed "today", new A-5 (manual journal entries) and A-6 (two legitimate measures). Open items closed |

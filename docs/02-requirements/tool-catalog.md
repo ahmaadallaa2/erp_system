@@ -1,11 +1,12 @@
-# Wethaq — Analytics Tool Catalog (draft)
+# Wethaq — Analytics Tool Catalog
 
 | | |
 | --- | --- |
 | Document | DOC-02 Tool Catalog |
-| Version | 0.1 (draft) |
-| Date | 2026-12-01 |
-| Related | [SRS](srs.md) · [Proposal Section 7.2](../00-proposal/graduation-proposal.md) · [API reference](../03-as-is/api-reference.md) |
+| Version | 0.2 |
+| Date | 2026-12-04 |
+| Status | **Frozen** with SRS v1.0 (2026-12-04). Changes only through the change log at the end |
+| Related | [SRS v1.0](srs.md) · [Proposal Section 7.2](../00-proposal/graduation-proposal.md) · [API reference](../03-as-is/api-reference.md) · [Architecture §4.3](../04-design/architecture.md) |
 
 The agent may call **only** the tools in this catalog (FR-07). Every tool is read-only, takes typed parameters, and runs with the asking user's company, branch and roles (FR-09, FR-11). Parameters such as `company`, `branch` or `user` are never accepted from the LLM.
 
@@ -22,8 +23,8 @@ Two kinds of tools:
 | 2 | `dashboard_summary` | Report | `GET /api/dashboard/summary/` | Any company user | KPI cards |
 | 3 | `sales_summary` | Helper | Posted sales invoices and lines | Any company user (branch-scoped) | Bar / line / KPI |
 | 4 | `purchases_summary` | Helper | Posted purchase invoices and lines | Any company user (branch-scoped) | Bar / line / KPI |
-| 5 | `open_receivables` | Helper | Posted sales invoices: `total_amount` − `amount_paid` | Any company user (branch-scoped) | Bar + table |
-| 6 | `open_payables` | Helper | Posted purchase invoices: `total_amount` − `amount_paid` | Any company user (branch-scoped) | Bar + table |
+| 5 | `open_receivables` | Helper | Posted sales invoices minus allocated inbound payments, as of a date | Any company user (branch-scoped) | Bar + table |
+| 6 | `open_payables` | Helper | Posted purchase invoices minus allocated outbound payments, as of a date | Any company user (branch-scoped) | Bar + table |
 | 7 | `payments_summary` | Helper | Posted payments | Any company user (branch-scoped) | Bar / KPI |
 | 8 | `warehouse_balances` | Report | `GET /api/inventory/reports/warehouse-balances/` | Any company user (branch-scoped) | Table / bar |
 | 9 | `product_movements` | Report | `GET /api/inventory/reports/product-movements/` | Any company user (branch-scoped) | Line / table |
@@ -39,11 +40,21 @@ Accounting-report role = CompanyAdmin, Accountant, AccountingManager or Auditor 
 | Parameter | Type | Rule |
 | --- | --- | --- |
 | `start_date`, `end_date` | date `YYYY-MM-DD` | Optional unless stated; `start_date` ≤ `end_date`; relative dates resolved by the server (FR-04) |
-| `*_id` | UUID | Must exist in the user's company, normally obtained from `lookup_entity` |
+| `*_id` | `EntityRef` | A UUID **or** `{ "name": "..." }`; must resolve to exactly one entity in the user's company (see *Entity references*) |
 | `top_n` | integer | 1–50, default 10 |
 | `group_by` | enum | Only the values listed for the tool |
+| Ranking | — | Rows ranked by value descending; ties broken by code ascending (customer, supplier or product code), so results do not depend on database order |
 
 All amounts are returned as decimal strings in the company currency.
+
+### Entity references (`EntityRef`)
+
+Every entity parameter (`customer_id`, `supplier_id`, `product_id`, `warehouse_id`, `account_id`, `partner_id`) accepts either a UUID or `{ "name": "..." }`. The validator resolves a name with the same company-scoped matching as `lookup_entity` (rules below), run as that helper tool (read-only, 10 s timeout):
+
+- exactly one match → the UUID is used and shown in the provenance panel;
+- zero matches, or several matches in the deciding tier → clarification with up to 10 candidates (FR-15).
+
+`lookup_entity` stays available for direct questions such as "do we have a customer called X?". Decided 2026-12-04 (architecture §4.3).
 
 ---
 
@@ -56,11 +67,19 @@ Resolve a name to IDs (FR-05).
 | `entity_type` | enum | yes | `product`, `customer`, `supplier`, `warehouse`, `account` |
 | `query` | string | yes | 1–100 characters; matches name, code or SKU (case-insensitive) |
 
-Output: up to 10 matches `{id, code, name}`. The existing list endpoints search by name only; this helper also matches code and SKU. Zero or more than one match → the agent asks the user (FR-15).
+Output: up to 10 matches `{id, code, name, is_active}`. The existing list endpoints search by name only; this helper also matches code and SKU.
+
+**Matching rules** (shared with `EntityRef`):
+
+1. **Normalize** the query and the names: Unicode case-fold, trim, collapse spaces; Arabic: remove diacritics and tatweel, unify أ إ آ → ا, ة → ه, ى → ي; Arabic-Indic digits → Latin digits.
+2. **Tiers**, in order: (1) exact code or SKU; (2) exact normalized name; (3) normalized substring of the name, code or SKU.
+3. The **first tier with any match decides**: one match → resolved; several → clarification with those candidates. A query that equals one name exactly therefore resolves even when other names contain it.
+4. Scope: the user's company only. Customers = `partner_type` customer or both; suppliers = supplier or both. Inactive entities are included (historical questions) and flagged with `is_active`.
+5. Order of candidates: tier, then name, then code.
 
 ## 2. `dashboard_summary`
 
-No parameters. Output: `total_sales`, `total_purchases`, `inventory_items`, `inventory_quantity`, `customers_receivable`, `suppliers_payable`, `low_stock_products` (all-time, posted documents, user scope). Note: receivable and payable here are approximations (posted invoices minus posted payments).
+No parameters. Output: `total_sales`, `total_purchases`, `inventory_items`, `inventory_quantity`, `customers_receivable`, `suppliers_payable`, `low_stock_products` (all-time, posted documents, user scope). Note: receivable and payable here are posted invoices minus **all** posted payments, including unallocated ones, so they can differ from `open_receivables` / `open_payables`; total purchases include shipping and clearance (SRS A-6).
 
 Example: "How are we doing overall?" / "الوضع العام إيه؟"
 
@@ -70,11 +89,11 @@ Example: "How are we doing overall?" / "الوضع العام إيه؟"
 | --- | --- | --- | --- |
 | `start_date`, `end_date` | date | yes | — |
 | `metric` | enum | no | `revenue` (default, sum of `line_total`), `quantity`, `invoice_count` |
-| `group_by` | enum | no | `none` (default), `month`, `customer`, `product`, `branch` |
-| `customer_id`, `product_id` | UUID | no | Filter |
+| `group_by` | enum | no | `none` (default), `month`, `customer`, `product`, `category`, `branch` |
+| `customer_id`, `product_id` | `EntityRef` | no | Filter |
 | `top_n` | integer | no | Applies when grouped by customer or product |
 
-Output: `{metric, group_by, rows: [{key, label, value}], total}`. `branch` grouping returns only the user's branch for branch-scoped users.
+Output: `{metric, group_by, rows: [{key, label, value}], total}`. `branch` grouping returns only the user's branch for branch-scoped users. `category` groups by the product's **top-level** category; products without a category are grouped under `uncategorized`.
 
 Examples: "Top 5 customers by sales last quarter", "مبيعات كل شهر السنة دي".
 
@@ -82,23 +101,27 @@ Limitation: no cost per line, so no profit per product or customer (SRS A-3).
 
 ## 4. `purchases_summary`
 
-Same as `sales_summary`, with `supplier_id` instead of `customer_id` and `group_by` values `none`, `month`, `supplier`, `product`, `branch`. `revenue` is named `amount` (sum of purchase `line_total`; shipping and clearance are excluded from line totals).
+Same as `sales_summary`, with `supplier_id` instead of `customer_id` and `group_by` values `none`, `month`, `supplier`, `product`, `category`, `branch`. `revenue` is named `amount` (sum of purchase `line_total`; shipping and clearance are excluded from line totals, unlike the dashboard's `total_purchases`, SRS A-6).
 
 ## 5. `open_receivables`
 
 | Parameter | Type | Required | Values |
 | --- | --- | --- | --- |
-| `as_of` | date | no | Default today; invoices dated on or before |
-| `customer_id` | UUID | no | Filter |
+| `as_of` | date | no | Default today (`ANALYTICS_FIXED_TODAY` in evaluation and demo settings); invoices dated on or before |
+| `customer_id` | `EntityRef` | no | Filter |
 | `top_n` | integer | no | Default 10 |
 
-Output: per customer `{customer, invoice_count, amount_due, oldest_invoice_date}` for posted sales invoices where `total_amount` > `amount_paid`, plus total. (`amount_due` and `payment_status` are model properties, not database columns, so the helper filters on the two stored fields.)
+Output: per customer `{customer, invoice_count, amount_due, oldest_invoice_date}`, plus total.
+
+**Amount due as of a date** (decided 2026-12-04): for each posted sales invoice dated on or before `as_of`, `amount_due = total_amount − paid_as_of`, where `paid_as_of` is the sum of the invoice's active (not deleted) payment allocations whose payment is posted and dated on or before `as_of`. Invoices with `amount_due > 0` are listed. When `as_of` is today this equals `total_amount − amount_paid`. Known limit: document status is the current one, so an invoice or payment cancelled after `as_of` is treated as never posted.
+
+This is not the same measure as the dashboard's `customers_receivable` (posted sales minus **all** posted inbound payments, including unallocated ones; SRS A-6).
 
 Example: "Who owes us the most?" / "مين أكتر عميل عليه فلوس؟"
 
 ## 6. `open_payables`
 
-Mirror of `open_receivables` for posted purchase invoices, per supplier.
+Mirror of `open_receivables` for posted purchase invoices and outbound payments, per supplier, with the same `as_of` rule.
 
 ## 7. `payments_summary`
 
@@ -112,7 +135,7 @@ Output: `{rows: [{key, label, amount, count}], total}`.
 
 ## 8. `warehouse_balances`
 
-Parameters: `warehouse_id`, `product_id` (UUID, optional), `low_stock` (boolean, optional). Output rows: warehouse, product, `quantity`, `reorder_point`, `is_low_stock`, `average_cost`, `estimated_value`.
+Parameters: `warehouse_id`, `product_id` (`EntityRef`, optional), `low_stock` (boolean, optional). Output rows: warehouse, product, `quantity`, `reorder_point`, `is_low_stock`, `average_cost`, `estimated_value`. The reorder point is the one stored **per product and warehouse** (`StockBalance.reorder_point`), and low stock means `quantity <= reorder_point`; `Product.reorder_point` is not used.
 
 Example: "Which products are below reorder point?" / "إيه المنتجات اللي قربت تخلص؟"
 
@@ -148,3 +171,12 @@ Parameters: `start_date`, `end_date`, `account_id` (optional), `partner_id` (opt
 | Anything that changes data | Read-only agent (C-2) |
 | Forecasts and anomalies | Stretch goals FR-40 / FR-41, only after the Week 11 gate |
 | Data from uploaded documents | Document RAG is a separate, existing feature |
+
+---
+
+## Change log
+
+| Version | Date | Changes |
+| --- | --- | --- |
+| 0.1 | 2026-12-01 | First draft |
+| 0.2 | 2026-12-04 | Frozen with SRS v1.0. `EntityRef` for every entity parameter; exact matching rules for `lookup_entity`; ranking tie-break by code; `group_by=category` in `sales_summary` and `purchases_summary`; `as_of` semantics of `open_receivables` / `open_payables` from allocations; notes on the two receivable and purchase measures (SRS A-6) |
