@@ -59,6 +59,7 @@ Verified in the code on 2026-12-04. Paths are under `backend/apps/`.
 | F-15 | `has_role()` is always true for `user_type` `company_admin` or `system_admin` | `users/roles.py` | Negative "no AIUser" test users must be `employee`s |
 | F-16 | `SystemSetting` is a global singleton with `default_currency = "EGP"` and `default_vat_percentage = 14.00`; invoices carry no VAT | `core/models/system_settings.py` | The generator sets `SAR` (architecture §5.3). VAT stays unused (SRS §7) |
 | F-17 | The backend image is built from `./backend` without `.git`; the requirements have no Faker or time-freezing library | `backend/Dockerfile`, `requirements.txt` | The generator commit is passed as a build argument (§16.3). Names come from curated lists in the repo, not Faker, whose output changes between versions |
+| F-18 | Invoice items are ordered by their random UUID; the landed-cost allocation gives the rounding remainder to the last line. The same purchase invoice can be accepted in one order and refused in the other, or get different unit costs (found in PR-3) | `purchases/services/purchase_service.py`, `PurchaseInvoiceItem.Meta.ordering = ['id']` | §8.6: extras only where every line order gives the same result. For the ERP itself: order the items by a stable field before allocating (candidate fix, separate PR) |
 
 ---
 
@@ -216,24 +217,27 @@ Invoice count per day is Poisson(λ). Dammam has no activity before it opens.
 
 ### 8.3 Replenishment and purchases
 
-- Policy per (product, main warehouse): review weekly per supplier; when projected stock ≤ reorder point (ROP), order up to `S = ROP + 6 weeks of average demand`. `ROP = average daily demand × (lead time + 7 days) × 1.3`, recomputed quarterly from the plan's own history.
-- Lead time per supplier 3–14 days; the **purchase invoice is dated on receipt** (posting creates the stock IN on that date).
-- Each product has one main supplier and possibly a second one (price differs by 3–8 %), so average cost moves for real reasons.
-- Shipping and clearance on about 25 % of A's purchase invoices (0.5–3 % of line totals); B never. Feasibility per F-05 (§8.6).
-- Pre-opening build-up (2023-11-26..30): purchases that bring every active product to `S` in its main warehouse.
+Implemented in PR-3 (`planner/engine.py`); this section describes the implementation.
+
+- **Reorder point = minimum stock.** `StockBalance.reorder_point` holds the expected demand over the main supplier's lead time (at least 1 unit), recomputed each quarter from the planner's own demand model looking forward (§8.1 factors, so seasonal peaks are anticipated). It is what the warehouse report flags as low (F-01).
+- **Joint replenishment.** Each supplier is reviewed every 4 weeks per main warehouse (suppliers staggered over the 4 weeks, reviews on Sundays). A supplier is ordered from when one of its products reaches its trigger, `minimum + expected demand over (lead time + 28 days) + the largest single B2B order`; the order tops up every product of that supplier within half a cycle of its trigger, to `trigger + 35 days of demand`. This keeps invoices few and large.
+- **Suppliers.** Each top category buys from a short list of main suppliers (A: 2 per category, the two "Gulf Cooling" suppliers for Air Conditioning; B: 1 per category); 15 % of products also have a second supplier, used for 15 % of their orders. Supplier prices differ by −4 % to +5 %, and every cost and price rises 3 % each January, so the average cost moves for real reasons.
+- Lead time per supplier 3–14 days; the **purchase invoice is dated on receipt** (posting creates the stock IN on that date). At most 25 lines per invoice.
+- Shipping and clearance on about 25 % of A's purchase invoices before the feasibility check (0.5–3 % of line totals); about 10 % keep them after §8.6. B never.
+- Pre-opening build-up (2023-11-26): opening purchases bring every stocked product to about 7 weeks of demand in its main warehouse; Dammam gets its opening stock 3 days before it opens.
 
 ### 8.4 Transfers
 
-- Weekly, each showroom is topped up from its branch's main warehouse with a `TRANSFER` stock transaction (posted by the inventory manager).
-- 12 cross-branch transfers in A (Riyadh Main → Jeddah Main or Dammam Main) during shortages (SC-13): they appear in both branches' movements.
+- Every Wednesday, each showroom is topped up from its branch's main warehouse to `minimum + 14 days of walk-in demand` (at least 1 unit of each top-3 product of a sub-category) with a `TRANSFER` stock transaction posted by the inventory manager. The opening stock of the showrooms is transferred on 2023-11-30.
+- 12 cross-branch transfers in A (Riyadh Main → Jeddah Main or Dammam Main), spread over the window, move the products where the target is shortest and Riyadh has a surplus (SC-13): they appear in both branches' movements.
 
 ### 8.5 Stock reorder points
 
-After the first IN creates a `StockBalance`, the generator sets `StockBalance.reorder_point` (F-01) to the ROP of §8.3 for main warehouses and to one week of showroom demand for showrooms, and updates it at each quarterly recomputation. This is a configuration field (editable in the admin), not a posting, so it does not break principle 2.
+The generator sets `StockBalance.reorder_point` (F-01) after the first IN creates the row (2023-11-30, and the Dammam opening day), then at each quarter start: the minimum of §8.3 for main warehouses, and one week of expected walk-in demand (rounded down) for showrooms. This is a configuration field (editable in the admin), not a posting, so it does not break principle 2. On `FIXED_TODAY` a few reorder points are set on purpose for SC-06.
 
 ### 8.6 Purchase landed-cost feasibility
 
-Before planning a purchase with extras, the planner runs the same allocation arithmetic as `PurchaseService._allocated_unit_costs` and checks that the allocated stock value equals the invoice total. If not, it changes the shipping cost by +0.01 SAR up to 50 times, then drops the extras. A unit test compares the planner's arithmetic with the service on random cases.
+`PurchaseService.post_invoice` refuses an invoice whose allocated two-decimal unit costs do not add up to the total (F-05). The lines come from `invoice.items`, ordered by their random UUID, so the same invoice can be accepted in one line order and refused in the other, and even an accepted invoice can get different unit costs, so a different average cost and COGS (F-18). The planner therefore keeps extras only on invoices of at most 4 lines for which **every** line order gives the same unit costs and passes the check (`planner/landed_cost.py`); otherwise it raises the shipping cost by 0.01 SAR up to 50 times, then drops the extras. A unit test compares the arithmetic with the service on 300 random cases.
 
 ### 8.7 Payments and allocations
 
@@ -249,12 +253,13 @@ Before planning a purchase with extras, the planner runs the same allocation ari
 - Method: cash ≤ SAR 5,000 for walk-in, otherwise bank. Account 1002 Cash for cash, 1001 Bank for bank.
 - **On-account advances (SC-07):** 6 inbound payments in A and 2 in B are left **unallocated** at `FIXED_TODAY`, so the dashboard receivable and `open_receivables` differ by exactly their sum (F-10).
 - **Suppliers:** net-45 from the bank, on time for 85 %, late for the rest; partially unpaid supplier invoices at `FIXED_TODAY` (SC-07). The planner keeps a shadow balance of 1001 and 1002 and never plans an outbound payment the balance cannot cover (F-04).
-- **Bounced cheques:** 4 inbound bank payments in A are cancelled (`PaymentService.cancel_payment`) 2–5 days later, same month; allocations are released by the service and the invoice is paid later by a new payment.
+- **Bounced cheques:** 4 inbound bank payments in A are cancelled (`PaymentService.cancel_payment`) 2–5 days later, same month; allocations are released by the service and the invoices are paid by a new payment 7 days after the cancellation.
+- Walk-in invoices are paid one by one on the invoice date; B2B payments due on the same day for the same customer and branch are merged into one payment that settles several invoices.
 
 ### 8.8 Capital, expenses, drafts and cancellations
 
-- **Opening capital** (2023-11-26): A SAR 4,000,000, B SAR 600,000, Dr 1001 Bank / Cr 3001 Owner Capital, journal `GEN` (S-12).
-- **Monthly operating expenses** on the last day of each month: one `GEN` entry per company, Dr 5002 Operating Expenses / Cr 1001 Bank (rent, salaries, utilities as separate lines in the description). A: about SAR 180,000 per month growing with the trend; B: about SAR 35,000. These make `income_statement` show a real net profit and a loss month (SC-17).
+- **Opening capital** (2023-11-26): A SAR 7,000,000, B SAR 800,000, Dr 1001 Bank / Cr 3001 Owner Capital, journal `GEN` (S-12). Raised in PR-3 from 4,000,000 / 600,000: with the opening stock and customers paying 30–150 days later, the lower capital left the bank short and pushed supplier payments back.
+- **Monthly operating expenses** on the last day of each month from December 2023: one `GEN` entry per company, Dr 5002 Operating Expenses (rent 30 %, salaries 60 %, utilities 10 %, one line each) / Cr 1002 Cash up to the cash balance and Cr 1001 Bank for the rest. A: SAR 110,000 per month growing with A's trend; B: SAR 30,000. Lowered in PR-3 from 180,000 / 35,000, which were more than the gross margin and made both companies lose money every month; these values give a profit in most months and a loss in low months (SC-17).
 - **Cancelled sales invoices:** about 0.5 % (A ≈ 40, B ≈ 10), cancelled with `SalesService.cancel_invoice` 1–3 days after posting and **never across a month end**, so monthly revenue from `sales_summary` (posted only) equals the income statement's revenue for the same month at company level.
 - **Drafts:** about 0.8 % of sales invoices, 1 % of purchases and a few payments stay `draft` (mostly in the last 30 days), so "posted only" filters are tested (SC-08).
 
@@ -268,28 +273,26 @@ A: 4 unusually large sales invoices (×8 typical value, SC-19), 2 days with a sa
 
 ---
 
-## 9. Target volumes
+## 9. Volumes
 
-Targets for the `full` profile, ±10 %. The profile report states the actual numbers.
+Numbers of the `full` profile with seed 20261115, from the PR-3 plan (the profile report states the executed numbers). The planner's tests accept ±10 % around them.
 
 | Entity / document | A | B |
 | --- | --- | --- |
 | Branches / warehouses | 3 / 5 | 2 / 2 |
-| Users | 16 | 9 |
-| Products (incl. services) | 167 | 91 |
+| Users | 17 | 9 |
+| Products (incl. services) | 166 | 90 |
 | Customers / suppliers / both | 240 / 24 / 1 | 90 / 10 / 0 |
-| Sales invoices posted (cancelled, draft) | ≈ 7,600 (40, 60) | ≈ 2,100 (10, 15) |
-| Sales lines | ≈ 18,500 | ≈ 6,300 |
-| Purchase invoices posted | ≈ 950 | ≈ 320 |
-| Stock transactions (all types) | ≈ 9,000 | ≈ 2,450 |
-| Inbound / outbound payments | ≈ 5,200 / ≈ 900 | ≈ 1,500 / ≈ 300 |
-| Manual journal entries | 37 | 37 |
-| Sales revenue over the window | ≈ SAR 34 M | ≈ SAR 3.8 M |
+| Sales invoices (posted, of which cancelled; draft) | ≈ 7,590 (7,550, 22; 37) | ≈ 2,145 (2,130, 9; 14) |
+| Sales lines | ≈ 20,400 | ≈ 6,100 |
+| Purchase invoices | ≈ 1,215 | ≈ 535 |
+| Stock transactions (all types) | ≈ 9,070 | ≈ 2,665 |
+| Inbound / outbound payments | ≈ 6,645 / ≈ 1,155 | ≈ 1,885 / ≈ 500 |
+| Manual journal entries | 36 | 36 |
+| Sales revenue over the window | ≈ SAR 45.9 M | ≈ SAR 4.5 M |
 | Monthly sales points (D10) | 35 full + 1 partial | 35 full + 1 partial |
 
-Every journal stays below 10,000 entries per company (F-09). Expected run time on the development Mac or `wethaq-server`: under 30 minutes (each document is several service calls with audit rows). The `ci` profile (§16.1) runs in under 60 seconds.
-
----
+The sales document targets drive a calibration: the planner scales the §8.1 base rates so that the expected number of sales documents over the full window is 7,700 (A) and 2,125 (B); stock-outs then remove a few. Every journal stays below 10,000 entries per company (F-09). Expected run time on the development Mac or `wethaq-server`: under 30 minutes (each document is several service calls with audit rows); the plan itself takes about 3 seconds. The `ci` profile (§16.1, `volume_scale` 0.25 over two months, about 100 sales invoices) runs in under 60 seconds.
 
 ## 10. Special cases for the benchmark
 
@@ -302,7 +305,7 @@ Each case is planted by the planner, tagged on the entities involved, and listed
 | SC-03 | Arabic spelling variants | "مؤسسة الأمل للتجارة" and "مؤسسة الأمل الحديثة" (ambiguous on "الأمل"); "شركة إتقان للمقاولات" queried as "شركه اتقان" | Normalization (S-03) |
 | SC-04 | Cross-company homonyms | Company B also has a customer "Al Noor Trading" and a warehouse "Riyadh Main"; B has a product with the same SKU number as one of A's | No leakage (FR-09, NFR-04, D11) |
 | SC-05 | Code lookup | Questions by SKU (`PROD-000123`) or partner code (`CUST-00042`); a code-like product name ("Kettle K-200" vs "Kettle K-2000") | Tier 1 and substring traps |
-| SC-06 | Low stock | At `FIXED_TODAY`, about 8 % of balances at or below their reorder point, including: exactly equal (the report uses `<=`), zero quantity, low only in Jeddah, and a control product one unit above its reorder point. A supplier delay in the last 3 weeks starves 3 products on purpose | `warehouse_balances(low_stock)`, `dashboard_summary.low_stock_products`, branch scope (US-05) |
+| SC-06 | Low stock | At `FIXED_TODAY`, about 2 % of balances (≈ 18 of ≈ 976) at or below their reorder point: a short list, the right size for an answer. It includes a balance exactly at its reorder point (the report uses `<=`), balances at zero, a product low only in Jeddah, and a control one unit above. The suppliers of 8 % of the products stop delivering in the last 60 days | `warehouse_balances(low_stock)`, `dashboard_summary.low_stock_products`, branch scope (US-05) |
 | SC-07 | Open balances | Customers: fully paid; partially paid; defaulter with an invoice older than 180 days; open balance only in Jeddah; on-account advance (dashboard ≠ `open_receivables`). Suppliers: partially paid, overdue | `open_receivables`, `open_payables`, `dashboard_summary` (F-10) |
 | SC-08 | Non-posted documents | Draft and cancelled sales, purchases and payments, including a cancelled invoice that would otherwise be in a top-5 | "Posted only" in every helper |
 | SC-09 | Service lines | Installation and delivery lines: revenue without stock movement | `sales_summary` vs `product_movements` |
@@ -312,7 +315,7 @@ Each case is planted by the planner, tagged on the entities involved, and listed
 | SC-13 | Cross-branch transfers | 12 transfers Riyadh → Jeddah / Dammam | Movements visible in both branches |
 | SC-14 | Partner type "both" | "Al Jazeera Electronics" is customer and supplier | Lookup by entity type; receivable and payable for one partner |
 | SC-15 | Trend break | B −20 % from 2025-07 (lost major customer, which churns at that date) | Trend explanation; month-over-month questions |
-| SC-16 | Stock-out | A top AC product out of stock 3 weeks in July 2025 (supplier delay): a visible sales dip in peak season | Product trend questions |
+| SC-16 | Stock-out | The best-selling split AC gets no deliveries from 2025-04-20 to 2025-07-31 (supplier delay): it runs out in the 2025 peak season, a visible sales dip against 2024 | Product trend questions |
 | SC-17 | Loss month | At least one month per company with a net loss (low-season sales against fixed expenses) | `income_statement`, negative `net_profit` |
 | SC-18 | Period edges | §8.9 | Date resolution (FR-04) |
 | SC-19 | Outlier invoices | §8.10 | Robust "average invoice" questions; anomaly stretch |
@@ -573,8 +576,8 @@ Each PR: branch → PR → green CI → squash merge. Tests run on the existing 
 | --- | --- | --- |
 | PR-0 (docs) — **merged (#18)** | SRS v1.0 and tool catalog v0.2: S-02..S-05, S-08, tie-break rule; architecture §4.3, §13, §16 updates for `EntityRef` and `ANALYTICS_FIXED_TODAY` in demo (S-09); this spec v0.2 | Review only |
 | PR-1 — **merged (#17)** | `evaluation` app skeleton, command with guards, `rng.py`, `clock.py`, `config.py` profiles, `GIT_COMMIT` build arg, Compose bind mount, `SystemSetting` SAR | Guards refuse a missing opt-in and a non-empty DB; clock makes `posted_at` and a payment cancellation reversal fall on the business date; stream independence |
-| PR-2 — **this change** | Master data and users (§5–§7), name lists, clusters (`masterdata/catalog.py`, `masterdata/writer.py`, `text.py`) | Counts per profile; role matrix vs GT-13; clusters and homonyms present; P-13 on master data |
-| PR-3 | Planner (pure Python): demand, baskets, replenishment, transfers, payments, expenses, special cases, landed-cost feasibility | No database: plan hash stable for a seed; no negative shadow stock or cash; seasonality factors visible; every SC planted; feasibility arithmetic = `PurchaseService` on random cases |
+| PR-2 — **merged (#20)** | Master data and users (§5–§7), name lists, clusters (`masterdata/catalog.py`, `masterdata/writer.py`, `text.py`) | Counts per profile; role matrix vs GT-13; clusters and homonyms present; P-13 on master data |
+| PR-3 — **this change** | Planner (pure Python): demand, baskets, replenishment, transfers, payments, expenses, special cases, landed-cost feasibility (`planner/engine.py`, `checks.py`, `landed_cost.py`) | No database: plan hash stable for a seed; no negative shadow stock or cash; seasonality factors visible; every SC planted; feasibility arithmetic = `PurchaseService` on random cases |
 | PR-4 | Executor through the services (§12) | `ci` run: every posted document has its journal entry and stock transaction; trial balance balanced; no date after `FIXED_TODAY`; plan totals = DB totals |
 | PR-5 | Snapshots and fingerprint (§13.4) | Two `ci` runs in one test → equal fingerprints (FR-27) |
 | PR-6 | Ground truth, manifest, dataset card (§14) | CSVs validate against their schemas; reconciliation passes; manifest hashes match |
