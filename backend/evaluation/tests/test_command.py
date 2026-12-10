@@ -42,14 +42,15 @@ class GenerateSyntheticDataCommandTests(TestCase):
         with self.assertRaisesMessage(CommandError, "GIT_COMMIT"):
             run({**OK_ENV, "GIT_COMMIT": ""}, "--profile", "ci", "--freeze")
 
-    def test_skeleton_run_sets_currency_and_reports_pending_steps(self):
+    def test_run_sets_currency_writes_master_data_and_reports_pending_steps(self):
         out, err = run({**OK_ENV, "GIT_COMMIT": ""}, "--profile", "ci", "--seed", "42")
 
         self.assertEqual(SystemSetting.objects.get().default_currency, "SAR")
         self.assertIn("seed 42, profile ci, fixed_today 2024-01-31", out)
-        self.assertIn("not implemented yet: master data and users (PR-2)", out)
+        self.assertIn("done: master data: 2 companies", out)
+        self.assertIn("not implemented yet: plan (PR-3)", out)
         self.assertIn("Generator commit unknown", err)
-        self.assertFalse(Company.all_objects.exists())
+        self.assertEqual(Company.objects.count(), 2)
 
     def test_password_never_appears_in_the_output(self):
         out, err = run(OK_ENV, "--profile", "ci")

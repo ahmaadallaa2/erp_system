@@ -152,7 +152,7 @@ Shared, global (F-13): Piece/pcs, Box/box, Carton/ctn, Pack/pk, Ream/rm, Set/set
 
 ### 7.2 Categories
 
-Two levels; the top level is what `group_by=category` returns (S-05, catalog v0.2).
+Two levels; the top level is what `group_by=category` returns (S-05, catalog v0.2). `Category` has no code field: the codes below (AC, AC-SPL…) are stored in `Category.description` and published in the dataset card.
 
 - **A:** Air Conditioning (Split AC, Window AC, Portable AC) · Kitchen Appliances (Refrigerators, Cookers, Microwaves) · Laundry (Washers, Dryers) · TV & Audio (Televisions, Sound Systems) · Small Appliances (Kettles, Blenders, Irons, Vacuum Cleaners) · Services (Installation, Delivery, Extended Warranty).
 - **B:** Paper (Copy Paper, Notebooks) · Writing Instruments · Filing & Storage · Office Equipment · Cleaning Supplies · School Supplies.
@@ -180,6 +180,8 @@ Prices: `cost_price` drawn per sub-category range (A: SAR 40–6,500; B: SAR 1�
 
 - Names come from curated, fictional lists committed in `backend/evaluation/synthetic/names/` (Arabic and English trade-name patterns: "مؤسسة … للتجارة", "… Trading Est.", "… Contracting"). No Faker (F-17). Language mix per S-06. Any match with a real company is accidental; names carry no real people's details.
 - `credit_limit` set by tier (not enforced by the ERP); `initial_balance = 0` (F-07); `city` from the branch region.
+- Inactive customers and products need sales history first, so they are created active with a `deactivate_on` date and the executor deactivates them on that date (PR-2 note).
+- B2B customers never get the "cash" behaviour of §8.7: walk-in cash sales go to the per-branch cash customers, and the planner gives them the cash share of invoices (PR-2 note).
 - Each customer has a **home branch** (about 90 % of its invoices) and a tier: cash, net-30 or net-60, plus a payment behaviour (§8.7). About 10 % of A's B2B customers buy from two branches (SC-12).
 - Customer lifecycle: about 70 % active from the start, 30 % acquired over the window (so "new customers this year" has an answer), and about 8 % churn (last purchase months before `FIXED_TODAY`).
 
@@ -520,7 +522,7 @@ docker compose exec backend python manage.py verify_dataset    --dataset-id weth
 
 ### 16.2 Guards
 
-- Refuses when `APP_ENV` is `Production`.
+- Refuses unless the environment opts in with `WETHAQ_ALLOW_SYNTHETIC_DATA=true` (off in `docker-compose.yml` unless set in `.env`). Changed in PR-1 from "refuse when `APP_ENV` is `Production`": the Compose backend runs with `APP_ENV=Production`, and the generator has to run in that container (OI-03). No real deployment sets the flag.
 - Refuses when any `Company` exists, unless `--reset --confirm-wipe` is given; `--reset` runs `flush` (the existing `post_migrate` handler recreates the role groups) and then checks that the database is empty.
 - Requires `SYNTHETIC_USERS_PASSWORD`.
 - Requires a generator commit (§16.3) when `--freeze` is given; otherwise warns and records `unknown`.
@@ -569,9 +571,9 @@ Each PR: branch → PR → green CI → squash merge. Tests run on the existing 
 
 | PR | Content | Tests |
 | --- | --- | --- |
-| PR-0 (docs) — **written 2026-12-04** | SRS v1.0 and tool catalog v0.2: S-02..S-05, S-08, tie-break rule; architecture §4.3, §13, §16 updates for `EntityRef` and `ANALYTICS_FIXED_TODAY` in demo (S-09); this spec v0.2 | Review only |
-| PR-1 | `evaluation` app skeleton, command with guards, `rng.py`, `clock.py`, `config.py` profiles, `GIT_COMMIT` build arg, Compose bind mount, `SystemSetting` SAR | Guards refuse production and non-empty DB; clock makes `posted_at` and a sales cancellation reversal fall on the business date; stream independence |
-| PR-2 | Master data and users (§5–§7), name lists, clusters | Counts per profile; role matrix vs GT-13; clusters and homonyms present; P-13 on master data |
+| PR-0 (docs) — **merged (#18)** | SRS v1.0 and tool catalog v0.2: S-02..S-05, S-08, tie-break rule; architecture §4.3, §13, §16 updates for `EntityRef` and `ANALYTICS_FIXED_TODAY` in demo (S-09); this spec v0.2 | Review only |
+| PR-1 — **merged (#17)** | `evaluation` app skeleton, command with guards, `rng.py`, `clock.py`, `config.py` profiles, `GIT_COMMIT` build arg, Compose bind mount, `SystemSetting` SAR | Guards refuse a missing opt-in and a non-empty DB; clock makes `posted_at` and a payment cancellation reversal fall on the business date; stream independence |
+| PR-2 — **this change** | Master data and users (§5–§7), name lists, clusters (`masterdata/catalog.py`, `masterdata/writer.py`, `text.py`) | Counts per profile; role matrix vs GT-13; clusters and homonyms present; P-13 on master data |
 | PR-3 | Planner (pure Python): demand, baskets, replenishment, transfers, payments, expenses, special cases, landed-cost feasibility | No database: plan hash stable for a seed; no negative shadow stock or cash; seasonality factors visible; every SC planted; feasibility arithmetic = `PurchaseService` on random cases |
 | PR-4 | Executor through the services (§12) | `ci` run: every posted document has its journal entry and stock transaction; trial balance balanced; no date after `FIXED_TODAY`; plan totals = DB totals |
 | PR-5 | Snapshots and fingerprint (§13.4) | Two `ci` runs in one test → equal fingerprints (FR-27) |
