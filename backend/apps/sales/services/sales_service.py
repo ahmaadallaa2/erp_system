@@ -145,6 +145,8 @@ class SalesService:
                 transaction_type="OUT",
                 status="posted",
                 reference=invoice.invoice_number,
+                # Invoice numbers repeat across branches; the warehouse belongs to one.
+                source_warehouse=invoice.warehouse,
             )
             .prefetch_related("items__product")
             .order_by("-created_at")
