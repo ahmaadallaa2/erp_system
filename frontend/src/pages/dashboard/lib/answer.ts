@@ -24,7 +24,7 @@ export function makeAnswer(question: string, m: Metrics, f: Filters, t: TFn): st
       }) + partial
     );
   }
-  if (has(/ربح|ارباح|خساره|صافي|هامش|profit|net|margin|loss/)) {
+  if (has(/ربح|ارباح|خساره|صافي|هامش|profit|\bnet\b|margin|\bloss\b/)) {
     return (
       t("ans.profit", {
         label: m.net < 0 ? t("pnl.netLoss") : t("pnl.netProfit"), scope, net: cur(m.net),
@@ -36,7 +36,7 @@ export function makeAnswer(question: string, m: Metrics, f: Filters, t: TFn): st
   if (has(/مسود|draft/)) {
     return m.drafts.length ? t("ans.drafts", { n: m.drafts.length, scope }) : t("ans.noDrafts", { scope });
   }
-  if (has(/مخزون|منخفض|نفاد|نفد|اصناف|صنف|نقص|ناقص|stock|inventory|low/)) {
+  if (has(/مخزون|منخفض|نفاد|نفد|اصناف|صنف|نقص|ناقص|stock|inventory|\blow\b/)) {
     if (!m.lowStock.length) return t("ans.noLowStock", { total: m.inventoryTotal });
     return t("ans.lowStock", {
       n: m.lowStock.length, total: m.inventoryTotal,

@@ -5,7 +5,8 @@ import {
   type Growth,
 } from "./data";
 
-const pct = (cur: number, prev: number): number => (prev === 0 ? 0 : ((cur - prev) / prev) * 100);
+// Divide by |prev| so a move up from a negative value (a loss) still reads as an increase.
+const pct = (cur: number, prev: number): number => (prev === 0 ? 0 : ((cur - prev) / Math.abs(prev)) * 100);
 
 export function computeMetrics(f: Filters): Metrics {
   const idx = f.seg === "all" ? [0, 1, 2, 3] : [SEG_INDEX[f.seg]];
