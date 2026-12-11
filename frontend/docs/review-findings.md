@@ -180,3 +180,15 @@ What works (keep): the three states (skeleton, empty, error) look the same on bo
 - Still on sample data: every list and report page. Ask Wethaq still fails by design.
 - Test account: `admin@wethaq.test` (company `Wethaq Local Test Co`) exists in the local dev database only.
 - **Fixed:** the sidebar role line now reads `user_type` (the API's field). `SessionUser.role` was removed. Verified in the browser: it shows `company_admin`. A translated label (for example مدير شركة) is still open.
+
+## Sales invoices connected to the backend (local check)
+
+- **Done:** `/sales` reads `GET /api/sales/invoices/` and the customers from `GET /api/partners/partners/customers/` (`src/pages/sales/salesApi.ts`, shared client `src/lib/api.ts`). Posting a draft calls `POST /api/sales/invoices/{id}/post/`; a refused post keeps the draft and shows an alert. A 401 clears the session and goes to `/login` (this closes the "central 401 handler" item for the calls made through `apiRequest`).
+- **Model change:** `Invoice.day` became `Invoice.date` (YYYY-MM-DD, as the API sends it) plus an optional `id`. Sample data for Sales and Purchases was converted; Purchases, Inventory and Accounting still use sample data.
+- **Checked against the local backend:** list and totals match the database (4 invoices, posted 10,014.55, 2 drafts 2,277.00, oldest draft Oct 20, 2026), the customer filter, Arabic and English, the broken-token redirect, and the refused post (the test invoice has no items, so the server answers 400 "Cannot post an empty sales invoice").
+- **Not verified:** a successful post. It needs an invoice with items, a product, a warehouse and accounting accounts in the local database.
+- **Decisions still open:**
+  - Cancelled invoices are left out of the list (the page has Draft and Posted tabs only).
+  - The Period filter is still the fixed "October 2026" label; the list shows every invoice the API returns, whatever its date. Wire `date_from` / `date_to` when the period picker is designed.
+  - The API has one customer name, so it is shown in both languages.
+  - The row arrow for posted invoices stays disabled (no invoice screen yet).

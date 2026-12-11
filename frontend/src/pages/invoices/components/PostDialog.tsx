@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import { useI18n } from "../../../lib/i18n";
 import { moneyText, currencyLabel } from "../../../lib/format";
-import { dateText, type Invoice } from "../lib/data";
+import { isoDateText, type Invoice } from "../lib/data";
 import { useKind } from "../lib/kind";
 
 interface Props {
@@ -48,7 +48,7 @@ export function PostDialog({ invoice, onConfirm, onCancel }: Props) {
           {/* The modal covers the table, so the dialog repeats what is being posted. */}
           <dl className="post-dialog__summary">
             <div><dt>{t(`${ns}.c.customer`)}</dt><dd>{party}</dd></div>
-            <div><dt>{t("sales.c.date")}</dt><dd>{dateText(invoice.day, lang)}</dd></div>
+            <div><dt>{t("sales.c.date")}</dt><dd>{isoDateText(invoice.date, lang)}</dd></div>
             <div><dt>{t("sales.c.total")}</dt><dd><span className="num">{moneyText(invoice.cents / 100)}</span> {currencyLabel(t)}</dd></div>
           </dl>
           <p id="post-dialog-body" className="post-dialog__body">{t(`${ns}.dlg.body`)} {t("sales.dlg.final")}</p>

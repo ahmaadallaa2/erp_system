@@ -1,5 +1,6 @@
 import { createContext, useContext, type ReactNode } from "react";
 import type { Invoice, Party } from "./data";
+import type { InvoiceData } from "./useInvoices";
 
 /**
  * What differs between the Sales and the Purchases pages. Both are the same screen (Figma draws them alike), so
@@ -12,6 +13,10 @@ export interface InvoiceKind {
   /** Customers (sales) or suppliers (purchases). */
   parties: readonly Party[];
   sample: Invoice[];
+  /** Loads the list from the API. Pages that are not connected yet leave it out and keep the sample data. */
+  load?: (access: string) => Promise<InvoiceData>;
+  /** Posts a draft on the server. Without it, posting only changes the sample row. */
+  post?: (id: string, access: string) => Promise<unknown>;
 }
 
 const KindContext = createContext<InvoiceKind | null>(null);

@@ -9,9 +9,9 @@ import { Money } from "../../components/Money";
 import { TabList } from "../../components/TabList";
 import { navRoute } from "../../lib/routes";
 import { foldSearch } from "../../lib/format";
-import { dateText, type InvoiceStatus } from "./lib/data";
+import { isoDateText, type InvoiceStatus } from "./lib/data";
 import { KindProvider, type InvoiceKind } from "./lib/kind";
-import { IS_SAMPLE_DATA, useInvoices } from "./lib/useInvoices";
+import { useInvoices } from "./lib/useInvoices";
 import { InvoiceTable } from "./components/InvoiceTable";
 import { InvoiceSkeleton } from "./components/InvoiceSkeleton";
 import { EmptyCard, ErrorCard, FilterChip, NoResultsCard } from "./components/InvoiceStates";
@@ -27,17 +27,20 @@ type Tab = "all" | InvoiceStatus;
 
 /** The invoice list shared by the Sales and Purchases pages (Figma draws them as the same screen). */
 export function InvoiceListPage({ session, kind }: { session: Session; kind: InvoiceKind }) {
-  const { ns, parties, icon } = kind;
+  const { ns, icon } = kind;
   const { t, lang } = useI18n();
   const navigate = useNavigate();
 
-  const { status, invoices, setInvoices, reload } = useInvoices(kind.sample);
+  const { status, invoices, parties, setInvoices, reload } = useInvoices(kind, session.access);
+  // The people shown on the rows and in the dialog are the loaded ones, so they come from the same source as the list.
+  const liveKind = useMemo(() => ({ ...kind, parties }), [kind, parties]);
   const [tab, setTab] = useState<Tab>("all");
   const [query, setQuery] = useState("");
   const [customer, setCustomer] = useState("all");
   const [page, setPage] = useState(1);
   const [postNo, setPostNo] = useState<string | null>(null);
   const [toastNo, setToastNo] = useState<string | null>(null);
+  const [postError, setPostError] = useState<string | null>(null);
   const searchRef = useRef<HTMLInputElement>(null);
   const afterRetry = useRef(false);
 
@@ -72,7 +75,7 @@ export function InvoiceListPage({ session, kind }: { session: Session; kind: Inv
         drafts++;
         draftCents += r.cents;
         // The oldest draft is the first one to post: the earliest day, then the lowest number.
-        if (!oldest || r.day < oldest.day || (r.day === oldest.day && r.no < oldest.no)) oldest = r;
+        if (!oldest || r.date < oldest.date || (r.date === oldest.date && r.no < oldest.no)) oldest = r;
       } else {
         posted++;
         postedCents += r.cents;
@@ -125,11 +128,22 @@ export function InvoiceListPage({ session, kind }: { session: Session; kind: Inv
 
   const { pages, current, from, to, rows } = paginate(filtered, page, PAGE_SIZE);
 
-  const confirmPost = () => {
+  const confirmPost = async () => {
     if (!postNo) return;
     const no = postNo;
-    setInvoices((list) => list.map((r) => (r.no === no ? { ...r, status: "posted" as const } : r)));
+    const row = invoices.find((r) => r.no === no);
     setPostNo(null);
+    setPostError(null);
+    // A connected row is posted on the server first. A refused post keeps the draft and says so.
+    if (row?.id && kind.post) {
+      try {
+        await kind.post(row.id, session.access);
+      } catch {
+        setPostError(no);
+        return;
+      }
+    }
+    setInvoices((list) => list.map((r) => (r.no === no ? { ...r, status: "posted" as const } : r)));
     setToastNo(no);
     // The Post button disappears with the row's new state. Focus goes to that row's arrow; when the row also
     // leaves the list (the Draft tab), to the next Post button, or to the active tab if none is left.
@@ -164,7 +178,7 @@ export function InvoiceListPage({ session, kind }: { session: Session; kind: Inv
   const resultText = status !== "ready" || empty ? "" : noResults ? t("sales.none.title") : t("sales.showing", { from, to, total: filtered.length });
 
   return (
-    <KindProvider kind={kind}>
+    <KindProvider kind={liveKind}>
     <div className="shell">
       <a className="skip-link" href="#main-content" onClick={skipToMain}>{t("a11y.skip")}</a>
       <Sidebar
@@ -189,7 +203,7 @@ export function InvoiceListPage({ session, kind }: { session: Session; kind: Inv
           <div className="sales-intro">
             <div className="sales-intro__note">
               <p className="sales-intro__sub">{t(`${ns}.sub`)}</p>
-              {IS_SAMPLE_DATA && (
+              {!kind.load && (
                 <span className="pill pill--status">
                   <span className="dot" aria-hidden="true" />
                   <span>{t("topbar.fresh")}</span>
@@ -211,7 +225,7 @@ export function InvoiceListPage({ session, kind }: { session: Session; kind: Inv
                 {figure(
                   totals.oldest ? (
                     <>
-                      {dateText(totals.oldest.day, lang)}
+                      {isoDateText(totals.oldest.date, lang)}
                       <span className="sales-kpis__sub"><span className="num">{totals.oldest.no}</span></span>
                     </>
                   ) : (
@@ -316,6 +330,7 @@ export function InvoiceListPage({ session, kind }: { session: Session; kind: Inv
             </div>
           )}
 
+          {postError && <p className="sales-post-error" role="alert">{t("sales.postFailed", { no: postError })}</p>}
           {loading && <InvoiceSkeleton />}
           {failed && <ErrorCard onRetry={retry} />}
           {empty && <EmptyCard newLabel={t("sales.new")} soon={t("nav.soon")} />}

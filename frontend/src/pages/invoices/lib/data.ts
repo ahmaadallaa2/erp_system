@@ -7,8 +7,11 @@
 export type InvoiceStatus = "draft" | "posted";
 
 export interface Invoice {
+  /** Id in the API. Sample rows have none, so posting them stays local. */
+  id?: string;
   no: string; // "INV-0128" / "PUR-0128"
-  day: number; // day of October 2026
+  /** Invoice date as YYYY-MM-DD, as the API sends it. */
+  date: string;
   /** Id of the customer (sales) or supplier (purchases), see `Party`. */
   party: string;
   status: InvoiceStatus;
@@ -36,6 +39,11 @@ interface SampleSpec {
   postedTotalCents: number;
 }
 
+/** A sample date in October 2026, as YYYY-MM-DD. */
+export function octoberDate(day: number): string {
+  return "2026-10-" + String(day).padStart(2, "0");
+}
+
 /** The Figma rows plus deterministic older ones; the posted total matches `postedTotalCents` exactly. */
 export function buildInvoices(spec: SampleSpec): Invoice[] {
   const { prefix, figmaRows, parties, olderFrom, olderTo, olderDrafts, postedTotalCents } = spec;
@@ -44,7 +52,7 @@ export function buildInvoices(spec: SampleSpec): Invoice[] {
   for (let n = olderFrom; n >= olderTo; n--) {
     older.push({
       no: prefix + String(n).padStart(4, "0"),
-      day: Math.max(1, Math.ceil((n * 14) / olderFrom)),
+      date: octoberDate(Math.max(1, Math.ceil((n * 14) / olderFrom))),
       party: parties[(n * 7) % parties.length].id,
       status: olderDrafts.has(n) ? "draft" : "posted",
       cents: ((n * 7919) % 8000 + 500) * 100 + ((n * 37) % 100),
@@ -70,4 +78,10 @@ const DATE_AR = new Intl.DateTimeFormat("ar-EG-u-nu-latn", { day: "numeric", mon
 export function dateText(day: number, lang: "ar" | "en"): string {
   const d = new Date(2026, 9, day);
   return (lang === "ar" ? DATE_AR : DATE_EN).format(d);
+}
+
+/** An invoice date (YYYY-MM-DD) in the same format as `dateText`. */
+export function isoDateText(iso: string, lang: "ar" | "en"): string {
+  const [y, m, d] = iso.split("-").map(Number);
+  return (lang === "ar" ? DATE_AR : DATE_EN).format(new Date(y, m - 1, d));
 }

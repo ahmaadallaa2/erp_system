@@ -18,16 +18,16 @@ export const CUSTOMERS: readonly Party[] = [
 ];
 
 const FIGMA_ROWS: Invoice[] = [
-  { no: "INV-0128", day: 28, party: "amal", status: "draft", cents: 1845000 },
-  { no: "INV-0127", day: 27, party: "riyada", status: "posted", cents: 9230000 },
-  { no: "INV-0126", day: 26, party: "itqan", status: "posted", cents: 784550 },
-  { no: "INV-0125", day: 24, party: "jawda", status: "posted", cents: 15600000 },
-  { no: "INV-0124", day: 23, party: "madar", status: "draft", cents: 432000 },
-  { no: "INV-0123", day: 21, party: "taqaddum", status: "posted", cents: 6177525 },
-  { no: "INV-0122", day: 20, party: "yanabee", status: "posted", cents: 2399000 },
-  { no: "INV-0121", day: 18, party: "fajr", status: "posted", cents: 31025000 },
-  { no: "INV-0120", day: 17, party: "noor", status: "posted", cents: 4560000 },
-  { no: "INV-0119", day: 15, party: "ofouq", status: "posted", cents: 1298075 },
+  { no: "INV-0128", date: "2026-10-28", party: "amal", status: "draft", cents: 1845000 },
+  { no: "INV-0127", date: "2026-10-27", party: "riyada", status: "posted", cents: 9230000 },
+  { no: "INV-0126", date: "2026-10-26", party: "itqan", status: "posted", cents: 784550 },
+  { no: "INV-0125", date: "2026-10-24", party: "jawda", status: "posted", cents: 15600000 },
+  { no: "INV-0124", date: "2026-10-23", party: "madar", status: "draft", cents: 432000 },
+  { no: "INV-0123", date: "2026-10-21", party: "taqaddum", status: "posted", cents: 6177525 },
+  { no: "INV-0122", date: "2026-10-20", party: "yanabee", status: "posted", cents: 2399000 },
+  { no: "INV-0121", date: "2026-10-18", party: "fajr", status: "posted", cents: 31025000 },
+  { no: "INV-0120", date: "2026-10-17", party: "noor", status: "posted", cents: 4560000 },
+  { no: "INV-0119", date: "2026-10-15", party: "ofouq", status: "posted", cents: 1298075 },
 ];
 
 export const SAMPLE_SALES: Invoice[] = buildInvoices({

@@ -1,6 +1,6 @@
 import { useI18n } from "../../../lib/i18n";
 import { moneyText, currencyLabel } from "../../../lib/format";
-import { dateText, type Invoice } from "../lib/data";
+import { isoDateText, type Invoice } from "../lib/data";
 import { useKind } from "../lib/kind";
 import { CheckIcon, ChevronIcon, PencilIcon } from "./icons";
 
@@ -45,7 +45,7 @@ export function InvoiceTable({ rows, onPost, fill }: Props) {
           {rows.map((r) => (
             <tr key={r.no}>
               <th scope="row" className="cell-no"><span className="num">{r.no}</span></th>
-              <td className="cell-date">{dateText(r.day, lang)}</td>
+              <td className="cell-date">{isoDateText(r.date, lang)}</td>
               <td>{name(r.party)}</td>
               <td>
                 {r.status === "posted" ? (
