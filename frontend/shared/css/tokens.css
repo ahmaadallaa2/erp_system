@@ -1,0 +1,77 @@
+/*
+ * Wethaq design tokens. Values are read from the Figma login frames
+ * (file Wethaq_design_v2, page "anti"). Change a value here, never in a page.
+ */
+:root {
+  /* Brand */
+  --color-ink: #0b1829;            /* brand panel, headings */
+  --color-green: #116a43;          /* primary button, focus, status dot */
+  --color-gold: #c8a45d;           /* headline accent on dark */
+  --color-orange: #d97706;         /* pill dot */
+
+  /* Surfaces */
+  --color-page: #faf8f4;
+  --color-white: #ffffff;
+
+  /* Text */
+  --color-text: #0b1829;
+  --color-text-muted: #5c6776;
+  --color-text-on-dark: #ffffff;
+  --color-text-on-dark-muted: #9fb0c4;
+
+  /* Borders and states */
+  --color-border-control: #7a818c;  /* 3:1 on white and on the page ground */
+  --color-border-on-dark: rgba(255, 255, 255, 0.1);
+  --color-surface-on-dark: rgba(255, 255, 255, 0.05);
+  --color-focus-ring: rgba(17, 106, 67, 0.18);
+  --color-danger: #b42318;
+
+  /* Type */
+  --font-latin: "IBM Plex Sans", system-ui, sans-serif;
+  --font-arabic: "IBM Plex Sans Arabic", "Noto Sans Arabic", system-ui, sans-serif;
+
+  --text-xs: 13px;      /* line 20 */
+  --text-sm: 14px;      /* line 20 */
+  --text-md: 15px;      /* line 22 */
+  --text-lg: 17px;      /* line 28 */
+  --text-title: 36px;   /* line 44 */
+  --text-display: 52px; /* line 60 */
+
+  /* Shape and spacing */
+  --radius-control: 12px;
+  --radius-small: 8px;
+  --radius-pill: 999px;
+  --control-height: 57px;
+  --button-height: 64px;
+  --target-min: 44px;
+  --gutter: 48px;
+  --gutter-mobile: 16px;
+  --form-width: 448px;
+
+  /* Data surfaces (dashboard cards, KPIs, charts — see dashboard_v2 in Figma) */
+  --color-slate: #64748b;              /* purchases series, inventory-group accent */
+  --color-navy-mid: #3d5573;           /* purchases series: lighter step of the brand navy */
+  --color-navy-soft: #9db0c7;          /* secondary chart steps, partial period */
+  --color-green-mid: #4f9d77;          /* lighter step of the brand green for chart segments */
+  --color-slate-soft: #cbd5e1;         /* purchases series, partial/current period */
+  --color-surface-muted: #f2f5f7;      /* inventory KPI cards, progress track */
+  --color-border-card: #d1d6db;        /* card outline, dividers, gridlines */
+  --color-success-soft-bg: #ecf6f1;    /* "since inception" tag, net-profit box */
+  --color-success-soft-border: #a8dec4;
+  --color-success-soft-text: var(--color-green);
+  --color-danger-soft-bg: #fdecea;     /* net-loss box */
+  --color-mint-bg: #eef8f3;            /* small icon tiles on a light card */
+  --color-sidebar-bg: var(--color-ink);
+  --color-sidebar-active-bg: rgba(255, 255, 255, 0.12);
+  --color-sidebar-text-muted: rgba(255, 255, 255, 0.72);
+  --color-sidebar-card-bg: rgba(255, 255, 255, 0.06);
+
+  --color-mint-strong: #d9f0e6;      /* pressed suggestion chip (Ask Wethaq frame M) */
+  --color-info-soft-bg: #e8f0fa;     /* clarification icon tile (Ask Wethaq frame C) */
+  --color-skeleton: #e3e6e0;         /* loading placeholders (Ask Wethaq frame D) */
+  --shadow-card: 0 2px 12px rgba(12, 20, 48, 0.06); /* Figma "Elevation/card" */
+
+  --radius-card: 16px;
+  --sidebar-width: 264px;
+  --topbar-height: 72px;
+}

@@ -1,0 +1,48 @@
+/*
+ * Inventory page (Figma inventory_page, frames A to F). Builds on invoices/invoices.css (intro, KPI strip, tabs,
+ * filters, table, states, pager); only what differs is here.
+ */
+
+/* No "New invoice" button here, so the intro row keeps the 44px height it has on Sales (KPI strip at y=156). */
+.inv-intro { min-block-size: var(--target-min); }
+
+/* ---------- Summary strip: the value stat is taller (it has a note), so all three are centred ---------- */
+
+.inv-kpis { padding-block: 5px; }
+.inv-kpis .sales-kpis__item { position: relative; display: flex; flex-direction: column; justify-content: center; }
+/* Figma draws 56px dividers centred in the strip, not full-height borders. */
+.inv-kpis .sales-kpis__item + .sales-kpis__item { border-inline-start: 0; }
+.inv-kpis .sales-kpis__item + .sales-kpis__item::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 0;
+  inset-block: calc(50% - 28px);
+  inline-size: 1px;
+  background: var(--color-border-card);
+}
+.inv-kpis__note { margin-block-start: 6px; }
+
+/* ---------- Tables (Figma column widths, measured inside the 1094px table) ---------- */
+
+.inv-table .col-code { inline-size: 110px; }
+.inv-table .col-branch { inline-size: 170px; }
+.inv-table .col-stock { inline-size: 140px; }
+.inv-table .col-qty { inline-size: 150px; }
+.inv-table .col-value { inline-size: 174px; } /* 150 + 24 end padding */
+.inv-table .col-move { inline-size: 190px; } /* 22 start padding + 168 */
+.inv-table .col-mdate { inline-size: 150px; }
+.inv-table .col-type { inline-size: 150px; }
+.inv-table .col-items { inline-size: 120px; }
+.inv-table .col-ref { inline-size: 184px; } /* 160 + 24 end padding */
+.inv-table .cell-end { padding-inline-end: 24px; }
+.inv-table .cell-item { font-weight: 500; }
+.inv-table .cell-muted { color: var(--color-text-muted); }
+.inv-table td, .inv-table th { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* ---------- Badges ---------- */
+
+.stock--in { background: var(--color-mint-strong); color: var(--color-green); }
+/* Figma status/warning #9a5b00: 5.4:1 on white, so the "Low" label stays readable. */
+.stock--low { border-color: #9a5b00; color: #9a5b00; font-weight: 500; }
+.stock--out { background: #fdecea; color: #b42318; } /* 5.7:1 */
+.move-type { border-color: var(--color-border-control); border-radius: 12px; color: var(--color-text-muted); font-weight: 500; }

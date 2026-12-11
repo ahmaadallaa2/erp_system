@@ -1,0 +1,365 @@
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from "react";
+import { useNavigate } from "react-router";
+import { useI18n } from "../../lib/i18n";
+import type { Session } from "../../lib/session";
+import { Sidebar } from "../../components/Sidebar";
+import { PageTopbar } from "../../components/PageTopbar";
+import { Select } from "../../components/Select";
+import { Money } from "../../components/Money";
+import { TabList, tabPanelId } from "../../components/TabList";
+import { navRoute } from "../../lib/routes";
+import { moneyText } from "../../lib/format";
+import { IS_SAMPLE_DATA, useSampleData } from "../invoices/lib/useInvoices";
+import { StateCard } from "../invoices/components/InvoiceStates";
+import { ResultStatus } from "../invoices/components/ResultStatus";
+import { AlertIcon, CheckIcon, DocIcon, SearchIcon } from "../invoices/components/icons";
+import { XIcon } from "../inventory/components/icons";
+import iconAccounting from "./assets/icon-accounting.svg";
+import { LedgerTable, StatementTable, TrialBalanceTable, balanceSections, incomeSections } from "./components/ReportTables";
+import {
+  DATA_PERIOD,
+  EMPTY_REPORTS,
+  PARTNERS,
+  PERIODS,
+  SAMPLE,
+  accountName,
+  isEmptyReports,
+  ledgerTotals,
+  statementTotals,
+  trialTotals,
+  type Period,
+} from "./accountingData";
+import "../invoices/invoices.css";
+import "../inventory/inventory.css";
+
+type Tab = "trial" | "income" | "balance" | "ledger";
+const TABS: Tab[] = ["trial", "income", "balance", "ledger"];
+
+/** The alert banner of frame H. Colours come from the design tokens; there is no separate stylesheet for this page. */
+const BANNER: CSSProperties = {
+  display: "flex",
+  alignItems: "center",
+  gap: 10,
+  minBlockSize: 43,
+  marginBlock: 16,
+  padding: "10px 16px",
+  border: "1px solid var(--color-danger)",
+  borderRadius: 10,
+  background: "var(--color-danger-soft-bg)",
+  color: "var(--color-danger)",
+  fontSize: 14,
+};
+
+const BANNER_ACTION: CSSProperties = {
+  marginInlineStart: "auto",
+  padding: 0,
+  minBlockSize: 0,
+  border: 0,
+  background: "none",
+  color: "inherit",
+  font: "inherit",
+  fontWeight: 600,
+  textDecoration: "underline",
+  cursor: "pointer",
+  whiteSpace: "nowrap",
+};
+
+/** Accounting (Figma accounting_page): four reports in tabs, all computed from posted entries only. */
+export function AccountingPage({ session }: { session: Session }) {
+  const { t, lang } = useI18n();
+  const navigate = useNavigate();
+  // The scope comes from the JWT: a user tied to one branch sees only that branch, so the branch menu is not shown.
+  const wholeCompany = !session.user?.branch_id;
+
+  const { status, data, reload } = useSampleData(SAMPLE, EMPTY_REPORTS);
+  const [tab, setTab] = useState<Tab>("trial");
+  const [period, setPeriod] = useState<Period>(DATA_PERIOD);
+  const [account, setAccount] = useState("all");
+  const [partner, setPartner] = useState("all");
+  const afterRetry = useRef(false);
+
+  useEffect(() => {
+    document.title = t("nav.accounting") + " · Wethaq";
+  }, [t]);
+
+  useEffect(() => {
+    if (!afterRetry.current) return;
+    if (status === "loading") document.querySelector<HTMLElement>(".sales-loading")?.focus();
+    if (status === "ready") {
+      document.querySelector<HTMLElement>('.sales-tab[aria-selected="true"]')?.focus();
+      afterRetry.current = false;
+    }
+  }, [status]);
+
+  // Only October 2026 has posted entries in the sample; any other period shows the empty frame.
+  const reports = period === DATA_PERIOD ? data : EMPTY_REPORTS;
+  const loading = status === "loading";
+  const failed = status === "error";
+  const empty = status === "ready" && isEmptyReports(reports);
+
+  const ledger = useMemo(
+    () => reports.ledger.filter((r) => (account === "all" || r.account === account) && (partner === "all" || r.partner === partner)),
+    [reports, account, partner]
+  );
+  const trial = useMemo(() => trialTotals(reports.trial), [reports]);
+  const stmt = useMemo(() => statementTotals(reports), [reports]);
+  const gl = useMemo(() => ledgerTotals(ledger), [ledger]);
+  const noResults = status === "ready" && !empty && tab === "ledger" && ledger.length === 0;
+  // A balance sheet is cumulative, so its empty state talks about a date, not a period.
+  const emptyTitleKey = tab === "balance" ? "acc.empty.titleAsOf" : "acc.empty.title";
+
+  const resultText =
+    status !== "ready"
+      ? ""
+      : empty
+        ? t(emptyTitleKey)
+        : noResults
+          ? t("acc.none.title")
+          : tab === "ledger"
+            ? t("acc.tab.ledger") + " · " + t(ledger.length === 1 ? "acc.count.one" : "acc.count", { n: ledger.length })
+            : t("acc.tab." + tab);
+  const skipToMain = (e: MouseEvent<HTMLAnchorElement>) => {
+    e.preventDefault();
+    document.getElementById("main-content")?.focus();
+  };
+
+  const unavailable = (
+    <>
+      <span aria-hidden="true">—</span>
+      <span className="sr-only">{t("sales.unavailable")}</span>
+    </>
+  );
+  const figure = (ready: ReactNode) => (loading ? <span className="skel skel--kpi" aria-hidden="true" /> : failed ? unavailable : ready);
+  const money = (cents: number) => <Money value={cents / 100} />;
+
+  /** A balanced / unbalanced badge (frames A, H, I). */
+  const badge = (balanced: boolean, balancedKey: string) => (
+    <span className={"status " + (balanced ? "stock--in" : "stock--out")}>
+      {balanced ? <CheckIcon /> : <XIcon />}
+      {t(balanced ? balancedKey : "acc.s.unbalanced")}
+    </span>
+  );
+  const noData = (
+    <>
+      <span aria-hidden="true">—</span>
+      <span className="sr-only">{t("acc.s.noData")}</span>
+    </>
+  );
+  const statusFigure = (balanced: boolean, key: string) =>
+    loading ? <span className="skel skel--pill" aria-hidden="true" style={{ inlineSize: 90 }} /> : failed ? unavailable : empty ? noData : badge(balanced, key);
+
+  const stat = (label: string, value: ReactNode, extra?: ReactNode) => (
+    <div className="sales-kpis__item" key={label}>
+      <p className="sales-kpis__label">{label}</p>
+      <p className="sales-kpis__value">{value}</p>
+      {extra}
+    </div>
+  );
+  const strip = (() => {
+    if (tab === "trial")
+      return [
+        stat(t("acc.k.debit"), figure(money(trial.debit))),
+        stat(t("acc.k.credit"), figure(money(trial.credit))),
+        <div className="sales-kpis__item" key="status">
+          <p className="sales-kpis__label">{t("acc.k.status")}</p>
+          <div>{statusFigure(trial.balanced, "acc.s.balanced")}</div>
+        </div>,
+      ];
+    if (tab === "income") {
+      const loss = stmt.net < 0;
+      return [
+        stat(t("acc.k.income"), figure(money(stmt.income))),
+        stat(t("acc.k.expenses"), figure(money(stmt.expenses))),
+        stat(
+          t("acc.k.net"),
+          figure(money(stmt.net)),
+          <p className="sales-kpis__label inv-kpis__note">
+            {status === "ready" && loss ? (
+              <span className="status stock--out"><XIcon />{t("acc.loss")}</span>
+            ) : (
+              t("acc.k.netNote")
+            )}
+          </p>
+        ),
+      ];
+    }
+    if (tab === "balance")
+      return [
+        stat(t("acc.k.assets"), figure(money(stmt.assets))),
+        stat(t("acc.k.le"), figure(money(stmt.liabilitiesAndEquity))),
+        <div className="sales-kpis__item" key="status">
+          <p className="sales-kpis__label">{t("acc.k.bsStatus")}</p>
+          <div>{statusFigure(stmt.balanced, "acc.s.bsBalanced")}</div>
+        </div>,
+      ];
+    return [
+      stat(t("acc.k.debit"), figure(money(gl.debit))),
+      stat(t("acc.k.credit"), figure(money(gl.credit))),
+      stat(t("acc.k.moves"), figure(<span className="num">{gl.count}</span>)),
+    ];
+  })();
+
+  const periodOptions = PERIODS.map((p) => ({ value: p, label: t((tab === "balance" ? "acc.d." : "acc.m.") + p) }));
+  // Each list only offers values that still have lines under the other filter, so a pick never ends in an empty result.
+  const accountCodes = [...new Set(reports.ledger.filter((r) => partner === "all" || r.partner === partner).map((r) => r.account))].sort();
+  const partnerIds = [...new Set(reports.ledger.filter((r) => account === "all" || r.account === account).map((r) => r.partner))];
+  const accountOptions = [
+    { value: "all", label: t("sales.all") },
+    ...accountCodes.map((code) => ({ value: code, label: code + " " + accountName(code, lang, true) })),
+  ];
+  const partnerOptions = [
+    { value: "all", label: t("sales.all") },
+    ...partnerIds.map((id) => ({ value: id, label: PARTNERS[id][lang] })),
+  ];
+
+  const table = (() => {
+    if (tab === "trial") return <TrialBalanceTable groups={loading ? null : reports.trial} loading={loading} />;
+    if (tab === "income")
+      return (
+        <StatementTable
+          label={t("acc.tab.income")}
+          sections={loading ? null : incomeSections(reports, { income: t("acc.sec.income"), expenses: t("acc.sec.expenses") })}
+          closing={{ label: t("acc.k.net"), cents: stmt.net }}
+          loading={loading}
+        />
+      );
+    if (tab === "balance")
+      return (
+        <StatementTable
+          label={t("acc.tab.balance")}
+          sections={loading ? null : balanceSections(reports, { assets: t("acc.sec.assets"), liabilities: t("acc.sec.liabilities"), equity: t("acc.sec.equity") })}
+          closing={{ label: t("acc.sec.totalLE"), cents: stmt.liabilitiesAndEquity }}
+          loading={loading}
+        />
+      );
+    return <LedgerTable rows={loading ? null : ledger} loading={loading} />;
+  })();
+
+  return (
+    <div className="shell">
+      <a className="skip-link" href="#main-content" onClick={skipToMain}>{t("a11y.skip")}</a>
+      <Sidebar
+        session={session}
+        active="accounting"
+        onNavigate={(id, target) => {
+          if (id === "accounting") return;
+          const route = navRoute(id);
+          if (route) navigate(route);
+          else navigate("/", { state: { navId: id, scrollTo: target } });
+        }}
+        onOpenAssistant={() => navigate("/ask")}
+      />
+
+      <div className="main sales-main">
+        <PageTopbar title={t("nav.accounting")} icon={iconAccounting} wholeCompany={wholeCompany} />
+
+        <main className="sales-content" id="main-content" tabIndex={-1}>
+          <ResultStatus text={resultText} />
+          <div className="sales-intro inv-intro">
+            <div className="sales-intro__note">
+              <p className="sales-intro__sub">{t("acc.sub")}</p>
+              {IS_SAMPLE_DATA && (
+                <span className="pill pill--status">
+                  <span className="dot" aria-hidden="true" />
+                  <span>{t("topbar.fresh")}</span>
+                </span>
+              )}
+            </div>
+          </div>
+
+          <section className="sales-kpis inv-kpis" style={{ minBlockSize: 100, fontVariantNumeric: "tabular-nums" }} aria-label={t("acc.tab." + tab)} aria-busy={loading || undefined}>
+            {strip}
+          </section>
+
+          {/* Each tab is its own report, so the tabs and the period stay usable after an error: they are a way to retry. */}
+          <div className="sales-tabs">
+            <TabList id="acc" label={t("acc.tabs")} tabs={TABS.map((id) => ({ id, label: t("acc.tab." + id) }))} value={tab} onChange={setTab} />
+          </div>
+
+          <div role="tabpanel" id={tabPanelId("acc")} aria-labelledby={"acc-tab-" + tab} style={{ display: "contents" }}>
+          <div className={"sales-filters" + (loading ? " is-loading" : "")} inert={loading}>
+            <Select
+              value={period}
+              options={periodOptions}
+              onChange={(v) => setPeriod(v as Period)}
+              label={t(tab === "balance" ? "acc.asof" : "acc.period")}
+              ariaLabel={t(tab === "balance" ? "acc.asof" : "acc.period")}
+            />
+            {tab === "ledger" && !empty && (
+              <>
+                <Select value={account} options={accountOptions} onChange={(v) => { setAccount(v); if (v !== "all" && partner !== "all" && !reports.ledger.some((r) => r.account === v && r.partner === partner)) setPartner("all"); }} label={t("acc.account")} ariaLabel={t("acc.account")} />
+                <Select value={partner} options={partnerOptions} onChange={(v) => { setPartner(v); if (v !== "all" && account !== "all" && !reports.ledger.some((r) => r.partner === v && r.account === account)) setAccount("all"); }} label={t("acc.partner")} ariaLabel={t("acc.partner")} />
+              </>
+            )}
+          </div>
+
+          {status === "ready" && tab === "trial" && !empty && !trial.balanced && (
+            <div role="alert" style={BANNER}>
+              <AlertIcon />
+              <span>{t("acc.unbalanced", { diff: moneyText(Math.abs(trial.debit - trial.credit) / 100) })}</span>
+              <button type="button" style={BANNER_ACTION} onClick={() => setTab("ledger")}>{t("acc.viewLedger")}</button>
+            </div>
+          )}
+
+          {loading && (
+            <>
+              {table}
+              <p className="sales-loading" role="status" tabIndex={-1}>{t("acc.loading")}</p>
+            </>
+          )}
+
+          {failed && (
+            <div role="alert">
+              <StateCard
+                tone="danger"
+                icon={<AlertIcon />}
+                title={t("acc.err.title")}
+                body={t("acc.err.body")}
+                action={
+                  <button
+                    type="button"
+                    className="btn btn--primary"
+                    onClick={() => {
+                      afterRetry.current = true;
+                      reload();
+                    }}
+                  >
+                    {t("sales.err.retry")}
+                  </button>
+                }
+              />
+            </div>
+          )}
+
+          {/* No button: reports fill in once an invoice or payment is posted. */}
+          {empty && <StateCard icon={<DocIcon />} title={t(emptyTitleKey)} body={t("acc.empty.body")} action={null} />}
+
+          {noResults && (
+            <StateCard
+              icon={<SearchIcon />}
+              title={t("acc.none.title")}
+              body={t("acc.none.body")}
+              action={
+                <button
+                  type="button"
+                  className="btn btn--outline"
+                  onClick={() => {
+                    setAccount("all");
+                    setPartner("all");
+                    // The card (and this button) leaves, so focus goes to the first ledger filter.
+                    window.setTimeout(() => document.querySelectorAll<HTMLElement>(".sales-filters .field__btn")[1]?.focus(), 0);
+                  }}
+                >
+                  {t("sales.none.clear")}
+                </button>
+              }
+            />
+          )}
+
+          {status === "ready" && !empty && !noResults && table}
+          </div>
+        </main>
+      </div>
+    </div>
+  );
+}

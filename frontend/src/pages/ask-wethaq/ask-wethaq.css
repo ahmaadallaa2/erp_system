@@ -1,0 +1,632 @@
+/*
+ * Ask Wethaq page (Figma: "A - Empty state (best UX v2)", 1440 x 1024, Arabic RTL).
+ * Values come from tokens.css; logical properties only, so the same DOM works in RTL and LTR.
+ * The sidebar, .shell and .main layout come from the shared dashboard.css.
+ */
+
+/* ---------- Content ---------- */
+
+.ask-content {
+  flex: 1;
+  inline-size: 100%;
+  max-inline-size: 888px; /* 840 of content + 24 each side */
+  margin-inline: auto;
+  padding: 124px 24px 0;
+}
+
+.ask-hero { text-align: center; }
+.ask-hero__title { margin: 0; font-size: 32px; line-height: 48px; font-weight: 700; color: var(--color-text); }
+.ask-hero__sub { margin: 6px 0 0; font-size: 16px; line-height: 24px; color: var(--color-text-muted); }
+
+/* ---------- Question box ---------- */
+
+.ask-box {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-block-size: 120px;
+  margin-block-start: 46px;
+  padding-block: 23px 15px; /* + 1px border = 24 / 16 from the box edge */
+  padding-inline: 23px 19px; /* 24 at the text side, 20 at the send button */
+  border: 1px solid var(--color-border-control);
+  border-radius: 16px;
+  background: var(--color-white);
+  box-shadow: var(--shadow-card);
+}
+
+.ask-box__input {
+  inline-size: 100%;
+  min-block-size: 24px;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  resize: none;
+  background: transparent;
+  color: var(--color-text);
+  font-size: 16px;
+  line-height: 24px;
+}
+.ask-box__input::placeholder { color: var(--color-text-muted); opacity: 1; }
+.ask-box__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-block-start: 12px;
+}
+.ask-box__note {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: var(--text-xs);
+  line-height: 20px;
+  color: var(--color-text-muted);
+}
+.ask-box__note img { flex: none; }
+.ask-box__send {
+  position: relative;
+  flex: none;
+  inline-size: 44px;
+  block-size: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+}
+.ask-box__arrow { position: absolute; inset-block-start: 12px; inset-inline-start: 12px; }
+/* The arrow points the way the text ends: left in Arabic, right in English. */
+[dir="ltr"] .ask-box__arrow { transform: scaleX(-1); }
+
+.ask-notice { margin: 12px 0 0; text-align: center; font-size: var(--text-sm); line-height: 21px; color: var(--color-danger); }
+
+/* ---------- Example questions ---------- */
+
+.ask-examples { margin-block-start: 40px; }
+.ask-examples__title { margin: 0 0 7px; font-size: var(--text-md); line-height: 23px; font-weight: 600; color: var(--color-text); }
+.ask-examples__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+
+.ask-group {
+  min-inline-size: 0;
+  padding: 19px 15px 24px; /* + 1px border = 20 / 16 / 25 from the card edge */
+  border: 1px solid var(--color-border-card);
+  border-radius: var(--radius-control);
+  background: var(--color-white);
+}
+.ask-group__head { display: flex; align-items: center; gap: 12px; padding-inline: 4px; } /* icon sits 20px in, rows 16px */
+.ask-group__tile {
+  display: grid;
+  place-items: center;
+  flex: none;
+  inline-size: 36px;
+  block-size: 36px;
+  border-radius: 10px;
+  background: var(--color-mint-bg);
+}
+.ask-group__head h3 { margin: 0; font-size: var(--text-md); line-height: 23px; font-weight: 600; color: var(--color-text); }
+.ask-group__list { display: flex; flex-direction: column; gap: 8px; margin: 16px 0 0; padding: 0; list-style: none; }
+
+.ask-question {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  inline-size: 100%;
+  padding: 10px 14px;
+  border: 0;
+  border-radius: var(--radius-small);
+  background: var(--color-page);
+  color: var(--color-text);
+  font-size: var(--text-sm);
+  line-height: 21px;
+  text-align: start;
+}
+.ask-question:hover { background: var(--color-mint-bg); }
+.ask-question__chev { flex: none; }
+[dir="ltr"] .ask-question__chev { transform: scaleX(-1); }
+
+/* ---------- Footer ---------- */
+
+.ask-foot { flex: none; padding: 24px 24px 34px; text-align: center; font-size: 12px; line-height: 18px; color: var(--color-text-muted); }
+
+@media (max-width: 960px) {
+  .ask-content { padding-block-start: 48px; }
+  .ask-examples__grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* ======================================================================
+   Thread (frame B): compact box on top, the newest answer, earlier ones.
+   ====================================================================== */
+
+.ask-content--thread { padding-block: 0 48px; }
+
+/* The question box stays under the top bar while the answers scroll. */
+.ask-dock {
+  position: sticky;
+  inset-block-start: var(--topbar-height);
+  z-index: 5;
+  padding-block: 24px 8px; /* the note (not pinned) follows, then 18px to the card */
+  background: var(--color-page);
+}
+
+.ask-box--compact {
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+  min-block-size: 64px;
+  margin-block-start: 0;
+  padding-block: 11px;
+  padding-inline: 23px 11px; /* + 1px border = 24 at the text, 12 at the send button */
+}
+.ask-box--compact .ask-box__input { flex: 1; }
+.ask-box__send--sm { inline-size: 40px; block-size: 40px; }
+.ask-box__send--sm .ask-box__arrow { inset-block-start: 11px; inset-inline-start: 11px; }
+.ask-box__note--outside { margin-block: 0 18px; font-size: 12px; line-height: 18px; }
+
+/* ---------- Answer card ---------- */
+
+.answer-card {
+  padding: 19px 27px 27px; /* + 1px border = 20 / 28 / 28 */
+  border: 1px solid var(--color-border-card);
+  border-radius: var(--radius-card);
+  background: var(--color-white);
+  box-shadow: var(--shadow-card);
+}
+.answer-card__head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+.answer-card__titles { min-inline-size: 0; }
+.answer-card__title { margin: 0; font-size: 16px; line-height: 24px; font-weight: 600; color: var(--color-text); }
+.answer-card__sub { margin: 2px 0 0; font-size: var(--text-xs); line-height: 20px; color: var(--color-text-muted); }
+
+.view-toggle {
+  flex: none;
+  display: flex;
+  margin-block-start: 4px;
+  padding: 4px;
+  border-radius: 10px;
+  background: var(--color-page);
+}
+.view-toggle__opt {
+  inline-size: 62px;
+  block-size: 28px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--radius-small);
+  background: transparent;
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+  line-height: 20px;
+}
+.view-toggle__opt[aria-pressed="true"] { border-color: var(--color-border-card); background: var(--color-white); color: var(--color-text); font-weight: 500; }
+
+.answer-kpis { display: flex; align-items: flex-start; margin-block-start: 22px; }
+.answer-kpis__main { flex: 1; min-inline-size: 0; }
+.answer-kpis__value { margin: 0; font-size: 40px; line-height: 56px; font-weight: 700; color: var(--color-text); }
+.answer-kpis__divider { flex: none; inline-size: 1px; block-size: 92px; margin-block-start: 8px; margin-inline: 36px; background: var(--color-border-card); }
+.answer-stats { display: flex; gap: 24px; }
+.answer-stat { inline-size: 170px; margin-block-start: 10px; }
+.answer-stat__label { margin: 0; font-size: var(--text-xs); line-height: 20px; color: var(--color-text-muted); }
+.answer-stat__value { margin: 4px 0 0; font-size: 24px; line-height: 34px; font-weight: 600; color: var(--color-text); }
+
+.delta-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 8px 0 0;
+  padding: 4px 12px;
+  border-radius: 14px;
+  background: var(--color-mint-bg);
+  color: var(--color-success-soft-text);
+  font-size: var(--text-xs);
+  line-height: 20px;
+  font-weight: 500;
+}
+
+/* ---------- Bar chart ---------- */
+
+.bar-chart { margin-block-start: 54px; padding-block-start: 20px; }
+.bar-chart__plot { position: relative; display: flex; align-items: flex-end; block-size: 130px; }
+.bar-chart__grid, .bar-chart__base { position: absolute; inset-inline: 0; block-size: 1px; background: var(--color-border-card); }
+.bar-chart__base { inset-block-end: -1px; }
+.bar-chart__slot { position: relative; flex: 1; display: flex; justify-content: center; align-items: flex-end; block-size: 100%; }
+.bar-chart__bar {
+  position: relative;
+  z-index: 1;
+  inline-size: 56px;
+  border-start-start-radius: 8px;
+  border-start-end-radius: 8px;
+  background: var(--color-green-mid);
+}
+.bar-chart__bar--on { background: var(--color-green); }
+.bar-chart__value { position: absolute; inset-inline: 0; text-align: center; font-size: var(--text-xs); line-height: 20px; font-weight: 600; color: var(--color-text); }
+.bar-chart__labels { display: flex; margin-block-start: 10px; }
+.bar-chart__label { flex: 1; text-align: center; font-size: 12px; line-height: 18px; color: var(--color-text-muted); }
+.bar-chart__label--on { font-weight: 600; color: var(--color-text); }
+
+/* ---------- Table (frame I) ---------- */
+
+.answer-table-wrap { margin-block-start: 24px; overflow-x: auto; }
+.answer-table { inline-size: 100%; border-collapse: separate; border-spacing: 0; table-layout: fixed; font-size: var(--text-sm); line-height: 21px; }
+.answer-table th {
+  padding-block: 10px;
+  padding-inline: 16px 0;
+  background: var(--color-page);
+  text-align: start;
+  font-size: var(--text-xs);
+  line-height: 20px;
+  font-weight: 500;
+  color: var(--color-text-muted);
+}
+.answer-table th:first-child { border-start-start-radius: var(--radius-small); border-end-start-radius: var(--radius-small); }
+.answer-table th:last-child { border-start-end-radius: var(--radius-small); border-end-end-radius: var(--radius-small); }
+.answer-table th.is-sorted { font-weight: 600; color: var(--color-text); }
+.th-sorted { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.th-sorted img { margin-inline-end: 8px; }
+.answer-table .answer-table__gap td { block-size: 4px; padding: 0; border: 0; font-size: 0; line-height: 0; }
+.answer-table td { padding-block: 10px 13px; padding-inline: 16px 0; color: var(--color-text); }
+.answer-table__row + .answer-table__row td { padding-block-start: 9px; border-block-start: 1px solid var(--color-border-card); }
+.answer-table .is-num { text-align: end; }
+.answer-table .is-strong { font-weight: 600; }
+.answer-table .is-delta { font-weight: 500; }
+.answer-table .tone-up { color: var(--color-success-soft-text); }
+.answer-table .tone-down { color: var(--color-danger); }
+.answer-table .tone-flat { color: var(--color-text-muted); }
+.answer-table .is-hl td { background: var(--color-mint-bg); }
+.answer-table .is-hl td:first-child { border-start-start-radius: var(--radius-small); border-end-start-radius: var(--radius-small); }
+.answer-table .is-hl td:last-child { border-start-end-radius: var(--radius-small); border-end-end-radius: var(--radius-small); }
+.answer-table tfoot td { padding-block: 13px 5px; border-block-start: 1px solid var(--color-ink); }
+.answer-table tfoot .is-delta { font-weight: 400; }
+
+/* ---------- Under the card ---------- */
+
+.answer-meta { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-block-start: 14px; }
+.answer-meta__start { display: flex; align-items: center; gap: 24px; min-inline-size: 0; }
+.answer-meta__end { display: flex; gap: 12px; }
+.sources-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-green);
+  font-size: var(--text-sm);
+  line-height: 21px;
+  font-weight: 500;
+}
+.answer-meta__time { margin: 0; font-size: var(--text-xs); line-height: 20px; color: var(--color-text-muted); }
+.meta-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: var(--radius-small);
+  background: transparent;
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+  line-height: 20px;
+  font-weight: 500;
+}
+.meta-btn:hover { background: var(--color-surface-muted); }
+
+.follow-block { margin-block-start: 32px; }
+.follow-block--earlier { margin-block-start: 31px; } /* chips are 39px high, as in the frame */
+.follow-block__title { margin: 0 0 6px; font-size: var(--text-xs); line-height: 20px; font-weight: 400; color: var(--color-text-muted); }
+.follow-block--earlier .follow-block__title { margin-block-end: 8px; }
+
+.next-chips { display: flex; flex-wrap: wrap; gap: 10px; }
+.next-chip {
+  padding: 8px 15px;
+  border: 1px solid var(--color-border-card);
+  border-radius: 20px;
+  background: var(--color-white);
+  color: var(--color-text);
+  font-size: var(--text-sm);
+  line-height: 21px;
+}
+.next-chip:hover { border-color: var(--color-green); }
+
+.earlier-list { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.earlier-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  inline-size: 100%;
+  padding: 9px 15px;
+  border: 1px solid var(--color-border-card);
+  border-radius: var(--radius-control);
+  background: var(--color-white);
+  color: var(--color-text);
+  font-size: var(--text-sm);
+  line-height: 21px;
+  text-align: start;
+}
+.earlier-row[aria-disabled="true"] { cursor: default; }
+.earlier-row__q { display: flex; align-items: center; gap: 10px; min-inline-size: 0; }
+.earlier-row__chev { flex: none; }
+.earlier-row[aria-expanded="true"] .earlier-row__chev { transform: rotate(180deg); }
+.earlier-row__summary { flex: none; font-weight: 500; }
+.earlier-row__summary.is-num { font-weight: 600; }
+.earlier-row__answer { margin-block-start: 8px; }
+
+/* ======================================================================
+   Outcomes that are not numbers (frames C, E, F, G) and loading (D).
+   ====================================================================== */
+
+.msg-card {
+  position: relative;
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  align-items: start;
+  column-gap: 16px;
+  min-block-size: 212px;
+  padding: 23px 27px 24px; /* + 1px border = 24 / 28 */
+  border: 1px solid var(--color-border-card);
+  border-radius: var(--radius-card);
+  background: var(--color-white);
+  box-shadow: var(--shadow-card);
+}
+.msg-card__tile { display: grid; place-items: center; inline-size: 40px; block-size: 40px; border-radius: var(--radius-control); }
+.msg-card__tile--neutral { background: var(--color-page); }
+.msg-card__tile--info { background: var(--color-info-soft-bg); }
+.msg-card__tile--error { background: var(--color-danger-soft-bg); }
+.msg-card__body { max-inline-size: 640px; padding-block-start: 6px; }
+.msg-card__title { margin: 0; font-size: 18px; line-height: 28px; font-weight: 600; color: var(--color-text); }
+.msg-card__text { min-block-size: 48px; margin: 12px 0 0; font-size: var(--text-md); line-height: 24px; color: var(--color-text-muted); }
+.msg-card__actions { display: flex; align-items: center; gap: 24px; margin-block-start: 20px; }
+.msg-card__chips { margin-block-start: 24px; }
+.msg-card__corner { position: absolute; inset-inline-end: 27px; inset-block-end: 17px; margin: 0; font-size: 12px; line-height: 18px; color: var(--color-text-muted); }
+
+/* Clarification: the options run the full width of the card, under the icon too. */
+.msg-card--clar { min-block-size: 0; }
+.msg-card--clar .msg-card__body { display: contents; }
+.msg-card--clar .msg-card__title { grid-column: 2; align-self: center; }
+.clar-options { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 10px; margin: 20px 0 0; padding: 0; list-style: none; }
+.clar-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  inline-size: 100%;
+  padding: 11px 17px; /* + 1px border = 12 / 18 */
+  border: 1px solid var(--color-border-card);
+  border-radius: var(--radius-control);
+  background: var(--color-page);
+  color: var(--color-text);
+  text-align: start;
+}
+.clar-option:hover { border-color: var(--color-green); }
+.clar-option__text { display: flex; flex-direction: column; gap: 2px; min-inline-size: 0; }
+.clar-option__label { font-size: var(--text-md); line-height: 23px; font-weight: 600; }
+.clar-option__meta { font-size: var(--text-xs); line-height: 20px; color: var(--color-text-muted); }
+.clar-option__chev { flex: none; }
+.msg-card--clar .text-link { grid-column: 1 / -1; justify-self: start; margin-block-start: 15px; }
+.msg-hint { margin: 16px 0 0; font-size: var(--text-xs); line-height: 20px; color: var(--color-text-muted); }
+
+.text-link { padding: 0; border: 0; background: none; color: var(--color-green); font-size: var(--text-sm); line-height: 21px; font-weight: 500; }
+.text-link:hover { text-decoration: underline; }
+.primary-btn {
+  padding: 11px 20px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--color-green);
+  color: var(--color-text-on-dark);
+  font-size: var(--text-sm);
+  line-height: 21px;
+  font-weight: 600;
+}
+.outline-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 17px; /* + 1px border = 10 / 18 */
+  border: 1px solid var(--color-border-card);
+  border-radius: 10px;
+  background: var(--color-white);
+  color: var(--color-text);
+  font-size: var(--text-sm);
+  line-height: 21px;
+  font-weight: 500;
+  text-decoration: none;
+}
+.outline-link:hover { border-color: var(--color-green); }
+/* Arrows and chevrons point the way the text ends: left in Arabic, right in English. */
+[dir="ltr"] .outline-link__arrow,
+[dir="ltr"] .clar-option__chev { transform: scaleX(-1); }
+
+/* ---------- Loading (frame D) ---------- */
+
+.ask-box__stop-icon {
+  position: absolute;
+  inset-block-start: 13px;
+  inset-inline-start: 13px;
+  inline-size: 14px;
+  block-size: 14px;
+  border-radius: 3px;
+  background: var(--color-ink);
+}
+.ask-box__tip {
+  position: absolute;
+  inset-block-start: 48px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 6px 12px;
+  border-radius: 6px;
+  background: var(--color-ink);
+  color: var(--color-text-on-dark);
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s;
+}
+.ask-box__stop:hover .ask-box__tip,
+.ask-box__stop:focus-visible .ask-box__tip { opacity: 1; }
+
+.skel { display: block; border-radius: 6px; background: var(--color-skeleton); }
+.skel--title { inline-size: 160px; block-size: 18px; margin-block-start: 2px; }
+.skel--context { inline-size: 240px; block-size: 12px; margin-block-start: 10px; }
+.skel--hero { inline-size: 300px; max-inline-size: 100%; block-size: 44px; margin-block-start: 8px; border-radius: var(--radius-small); }
+.skel--delta { inline-size: 170px; block-size: 28px; margin-block-start: 12px; border-radius: 14px; }
+.skel--label { block-size: 12px; }
+.skel--value { block-size: 24px; margin-block-start: 12px; }
+.skel-toggle { flex: none; display: block; inline-size: 132px; block-size: 36px; margin-block-start: 4px; border-radius: 10px; background: var(--color-page); }
+.answer-card--loading .answer-kpis { margin-block-start: 26px; }
+.answer-stat--skel { margin-block-start: 12px; }
+.bar-chart__bar--skel { border-radius: var(--radius-small); background: var(--color-page); }
+.bar-chart--skel .bar-chart__labels { block-size: 18px; }
+.loading-text { margin: 24px 0 0; text-align: center; font-size: var(--text-sm); line-height: 21px; color: var(--color-text-muted); }
+
+/* ---------- Sources and calculation (frame J) ---------- */
+
+.sources-panel {
+  margin-block-start: 14px;
+  padding: 19px 27px 22px; /* + 1px border = 20 / 28 / 23 */
+  border: 1px solid var(--color-border-card);
+  border-radius: var(--radius-card);
+  background: var(--color-white);
+  box-shadow: var(--shadow-card);
+}
+.sources-panel__title { margin: 0; font-size: 16px; line-height: 24px; font-weight: 600; color: var(--color-text); }
+.src-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 40px; row-gap: 13px; margin: 20px 0 0; }
+.src-facts dt { font-size: var(--text-xs); line-height: 20px; color: var(--color-text-muted); }
+.src-facts dd { margin: 0; font-size: var(--text-md); line-height: 23px; font-weight: 500; color: var(--color-text); }
+.src-how { margin-block-start: 21px; padding-block-start: 15px; border-block-start: 1px solid var(--color-border-card); }
+.src-how__title { margin: 0; font-size: var(--text-sm); line-height: 21px; font-weight: 600; color: var(--color-text); }
+.src-formulas {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin: 7px 0 0;
+  padding: 12px 16px 17px;
+  border-radius: var(--radius-control);
+  background: var(--color-page);
+  list-style: none;
+  font-size: var(--text-sm);
+  line-height: 21px;
+  color: var(--color-text);
+  white-space: pre-wrap;
+}
+.src-foot { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-block-start: 20px; }
+.src-link { display: inline-flex; align-items: center; gap: 8px; color: var(--color-green); font-size: var(--text-sm); line-height: 21px; font-weight: 500; text-decoration: none; }
+.src-link:hover { text-decoration: underline; }
+[dir="ltr"] .src-link img { transform: scaleX(-1); }
+.src-ref { margin: 0; font-size: 12px; line-height: 18px; color: var(--color-text-muted); }
+.sources-panel + .follow-block { margin-block-start: 22px; }
+
+/* ---------- Decrease (frame L) and empty result (frame K) ---------- */
+
+.delta-pill--down { background: var(--color-danger-soft-bg); color: var(--color-danger); }
+.delta-pill__turn { transform: rotate(180deg); }
+
+.msg-card--empty { padding-block-end: 25px; }
+.msg-card__context { margin: 6px 0 0; font-size: var(--text-xs); line-height: 24px; color: var(--color-text-muted); }
+.msg-card--empty .msg-card__text { margin-block-start: 8px; }
+.msg-card--empty .msg-card__chips { margin-block-start: 4px; }
+
+/* ======================================================================
+   Interaction states (frame M). Where M and the screens differ, the screens win:
+   the send button stays green with an empty box, and the box stays white while the agent works.
+   ====================================================================== */
+
+.ask-box:hover { border-color: var(--color-text-muted); }
+.ask-box:focus-within {
+  border-color: var(--color-green);
+  box-shadow: inset 0 0 0 1px var(--color-green), var(--shadow-card); /* 2px border without moving the text */
+  outline: 2px solid var(--color-green);
+  outline-offset: 2px;
+}
+
+/* Large send button (frame A): focus ring only. */
+.ask-box__send:not(.ask-box__send--sm):focus-visible { outline: 2px solid var(--color-green); outline-offset: 2px; }
+
+/* Compact send button: one face per state, plus the focus-ring artwork. */
+.ask-box__send--sm .send-face { position: absolute; inset: 0; }
+.ask-box__send--sm .send-face--hover,
+.ask-box__send--sm .send-face--pressed,
+.ask-box__send--sm .send-ring { visibility: hidden; }
+.ask-box__send--sm:hover .send-face--hover { visibility: visible; }
+.ask-box__send--sm:active .send-face--pressed { visibility: visible; }
+.ask-box__send--sm:focus-visible { outline: 0; }
+.ask-box__send--sm:focus-visible .send-ring { visibility: visible; }
+.send-ring { position: absolute; inset: -4px; }
+
+/* Suggestion chips. */
+.next-chip:hover { border-color: var(--color-green); background: var(--color-mint-bg); }
+.next-chip:active { border-color: var(--color-green); background: var(--color-mint-strong); }
+.next-chip:focus-visible { outline: 2px solid var(--color-green); outline-offset: 2px; }
+.next-chip:disabled { border-color: var(--color-border-card); background: var(--color-page); color: var(--color-text-muted); cursor: default; }
+
+/* Chart / table switch. */
+.view-toggle__opt:not([aria-pressed="true"]):hover { background: var(--color-mint-bg); }
+.view-toggle__opt:focus-visible { outline: 2px solid var(--color-green); outline-offset: 2px; }
+
+/* Links and text buttons: underline on hover, a rounded ring on keyboard focus. */
+.sources-btn, .text-link, .src-link { border-radius: 6px; }
+.sources-btn:hover, .text-link:hover, .src-link:hover { text-decoration: underline; }
+.sources-btn:focus-visible, .text-link:focus-visible, .src-link:focus-visible { outline: 2px solid var(--color-green); outline-offset: 4px; }
+
+/* No change. */
+.delta-pill--flat { padding: 3px 11px; border: 1px solid var(--color-skeleton); background: var(--color-page); color: var(--color-text-muted); }
+.delta-pill__dash { font-weight: 700; }
+
+/* ======================================================================
+   Long text (frame N): nothing is cut short and nothing leaves its card.
+   ====================================================================== */
+
+/* The box grows to 3 lines; the send button stays at the bottom end. One line stays centred on it. */
+.ask-box--compact { align-items: flex-end; }
+.ask-box--compact .ask-box__input { margin-block-end: 8px; }
+
+/* Long names and questions take one line with an ellipsis; the full text is in the title. */
+.clar-option__label, .earlier-row__text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.clar-option__text { flex: 1; }
+.earlier-row__text { min-inline-size: 0; }
+
+/* Long tables scroll inside the card under a fixed header. The row limit is still a team decision. */
+.answer-table-wrap { max-block-size: 440px; overflow: auto; }
+.answer-table thead th { position: sticky; inset-block-start: 0; z-index: 1; }
+
+/* A failed earlier question: muted, and the row runs it again. */
+.earlier-row__summary--failed { font-weight: 500; color: var(--color-green); }
+
+/* ======================================================================
+   Phone (below 640px): the answer stacks instead of overflowing.
+   ====================================================================== */
+@media (max-width: 640px) {
+  .ask-content { padding-inline: 16px; }
+  .ask-hero__title { font-size: 24px; line-height: 36px; }
+  .answer-card { padding: 15px; }
+  .answer-card__head { flex-wrap: wrap; }
+  .answer-kpis { flex-direction: column; }
+  .answer-kpis__main { inline-size: 100%; }
+  .answer-kpis__divider { display: none; }
+  .answer-stats { flex-wrap: wrap; gap: 12px 24px; margin-block-start: 12px; }
+  .answer-stat { inline-size: auto; min-inline-size: 120px; margin-block-start: 0; }
+  .bar-chart__slot { min-inline-size: 0; }
+  .bar-chart__bar { inline-size: 70%; max-inline-size: 56px; }
+  .bar-chart__label { font-size: 11px; }
+  .answer-meta, .answer-meta__start { flex-wrap: wrap; gap: 8px 16px; }
+  .msg-card { grid-template-columns: minmax(0, 1fr); row-gap: 12px; padding: 15px; }
+  .msg-card__body { padding-block-start: 0; }
+  .msg-card--clar .msg-card__title { grid-column: 1; }
+  .msg-card__corner { position: static; margin-block-start: 12px; }
+  .src-facts { grid-template-columns: minmax(0, 1fr); }
+  .src-foot { flex-wrap: wrap; }
+}
+
+/* The last column keeps 16px at its end, so header text does not touch the edge of the grey band (same for its cells, to stay aligned). */
+.answer-table th:last-child, .answer-table td:last-child { padding-inline-end: 16px; }
+
+/* The sorted column's header is a button that flips the order. */
+.th-sorted { inline-size: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: start; border-radius: 4px; }
+.th-sorted:hover { text-decoration: underline; }
+.th-sorted__asc { transform: rotate(180deg); }
+
+/* Not available: the link back to the examples sits under the chips. */
+.msg-card__actions--tight { margin-block-start: 12px; }
+
+/* Sources toggle: a larger hit area without moving anything. */
+.sources-btn { padding-block: 4px; margin-block: -4px; }
