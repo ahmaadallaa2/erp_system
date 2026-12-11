@@ -54,7 +54,7 @@ function salesOctober(lang: Lang): AnswerView {
         ar ? "متوسط الفاتورة = إجمالي المبيعات ÷ عدد الفواتير  ⁦(1,240,000.00 ÷ 128 = 9,687.50)⁩" : "Average invoice = total sales ÷ number of invoices  (1,240,000.00 ÷ 128 = 9,687.50)",
         ar ? "التغير = (أكتوبر − سبتمبر) ÷ سبتمبر  ⁦(12.4%)⁩" : "Change = (October − September) ÷ September  (12.4%)",
       ],
-      link: { label: ar ? "عرض الفواتير الـ 128 في شاشة المبيعات" : "View the 128 invoices in the Sales screen", href: "#" },
+      link: { label: ar ? "عرض الفواتير الـ 128 في شاشة المبيعات" : "View the 128 invoices in the Sales screen", href: "/sales" },
       reference: ar ? "[رقم]" : "[number]",
     },
     updatedAt: ar ? "[وقت الخادم]" : "[server time]",
@@ -117,7 +117,7 @@ function frameF(lang: Lang): Turn[] {
     result: {
       outcome: "refused",
       message: ar ? "اسأل وثاق للقراءة فقط. لإنشاء فاتورة أو تعديلها أو إلغائها، استخدم شاشة المبيعات." : "Ask Wethaq is read-only. To create, edit or cancel an invoice, use the Sales screen.",
-      action: { label: ar ? "اذهب إلى المبيعات" : "Go to Sales", href: "#" },
+      action: { label: ar ? "اذهب إلى المبيعات" : "Go to Sales", href: "/sales" },
     },
   }];
 }

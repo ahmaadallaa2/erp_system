@@ -1,4 +1,6 @@
+import { Link } from "react-router";
 import { useI18n } from "../../../lib/i18n";
+import { safeInternalPath } from "../../../lib/routes";
 import type { Candidate } from "../types";
 import iconAlert from "../assets/icon-alert.svg";
 import iconArrowLeftXs from "../assets/icon-arrowleft-xs.svg";
@@ -86,15 +88,17 @@ export function NotAvailableCard({ suggestions, onAsk, onShowExamples }: { sugge
 /** Frame F. Ask Wethaq never writes; the button opens the screen that can. */
 export function RefusedCard({ message, action, reason = "write" }: { message: string; action?: { label: string; href: string }; reason?: "write" | "permission" }) {
   const { t } = useI18n();
+  // The target comes from the agent's answer, so it only opens when it is a path of this app.
+  const to = action ? safeInternalPath(action.href) : null;
   return (
     <MessageCard tone="neutral" icon={iconLockLg} title={t(reason === "permission" ? "askpage.refused.permTitle" : "askpage.refused.title")}>
       <p className="msg-card__text">{message}</p>
-      {action && (
+      {action && to && (
         <div className="msg-card__actions">
-          <a className="outline-link" href={action.href}>
+          <Link className="outline-link" to={to}>
             <span>{action.label}</span>
             <img className="outline-link__arrow" src={iconArrowLeftXs} width={16} height={16} alt="" />
-          </a>
+          </Link>
         </div>
       )}
     </MessageCard>

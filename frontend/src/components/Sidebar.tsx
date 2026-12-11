@@ -1,7 +1,8 @@
 import lockupAr from "../../shared/assets/wethaq-lockup-ar.svg";
 import lockupEn from "../../shared/assets/wethaq-lockup-en.svg";
+import { useNavigate } from "react-router";
 import { useI18n } from "../lib/i18n";
-import type { Session } from "../lib/session";
+import { clearSession, type Session } from "../lib/session";
 
 interface NavEntry {
   id: string;
@@ -53,7 +54,12 @@ interface Props {
 
 export function Sidebar({ session, active, onNavigate, onOpenAssistant }: Props) {
   const { t, lang } = useI18n();
+  const navigate = useNavigate();
   const user = session.user ?? {};
+  const signOut = () => {
+    clearSession();
+    navigate("/login", { replace: true });
+  };
   const name = user.name || user.full_name || user.email || "—";
 
   return (
@@ -108,6 +114,11 @@ export function Sidebar({ session, active, onNavigate, onOpenAssistant }: Props)
           {/* No placeholder text when the role is unknown. */}
           {user.role && <p className="user-card__role">{String(user.role)}</p>}
         </div>
+        <button type="button" className="user-card__out" onClick={signOut} aria-label={t("nav.signOut")} title={t("nav.signOut")}>
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M8 3.5H5A1.5 1.5 0 0 0 3.5 5v10A1.5 1.5 0 0 0 5 16.5h3M12.5 6.5 16 10l-3.5 3.5M16 10H8" />
+          </svg>
+        </button>
       </div>
     </aside>
   );

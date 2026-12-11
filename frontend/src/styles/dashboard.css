@@ -69,6 +69,21 @@ body { background: var(--color-page); }
   max-inline-size: 170px;
 }
 .user-card__role { margin: 2px 0 0; color: var(--color-text-on-dark-muted); font-size: var(--text-xs); }
+.user-card__out {
+  flex: none;
+  margin-inline-start: auto;
+  inline-size: var(--target-min);
+  block-size: var(--target-min);
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: var(--radius-small);
+  background: transparent;
+  color: var(--color-text-on-dark-muted);
+}
+.user-card__out:hover { background: var(--color-sidebar-active-bg); color: var(--color-text-on-dark); }
+.user-card__out:focus-visible { outline-color: var(--color-white); outline-offset: -2px; }
+[dir="rtl"] .user-card__out svg { transform: scaleX(-1); }
 
 .avatar { flex: none; inline-size: 36px; block-size: 36px; border-radius: 50%; background: var(--color-green); }
 /* The sidebar user card already shows the account; a second avatar in the topbar is noise. */

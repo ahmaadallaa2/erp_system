@@ -1,10 +1,14 @@
+import { Link } from "react-router";
 import { useI18n } from "../../../lib/i18n";
+import { safeInternalPath } from "../../../lib/routes";
 import type { SourcesView } from "../types";
 import iconArrowLeftGreen from "../assets/icon-arrowleft-green.svg";
 
 /** Where the answer's numbers come from and how they were worked out (frame J, FR-23). */
 export function SourcesPanel({ sources: s }: { sources: SourcesView }) {
   const { t } = useI18n();
+  // The link comes from the agent's answer, so it only opens when it is a path of this app.
+  const linkTo = s.link ? safeInternalPath(s.link.href) : null;
   const facts: [string, string | undefined][] = [
     ["askpage.src.dataSource", s.dataSource],
     ["askpage.src.period", s.period],
@@ -32,13 +36,13 @@ export function SourcesPanel({ sources: s }: { sources: SourcesView }) {
           ))}
         </ul>
       </div>
-      {(s.link || s.reference) && (
+      {(linkTo || s.reference) && (
         <div className="src-foot">
-          {s.link ? (
-            <a className="src-link" href={s.link.href}>
+          {s.link && linkTo ? (
+            <Link className="src-link" to={linkTo}>
               <span>{s.link.label}</span>
               <img src={iconArrowLeftGreen} width={16} height={16} alt="" />
-            </a>
+            </Link>
           ) : (
             <span />
           )}
