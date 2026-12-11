@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from "react";
 import { useNavigate } from "react-router";
 import { useI18n } from "../../lib/i18n";
 import type { Session } from "../../lib/session";
@@ -9,22 +9,25 @@ import { Money } from "../../components/Money";
 import { TabList, tabPanelId } from "../../components/TabList";
 import { navRoute } from "../../lib/routes";
 import { moneyText } from "../../lib/format";
-import { IS_SAMPLE_DATA, useSampleData } from "../invoices/lib/useInvoices";
+import { useRemote } from "../../lib/useRemote";
 import { StateCard } from "../invoices/components/InvoiceStates";
 import { ResultStatus } from "../invoices/components/ResultStatus";
 import { AlertIcon, CheckIcon, DocIcon, SearchIcon } from "../invoices/components/icons";
 import { XIcon } from "../inventory/components/icons";
 import iconAccounting from "./assets/icon-accounting.svg";
 import { LedgerTable, StatementTable, TrialBalanceTable, balanceSections, incomeSections } from "./components/ReportTables";
+import { loadReports } from "./accountingApi";
 import {
-  DATA_PERIOD,
   EMPTY_REPORTS,
-  PARTNERS,
-  PERIODS,
-  SAMPLE,
-  accountName,
+  UNBALANCED,
   isEmptyReports,
   ledgerTotals,
+  monthEndLabel,
+  monthLabel,
+  partnerKey,
+  periodOf,
+  previewUnbalanced,
+  recentPeriods,
   statementTotals,
   trialTotals,
   type Period,
@@ -71,9 +74,12 @@ export function AccountingPage({ session }: { session: Session }) {
   // The scope comes from the JWT: a user tied to one branch sees only that branch, so the branch menu is not shown.
   const wholeCompany = !session.user?.branch_id;
 
-  const { status, data, reload } = useSampleData(SAMPLE, EMPTY_REPORTS);
   const [tab, setTab] = useState<Tab>("trial");
-  const [period, setPeriod] = useState<Period>(DATA_PERIOD);
+  const [period, setPeriod] = useState<Period>(() => periodOf(new Date()));
+  const access = session.access;
+  // The four reports of the chosen month load together; picking another month loads them again.
+  const load = useCallback(() => (previewUnbalanced() ? Promise.resolve(UNBALANCED) : loadReports(access, period)), [access, period]);
+  const { status, data: reports, reload } = useRemote(load, EMPTY_REPORTS);
   const [account, setAccount] = useState("all");
   const [partner, setPartner] = useState("all");
   const afterRetry = useRef(false);
@@ -91,14 +97,12 @@ export function AccountingPage({ session }: { session: Session }) {
     }
   }, [status]);
 
-  // Only October 2026 has posted entries in the sample; any other period shows the empty frame.
-  const reports = period === DATA_PERIOD ? data : EMPTY_REPORTS;
   const loading = status === "loading";
   const failed = status === "error";
   const empty = status === "ready" && isEmptyReports(reports);
 
   const ledger = useMemo(
-    () => reports.ledger.filter((r) => (account === "all" || r.account === account) && (partner === "all" || r.partner === partner)),
+    () => reports.ledger.filter((r) => (account === "all" || r.account === account) && (partner === "all" || partnerKey(r) === partner)),
     [reports, account, partner]
   );
   const trial = useMemo(() => trialTotals(reports.trial), [reports]);
@@ -199,17 +203,19 @@ export function AccountingPage({ session }: { session: Session }) {
     ];
   })();
 
-  const periodOptions = PERIODS.map((p) => ({ value: p, label: t((tab === "balance" ? "acc.d." : "acc.m.") + p) }));
+  const periodOptions = recentPeriods().map((p) => ({ value: p, label: tab === "balance" ? monthEndLabel(p, lang) : monthLabel(p, lang) }));
   // Each list only offers values that still have lines under the other filter, so a pick never ends in an empty result.
-  const accountCodes = [...new Set(reports.ledger.filter((r) => partner === "all" || r.partner === partner).map((r) => r.account))].sort();
-  const partnerIds = [...new Set(reports.ledger.filter((r) => account === "all" || r.account === account).map((r) => r.partner))];
+  const accountNames = new Map(reports.ledger.map((r) => [r.account, r.accountName[lang]]));
+  const partnerNames = new Map(reports.ledger.flatMap((r) => (r.partner ? [[partnerKey(r), r.partner[lang]] as const] : [])));
+  const accountCodes = [...new Set(reports.ledger.filter((r) => partner === "all" || partnerKey(r) === partner).map((r) => r.account))].sort();
+  const partnerIds = [...new Set(reports.ledger.filter((r) => account === "all" || r.account === account).map(partnerKey).filter(Boolean))];
   const accountOptions = [
     { value: "all", label: t("sales.all") },
-    ...accountCodes.map((code) => ({ value: code, label: code + " " + accountName(code, lang, true) })),
+    ...accountCodes.map((code) => ({ value: code, label: code + " " + accountNames.get(code) })),
   ];
   const partnerOptions = [
     { value: "all", label: t("sales.all") },
-    ...partnerIds.map((id) => ({ value: id, label: PARTNERS[id][lang] })),
+    ...partnerIds.map((id) => ({ value: id, label: partnerNames.get(id) ?? id })),
   ];
 
   const table = (() => {
@@ -258,12 +264,6 @@ export function AccountingPage({ session }: { session: Session }) {
           <div className="sales-intro inv-intro">
             <div className="sales-intro__note">
               <p className="sales-intro__sub">{t("acc.sub")}</p>
-              {IS_SAMPLE_DATA && (
-                <span className="pill pill--status">
-                  <span className="dot" aria-hidden="true" />
-                  <span>{t("topbar.fresh")}</span>
-                </span>
-              )}
             </div>
           </div>
 
@@ -281,14 +281,14 @@ export function AccountingPage({ session }: { session: Session }) {
             <Select
               value={period}
               options={periodOptions}
-              onChange={(v) => setPeriod(v as Period)}
+              onChange={(v) => { setPeriod(v as Period); setAccount("all"); setPartner("all"); }}
               label={t(tab === "balance" ? "acc.asof" : "acc.period")}
               ariaLabel={t(tab === "balance" ? "acc.asof" : "acc.period")}
             />
             {tab === "ledger" && !empty && (
               <>
-                <Select value={account} options={accountOptions} onChange={(v) => { setAccount(v); if (v !== "all" && partner !== "all" && !reports.ledger.some((r) => r.account === v && r.partner === partner)) setPartner("all"); }} label={t("acc.account")} ariaLabel={t("acc.account")} />
-                <Select value={partner} options={partnerOptions} onChange={(v) => { setPartner(v); if (v !== "all" && account !== "all" && !reports.ledger.some((r) => r.partner === v && r.account === account)) setAccount("all"); }} label={t("acc.partner")} ariaLabel={t("acc.partner")} />
+                <Select value={account} options={accountOptions} onChange={(v) => { setAccount(v); if (v !== "all" && partner !== "all" && !reports.ledger.some((r) => r.account === v && partnerKey(r) === partner)) setPartner("all"); }} label={t("acc.account")} ariaLabel={t("acc.account")} />
+                <Select value={partner} options={partnerOptions} onChange={(v) => { setPartner(v); if (v !== "all" && account !== "all" && !reports.ledger.some((r) => partnerKey(r) === v && r.account === account)) setAccount("all"); }} label={t("acc.partner")} ariaLabel={t("acc.partner")} />
               </>
             )}
           </div>

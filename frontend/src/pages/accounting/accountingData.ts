@@ -1,8 +1,9 @@
 /*
- * Sample data for the Accounting page (Figma accounting_page). Nothing here is wired to the backend yet; each report
- * mirrors the shape of its endpoint (apps/accounting/api/report_views.py): trial balance sections with totals,
- * income statement with net profit, balance sheet with retained earnings, and the general ledger rows.
- * All amounts are in cents so sums stay exact, and every total is computed from the rows.
+ * Models of the Accounting reports and the sample used by the design previews (Figma accounting_page). The page loads
+ * its reports from the API (see accountingApi.ts); each report mirrors the shape of its endpoint
+ * (apps/accounting/api/report_views.py): trial balance sections, income statement with net profit, balance sheet with
+ * retained earnings, and the general ledger rows. All amounts are in cents so sums stay exact, and every total is
+ * computed from the rows.
  */
 
 export interface Bilingual {
@@ -28,11 +29,14 @@ export interface Group {
 }
 
 export interface LedgerLine {
-  day: number; // day of October 2026
+  /** Entry date as YYYY-MM-DD. */
+  date: string;
   entry: string;
   ref: string;
   account: string; // account code
-  partner: string; // partner id
+  accountName: Bilingual;
+  /** The partner on the line, or null when there is none. */
+  partner: Bilingual | null;
   debitCents: number;
   creditCents: number;
   /** Running balance of the account, in cents. */
@@ -46,10 +50,40 @@ export interface Reports {
   ledger: LedgerLine[];
 }
 
-export const PERIODS = ["2026-10", "2026-09", "2026-08"] as const;
-export type Period = (typeof PERIODS)[number];
-/** Only October 2026 has posted entries in the sample. */
-export const DATA_PERIOD: Period = "2026-10";
+/** A month as YYYY-MM. */
+export type Period = string;
+
+/** The month of a date, as YYYY-MM. */
+export function periodOf(d: Date): Period {
+  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0");
+}
+
+/** The current month and the 11 before it, newest first. */
+export function recentPeriods(now = new Date()): Period[] {
+  return Array.from({ length: 12 }, (_, i) => periodOf(new Date(now.getFullYear(), now.getMonth() - i, 1)));
+}
+
+/** First and last day of a month, as YYYY-MM-DD (the filters of the report endpoints). */
+export function periodRange(p: Period): { start: string; end: string } {
+  const [y, m] = p.split("-").map(Number);
+  const last = new Date(y, m, 0).getDate();
+  return { start: `${p}-01`, end: `${p}-${String(last).padStart(2, "0")}` };
+}
+
+const MONTH = { ar: new Intl.DateTimeFormat("ar-EG-u-nu-latn", { month: "long", year: "numeric" }), en: new Intl.DateTimeFormat("en-US", { month: "long", year: "numeric" }) };
+const LAST_DAY = { ar: new Intl.DateTimeFormat("ar-EG-u-nu-latn", { day: "numeric", month: "long", year: "numeric" }), en: new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric" }) };
+
+/** "October 2026" / "أكتوبر 2026". */
+export function monthLabel(p: Period, lang: "ar" | "en"): string {
+  const [y, m] = p.split("-").map(Number);
+  return MONTH[lang].format(new Date(y, m - 1, 1));
+}
+
+/** The last day of the month, for the balance sheet ("31 Oct 2026"). */
+export function monthEndLabel(p: Period, lang: "ar" | "en"): string {
+  const [y, m] = p.split("-").map(Number);
+  return LAST_DAY[lang].format(new Date(y, m, 0));
+}
 
 interface Account {
   name: Bilingual;
@@ -72,17 +106,23 @@ const ACCOUNTS: Record<string, Account> = {
   "5300": { name: { ar: "مصروفات تسويق", en: "Marketing expenses" } },
 };
 
-export function accountName(code: string, lang: "ar" | "en", forLedger = false): string {
+/** The name the ledger shows for a sample account (Arabic may be shorter, Figma frame D). */
+function ledgerName(code: string): Bilingual {
   const a = ACCOUNTS[code];
-  return lang === "ar" && forLedger && a.ledgerAr ? a.ledgerAr : a.name[lang];
+  return { ar: a.ledgerAr ?? a.name.ar, en: a.name.en };
 }
 
 const line = (code: string, cents: number): Line => ({ code, name: ACCOUNTS[code].name, cents });
 
-export const PARTNERS: Record<string, Bilingual> = {
+const PARTNERS: Record<string, Bilingual> = {
   "customer-a": { ar: "عميل أ", en: "Customer A" },
   "supplier-b": { ar: "مورد ب", en: "Supplier B" },
 };
+
+/** Filter key of a ledger line's partner: stable across languages, empty when the line has none. */
+export function partnerKey(r: { partner: Bilingual | null }): string {
+  return r.partner?.en ?? "";
+}
 
 export function sum(lines: readonly { cents: number }[]): number {
   return lines.reduce((s, l) => s + l.cents, 0);
@@ -98,6 +138,18 @@ const INCOME = [line("4100", 31240000), line("4200", 485000)];
 const EXPENSES = [line("5100", 13256995), line("5200", 4200000), line("5300", 980000)];
 
 const NET_PROFIT = sum(INCOME) - sum(EXPENSES);
+
+const ledgerRow = (day: number, entry: string, ref: string, account: string, partner: string, debitCents: number, creditCents: number, runningCents: number): LedgerLine => ({
+  date: "2026-10-" + String(day).padStart(2, "0"),
+  entry,
+  ref,
+  account,
+  accountName: ledgerName(account),
+  partner: PARTNERS[partner],
+  debitCents,
+  creditCents,
+  runningCents,
+});
 
 export const SAMPLE_REPORTS: Reports = {
   trial: [
@@ -118,15 +170,15 @@ export const SAMPLE_REPORTS: Reports = {
     ],
   },
   ledger: [
-    { day: 3, entry: "SAL-0042", ref: "INV-0127", account: "1210", partner: "customer-a", debitCents: 1150000, creditCents: 0, runningCents: 1150000 },
-    { day: 3, entry: "SAL-0042", ref: "INV-0127", account: "4100", partner: "customer-a", debitCents: 0, creditCents: 1000000, runningCents: 1000000 },
-    { day: 3, entry: "SAL-0042", ref: "INV-0127", account: "2210", partner: "customer-a", debitCents: 0, creditCents: 150000, runningCents: 150000 },
-    { day: 7, entry: "PUR-0031", ref: "PUR-0127", account: "1310", partner: "supplier-b", debitCents: 1440000, creditCents: 0, runningCents: 1440000 },
-    { day: 7, entry: "PUR-0031", ref: "PUR-0127", account: "2110", partner: "supplier-b", debitCents: 0, creditCents: 1440000, runningCents: 1440000 },
-    { day: 12, entry: "CASH-0007", ref: "RV-0015", account: "1110", partner: "customer-a", debitCents: 1150000, creditCents: 0, runningCents: 1150000 },
-    { day: 12, entry: "CASH-0007", ref: "RV-0015", account: "1210", partner: "customer-a", debitCents: 0, creditCents: 1150000, runningCents: 0 },
-    { day: 19, entry: "BNK-0004", ref: "PV-0009", account: "2110", partner: "supplier-b", debitCents: 1440000, creditCents: 0, runningCents: 0 },
-    { day: 19, entry: "BNK-0004", ref: "PV-0009", account: "1120", partner: "supplier-b", debitCents: 0, creditCents: 1440000, runningCents: 18250000 },
+    ledgerRow(3, "SAL-0042", "INV-0127", "1210", "customer-a", 1150000, 0, 1150000),
+    ledgerRow(3, "SAL-0042", "INV-0127", "4100", "customer-a", 0, 1000000, 1000000),
+    ledgerRow(3, "SAL-0042", "INV-0127", "2210", "customer-a", 0, 150000, 150000),
+    ledgerRow(7, "PUR-0031", "PUR-0127", "1310", "supplier-b", 1440000, 0, 1440000),
+    ledgerRow(7, "PUR-0031", "PUR-0127", "2110", "supplier-b", 0, 1440000, 1440000),
+    ledgerRow(12, "CASH-0007", "RV-0015", "1110", "customer-a", 1150000, 0, 1150000),
+    ledgerRow(12, "CASH-0007", "RV-0015", "1210", "customer-a", 0, 1150000, 0),
+    ledgerRow(19, "BNK-0004", "PV-0009", "2110", "supplier-b", 1440000, 0, 0),
+    ledgerRow(19, "BNK-0004", "PV-0009", "1120", "supplier-b", 0, 1440000, 18250000),
   ],
 };
 
@@ -138,7 +190,7 @@ export const EMPTY_REPORTS: Reports = {
 };
 
 /** Development only: ?preview=unbalanced shows frame H, a trial balance whose credit side is 1,250.00 short. */
-function previewUnbalanced(): boolean {
+export function previewUnbalanced(): boolean {
   return import.meta.env.DEV && new URLSearchParams(window.location.search).get("preview") === "unbalanced";
 }
 
@@ -149,10 +201,10 @@ const UNBALANCED: Reports = {
   ),
 };
 
-export const SAMPLE: Reports = previewUnbalanced() ? UNBALANCED : SAMPLE_REPORTS;
+export { UNBALANCED };
 
 export function isEmptyReports(r: Reports): boolean {
-  return r.trial.length === 0 && r.ledger.length === 0;
+  return r.trial.every((g) => g.lines.length === 0) && r.ledger.length === 0;
 }
 
 /** Totals of the trial balance: debit, credit, and whether they match. */

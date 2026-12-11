@@ -2,7 +2,7 @@
 
 React 19 + TypeScript + Vite UI for Wethaq (وثاق), built page by page from the Figma file `o2P1bSSbdb1hIpVMisG4Ew`. Arabic (RTL) is the default; English (LTR) is a toggle in the top bar.
 
-**Status:** sign-in and the Sales invoice list talk to the backend. Every other page still runs on sample data (see [Pages](#pages) for which is which).
+**Status:** sign-in, Sales, Purchases, Inventory and Accounting talk to the backend. The Dashboard and Ask Wethaq still run on sample data (see [Pages](#pages) for which is which).
 
 ## Run
 
@@ -29,9 +29,9 @@ Sign-in and the Sales list need the backend running, `http://localhost:5180` all
 | `/` | Dashboard | Sample | `src/pages/dashboard/` |
 | `/ask` | Ask Wethaq (conversational analytics) | Stub that always fails (no backend app yet) | `src/pages/ask-wethaq/` |
 | `/sales` | Sales invoices | **Backend** (list, customers, post) | `src/pages/sales/` + shared `src/pages/invoices/` |
-| `/purchases` | Purchase invoices | Sample | `src/pages/purchases/` + shared `src/pages/invoices/` |
-| `/inventory` | Inventory (balances, stock movements) | Sample | `src/pages/inventory/` |
-| `/accounting` | Accounting reports (trial balance, income statement, balance sheet, general ledger) | Sample | `src/pages/accounting/` |
+| `/purchases` | Purchase invoices | **Backend** (list, suppliers, post) | `src/pages/purchases/` + shared `src/pages/invoices/` |
+| `/inventory` | Inventory (balances, stock movements) | Backend | `src/pages/inventory/` |
+| `/accounting` | Accounting reports (trial balance, income statement, balance sheet, general ledger) | Backend | `src/pages/accounting/` |
 
 Sales and Purchases are one component (`InvoiceListPage`) driven by a small config; only the words and data differ.
 
@@ -73,11 +73,17 @@ All calls go through `apiRequest` in `src/lib/api.ts`, which adds the bearer tok
 | `GET /api/partners/partners/customers/` | the customer filter and the names on the rows (one name, shown in both languages) |
 | `POST /api/sales/invoices/{id}/post/` | the Post button; a refused post keeps the draft and shows an alert |
 
+Purchases works the same way in `src/pages/purchases/purchasesApi.ts`: `GET /api/purchases/invoices/` (the date field is `invoice_date`), `GET /api/partners/partners/suppliers/` and `POST /api/purchases/invoices/{id}/post/`.
+
+Inventory (`src/pages/inventory/inventoryApi.ts`) loads `GET /api/inventory/stock-balances/`, `products/`, `units/`, `warehouses/` and `stock-transactions/` together. A balance row is one product in one warehouse, valued at the product's average cost; its status is out of stock at zero or less, low at or under the reorder point (the balance's own, else the product's). Movements are the posted stock transactions; for IN and OUT the warehouse is the transaction's `source_warehouse`, and `destination_warehouse` is only used by transfers. The API has no branch names, so the Branch column and filter show warehouses.
+
+Accounting (`src/pages/accounting/accountingApi.ts`) loads the four reports of the chosen month (`reports/trial-balance|income-statement|balance-sheet|general-ledger/` with `start_date` and `end_date`) together. The Period filter lists the current month and the 11 before it; the balance sheet is as of the month's last day. Account and partner names come from the API (one name, shown in both languages), and the ledger filters are built from the rows returned. Both pages use `useRemote` (`src/lib/useRemote.ts`) for the loading, ready and error states.
+
 To connect another list page, give its `InvoiceKind` a `load` (and `post`) function, as `SalesPage.tsx` does; a page without `load` keeps its sample data and shows the "Sample data" pill. If the backend changes a field the mapping reads (`invoice_number`, `date`, `status`, `total_amount`, `customer`), update `salesApi.ts`.
 
 ## Sample data and preview states
 
-Pages that are not connected load their sample data through `useSampleData` (Inventory, Accounting) or `useInvoices` without a `load` (Purchases), so the real API can replace it later without changing the page. Add a query string to force a state while developing (it also works on the connected Sales page):
+Pages that are not connected (Dashboard, Ask Wethaq) keep their sample data. Add a query string to force a state while developing (it works on every connected list page too):
 
 | Query | Shows |
 |---|---|
@@ -98,8 +104,8 @@ Language is stored in `localStorage["wethaq.lang"]`.
 
 ## Not done yet
 
-- **Backend wiring.** Dashboard, Purchases, Inventory and Accounting use sample data. The accounting endpoints exist in the backend (`reports/trial-balance|income-statement|balance-sheet|general-ledger/`).
-- **Sales details.** The Period filter is still a fixed "October 2026" label (the list shows every invoice the API returns), and a successful post has not been tested against a database with items, a warehouse and accounting accounts.
+- **Dashboard.** Still sample data. The backend has only `GET /api/dashboard/summary/` (7 totals: sales, purchases, receivables, payables, inventory items and quantity, low-stock products). The page needs monthly series, segments, branches, customer balances and a P&L, none of which an endpoint returns. Connecting it needs new reporting endpoints (or computing the series client-side from the invoice lists, and the segments have no backend equivalent).
+- **Sales and Purchases details.** The Period filter is still a fixed "October 2026" label (the list shows every invoice the API returns), and a successful post has not been tested against a database with items, a warehouse and accounting accounts.
 - **Ask Wethaq API.** `src/pages/ask-wethaq/api.ts` is a stub that always fails, because the `analytics_agent` backend app does not exist yet. The page shows its failed state; it never invents numbers.
 - **Dashboard** live updates (polling), loading and error states.
 - **Token refresh.** A 401 signs the user out; the refresh token is stored but not used yet.

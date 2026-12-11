@@ -1,11 +1,9 @@
 import type { CSSProperties, ReactNode } from "react";
 import { useI18n } from "../../../lib/i18n";
 import { currencyLabel, moneyText } from "../../../lib/format";
-import { dateText } from "../../invoices/lib/data";
+import { isoDateText } from "../../invoices/lib/data";
 import {
   DEBIT_TYPES,
-  PARTNERS,
-  accountName,
   sum,
   type Group,
   type LedgerLine,
@@ -233,11 +231,11 @@ export function LedgerTable({ rows, loading }: { rows: LedgerLine[] | null; load
         <tbody>
           {rows.map((r, i) => (
             <tr key={r.entry + r.account + i}>
-              <td>{dateText(r.day, lang)}</td>
+              <td>{isoDateText(r.date, lang)}</td>
               <td className="cell-muted"><span className="num">{r.entry}</span></td>
               <td className="cell-muted"><span className="num">{r.ref}</span></td>
-              <td><span className="num">{r.account}</span> {accountName(r.account, lang, true)}</td>
-              <td>{PARTNERS[r.partner][lang]}</td>
+              <td><span className="num">{r.account}</span> {r.accountName[lang]}</td>
+              <td>{r.partner ? r.partner[lang] : <span aria-hidden="true">—</span>}</td>
               <td className="num-col"><Amount cents={r.debitCents} /></td>
               <td className="num-col"><Amount cents={r.creditCents} /></td>
               <td className="num-col cell-end"><span className="num">{moneyText(r.runningCents / 100)}</span></td>

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type MouseEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import { useNavigate } from "react-router";
 import { useI18n } from "../../lib/i18n";
 import type { Session } from "../../lib/session";
@@ -9,25 +9,20 @@ import { Money } from "../../components/Money";
 import { TabList } from "../../components/TabList";
 import { navRoute } from "../../lib/routes";
 import { foldSearch } from "../../lib/format";
-import { IS_SAMPLE_DATA, useSampleData } from "../invoices/lib/useInvoices";
+import { useRemote } from "../../lib/useRemote";
 import { FilterChip, StateCard } from "../invoices/components/InvoiceStates";
 import { Pager, paginate } from "../invoices/components/Pager";
 import { ResultStatus } from "../invoices/components/ResultStatus";
 import { AlertIcon, CloseIcon, DocIcon, SearchIcon } from "../invoices/components/icons";
 import iconInventory from "../ask-wethaq/assets/icon-inventory.svg";
 import { BalancesTable, MovementsTable } from "./components/InventoryTables";
-import { BRANCHES, SAMPLE_BALANCES, SAMPLE_MOVEMENTS, type Balance, type BranchId, type Movement } from "./inventoryData";
+import { loadInventory, type InventoryData } from "./inventoryApi";
+import type { Balance, Movement } from "./inventoryData";
 import "../invoices/invoices.css";
 import "./inventory.css";
 
 type Tab = "balances" | "moves";
-interface Lists {
-  balances: Balance[];
-  moves: Movement[];
-}
-
-const SAMPLE: Lists = { balances: SAMPLE_BALANCES, moves: SAMPLE_MOVEMENTS };
-const NONE: Lists = { balances: [], moves: [] };
+const NONE: InventoryData = { places: [], balances: [], moves: [] };
 const STOCK = ["in", "low", "out"] as const;
 const TYPES = ["in", "out", "transfer"] as const;
 
@@ -38,10 +33,12 @@ export function InventoryPage({ session }: { session: Session }) {
   // The scope comes from the JWT: a user tied to one branch sees only it, so the branch filter is not shown.
   const wholeCompany = !session.user?.branch_id;
 
-  const { status, data, reload } = useSampleData<Lists>(SAMPLE, NONE);
+  const access = session.access;
+  const load = useCallback(() => loadInventory(access), [access]);
+  const { status, data, reload } = useRemote(load, NONE);
   const [tab, setTab] = useState<Tab>("balances");
   const [query, setQuery] = useState("");
-  const [branch, setBranch] = useState<"all" | BranchId>("all");
+  const [branch, setBranch] = useState("all"); // the id of a warehouse, or "all"
   const [kind, setKind] = useState("all"); // stock status (balances) or movement type (movements)
   const [page, setPage] = useState(1);
   const searchRef = useRef<HTMLInputElement>(null);
@@ -132,7 +129,8 @@ export function InventoryPage({ session }: { session: Session }) {
     loading ? <span className="skel skel--kpi" aria-hidden="true" /> : failed ? unavailable : ready;
 
   const all = { value: "all", label: t("sales.all") };
-  const branchOptions = [all, ...(Object.keys(BRANCHES) as BranchId[]).map((id) => ({ value: id, label: BRANCHES[id][lang] }))];
+  const places = useMemo(() => Object.fromEntries(data.places.map((p) => [p.id, p.name])), [data.places]);
+  const branchOptions = [all, ...data.places.map((p) => ({ value: p.id, label: p.name[lang] }))];
   const kindOptions =
     tab === "balances"
       ? [all, ...STOCK.map((s) => ({ value: s, label: t("inv.s." + s) }))]
@@ -144,7 +142,7 @@ export function InventoryPage({ session }: { session: Session }) {
       value={branch}
       options={branchOptions}
       onChange={(v) => {
-        setBranch(v as "all" | BranchId);
+        setBranch(v);
         setPage(1);
       }}
       label={t("inv.branch")}
@@ -185,12 +183,6 @@ export function InventoryPage({ session }: { session: Session }) {
           <div className="sales-intro inv-intro">
             <div className="sales-intro__note">
               <p className="sales-intro__sub">{t("inv.sub")}</p>
-              {IS_SAMPLE_DATA && (
-                <span className="pill pill--status">
-                  <span className="dot" aria-hidden="true" />
-                  <span>{t("topbar.fresh")}</span>
-                </span>
-              )}
             </div>
           </div>
 
@@ -303,8 +295,8 @@ export function InventoryPage({ session }: { session: Session }) {
                 )}
                 {branch !== "all" && (
                   <FilterChip
-                    label={t("inv.branch") + " " + BRANCHES[branch][lang]}
-                    removeLabel={t("sales.chip.remove", { label: t("inv.branch") + " " + BRANCHES[branch][lang] })}
+                    label={t("inv.branch") + " " + (places[branch]?.[lang] ?? "")}
+                    removeLabel={t("sales.chip.remove", { label: t("inv.branch") + " " + (places[branch]?.[lang] ?? "") })}
                     onRemove={() => setBranch("all")}
                   />
                 )}
@@ -327,7 +319,7 @@ export function InventoryPage({ session }: { session: Session }) {
 
           {status === "ready" && !empty && !noResults && (
             <>
-              {tab === "balances" ? <BalancesTable rows={rows as Balance[]} fill={pages > 1} /> : <MovementsTable rows={rows as Movement[]} fill={pages > 1} />}
+              {tab === "balances" ? <BalancesTable rows={rows as Balance[]} places={places} fill={pages > 1} /> : <MovementsTable rows={rows as Movement[]} places={places} fill={pages > 1} />}
               <Pager
                 info={t(tab === "balances" ? "inv.showing.items" : "inv.showing.moves", { from, to, total: list.length })}
                 current={current}

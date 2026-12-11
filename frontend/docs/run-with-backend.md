@@ -1,6 +1,6 @@
 # Run the frontend with the backend
 
-The frontend is a separate app: `docker compose` starts the backend and the database, not this UI. To see the connected pages (sign-in, Sales) you need three things.
+The frontend is a separate app: `docker compose` starts the backend and the database, not this UI. To see the connected pages (sign-in, Sales, Purchases, Inventory, Accounting) you need three things.
 
 1. **Start the backend** (from the repository root, see the root `README.md` and `docs/06-dev/dev-environment.md`):
 
@@ -16,7 +16,7 @@ The frontend is a separate app: `docker compose` starts the backend and the data
    CORS_ALLOWED_ORIGINS=http://localhost:5180
    ```
 
-3. **Create a user and some data.** There is no seed user. The login needs a user with a company, and the Sales list shows what is in your own database (an empty database shows the empty state). Create a company, a user (`user_type` `company_admin` and that company) and a few customers and sales invoices in the Django shell or the admin at `/admin/`, or generate synthetic data (see `docs/04-design/synthetic-data-generator.md` at the repository root). Users created for local testing live only in your own database. Never commit passwords.
+3. **Create a user and some data.** There is no seed user. The login needs a user with a company, and the Sales, Purchases, Inventory and Accounting pages show what is in your own database (a purchase invoice also needs a warehouse; Inventory needs units, products and stock balances; Accounting reports need posted journal entries, an empty database shows the empty state). Create a company, a user (`user_type` `company_admin` and that company) and a few customers and sales invoices in the Django shell or the admin at `/admin/`, or generate synthetic data (see `docs/04-design/synthetic-data-generator.md` at the repository root). Users created for local testing live only in your own database. Never commit passwords.
 
 Then run the UI:
 

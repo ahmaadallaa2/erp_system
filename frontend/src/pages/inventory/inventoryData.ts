@@ -1,22 +1,30 @@
 /*
- * Sample data for the Inventory page (Figma inventory_page, frames A and B). Nothing here is wired to the backend.
- * Backend note: StockBalance is per product and warehouse, and each Warehouse belongs to a branch, so the
- * "Branch" column will come from balance.warehouse.branch when the page is connected.
+ * Models of the Inventory lists and the sample used by the design previews (Figma inventory_page, frames A and B).
+ * The page loads its lists from the API (see inventoryApi.ts). A balance is per product and warehouse. The API does
+ * not expose branch names, so the lists are grouped by warehouse (a "place"); the sample uses two branches.
  */
+import { octoberDate } from "../invoices/lib/data";
 
-export type BranchId = "main" | "second";
 export type StockStatus = "in" | "low" | "out";
 export type MoveType = "in" | "out" | "transfer";
 
-interface Named {
+export interface Named {
   ar: string;
   en: string;
 }
 
-export const BRANCHES: Record<BranchId, Named> = {
-  main: { ar: "الفرع الرئيسي", en: "Main branch" },
-  second: { ar: "الفرع الثاني", en: "Second branch" },
-};
+/** A warehouse (or, in the sample, a branch): where stock is kept. */
+export interface Place {
+  id: string;
+  name: Named;
+}
+
+type SamplePlaceId = "main" | "second";
+
+export const SAMPLE_PLACES: Place[] = [
+  { id: "main", name: { ar: "الفرع الرئيسي", en: "Main branch" } },
+  { id: "second", name: { ar: "الفرع الثاني", en: "Second branch" } },
+];
 
 /** Units, with the English plural shown after a quantity ("120 cartons"). */
 const UNITS = {
@@ -30,28 +38,28 @@ const UNITS = {
 } satisfies Record<string, Named>;
 type UnitId = keyof typeof UNITS;
 
-export function unitName(id: UnitId, lang: "ar" | "en"): string {
-  return UNITS[id][lang];
-}
-
 export interface Balance {
+  /** One row per product and warehouse. */
+  id: string;
   code: string; // "P-001"
   name: Named;
-  branch: BranchId;
+  /** Id of the place (warehouse) holding the stock. */
+  branch: string;
   status: StockStatus;
   qty: number;
-  unit: UnitId;
+  unit: Named;
   /** Quantity × average cost, in cents. */
   valueCents: number;
 }
 
-const item = (code: string, ar: string, en: string, branch: BranchId, status: StockStatus, qty: number, unit: UnitId, valueCents: number): Balance => ({
+const item = (code: string, ar: string, en: string, branch: SamplePlaceId, status: StockStatus, qty: number, unit: UnitId, valueCents: number): Balance => ({
+  id: code,
   code,
   name: { ar, en },
   branch,
   status,
   qty,
-  unit,
+  unit: UNITS[unit],
   valueCents,
 });
 
@@ -116,20 +124,21 @@ export const SAMPLE_BALANCES: Balance[] = buildBalances();
 
 export interface Movement {
   no: string; // "ST-0042"
-  day: number; // day of October 2026
+  /** Date as YYYY-MM-DD. */
+  date: string;
   type: MoveType;
-  /** The branch; for a transfer, the source branch. */
-  branch: BranchId;
-  /** Transfers only: the destination branch. */
-  to?: BranchId;
+  /** Id of the place; for a transfer, the source. */
+  branch: string;
+  /** Transfers only: the destination place. */
+  to?: string;
   items: number;
   /** The invoice behind the movement; transfers have none. */
   ref: string | null;
 }
 
-const move = (n: number, day: number, type: MoveType, branch: BranchId, items: number, ref: string | null, to?: BranchId): Movement => ({
+const move = (n: number, day: number, type: MoveType, branch: SamplePlaceId, items: number, ref: string | null, to?: SamplePlaceId): Movement => ({
   no: "ST-" + String(n).padStart(4, "0"),
-  day,
+  date: octoberDate(day),
   type,
   branch,
   to,
@@ -155,7 +164,7 @@ function buildMovements(): Movement[] {
   let inv = 122;
   for (let n = 32; n >= 10; n--) {
     const type: MoveType = n % 7 === 0 ? "transfer" : n % 2 === 0 ? "in" : "out";
-    const branch: BranchId = n % 3 === 0 ? "second" : "main";
+    const branch: SamplePlaceId = n % 3 === 0 ? "second" : "main";
     const ref = type === "in" ? "PUR-" + String(pur--).padStart(4, "0") : type === "out" ? "INV-" + String(inv--).padStart(4, "0") : null;
     list.push(move(n, Math.max(1, Math.ceil((n * 16) / 32)), type, branch, 1 + (n % 6), ref, type === "transfer" ? (branch === "main" ? "second" : "main") : undefined));
   }

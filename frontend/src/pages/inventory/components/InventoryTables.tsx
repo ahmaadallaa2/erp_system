@@ -1,8 +1,8 @@
 import { useI18n } from "../../../lib/i18n";
 import { currencyLabel, moneyText } from "../../../lib/format";
-import { dateText } from "../../invoices/lib/data";
+import { isoDateText } from "../../invoices/lib/data";
 import { CheckIcon } from "../../invoices/components/icons";
-import { BRANCHES, unitName, type Balance, type Movement, type MoveType, type StockStatus } from "../inventoryData";
+import type { Balance, Movement, MoveType, Named, StockStatus } from "../inventoryData";
 import { InIcon, OutIcon, TransferIcon, WarnIcon, XIcon } from "./icons";
 
 const SKELETON_ROWS = 10;
@@ -20,7 +20,7 @@ function TypeBadge({ type }: { type: MoveType }) {
 }
 
 /** Frame A: item balances. `rows` null draws the loading placeholders (frame C). */
-export function BalancesTable({ rows, fill }: { rows: Balance[] | null; fill?: boolean }) {
+export function BalancesTable({ rows, places, fill }: { rows: Balance[] | null; places?: Record<string, Named>; fill?: boolean }) {
   const { t, lang } = useI18n();
   return (
     <div className={"invoice-table inv-table" + (fill ? " invoice-table--fill" : "")} aria-busy={rows ? undefined : true}>
@@ -46,12 +46,12 @@ export function BalancesTable({ rows, fill }: { rows: Balance[] | null; fill?: b
         {rows ? (
           <tbody>
             {rows.map((r) => (
-              <tr key={r.code}>
+              <tr key={r.id}>
                 <th scope="row" className="cell-item">{r.name[lang]}</th>
                 <td className="cell-muted"><span className="num">{r.code}</span></td>
-                <td>{BRANCHES[r.branch][lang]}</td>
+                <td>{places?.[r.branch]?.[lang]}</td>
                 <td><StockBadge status={r.status} /></td>
-                <td className="num-col"><span className="num">{r.qty.toLocaleString("en-US")}</span> {unitName(r.unit, lang)}</td>
+                <td className="num-col"><span className="num">{r.qty.toLocaleString("en-US")}</span> {r.unit[lang]}</td>
                 <td className="num-col cell-end"><span className="num">{moneyText(r.valueCents / 100)}</span></td>
               </tr>
             ))}
@@ -76,7 +76,7 @@ export function BalancesTable({ rows, fill }: { rows: Balance[] | null; fill?: b
 }
 
 /** Frame B: stock movements. Transfers show "from → to"; the arrow follows the reading direction. */
-export function MovementsTable({ rows, fill }: { rows: Movement[] | null; fill?: boolean }) {
+export function MovementsTable({ rows, places, fill }: { rows: Movement[] | null; places?: Record<string, Named>; fill?: boolean }) {
   const { t, lang } = useI18n();
   return (
     <div className={"invoice-table inv-table" + (fill ? " invoice-table--fill" : "")} aria-busy={rows ? undefined : true}>
@@ -104,15 +104,15 @@ export function MovementsTable({ rows, fill }: { rows: Movement[] | null; fill?:
             {rows.map((r) => (
               <tr key={r.no}>
                 <th scope="row" className="cell-no"><span className="num">{r.no}</span></th>
-                <td className="cell-date">{dateText(r.day, lang)}</td>
+                <td className="cell-date">{isoDateText(r.date, lang)}</td>
                 <td><TypeBadge type={r.type} /></td>
                 <td>
-                  {BRANCHES[r.branch][lang]}
+                  {places?.[r.branch]?.[lang]}
                   {r.to && (
                     <>
                       {" "}<span aria-hidden="true">{t("inv.arrow")}</span>
                       <span className="sr-only">{t("inv.to")}</span>{" "}
-                      {BRANCHES[r.to][lang]}
+                      {places?.[r.to]?.[lang]}
                     </>
                   )}
                 </td>

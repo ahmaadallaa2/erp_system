@@ -192,3 +192,18 @@ What works (keep): the three states (skeleton, empty, error) look the same on bo
   - The Period filter is still the fixed "October 2026" label; the list shows every invoice the API returns, whatever its date. Wire `date_from` / `date_to` when the period picker is designed.
   - The API has one customer name, so it is shown in both languages.
   - The row arrow for posted invoices stays disabled (no invoice screen yet).
+
+## Purchase invoices connected to the backend (local check)
+
+- **Done:** `/purchases` reads `GET /api/purchases/invoices/` (date field `invoice_date`) and the suppliers from `GET /api/partners/partners/suppliers/`; Post calls `POST /api/purchases/invoices/{id}/post/` (`src/pages/purchases/purchasesApi.ts`). Same page component, same behaviour as Sales.
+- **Checked locally:** 3 invoices shown (the cancelled one is left out), posted total 12,832.07, 1 draft of 5,230.00, oldest draft Oct 27, 2026, "Sample data" pill gone; the refused post (empty invoice) keeps the draft and shows the alert.
+- **Not verified:** a successful post (needs items, stock and accounting accounts). Same open decisions as Sales: cancelled invoices hidden, Period filter still a fixed label.
+
+## Inventory and Accounting connected to the backend
+
+- **Done:** `/inventory` loads balances, products, units, warehouses and stock transactions (`src/pages/inventory/inventoryApi.ts`); `/accounting` loads the trial balance, income statement, balance sheet and general ledger of the chosen month (`src/pages/accounting/accountingApi.ts`). Both use the new `useRemote` hook (`src/lib/useRemote.ts`: loading, ready, error, newest request wins, `?preview=` frames kept).
+- **Model changes:** ledger and movement rows carry an ISO date and their own names instead of day numbers and hard-coded maps (`ACCOUNTS`, `PARTNERS`, `BRANCHES`, `UNITS` lookups are gone from the live path); the "Sample data" pill was removed from both pages.
+- **Backend facts that shaped it:** for IN and OUT stock transactions the warehouse is `source_warehouse` (the model rejects a destination unless the type is TRANSFER); a partner is only allowed on reconcilable accounts; the API has no branch names, so the Inventory "Branch" column and filter are now "Warehouse" (EN and AR text changed).
+- **Checked:** `npx tsc --noEmit` and the production build pass. Local test data was created in the dev database (3 products in 2 warehouses, 4 posted stock transactions, 4 posted journal entries in Nov and Dec 2026).
+- **Not verified in the browser:** both pages against that data. The check was blocked (a test session could not be injected), so what is shown for the two pages, in Arabic and English, has not been looked at yet.
+- **Dashboard and Ask Wethaq:** not connected. The dashboard needs data no endpoint returns (see README, Not done yet); Ask Wethaq has no backend API.
