@@ -56,7 +56,7 @@ export function Topbar({ branch, onBranch }: Props) {
           <span className="dot" aria-hidden="true" />
           <span>{t("topbar.fresh")}</span>
         </span>
-        <button className="chip-btn" type="button" aria-label={t("topbar.switchLang")} onClick={toggleLang}>
+        <button className="chip-btn" type="button" aria-label={(lang === "ar" ? "EN" : "AR") + ": " + t("topbar.switchLang")} onClick={toggleLang}>
           <span>{lang === "ar" ? "EN" : "AR"}</span>
         </button>
       </div>

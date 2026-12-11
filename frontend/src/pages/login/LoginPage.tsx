@@ -66,10 +66,10 @@ export function LoginPage() {
             <span className="login-pill__dot" aria-hidden="true" />
             <span>{t("login.pill")}</span>
           </p>
-          <h2 className="login-brand__title">
+          <p className="login-brand__title">
             <span>{t("login.title")}</span>
             <span className="login-brand__accent">{t("login.accent")}</span>
-          </h2>
+          </p>
           <p className="login-brand__lead">{t("login.lead")}</p>
         </div>
         <footer className="login-brand__footer">
@@ -84,7 +84,7 @@ export function LoginPage() {
             <span className="login-topbar__dot" aria-hidden="true" />
             <span>{t("login.status")}</span>
           </p>
-          <button className="login-lang" type="button" onClick={toggleLang} aria-label={t("login.switch")}>
+          <button className="login-lang" type="button" onClick={toggleLang} aria-label={(lang === "ar" ? "EN" : "AR") + ": " + t("login.switch")}>
             <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
               <path d="M4 6l4 4 4-4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
@@ -119,6 +119,7 @@ export function LoginPage() {
                     dir="auto"
                     placeholder={t("login.email.ph")}
                     value={email}
+                    aria-required="true"
                     aria-invalid={emailError ? true : undefined}
                     aria-describedby={emailError ? "email-error" : undefined}
                     onChange={(e) => {
@@ -145,6 +146,7 @@ export function LoginPage() {
                     dir="auto"
                     placeholder={t("login.password.ph")}
                     value={password}
+                    aria-required="true"
                     aria-invalid={passwordError ? true : undefined}
                     aria-describedby={passwordError ? "password-error" : undefined}
                     onChange={(e) => {
@@ -157,7 +159,7 @@ export function LoginPage() {
                     className="login-input__toggle"
                     type="button"
                     aria-pressed={show}
-                    aria-label={t(show ? "login.hide" : "login.show")}
+                    aria-label={t("login.show")}
                     onClick={() => {
                       setShow((s) => !s);
                       passwordRef.current?.focus();
@@ -182,7 +184,7 @@ export function LoginPage() {
                 <span>{t("login.remember")}</span>
               </label>
 
-              <button className="login-btn" type="submit" disabled={loading} data-loading={loading} aria-busy={loading}>
+              <button className="login-btn" type="submit" aria-disabled={loading} data-loading={loading} aria-busy={loading}>
                 <span className="login-btn__label">{t(loading ? "login.loading" : "login.submit")}</span>
                 <span className="login-btn__icon" aria-hidden="true">
                   <svg className="login-btn__arrow" width="16" height="16" viewBox="0 0 16 16" fill="none">
@@ -192,6 +194,8 @@ export function LoginPage() {
                 </span>
               </button>
             </form>
+            {/* The button stays focusable while signing in (aria-disabled), so say what is happening. */}
+            <p className="sr-only" role="status">{loading ? t("login.loading") : ""}</p>
 
             <p className="login-help">{t("login.help")}</p>
           </div>

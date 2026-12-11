@@ -93,6 +93,8 @@ export function Sidebar({ session, active, onNavigate, onOpenAssistant }: Props)
                   dangerouslySetInnerHTML={{ __html: it.icon }}
                 />
                 <span>{t(it.labelKey)}</span>
+                {/* The title tooltip never reaches keyboard or touch users, so say it in text too. */}
+                {it.disabled && <span className="sr-only"> ({t("nav.soon")})</span>}
               </a>
             ))}
           </div>

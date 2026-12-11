@@ -177,8 +177,12 @@ body { background: var(--color-page); }
 }
 .field__menu[hidden] { display: none; }
 .field__opt { padding: 9px 12px; border-radius: var(--radius-small); font-size: var(--text-sm); color: var(--color-ink); cursor: pointer; white-space: nowrap; }
-.field__opt:hover, .field__opt:focus-visible { background: var(--color-mint-bg); outline: 0; }
+.field__opt:hover { background: var(--color-mint-bg); }
+/* Keyboard focus needs a real indicator: the mint tint alone is about 1.1:1 against the white list. */
+.field__opt:focus-visible { background: var(--color-mint-bg); outline: 2px solid var(--color-green); outline-offset: -2px; }
 .field__opt[aria-selected="true"] { background: var(--color-green); color: var(--color-text-on-dark); font-weight: 700; }
+/* The selected option is already green, so its ring sits outside it, in the ink colour. */
+.field__opt[aria-selected="true"]:focus-visible { outline: 2px solid var(--color-ink); outline-offset: 2px; }
 .field__chev { position: absolute; inset-inline-end: 12px; color: var(--color-green); pointer-events: none; }
 
 .chip-btn {

@@ -70,7 +70,7 @@ export function Kpis({ metrics: m }: { metrics: Metrics }) {
     { title: "kpi.pay", value: m.pay, trend: m.trend.pay, pol: "bad", key: "pay", icon: "bank", tone: "slate" },
   ];
   return (
-    <section className="kpis" id="kpis" aria-label="KPIs">
+    <section className="kpis" id="kpis" aria-label={t("a11y.kpis")}>
       {cards.map((c) => (
         <article className="kpi" key={c.key}>
           <div className="kpi__head">

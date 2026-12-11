@@ -17,7 +17,7 @@ export function Filters({ filters: f, onChange, onReset }: Props) {
   const isDefault = f.from === DEFAULT_FILTERS.from && f.to === DEFAULT_FILTERS.to && f.seg === DEFAULT_FILTERS.seg;
 
   return (
-    <section className="card filters" aria-label="Filters">
+    <section className="card filters" aria-label={t("a11y.filters")}>
       <div className="filters__row">
         <div className="presets" role="group">
           {PRESETS.map((p) => (

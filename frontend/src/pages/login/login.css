@@ -240,8 +240,8 @@
   font-size: 16px;
   font-weight: 600;
 }
-.login-btn:hover:not(:disabled) { filter: brightness(1.08); }
-.login-btn:disabled { cursor: progress; }
+.login-btn:hover:not([aria-disabled="true"]) { filter: brightness(1.08); }
+.login-btn[aria-disabled="true"] { cursor: progress; }
 
 .login-btn__icon {
   position: relative;

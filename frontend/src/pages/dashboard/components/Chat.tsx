@@ -131,11 +131,13 @@ export function Chat({ open, onOpenChange, request, answer }: Props) {
             </div>
           ))}
           {typing && (
-            <div className="msg msg--bot msg--typing" aria-label={t("chat.typing")}>
+            <div className="msg msg--bot msg--typing" aria-hidden="true">
               <span /><span /><span />
             </div>
           )}
         </div>
+        {/* The dots are decorative; this tells screen readers that a reply is on its way. */}
+        <p className="sr-only" role="status">{typing ? t("chat.typing") : ""}</p>
         <div className="chat__foot">
           <div className="chips chips--scroll">
             {CHAT_CHIPS.map((k) => (
@@ -165,7 +167,8 @@ export function Chat({ open, onOpenChange, request, answer }: Props) {
         className="chat-fab"
         type="button"
         aria-expanded={open}
-        aria-label={t("chat.open")}
+        aria-controls="chat"
+        aria-label={t(open ? "chat.close" : "chat.open")}
         onClick={() => onOpenChange(!open)}
       >
         {open ? <Glyph markup={CLOSE_PATH} size={20} /> : <Glyph markup={SPARKLE_OUTLINE} size={22} />}
