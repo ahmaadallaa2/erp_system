@@ -3,7 +3,7 @@ export interface SessionUser {
   name?: string;
   full_name?: string;
   email?: string;
-  role?: string;
+  /** The role the API sends: company_admin, branch_manager, ... */
   user_type?: string;
   company_id?: string | null;
   /** Empty when the user sees the whole company; set when the user is limited to one branch. */

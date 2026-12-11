@@ -169,3 +169,14 @@ What works (keep): the three states (skeleton, empty, error) look the same on bo
 
 - **Done (security batch):** S1 (`safeInternalPath` in `src/lib/routes.ts`; agent links in `SourcesPanel.tsx` and `OutcomeCards.tsx` render only for app paths, through router `<Link>`; fixtures now use `/sales`), S2 (Sign out button in the sidebar user card), S3 (an expired JWT counts as signed out and the session is cleared; `getSession()` also checks the shape), S5 (`clearSession()` removes the saved Ask Wethaq conversations), S6 (production build needs `VITE_API_BASE`, `https://` unless localhost, no silent localhost default), S9 (`frontend/.gitignore` ignores `.env*` except `.env.example`; comment in `.env.example`).
 - **Not done (security):** S4 (drop or move the refresh token; needs a decision), S7 (CSP and headers; set at the web server or CDN), S8 (read user and scope from `/auth/me/`; needs the API), S10 (`Glyph` markup type), S11 (frontend CI job), S12 (login request timeout). Also: a central 401 handler is still needed once the first real API call exists.
+
+## Backend connection check (local)
+
+- Local backend on `127.0.0.1:9000` is healthy. `POST /api/auth/login/` returns 200 with `access`, `refresh`, `user`; a wrong password returns 401.
+- The frontend login works end to end: the browser POST returns 200, the session is saved in `sessionStorage` (Remember me off), and the app opens the dashboard with the user's name in the sidebar.
+- Gaps found:
+  - `user.role` is missing. The backend returns `user_type` (`company_admin`, `branch_manager`, ...), not `role`, so the sidebar role line stays empty. Fix on the frontend: read `user_type`, or add a `role` field in the backend `MeSerializer`.
+  - The sidebar name uses `full_name`, which the backend does return.
+- Still on sample data: every list and report page. Ask Wethaq still fails by design.
+- Test account: `admin@wethaq.test` (company `Wethaq Local Test Co`) exists in the local dev database only.
+- **Fixed:** the sidebar role line now reads `user_type` (the API's field). `SessionUser.role` was removed. Verified in the browser: it shows `company_admin`. A translated label (for example مدير شركة) is still open.

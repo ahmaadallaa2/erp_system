@@ -112,7 +112,8 @@ export function Sidebar({ session, active, onNavigate, onOpenAssistant }: Props)
         <div className="user-card__text">
           <p className="user-card__name">{name}</p>
           {/* No placeholder text when the role is unknown. */}
-          {user.role && <p className="user-card__role">{String(user.role)}</p>}
+          {/* The API sends the role as user_type (company_admin, branch_manager, ...). */}
+          {user.user_type && <p className="user-card__role">{user.user_type}</p>}
         </div>
         <button type="button" className="user-card__out" onClick={signOut} aria-label={t("nav.signOut")} title={t("nav.signOut")}>
           <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
