@@ -46,7 +46,7 @@ export interface InventoryData {
 
 const MOVE_TYPES: Record<ApiTransaction["transaction_type"], MoveType> = { IN: "in", OUT: "out", TRANSFER: "transfer" };
 
-/** Out of stock at zero or less; low at or under the reorder point (the balance's own, else the product's). */
+/** Out of stock at zero or less; low at or under the reorder point (the balance's own when set above zero, else the product's). */
 function stockStatus(qty: number, reorder: string | null): StockStatus {
   if (qty <= 0) return "out";
   return reorder !== null && qty <= Number(reorder) ? "low" : "in";
@@ -78,7 +78,7 @@ export async function loadInventory(access: string): Promise<InventoryData> {
         code: product?.sku ?? "",
         name: both(product?.name ?? b.product),
         branch: b.warehouse,
-        status: stockStatus(qty, b.reorder_point ?? product?.reorder_point ?? null),
+        status: stockStatus(qty, Number(b.reorder_point) > 0 ? b.reorder_point : (product?.reorder_point ?? null)),
         qty,
         unit: both(unit?.name ?? ""),
         valueCents: Math.round(qty * Number(product?.average_cost ?? 0) * 100),
