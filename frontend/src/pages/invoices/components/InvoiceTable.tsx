@@ -1,13 +1,14 @@
 import { useI18n } from "../../../lib/i18n";
 import { moneyText, currencyLabel } from "../../../lib/format";
-import { isoDateText, type Invoice } from "../lib/data";
+import { isoDateText, rowKey, type Invoice } from "../lib/data";
 import { useKind } from "../lib/kind";
 import { CheckIcon, ChevronIcon, PencilIcon } from "./icons";
 
 interface Props {
   rows: Invoice[];
-  onPost: (no: string) => void;
-  /** Numbers of the invoices being posted right now. */
+  /** Called with the row's key (see `rowKey`), not its number: numbers repeat across branches. */
+  onPost: (key: string) => void;
+  /** Keys of the invoices being posted right now. */
   posting?: ReadonlySet<string>;
   /** More than one page: keep the full height so the pager does not move. */
   fill?: boolean;
@@ -19,7 +20,7 @@ export function InvoiceTable({ rows, onPost, posting, fill }: Props) {
   const { ns, parties } = useKind();
   const name = (id: string) => {
     const c = parties.find((x) => x.id === id);
-    return c ? c[lang] : id;
+    return c ? c[lang] : t("sales.deletedParty");
   };
 
   return (
@@ -45,7 +46,7 @@ export function InvoiceTable({ rows, onPost, posting, fill }: Props) {
         </thead>
         <tbody>
           {rows.map((r) => (
-            <tr key={r.no}>
+            <tr key={rowKey(r)}>
               <th scope="row" className="cell-no"><span className="num">{r.no}</span></th>
               <td className="cell-date">{isoDateText(r.date, lang)}</td>
               <td>{name(r.party)}</td>
@@ -63,9 +64,9 @@ export function InvoiceTable({ rows, onPost, posting, fill }: Props) {
                     type="button"
                     className="btn btn--outline btn--row"
                     aria-label={t("sales.postRow", { no: r.no })}
-                    aria-disabled={posting?.has(r.no) || undefined}
-                    aria-busy={posting?.has(r.no) || undefined}
-                    onClick={() => { if (!posting?.has(r.no)) onPost(r.no); }}
+                    aria-disabled={posting?.has(rowKey(r)) || undefined}
+                    aria-busy={posting?.has(rowKey(r)) || undefined}
+                    onClick={() => { if (!posting?.has(rowKey(r))) onPost(rowKey(r)); }}
                   >
                     {t("sales.post")}
                   </button>
@@ -74,7 +75,7 @@ export function InvoiceTable({ rows, onPost, posting, fill }: Props) {
                   <button
                     type="button"
                     className="row-arrow"
-                    data-view={r.no}
+                    data-view={rowKey(r)}
                     aria-label={t("sales.view", { no: r.no })}
                     aria-disabled="true"
                     tabIndex={-1}

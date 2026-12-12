@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent, typ
 import { useNavigate } from "react-router";
 import { useI18n } from "../../lib/i18n";
 import type { Session } from "../../lib/session";
+import { ApiError } from "../../lib/api";
 import { Sidebar } from "../../components/Sidebar";
 import { PageTopbar } from "../../components/PageTopbar";
 import { Select } from "../../components/Select";
@@ -9,7 +10,7 @@ import { Money } from "../../components/Money";
 import { TabList } from "../../components/TabList";
 import { navRoute } from "../../lib/routes";
 import { foldSearch } from "../../lib/format";
-import { isoDateText, type Invoice, type InvoiceStatus } from "./lib/data";
+import { isoDateText, rowKey, type Invoice, type InvoiceStatus } from "./lib/data";
 import { KindProvider, type InvoiceKind } from "./lib/kind";
 import { useInvoices } from "./lib/useInvoices";
 import { InvoiceTable } from "./components/InvoiceTable";
@@ -38,15 +39,15 @@ export function InvoiceListPage({ session, kind }: { session: Session; kind: Inv
   const [query, setQuery] = useState("");
   const [customer, setCustomer] = useState("all");
   const [page, setPage] = useState(1);
-  const [postNo, setPostNo] = useState<string | null>(null);
+  const [postKey, setPostKey] = useState<string | null>(null);
   const [toastNo, setToastNo] = useState<string | null>(null);
-  const [postError, setPostError] = useState<string | null>(null);
+  const [postError, setPostError] = useState<{ no: string; forbidden: boolean } | null>(null);
   // Invoices whose post request is still running: their button stays but ignores clicks, so one invoice is never posted twice.
   const postingRef = useRef(new Set<string>());
   const [posting, setPosting] = useState<ReadonlySet<string>>(() => new Set());
-  const markPosting = (no: string, on: boolean) => {
-    if (on) postingRef.current.add(no);
-    else postingRef.current.delete(no);
+  const markPosting = (key: string, on: boolean) => {
+    if (on) postingRef.current.add(key);
+    else postingRef.current.delete(key);
     setPosting(new Set(postingRef.current));
   };
   const searchRef = useRef<HTMLInputElement>(null);
@@ -110,7 +111,7 @@ export function InvoiceListPage({ session, kind }: { session: Session; kind: Inv
 
   const loading = status === "loading";
   const failed = status === "error";
-  const post = postNo ? invoices.find((r) => r.no === postNo) ?? null : null;
+  const post = postKey ? invoices.find((r) => rowKey(r) === postKey) ?? null : null;
   const empty = status === "ready" && invoices.length === 0;
   const noResults = status === "ready" && !empty && filtered.length === 0;
 
@@ -137,33 +138,35 @@ export function InvoiceListPage({ session, kind }: { session: Session; kind: Inv
   const { pages, current, from, to, rows } = paginate(filtered, page, PAGE_SIZE);
 
   const confirmPost = async () => {
-    if (!postNo) return;
-    const no = postNo;
-    setPostNo(null);
-    if (postingRef.current.has(no)) return;
-    const row = invoices.find((r) => r.no === no);
+    if (!postKey) return;
+    const key = postKey;
+    setPostKey(null);
+    if (postingRef.current.has(key)) return;
+    const row = invoices.find((r) => rowKey(r) === key);
+    if (!row) return;
+    const no = row.no;
     setPostError(null);
     // A connected row is posted on the server first. A refused post keeps the draft and says so.
     let patch: Partial<Invoice> = {};
-    if (row?.id && kind.post) {
-      markPosting(no, true);
+    if (row.id && kind.post) {
+      markPosting(key, true);
       try {
         patch = await kind.post(row.id, session.access);
-      } catch {
-        markPosting(no, false);
-        setPostError(no);
+      } catch (e) {
+        markPosting(key, false);
+        setPostError({ no, forbidden: e instanceof ApiError && e.status === 403 });
         return;
       }
-      markPosting(no, false);
+      markPosting(key, false);
     }
     // The row takes what the server answered (date, total); its number and party stay as listed.
-    setInvoices((list) => list.map((r) => (r.no === no ? { ...r, ...patch, no: r.no, party: r.party, status: "posted" as const } : r)));
+    setInvoices((list) => list.map((r) => (rowKey(r) === key ? { ...r, ...patch, id: r.id, no: r.no, party: r.party, status: "posted" as const } : r)));
     setToastNo(no);
     // The Post button disappears with the row's new state. Focus goes to that row's arrow; when the row also
     // leaves the list (the Draft tab), to the next Post button, or to the active tab if none is left.
     window.setTimeout(() => {
       const next =
-        document.querySelector<HTMLElement>(`[data-view="${no}"]`) ??
+        document.querySelector<HTMLElement>(`[data-view="${CSS.escape(key)}"]`) ??
         document.querySelector<HTMLElement>(".invoice-table .btn--row") ??
         document.querySelector<HTMLElement>('.sales-tab[aria-selected="true"]');
       next?.focus();
@@ -344,7 +347,7 @@ export function InvoiceListPage({ session, kind }: { session: Session; kind: Inv
             </div>
           )}
 
-          {postError && <p className="sales-post-error" role="alert">{t("sales.postFailed", { no: postError })}</p>}
+          {postError && <p className="sales-post-error" role="alert">{t(postError.forbidden ? "sales.postForbidden" : "sales.postFailed", { no: postError.no })}</p>}
           {loading && <InvoiceSkeleton />}
           {failed && <ErrorCard onRetry={retry} />}
           {empty && <EmptyCard newLabel={t("sales.new")} soon={t("nav.soon")} />}
@@ -382,7 +385,7 @@ export function InvoiceListPage({ session, kind }: { session: Session; kind: Inv
 
           {status === "ready" && !empty && !noResults && (
             <>
-              <InvoiceTable rows={rows} onPost={setPostNo} posting={posting} fill={pages > 1} />
+              <InvoiceTable rows={rows} onPost={setPostKey} posting={posting} fill={pages > 1} />
 
               <Pager info={t("sales.showing", { from, to, total: filtered.length })} current={current} pages={pages} onGo={setPage} />
             </>
@@ -392,7 +395,7 @@ export function InvoiceListPage({ session, kind }: { session: Session; kind: Inv
         {toastNo && <PostToast invoiceNo={toastNo} onClose={closeToast} />}
       </div>
 
-      <PostDialog invoice={post} onConfirm={confirmPost} onCancel={() => setPostNo(null)} />
+      <PostDialog invoice={post} onConfirm={confirmPost} onCancel={() => setPostKey(null)} />
     </div>
     </KindProvider>
   );

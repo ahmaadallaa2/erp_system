@@ -79,7 +79,7 @@ export function TrialBalanceTable({ groups, loading }: { groups: TrialGroup[] | 
               {g.lines.map((l) => (
                 <tr key={l.code}>
                   <td className="cell-muted"><span className="num">{l.code}</span></td>
-                  <td>{l.name[lang]}</td>
+                  <td title={l.name[lang]}>{l.name[lang]}</td>
                   <td className="num-col"><Amount cents={l.debitCents} /></td>
                   <td className="num-col cell-end"><Amount cents={l.creditCents} /></td>
                 </tr>
@@ -160,7 +160,7 @@ function SectionBlock({ section }: { section: StatementSection }) {
       {section.lines.map((l, i) => (
         <tr key={l.code ?? "derived-" + i}>
           <td className="cell-muted">{l.code ? <span className="num">{l.code}</span> : <span aria-hidden="true">—</span>}</td>
-          <td>{l.name[lang]}</td>
+          <td title={l.name[lang]}>{l.name[lang]}</td>
           <td className="num-col cell-end"><Amount cents={l.cents} /></td>
         </tr>
       ))}
@@ -222,8 +222,8 @@ export function LedgerTable({ rows, loading, showRunning = true }: { rows: Ledge
               <td>{isoDateText(r.date, lang)}</td>
               <td className="cell-muted"><span className="num">{r.entry}</span></td>
               <td className="cell-muted"><span className="num">{r.ref}</span></td>
-              <td><span className="num">{r.account}</span> {r.accountName[lang]}</td>
-              <td>{r.partner ? r.partner[lang] : <span aria-hidden="true">—</span>}</td>
+              <td title={r.account + " " + r.accountName[lang]}><span className="num">{r.account}</span> {r.accountName[lang]}</td>
+              <td title={r.partner?.[lang]}>{r.partner ? r.partner[lang] : <span aria-hidden="true">—</span>}</td>
               <td className="num-col"><Amount cents={r.debitCents} /></td>
               <td className="num-col"><Amount cents={r.creditCents} /></td>
               <td className="num-col cell-end">

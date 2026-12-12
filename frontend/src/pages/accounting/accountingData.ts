@@ -14,7 +14,7 @@ export interface Bilingual {
 export type SectionType = "assets" | "liabilities" | "equity" | "income" | "expenses";
 
 /** Natural side of each account type: assets and expenses are debit, the rest credit. */
-export const DEBIT_TYPES: ReadonlySet<SectionType> = new Set(["assets", "expenses"]);
+const DEBIT_TYPES: ReadonlySet<SectionType> = new Set(["assets", "expenses"]);
 
 export interface Line {
   /** Derived equity lines of the balance sheet (retained earnings, net profit) have no code. */
@@ -174,7 +174,7 @@ const TRIAL_NET: Group[] = [
 ];
 
 /** Splits a net balance into the side it sits on: a balance on its natural side is a debit (assets, expenses) or a credit. */
-export function toTrial(groups: Group[]): TrialGroup[] {
+function toTrial(groups: Group[]): TrialGroup[] {
   return groups.map((g) => ({
     type: g.type,
     lines: g.lines.map((l) => {
@@ -185,7 +185,7 @@ export function toTrial(groups: Group[]): TrialGroup[] {
   }));
 }
 
-export const SAMPLE_REPORTS: Reports = {
+const SAMPLE_REPORTS: Reports = {
   trial: toTrial(TRIAL_NET),
   income: { income: INCOME, expenses: EXPENSES },
   balance: {
@@ -222,7 +222,7 @@ export function previewUnbalanced(): boolean {
   return import.meta.env.DEV && new URLSearchParams(window.location.search).get("preview") === "unbalanced";
 }
 
-const UNBALANCED: Reports = {
+export const UNBALANCED: Reports = {
   ...SAMPLE_REPORTS,
   trial: toTrial(
     TRIAL_NET.map((g) =>
@@ -231,7 +231,6 @@ const UNBALANCED: Reports = {
   ),
 };
 
-export { UNBALANCED };
 
 export function isEmptyReports(r: Reports): boolean {
   return r.trial.every((g) => g.lines.length === 0) && r.ledger.length === 0;

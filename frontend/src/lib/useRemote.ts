@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { ApiError } from "./api";
 
 export type LoadStatus = "loading" | "ready" | "error";
 
@@ -20,6 +21,8 @@ export function useRemote<T>(load: () => Promise<T>, none: T) {
   const preview = previewState();
   const [status, setStatus] = useState<LoadStatus>(preview === "empty" ? "ready" : preview === "error" ? "error" : "loading");
   const [data, setData] = useState<T>(none);
+  // The last load was refused for lack of permission (403), which a retry cannot fix, so the page can say so.
+  const [forbidden, setForbidden] = useState(false);
   const request = useRef(0);
 
   const run = useCallback(() => {
@@ -29,10 +32,13 @@ export function useRemote<T>(load: () => Promise<T>, none: T) {
       (next) => {
         if (id !== request.current) return;
         setData(next);
+        setForbidden(false);
         setStatus("ready");
       },
-      () => {
-        if (id === request.current) setStatus("error");
+      (e: unknown) => {
+        if (id !== request.current) return;
+        setForbidden(e instanceof ApiError && e.status === 403);
+        setStatus("error");
       },
     );
   }, [load]);
@@ -46,5 +52,5 @@ export function useRemote<T>(load: () => Promise<T>, none: T) {
     run();
   }, [run]);
 
-  return { status, data, reload: run };
+  return { status, data, forbidden, reload: run };
 }

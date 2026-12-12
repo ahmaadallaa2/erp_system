@@ -225,3 +225,18 @@ What works (keep): the three states (skeleton, empty, error) look the same on bo
 - Accessibility: zero amounts in the report tables are read as empty cells; the clear button sits inside a `<label>`; `aria-controls` on the invoice and inventory tabs points to panels that do not exist; "Forgot password" is a span, not a link; loading notices may not be announced on first load; invoice numbers inside Arabic sentences have no bidi isolation; several controls have no explicit `:focus-visible` rule; Pager and filter-chip buttons lose focus when they disappear or become disabled.
 - Security: tokens (and the refresh token, which the client never uses) are kept in `localStorage` with "Remember me"; sign-out does not call the backend, so tokens stay valid until they expire; no Content Security Policy; the 401 handler can fire several times; the old static pages (`pages/`, `shared/js/`) use the same storage key and `innerHTML` and should be deleted if they are not deployed.
 - Checked and safe: no value from the API reaches HTML, no open redirect, `?preview` is gated by `import.meta.env.DEV`, the production API base check, the agent links filter, secrets in tracked files.
+
+## Review round 2: data layer and simplification (frontend-only fixes)
+
+The backend findings (repeated invoice numbers, branch reports, opening balance, scoping, company-wide flag, and others) are in `docs/backend-fixes.md`.
+
+**Fixed in the frontend (checked in the browser with intercepted API responses):**
+- Rows are identified by the API `id`, not the invoice number (numbers repeat across branches). Two drafts both numbered SINV-00001 post the right id.
+- A 403 now says so: "no permission to post" on Sales and Purchases, "no permission to view the reports" on Accounting (`useRemote` returns `forbidden`).
+- A missing customer or supplier shows "Deleted party"; a balance whose product is missing shows "Deleted product" instead of a raw id; a missing warehouse shows a dash.
+- Stock valuation uses integer arithmetic (quantity in hundredths x cost in ten-thousandths).
+- The trial balance tab says its figures are the period's movement, not closing balances.
+- Removed about 150 lines of dead inventory sample data, `useSampleData`, `IS_SAMPLE_DATA`, the duplicated `previewState`/`LoadStatus`, and three unused exports.
+
+**Not done on purpose:** per-tab loading of the four reports (one failing report still fails the page); hiding the Post button by role (the API sends no permissions); merging `useInvoices` into `useRemote` and the sales/purchases loaders into one factory (judgment calls, medium risk).
+

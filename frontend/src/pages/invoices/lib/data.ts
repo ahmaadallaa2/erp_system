@@ -19,6 +19,14 @@ export interface Invoice {
   cents: number;
 }
 
+/**
+ * What identifies a row. Invoice numbers repeat across branches (each branch numbers from 1), so a connected row
+ * is identified by its API id; the number is only for display. Sample rows have no id and use their number.
+ */
+export function rowKey(r: Invoice): string {
+  return r.id ?? r.no;
+}
+
 /** A customer or a supplier. */
 export interface Party {
   id: string;

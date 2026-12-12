@@ -16,7 +16,7 @@ export function PostDialog({ invoice, onConfirm, onCancel }: Props) {
   const { t, lang } = useI18n();
   const { ns, parties } = useKind();
   const invoiceNo = invoice?.no ?? null;
-  const party = invoice ? parties.find((x) => x.id === invoice.party)?.[lang] ?? invoice.party : "";
+  const party = invoice ? parties.find((x) => x.id === invoice.party)?.[lang] ?? t("sales.deletedParty") : "";
   const ref = useRef<HTMLDialogElement>(null);
   const backRef = useRef<HTMLButtonElement>(null);
 

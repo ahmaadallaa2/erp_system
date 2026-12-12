@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Invoice, Party } from "./data";
-
-export type LoadStatus = "loading" | "ready" | "error";
+import { previewState, type LoadStatus } from "../../../lib/useRemote";
 
 /** The list and the people on it, as one value so both load and fail together. */
 export interface InvoiceData {
@@ -15,13 +14,6 @@ export interface InvoiceSource {
   parties: readonly Party[];
   /** Loads the list from the API. Without it the page keeps its sample data. */
   load?: (access: string) => Promise<InvoiceData>;
-}
-
-/** Development only: ?preview=loading | empty | error shows the loading, empty and error frames. */
-function previewState(): "loading" | "empty" | "error" | null {
-  if (!import.meta.env.DEV) return null;
-  const p = new URLSearchParams(window.location.search).get("preview");
-  return p === "loading" || p === "empty" || p === "error" ? p : null;
 }
 
 /**
@@ -77,28 +69,4 @@ export function useInvoices(source: InvoiceSource, access: string) {
   }, []);
 
   return { status, invoices: data.invoices, parties: data.parties, setInvoices, reload };
-}
-
-/** True while the Accounting and Inventory lists are the built-in sample data (those pages are not connected yet). */
-export const IS_SAMPLE_DATA = true;
-
-/** Sample data with a load state, for the pages that are not connected yet. `none` is what the empty preview shows. */
-export function useSampleData<T>(sample: T, none: T) {
-  const preview = previewState();
-  const [status, setStatus] = useState<LoadStatus>(preview === "loading" ? "loading" : preview === "error" ? "error" : "ready");
-  const [data, setData] = useState<T>(preview === "empty" ? none : sample);
-  const timer = useRef<number | undefined>(undefined);
-
-  useEffect(() => () => window.clearTimeout(timer.current), []);
-
-  const reload = useCallback(() => {
-    setStatus("loading");
-    window.clearTimeout(timer.current);
-    timer.current = window.setTimeout(() => {
-      setData(sample);
-      setStatus("ready");
-    }, 500);
-  }, [sample]);
-
-  return { status, data, setData, reload };
 }

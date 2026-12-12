@@ -79,7 +79,7 @@ export function AccountingPage({ session }: { session: Session }) {
   const access = session.access;
   // The four reports of the chosen month load together; picking another month loads them again.
   const load = useCallback(() => (previewUnbalanced() ? Promise.resolve(UNBALANCED) : loadReports(access, period)), [access, period]);
-  const { status, data: reports, reload } = useRemote(load, EMPTY_REPORTS);
+  const { status, data: reports, forbidden, reload } = useRemote(load, EMPTY_REPORTS);
   const [account, setAccount] = useState("all");
   const [partner, setPartner] = useState("all");
   const afterRetry = useRef(false);
@@ -274,6 +274,7 @@ export function AccountingPage({ session }: { session: Session }) {
           {/* Each tab is its own report, so the tabs and the period stay usable after an error: they are a way to retry. */}
           <div className="sales-tabs">
             <TabList id="acc" label={t("acc.tabs")} tabs={TABS.map((id) => ({ id, label: t("acc.tab." + id) }))} value={tab} onChange={setTab} />
+            {status === "ready" && !empty && tab === "trial" && <p className="sales-tabs__note">{t("acc.trialNote")}</p>}
           </div>
 
           <div role="tabpanel" id={tabPanelId("acc")} aria-labelledby={"acc-tab-" + tab} style={{ display: "contents" }}>
@@ -314,7 +315,7 @@ export function AccountingPage({ session }: { session: Session }) {
                 tone="danger"
                 icon={<AlertIcon />}
                 title={t("acc.err.title")}
-                body={t("acc.err.body")}
+                body={t(forbidden ? "acc.err.forbidden" : "acc.err.body")}
                 action={
                   <button
                     type="button"

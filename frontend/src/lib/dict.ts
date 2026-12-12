@@ -27,7 +27,7 @@ export const DICT: Record<"ar" | "en", Record<string, string>> = {
       "sales.showing": "عرض {from}–{to} من {total} فاتورة",
       "sales.dlg.title": "ترحيل الفاتورة {no}؟", "sales.dlg.body": "بعد الترحيل تصبح الفاتورة مرحّلة، ويُنشأ لها قيد محاسبي مرتبط.",
       "sales.dlg.back": "رجوع", "sales.dlg.confirm": "ترحيل",
-      "sales.toast": "تم ترحيل الفاتورة {no}", "sales.postFailed": "تعذّر ترحيل الفاتورة {no}. ما زالت مسودة، جرّب مرة أخرى.", "sales.toast.entry": "عرض القيد المحاسبي", "sales.toast.close": "إغلاق",
+      "sales.toast": "تم ترحيل الفاتورة {no}", "sales.postFailed": "تعذّر ترحيل الفاتورة {no}. ما زالت مسودة، جرّب مرة أخرى.", "sales.postForbidden": "ليس لديك صلاحية ترحيل الفاتورة {no}. ما زالت مسودة.", "sales.deletedParty": "طرف محذوف", "sales.toast.entry": "عرض القيد المحاسبي", "sales.toast.close": "إغلاق",
       "sales.loading": "جارٍ تحميل الفواتير…", "sales.unavailable": "غير متاح",
       "sales.empty.title": "لا توجد فواتير بيع بعد", "sales.empty.body": "ابدأ بإنشاء فاتورة جديدة. ستظهر هنا كمسودة إلى أن تقوم بترحيلها.",
       "sales.none.title": "لا توجد فواتير مطابقة", "sales.none.body": "جرّب تغيير كلمات البحث أو الفلاتر.", "sales.none.clear": "مسح الفلاتر",
@@ -61,7 +61,7 @@ export const DICT: Record<"ar" | "en", Record<string, string>> = {
      
      
       "acc.loading": "جارٍ تحميل التقرير…", "acc.empty.title": "لا توجد قيود مرحّلة في هذه الفترة", "acc.empty.body": "جرّب اختيار فترة أخرى. تظهر التقارير القيود المرحّلة فقط.",
-      "acc.err.title": "تعذّر تحميل التقرير", "acc.err.body": "حدث خطأ أثناء جلب البيانات. حاول مرة أخرى.",
+      "acc.trialNote": "الأرقام هنا حركة الفترة المختارة فقط، وليست الأرصدة الختامية. الأرصدة في الميزانية العمومية.", "acc.err.title": "تعذّر تحميل التقرير", "acc.err.body": "حدث خطأ أثناء جلب البيانات. حاول مرة أخرى.", "acc.err.forbidden": "ليس لديك صلاحية عرض التقارير المحاسبية. اطلب الصلاحية من مدير الشركة.",
       "acc.unbalanced": "ميزان المراجعة غير متوازن: إجمالي المدين لا يساوي إجمالي الدائن (الفرق {diff}). راجع القيود المرحّلة.",
       "acc.none.title": "لا توجد حركات مطابقة",
       "acc.s.noData": "لا بيانات", "acc.count": "{n} حركة", "acc.count.one": "حركة واحدة", "acc.viewLedger": "عرض دفتر الأستاذ", "acc.none.body": "جرّب تغيير الحساب أو الشريك.", "acc.empty.titleAsOf": "لا توجد قيود مرحّلة حتى هذا التاريخ",
@@ -196,7 +196,7 @@ export const DICT: Record<"ar" | "en", Record<string, string>> = {
       "sales.showing": "Showing {from}–{to} of {total} invoices",
       "sales.dlg.title": "Post invoice {no}?", "sales.dlg.body": "After posting, the invoice status becomes Posted and a linked accounting entry is created.",
       "sales.dlg.back": "Back", "sales.dlg.confirm": "Post",
-      "sales.toast": "Invoice {no} posted", "sales.postFailed": "Invoice {no} could not be posted. It is still a draft; try again.", "sales.toast.entry": "View accounting entry", "sales.toast.close": "Close",
+      "sales.toast": "Invoice {no} posted", "sales.postFailed": "Invoice {no} could not be posted. It is still a draft; try again.", "sales.postForbidden": "You do not have permission to post invoice {no}. It is still a draft.", "sales.deletedParty": "Deleted party", "sales.toast.entry": "View accounting entry", "sales.toast.close": "Close",
       "sales.loading": "Loading invoices...", "sales.unavailable": "Unavailable",
       "sales.empty.title": "No sales invoices yet", "sales.empty.body": "Start by creating a new invoice. It will appear here as a draft until you post it.",
       "sales.none.title": "No matching invoices", "sales.none.body": "Try changing your search terms or filters.", "sales.none.clear": "Clear filters",
@@ -230,7 +230,7 @@ export const DICT: Record<"ar" | "en", Record<string, string>> = {
      
      
       "acc.loading": "Loading report…", "acc.empty.title": "No posted entries in this period", "acc.empty.body": "Try selecting another period. Reports show posted entries only.",
-      "acc.err.title": "Couldn't load the report", "acc.err.body": "Something went wrong while fetching the data. Please try again.",
+      "acc.trialNote": "These figures are the movement of the chosen period only, not closing balances. Closing balances are in the balance sheet.", "acc.err.title": "Couldn't load the report", "acc.err.body": "Something went wrong while fetching the data. Please try again.", "acc.err.forbidden": "You do not have permission to view the accounting reports. Ask your company administrator for access.",
       "acc.unbalanced": "Trial balance is unbalanced: total debit does not equal total credit (difference {diff}). Review the posted entries.",
       "acc.none.title": "No matching entries",
       "acc.s.noData": "No data", "acc.count": "{n} entries", "acc.count.one": "1 entry", "acc.viewLedger": "View general ledger", "acc.none.body": "Try changing the account or partner.", "acc.empty.titleAsOf": "No posted entries up to this date",

@@ -47,9 +47,9 @@ export function BalancesTable({ rows, places, fill }: { rows: Balance[] | null; 
           <tbody>
             {rows.map((r) => (
               <tr key={r.id}>
-                <th scope="row" className="cell-item">{r.name[lang]}</th>
+                <th scope="row" className="cell-item" title={r.name[lang]}>{r.name[lang]}</th>
                 <td className="cell-muted"><span className="num">{r.code}</span></td>
-                <td>{places?.[r.branch]?.[lang]}</td>
+                <td title={places?.[r.branch]?.[lang]}>{places?.[r.branch]?.[lang] ?? <span aria-hidden="true">—</span>}</td>
                 <td><StockBadge status={r.status} /></td>
                 <td className="num-col"><span className="num">{r.qty.toLocaleString("en-US")}</span> {r.unit[lang]}</td>
                 <td className="num-col cell-end"><span className="num">{moneyText(r.valueCents / 100)}</span></td>

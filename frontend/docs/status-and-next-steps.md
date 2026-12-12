@@ -103,3 +103,5 @@ Known limitations in the code:
 - `ee020ca`: trial balance shows each account's debit and credit balance.
 
 Pushed to `origin/feat/frontend` up to `ee020ca`.
+
+Backend work the frontend depends on is collected in `docs/backend-fixes.md`.

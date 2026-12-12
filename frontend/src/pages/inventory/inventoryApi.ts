@@ -3,6 +3,8 @@ import type { Balance, MoveType, Movement, Named, Place, StockStatus } from "./i
 
 /** The API has one name per product, unit and warehouse, so it is used for both languages. */
 const both = (name: string): Named => ({ ar: name, en: name });
+/** Shown when a balance points at a product that was deleted and so is missing from the products list. */
+const DELETED_PRODUCT: Named = { ar: "منتج محذوف", en: "Deleted product" };
 
 interface ApiBalance {
   id: string;
@@ -76,12 +78,13 @@ export async function loadInventory(access: string): Promise<InventoryData> {
       return {
         id: b.id,
         code: product?.sku ?? "",
-        name: both(product?.name ?? b.product),
+        name: product ? both(product.name) : DELETED_PRODUCT,
         branch: b.warehouse,
         status: stockStatus(qty, Number(b.reorder_point) > 0 ? b.reorder_point : (product?.reorder_point ?? null)),
         qty,
         unit: both(unit?.name ?? ""),
-        valueCents: Math.round(qty * Number(product?.average_cost ?? 0) * 100),
+        // Integer arithmetic: quantity in hundredths times cost in ten-thousandths, so no float product can round a cent wrong.
+        valueCents: Math.round((Math.round(qty * 100) * Math.round(Number(product?.average_cost ?? 0) * 10000)) / 10000),
       };
     }),
     moves: transactions
