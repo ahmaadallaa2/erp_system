@@ -9,7 +9,7 @@ import { Money } from "../../components/Money";
 import { TabList } from "../../components/TabList";
 import { navRoute } from "../../lib/routes";
 import { foldSearch } from "../../lib/format";
-import { isoDateText, type InvoiceStatus } from "./lib/data";
+import { isoDateText, type Invoice, type InvoiceStatus } from "./lib/data";
 import { KindProvider, type InvoiceKind } from "./lib/kind";
 import { useInvoices } from "./lib/useInvoices";
 import { InvoiceTable } from "./components/InvoiceTable";
@@ -41,6 +41,14 @@ export function InvoiceListPage({ session, kind }: { session: Session; kind: Inv
   const [postNo, setPostNo] = useState<string | null>(null);
   const [toastNo, setToastNo] = useState<string | null>(null);
   const [postError, setPostError] = useState<string | null>(null);
+  // Invoices whose post request is still running: their button stays but ignores clicks, so one invoice is never posted twice.
+  const postingRef = useRef(new Set<string>());
+  const [posting, setPosting] = useState<ReadonlySet<string>>(() => new Set());
+  const markPosting = (no: string, on: boolean) => {
+    if (on) postingRef.current.add(no);
+    else postingRef.current.delete(no);
+    setPosting(new Set(postingRef.current));
+  };
   const searchRef = useRef<HTMLInputElement>(null);
   const afterRetry = useRef(false);
 
@@ -131,19 +139,25 @@ export function InvoiceListPage({ session, kind }: { session: Session; kind: Inv
   const confirmPost = async () => {
     if (!postNo) return;
     const no = postNo;
-    const row = invoices.find((r) => r.no === no);
     setPostNo(null);
+    if (postingRef.current.has(no)) return;
+    const row = invoices.find((r) => r.no === no);
     setPostError(null);
     // A connected row is posted on the server first. A refused post keeps the draft and says so.
+    let patch: Partial<Invoice> = {};
     if (row?.id && kind.post) {
+      markPosting(no, true);
       try {
-        await kind.post(row.id, session.access);
+        patch = await kind.post(row.id, session.access);
       } catch {
+        markPosting(no, false);
         setPostError(no);
         return;
       }
+      markPosting(no, false);
     }
-    setInvoices((list) => list.map((r) => (r.no === no ? { ...r, status: "posted" as const } : r)));
+    // The row takes what the server answered (date, total); its number and party stay as listed.
+    setInvoices((list) => list.map((r) => (r.no === no ? { ...r, ...patch, no: r.no, party: r.party, status: "posted" as const } : r)));
     setToastNo(no);
     // The Post button disappears with the row's new state. Focus goes to that row's arrow; when the row also
     // leaves the list (the Draft tab), to the next Post button, or to the active tab if none is left.
@@ -310,8 +324,8 @@ export function InvoiceListPage({ session, kind }: { session: Session; kind: Inv
                 )}
               </label>
               <Select
-                value="2026-10"
-                options={[{ value: "2026-10", label: t("sales.month") }]}
+                value="all"
+                options={[{ value: "all", label: t("sales.month") }]}
                 onChange={() => {}}
                 label={t("sales.period")}
                 ariaLabel={t("sales.period")}
@@ -368,7 +382,7 @@ export function InvoiceListPage({ session, kind }: { session: Session; kind: Inv
 
           {status === "ready" && !empty && !noResults && (
             <>
-              <InvoiceTable rows={rows} onPost={setPostNo} fill={pages > 1} />
+              <InvoiceTable rows={rows} onPost={setPostNo} posting={posting} fill={pages > 1} />
 
               <Pager info={t("sales.showing", { from, to, total: filtered.length })} current={current} pages={pages} onGo={setPage} />
             </>

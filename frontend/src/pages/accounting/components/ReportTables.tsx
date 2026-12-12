@@ -184,7 +184,11 @@ export function balanceSections(r: Reports, labels: { assets: string; liabilitie
 }
 
 /** Frame D: general ledger, one row per entry line, no pagination (the endpoint returns every row). */
-export function LedgerTable({ rows, loading }: { rows: LedgerLine[] | null; loading?: boolean }) {
+/**
+ * The running balance is the account's balance across every partner, so it only reads correctly when the rows of
+ * an account are all shown. With a partner filter it would not add up from the visible rows, so it is left out.
+ */
+export function LedgerTable({ rows, loading, showRunning = true }: { rows: LedgerLine[] | null; loading?: boolean; showRunning?: boolean }) {
   const { t, lang } = useI18n();
   const cur = currencyLabel(t);
   return (
@@ -222,7 +226,16 @@ export function LedgerTable({ rows, loading }: { rows: LedgerLine[] | null; load
               <td>{r.partner ? r.partner[lang] : <span aria-hidden="true">—</span>}</td>
               <td className="num-col"><Amount cents={r.debitCents} /></td>
               <td className="num-col"><Amount cents={r.creditCents} /></td>
-              <td className="num-col cell-end"><span className="num">{moneyText(r.runningCents / 100)}</span></td>
+              <td className="num-col cell-end">
+                {showRunning ? (
+                  <span className="num">{moneyText(r.runningCents / 100)}</span>
+                ) : (
+                  <>
+                    <span aria-hidden="true">—</span>
+                    <span className="sr-only">{t("sales.unavailable")}</span>
+                  </>
+                )}
+              </td>
             </tr>
           ))}
         </tbody>

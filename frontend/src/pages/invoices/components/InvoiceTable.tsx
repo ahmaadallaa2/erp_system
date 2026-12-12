@@ -7,12 +7,14 @@ import { CheckIcon, ChevronIcon, PencilIcon } from "./icons";
 interface Props {
   rows: Invoice[];
   onPost: (no: string) => void;
+  /** Numbers of the invoices being posted right now. */
+  posting?: ReadonlySet<string>;
   /** More than one page: keep the full height so the pager does not move. */
   fill?: boolean;
 }
 
 /** The invoices table (Figma "Invoices table"): drafts have a Post button, posted ones an arrow to the invoice. */
-export function InvoiceTable({ rows, onPost, fill }: Props) {
+export function InvoiceTable({ rows, onPost, posting, fill }: Props) {
   const { t, lang } = useI18n();
   const { ns, parties } = useKind();
   const name = (id: string) => {
@@ -57,7 +59,14 @@ export function InvoiceTable({ rows, onPost, fill }: Props) {
               <td className="num-col"><span className="num">{moneyText(r.cents / 100)}</span></td>
               <td className="cell-action">
                 {r.status === "draft" ? (
-                  <button type="button" className="btn btn--outline btn--row" aria-label={t("sales.postRow", { no: r.no })} onClick={() => onPost(r.no)}>
+                  <button
+                    type="button"
+                    className="btn btn--outline btn--row"
+                    aria-label={t("sales.postRow", { no: r.no })}
+                    aria-disabled={posting?.has(r.no) || undefined}
+                    aria-busy={posting?.has(r.no) || undefined}
+                    onClick={() => { if (!posting?.has(r.no)) onPost(r.no); }}
+                  >
                     {t("sales.post")}
                   </button>
                 ) : (

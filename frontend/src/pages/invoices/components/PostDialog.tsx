@@ -18,11 +18,16 @@ export function PostDialog({ invoice, onConfirm, onCancel }: Props) {
   const invoiceNo = invoice?.no ?? null;
   const party = invoice ? parties.find((x) => x.id === invoice.party)?.[lang] ?? invoice.party : "";
   const ref = useRef<HTMLDialogElement>(null);
+  const backRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     const dlg = ref.current;
     if (!dlg) return;
-    if (invoiceNo && !dlg.open) dlg.showModal();
+    if (invoiceNo && !dlg.open) {
+      dlg.showModal();
+      // The safe choice takes the focus. autoFocus runs before the dialog is open, so it cannot do this.
+      backRef.current?.focus();
+    }
     if (!invoiceNo && dlg.open) dlg.close();
   }, [invoiceNo]);
 
@@ -54,7 +59,7 @@ export function PostDialog({ invoice, onConfirm, onCancel }: Props) {
           <p id="post-dialog-body" className="post-dialog__body">{t(`${ns}.dlg.body`)} {t("sales.dlg.final")}</p>
           <div className="post-dialog__actions">
             {lang === "ar" && post}
-            <button type="button" className="btn btn--outline" onClick={onCancel} autoFocus>{t("sales.dlg.back")}</button>
+            <button ref={backRef} type="button" className="btn btn--outline" onClick={onCancel}>{t("sales.dlg.back")}</button>
             {lang !== "ar" && post}
           </div>
         </>

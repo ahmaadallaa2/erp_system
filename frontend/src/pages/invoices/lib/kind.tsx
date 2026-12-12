@@ -15,8 +15,8 @@ export interface InvoiceKind {
   sample: Invoice[];
   /** Loads the list from the API. Pages that are not connected yet leave it out and keep the sample data. */
   load?: (access: string) => Promise<InvoiceData>;
-  /** Posts a draft on the server. Without it, posting only changes the sample row. */
-  post?: (id: string, access: string) => Promise<unknown>;
+  /** Posts a draft on the server and returns the fields the server decided. Without it, posting only changes the sample row. */
+  post?: (id: string, access: string) => Promise<Partial<Invoice>>;
 }
 
 const KindContext = createContext<InvoiceKind | null>(null);

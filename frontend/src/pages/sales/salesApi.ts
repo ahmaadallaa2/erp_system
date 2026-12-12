@@ -47,6 +47,10 @@ export async function loadSales(access: string): Promise<SalesData> {
 }
 
 /** Posts a draft sales invoice. The server checks the rules; a refused post comes back as an error. */
-export function postSalesInvoice(id: string, access: string): Promise<unknown> {
-  return apiRequest(`/sales/invoices/${id}/post/`, access, { method: "POST" });
+export async function postSalesInvoice(id: string, access: string): Promise<Partial<Invoice>> {
+  const posted = await apiRequest<Partial<ApiSalesInvoice>>(`/sales/invoices/${id}/post/`, access, { method: "POST" });
+  const patch: Partial<Invoice> = {};
+  if (typeof posted.date === "string") patch.date = posted.date;
+  if (typeof posted.total_amount === "string") patch.cents = Math.round(Number(posted.total_amount) * 100);
+  return patch;
 }

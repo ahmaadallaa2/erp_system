@@ -207,3 +207,21 @@ What works (keep): the three states (skeleton, empty, error) look the same on bo
 - **Checked:** `npx tsc --noEmit` and the production build pass. Local test data was created in the dev database (3 products in 2 warehouses, 4 posted stock transactions, 4 posted journal entries in Nov and Dec 2026).
 - **Checked in the browser (EN, local data):** Inventory totals, values (quantity x average cost), Low and Out of stock statuses, warehouse names and the five movement rows; Accounting trial balance (balanced), income statement (net 7,700.00), balance sheet (balanced) and the ledger (6 lines, partner names). Fixed on the way: a balance reorder point of 0 hid the product's own, so a low item showed as In stock. Not checked: Arabic view, loading and error frames, and a trial balance line with a negative natural balance (shown on its own side with a minus sign).
 - **Dashboard and Ask Wethaq:** not connected. The dashboard needs data no endpoint returns (see README, Not done yet); Ask Wethaq has no backend API.
+
+## Review round: code, security and accessibility (three reviewers, read-only)
+
+**Fixed after the round (verified in the browser, AR):**
+- Sales and Purchases: the period control said "October 2026" while the totals covered every invoice. It now reads "All periods" (still disabled; a real period filter is an open decision).
+- Posting: a draft whose post request is running ignores further clicks (`aria-disabled`, `aria-busy`), so one invoice is never posted twice. Checked with a delayed request: one POST, no second dialog.
+- Posting: the row takes the date and total that the server answered; number and party stay as listed.
+- Post dialog: focus goes to "Back" (the safe choice) after the dialog opens, in Arabic too. `autoFocus` ran before `showModal()` and did nothing.
+- Accounting ledger: with a partner filter the running balance column shows "—" (unavailable), because the API's running balance is per account across all partners and does not add up from filtered rows.
+- Accounting: the filter bar is no longer `inert` while a report loads, so focus stays on the period button after choosing a period.
+
+**Not fixed, still open:**
+- Trial balance: an account type the page does not know is dropped silently, so totals could be short. Should fail loudly or show an "other" group.
+- Invoices of a deleted customer or supplier show no name (the partner lists skip deleted partners, and the invoice list returns only an id).
+- Inventory: a balance whose product is missing from the products list shows the product id as its name.
+- Accessibility: zero amounts in the report tables are read as empty cells; the clear button sits inside a `<label>`; `aria-controls` on the invoice and inventory tabs points to panels that do not exist; "Forgot password" is a span, not a link; loading notices may not be announced on first load; invoice numbers inside Arabic sentences have no bidi isolation; several controls have no explicit `:focus-visible` rule; Pager and filter-chip buttons lose focus when they disappear or become disabled.
+- Security: tokens (and the refresh token, which the client never uses) are kept in `localStorage` with "Remember me"; sign-out does not call the backend, so tokens stay valid until they expire; no Content Security Policy; the 401 handler can fire several times; the old static pages (`pages/`, `shared/js/`) use the same storage key and `innerHTML` and should be deleted if they are not deployed.
+- Checked and safe: no value from the API reaches HTML, no open redirect, `?preview` is gated by `import.meta.env.DEV`, the production API base check, the agent links filter, secrets in tracked files.

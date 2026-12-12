@@ -238,7 +238,7 @@ export function AccountingPage({ session }: { session: Session }) {
           loading={loading}
         />
       );
-    return <LedgerTable rows={loading ? null : ledger} loading={loading} />;
+    return <LedgerTable rows={loading ? null : ledger} loading={loading} showRunning={partner === "all"} />;
   })();
 
   return (
@@ -277,7 +277,7 @@ export function AccountingPage({ session }: { session: Session }) {
           </div>
 
           <div role="tabpanel" id={tabPanelId("acc")} aria-labelledby={"acc-tab-" + tab} style={{ display: "contents" }}>
-          <div className={"sales-filters" + (loading ? " is-loading" : "")} inert={loading}>
+          <div className={"sales-filters" + (loading ? " is-loading" : "")}>
             <Select
               value={period}
               options={periodOptions}

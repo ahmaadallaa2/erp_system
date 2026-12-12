@@ -39,6 +39,7 @@
 /* Unavailable: a flat grey button with readable text (about 5:1), not a faded green one. */
 .btn--primary[aria-disabled="true"], .btn--primary[aria-disabled="true"]:hover { border-color: var(--color-border-card); background: var(--color-surface-muted); color: var(--color-text-muted); }
 .btn--row { padding-inline: 15px; border-radius: var(--radius-small); font-size: var(--text-xs); }
+.btn--row[aria-disabled="true"] { opacity: 0.6; cursor: progress; }
 .flip-rtl { display: block; }
 [dir="rtl"] .flip-rtl { transform: scaleX(-1); }
 
