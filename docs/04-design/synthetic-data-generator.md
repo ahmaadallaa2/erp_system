@@ -89,7 +89,7 @@ Verified in the code on 2026-12-04. Paths are under `backend/apps/`.
 
 Relative periods at `FIXED_TODAY` (for benchmark authors): this month = 2026-11-01..2026-11-15; last month = October 2026; this quarter = Q4 2026 (to the 15th); last quarter = Q3 2026; this year = 2026-01-01..2026-11-15; last year = 2025.
 
-**Event calendar** (config file `calendar.yaml`; Hijri-based dates are approximate and must be checked against the Umm al-Qura calendar before the freeze — the analytics only need the right weeks, not the exact day):
+**Event calendar** (as built: `synthetic/planner/calendar.py`; Hijri-based dates were checked against the Umm al-Qura calendar on 2026-12-12, without a web source: Ramadan 1445 11 Mar–9 Apr 2024, Eid al-Fitr 10 Apr 2024, Eid al-Adha 16 Jun 2024; Ramadan 1446 1–29 Mar 2025, Eid al-Fitr 30 Mar 2025, Eid al-Adha 6 Jun 2025; Ramadan 1447 18 Feb–19 Mar 2026, Eid al-Fitr 20 Mar 2026, Eid al-Adha 27 May 2026 — a second check by a team member is welcome; the analytics only need the right weeks, not the exact day):
 
 | Event | 2024 | 2025 | 2026 |
 | --- | --- | --- | --- |
@@ -518,6 +518,15 @@ Generated, never hand-edited. Sections: identity (manifest values); purpose and 
 | P-12 | Ties | Exact ties in top-15 rankings (SC-20) |
 | P-13 | Tenancy | No row of company A references an entity of company B (every FK pair) → else **fail** |
 
+As built (PR-7, `evaluation/profiling/`): `profile_dataset` and the end of `generate_synthetic_data` write `profile/profile.md` and `profile/profile.json`; any **fail** raises `ProfileError` and the command exits non-zero. Choices made while building:
+
+- P-02: D10 (≥ 24 full months) is enforced for the `full` profile only; `ci` (two months) records it as a note.
+- P-05: same partner + amount + date payments without an anomaly label are a **warn** (the rule above does not mark them fail).
+- P-07: a balance that differs from Σ movements, or a negative balance, is a **fail** (stricter than the table above: either is a bug).
+- P-09: compares every account of the trial balance report and the income statement's net profit with the ledger; the balance sheet totals are reported.
+- P-11: probes are daily revenue of the affected top categories in the event window against a nearby base window (summer AC Jun–Jul vs Jan–Feb, pre-Ramadan kitchen and TV, B back-to-school); outside ±30 % is a **warn**. On the full dataset 7 of 9 probes are within tolerance; the 2024 summer AC probe compares against the first two trading months and the 2026 pre-Ramadan probe is 31 % above its factor (short windows, few large invoices).
+- Full dataset: all blocking checks pass; the profile takes about 9 s.
+
 ---
 
 ## 16. Command, runtime and code layout
@@ -595,8 +604,8 @@ Each PR: branch → PR → green CI → squash merge. Tests run on the existing 
 | PR-3 — **merged (#21)** | Planner (pure Python): demand, baskets, replenishment, transfers, payments, expenses, special cases, landed-cost feasibility (`planner/engine.py`, `checks.py`, `landed_cost.py`) | No database: plan hash stable for a seed; no negative shadow stock or cash; seasonality factors visible; every SC planted; feasibility arithmetic = `PurchaseService` on random cases |
 | PR-4 — **merged (#23)** | Executor through the services (§12), reconciliation with the plan (`executor.py`, `verify.py`) | `ci` run: every posted document has its journal entry and stock transaction; trial balance balanced; no date after `FIXED_TODAY`; plan totals = DB totals |
 | PR-5 — **merged (#24)** | Snapshots, fingerprint, manifest, `verify_dataset` (§13.4, §14.2) | Two `ci` runs in one test → equal fingerprints (FR-27) |
-| PR-6 — **this change** | Ground truth, schemas, anomaly labels, dataset card, `build_dataset_card` (§14) | CSVs validate against their schemas; reconciliation passes; manifest hashes match |
-| PR-7 | Profiling report (§15) | Each fail check triggers on a deliberately broken fixture |
+| PR-6 — **merged (#27)** | Ground truth, schemas, anomaly labels, dataset card, `build_dataset_card` (§14) | CSVs validate against their schemas; reconciliation passes; manifest hashes match |
+| PR-7 — **this change** | Profiling report, `profile_dataset` (§15) | Each fail check triggers on a deliberately broken fixture |
 | PR-8 | Freeze `wethaq-syn-v1` on `wethaq-server`: commit card, ground truth, profile; store the dump; tag `dataset-v1.0` | `verify_dataset` after restore = manifest fingerprint |
 | PR-F19 (separate) — **merged (#22)** | Fix F-19: invoice numbers repeat across branches | Two branches post their first invoices; a cancellation reverses only its own branch's stock |
 | PR-F2 (separate) — **merged (#25)** | Fix F-02 branch attribution of reversal entries (S-10) | Branch P&L with a cancelled invoice nets to zero |
