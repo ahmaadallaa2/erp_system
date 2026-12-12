@@ -43,8 +43,21 @@ export interface LedgerLine {
   runningCents: number;
 }
 
+/** A trial balance line: the account's debit and credit totals, each side on its own, as the API gives them. */
+export interface TrialLine {
+  code: string;
+  name: Bilingual;
+  debitCents: number;
+  creditCents: number;
+}
+
+export interface TrialGroup {
+  type: SectionType;
+  lines: TrialLine[];
+}
+
 export interface Reports {
-  trial: Group[];
+  trial: TrialGroup[];
   income: { income: Line[]; expenses: Line[] };
   balance: { assets: Line[]; liabilities: Line[]; equity: Line[] };
   ledger: LedgerLine[];
@@ -151,14 +164,29 @@ const ledgerRow = (day: number, entry: string, ref: string, account: string, par
   runningCents,
 });
 
+/** Sample trial balance as net balances per account type (the shape the statements use). */
+const TRIAL_NET: Group[] = [
+  { type: "assets", lines: ASSETS },
+  { type: "liabilities", lines: LIABILITIES },
+  { type: "equity", lines: EQUITY },
+  { type: "income", lines: TRIAL_INCOME },
+  { type: "expenses", lines: TRIAL_EXPENSES },
+];
+
+/** Splits a net balance into the side it sits on: a balance on its natural side is a debit (assets, expenses) or a credit. */
+export function toTrial(groups: Group[]): TrialGroup[] {
+  return groups.map((g) => ({
+    type: g.type,
+    lines: g.lines.map((l) => {
+      const onDebit = DEBIT_TYPES.has(g.type) ? l.cents >= 0 : l.cents < 0;
+      const amount = Math.abs(l.cents);
+      return { code: l.code ?? "", name: l.name, debitCents: onDebit ? amount : 0, creditCents: onDebit ? 0 : amount };
+    }),
+  }));
+}
+
 export const SAMPLE_REPORTS: Reports = {
-  trial: [
-    { type: "assets", lines: ASSETS },
-    { type: "liabilities", lines: LIABILITIES },
-    { type: "equity", lines: EQUITY },
-    { type: "income", lines: TRIAL_INCOME },
-    { type: "expenses", lines: TRIAL_EXPENSES },
-  ],
+  trial: toTrial(TRIAL_NET),
   income: { income: INCOME, expenses: EXPENSES },
   balance: {
     assets: ASSETS,
@@ -196,8 +224,10 @@ export function previewUnbalanced(): boolean {
 
 const UNBALANCED: Reports = {
   ...SAMPLE_REPORTS,
-  trial: SAMPLE_REPORTS.trial.map((g) =>
-    g.type === "liabilities" ? { ...g, lines: g.lines.map((l) => (l.code === "2210" ? { ...l, cents: l.cents - 125000 } : l)) } : g
+  trial: toTrial(
+    TRIAL_NET.map((g) =>
+      g.type === "liabilities" ? { ...g, lines: g.lines.map((l) => (l.code === "2210" ? { ...l, cents: l.cents - 125000 } : l)) } : g
+    )
   ),
 };
 
@@ -208,10 +238,14 @@ export function isEmptyReports(r: Reports): boolean {
 }
 
 /** Totals of the trial balance: debit, credit, and whether they match. */
-export function trialTotals(groups: Group[]) {
+/** Grand totals of the trial balance: every account's debit and credit, not the net per account. */
+export function trialTotals(groups: TrialGroup[]) {
   let debit = 0;
   let credit = 0;
-  for (const g of groups) (DEBIT_TYPES.has(g.type) ? (debit += sum(g.lines)) : (credit += sum(g.lines)));
+  for (const g of groups) for (const l of g.lines) {
+    debit += l.debitCents;
+    credit += l.creditCents;
+  }
   return { debit, credit, balanced: debit === credit };
 }
 

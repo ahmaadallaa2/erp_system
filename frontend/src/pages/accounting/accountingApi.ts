@@ -1,5 +1,5 @@
 import { apiRequest } from "../../lib/api";
-import { DEBIT_TYPES, periodRange, type Bilingual, type Group, type LedgerLine, type Line, type Period, type Reports, type SectionType } from "./accountingData";
+import { periodRange, type Bilingual, type LedgerLine, type Line, type Period, type Reports, type SectionType, type TrialGroup } from "./accountingData";
 
 /** Decimal strings from the API, as cents. */
 const cents = (v: string): number => Math.round(Number(v) * 100);
@@ -61,19 +61,19 @@ interface ApiLedgerRow {
 
 const lines = (section: ApiSection): Line[] => section.accounts.map((a) => ({ code: a.code, name: both(a.name), cents: cents(a.balance) }));
 
-/** A trial balance line is shown on its natural side: debit for assets and expenses, credit for the rest. */
-function trialGroups(report: ApiTrialBalance): Group[] {
-  const groups: Group[] = [];
+/** The trial balance keeps each account's debit and credit totals as the API gives them. */
+function trialGroups(report: ApiTrialBalance): TrialGroup[] {
+  const groups: TrialGroup[] = [];
   for (const section of report.sections) {
     const type = TYPES[section.account_type];
     if (!type || section.accounts.length === 0) continue;
-    const debitSide = DEBIT_TYPES.has(type);
     groups.push({
       type,
       lines: section.accounts.map((a) => ({
         code: a.code,
         name: both(a.name),
-        cents: debitSide ? cents(a.debit_balance) - cents(a.credit_balance) : cents(a.credit_balance) - cents(a.debit_balance),
+        debitCents: cents(a.debit_balance),
+        creditCents: cents(a.credit_balance),
       })),
     });
   }

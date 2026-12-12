@@ -1,15 +1,14 @@
-import type { CSSProperties, ReactNode } from "react";
+import { Fragment, type CSSProperties, type ReactNode } from "react";
 import { useI18n } from "../../../lib/i18n";
 import { currencyLabel, moneyText } from "../../../lib/format";
 import { isoDateText } from "../../invoices/lib/data";
 import {
-  DEBIT_TYPES,
   sum,
-  type Group,
+  trialTotals,
   type LedgerLine,
   type Line,
   type Reports,
-  type SectionType,
+  type TrialGroup,
 } from "../accountingData";
 
 /** Section and total rows share one look (Figma: grey band, semibold). The rest comes from the shared table styles. */
@@ -47,13 +46,11 @@ function SkeletonRows({ widths }: { widths: number[] }) {
   );
 }
 
-/** Frame A / H: trial balance, grouped by account type, with a grand total row. */
-export function TrialBalanceTable({ groups, loading }: { groups: Group[] | null; loading?: boolean }) {
+/** Frame A / H: trial balance, grouped by account type, with a grand total row. Each side shows its own totals. */
+export function TrialBalanceTable({ groups, loading }: { groups: TrialGroup[] | null; loading?: boolean }) {
   const { t, lang } = useI18n();
   const cur = currencyLabel(t);
-  let debit = 0;
-  let credit = 0;
-  for (const g of groups ?? []) (DEBIT_TYPES.has(g.type) ? (debit += sum(g.lines)) : (credit += sum(g.lines)));
+  const totals = trialTotals(groups ?? []);
   return (
     <Shell label={t("acc.tab.trial")} loading={loading}>
       <colgroup>
@@ -72,46 +69,33 @@ export function TrialBalanceTable({ groups, loading }: { groups: Group[] | null;
       </thead>
       {groups ? (
         <tbody>
-          {groups.map((g) => {
-            const total = sum(g.lines);
-            const isDebit = DEBIT_TYPES.has(g.type);
-            return (
-              <SectionRows key={g.type} type={g.type} total={total} isDebit={isDebit}>
-                {g.lines.map((l) => (
-                  <tr key={l.code}>
-                    <td className="cell-muted"><span className="num">{l.code}</span></td>
-                    <td>{l.name[lang]}</td>
-                    <td className="num-col">{isDebit ? <Amount cents={l.cents} /> : <Amount cents={0} />}</td>
-                    <td className="num-col cell-end">{isDebit ? <Amount cents={0} /> : <Amount cents={l.cents} />}</td>
-                  </tr>
-                ))}
-              </SectionRows>
-            );
-          })}
+          {groups.map((g) => (
+            <Fragment key={g.type}>
+              <tr style={BAND}>
+                <th scope="rowgroup" colSpan={2}>{t("acc.sec." + g.type)}</th>
+                <td className="num-col"><Amount cents={g.lines.reduce((s, l) => s + l.debitCents, 0)} /></td>
+                <td className="num-col cell-end"><Amount cents={g.lines.reduce((s, l) => s + l.creditCents, 0)} /></td>
+              </tr>
+              {g.lines.map((l) => (
+                <tr key={l.code}>
+                  <td className="cell-muted"><span className="num">{l.code}</span></td>
+                  <td>{l.name[lang]}</td>
+                  <td className="num-col"><Amount cents={l.debitCents} /></td>
+                  <td className="num-col cell-end"><Amount cents={l.creditCents} /></td>
+                </tr>
+              ))}
+            </Fragment>
+          ))}
           <tr style={BAND}>
             <th scope="row" colSpan={2}>{t("acc.total")}</th>
-            <td className="num-col"><Amount cents={debit} /></td>
-            <td className="num-col cell-end"><Amount cents={credit} /></td>
+            <td className="num-col"><Amount cents={totals.debit} /></td>
+            <td className="num-col cell-end"><Amount cents={totals.credit} /></td>
           </tr>
         </tbody>
       ) : (
         <SkeletonRows widths={[48, 160, 80, 80]} />
       )}
     </Shell>
-  );
-}
-
-function SectionRows({ type, total, isDebit, children }: { type: SectionType; total: number; isDebit: boolean; children: ReactNode }) {
-  const { t } = useI18n();
-  return (
-    <>
-      <tr style={BAND}>
-        <th scope="rowgroup" colSpan={2}>{t("acc.sec." + type)}</th>
-        <td className="num-col">{isDebit ? <Amount cents={total} /> : <Amount cents={0} />}</td>
-        <td className="num-col cell-end">{isDebit ? <Amount cents={0} /> : <Amount cents={total} />}</td>
-      </tr>
-      {children}
-    </>
   );
 }
 
