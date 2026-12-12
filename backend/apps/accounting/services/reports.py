@@ -13,14 +13,22 @@ ACCOUNT_TYPE_ORDER = ("asset", "liability", "equity", "income", "expense")
 
 
 def branch_entry_q(branch, prefix=""):
-    """Journal entries attributed to a branch through their source document."""
-    return (
+    """Journal entries of a branch.
+
+    Entries carry their branch (set by the posting services, copied to reversal
+    entries, and backfilled by migration 0009). An entry without a branch is
+    still attributed through its source document when it has one; otherwise it
+    is a company-level entry (opening capital, central expenses) and appears only
+    in company-wide reports (F-02).
+    """
+    linked = (
         Q(**{f"{prefix}linked_payment__branch": branch})
         | Q(**{f"{prefix}sales_invoice__branch": branch})
         | Q(**{f"{prefix}purchase_invoice__branch": branch})
         | Q(**{f"{prefix}stock_transaction__source_warehouse__branch": branch})
         | Q(**{f"{prefix}stock_transaction__destination_warehouse__branch": branch})
     )
+    return Q(**{f"{prefix}branch": branch}) | (Q(**{f"{prefix}branch__isnull": True}) & linked)
 
 
 class GeneralLedgerReportService:

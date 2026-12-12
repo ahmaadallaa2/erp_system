@@ -248,6 +248,8 @@ class PurchaseService:
 
         reversal_entry = JournalEntry.objects.create(
             company=original_entry.company,
+            # The reversal belongs to the same branch as the entry it cancels (F-02).
+            branch=original_entry.branch,
             journal=original_entry.journal,
             date=timezone.now().date(),
             reference=f"REV-{invoice.invoice_number}",
