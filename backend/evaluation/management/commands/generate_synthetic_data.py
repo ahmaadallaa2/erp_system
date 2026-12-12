@@ -71,7 +71,13 @@ class Command(BaseCommand):
         if commit == guards.UNKNOWN_COMMIT:
             self.stderr.write(self.style.WARNING("Generator commit unknown: set GIT_COMMIT for a traceable dataset."))
 
-        summary = pipeline.run(config, users_password=password, generator_commit=commit)
+        def progress(day):
+            self.stdout.write(f"  executing {day:%Y-%m} ...")
+
+        try:
+            summary = pipeline.run(config, users_password=password, generator_commit=commit, progress=progress)
+        except (pipeline.ReconciliationError, pipeline.ExecutionError) as exc:
+            raise CommandError(str(exc)) from exc
 
         self.stdout.write(
             f"Dataset '{config.dataset_id}': seed {config.seed}, profile {config.profile.name}, "

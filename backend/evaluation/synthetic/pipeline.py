@@ -1,9 +1,9 @@
 """Generation pipeline (spec §12.4, §16).
 
-PR-1: guards, clock, run summary and system settings. PR-2: master data and
-users. PR-3: the plan (built and checked, not executed yet). Later PRs add their steps here in order: master data
-(PR-2), plan (PR-3), execution (PR-4), snapshots and fingerprint (PR-5),
-dataset card (PR-6), profile (PR-7).
+Steps, in order: system settings and master data (PR-2), the plan, built and
+checked in pure Python (PR-3), execution through the posting services and
+reconciliation with the plan (PR-4). Later PRs add snapshots and fingerprint
+(PR-5), dataset card (PR-6) and profile (PR-7).
 """
 
 from dataclasses import dataclass, field
@@ -14,12 +14,18 @@ from apps.core.models.system_settings import SystemSetting
 
 from .clock import simulated_clock
 from .config import CURRENCY, RunConfig
+from .executor import ExecutionError, ExecutionResult, execute_plan  # noqa: F401 (ExecutionError re-exported)
 from .masterdata.catalog import MasterData, build_catalog
 from .masterdata.writer import MasterDataRecord, write_master_data
 from .planner.checks import assert_valid
 from .planner.engine import build_plan
 from .planner.model import Plan
 from .rng import RandomStreams
+from .verify import reconcile
+
+
+class ReconciliationError(RuntimeError):
+    """The database does not match the plan after execution."""
 
 
 @dataclass
@@ -31,10 +37,10 @@ class RunSummary:
     master_data: MasterData | None = None
     plan: Plan | None = None
     record: MasterDataRecord | None = None
+    execution: ExecutionResult | None = None
 
 
 PENDING_STEPS = [
-    "execution through the posting services (PR-4)",
     "snapshots and fingerprint (PR-5)",
     "dataset card and ground truth (PR-6)",
     "profiling report (PR-7)",
@@ -52,7 +58,7 @@ def apply_system_settings() -> None:
         settings_obj.save()
 
 
-def run(config: RunConfig, *, users_password: str, generator_commit: str) -> RunSummary:
+def run(config: RunConfig, *, users_password: str, generator_commit: str, progress=None) -> RunSummary:
     summary = RunSummary(config=config, generator_commit=generator_commit)
     streams = RandomStreams(config.seed)
     master_data = build_catalog(config, streams)  # pure Python; validates the planted clusters
@@ -74,6 +80,16 @@ def run(config: RunConfig, *, users_password: str, generator_commit: str) -> Run
         f"master data: {len(master_data.companies)} companies, {len(master_data.branches)} branches, "
         f"{len(master_data.warehouses)} warehouses, {len(master_data.users)} users, "
         f"{len(master_data.products)} products, {len(master_data.partners)} partners"
+    )
+
+    summary.execution = execute_plan(master_data, summary.record, plan, progress=progress)
+    errors = reconcile(master_data, summary.record, plan, summary.execution)
+    if errors:
+        raise ReconciliationError("; ".join(errors[:10]))
+    counts = summary.execution.counts
+    summary.steps_done.append(
+        "executed through the posting services and reconciled with the plan: "
+        + ", ".join(f"{name} {counts[name]}" for name in sorted(counts))
     )
 
     summary.steps_pending.extend(PENDING_STEPS)
