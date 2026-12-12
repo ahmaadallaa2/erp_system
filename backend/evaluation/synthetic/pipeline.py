@@ -1,7 +1,7 @@
 """Generation pipeline (spec §12.4, §16).
 
 PR-1: guards, clock, run summary and system settings. PR-2: master data and
-users. Later PRs add their steps here in order: master data
+users. PR-3: the plan (built and checked, not executed yet). Later PRs add their steps here in order: master data
 (PR-2), plan (PR-3), execution (PR-4), snapshots and fingerprint (PR-5),
 dataset card (PR-6), profile (PR-7).
 """
@@ -16,6 +16,9 @@ from .clock import simulated_clock
 from .config import CURRENCY, RunConfig
 from .masterdata.catalog import MasterData, build_catalog
 from .masterdata.writer import MasterDataRecord, write_master_data
+from .planner.checks import assert_valid
+from .planner.engine import build_plan
+from .planner.model import Plan
 from .rng import RandomStreams
 
 
@@ -26,11 +29,11 @@ class RunSummary:
     steps_done: list[str] = field(default_factory=list)
     steps_pending: list[str] = field(default_factory=list)
     master_data: MasterData | None = None
+    plan: Plan | None = None
     record: MasterDataRecord | None = None
 
 
 PENDING_STEPS = [
-    "plan (PR-3)",
     "execution through the posting services (PR-4)",
     "snapshots and fingerprint (PR-5)",
     "dataset card and ground truth (PR-6)",
@@ -53,12 +56,20 @@ def run(config: RunConfig, *, users_password: str, generator_commit: str) -> Run
     summary = RunSummary(config=config, generator_commit=generator_commit)
     streams = RandomStreams(config.seed)
     master_data = build_catalog(config, streams)  # pure Python; validates the planted clusters
+    plan = build_plan(master_data, streams)  # pure Python; every document of the window
+    assert_valid(master_data, plan)  # independent replay: stock, bank, allocations, dates
 
     with simulated_clock(config.profile.preopen_start), transaction.atomic():
         apply_system_settings()
         summary.record = write_master_data(master_data, users_password=users_password)
     summary.master_data = master_data
+    summary.plan = plan
     summary.steps_done.append("system settings (currency SAR)")
+    sales = plan.all_sales()
+    summary.steps_done.append(
+        f"plan {plan.sha256()[:12]}: {len(sales)} sales invoices, {len(plan.all_purchases())} purchase invoices, "
+        f"{len(plan.all_transfers())} transfers, {len(plan.all_payments())} payments, {len(plan.all_journals())} journal entries"
+    )
     summary.steps_done.append(
         f"master data: {len(master_data.companies)} companies, {len(master_data.branches)} branches, "
         f"{len(master_data.warehouses)} warehouses, {len(master_data.users)} users, "

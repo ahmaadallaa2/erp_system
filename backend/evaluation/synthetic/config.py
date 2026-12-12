@@ -43,7 +43,7 @@ PROFILES = {
         preopen_start=date(2023, 11, 26),
         sales_start=date(2023, 12, 1),
         fixed_today=date(2024, 1, 31),
-        volume_scale=Decimal("0.05"),
+        volume_scale=Decimal("0.25"),
     ),
 }
 
