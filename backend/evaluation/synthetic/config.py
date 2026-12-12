@@ -1,5 +1,6 @@
 """Run configuration and profiles (spec §4, §9, §16.1)."""
 
+import os
 import re
 from dataclasses import dataclass
 from datetime import date
@@ -13,6 +14,12 @@ CURRENCY = "SAR"
 
 DATASET_ID_PATTERN = re.compile(r"^[a-z0-9][a-z0-9-]{1,62}$")
 DATASETS_DIR = Path(__file__).resolve().parent.parent / "datasets"
+
+
+def datasets_root() -> Path:
+    """Where datasets are written; WETHAQ_DATASETS_DIR overrides it (tests use a temporary folder)."""
+    override = os.environ.get("WETHAQ_DATASETS_DIR")
+    return Path(override) if override else DATASETS_DIR
 
 
 @dataclass(frozen=True)
@@ -62,7 +69,7 @@ class RunConfig:
 
     @property
     def output_dir(self) -> Path:
-        return DATASETS_DIR / self.dataset_id
+        return datasets_root() / self.dataset_id
 
 
 def build_run_config(*, seed, profile_name, fixed_today=None, dataset_id, freeze=False):

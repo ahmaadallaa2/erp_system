@@ -17,8 +17,10 @@ from evaluation.synthetic.executor import ExecutionError, Executor
 from evaluation.synthetic.planner.model import DayPlan
 from evaluation.synthetic.verify import reconcile
 
+from .utils import TempDatasetsMixin
 
-class CiRunTests(TestCase):
+
+class CiRunTests(TempDatasetsMixin, TestCase):
     @classmethod
     def setUpTestData(cls):
         cls.config = build_run_config(seed=20261115, profile_name="ci", dataset_id="test-executor")
