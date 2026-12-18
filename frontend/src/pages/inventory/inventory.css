@@ -46,3 +46,10 @@
 .stock--low { border-color: #9a5b00; color: #9a5b00; font-weight: 500; }
 .stock--out { background: #fdecea; color: #b42318; } /* 5.7:1 */
 .move-type { border-color: var(--color-border-control); border-radius: 12px; color: var(--color-text-muted); font-weight: 500; }
+
+/* ---------- General ledger groups (accounting page) ---------- */
+
+/* "Opening balance" / "Closing balance" rows inside an account's group. */
+.inv-table .ledger-note { font-weight: 500; color: var(--color-text-muted); text-align: start; }
+.inv-table .ledger-close td, .inv-table .ledger-close th { font-weight: 600; color: var(--color-text); }
+.inv-table tbody + tbody tr:first-child { border-block-start-width: 2px; }

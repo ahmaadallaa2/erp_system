@@ -106,16 +106,16 @@ export function RefusedCard({ message, action, reason = "write" }: { message: st
 }
 
 /** Frame G. The question is kept: try again runs it as it is, edit puts it back in the box. */
-export function FailedCard({ reference, onRetry, onEdit }: { reference?: string; onRetry: () => void; onEdit: () => void }) {
+export function FailedCard({ reference, unavailable, onRetry, onEdit }: { reference?: string; unavailable?: boolean; onRetry: () => void; onEdit: () => void }) {
   const { t } = useI18n();
   return (
     <MessageCard
       tone="error"
       icon={iconAlert}
-      title={t("askpage.failed.title")}
+      title={t(unavailable ? "askpage.off.title" : "askpage.failed.title")}
       corner={reference ? t("askpage.failed.ref", { ref: reference }) : undefined}
     >
-      <p className="msg-card__text">{t("askpage.failed.body")}</p>
+      <p className="msg-card__text">{t(unavailable ? "askpage.off.body" : "askpage.failed.body")}</p>
       <div className="msg-card__actions">
         <button type="button" className="primary-btn" onClick={onRetry}>{t("askpage.failed.retry")}</button>
         <button type="button" className="text-link" onClick={onEdit}>{t("askpage.failed.edit")}</button>

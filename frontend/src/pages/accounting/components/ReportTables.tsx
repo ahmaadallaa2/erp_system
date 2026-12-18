@@ -1,11 +1,13 @@
 import { Fragment, type CSSProperties, type ReactNode } from "react";
+import { Link } from "react-router";
+import { invoiceListHref } from "../../../lib/routes";
 import { useI18n } from "../../../lib/i18n";
 import { currencyLabel, moneyText } from "../../../lib/format";
 import { isoDateText } from "../../invoices/lib/data";
 import {
   sum,
   trialTotals,
-  type LedgerLine,
+  type LedgerGroup,
   type Line,
   type Reports,
   type TrialGroup,
@@ -79,7 +81,7 @@ export function TrialBalanceTable({ groups, loading }: { groups: TrialGroup[] | 
               {g.lines.map((l) => (
                 <tr key={l.code}>
                   <td className="cell-muted"><span className="num">{l.code}</span></td>
-                  <td title={l.name[lang]}>{l.name[lang]}</td>
+                  <td className="cell-bidi" dir="auto" title={l.name[lang]}>{l.name[lang]}</td>
                   <td className="num-col"><Amount cents={l.debitCents} /></td>
                   <td className="num-col cell-end"><Amount cents={l.creditCents} /></td>
                 </tr>
@@ -160,7 +162,7 @@ function SectionBlock({ section }: { section: StatementSection }) {
       {section.lines.map((l, i) => (
         <tr key={l.code ?? "derived-" + i}>
           <td className="cell-muted">{l.code ? <span className="num">{l.code}</span> : <span aria-hidden="true">—</span>}</td>
-          <td title={l.name[lang]}>{l.name[lang]}</td>
+          <td className="cell-bidi" dir="auto" title={l.name[lang]}>{l.name[lang]}</td>
           <td className="num-col cell-end"><Amount cents={l.cents} /></td>
         </tr>
       ))}
@@ -183,24 +185,33 @@ export function balanceSections(r: Reports, labels: { assets: string; liabilitie
   ];
 }
 
-/** Frame D: general ledger, one row per entry line, no pagination (the endpoint returns every row). */
 /**
- * The running balance is the account's balance across every partner, so it only reads correctly when the rows of
- * an account are all shown. With a partner filter it would not add up from the visible rows, so it is left out.
+ * Frame D: general ledger, grouped by account (no pagination: the endpoint returns every row). Each account opens
+ * with its balance on the day before the period and closes with its balance at the period's end, so the running
+ * balance always reads within one account and includes what came before the period.
+ *
+ * With a partner filter only that partner's lines show, so a running balance would not add up from the visible rows:
+ * the running column, the opening and the closing balance are left out then.
  */
-export function LedgerTable({ rows, loading, showRunning = true }: { rows: LedgerLine[] | null; loading?: boolean; showRunning?: boolean }) {
+export function LedgerTable({ groups, loading, showRunning = true }: { groups: LedgerGroup[] | null; loading?: boolean; showRunning?: boolean }) {
   const { t, lang } = useI18n();
   const cur = currencyLabel(t);
+  const dash = (
+    <>
+      <span aria-hidden="true">—</span>
+      <span className="sr-only">{t("sales.unavailable")}</span>
+    </>
+  );
+  const balance = (cents: number) => (showRunning ? <span className="num">{moneyText(cents / 100)}</span> : dash);
   return (
     <Shell label={t("acc.tab.ledger")} loading={loading}>
       <colgroup>
         <col style={{ inlineSize: 134 }} />
         <col style={{ inlineSize: 120 }} />
-        <col style={{ inlineSize: 116 }} />
-        <col style={{ inlineSize: 180 }} />
+        <col style={{ inlineSize: 130 }} />
         <col />
-        <col style={{ inlineSize: 130 }} />
-        <col style={{ inlineSize: 130 }} />
+        <col style={{ inlineSize: 140 }} />
+        <col style={{ inlineSize: 140 }} />
         <col style={{ inlineSize: 180 }} />
       </colgroup>
       <thead>
@@ -208,39 +219,57 @@ export function LedgerTable({ rows, loading, showRunning = true }: { rows: Ledge
           <th scope="col">{t("acc.c.date")}</th>
           <th scope="col">{t("acc.c.entry")}</th>
           <th scope="col">{t("acc.c.ref")}</th>
-          <th scope="col">{t("acc.c.account")}</th>
           <th scope="col">{t("acc.c.partner")}</th>
           <th scope="col" className="num-col">{t("acc.c.debit")} ({cur})</th>
           <th scope="col" className="num-col">{t("acc.c.credit")} ({cur})</th>
           <th scope="col" className="num-col cell-end">{t("acc.c.running")} ({cur})</th>
         </tr>
       </thead>
-      {rows ? (
-        <tbody>
-          {rows.map((r, i) => (
-            <tr key={r.entry + r.account + i}>
-              <td>{isoDateText(r.date, lang)}</td>
-              <td className="cell-muted"><span className="num">{r.entry}</span></td>
-              <td className="cell-muted"><span className="num">{r.ref}</span></td>
-              <td title={r.account + " " + r.accountName[lang]}><span className="num">{r.account}</span> {r.accountName[lang]}</td>
-              <td title={r.partner?.[lang]}>{r.partner ? r.partner[lang] : <span aria-hidden="true">—</span>}</td>
-              <td className="num-col"><Amount cents={r.debitCents} /></td>
-              <td className="num-col"><Amount cents={r.creditCents} /></td>
-              <td className="num-col cell-end">
-                {showRunning ? (
-                  <span className="num">{moneyText(r.runningCents / 100)}</span>
-                ) : (
-                  <>
-                    <span aria-hidden="true">—</span>
-                    <span className="sr-only">{t("sales.unavailable")}</span>
-                  </>
-                )}
-              </td>
-            </tr>
-          ))}
-        </tbody>
+      {groups ? (
+        groups.map((g) => {
+          const debit = g.rows.reduce((s, r) => s + r.debitCents, 0);
+          const credit = g.rows.reduce((s, r) => s + r.creditCents, 0);
+          const name = g.account + " " + g.accountName[lang];
+          return (
+            <tbody key={g.account}>
+              <tr style={BAND}>
+                <th scope="rowgroup" colSpan={7} className="cell-bidi" dir="auto" title={name}>
+                  <span className="num">{g.account}</span> {g.accountName[lang]}
+                </th>
+              </tr>
+              {showRunning && (
+                <tr>
+                  <th scope="row" colSpan={6} className="ledger-note">{t("acc.ledger.opening")}</th>
+                  <td className="num-col cell-end">{balance(g.openingCents)}</td>
+                </tr>
+              )}
+              {g.rows.map((r, i) => {
+                const href = invoiceListHref(r.ref);
+                return (
+                  <tr key={r.entry + i}>
+                    <td>{isoDateText(r.date, lang)}</td>
+                    <td className="cell-muted"><span className="num">{r.entry}</span></td>
+                    <td className="cell-muted">
+                      {href ? <Link className="ref-link" to={href}><span className="num">{r.ref}</span></Link> : <span className="num">{r.ref}</span>}
+                    </td>
+                    <td className="cell-bidi" dir="auto" title={r.partner?.[lang]}>{r.partner ? r.partner[lang] : <span aria-hidden="true">—</span>}</td>
+                    <td className="num-col"><Amount cents={r.debitCents} /></td>
+                    <td className="num-col"><Amount cents={r.creditCents} /></td>
+                    <td className="num-col cell-end">{balance(r.runningCents)}</td>
+                  </tr>
+                );
+              })}
+              <tr className="ledger-close">
+                <th scope="row" colSpan={4} className="ledger-note">{t(showRunning ? "acc.ledger.closing" : "acc.ledger.totals")}</th>
+                <td className="num-col"><Amount cents={debit} /></td>
+                <td className="num-col"><Amount cents={credit} /></td>
+                <td className="num-col cell-end">{balance(g.closingCents)}</td>
+              </tr>
+            </tbody>
+          );
+        })
       ) : (
-        <SkeletonRows widths={[90, 72, 72, 130, 90, 70, 70, 80]} />
+        <SkeletonRows widths={[90, 72, 72, 130, 70, 70, 80]} />
       )}
     </Shell>
   );

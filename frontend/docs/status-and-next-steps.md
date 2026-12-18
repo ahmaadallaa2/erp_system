@@ -30,10 +30,10 @@ Connected to the backend (read through `apiRequest` in `src/lib/api.ts`):
 |---|---|---|---|---|
 | Dashboard | `/` | `GET /api/dashboard/summary/`, plus the Sales and Purchases list calls | None (read only) | Connected: four totals (all posted invoices), low-stock count, draft invoices, latest 10 invoices. The sample-data widgets were taken off the page (see section 3) |
 | Sign-in | `/login` | `POST /api/auth/login/` | Sign in | Connected and tested in the browser |
-| Sales invoices | `/sales` | `GET /api/sales/invoices/`, `GET /api/partners/partners/customers/` | Post a draft (`POST /api/sales/invoices/{id}/post/`) | Connected. A successful post was tested once (SINV-00004) |
+| Sales invoices | `/sales` | `GET /api/sales/invoices/`, `GET /api/partners/partners/customers/`, and for the post dialog `GET /api/sales/invoices/{id}/`, `/inventory/products/`, `/inventory/units/` | Post a draft (`POST /api/sales/invoices/{id}/post/`) | Connected. A successful post was tested once (SINV-00004) |
 | Purchase invoices | `/purchases` | `GET /api/purchases/invoices/`, `GET /api/partners/partners/suppliers/` | Post a draft (`POST /api/purchases/invoices/{id}/post/`) | Connected. A refused post (empty invoice) was tested. A successful post was not tested |
 | Inventory | `/inventory` | `GET /api/inventory/stock-balances/`, `products/`, `units/`, `warehouses/`, `stock-transactions/` | None (read only) | Connected and tested in EN and AR |
-| Accounting | `/accounting` | `GET /api/accounting/reports/trial-balance/`, `income-statement/`, `balance-sheet/`, `general-ledger/` (with `start_date`, `end_date`) | None (read only) | Connected and tested in EN and AR. Trial balance fixed in `ee020ca` |
+| Accounting | `/accounting` | `GET /api/accounting/reports/trial-balance/`, `income-statement/`, `balance-sheet/`, `general-ledger/` (with `start_date`, `end_date`), plus `trial-balance/?end_date=` for the ledger's opening balances | None (read only) | Connected and tested in EN and AR. Trial balance fixed in `ee020ca`. Periods: month, quarter, year to date, last year |
 
 Not connected:
 
@@ -63,6 +63,7 @@ Local test data (dev database only, not committed):
   - Dashboard shows only API figures (`src/pages/dashboard/dashboardApi.ts`, `components/Live.tsx`). Taken off the page because no endpoint feeds them: period and segment filters, the sales and net-profit charts, P&L, top debtors, the inventory card, sales mix, and the side chat that answered from sample numbers. The dashboard's Ask card now opens Ask Wethaq with the question. The old components and `lib/data.ts` are still in the repository, unused, for when the endpoints exist. The dashboard uses the shared page top bar, so the fake date and the "sample data" pill are gone.
   - Phone layout: Sales and Purchases widened to 645px on a 375px phone. Cause: the screen-reader-only label in the table header was positioned outside the scrolling table. Fixed with `position: relative` on `.invoice-table` (and `.table-wrap`).
   - Sidebar below 1100px: labels were `display: none`, so the icon links had no accessible name. Labels are now visually hidden but announced, each link has a tooltip and a real `href` (opens in a new tab). Phone layouts are out of scope for now (desktop first).
+- UX review against four critical user journeys (December 2026): journeys in `docs/ux/cujs/`, results and changes in `docs/ux/cuj-audit.md`. In short: invoice lines in the post dialog, focus after posting, dashboard links open filtered lists, accounting period presets, ledger grouped by account with opening balances, sortable lists with 25 rows per page, Latin names laid out correctly in Arabic cells.
 - Review round fixes (see `docs/review-findings.md`): no double post and the row takes the server's answer, the post dialog focuses "Back", the ledger hides the running balance under a partner filter, focus stays on the period button, and the Sales and Purchases period control reads "All periods".
 
 ## 4. Decisions needed
@@ -74,12 +75,13 @@ Ordered by impact.
 3. **Definitions the dashboard depends on.** What "paid", "due" and "overdue" mean in the backend (the invoice model may not store a payment status); what "segment" means (product category?); which accounts count as expenses. These must be agreed before any dashboard number is connected.
 4. **Ask Wethaq.** This is the graduation project's main deliverable: the `analytics_agent` app, the tool catalogue, the JSON Schema validator, the response contract, and an ADR. Decide the model runtime for the demo: Ollama `qwen3:8b` on `wethaq-server` (not reachable from the development machine right now), or the cloud fallback with synthetic data (off by default).
 5. **Accounting default period.** The page opens on the current month, but the test data is in October to December 2026. There is no endpoint that returns the last month with posted entries (the journal entries endpoint has no list action). Options: a backend endpoint, or scanning up to 12 months from the frontend (12 requests).
-6. **Period filter on Sales and Purchases.** The disabled control was removed; the totals cover all invoices. Decide whether the filter should become real (`date_from`, `date_to`) and whether the totals follow it.
-7. **Branch filter on invoices.** The invoice models store a branch, but the list endpoints were not checked for a branch parameter. Check the Figma design first: if there is no branch filter in the design, do not add one.
-8. **Cancelled invoices.** Hidden now. Decide whether they should have a tab.
-9. **Token storage.** The session token is kept in `localStorage` or `sessionStorage`, which a script injected into the page could read. Moving it to an httpOnly cookie needs changes in the backend and in the deployment. This is open item S4 in `review-findings.md`.
-10. **Pagination.** None of the list endpoints paginate. Fine for test data, a problem for a large company. This is backend work, in a separate PR.
-11. **Names in two languages.** The API has one name per customer, supplier, product, account and warehouse, so the page shows it in both languages. Decide whether the backend should add language-specific names.
+6. **Invoice page.** Ledger, stock movement and dashboard references open the invoice list searched for the number, because numbers repeat across branches. A read-only invoice page (`/sales/:id`) would be the better target; it needs a design.
+7. **Period filter on Sales and Purchases.** The disabled control was removed; the totals cover all invoices. Decide whether the filter should become real (`date_from`, `date_to`) and whether the totals follow it.
+8. **Branch filter on invoices.** The invoice models store a branch, but the list endpoints were not checked for a branch parameter. Check the Figma design first: if there is no branch filter in the design, do not add one.
+9. **Cancelled invoices.** Hidden now. Decide whether they should have a tab.
+10. **Token storage.** The session token is kept in `localStorage` or `sessionStorage`, which a script injected into the page could read. Moving it to an httpOnly cookie needs changes in the backend and in the deployment. This is open item S4 in `review-findings.md`.
+11. **Pagination.** None of the list endpoints paginate. Fine for test data, a problem for a large company. This is backend work, in a separate PR.
+12. **Names in two languages.** The API has one name per customer, supplier, product, account and warehouse, so the page shows it in both languages. Decide whether the backend should add language-specific names.
 
 ## 5. Not connected or not verified yet
 
@@ -87,7 +89,7 @@ Not connected:
 - Ask Wethaq (stub).
 
 Not verified:
-- A successful purchase post. It needs a purchase invoice with a line, a warehouse with stock and the accounting setup.
+- A successful purchase post. It needs a purchase invoice with a line, a warehouse with stock and the accounting setup. The post dialog's lines for purchases were checked against the API response only (no purchase drafts in the test data).
 - A user linked to a branch. The page hides the branch filter for that user, but whether the API limits warehouses and invoices to that branch was not tested with such a user.
 - Loading and empty frames on Purchases (only the error frame was checked).
 - The current sales and purchases pages on a real database with many invoices (pagination and speed).

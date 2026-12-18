@@ -67,6 +67,6 @@ function TurnBody({ turn, actions }: { turn: Turn; actions: TurnActions }) {
     case "refused":
       return <RefusedCard message={r.message} action={r.action} reason={r.reason} />;
     case "failed":
-      return <FailedCard reference={r.reference} onRetry={() => actions.onRetry(turn)} onEdit={() => actions.onEdit(turn)} />;
+      return <FailedCard reference={r.reference} unavailable={r.unavailable} onRetry={() => actions.onRetry(turn)} onEdit={() => actions.onEdit(turn)} />;
   }
 }

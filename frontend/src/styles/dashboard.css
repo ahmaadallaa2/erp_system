@@ -469,8 +469,13 @@ body { background: var(--color-page); }
 .fu-row__text { flex: 1; min-inline-size: 0; }
 .fu-row__label { font-size: var(--text-xs); color: var(--color-text-muted); }
 .fu-row__count { font-size: 24px; line-height: 28px; font-weight: 700; color: var(--color-text); }
-.fu-draft { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-block: 10px; }
-.fu-draft + .fu-draft { border-block-start: 1px solid var(--color-border-card); }
+.fu-draft { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-inline: -8px; padding: 10px 8px; border-radius: var(--radius-small); color: inherit; text-decoration: none; }
+.fu-draft:hover { background: var(--color-surface-muted); }
+.plain-list > li + li { border-block-start: 1px solid var(--color-border-card); }
+
+/* A document number that opens its list (invoice tables, ledger, stock movements). */
+.ref-link { color: var(--color-green); text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 40%, transparent); text-underline-offset: 3px; }
+.ref-link:hover { text-decoration-color: currentColor; }
 .fu-draft__name { font-size: var(--text-xs); font-weight: 500; color: var(--color-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .fu-draft__meta { font-size: 12px; color: var(--color-text-muted); }
 .fu-draft__amount { flex: none; font-size: var(--text-xs); font-weight: 700; color: var(--color-text); }

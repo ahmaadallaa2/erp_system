@@ -4,7 +4,7 @@ import { useLocation, useNavigate } from "react-router";
 import { useI18n } from "../../lib/i18n";
 import type { Session } from "../../lib/session";
 import { Sidebar } from "../../components/Sidebar";
-import { askWethaq, type AskOptions } from "./api";
+import { AskUnavailableError, askWethaq, type AskOptions } from "./api";
 import type { Candidate, Turn } from "./types";
 import { currencyUnit, formatNumber } from "./format";
 import { PREVIEW_FRAMES } from "./fixtures";
@@ -73,6 +73,7 @@ export function AskWethaqPage({ session }: { session: Session }) {
     } else if (r.outcome === "clarification") status = t("askpage.sr.clar") + " " + r.prompt;
     else if (r.outcome === "not_available") status = t("askpage.na.title");
     else if (r.outcome === "refused") status = t("askpage.refused.title");
+    else if (r.unavailable) alert = t("askpage.off.title") + " " + t("askpage.off.body");
     else alert = t("askpage.failed.title") + " " + t("askpage.failed.body");
     // Clear first, so the same message twice in a row is still read out.
     setAnnounce({ status: "", alert: "" });
@@ -147,10 +148,11 @@ export function AskWethaqPage({ session }: { session: Session }) {
     try {
       const result = await askWethaq(q, session.access, { ...options, signal: ac.signal });
       setTurn(id, { status: "done", result });
-    } catch {
+    } catch (e) {
       if (ac.signal.aborted) return; // stopped by the person
-      // The API is not wired yet, or it failed: the turn ends as a failure, never with made-up numbers.
-      setTurn(id, { status: "done", result: { outcome: "failed" } });
+      // The API is not wired yet, or it failed: the turn ends as a failure, never with made-up numbers. When the
+      // service is not there at all the page says so, instead of "try again in a moment".
+      setTurn(id, { status: "done", result: { outcome: "failed", unavailable: e instanceof AskUnavailableError } });
     }
   };
 

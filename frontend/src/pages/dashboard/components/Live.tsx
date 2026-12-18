@@ -8,6 +8,7 @@ import { Icon, type IconName } from "../../../components/Icon";
 import { Money } from "../../../components/Money";
 import { intText } from "../../../lib/format";
 import { isoDateText } from "../../invoices/lib/data";
+import { draftsHref, invoiceListHref } from "../../../lib/routes";
 import type { DashboardData, DashboardInvoice } from "../dashboardApi";
 import { CardHead } from "./CardHead";
 
@@ -54,7 +55,7 @@ function StatusBadge({ r }: { r: DashboardInvoice }) {
 
 export function LiveFollowUp({ data, loading }: { data: DashboardData; loading: boolean }) {
   const { t, lang } = useI18n();
-  const row = (label: string, count: number, action: string, to: string, icon: IconName) => (
+  const row = (label: string, count: number, action: string, to: string, icon: IconName, actionLabel: string) => (
     <li className="fu-row">
       <span className="icon-chip">
         <Icon name={icon} />
@@ -63,18 +64,23 @@ export function LiveFollowUp({ data, loading }: { data: DashboardData; loading: 
         <div className="fu-row__label">{t(label)}</div>
         <div className="fu-row__count num">{loading ? <Skel w={32} /> : intText(count)}</div>
       </div>
-      <Link className="link-btn" to={to}>
+      {/* The visible word is short ("Review"); the accessible name says what it opens. */}
+      <Link className="link-btn" to={to} aria-label={actionLabel}>
         {t(action)}
       </Link>
     </li>
   );
   const drafts = data.drafts.slice(0, 4);
+  const saleDrafts = data.drafts.filter((d) => d.kind === "sale").length;
+  const purchaseDrafts = data.drafts.length - saleDrafts;
   return (
     <section className="card" id="followup">
       <CardHead icon="list" title={t("fu.title")} subtitle={t("fu.subtitle")} />
       <ul className="fu-list">
-        {row("fu.lowStock", data.lowStock, "fu.view", "/inventory", "box")}
-        {row("fu.drafts", data.drafts.length, "fu.review", "/sales", "list")}
+        {/* Each row opens its list already filtered, not the whole list. */}
+        {row("fu.lowStock", data.lowStock, "fu.view", "/inventory?status=low", "box", t("fu.lowStock.go"))}
+        {row("fu.drafts.sale", saleDrafts, "fu.review", draftsHref("sale"), "list", t("fu.drafts.sale.go"))}
+        {row("fu.drafts.purchase", purchaseDrafts, "fu.review", draftsHref("purchase"), "cart", t("fu.drafts.purchase.go"))}
       </ul>
       <h3 className="subhead">{t("fu.latestDrafts")}</h3>
       {loading ? null : drafts.length === 0 ? (
@@ -82,16 +88,19 @@ export function LiveFollowUp({ data, loading }: { data: DashboardData; loading: 
       ) : (
         <ul className="plain-list">
           {drafts.map((d) => (
-            <li className="fu-draft" key={d.kind + (d.id ?? d.no)}>
-              <div style={{ minInlineSize: 0 }}>
-                <div className="fu-draft__name"><bdi>{d.partyName}</bdi></div>
-                <div className="fu-draft__meta">
-                  <span className="num">{d.no}</span> · {isoDateText(d.date, lang)} · {t("kind." + d.kind)}
+            <li key={d.kind + (d.id ?? d.no)}>
+              {/* The whole row opens that draft in its list, ready to review and post. */}
+              <Link className="fu-draft" to={draftsHref(d.kind, d.no)}>
+                <div style={{ minInlineSize: 0 }}>
+                  <div className="fu-draft__name"><bdi>{d.partyName}</bdi></div>
+                  <div className="fu-draft__meta">
+                    <span className="num">{d.no}</span> · {isoDateText(d.date, lang)} · {t("kind." + d.kind)}
+                  </div>
                 </div>
-              </div>
-              <div className="fu-draft__amount">
-                <Money value={d.cents / 100} />
-              </div>
+                <div className="fu-draft__amount">
+                  <Money value={d.cents / 100} />
+                </div>
+              </Link>
             </li>
           ))}
         </ul>
@@ -137,7 +146,13 @@ export function RecentInvoices({ data, loading }: { data: DashboardData; loading
             ) : (
               rows.map((r) => (
                 <tr key={r.kind + (r.id ?? r.no)}>
-                  <td className="td-no"><span className="num">{r.no}</span></td>
+                  <td className="td-no">
+                    {invoiceListHref(r.no) ? (
+                      <Link className="ref-link" to={invoiceListHref(r.no)!}><span className="num">{r.no}</span></Link>
+                    ) : (
+                      <span className="num">{r.no}</span>
+                    )}
+                  </td>
                   <td className="td-muted">{isoDateText(r.date, lang)}</td>
                   <td className="td-name"><bdi>{r.partyName}</bdi></td>
                   <td><span className={"badge badge--" + r.kind}>{t("kind." + r.kind)}</span></td>

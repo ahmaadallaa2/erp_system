@@ -134,7 +134,7 @@ export type TurnResult =
   /** Frame F. message explains why; action points to the screen that can do it. */
   | { outcome: "refused"; message: string; action?: { label: string; href: string }; reason?: "write" | "permission" }
   /** Frame G. reference identifies the trace for support. */
-  | { outcome: "failed"; reference?: string };
+  | { outcome: "failed"; reference?: string; unavailable?: boolean };
 
 export interface Turn {
   id: string;

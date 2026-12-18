@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent, type ReactNode } from "react";
-import { useNavigate } from "react-router";
+import { useNavigate, useSearchParams } from "react-router";
 import { useI18n } from "../../lib/i18n";
 import type { Session } from "../../lib/session";
 import { ApiError } from "../../lib/api";
@@ -8,11 +8,13 @@ import { PageTopbar } from "../../components/PageTopbar";
 import { Select } from "../../components/Select";
 import { Money } from "../../components/Money";
 import { TabList } from "../../components/TabList";
+import { nextSort, sortRows, type SortState } from "../../components/SortHeader";
 import { navRoute } from "../../lib/routes";
 import { foldSearch } from "../../lib/format";
 import { isoDateText, rowKey, type Invoice, type InvoiceStatus } from "./lib/data";
 import { KindProvider, type InvoiceKind } from "./lib/kind";
 import { useInvoices } from "./lib/useInvoices";
+import type { SortKey } from "./components/InvoiceTable";
 import { InvoiceTable } from "./components/InvoiceTable";
 import { InvoiceSkeleton } from "./components/InvoiceSkeleton";
 import { EmptyCard, ErrorCard, FilterChip, NoResultsCard } from "./components/InvoiceStates";
@@ -23,8 +25,11 @@ import { ResultStatus } from "./components/ResultStatus";
 import { CloseIcon, SearchIcon } from "./components/icons";
 import "./invoices.css";
 
-const PAGE_SIZE = 10;
+const PAGE_SIZE = 25;
 type Tab = "all" | InvoiceStatus;
+const TAB_IDS: readonly Tab[] = ["all", "draft", "posted"];
+/** Newest first, as the API sends the list. */
+const DEFAULT_SORT: SortState<SortKey> = { key: "date", dir: "desc" };
 
 /** The invoice list shared by the Sales and Purchases pages (Figma draws them as the same screen). */
 export function InvoiceListPage({ session, kind }: { session: Session; kind: InvoiceKind }) {
@@ -35,13 +40,23 @@ export function InvoiceListPage({ session, kind }: { session: Session; kind: Inv
   const { status, invoices, parties, setInvoices, reload } = useInvoices(kind, session.access);
   // The people shown on the rows and in the dialog are the loaded ones, so they come from the same source as the list.
   const liveKind = useMemo(() => ({ ...kind, parties }), [kind, parties]);
-  const [tab, setTab] = useState<Tab>("all");
-  const [query, setQuery] = useState("");
+  // The tab and the search live in the address too, so the dashboard and the ledger can link to a filtered list
+  // (/sales?tab=draft, /sales?q=SINV-00022) and a reload keeps what the person was looking at.
+  const [params, setParams] = useSearchParams();
+  const [tab, setTab] = useState<Tab>(() => {
+    const p = params.get("tab") as Tab | null;
+    return p && TAB_IDS.includes(p) ? p : "all";
+  });
+  const [query, setQuery] = useState(() => params.get("q") ?? "");
+  const [sort, setSort] = useState<SortState<SortKey>>(DEFAULT_SORT);
   const [customer, setCustomer] = useState("all");
   const [page, setPage] = useState(1);
   const [postKey, setPostKey] = useState<string | null>(null);
   const [toastNo, setToastNo] = useState<string | null>(null);
-  const [postError, setPostError] = useState<{ no: string; forbidden: boolean } | null>(null);
+  // Why the open dialog's post was refused. It shows inside the dialog, which stays open on the same draft.
+  const [postError, setPostError] = useState<string | null>(null);
+  // After a post the Post button is gone: this says which row position to move the focus to once the list re-renders.
+  const [focusAfterPost, setFocusAfterPost] = useState<number | null>(null);
   // Invoices whose post request is still running: their button stays but ignores clicks, so one invoice is never posted twice.
   const postingRef = useRef(new Set<string>());
   const [posting, setPosting] = useState<ReadonlySet<string>>(() => new Set());
@@ -51,11 +66,22 @@ export function InvoiceListPage({ session, kind }: { session: Session; kind: Inv
     setPosting(new Set(postingRef.current));
   };
   const searchRef = useRef<HTMLInputElement>(null);
+  // Stable, so the dialog reads the lines once per invoice and not on every render.
+  const linesOf = kind.lines;
+  const access = session.access;
+  const loadLines = useMemo(() => (linesOf ? (id: string) => linesOf(id, access) : undefined), [linesOf, access]);
   const afterRetry = useRef(false);
 
   useEffect(() => {
     document.title = t(`${ns}page.title`) + " · Wethaq";
   }, [t]);
+
+  useEffect(() => {
+    const next = new URLSearchParams();
+    if (tab !== "all") next.set("tab", tab);
+    if (query) next.set("q", query);
+    if (next.toString() !== params.toString()) setParams(next, { replace: true });
+  }, [tab, query, params, setParams]);
 
   // After "Try again" the button disappears: focus the loading notice, then the search box once the list is back.
   useEffect(() => {
@@ -103,7 +129,11 @@ export function InvoiceListPage({ session, kind }: { session: Session; kind: Inv
       return foldSearch(r.no).includes(q) || (c ? foldSearch(c.ar).includes(q) || foldSearch(c.en).includes(q) : false);
     });
   }, [invoices, customer, query, parties]);
-  const filtered = useMemo(() => (tab === "all" ? scoped : scoped.filter((r) => r.status === tab)), [scoped, tab]);
+  const partyName = useCallback((id: string) => parties.find((x) => x.id === id)?.[lang] ?? "", [parties, lang]);
+  const filtered = useMemo(() => {
+    const list = tab === "all" ? scoped : scoped.filter((r) => r.status === tab);
+    return sortRows(list, sort, (r, key) => (key === "no" ? r.no : key === "date" ? r.date : key === "party" ? partyName(r.party) : r.cents), lang);
+  }, [scoped, tab, sort, partyName, lang]);
   const tabCounts = useMemo(() => {
     const drafts = scoped.filter((r) => r.status === "draft").length;
     return { all: scoped.length, draft: drafts, posted: scoped.length - drafts };
@@ -138,15 +168,16 @@ export function InvoiceListPage({ session, kind }: { session: Session; kind: Inv
   const { pages, current, from, to, rows } = paginate(filtered, page, PAGE_SIZE);
 
   const confirmPost = async () => {
-    if (!postKey) return;
+    if (!postKey || postingRef.current.has(postKey)) return;
     const key = postKey;
-    setPostKey(null);
-    if (postingRef.current.has(key)) return;
     const row = invoices.find((r) => rowKey(r) === key);
     if (!row) return;
     const no = row.no;
+    // Where the row sits on this page, so the focus can go to the draft that takes its place.
+    const position = rows.findIndex((r) => rowKey(r) === key);
     setPostError(null);
-    // A connected row is posted on the server first. A refused post keeps the draft and says so.
+    // A connected row is posted on the server first, with the dialog still open. A refused post keeps the draft
+    // and says why in the dialog, so the person can go back or try again.
     let patch: Partial<Invoice> = {};
     if (row.id && kind.post) {
       markPosting(key, true);
@@ -154,24 +185,34 @@ export function InvoiceListPage({ session, kind }: { session: Session; kind: Inv
         patch = await kind.post(row.id, session.access);
       } catch (e) {
         markPosting(key, false);
-        setPostError({ no, forbidden: e instanceof ApiError && e.status === 403 });
+        const forbidden = e instanceof ApiError && e.status === 403;
+        // The server's reason (not enough stock, a closed period...) is what tells the person what to fix.
+        const reason = e instanceof ApiError ? e.detail ?? "" : "";
+        setPostError(forbidden ? t("sales.postForbidden", { no }) : reason ? t("sales.postRefused", { no, reason: reason.replace(/\.?$/, ".") }) : t("sales.postFailed", { no }));
         return;
       }
       markPosting(key, false);
     }
+    setPostKey(null);
     // The row takes what the server answered (date, total); its number and party stay as listed.
     setInvoices((list) => list.map((r) => (rowKey(r) === key ? { ...r, ...patch, id: r.id, no: r.no, party: r.party, status: "posted" as const } : r)));
     setToastNo(no);
-    // The Post button disappears with the row's new state. Focus goes to that row's arrow; when the row also
-    // leaves the list (the Draft tab), to the next Post button, or to the active tab if none is left.
-    window.setTimeout(() => {
-      const next =
-        document.querySelector<HTMLElement>(`[data-view="${CSS.escape(key)}"]`) ??
-        document.querySelector<HTMLElement>(".invoice-table .btn--row") ??
-        document.querySelector<HTMLElement>('.sales-tab[aria-selected="true"]');
-      next?.focus();
-    }, 0);
+    setFocusAfterPost(Math.max(position, 0));
   };
+
+  // Runs after the list has re-rendered without the posted draft's button (and after the dialog has closed and put
+  // the focus back on that button, which is now gone). Focus goes to the next draft's Post button at or after the
+  // same position, else the one before it, else the selected tab: never to the top of the page.
+  useEffect(() => {
+    if (focusAfterPost === null) return;
+    const trs = Array.from(document.querySelectorAll<HTMLTableRowElement>(".invoice-table tbody tr"));
+    const buttonAt = (i: number) => trs[i]?.querySelector<HTMLElement>(".btn--row") ?? null;
+    let target: HTMLElement | null = null;
+    for (let i = focusAfterPost; i < trs.length && !target; i++) target = buttonAt(i);
+    for (let i = Math.min(focusAfterPost, trs.length) - 1; i >= 0 && !target; i--) target = buttonAt(i);
+    (target ?? document.querySelector<HTMLElement>('.sales-tab[aria-selected="true"]'))?.focus();
+    setFocusAfterPost(null);
+  }, [focusAfterPost, invoices]);
 
   const skipToMain = (e: MouseEvent<HTMLAnchorElement>) => {
     e.preventDefault();
@@ -334,7 +375,6 @@ export function InvoiceListPage({ session, kind }: { session: Session; kind: Inv
             </div>
           )}
 
-          {postError && <p className="sales-post-error" role="alert">{t(postError.forbidden ? "sales.postForbidden" : "sales.postFailed", { no: postError.no })}</p>}
           {loading && <InvoiceSkeleton />}
           {failed && <ErrorCard onRetry={retry} />}
           {empty && <EmptyCard />}
@@ -370,7 +410,20 @@ export function InvoiceListPage({ session, kind }: { session: Session; kind: Inv
 
           {status === "ready" && !empty && !noResults && (
             <>
-              <InvoiceTable rows={rows} onPost={setPostKey} posting={posting} fill={pages > 1} />
+              <InvoiceTable
+                rows={rows}
+                onPost={(key) => {
+                  setPostError(null);
+                  setPostKey(key);
+                }}
+                posting={posting}
+                sort={sort}
+                onSort={(key) => {
+                  // Dates and totals read best largest first; numbers and names from the start.
+                  setSort((s) => nextSort(s, key, key === "date" || key === "total" ? "desc" : "asc"));
+                  setPage(1);
+                }}
+              />
 
               <Pager info={t("sales.showing", { from, to, total: filtered.length })} current={current} pages={pages} onGo={setPage} />
             </>
@@ -380,7 +433,17 @@ export function InvoiceListPage({ session, kind }: { session: Session; kind: Inv
         {toastNo && <PostToast invoiceNo={toastNo} onClose={closeToast} />}
       </div>
 
-      <PostDialog invoice={post} onConfirm={confirmPost} onCancel={() => setPostKey(null)} />
+      <PostDialog
+        invoice={post}
+        loadLines={loadLines}
+        busy={postKey !== null && posting.has(postKey)}
+        error={postError}
+        onConfirm={confirmPost}
+        onCancel={() => {
+          setPostKey(null);
+          setPostError(null);
+        }}
+      />
     </div>
     </KindProvider>
   );

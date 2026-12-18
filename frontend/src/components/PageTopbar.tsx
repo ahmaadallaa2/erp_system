@@ -3,7 +3,6 @@ import { useI18n } from "../lib/i18n";
 import type { Lang } from "../lib/types";
 import iconCheck from "./assets/icon-check.svg";
 import iconChevDown from "./assets/icon-chevdown.svg";
-import userAvatar from "./assets/user-avatar.svg";
 import "./page-topbar.css";
 
 const LANGS: Lang[] = ["ar", "en"];
@@ -123,7 +122,10 @@ function LanguageMenu() {
   );
 }
 
-/** Top bar (Figma "Shell/TopBar"): title at the start, branch, language and avatar at the end. */
+/**
+ * Top bar (Figma "Shell/TopBar"): title at the start, branch and language at the end. The Figma avatar is left out:
+ * the signed-in user is already in the sidebar's user card, and a picture that opens nothing reads as a button.
+ */
 export function PageTopbar({ title, icon, wholeCompany }: { title: string; icon: string; wholeCompany: boolean }) {
   const { t } = useI18n();
   return (
@@ -136,13 +138,11 @@ export function PageTopbar({ title, icon, wholeCompany }: { title: string; icon:
       </div>
       <div className="ask-topbar__controls">
         {/* The scope comes from the signed-in user (JWT): the whole company, or the user's own branch.
-            It is a label, not a control, until switching scope exists. */}
+            It is a label, not a control, until switching scope exists, so it has no menu arrow. */}
         <div className="ask-topbar__btn ask-topbar__scope">
           <span>{t("topbar.branch")} {t(wholeCompany ? "branch.all" : "askpage.scope.own")}</span>
-          <img src={iconChevDown} width={16} height={16} alt="" />
         </div>
         <LanguageMenu />
-        <img className="ask-topbar__avatar" src={userAvatar} width={36} height={36} alt="" />
       </div>
     </header>
   );

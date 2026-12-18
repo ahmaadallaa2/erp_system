@@ -25,6 +25,8 @@ export function Pager({ info, current, pages, onGo }: Props) {
   return (
     <div className="sales-pager">
       <p className="sales-pager__info">{info}</p>
+      {/* One page: the count is enough, the buttons would all be dead. */}
+      {pages > 1 && (
       <nav className="sales-pager__nav" aria-label={t("sales.pager")}>
         <button type="button" className="pg pg--text" disabled={current <= 1} onClick={() => go(current - 1)}>{t("sales.prev")}</button>
         {numbers.map((n) =>
@@ -45,12 +47,13 @@ export function Pager({ info, current, pages, onGo }: Props) {
         )}
         <button type="button" className="pg pg--text" disabled={current >= pages} onClick={() => go(current + 1)}>{t("sales.next")}</button>
       </nav>
+      )}
     </div>
   );
 }
 
 /** The slice of `list` on page `page`, plus the numbers the pager needs. */
-export function paginate<T>(list: T[], page: number, size = 10) {
+export function paginate<T>(list: T[], page: number, size = 25) {
   const pages = Math.max(1, Math.ceil(list.length / size));
   const current = Math.min(page, pages);
   const from = list.length ? (current - 1) * size + 1 : 0;

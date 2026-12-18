@@ -21,13 +21,14 @@ import {
   EMPTY_REPORTS,
   UNBALANCED,
   isEmptyReports,
+  ledgerGroups,
   ledgerTotals,
-  monthEndLabel,
-  monthLabel,
   partnerKey,
+  periodEndLabel,
+  periodLabel,
   periodOf,
+  periodOptions,
   previewUnbalanced,
-  recentPeriods,
   statementTotals,
   trialTotals,
   type Period,
@@ -77,7 +78,7 @@ export function AccountingPage({ session }: { session: Session }) {
   const [tab, setTab] = useState<Tab>("trial");
   const [period, setPeriod] = useState<Period>(() => periodOf(new Date()));
   const access = session.access;
-  // The four reports of the chosen month load together; picking another month loads them again.
+  // The four reports of the chosen period load together; picking another period loads them again.
   const load = useCallback(() => (previewUnbalanced() ? Promise.resolve(UNBALANCED) : loadReports(access, period)), [access, period]);
   const { status, data: reports, forbidden, reload } = useRemote(load, EMPTY_REPORTS);
   const [account, setAccount] = useState("all");
@@ -108,6 +109,7 @@ export function AccountingPage({ session }: { session: Session }) {
   const trial = useMemo(() => trialTotals(reports.trial), [reports]);
   const stmt = useMemo(() => statementTotals(reports), [reports]);
   const gl = useMemo(() => ledgerTotals(ledger), [ledger]);
+  const groups = useMemo(() => ledgerGroups(ledger, reports.opening), [ledger, reports]);
   const noResults = status === "ready" && !empty && tab === "ledger" && ledger.length === 0;
   // A balance sheet is cumulative, so its empty state talks about a date, not a period.
   const emptyTitleKey = tab === "balance" ? "acc.empty.titleAsOf" : "acc.empty.title";
@@ -203,7 +205,19 @@ export function AccountingPage({ session }: { session: Session }) {
     ];
   })();
 
-  const periodOptions = recentPeriods().map((p) => ({ value: p, label: tab === "balance" ? monthEndLabel(p, lang) : monthLabel(p, lang) }));
+  // The balance sheet is a position on a date, so its menu names each period by its last day. Periods that end on the
+  // same day (Q4 and December) would then read the same, so only one of them is listed: the chosen one if it is among them.
+  const periodChoices = (() => {
+    const all = periodOptions().map((p) => ({ value: p, label: tab === "balance" ? periodEndLabel(p, lang) : periodLabel(p, lang) }));
+    if (tab !== "balance") return all;
+    const chosen = all.find((o) => o.value === period)?.label;
+    const seen = new Set<string>();
+    return all.filter((o) => {
+      if (seen.has(o.label) || (o.label === chosen && o.value !== period)) return false;
+      seen.add(o.label);
+      return true;
+    });
+  })();
   // Each list only offers values that still have lines under the other filter, so a pick never ends in an empty result.
   const accountNames = new Map(reports.ledger.map((r) => [r.account, r.accountName[lang]]));
   const partnerNames = new Map(reports.ledger.flatMap((r) => (r.partner ? [[partnerKey(r), r.partner[lang]] as const] : [])));
@@ -238,7 +252,7 @@ export function AccountingPage({ session }: { session: Session }) {
           loading={loading}
         />
       );
-    return <LedgerTable rows={loading ? null : ledger} loading={loading} showRunning={partner === "all"} />;
+    return <LedgerTable groups={loading ? null : groups} loading={loading} showRunning={partner === "all"} />;
   })();
 
   return (
@@ -281,7 +295,7 @@ export function AccountingPage({ session }: { session: Session }) {
           <div className={"sales-filters" + (loading ? " is-loading" : "")}>
             <Select
               value={period}
-              options={periodOptions}
+              options={periodChoices}
               onChange={(v) => { setPeriod(v as Period); setAccount("all"); setPartner("all"); }}
               label={t(tab === "balance" ? "acc.asof" : "acc.period")}
               ariaLabel={t(tab === "balance" ? "acc.asof" : "acc.period")}

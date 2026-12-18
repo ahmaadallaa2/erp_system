@@ -3,6 +3,9 @@ import { moneyText, currencyLabel } from "../../../lib/format";
 import { isoDateText, rowKey, type Invoice } from "../lib/data";
 import { useKind } from "../lib/kind";
 import { CheckIcon, PencilIcon } from "./icons";
+import { SortHeader, type SortState } from "../../../components/SortHeader";
+
+export type SortKey = "no" | "date" | "party" | "total";
 
 interface Props {
   rows: Invoice[];
@@ -10,12 +13,12 @@ interface Props {
   onPost: (key: string) => void;
   /** Keys of the invoices being posted right now. */
   posting?: ReadonlySet<string>;
-  /** More than one page: keep the full height so the pager does not move. */
-  fill?: boolean;
+  sort: SortState<SortKey>;
+  onSort: (key: SortKey) => void;
 }
 
 /** The invoices table (Figma "Invoices table"): drafts have a Post button, posted ones an arrow to the invoice. */
-export function InvoiceTable({ rows, onPost, posting, fill }: Props) {
+export function InvoiceTable({ rows, onPost, posting, sort, onSort }: Props) {
   const { t, lang } = useI18n();
   const { ns, parties } = useKind();
   const name = (id: string) => {
@@ -24,7 +27,7 @@ export function InvoiceTable({ rows, onPost, posting, fill }: Props) {
   };
 
   return (
-    <div className={"invoice-table" + (fill ? " invoice-table--fill" : "")}>
+    <div className="invoice-table">
       <table aria-label={t(`${ns}page.title`)}>
         <colgroup>
           <col className="col-no" />
@@ -36,11 +39,11 @@ export function InvoiceTable({ rows, onPost, posting, fill }: Props) {
         </colgroup>
         <thead>
           <tr>
-            <th scope="col">{t("sales.c.no")}</th>
-            <th scope="col">{t("sales.c.date")}</th>
-            <th scope="col">{t(`${ns}.c.customer`)}</th>
+            <SortHeader label={t("sales.c.no")} column="no" sort={sort} onSort={onSort} />
+            <SortHeader label={t("sales.c.date")} column="date" sort={sort} onSort={onSort} />
+            <SortHeader label={t(`${ns}.c.customer`)} column="party" sort={sort} onSort={onSort} />
             <th scope="col">{t("sales.c.status")}</th>
-            <th scope="col" className="num-col">{t("sales.c.total")} ({currencyLabel(t)})</th>
+            <SortHeader label={`${t("sales.c.total")} (${currencyLabel(t)})`} column="total" sort={sort} onSort={onSort} className="num-col" />
             <th scope="col"><span className="sr-only">{t("sales.c.actions")}</span></th>
           </tr>
         </thead>
@@ -49,7 +52,8 @@ export function InvoiceTable({ rows, onPost, posting, fill }: Props) {
             <tr key={rowKey(r)}>
               <th scope="row" className="cell-no"><span className="num">{r.no}</span></th>
               <td className="cell-date">{isoDateText(r.date, lang)}</td>
-              <td>{name(r.party)}</td>
+              {/* dir="auto": a Latin name is laid out and cut ("…") at its own end, not at its start. */}
+              <td className="cell-bidi" dir="auto" title={name(r.party)}>{name(r.party)}</td>
               <td>
                 {r.status === "posted" ? (
                   <span className="status status--posted"><CheckIcon />{t("sales.s.posted")}</span>

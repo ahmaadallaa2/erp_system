@@ -61,41 +61,83 @@ export interface Reports {
   income: { income: Line[]; expenses: Line[] };
   balance: { assets: Line[]; liabilities: Line[]; equity: Line[] };
   ledger: LedgerLine[];
+  /**
+   * Each account's balance on the day before the period starts, in cents, signed by its natural side (as the ledger's
+   * running balance is). The ledger endpoint starts every running balance at zero on the first day of the period,
+   * so the page adds this to it. An account missing here had no entries before the period.
+   */
+  opening: Record<string, number>;
 }
 
-/** A month as YYYY-MM. */
+/**
+ * A reporting period, as a key: "2026-12" (a month), "2026-Q4" (a quarter), "2026-YTD" (the year to date) or
+ * "2025-Y" (a whole year). Years are calendar years: the API has no fiscal-year endpoint yet.
+ */
 export type Period = string;
+
+const pad = (n: number) => String(n).padStart(2, "0");
+const iso = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 
 /** The month of a date, as YYYY-MM. */
 export function periodOf(d: Date): Period {
-  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0");
+  return d.getFullYear() + "-" + pad(d.getMonth() + 1);
 }
 
-/** The current month and the 11 before it, newest first. */
-export function recentPeriods(now = new Date()): Period[] {
-  return Array.from({ length: 12 }, (_, i) => periodOf(new Date(now.getFullYear(), now.getMonth() - i, 1)));
+/**
+ * The periods the menu offers, most used first: the year to date, the current quarter and the three before it,
+ * last year, then the current month and the 11 before it.
+ */
+export function periodOptions(now = new Date()): Period[] {
+  const y = now.getFullYear();
+  const q = Math.floor(now.getMonth() / 3); // 0..3
+  const quarters = Array.from({ length: 4 }, (_, i) => {
+    const n = q - i;
+    return n >= 0 ? `${y}-Q${n + 1}` : `${y - 1}-Q${n + 5}`;
+  });
+  const months = Array.from({ length: 12 }, (_, i) => periodOf(new Date(y, now.getMonth() - i, 1)));
+  return [`${y}-YTD`, ...quarters, `${y - 1}-Y`, ...months];
 }
 
-/** First and last day of a month, as YYYY-MM-DD (the filters of the report endpoints). */
-export function periodRange(p: Period): { start: string; end: string } {
-  const [y, m] = p.split("-").map(Number);
-  const last = new Date(y, m, 0).getDate();
-  return { start: `${p}-01`, end: `${p}-${String(last).padStart(2, "0")}` };
+/** First and last day of a period, as YYYY-MM-DD (the filters of the report endpoints). The year to date ends today. */
+export function periodRange(p: Period, now = new Date()): { start: string; end: string } {
+  const [ys, rest] = p.split("-");
+  const y = Number(ys);
+  if (rest === "YTD") return { start: `${y}-01-01`, end: iso(now) };
+  if (rest === "Y") return { start: `${y}-01-01`, end: `${y}-12-31` };
+  if (rest.startsWith("Q")) {
+    const first = (Number(rest.slice(1)) - 1) * 3; // month index 0, 3, 6, 9
+    return { start: `${y}-${pad(first + 1)}-01`, end: iso(new Date(y, first + 3, 0)) };
+  }
+  const m = Number(rest);
+  return { start: `${y}-${pad(m)}-01`, end: iso(new Date(y, m, 0)) };
+}
+
+/** The day before a YYYY-MM-DD date: the end of the opening balance. */
+export function dayBefore(isoDate: string): string {
+  const [y, m, d] = isoDate.split("-").map(Number);
+  return iso(new Date(y, m - 1, d - 1));
 }
 
 const MONTH = { ar: new Intl.DateTimeFormat("ar-EG-u-nu-latn", { month: "long", year: "numeric" }), en: new Intl.DateTimeFormat("en-US", { month: "long", year: "numeric" }) };
-const LAST_DAY = { ar: new Intl.DateTimeFormat("ar-EG-u-nu-latn", { day: "numeric", month: "long", year: "numeric" }), en: new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric" }) };
+const DAY = { ar: new Intl.DateTimeFormat("ar-EG-u-nu-latn", { day: "numeric", month: "long", year: "numeric" }), en: new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric" }) };
+const QUARTER_AR = ["الربع الأول", "الربع الثاني", "الربع الثالث", "الربع الرابع"];
 
-/** "October 2026" / "أكتوبر 2026". */
-export function monthLabel(p: Period, lang: "ar" | "en"): string {
-  const [y, m] = p.split("-").map(Number);
-  return MONTH[lang].format(new Date(y, m - 1, 1));
+/** "October 2026", "Q4 2026", "2026 to date", "Year 2025" (and the Arabic). */
+export function periodLabel(p: Period, lang: "ar" | "en"): string {
+  const [ys, rest] = p.split("-");
+  if (rest === "YTD") return lang === "ar" ? `من بداية ${ys} حتى اليوم` : `${ys} to date`;
+  if (rest === "Y") return lang === "ar" ? `سنة ${ys} كاملة` : `Full year ${ys}`;
+  if (rest.startsWith("Q")) {
+    const n = Number(rest.slice(1));
+    return lang === "ar" ? `${QUARTER_AR[n - 1]} ${ys}` : `Q${n} ${ys}`;
+  }
+  return MONTH[lang].format(new Date(Number(ys), Number(rest) - 1, 1));
 }
 
-/** The last day of the month, for the balance sheet ("31 Oct 2026"). */
-export function monthEndLabel(p: Period, lang: "ar" | "en"): string {
-  const [y, m] = p.split("-").map(Number);
-  return LAST_DAY[lang].format(new Date(y, m, 0));
+/** The period's last day, for the balance sheet ("31 Oct 2026"); the year to date ends today. */
+export function periodEndLabel(p: Period, lang: "ar" | "en"): string {
+  const [y, m, d] = periodRange(p).end.split("-").map(Number);
+  return DAY[lang].format(new Date(y, m - 1, d));
 }
 
 interface Account {
@@ -186,6 +228,7 @@ function toTrial(groups: Group[]): TrialGroup[] {
 }
 
 const SAMPLE_REPORTS: Reports = {
+  opening: {},
   trial: toTrial(TRIAL_NET),
   income: { income: INCOME, expenses: EXPENSES },
   balance: {
@@ -211,6 +254,7 @@ const SAMPLE_REPORTS: Reports = {
 };
 
 export const EMPTY_REPORTS: Reports = {
+  opening: {},
   trial: [],
   income: { income: [], expenses: [] },
   balance: { assets: [], liabilities: [], equity: [] },
@@ -254,6 +298,44 @@ export function statementTotals(r: Reports) {
   const assets = sum(r.balance.assets);
   const liabilitiesAndEquity = sum(r.balance.liabilities) + sum(r.balance.equity);
   return { income, expenses, net: income - expenses, assets, liabilitiesAndEquity, balanced: assets === liabilitiesAndEquity };
+}
+
+/** The ledger rows of one account, with the balances that frame them. */
+export interface LedgerGroup {
+  account: string;
+  accountName: Bilingual;
+  /** Balance on the day before the period. */
+  openingCents: number;
+  rows: LedgerLine[];
+  /** Balance at the end of the period: the opening balance plus the period's movements. */
+  closingCents: number;
+}
+
+/**
+ * The ledger grouped by account, accounts by code, rows in date order within each. A running balance only means
+ * something within one account, so it is never shown across a mix of accounts. Running balances here include the
+ * opening balance; the API's start at zero on the period's first day.
+ */
+export function ledgerGroups(rows: LedgerLine[], opening: Record<string, number>): LedgerGroup[] {
+  const byAccount = new Map<string, LedgerLine[]>();
+  for (const r of rows) {
+    const list = byAccount.get(r.account);
+    if (list) list.push(r);
+    else byAccount.set(r.account, [r]);
+  }
+  return [...byAccount.entries()]
+    .sort(([a], [b]) => a.localeCompare(b, "en", { numeric: true }))
+    .map(([account, list]) => {
+      const openingCents = opening[account] ?? 0;
+      const withOpening = list.map((r) => ({ ...r, runningCents: openingCents + r.runningCents }));
+      return {
+        account,
+        accountName: list[0].accountName,
+        openingCents,
+        rows: withOpening,
+        closingCents: withOpening[withOpening.length - 1].runningCents,
+      };
+    });
 }
 
 export function ledgerTotals(rows: LedgerLine[]) {

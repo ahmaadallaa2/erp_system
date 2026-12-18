@@ -4,6 +4,17 @@ import { isoDateText } from "../../invoices/lib/data";
 import { CheckIcon } from "../../invoices/components/icons";
 import type { Balance, Movement, MoveType, Named, StockStatus } from "../inventoryData";
 import { InIcon, OutIcon, TransferIcon, WarnIcon, XIcon } from "./icons";
+import { Link } from "react-router";
+import { SortHeader, type SortState } from "../../../components/SortHeader";
+import { invoiceListHref } from "../../../lib/routes";
+
+export type BalanceSort = "name" | "code" | "qty" | "value";
+export type MoveSort = "no" | "date";
+
+/** A header that sorts when the table has rows, and a plain one while the placeholders show. */
+function Head<K extends string>({ label, column, sort, onSort, className }: { label: string; column: K; sort: SortState<K>; onSort?: (k: K) => void; className?: string }) {
+  return onSort ? <SortHeader label={label} column={column} sort={sort} onSort={onSort} className={className} /> : <th scope="col" className={className}>{label}</th>;
+}
 
 const SKELETON_ROWS = 10;
 
@@ -20,10 +31,10 @@ function TypeBadge({ type }: { type: MoveType }) {
 }
 
 /** Frame A: item balances. `rows` null draws the loading placeholders (frame C). */
-export function BalancesTable({ rows, places, fill }: { rows: Balance[] | null; places?: Record<string, Named>; fill?: boolean }) {
+export function BalancesTable({ rows, places, sort, onSort }: { rows: Balance[] | null; places?: Record<string, Named>; sort: SortState<BalanceSort>; onSort?: (k: BalanceSort) => void }) {
   const { t, lang } = useI18n();
   return (
-    <div className={"invoice-table inv-table" + (fill ? " invoice-table--fill" : "")} aria-busy={rows ? undefined : true}>
+    <div className="invoice-table inv-table" aria-busy={rows ? undefined : true}>
       <table aria-label={t("inv.tab.balances")}>
         <colgroup>
           <col />
@@ -35,23 +46,23 @@ export function BalancesTable({ rows, places, fill }: { rows: Balance[] | null; 
         </colgroup>
         <thead>
           <tr>
-            <th scope="col">{t("inv.c.item")}</th>
-            <th scope="col">{t("inv.c.code")}</th>
+            <Head label={t("inv.c.item")} column="name" sort={sort} onSort={onSort} />
+            <Head label={t("inv.c.code")} column="code" sort={sort} onSort={onSort} />
             <th scope="col">{t("inv.c.branch")}</th>
             <th scope="col">{t("inv.c.status")}</th>
-            <th scope="col" className="num-col">{t("inv.c.qty")}</th>
-            <th scope="col" className="num-col cell-end">{t("inv.c.value")} ({currencyLabel(t)})</th>
+            <Head label={t("inv.c.qty")} column="qty" sort={sort} onSort={onSort} className="num-col" />
+            <Head label={`${t("inv.c.value")} (${currencyLabel(t)})`} column="value" sort={sort} onSort={onSort} className="num-col cell-end" />
           </tr>
         </thead>
         {rows ? (
           <tbody>
             {rows.map((r) => (
               <tr key={r.id}>
-                <th scope="row" className="cell-item" title={r.name[lang]}>{r.name[lang]}</th>
+                <th scope="row" className="cell-item cell-bidi" dir="auto" title={r.name[lang]}>{r.name[lang]}</th>
                 <td className="cell-muted"><span className="num">{r.code}</span></td>
-                <td title={places?.[r.branch]?.[lang]}>{places?.[r.branch]?.[lang] ?? <span aria-hidden="true">—</span>}</td>
+                <td className="cell-bidi" dir="auto" title={places?.[r.branch]?.[lang]}>{places?.[r.branch]?.[lang] ?? <span aria-hidden="true">—</span>}</td>
                 <td><StockBadge status={r.status} /></td>
-                <td className="num-col"><span className="num">{r.qty.toLocaleString("en-US")}</span> {r.unit[lang]}</td>
+                <td className="num-col"><span className="num">{r.qty.toLocaleString("en-US")}</span> <bdi>{r.unit[lang]}</bdi></td>
                 <td className="num-col cell-end"><span className="num">{moneyText(r.valueCents / 100)}</span></td>
               </tr>
             ))}
@@ -76,10 +87,10 @@ export function BalancesTable({ rows, places, fill }: { rows: Balance[] | null; 
 }
 
 /** Frame B: stock movements. Transfers show "from → to"; the arrow follows the reading direction. */
-export function MovementsTable({ rows, places, fill }: { rows: Movement[] | null; places?: Record<string, Named>; fill?: boolean }) {
+export function MovementsTable({ rows, places, sort, onSort }: { rows: Movement[] | null; places?: Record<string, Named>; sort: SortState<MoveSort>; onSort?: (k: MoveSort) => void }) {
   const { t, lang } = useI18n();
   return (
-    <div className={"invoice-table inv-table" + (fill ? " invoice-table--fill" : "")} aria-busy={rows ? undefined : true}>
+    <div className="invoice-table inv-table" aria-busy={rows ? undefined : true}>
       <table aria-label={t("inv.tab.moves")}>
         <colgroup>
           <col className="col-move" />
@@ -91,8 +102,8 @@ export function MovementsTable({ rows, places, fill }: { rows: Movement[] | null
         </colgroup>
         <thead>
           <tr>
-            <th scope="col">{t("inv.c.no")}</th>
-            <th scope="col">{t("sales.c.date")}</th>
+            <Head label={t("inv.c.no")} column="no" sort={sort} onSort={onSort} />
+            <Head label={t("sales.c.date")} column="date" sort={sort} onSort={onSort} />
             <th scope="col">{t("inv.c.type")}</th>
             <th scope="col">{t("inv.c.branch")}</th>
             <th scope="col" className="num-col">{t("inv.c.items")}</th>
@@ -119,7 +130,11 @@ export function MovementsTable({ rows, places, fill }: { rows: Movement[] | null
                 <td className="num-col"><span className="num">{r.items}</span></td>
                 <td className="num-col cell-end">
                   {r.ref ? (
-                    <span className="num">{r.ref}</span>
+                    invoiceListHref(r.ref) ? (
+                      <Link className="ref-link" to={invoiceListHref(r.ref)!}><span className="num">{r.ref}</span></Link>
+                    ) : (
+                      <span className="num">{r.ref}</span>
+                    )
                   ) : (
                     <>
                       <span aria-hidden="true">—</span>

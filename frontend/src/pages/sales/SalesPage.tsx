@@ -4,6 +4,7 @@ import { InvoiceListPage } from "../invoices/InvoiceListPage";
 import type { InvoiceKind } from "../invoices/lib/kind";
 import { CUSTOMERS, SAMPLE_SALES } from "./salesData";
 import { loadSales, postSalesInvoice } from "./salesApi";
+import { loadInvoiceLines } from "../invoices/lib/lines";
 
 const SALES: InvoiceKind = {
   ns: "sales",
@@ -12,6 +13,7 @@ const SALES: InvoiceKind = {
   sample: SAMPLE_SALES,
   load: loadSales,
   post: postSalesInvoice,
+  lines: (id, access) => loadInvoiceLines("sales", id, access),
 };
 
 export function SalesPage({ session }: { session: Session }) {

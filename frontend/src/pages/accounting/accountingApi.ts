@@ -1,5 +1,5 @@
 import { apiRequest } from "../../lib/api";
-import { periodRange, type Bilingual, type LedgerLine, type Line, type Period, type Reports, type SectionType, type TrialGroup } from "./accountingData";
+import { dayBefore, periodRange, type Bilingual, type LedgerLine, type Line, type Period, type Reports, type SectionType, type TrialGroup } from "./accountingData";
 
 /** Decimal strings from the API, as cents. */
 const cents = (v: string): number => Math.round(Number(v) * 100);
@@ -94,17 +94,30 @@ function ledgerLines(rows: ApiLedgerRow[]): LedgerLine[] {
   }));
 }
 
-/** The four reports of a month, loaded together so the page shows one state for all of them. */
+/**
+ * Each account's balance at the end of the opening report. The API signs `balance` by the account's normal balance,
+ * the same sign as the ledger's running balance (GeneralLedgerReportService), so the two add up, contra accounts too.
+ */
+function openingBalances(report: ApiTrialBalance): Record<string, number> {
+  const opening: Record<string, number> = {};
+  for (const section of report.sections) for (const a of section.accounts) opening[a.code] = cents(a.balance);
+  return opening;
+}
+
+/** The four reports of a period, loaded together so the page shows one state for all of them. */
 export async function loadReports(access: string, period: Period): Promise<Reports> {
   const { start, end } = periodRange(period);
   const query = `?start_date=${start}&end_date=${end}`;
-  const [trial, income, balance, ledger] = await Promise.all([
+  const [trial, income, balance, ledger, before] = await Promise.all([
     apiRequest<ApiTrialBalance>("/accounting/reports/trial-balance/" + query, access),
     apiRequest<ApiIncomeStatement>("/accounting/reports/income-statement/" + query, access),
     apiRequest<ApiBalanceSheet>("/accounting/reports/balance-sheet/" + query, access),
     apiRequest<ApiLedgerRow[]>("/accounting/reports/general-ledger/" + query, access),
+    // Everything up to the day before the period: the ledger's opening balances.
+    apiRequest<ApiTrialBalance>("/accounting/reports/trial-balance/?end_date=" + dayBefore(start), access),
   ]);
   return {
+    opening: openingBalances(before),
     trial: trialGroups(trial),
     income: { income: lines(income.income), expenses: lines(income.expenses) },
     balance: {
