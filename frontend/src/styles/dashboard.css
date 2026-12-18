@@ -733,10 +733,6 @@ td.td-amount { font-weight: 700; white-space: nowrap; }
 }
 
 @media (max-width: 640px) {
-  /* Phone: logo and account on the first row, the whole nav on its own full-width row below, so every item shows. */
-  .sidebar { flex-wrap: wrap; row-gap: 8px; }
-  .nav { order: 3; flex: 1 0 100%; justify-content: space-between; }
-  .nav-group { display: contents; }
   .kpis { grid-template-columns: minmax(0, 1fr); }
   .card { padding: 16px; }
   .bchart { block-size: 260px; }
