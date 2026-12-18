@@ -76,12 +76,32 @@ export function InvoiceListPage({ session, kind }: { session: Session; kind: Inv
     document.title = t(`${ns}page.title`) + " · Wethaq";
   }, [t]);
 
+  // Other parameters (the development ?preview=) are kept. When the address changes from outside (Back, Forward, a
+  // link), the state follows it.
+  const urlTab = params.get("tab");
+  const urlQuery = params.get("q") ?? "";
+  const stateRef = useRef({ tab, query });
+  stateRef.current = { tab, query };
   useEffect(() => {
-    const next = new URLSearchParams();
+    const nextTab: Tab = urlTab && TAB_IDS.includes(urlTab as Tab) ? (urlTab as Tab) : "all";
+    if (nextTab !== stateRef.current.tab) {
+      setTab(nextTab);
+      setPage(1);
+    }
+    if (urlQuery !== stateRef.current.query) {
+      setQuery(urlQuery);
+      setPage(1);
+    }
+  }, [urlTab, urlQuery]);
+  useEffect(() => {
+    const next = new URLSearchParams(params);
     if (tab !== "all") next.set("tab", tab);
+    else next.delete("tab");
     if (query) next.set("q", query);
+    else next.delete("q");
     if (next.toString() !== params.toString()) setParams(next, { replace: true });
-  }, [tab, query, params, setParams]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only a change of the page's own state writes the address
+  }, [tab, query]);
 
   // After "Try again" the button disappears: focus the loading notice, then the search box once the list is back.
   useEffect(() => {
@@ -187,7 +207,9 @@ export function InvoiceListPage({ session, kind }: { session: Session; kind: Inv
         markPosting(key, false);
         const forbidden = e instanceof ApiError && e.status === 403;
         // The server's reason (not enough stock, a closed period...) is what tells the person what to fix.
-        const reason = e instanceof ApiError ? e.detail ?? "" : "";
+        // Only when it is written in the page language: a server sentence in English inside an Arabic message is worse than none.
+        const detail = e instanceof ApiError ? e.detail ?? "" : "";
+        const reason = (lang === "ar" ? /[\u0600-\u06FF]/ : /^[^\u0600-\u06FF]*$/).test(detail) ? detail : "";
         setPostError(forbidden ? t("sales.postForbidden", { no }) : reason ? t("sales.postRefused", { no, reason: reason.replace(/\.?$/, ".") }) : t("sales.postFailed", { no }));
         return;
       }

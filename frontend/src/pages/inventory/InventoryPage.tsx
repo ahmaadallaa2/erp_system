@@ -59,13 +59,18 @@ export function InventoryPage({ session }: { session: Session }) {
     document.title = t("inventorypage.title") + " · Wethaq";
   }, [t]);
 
+  // Other parameters (the development ?preview=) are kept.
   useEffect(() => {
-    const next = new URLSearchParams();
+    const next = new URLSearchParams(params);
     if (tab !== "balances") next.set("tab", tab);
+    else next.delete("tab");
     if (query) next.set("q", query);
+    else next.delete("q");
     if (kind !== "all") next.set("status", kind);
+    else next.delete("status");
     if (next.toString() !== params.toString()) setParams(next, { replace: true });
-  }, [tab, query, kind, params, setParams]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only a change of the page's own state writes the address
+  }, [tab, query, kind]);
 
   useEffect(() => {
     if (!afterRetry.current) return;

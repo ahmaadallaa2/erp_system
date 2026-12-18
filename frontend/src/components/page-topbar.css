@@ -47,7 +47,6 @@
 .ask-topbar__btn:hover { background: var(--color-surface-muted); }
 .ask-topbar__btn[aria-disabled="true"] { cursor: default; }
 .ask-topbar__btn[aria-disabled="true"]:hover { background: transparent; }
-.ask-topbar__avatar { flex: none; }
 
 .ask-topbar { position: sticky; inset-block-start: 0; z-index: 6; }
 /* Content scrolls under the bar: once the page moves, a hairline shows where the bar ends. */

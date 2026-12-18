@@ -64,10 +64,12 @@ export function LiveFollowUp({ data, loading }: { data: DashboardData; loading: 
         <div className="fu-row__label">{t(label)}</div>
         <div className="fu-row__count num">{loading ? <Skel w={32} /> : intText(count)}</div>
       </div>
-      {/* The visible word is short ("Review"); the accessible name says what it opens. */}
-      <Link className="link-btn" to={to} aria-label={actionLabel}>
-        {t(action)}
-      </Link>
+      {/* The visible word is short ("Review"); the accessible name says what it opens. Nothing to open at zero. */}
+      {!loading && count > 0 && (
+        <Link className="link-btn" to={to} aria-label={actionLabel}>
+          {t(action)}
+        </Link>
+      )}
     </li>
   );
   const drafts = data.drafts.slice(0, 4);

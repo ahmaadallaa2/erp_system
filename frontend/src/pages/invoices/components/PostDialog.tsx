@@ -19,6 +19,8 @@ interface Props {
 }
 
 type LinesState = { status: "loading" } | { status: "ready"; lines: InvoiceLine[] } | { status: "error" };
+/** The state belongs to one invoice: a state left over from another invoice counts as loading. */
+type Tagged = { id: string | null; state: LinesState };
 
 const QTY = new Intl.NumberFormat("en-US", { maximumFractionDigits: 3 });
 
@@ -35,16 +37,17 @@ export function PostDialog({ invoice, loadLines, busy, error, onConfirm, onCance
   const party = invoice ? parties.find((x) => x.id === invoice.party)?.[lang] ?? t("sales.deletedParty") : "";
   const ref = useRef<HTMLDialogElement>(null);
   const backRef = useRef<HTMLButtonElement>(null);
-  const [lines, setLines] = useState<LinesState>({ status: "loading" });
+  const [tagged, setTagged] = useState<Tagged>({ id: null, state: { status: "loading" } });
+  const lines: LinesState = tagged.id === invoiceId ? tagged.state : { status: "loading" };
   const request = useRef(0);
 
   const fetchLines = useCallback(() => {
     if (!invoiceId || !loadLines) return;
     const id = ++request.current;
-    setLines({ status: "loading" });
+    setTagged({ id: invoiceId, state: { status: "loading" } });
     loadLines(invoiceId).then(
-      (list) => id === request.current && setLines({ status: "ready", lines: list }),
-      () => id === request.current && setLines({ status: "error" })
+      (list) => id === request.current && setTagged({ id: invoiceId, state: { status: "ready", lines: list } }),
+      () => id === request.current && setTagged({ id: invoiceId, state: { status: "error" } })
     );
   }, [invoiceId, loadLines]);
 
@@ -131,7 +134,11 @@ export function PostDialog({ invoice, loadLines, busy, error, onConfirm, onCance
         if (!busy) onCancel();
       }}
       onClick={(e) => {
-        if (e.target === ref.current && !busy) onCancel(); // a click on the backdrop
+        // A click on the backdrop. The dialog's own padding and scrollbar also report the dialog as the target, so the
+        // click must be outside its box.
+        const box = ref.current?.getBoundingClientRect();
+        const outside = box && (e.clientX < box.left || e.clientX > box.right || e.clientY < box.top || e.clientY > box.bottom);
+        if (e.target === ref.current && outside && !busy) onCancel();
       }}
     >
       {invoice && (

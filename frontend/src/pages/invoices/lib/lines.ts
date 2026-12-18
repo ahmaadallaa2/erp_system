@@ -37,8 +37,8 @@ type Catalog = Map<string, { name: string; unit: string | null }>;
 /** Product and unit names, read once per sign-in: the dialog opens for many invoices in a row. */
 let cached: { access: string; catalog: Promise<Catalog> } | null = null;
 
-function catalog(access: string): Promise<Catalog> {
-  if (cached?.access === access) return cached.catalog;
+function catalog(access: string, refresh = false): Promise<Catalog> {
+  if (!refresh && cached?.access === access) return cached.catalog;
   const promise = Promise.all([
     apiRequest<ApiProduct[]>("/inventory/products/", access),
     apiRequest<ApiUnit[]>("/inventory/units/", access),
@@ -62,10 +62,13 @@ const cents = (v: string) => Math.round(Number(v) * 100);
  * still show, with a generic label.
  */
 export async function loadInvoiceLines(path: "sales" | "purchases", id: string, access: string): Promise<InvoiceLine[]> {
-  const [invoice, names] = await Promise.all([
+  const [invoice, first] = await Promise.all([
     apiRequest<{ items: ApiItem[] }>(`/${path}/invoices/${id}/`, access),
     catalog(access).catch(() => null),
   ]);
+  // A product added or renamed after the catalog was cached is missing from it: read the catalog again, once.
+  let names = first;
+  if (names && invoice.items.some((i) => !names!.has(i.product))) names = await catalog(access, true).catch(() => first);
   return invoice.items.map((item) => {
     const p = names?.get(item.product);
     return {
