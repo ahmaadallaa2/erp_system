@@ -1,6 +1,6 @@
 import { navRoute } from "../../lib/routes";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { useNavigate } from "react-router";
+import { useLocation, useNavigate } from "react-router";
 import { useI18n } from "../../lib/i18n";
 import type { Session } from "../../lib/session";
 import { Sidebar } from "../../components/Sidebar";
@@ -91,6 +91,19 @@ export function AskWethaqPage({ session }: { session: Session }) {
   }, [previewTurns]);
 
   useEffect(() => () => abortRef.current?.abort(), []);
+
+  // A question handed over from the dashboard's Ask card: ask it once, then drop it from the history entry
+  // so going back or refreshing does not ask it again.
+  const location = useLocation();
+  const handedOver = useRef(false);
+  useEffect(() => {
+    const q = (location.state as { question?: unknown } | null)?.question;
+    if (handedOver.current || typeof q !== "string" || !q.trim()) return;
+    handedOver.current = true;
+    navigate(location.pathname, { replace: true, state: null });
+    ask(q);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- runs for the arrival only
+  }, [location.state]);
 
   useEffect(() => {
     try {

@@ -26,11 +26,6 @@ export function PostToast({ invoiceNo, onClose }: { invoiceNo: string; onClose: 
     >
       <span className="post-toast__tick"><CheckIcon size={18} /></span>
       <span className="post-toast__text">{t("sales.toast", { no: invoiceNo })}</span>
-      {/* The accounting page does not exist yet, so the link is shown as unavailable. */}
-      <button type="button" className="post-toast__link" aria-disabled="true" tabIndex={-1} title={t("nav.soon")} onClick={(e) => e.preventDefault()}>
-        {t("sales.toast.entry")}
-        <span className="sr-only"> ({t("nav.soon")})</span>
-      </button>
       <button type="button" className="post-toast__close" aria-label={t("sales.toast.close")} onClick={onClose}>
         <CloseIcon />
       </button>

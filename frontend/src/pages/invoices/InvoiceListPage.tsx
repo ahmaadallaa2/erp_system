@@ -20,7 +20,7 @@ import { PostDialog } from "./components/PostDialog";
 import { PostToast } from "./components/PostToast";
 import { Pager, paginate } from "./components/Pager";
 import { ResultStatus } from "./components/ResultStatus";
-import { CloseIcon, PlusIcon, SearchIcon } from "./components/icons";
+import { CloseIcon, SearchIcon } from "./components/icons";
 import "./invoices.css";
 
 const PAGE_SIZE = 10;
@@ -227,12 +227,7 @@ export function InvoiceListPage({ session, kind }: { session: Session; kind: Inv
                 </span>
               )}
             </div>
-            {/* The invoice form is not designed yet, so the button is shown as unavailable. */}
-            <button type="button" className="btn btn--primary btn--new" aria-disabled="true" title={t("nav.soon")} onClick={(e) => e.preventDefault()}>
-              <PlusIcon />
-              {t("sales.new")}
-              <span className="sr-only"> ({t("nav.soon")})</span>
-            </button>
+            {/* No "New invoice" button until the invoice form exists: a button that does nothing is worse than none. */}
           </div>
 
           <section className="sales-kpis" aria-label={t(`${ns}page.title`)} aria-busy={loading || undefined}>
@@ -327,14 +322,6 @@ export function InvoiceListPage({ session, kind }: { session: Session; kind: Inv
                 )}
               </label>
               <Select
-                value="all"
-                options={[{ value: "all", label: t("sales.month") }]}
-                onChange={() => {}}
-                label={t("sales.period")}
-                ariaLabel={t("sales.period")}
-                disabled
-              />
-              <Select
                 value={customer}
                 options={customerOptions}
                 onChange={(v) => {
@@ -350,13 +337,11 @@ export function InvoiceListPage({ session, kind }: { session: Session; kind: Inv
           {postError && <p className="sales-post-error" role="alert">{t(postError.forbidden ? "sales.postForbidden" : "sales.postFailed", { no: postError.no })}</p>}
           {loading && <InvoiceSkeleton />}
           {failed && <ErrorCard onRetry={retry} />}
-          {empty && <EmptyCard newLabel={t("sales.new")} soon={t("nav.soon")} />}
+          {empty && <EmptyCard />}
 
           {noResults && (
             <>
               <div className="filter-chips">
-                {/* The period has one value for now, so its chip has nothing to remove. */}
-                <FilterChip label={t("sales.period") + " " + t("sales.month")} />
                 {tab !== "all" && (
                   <FilterChip
                     label={t("sales.c.status") + ": " + t("sales.tab." + tab)}

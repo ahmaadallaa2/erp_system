@@ -1,6 +1,7 @@
 import lockupAr from "../../shared/assets/wethaq-lockup-ar.svg";
 import lockupEn from "../../shared/assets/wethaq-lockup-en.svg";
 import { useNavigate } from "react-router";
+import { navRoute } from "../lib/routes";
 import { useI18n } from "../lib/i18n";
 import { clearSession, type Session } from "../lib/session";
 
@@ -9,7 +10,6 @@ interface NavEntry {
   labelKey: string;
   href: string;
   icon: string; // static SVG inner markup
-  disabled?: boolean; // no page or section for it yet
 }
 
 const GROUPS: { titleKey: string; items: NavEntry[] }[] = [
@@ -32,15 +32,7 @@ const GROUPS: { titleKey: string; items: NavEntry[] }[] = [
   {
     titleKey: "nav.g.accounts",
     items: [
-      { id: "customers", labelKey: "nav.customers", href: "customers", icon: '<circle cx="8" cy="7" r="3"/><path d="M2.5 16c.5-3 2.7-4.5 5.5-4.5s5 1.5 5.5 4.5M13.5 4.5a2.8 2.8 0 0 1 0 5M15 11.8c1.6.6 2.6 1.9 2.9 4.2"/>' },
-      { id: "suppliers", labelKey: "nav.suppliers", href: "kpis", disabled: true, icon: '<path d="M2.5 5.5h9v8h-9zM11.5 8h3.2l2.8 3v2.5h-6"/><circle cx="6" cy="14.5" r="1.5"/><circle cx="14" cy="14.5" r="1.5"/>' },
       { id: "accounting", labelKey: "nav.accounting", href: "pnl", icon: '<rect x="4.5" y="2.5" width="11" height="15" rx="1.5"/><path d="M7 6h6M7.5 10h.01M10 10h.01M12.5 10h.01M7.5 13h.01M10 13h.01M12.5 13h.01"/>' },
-    ],
-  },
-  {
-    titleKey: "nav.g.system",
-    items: [
-      { id: "settings", labelKey: "nav.settings", href: "top", disabled: true, icon: '<circle cx="10" cy="10" r="2.5"/><path d="M10 2.5v2M10 15.5v2M2.5 10h2M15.5 10h2M4.7 4.7l1.4 1.4M13.9 13.9l1.4 1.4M4.7 15.3l1.4-1.4M13.9 6.1l1.4-1.4"/>' },
     ],
   },
 ];
@@ -76,13 +68,14 @@ export function Sidebar({ session, active, onNavigate, onOpenAssistant }: Props)
               <a
                 key={it.id}
                 className="navitem"
-                href={"#" + it.href}
+                // A real address, so the link can be opened in a new tab; a plain click is handled below.
+                href={navRoute(it.id) ?? (it.id === "assistant" ? "/ask" : "/#" + it.href)}
                 aria-current={active === it.id ? "page" : undefined}
-                aria-disabled={it.disabled ? true : undefined}
-                title={it.disabled ? t("nav.soon") : undefined}
+                // When the sidebar shows icons only (narrow screens), the label is visually hidden: this is the hover hint.
+                title={t(it.labelKey)}
                 onClick={(e) => {
+                  if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return; // new tab or window: let the browser do it
                   e.preventDefault();
-                  if (it.disabled) return; // no page or section for it yet
                   if (it.id === "assistant") onOpenAssistant();
                   else onNavigate(it.id, it.href);
                 }}
@@ -98,9 +91,7 @@ export function Sidebar({ session, active, onNavigate, onOpenAssistant }: Props)
                   aria-hidden="true"
                   dangerouslySetInnerHTML={{ __html: it.icon }}
                 />
-                <span>{t(it.labelKey)}</span>
-                {/* The title tooltip never reaches keyboard or touch users, so say it in text too. */}
-                {it.disabled && <span className="sr-only"> ({t("nav.soon")})</span>}
+                <span className="navitem__label">{t(it.labelKey)}</span>
               </a>
             ))}
           </div>

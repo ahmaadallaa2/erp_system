@@ -2,7 +2,7 @@ import { useI18n } from "../../../lib/i18n";
 import { moneyText, currencyLabel } from "../../../lib/format";
 import { isoDateText, rowKey, type Invoice } from "../lib/data";
 import { useKind } from "../lib/kind";
-import { CheckIcon, ChevronIcon, PencilIcon } from "./icons";
+import { CheckIcon, PencilIcon } from "./icons";
 
 interface Props {
   rows: Invoice[];
@@ -71,19 +71,8 @@ export function InvoiceTable({ rows, onPost, posting, fill }: Props) {
                     {t("sales.post")}
                   </button>
                 ) : (
-                  /* The invoice page is not designed yet, so the arrow is labelled but unavailable. */
-                  <button
-                    type="button"
-                    className="row-arrow"
-                    data-view={rowKey(r)}
-                    aria-label={t("sales.view", { no: r.no })}
-                    aria-disabled="true"
-                    tabIndex={-1}
-                    title={t("nav.soon")}
-                    onClick={(e) => e.preventDefault()}
-                  >
-                    <ChevronIcon />
-                  </button>
+                  /* No arrow until the invoice page exists: it would look clickable and do nothing. */
+                  null
                 )}
               </td>
             </tr>

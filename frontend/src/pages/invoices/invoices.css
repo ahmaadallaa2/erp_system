@@ -150,6 +150,9 @@
 /* ---------- Table ---------- */
 
 .invoice-table {
+  /* The containing block for the .sr-only header label: without it that label is placed outside the scroller
+     and widens the whole page on a phone (the page grew to 645px at 375px). */
+  position: relative;
   margin-block-start: 16px;
   overflow-x: auto;
   border: 1px solid var(--color-border-card);

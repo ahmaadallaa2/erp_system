@@ -1,26 +1,18 @@
 import { navRoute } from "../../lib/routes";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect } from "react";
 import { useLocation, useNavigate } from "react-router";
 import { useI18n } from "../../lib/i18n";
 import type { Session } from "../../lib/session";
-import type { Filters as FiltersState } from "./lib/types";
-import { DEFAULT_FILTERS } from "./lib/constants";
-import { computeMetrics } from "./lib/metrics";
-import { makeAnswer } from "./lib/answer";
+import { useRemote } from "../../lib/useRemote";
 import { Sidebar } from "../../components/Sidebar";
-import { Topbar } from "./components/Topbar";
-import { Filters } from "./components/Filters";
-import { Kpis } from "./components/Kpis";
+import { PageTopbar } from "../../components/PageTopbar";
 import { AskCard } from "./components/AskCard";
-import { SalesChart } from "./components/SalesChart";
-import { FollowUp } from "./components/FollowUp";
-import { TrendChart } from "./components/TrendChart";
-import { Pnl } from "./components/Pnl";
-import { Customers } from "./components/Customers";
-import { Inventory } from "./components/Inventory";
-import { Mix } from "./components/Mix";
-import { Transactions } from "./components/Transactions";
-import { Chat } from "./components/Chat";
+import { LiveFollowUp, LiveKpis, RecentInvoices } from "./components/Live";
+import { StateCard } from "../invoices/components/InvoiceStates";
+import { AlertIcon } from "../invoices/components/icons";
+import { loadDashboard, NO_DASHBOARD } from "./dashboardApi";
+import iconDashboard from "./assets/icon-dashboard.svg";
+import "../invoices/invoices.css";
 
 function scrollToId(id: string) {
   const el = document.getElementById(id);
@@ -28,96 +20,71 @@ function scrollToId(id: string) {
   else el.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
+/**
+ * The dashboard shows only figures the API provides (dashboardApi.ts): the summary totals, draft invoices and the
+ * latest invoices. The sample-data version (period filters, charts, P&L, sales mix, a chat that answered from
+ * sample numbers) was taken off the page because its figures did not come from the company's data.
+ */
 export function DashboardPage({ session }: { session: Session }) {
   const { t } = useI18n();
   const navigate = useNavigate();
-  const [filters, setFilters] = useState<FiltersState>(DEFAULT_FILTERS);
-  const [branch, setBranch] = useState("all");
-  const [nav, setNav] = useState("dashboard");
+  const load = useCallback(() => loadDashboard(session.access), [session.access]);
+  const { status, data, forbidden, reload } = useRemote(load, NO_DASHBOARD);
+  const loading = status === "loading";
 
   // Arriving from another page's sidebar: open at the section that was chosen there.
   const location = useLocation();
   useEffect(() => {
-    const state = location.state as { navId?: string; scrollTo?: string } | null;
+    const state = location.state as { scrollTo?: string } | null;
     if (!state?.scrollTo) return;
-    if (state.navId) setNav(state.navId);
-    // Jump straight to it: no scrolling animation while the page is still loading.
     const timer = window.setTimeout(() => document.getElementById(state.scrollTo ?? "")?.scrollIntoView({ block: "start" }), 0);
     return () => window.clearTimeout(timer);
   }, [location.state]);
-  const [chatOpen, setChatOpen] = useState(false);
-  const [request, setRequest] = useState<{ text: string } | null>(null);
-
-  const metrics = useMemo(() => computeMetrics(filters), [filters]);
 
   useEffect(() => {
     document.title = t("topbar.title") + " · Wethaq";
   }, [t]);
 
-  const patchFilters = useCallback((patch: Partial<FiltersState>) => setFilters((f) => ({ ...f, ...patch })), []);
-  const toggleSeg = useCallback(
-    (seg: string) => setFilters((f) => ({ ...f, seg: f.seg === seg ? "all" : seg })),
-    []
-  );
-
-  /** The inline "Ask Wethaq" card hands its question to the side chat. */
+  // Questions go to the Ask Wethaq page, where the analytics agent answers them from the company's data.
   const ask = useCallback((text: string) => {
-    if (!text.trim()) return;
-    setChatOpen(true);
-    setRequest({ text });
-  }, []);
-
-  const answer = useCallback((q: string) => makeAnswer(q, metrics, filters, t), [metrics, filters, t]);
+    if (text.trim()) navigate("/ask", { state: { question: text.trim() } });
+  }, [navigate]);
 
   return (
     <div className="shell">
       <Sidebar
         session={session}
-        active={nav}
+        active="dashboard"
         onNavigate={(id, target) => {
           const route = navRoute(id);
-          if (route) {
-            navigate(route);
-            return;
-          }
-          setNav(id);
-          scrollToId(target);
+          if (route) navigate(route);
+          else scrollToId(target);
         }}
         onOpenAssistant={() => navigate("/ask")}
       />
 
       <div className="main">
-        <Topbar branch={branch} onBranch={setBranch} />
+        <PageTopbar title={t("topbar.title")} icon={iconDashboard} wholeCompany={!session.user?.branch_id} />
 
-        <main className="content">
-          <Filters filters={filters} onChange={patchFilters} onReset={() => setFilters(DEFAULT_FILTERS)} />
-          <Kpis metrics={metrics} />
-          <AskCard onAsk={ask} />
-
-          <div className="grid grid--2-1">
-            <SalesChart metrics={metrics} />
-            <FollowUp metrics={metrics} onGoto={scrollToId} />
-          </div>
-
-          <div className="grid grid--2-1">
-            <TrendChart metrics={metrics} />
-            <Pnl metrics={metrics} filters={filters} />
-          </div>
-
-          <div className="grid grid--3">
-            <Customers metrics={metrics} />
-            <Inventory metrics={metrics} />
-            <Mix metrics={metrics} filters={filters} onSeg={toggleSeg} />
-          </div>
-
-          <Transactions filters={filters} branch={branch} />
-
-          <footer className="footer">{t("footer.text")}</footer>
+        <main className="content" id="top">
+          {status === "error" ? (
+            <StateCard
+              tone="danger"
+              icon={<AlertIcon />}
+              title={t(forbidden ? "dash.err.forbidden" : "dash.err.title")}
+              body={t(forbidden ? "dash.err.forbiddenBody" : "dash.err.body")}
+              action={forbidden ? null : <button type="button" className="btn btn--primary" onClick={reload}>{t("sales.err.retry")}</button>}
+            />
+          ) : (
+            <>
+              <LiveKpis data={data} loading={loading} />
+              <AskCard onAsk={ask} />
+              <LiveFollowUp data={data} loading={loading} />
+              <RecentInvoices data={data} loading={loading} />
+            </>
+          )}
         </main>
       </div>
-
-      <Chat open={chatOpen} onOpenChange={setChatOpen} request={request} answer={answer} />
     </div>
   );
 }
-

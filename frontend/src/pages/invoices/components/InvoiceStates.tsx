@@ -14,8 +14,8 @@ export function StateCard({ icon, title, body, action, tone }: { icon: ReactNode
   );
 }
 
-/** Frame C: no invoices exist yet. The button is the same unavailable "New invoice" as in the page header. */
-export function EmptyCard({ newLabel, soon }: { newLabel: string; soon: string }) {
+/** Frame C: no invoices exist yet. No action until the invoice form exists. */
+export function EmptyCard() {
   const { t } = useI18n();
   const { ns } = useKind();
   return (
@@ -23,11 +23,7 @@ export function EmptyCard({ newLabel, soon }: { newLabel: string; soon: string }
       icon={<DocIcon />}
       title={t(`${ns}.empty.title`)}
       body={t("sales.empty.body")}
-      action={
-        <button type="button" className="btn btn--primary" aria-disabled="true" title={soon} onClick={(e) => e.preventDefault()}>
-          {newLabel}
-        </button>
-      }
+      action={null}
     />
   );
 }
