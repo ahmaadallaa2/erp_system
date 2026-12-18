@@ -13,7 +13,13 @@ npm install
 npm run dev        # http://localhost:5173
 npm run typecheck  # tsc --noEmit
 npm run build      # typecheck + production build into dist/
+npm test           # unit tests (Vitest), once
+npm run test:watch # unit tests, rerun on save
 ```
+
+Tests sit next to the code they cover (`*.test.ts`). They cover the pure logic where a mistake shows wrong numbers or
+breaks a link: ledger balances and periods, invoice links, API error messages, sorting. CI runs typecheck, tests and a
+build on every push to `feat/frontend` or `main` that touches `frontend/` (`.github/workflows/frontend.yml`).
 
 Pages are designed for desktop (1440 px wide). Mobile layouts are not built.
 
