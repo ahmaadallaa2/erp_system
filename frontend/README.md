@@ -56,6 +56,7 @@ frontend/
 ## Conventions
 
 - **Design tokens.** Colours, sizes and fonts live in `shared/css/tokens.css`. Do not put hex values in page CSS; add the token first.
+- **Fonts.** IBM Plex Sans and IBM Plex Sans Arabic ship with the app (`@fontsource` packages, OFL), loaded in `shared/css/fonts.css` for weights 400 to 700. Use one of those weights; another one would be synthesised by the browser.
 - **Text.** Every user-facing string is in `src/lib/dict.ts` (`DICT.ar` and `DICT.en`, `{var}` interpolation), read with `useI18n()`. English text should come from the English Figma frames. Add a key to both languages.
 - **RTL.** Use logical CSS properties (`inline-start`, `padding-inline`, `inset-inline-end`), not left/right.
 - **Currency.** Amounts are shown as ر.س in Arabic and SAR in English, through `Money`.
@@ -112,7 +113,6 @@ Language is stored in `localStorage["wethaq.lang"]`.
 - **Buttons with no destination in the design:** "New invoice", the row arrow, and the "View accounting entry" link in the post toast stay disabled.
 - Pages for Transactions, Customers, Suppliers and Settings.
 - **Mobile layouts.**
-- **Fonts are not bundled.** Install IBM Plex Sans and IBM Plex Sans Arabic, or the UI falls back to Noto Sans Arabic or system fonts.
 
 ## Legacy static pages
 
