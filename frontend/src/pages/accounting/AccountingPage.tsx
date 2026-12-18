@@ -288,7 +288,6 @@ export function AccountingPage({ session }: { session: Session }) {
           {/* Each tab is its own report, so the tabs and the period stay usable after an error: they are a way to retry. */}
           <div className="sales-tabs">
             <TabList id="acc" label={t("acc.tabs")} tabs={TABS.map((id) => ({ id, label: t("acc.tab." + id) }))} value={tab} onChange={setTab} />
-            {status === "ready" && !empty && tab === "trial" && <p className="sales-tabs__note">{t("acc.trialNote")}</p>}
           </div>
 
           <div role="tabpanel" id={tabPanelId("acc")} aria-labelledby={"acc-tab-" + tab} style={{ display: "contents" }}>
@@ -307,6 +306,9 @@ export function AccountingPage({ session }: { session: Session }) {
               </>
             )}
           </div>
+
+          {/* The figures are the period's movement, not closing balances: said next to the table, not off in the tab row. */}
+          {status === "ready" && !empty && tab === "trial" && <p className="acc-note">{t("acc.trialNote")}</p>}
 
           {status === "ready" && tab === "trial" && !empty && !trial.balanced && (
             <div role="alert" style={BANNER}>
