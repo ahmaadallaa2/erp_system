@@ -73,6 +73,7 @@ class AccountingService:
 
         entry = JournalEntry.objects.create(
             company=invoice.company,
+            branch=invoice.branch,
             journal=journal,
             date=invoice.invoice_date,
             reference=invoice.invoice_number,
@@ -156,6 +157,7 @@ class AccountingService:
 
         entry = JournalEntry.objects.create(
             company=invoice.company,
+            branch=invoice.branch,
             journal=journal,
             date=invoice.date,
             reference=invoice.invoice_number,
@@ -251,6 +253,7 @@ class AccountingService:
 
         entry = JournalEntry.objects.create(
             company=payment.company,
+            branch=payment.branch,
             journal=journal,
             date=payment.date,
             reference=payment.voucher_number,

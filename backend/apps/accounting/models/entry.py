@@ -27,6 +27,16 @@ class JournalEntry(SoftDeleteModel):
         verbose_name=_("الشركة")
     )
 
+    branch = models.ForeignKey(
+        'core.Branch',
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name='journal_entries',
+        verbose_name=_("الفرع"),
+        help_text=_("Branch the entry belongs to; empty for company-level entries (capital, central expenses)."),
+    )
+
     journal = models.ForeignKey(
         'accounting.Journal',
         on_delete=models.RESTRICT,
@@ -103,6 +113,9 @@ class JournalEntry(SoftDeleteModel):
         # journal لازم يتبع نفس الشركة
         if self.journal_id and self.company_id and self.journal.company_id != self.company_id:
             raise ValidationError(_('دفتر اليومية لا يتبع نفس الشركة.'))
+
+        if self.branch_id and self.company_id and self.branch.company_id != self.company_id:
+            raise ValidationError(_('الفرع لا يتبع نفس الشركة.'))
 
         # حماية القيود المُرحّلة والملغاة من التعديل
         if self.pk:

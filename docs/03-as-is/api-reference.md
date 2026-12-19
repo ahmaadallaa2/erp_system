@@ -339,7 +339,7 @@ Row: `id`, `code`, `name`, `account_type`, `normal_balance` (`debit`/`credit`), 
 
 `GET /api/accounting/journal-entries/{id}/` — one entry for drill-down from an invoice or payment (`journal_entry_id`). There is no list or create endpoint. Any company user with branch access.
 
-Response: `id`, `entry_number`, `date`, `status`, `reference`, `description`, `journal` `{id, code, name, type}`, `total_debit`, `total_credit`, `items[]` `{id, account_id, account_code, account_name, partner_id, partner_name, debit, credit, description}`.
+Response: `id`, `entry_number`, `date`, `status`, `reference`, `description`, `branch` (UUID, or `null` for a company-level entry), `journal` `{id, code, name, type}`, `total_debit`, `total_credit`, `items[]` `{id, account_id, account_code, account_name, partner_id, partner_name, debit, credit, description}`.
 
 ### Payments
 
@@ -403,7 +403,7 @@ Cancelling the payment or the invoice releases its allocations and reduces the i
 
 ### Financial reports
 
-All reports are `GET`, read posted journal items only, and are limited to the user's branch unless the user has company-wide access (a branch-scoped user without a branch gets 403).
+All reports are `GET`, read posted journal items only, and are limited to the user's branch unless the user has company-wide access (a branch-scoped user without a branch gets 403). A branch's figures are the entries of that branch: entries of its invoices, payments and stock transactions **and the reversal entries of their cancellations**. Company-level entries (no branch, for example opening capital or central expenses) appear only in company-wide reports.
 
 **Roles:** CompanyAdmin, Accountant, AccountingManager, Auditor.
 

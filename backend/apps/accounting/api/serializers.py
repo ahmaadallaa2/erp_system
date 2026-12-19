@@ -87,6 +87,7 @@ class JournalEntryDetailSerializer(serializers.ModelSerializer):
             "status",
             "reference",
             "description",
+            "branch",
             "journal",
             "total_debit",
             "total_credit",
