@@ -76,7 +76,7 @@ class Command(BaseCommand):
 
         try:
             summary = pipeline.run(config, users_password=password, generator_commit=commit, progress=progress)
-        except (pipeline.ReconciliationError, pipeline.ExecutionError) as exc:
+        except (pipeline.ReconciliationError, pipeline.ExecutionError, pipeline.CardError) as exc:
             raise CommandError(str(exc)) from exc
 
         self.stdout.write(

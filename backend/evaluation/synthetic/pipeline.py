@@ -3,7 +3,7 @@
 Steps, in order: system settings and master data (PR-2), the plan, built and
 checked in pure Python (PR-3), execution through the posting services and
 reconciliation with the plan (PR-4), canonical snapshots, fingerprint and
-manifest (PR-5). Later PRs add the dataset card (PR-6) and profile (PR-7).
+manifest (PR-5), ground truth and dataset card (PR-6). PR-7 adds the profile.
 """
 
 from dataclasses import dataclass, field
@@ -14,6 +14,7 @@ from apps.core.models.system_settings import SystemSetting
 
 from .clock import simulated_clock
 from .config import CURRENCY, RunConfig
+from ..card.writer import CardError, build_card  # noqa: F401 (CardError re-exported)
 from . import snapshot
 from .executor import ExecutionError, ExecutionResult, execute_plan  # noqa: F401 (ExecutionError re-exported)
 from .masterdata.catalog import MasterData, build_catalog
@@ -46,7 +47,6 @@ class RunSummary:
 
 
 PENDING_STEPS = [
-    "dataset card and ground truth (PR-6)",
     "profiling report (PR-7)",
 ]
 
@@ -108,6 +108,13 @@ def run(config: RunConfig, *, users_password: str, generator_commit: str, progre
     rows = sum(len(s["rows"]) for s in summary.snapshots.values())
     summary.steps_done.append(f"snapshots ({len(summary.snapshots)} tables, {rows} rows) and manifest in {out}")
     summary.steps_done.append(f"fingerprint {summary.fingerprint}")
+
+    card = build_card(config, md=master_data, plan=plan)
+    reconciled = sum(1 for t in card.tables if t.provenance == "plan+db")
+    summary.steps_done.append(
+        f"ground truth: {len(card.tables)} files ({reconciled} reconciled plan = database), schemas, "
+        f"anomaly labels, DATASET_CARD.md"
+    )
 
     summary.steps_pending.extend(PENDING_STEPS)
     return summary

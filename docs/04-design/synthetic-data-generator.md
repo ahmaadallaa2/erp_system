@@ -468,6 +468,17 @@ Format rules: UTF-8, comma-separated, header row, LF; dates `YYYY-MM-DD`; months
 
 Questions on a custom date range that is not whole days of GT-01 or whole months of GT-02..09 are answered from the snapshots (§14.5) with a reviewed reference script, as proposal §8.2 allows.
 
+As built (PR-6, `evaluation/card/`): GT-04 is three files (`purchases_daily.csv`, `purchases_monthly_by_supplier.csv`, `purchases_monthly_by_product.csv`), GT-05 two (`payments_daily.csv` by type and method, `payments_monthly_by_partner.csv` by type and partner), GT-06 two (`open_items.csv`, `unallocated_payments.csv`). Choices made while building:
+
+- Cancelled invoices are excluded from GT-06 at every cut-off, also before their cancellation date (the ERP shows their current status; their allocations were released).
+- GT-07 `is_low_stock` is `quantity <= reorder_point`, the rule of the warehouse balance report and the dashboard, so a balance with reorder point 0 and quantity 0 counts as low.
+- GT-08 `qty_in` includes the reversal receipts of cancelled sales, and `qty_out` the issues of invoices cancelled later (as the stock ledger records them).
+- GT-10 is computed from the facts and checked against `/api/dashboard/summary/` in the tests.
+- GT-12 rows are `sc_id, n, company, fact`; plan keys in the facts are replaced by ERP codes and document references `company/branch/number` (numbers restart per branch, branch codes per company).
+- `anomaly_labels.csv`: `kind, company, reference, date, note`.
+
+Both sides are read as line-level facts with the same structure (`card/facts.py`): from the plan, and from the database with plain ORM queries. The same sums turn either into the tables (`card/aggregates.py`); every "plan + db" table must be equal, otherwise nothing is written. Plan keys are mapped to ERP codes by name (names are unique within a company) and document numbers are replayed from the plan in execution order and checked against the database (`card/codes.py`), so `build_dataset_card` works on an existing database. On the full dataset all 13 reconciled files match; building the card takes about 20 s.
+
 ### 14.4 Independence and reconciliation
 
 The proposal requires gold answers that do not come from the agent's tools. The card gives two independent sources:
@@ -551,7 +562,7 @@ backend/evaluation/                 Django app "evaluation" (no models, no migra
 │   ├── executor.py                 replays the plan through the services
 │   ├── snapshot.py                 canonical snapshots, fingerprint
 │   └── manifest.py                 manifest.json
-├── card/                           reference_queries.py, aggregates.py, writer.py, schema/
+├── card/                           codes.py, facts.py (plan and ORM facts), aggregates.py, writer.py
 ├── profiling/                      checks.py, report.py
 ├── datasets/                       frozen dataset artifacts (§14.1)
 └── tests/
@@ -583,12 +594,12 @@ Each PR: branch → PR → green CI → squash merge. Tests run on the existing 
 | PR-2 — **merged (#20)** | Master data and users (§5–§7), name lists, clusters (`masterdata/catalog.py`, `masterdata/writer.py`, `text.py`) | Counts per profile; role matrix vs GT-13; clusters and homonyms present; P-13 on master data |
 | PR-3 — **merged (#21)** | Planner (pure Python): demand, baskets, replenishment, transfers, payments, expenses, special cases, landed-cost feasibility (`planner/engine.py`, `checks.py`, `landed_cost.py`) | No database: plan hash stable for a seed; no negative shadow stock or cash; seasonality factors visible; every SC planted; feasibility arithmetic = `PurchaseService` on random cases |
 | PR-4 — **merged (#23)** | Executor through the services (§12), reconciliation with the plan (`executor.py`, `verify.py`) | `ci` run: every posted document has its journal entry and stock transaction; trial balance balanced; no date after `FIXED_TODAY`; plan totals = DB totals |
-| PR-5 — **this change** | Snapshots, fingerprint, manifest, `verify_dataset` (§13.4, §14.2) | Two `ci` runs in one test → equal fingerprints (FR-27) |
-| PR-6 | Ground truth, manifest, dataset card (§14) | CSVs validate against their schemas; reconciliation passes; manifest hashes match |
+| PR-5 — **merged (#24)** | Snapshots, fingerprint, manifest, `verify_dataset` (§13.4, §14.2) | Two `ci` runs in one test → equal fingerprints (FR-27) |
+| PR-6 — **this change** | Ground truth, schemas, anomaly labels, dataset card, `build_dataset_card` (§14) | CSVs validate against their schemas; reconciliation passes; manifest hashes match |
 | PR-7 | Profiling report (§15) | Each fail check triggers on a deliberately broken fixture |
 | PR-8 | Freeze `wethaq-syn-v1` on `wethaq-server`: commit card, ground truth, profile; store the dump; tag `dataset-v1.0` | `verify_dataset` after restore = manifest fingerprint |
 | PR-F19 (separate) — **merged (#22)** | Fix F-19: invoice numbers repeat across branches | Two branches post their first invoices; a cancellation reverses only its own branch's stock |
-| PR-F2 (separate, before PR-8) | Fix F-02 branch attribution of reversal entries (S-10) | Branch P&L with a cancelled invoice nets to zero |
+| PR-F2 (separate) — **merged (#25)** | Fix F-02 branch attribution of reversal entries (S-10) | Branch P&L with a cancelled invoice nets to zero |
 
 PR-1 and PR-2 can start before PR-0 is merged; PR-3 needs PR-0.
 

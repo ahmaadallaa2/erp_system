@@ -1,7 +1,15 @@
 """PR-4 acceptance (spec §18): one `ci` run through the posting services."""
 
+import csv
+import hashlib
+import json
 from datetime import date
+from decimal import Decimal
+from io import StringIO
+from pathlib import Path
 from types import SimpleNamespace
+
+from django.core.management import CommandError, call_command
 
 from django.db.models import Sum
 from django.test import TestCase
@@ -10,7 +18,8 @@ from apps.accounting.models.entry import JournalEntry, JournalItem
 from apps.accounting.models.payment import Payment
 from apps.inventory.models import StockTransaction
 from apps.purchases.models import PurchaseInvoice
-from apps.sales.models import SalesInvoice
+from apps.sales.models import SalesInvoice, SalesInvoiceItem
+from evaluation.card.writer import validate_csv
 from evaluation.synthetic import pipeline
 from evaluation.synthetic.config import build_run_config
 from evaluation.synthetic.executor import ExecutionError, Executor
@@ -95,3 +104,68 @@ class ExecutionErrorTests(TestCase):
         executor = Executor(md=SimpleNamespace(warehouses=[]), record=SimpleNamespace(companies={}), plan=plan)
         with self.assertRaisesMessage(ExecutionError, "2024-01-02: A:pi:000001 was refused"):
             executor.run()
+
+
+class CardOutputTests(TempDatasetsMixin, TestCase):
+    """PR-6 acceptance (spec §14, §18): ground truth validates, reconciles and is listed in the manifest."""
+
+    @classmethod
+    def setUpTestData(cls):
+        cls.config = build_run_config(seed=20261115, profile_name="ci", dataset_id="test-card")
+        cls.summary = pipeline.run(cls.config, users_password="a-long-test-password", generator_commit="test")
+        cls.out = Path(cls.config.output_dir)
+
+    def test_every_ground_truth_file_exists_validates_and_is_hashed_in_the_manifest(self):
+        manifest = json.loads((self.out / "manifest.json").read_text())
+        listed = {f["path"]: f for f in manifest["files"]}
+        expected = {"sales_daily.csv", "sales_monthly_by_customer.csv", "sales_monthly_by_product.csv", "purchases_daily.csv",
+                    "purchases_monthly_by_supplier.csv", "purchases_monthly_by_product.csv", "payments_daily.csv",
+                    "payments_monthly_by_partner.csv", "open_items.csv", "unallocated_payments.csv", "stock_balances.csv",
+                    "stock_movements_monthly.csv", "account_activity_monthly.csv", "dashboard_at_fixed_today.csv",
+                    "entities.csv", "special_cases.csv", "users.csv"}
+        self.assertEqual({p.name for p in (self.out / "ground_truth").glob("*.csv")}, expected)
+        for name in expected:
+            path = self.out / "ground_truth" / name
+            schema = json.loads((self.out / "ground_truth" / "schema" / name.replace(".csv", ".json")).read_text())
+            self.assertEqual(validate_csv(path, schema), [], name)
+            entry = listed[f"ground_truth/{name}"]
+            self.assertEqual(entry["sha256"], hashlib.sha256(path.read_bytes()).hexdigest(), name)
+        for f in manifest["files"]:
+            self.assertEqual(hashlib.sha256((self.out / f["path"]).read_bytes()).hexdigest(), f["sha256"], f["path"])
+        self.assertTrue((self.out / "DATASET_CARD.md").read_text().startswith("# Dataset card — test-card"))
+
+    def test_company_rows_are_the_sum_of_branch_rows(self):
+        with open(self.out / "ground_truth" / "sales_daily.csv", newline="") as fh:
+            rows = list(csv.DictReader(fh))
+        totals = {}
+        for r in rows:
+            key = (r["company"], r["scope"] == "company")
+            totals[key] = totals.get(key, Decimal("0")) + Decimal(r["revenue"])
+        for company in ("A", "B"):
+            self.assertEqual(totals[(company, True)], totals[(company, False)])
+        posted = SalesInvoice.objects.filter(status="posted").aggregate(t=Sum("total_amount"))["t"]
+        self.assertEqual(totals[("A", True)] + totals[("B", True)], posted)
+
+    def test_dashboard_ground_truth_equals_the_dashboard_api(self):
+        from rest_framework.test import APIClient
+        from apps.users.models import User
+
+        with open(self.out / "ground_truth" / "dashboard_at_fixed_today.csv", newline="") as fh:
+            gt = {(r["company"], r["scope"]): r for r in csv.DictReader(fh)}
+        owner = User.objects.get(email="owner@mizan.wethaq.test")
+        client = APIClient()
+        client.force_authenticate(owner)
+        data = client.get("/api/dashboard/summary/").json()
+        row = gt[("A", "company")]
+        for field in ("total_sales", "total_purchases", "customers_receivable", "suppliers_payable"):
+            self.assertEqual(Decimal(str(data[field])), Decimal(row[field]), field)
+        self.assertEqual(data["low_stock_products"], int(row["low_stock_products"]))
+
+    def test_build_dataset_card_refuses_a_database_that_differs_from_the_plan(self):
+        out = StringIO()
+        call_command("build_dataset_card", "--dataset-id", "test-card", stdout=out)
+        self.assertIn("ground-truth files", out.getvalue())
+        item = SalesInvoiceItem.objects.filter(invoice__status="posted").first()
+        SalesInvoiceItem.objects.filter(pk=item.pk).update(line_total=item.line_total + 1)
+        with self.assertRaisesMessage(CommandError, "database differs from the plan"):
+            call_command("build_dataset_card", "--dataset-id", "test-card", stdout=StringIO())
