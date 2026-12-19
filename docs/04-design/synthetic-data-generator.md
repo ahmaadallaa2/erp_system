@@ -401,6 +401,8 @@ The plan is serialized canonically (sorted JSON, Decimals as strings) and hashed
 
 After execution, the generator exports canonical snapshots of the business tables (§14.5): UUID columns replaced by natural keys (company code, branch code, document number, product SKU, partner code, account code, entry number), password hashes, `last_login`, `created_at`, `updated_at`, `AuditLog` and `Sequence` excluded, rows sorted by natural key, Decimals with 2 decimals. The **dataset fingerprint** is the SHA-256 of the concatenated snapshot hashes in a fixed order. The FR-27 acceptance test: two runs → equal fingerprints.
 
+As built (PR-5, `synthetic/snapshot.py`): one snapshot per model (22 tables, from companies to journal items), so a mismatch names the table. Besides the columns above, `date_joined` is dropped (a model default bound at import, outside the simulated clock). Datetimes set by the services under the simulated clock (`posted_at`, `cancelled_at`) **are** part of the fingerprint and proved reproducible. The `.csv.gz` files are written with `mtime=0`, so they are byte-identical between runs. On the full dataset the snapshots take about 7 s. `verify_dataset` rebuilds them from the database and compares the fingerprint with `manifest.json`, naming the tables that differ. `WETHAQ_DATASETS_DIR` overrides the output folder (tests use a temporary one).
+
 ### 13.5 Ordering that is not deterministic
 
 Some model orderings end with a UUID (`SalesInvoice`: `-date, -id`; `Payment`: `-date, -id`). Results that depend on that tie-break (for example "the last invoice" when two share a date) are not stable between two generated databases. Gold answers and tools must not depend on it; tool catalog v0.2 ranks ties by code ascending (SC-20).
@@ -547,7 +549,8 @@ backend/evaluation/                 Django app "evaluation" (no models, no migra
 │   ├── masterdata.py               companies, branches, warehouses, users, products, partners
 │   ├── planner/                    demand.py, inventory.py, payments.py, special_cases.py, plan.py
 │   ├── executor.py                 replays the plan through the services
-│   └── snapshot.py                 canonical snapshots, fingerprint
+│   ├── snapshot.py                 canonical snapshots, fingerprint
+│   └── manifest.py                 manifest.json
 ├── card/                           reference_queries.py, aggregates.py, writer.py, schema/
 ├── profiling/                      checks.py, report.py
 ├── datasets/                       frozen dataset artifacts (§14.1)
@@ -579,8 +582,8 @@ Each PR: branch → PR → green CI → squash merge. Tests run on the existing 
 | PR-1 — **merged (#17)** | `evaluation` app skeleton, command with guards, `rng.py`, `clock.py`, `config.py` profiles, `GIT_COMMIT` build arg, Compose bind mount, `SystemSetting` SAR | Guards refuse a missing opt-in and a non-empty DB; clock makes `posted_at` and a payment cancellation reversal fall on the business date; stream independence |
 | PR-2 — **merged (#20)** | Master data and users (§5–§7), name lists, clusters (`masterdata/catalog.py`, `masterdata/writer.py`, `text.py`) | Counts per profile; role matrix vs GT-13; clusters and homonyms present; P-13 on master data |
 | PR-3 — **merged (#21)** | Planner (pure Python): demand, baskets, replenishment, transfers, payments, expenses, special cases, landed-cost feasibility (`planner/engine.py`, `checks.py`, `landed_cost.py`) | No database: plan hash stable for a seed; no negative shadow stock or cash; seasonality factors visible; every SC planted; feasibility arithmetic = `PurchaseService` on random cases |
-| PR-4 — **this change** | Executor through the services (§12), reconciliation with the plan (`executor.py`, `verify.py`) | `ci` run: every posted document has its journal entry and stock transaction; trial balance balanced; no date after `FIXED_TODAY`; plan totals = DB totals |
-| PR-5 | Snapshots and fingerprint (§13.4) | Two `ci` runs in one test → equal fingerprints (FR-27) |
+| PR-4 — **merged (#23)** | Executor through the services (§12), reconciliation with the plan (`executor.py`, `verify.py`) | `ci` run: every posted document has its journal entry and stock transaction; trial balance balanced; no date after `FIXED_TODAY`; plan totals = DB totals |
+| PR-5 — **this change** | Snapshots, fingerprint, manifest, `verify_dataset` (§13.4, §14.2) | Two `ci` runs in one test → equal fingerprints (FR-27) |
 | PR-6 | Ground truth, manifest, dataset card (§14) | CSVs validate against their schemas; reconciliation passes; manifest hashes match |
 | PR-7 | Profiling report (§15) | Each fail check triggers on a deliberately broken fixture |
 | PR-8 | Freeze `wethaq-syn-v1` on `wethaq-server`: commit card, ground truth, profile; store the dump; tag `dataset-v1.0` | `verify_dataset` after restore = manifest fingerprint |

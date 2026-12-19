@@ -1,4 +1,5 @@
 from io import StringIO
+from pathlib import Path
 from unittest import mock
 
 from django.core.cache import cache
@@ -7,6 +8,8 @@ from django.test import TestCase
 
 from apps.core.models.company import Company
 from apps.core.models.system_settings import SystemSetting
+
+from .utils import TempDatasetsMixin
 
 OK_ENV = {
     "WETHAQ_ALLOW_SYNTHETIC_DATA": "true",
@@ -21,7 +24,7 @@ def run(env, *args):
     return out.getvalue(), err.getvalue()
 
 
-class GenerateSyntheticDataCommandTests(TestCase):
+class GenerateSyntheticDataCommandTests(TempDatasetsMixin, TestCase):
     def setUp(self):
         cache.delete("core_system_settings")
 
@@ -42,18 +45,17 @@ class GenerateSyntheticDataCommandTests(TestCase):
         with self.assertRaisesMessage(CommandError, "GIT_COMMIT"):
             run({**OK_ENV, "GIT_COMMIT": ""}, "--profile", "ci", "--freeze")
 
-    def test_run_sets_currency_writes_master_data_and_reports_pending_steps(self):
+    def test_full_ci_run(self):
+        # One generation for all checks of a successful run (each run costs ~50 s).
         out, err = run({**OK_ENV, "GIT_COMMIT": ""}, "--profile", "ci", "--seed", "42")
 
         self.assertEqual(SystemSetting.objects.get().default_currency, "SAR")
         self.assertIn("seed 42, profile ci, fixed_today 2024-01-31", out)
         self.assertIn("done: master data: 2 companies", out)
         self.assertIn("done: executed through the posting services and reconciled with the plan", out)
-        self.assertIn("not implemented yet: snapshots and fingerprint (PR-5)", out)
+        self.assertRegex(out, r"done: fingerprint [0-9a-f]{64}")
         self.assertRegex(out, r"done: plan [0-9a-f]{12}: \d+ sales invoices")
         self.assertIn("Generator commit unknown", err)
         self.assertEqual(Company.objects.count(), 2)
-
-    def test_password_never_appears_in_the_output(self):
-        out, err = run(OK_ENV, "--profile", "ci")
         self.assertNotIn(OK_ENV["SYNTHETIC_USERS_PASSWORD"], out + err)
+        self.assertTrue(Path(self._datasets_dir, "wethaq-syn-v1", "manifest.json").exists())
