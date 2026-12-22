@@ -3,7 +3,7 @@
 Steps, in order: system settings and master data (PR-2), the plan, built and
 checked in pure Python (PR-3), execution through the posting services and
 reconciliation with the plan (PR-4), canonical snapshots, fingerprint and
-manifest (PR-5), ground truth and dataset card (PR-6). PR-7 adds the profile.
+manifest (PR-5), ground truth and dataset card (PR-6), profiling report (PR-7).
 """
 
 from dataclasses import dataclass, field
@@ -15,6 +15,7 @@ from apps.core.models.system_settings import SystemSetting
 from .clock import simulated_clock
 from .config import CURRENCY, RunConfig
 from ..card.writer import CardError, build_card  # noqa: F401 (CardError re-exported)
+from ..profiling.report import ProfileError, build_profile  # noqa: F401 (ProfileError re-exported)
 from . import snapshot
 from .executor import ExecutionError, ExecutionResult, execute_plan  # noqa: F401 (ExecutionError re-exported)
 from .masterdata.catalog import MasterData, build_catalog
@@ -46,9 +47,7 @@ class RunSummary:
     manifest: dict | None = None
 
 
-PENDING_STEPS = [
-    "profiling report (PR-7)",
-]
+PENDING_STEPS: list[str] = []
 
 
 def apply_system_settings() -> None:
@@ -114,6 +113,13 @@ def run(config: RunConfig, *, users_password: str, generator_commit: str, progre
     summary.steps_done.append(
         f"ground truth: {len(card.tables)} files ({reconciled} reconciled plan = database), schemas, "
         f"anomaly labels, DATASET_CARD.md"
+    )
+
+    checks = build_profile(config, md=master_data, plan=plan, snapshots=summary.snapshots)
+    counts = {status: sum(1 for c in checks if c.status == status) for status in ("pass", "warn", "info")}
+    summary.steps_done.append(
+        f"profile: {counts['pass']} pass, {counts['warn']} warn, {counts['info']} info, 0 fail"
+        + "".join(f"\n      warn {c.id} {c.name}: {c.summary}" for c in checks if c.status == "warn")
     )
 
     summary.steps_pending.extend(PENDING_STEPS)

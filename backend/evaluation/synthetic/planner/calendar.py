@@ -1,7 +1,7 @@
 """Business calendar and demand factors (spec §4 event calendar, §8.1).
 
-Hijri-based dates are approximate (Umm al-Qura to be checked before the freeze);
-the analytics only need the right weeks.
+Hijri-based dates follow the Umm al-Qura calendar (checked 2026-12-12, see
+spec §4); the analytics only need the right weeks.
 """
 
 from datetime import date, timedelta

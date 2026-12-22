@@ -163,9 +163,10 @@ def build_card(config: RunConfig, *, md: MasterData | None = None, plan: Plan | 
     manifest = read_manifest(out)
     card = render_card(config, manifest, md, plan, codes, tables, result.files).encode("utf-8")
     (out / "DATASET_CARD.md").write_bytes(card)
+    others = [f for f in manifest.get("files", []) if f["path"].startswith("profile/")]  # written by the profile
     manifest["files"] = sorted(result.files, key=lambda f: f["path"]) + [
         {"path": "DATASET_CARD.md", "sha256": _sha(card), "rows": 0, "provenance": "generated", "reconciled": False}
-    ]
+    ] + others
     write_manifest(out, manifest)
     return result
 

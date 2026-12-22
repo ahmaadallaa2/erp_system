@@ -1,5 +1,6 @@
 """PR-4 acceptance (spec §18): one `ci` run through the posting services."""
 
+import copy
 import csv
 import hashlib
 import json
@@ -10,6 +11,8 @@ from pathlib import Path
 from types import SimpleNamespace
 
 from django.core.management import CommandError, call_command
+from django.db import transaction
+from django.db.models import F
 
 from django.db.models import Sum
 from django.test import TestCase
@@ -18,6 +21,7 @@ from apps.accounting.models.entry import JournalEntry, JournalItem
 from apps.accounting.models.payment import Payment
 from apps.inventory.models import StockTransaction
 from apps.purchases.models import PurchaseInvoice
+from apps.core.models.company import Company
 from apps.sales.models import SalesInvoice, SalesInvoiceItem
 from evaluation.card.writer import validate_csv
 from evaluation.synthetic import pipeline
@@ -106,8 +110,8 @@ class ExecutionErrorTests(TestCase):
             executor.run()
 
 
-class CardOutputTests(TempDatasetsMixin, TestCase):
-    """PR-6 acceptance (spec §14, §18): ground truth validates, reconciles and is listed in the manifest."""
+class CiOutputTests(TempDatasetsMixin, TestCase):
+    """PR-6 and PR-7 acceptance (spec §14, §15, §18): ground truth, card and profile of one ci run."""
 
     @classmethod
     def setUpTestData(cls):
@@ -169,3 +173,54 @@ class CardOutputTests(TempDatasetsMixin, TestCase):
         SalesInvoiceItem.objects.filter(pk=item.pk).update(line_total=item.line_total + 1)
         with self.assertRaisesMessage(CommandError, "database differs from the plan"):
             call_command("build_dataset_card", "--dataset-id", "test-card", stdout=StringIO())
+
+    # ---------------------------------------------------------------- PR-7 profile
+
+    def test_profile_is_written_and_passes(self):
+        profile = json.loads((self.out / "profile" / "profile.json").read_text())
+        self.assertEqual(profile["status"], "pass")
+        self.assertEqual([c["id"] for c in profile["checks"]], [f"P-{n:02d}" for n in range(1, 14)])
+        self.assertFalse([c for c in profile["checks"] if c["status"] == "fail"])
+        manifest = json.loads((self.out / "manifest.json").read_text())
+        self.assertEqual(manifest["profile_status"], "pass")
+        self.assertIn("profile/profile.md", {f["path"] for f in manifest["files"]})
+
+    def test_each_blocking_check_fails_on_a_broken_database(self):
+        from apps.accounting.models import JournalItem
+        from apps.inventory.models import Product, StockBalance, Warehouse
+        from apps.partners.models import Partner
+        from evaluation.profiling import checks as P
+
+        md, plan = self.summary.master_data, self.summary.plan
+        a = Company.objects.get(name__contains="Al-Mizan")
+        b = Company.objects.get(name__contains="Al-Ofoq")
+        invoice = SalesInvoice.objects.filter(status="posted", company=a).order_by("invoice_number").first()
+
+        def broken(check, mutate, ctx_md=None):
+            with transaction.atomic():
+                mutate()
+                result = check(P.build_context(ctx_md or md, plan))
+                transaction.set_rollback(True)
+            return result
+
+        partners = list(Partner.objects.filter(company=a, partner_type="customer").order_by("code")[:2])
+        other_wh = Warehouse.objects.filter(company=a).exclude(branch=invoice.branch).first()
+        full_md = copy.copy(md)
+        full_md.config = build_run_config(seed=20261115, profile_name="full", dataset_id="test-card")
+        cases = {
+            "P-01": (P.p01_completeness, lambda: Product.objects.filter(company=a).filter(pk=Product.objects.filter(company=a).first().pk).update(name="")),
+            "P-02": (P.p02_coverage, lambda: None, full_md),  # two months of data cannot satisfy D10 in the full profile
+            "P-03": (P.p03_window, lambda: SalesInvoice.objects.filter(pk=invoice.pk).update(date=date(2024, 2, 1))),
+            "P-05": (P.p05_duplicates, lambda: Partner.objects.filter(pk=partners[1].pk).update(name=partners[0].name.upper())),
+            "P-06": (P.p06_referential, lambda: SalesInvoice.objects.filter(pk=invoice.pk).update(warehouse=other_wh)),
+            "P-07": (P.p07_stock, lambda: StockBalance.objects.filter(pk=StockBalance.objects.filter(company=a).first().pk).update(quantity=F("quantity") + 1)),
+            "P-08": (P.p08_receivables, lambda: SalesInvoice.objects.filter(pk=invoice.pk).update(amount_paid=F("amount_paid") + 1)),
+            "P-09": (P.p09_ledger, lambda: JournalItem.objects.filter(pk=JournalItem.objects.filter(entry__status="posted", debit__gt=0).first().pk).update(debit=F("debit") + 1)),
+            "P-13": (P.p13_tenancy, lambda: SalesInvoiceItem.objects.filter(invoice=invoice).update(product=Product.objects.filter(company=b).first())),
+        }
+        for check_id, (check, mutate, *ctx_md) in cases.items():
+            with self.subTest(check_id):
+                self.assertEqual(check(P.build_context(md, plan)).status in ("pass", "warn", "info"), True)
+                result = broken(check, mutate, *ctx_md)
+                self.assertEqual(result.id, check_id)
+                self.assertEqual(result.status, "fail", result.details)
