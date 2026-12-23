@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "wethaq/ground_truth/special_cases.json",
+  "title": "GT-12 special_cases.csv",
+  "description": "Planted special cases (spec §10) with entity codes and document numbers (company/branch/number).",
+  "type": "object",
+  "properties": {
+    "sc_id": {
+      "type": "string",
+      "pattern": "^[^,\\n]*$"
+    },
+    "n": {
+      "type": "string",
+      "pattern": "^\\d+$"
+    },
+    "company": {
+      "type": "string",
+      "pattern": "^[^,\\n]*$"
+    },
+    "fact": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "sc_id",
+    "n",
+    "company",
+    "fact"
+  ],
+  "additionalProperties": false,
+  "x-key-columns": [
+    "sc_id",
+    "n"
+  ],
+  "x-provenance": "plan"
+}

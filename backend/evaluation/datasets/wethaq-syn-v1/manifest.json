@@ -1,0 +1,399 @@
+{
+  "dataset_id": "wethaq-syn-v1",
+  "schema_version": "1.0",
+  "seed": 20261115,
+  "profile": "full",
+  "generator_commit": "de6f92a031ee49d1f7d1201006e65f4d865a5488",
+  "fixed_today": "2026-11-15",
+  "timezone": "Asia/Riyadh",
+  "currency": "SAR",
+  "window": {
+    "preopen_start": "2023-11-26",
+    "sales_start": "2023-12-01",
+    "end": "2026-11-15"
+  },
+  "versions": {
+    "python": "3.12.3",
+    "django": "6.0.2",
+    "postgres": "16.15"
+  },
+  "plan_sha256": "047e56a89a3349821ec11391202d85c2cd3389b0bdf09e594ad60fbe1ceb8358",
+  "fingerprint_sha256": "896f86c2f09f3e15c8e117e12ab330946fdc7b39296bd04d398ff2dc4c854a07",
+  "snapshots": {
+    "companies": {
+      "sha256": "3b23b9090b3a5829c0f297fe5b4d1b488d43ae064f5059b60ea9f4c611516e23",
+      "rows": 2
+    },
+    "branches": {
+      "sha256": "28920a184cf5190c52ebea601cc0a257e7e2111cda1d0ed6545a922bb6095512",
+      "rows": 5
+    },
+    "fiscal_years": {
+      "sha256": "7afb722426ba7385827f574ffabec03af66b6ff248410826022258df3013f00c",
+      "rows": 8
+    },
+    "users": {
+      "sha256": "4e98edae41621b57cd5e825736556665df897ce7396dc986d3a82c9f758a98be",
+      "rows": 26
+    },
+    "accounts": {
+      "sha256": "fdef250f5d988a02dacfd8e809c4b22de97ba8378313732b306c1e72288c59ef",
+      "rows": 30
+    },
+    "journals": {
+      "sha256": "339d179231b6b71bac45c599e30fa50bab66bbc59185dd9c32cc53259d6f4ccd",
+      "rows": 10
+    },
+    "units": {
+      "sha256": "73ce444315d36bdd43fbb7a7beef6b2e12bfebf56c47e7b09c96777a281c9bec",
+      "rows": 7
+    },
+    "categories": {
+      "sha256": "ed0f195661b969e9a64df09f20ae30b83babb06e10f59b13215e1d5f447032b4",
+      "rows": 40
+    },
+    "products": {
+      "sha256": "34c8d5ffdf69225fe3dc14d9b4d6274596e6eaee3bd35d46feb136b7868706b9",
+      "rows": 256
+    },
+    "warehouses": {
+      "sha256": "8b5da328ac03d75584a1adf7e828c724a48f51767dd6dd95c8df14bc7037d2f0",
+      "rows": 7
+    },
+    "partners": {
+      "sha256": "ed48a03fa37dfee20a99376115646cf97bcfed8b8199cc64be77f541ccbe96cc",
+      "rows": 365
+    },
+    "stock_balances": {
+      "sha256": "a82aee56c91d74b26461435f41393a5f65430c43e1e0a3702403aadc3ead017d",
+      "rows": 976
+    },
+    "stock_transactions": {
+      "sha256": "038ff792444a4c72f64137b2d04ee8a6f7cd3c206df458440a2214f66c1326cb",
+      "rows": 11736
+    },
+    "stock_movements": {
+      "sha256": "9e2166949cd878294597b7a01a33ec9754b4edbdd698787cac3348a568b0be26",
+      "rows": 35633
+    },
+    "sales_invoices": {
+      "sha256": "6c9fa8837550e4347074ca61281f7268dc5d447b44b1a111302a508767f73cbc",
+      "rows": 9734
+    },
+    "sales_invoice_items": {
+      "sha256": "e163c63090d28ac8046310bb0ebe04dc8f3a59764da7b03979e2559b8ae83b3e",
+      "rows": 26482
+    },
+    "purchase_invoices": {
+      "sha256": "a9d199236bf0a9b99425c9cd5812c57a9409b07783d310e1d1ff39b079b8f960",
+      "rows": 1751
+    },
+    "purchase_invoice_items": {
+      "sha256": "6d91d3c6341a656dc5d63ed6f8ae7a34abcb2716cfa62ba0279ae08b5d7ee0f7",
+      "rows": 11256
+    },
+    "payments": {
+      "sha256": "59e1f89ef0357bed4f6cce0389560fccb554f403164b4e5a1de222ad68917b10",
+      "rows": 10182
+    },
+    "payment_allocations": {
+      "sha256": "32b5a2a1923eb7d55c12ecbce37496923d2032049282759becf84657f915dd0c",
+      "rows": 11131
+    },
+    "journal_entries": {
+      "sha256": "9d77458165c0cd0f14c6b90a816c55070131b434d3190a391bffcdccc8449273",
+      "rows": 21692
+    },
+    "journal_items": {
+      "sha256": "96271408952413d9f7334af08624ba6cb056026733d6db9ef5b5bceabb4db41c",
+      "rows": 63021
+    }
+  },
+  "files": [
+    {
+      "path": "anomaly_labels.csv",
+      "sha256": "91acc9892541d8813524f230f329aa9fcb9b08adec39f896233b622556b015cf",
+      "rows": 10,
+      "provenance": "plan",
+      "reconciled": false
+    },
+    {
+      "path": "ground_truth/account_activity_monthly.csv",
+      "sha256": "3e607662c3429650d101e5f983d1f55456ae0a8d0d88c32a20b547d149ff59c1",
+      "rows": 1770,
+      "provenance": "db",
+      "reconciled": false,
+      "id": "GT-09"
+    },
+    {
+      "path": "ground_truth/dashboard_at_fixed_today.csv",
+      "sha256": "19848020248f21b2ec0f5bbf48357860ee7b53599b78e8cc9599d8b261a87a60",
+      "rows": 7,
+      "provenance": "plan+db",
+      "reconciled": true,
+      "id": "GT-10"
+    },
+    {
+      "path": "ground_truth/entities.csv",
+      "sha256": "4f929ea990490e44953c8abbf9b248050721d79d3ea3162c2d75d10926b37761",
+      "rows": 673,
+      "provenance": "plan",
+      "reconciled": false,
+      "id": "GT-11"
+    },
+    {
+      "path": "ground_truth/open_items.csv",
+      "sha256": "06668425484b1630156491576509a316169f7d1f33e0b0d923135bee0a171641",
+      "rows": 11643,
+      "provenance": "plan+db",
+      "reconciled": true,
+      "id": "GT-06a"
+    },
+    {
+      "path": "ground_truth/payments_daily.csv",
+      "sha256": "222d659d5e16bb3c2bab91d5ef9ed145a746a6b64672b6258ced431cb6fbc9be",
+      "rows": 9838,
+      "provenance": "plan+db",
+      "reconciled": true,
+      "id": "GT-05a"
+    },
+    {
+      "path": "ground_truth/payments_monthly_by_partner.csv",
+      "sha256": "ee769c48517947da75e7dcf43aa224a318b1d735148eb92d3fa70e1a975b0117",
+      "rows": 8607,
+      "provenance": "plan+db",
+      "reconciled": true,
+      "id": "GT-05b"
+    },
+    {
+      "path": "ground_truth/purchases_daily.csv",
+      "sha256": "08cce8c6455fb91a2ca3e31ab46ff506025f561e77baee73861138cb443e3347",
+      "rows": 1962,
+      "provenance": "plan+db",
+      "reconciled": true,
+      "id": "GT-04a"
+    },
+    {
+      "path": "ground_truth/purchases_monthly_by_product.csv",
+      "sha256": "8f58ad1e38b019276f9b7bf61173137e7d05351f061a2ec124956b70ac21632f",
+      "rows": 17329,
+      "provenance": "plan+db",
+      "reconciled": true,
+      "id": "GT-04c"
+    },
+    {
+      "path": "ground_truth/purchases_monthly_by_supplier.csv",
+      "sha256": "014973469d413ba26395e9ddcfab4e376f4ec4439305c6d5b8671a2d04740614",
+      "rows": 2282,
+      "provenance": "plan+db",
+      "reconciled": true,
+      "id": "GT-04b"
+    },
+    {
+      "path": "ground_truth/sales_daily.csv",
+      "sha256": "7143b891b342bd52a7ee2d9a043c128238e869bdfbde18067ed729141332d942",
+      "rows": 5783,
+      "provenance": "plan+db",
+      "reconciled": true,
+      "id": "GT-01"
+    },
+    {
+      "path": "ground_truth/sales_monthly_by_customer.csv",
+      "sha256": "2b2c6eba778f5538cbe678bd0b833f2ca05ab4d9166555df3a6326418f99ecbb",
+      "rows": 6701,
+      "provenance": "plan+db",
+      "reconciled": true,
+      "id": "GT-02"
+    },
+    {
+      "path": "ground_truth/sales_monthly_by_product.csv",
+      "sha256": "88ce3a891a4dce55e90a6f264dd8bfe8ed285f17a94b4b650a27e955839ffe33",
+      "rows": 19017,
+      "provenance": "plan+db",
+      "reconciled": true,
+      "id": "GT-03"
+    },
+    {
+      "path": "ground_truth/schema/account_activity_monthly.json",
+      "sha256": "0c5fe49f2459cc9d520bbcfd8f899c61e5661237c7c971513c3f1676cf1c9589",
+      "rows": 0,
+      "provenance": "schema",
+      "reconciled": false
+    },
+    {
+      "path": "ground_truth/schema/dashboard_at_fixed_today.json",
+      "sha256": "addb560c1aeea6e539f74bd04d35c7c404a4ad4fb11246f48ab88daa2202b927",
+      "rows": 0,
+      "provenance": "schema",
+      "reconciled": false
+    },
+    {
+      "path": "ground_truth/schema/entities.json",
+      "sha256": "2e951eaad04d3ebe81025bb3a948b0b3a115c1b52ad8cca2aab3a3daacbf39a8",
+      "rows": 0,
+      "provenance": "schema",
+      "reconciled": false
+    },
+    {
+      "path": "ground_truth/schema/open_items.json",
+      "sha256": "82270c27ce590f202ebd0fec391049a59549ea47635869726e114abc83701150",
+      "rows": 0,
+      "provenance": "schema",
+      "reconciled": false
+    },
+    {
+      "path": "ground_truth/schema/payments_daily.json",
+      "sha256": "d8622666ea8f353c7e83ab4ae87eda65bee9be6e5ccdc9b04240938d9a539287",
+      "rows": 0,
+      "provenance": "schema",
+      "reconciled": false
+    },
+    {
+      "path": "ground_truth/schema/payments_monthly_by_partner.json",
+      "sha256": "b65486c69c687fc7e7fb4cce8a558a42b8fc68a2d5791c08ecb40958d5e9de7e",
+      "rows": 0,
+      "provenance": "schema",
+      "reconciled": false
+    },
+    {
+      "path": "ground_truth/schema/purchases_daily.json",
+      "sha256": "046c76d67cf5f19b0577ee21e79923843de4ad8614279ac7c7e2f7d3e904929a",
+      "rows": 0,
+      "provenance": "schema",
+      "reconciled": false
+    },
+    {
+      "path": "ground_truth/schema/purchases_monthly_by_product.json",
+      "sha256": "4e8f5a91df14d222dc802c12d5959724472da906bb597d73738635767af5f8d4",
+      "rows": 0,
+      "provenance": "schema",
+      "reconciled": false
+    },
+    {
+      "path": "ground_truth/schema/purchases_monthly_by_supplier.json",
+      "sha256": "250243295c10c72ec27dba1d255dff49146f92651fd31a77d957333cb2303ae6",
+      "rows": 0,
+      "provenance": "schema",
+      "reconciled": false
+    },
+    {
+      "path": "ground_truth/schema/sales_daily.json",
+      "sha256": "f3706aae48d20b60ebd623942ce055580d68c3be1f12492da17c7f73e336e34e",
+      "rows": 0,
+      "provenance": "schema",
+      "reconciled": false
+    },
+    {
+      "path": "ground_truth/schema/sales_monthly_by_customer.json",
+      "sha256": "2cb60a54da214bb9cb538fc315bd35dd07e8fa637bf5fe89d638406be9e70a03",
+      "rows": 0,
+      "provenance": "schema",
+      "reconciled": false
+    },
+    {
+      "path": "ground_truth/schema/sales_monthly_by_product.json",
+      "sha256": "c96902b81dee6a2c22fb2df3e455f1582cfbb7b7dff689c33b43817109e26c01",
+      "rows": 0,
+      "provenance": "schema",
+      "reconciled": false
+    },
+    {
+      "path": "ground_truth/schema/special_cases.json",
+      "sha256": "0c3ff7698e92afb5016976e4110138d91b78b4e5933581e21299fdf16e0178a5",
+      "rows": 0,
+      "provenance": "schema",
+      "reconciled": false
+    },
+    {
+      "path": "ground_truth/schema/stock_balances.json",
+      "sha256": "76815e65d9cd3b221cb2d90b88377d6796e230e77c30b83d5a5ca2924b2888fc",
+      "rows": 0,
+      "provenance": "schema",
+      "reconciled": false
+    },
+    {
+      "path": "ground_truth/schema/stock_movements_monthly.json",
+      "sha256": "63fe4bc0e7f3f4ccf2ce0387f057db7d61eb91d186eb20dd26ec2aa60ad495f0",
+      "rows": 0,
+      "provenance": "schema",
+      "reconciled": false
+    },
+    {
+      "path": "ground_truth/schema/unallocated_payments.json",
+      "sha256": "6f85ba4872741e4fdc878052cbf6d2c89a8d6d49d07e3be2bf2715dc3aa4613f",
+      "rows": 0,
+      "provenance": "schema",
+      "reconciled": false
+    },
+    {
+      "path": "ground_truth/schema/users.json",
+      "sha256": "8785b7033a831cd7b7e8a4bf5c6d93379853b90ba776f27c2baab471efd75bf4",
+      "rows": 0,
+      "provenance": "schema",
+      "reconciled": false
+    },
+    {
+      "path": "ground_truth/special_cases.csv",
+      "sha256": "ab771ee3a261296252aecae4ada41de05b44239ae1700a7832c80a872927c0a2",
+      "rows": 62,
+      "provenance": "plan",
+      "reconciled": false,
+      "id": "GT-12"
+    },
+    {
+      "path": "ground_truth/stock_balances.csv",
+      "sha256": "bcc6ac456517747a2b5bb21c18ce48f47c91c4f03351fc531a10cfb910c4df1b",
+      "rows": 976,
+      "provenance": "plan+db",
+      "reconciled": true,
+      "id": "GT-07"
+    },
+    {
+      "path": "ground_truth/stock_movements_monthly.csv",
+      "sha256": "b55bce2f456ff4b678733f5191ed0871a717b4028d91c23723588d384a9eb1b8",
+      "rows": 16724,
+      "provenance": "plan+db",
+      "reconciled": true,
+      "id": "GT-08"
+    },
+    {
+      "path": "ground_truth/unallocated_payments.csv",
+      "sha256": "0009bb53b145bdbcdc6a3cbb1d3d05faebdf9a3eefa61f66385f9b46fd403f79",
+      "rows": 18,
+      "provenance": "plan+db",
+      "reconciled": true,
+      "id": "GT-06b"
+    },
+    {
+      "path": "ground_truth/users.csv",
+      "sha256": "4e49014d8345bff3dc4eb94e21876b1cb6f7e9b74bad4b35461c119afc9dec17",
+      "rows": 26,
+      "provenance": "plan",
+      "reconciled": false,
+      "id": "GT-13"
+    },
+    {
+      "path": "DATASET_CARD.md",
+      "sha256": "8bb1b3b22c1ad9e15ff2164b5ae267cb55cc2fb08588f841ff0de439e3cae99d",
+      "rows": 0,
+      "provenance": "generated",
+      "reconciled": false
+    },
+    {
+      "path": "profile/profile.json",
+      "sha256": "5293e980fcad56b890b883987cfb65fe468a496db25b8a635aca291147e83c7c",
+      "rows": 0,
+      "provenance": "db+plan",
+      "reconciled": false
+    },
+    {
+      "path": "profile/profile.md",
+      "sha256": "480989f0242b1bfa4fdfcd79a436d929a05710759fcca4c0045e551f04e9c954",
+      "rows": 0,
+      "provenance": "db+plan",
+      "reconciled": false
+    }
+  ],
+  "generated_at": "2026-12-23T00:16:22+00:00",
+  "profile_status": "pass"
+}

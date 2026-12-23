@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "wethaq/ground_truth/purchases_monthly_by_product.json",
+  "title": "GT-04c purchases_monthly_by_product.csv",
+  "description": "Posted purchase lines per month and product (without extras).",
+  "type": "object",
+  "properties": {
+    "company": {
+      "type": "string",
+      "pattern": "^[^,\\n]*$"
+    },
+    "scope": {
+      "type": "string",
+      "pattern": "^[^,\\n]*$"
+    },
+    "month": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}$"
+    },
+    "product_code": {
+      "type": "string",
+      "pattern": "^[^,\\n]*$"
+    },
+    "category_code": {
+      "type": "string",
+      "pattern": "^[^,\\n]*$"
+    },
+    "amount": {
+      "type": "string",
+      "pattern": "^-?\\d+\\.\\d{2}$"
+    },
+    "quantity": {
+      "type": "string",
+      "pattern": "^-?\\d+\\.\\d{2}$"
+    },
+    "invoice_count": {
+      "type": "string",
+      "pattern": "^\\d+$"
+    }
+  },
+  "required": [
+    "company",
+    "scope",
+    "month",
+    "product_code",
+    "category_code",
+    "amount",
+    "quantity",
+    "invoice_count"
+  ],
+  "additionalProperties": false,
+  "x-key-columns": [
+    "company",
+    "scope",
+    "month",
+    "product_code",
+    "category_code"
+  ],
+  "x-provenance": "plan+db"
+}
