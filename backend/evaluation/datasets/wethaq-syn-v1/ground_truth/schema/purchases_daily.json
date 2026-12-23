@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "wethaq/ground_truth/purchases_daily.json",
+  "title": "GT-04a purchases_daily.csv",
+  "description": "Posted purchase invoices per day: line totals, shipping + clearance, total.",
+  "type": "object",
+  "properties": {
+    "company": {
+      "type": "string",
+      "pattern": "^[^,\\n]*$"
+    },
+    "scope": {
+      "type": "string",
+      "pattern": "^[^,\\n]*$"
+    },
+    "date": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "amount": {
+      "type": "string",
+      "pattern": "^-?\\d+\\.\\d{2}$"
+    },
+    "extras": {
+      "type": "string",
+      "pattern": "^-?\\d+\\.\\d{2}$"
+    },
+    "total_amount": {
+      "type": "string",
+      "pattern": "^-?\\d+\\.\\d{2}$"
+    },
+    "invoice_count": {
+      "type": "string",
+      "pattern": "^\\d+$"
+    }
+  },
+  "required": [
+    "company",
+    "scope",
+    "date",
+    "amount",
+    "extras",
+    "total_amount",
+    "invoice_count"
+  ],
+  "additionalProperties": false,
+  "x-key-columns": [
+    "company",
+    "scope",
+    "date"
+  ],
+  "x-provenance": "plan+db"
+}

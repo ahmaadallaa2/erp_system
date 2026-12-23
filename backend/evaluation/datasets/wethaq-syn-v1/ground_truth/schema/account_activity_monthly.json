@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "wethaq/ground_truth/account_activity_monthly.json",
+  "title": "GT-09 account_activity_monthly.csv",
+  "description": "Debit and credit of posted journal items per month and account. Branch rows use the ERP's branch attribution of entries (F-02 / S-10); company-level entries (opening capital, expenses) appear only in company rows.",
+  "type": "object",
+  "properties": {
+    "company": {
+      "type": "string",
+      "pattern": "^[^,\\n]*$"
+    },
+    "scope": {
+      "type": "string",
+      "pattern": "^[^,\\n]*$"
+    },
+    "month": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}$"
+    },
+    "account_code": {
+      "type": "string",
+      "pattern": "^[^,\\n]*$"
+    },
+    "debit": {
+      "type": "string",
+      "pattern": "^-?\\d+\\.\\d{2}$"
+    },
+    "credit": {
+      "type": "string",
+      "pattern": "^-?\\d+\\.\\d{2}$"
+    }
+  },
+  "required": [
+    "company",
+    "scope",
+    "month",
+    "account_code",
+    "debit",
+    "credit"
+  ],
+  "additionalProperties": false,
+  "x-key-columns": [
+    "company",
+    "scope",
+    "month",
+    "account_code"
+  ],
+  "x-provenance": "db"
+}

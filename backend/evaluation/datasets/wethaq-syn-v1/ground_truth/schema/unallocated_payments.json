@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "wethaq/ground_truth/unallocated_payments.json",
+  "title": "GT-06b unallocated_payments.csv",
+  "description": "Posted payments with an unallocated remainder at FIXED_TODAY (advances, overpayments).",
+  "type": "object",
+  "properties": {
+    "company": {
+      "type": "string",
+      "pattern": "^[^,\\n]*$"
+    },
+    "scope": {
+      "type": "string",
+      "pattern": "^[^,\\n]*$"
+    },
+    "payment_type": {
+      "type": "string",
+      "pattern": "^[^,\\n]*$"
+    },
+    "partner_code": {
+      "type": "string",
+      "pattern": "^[^,\\n]*$"
+    },
+    "count": {
+      "type": "string",
+      "pattern": "^\\d+$"
+    },
+    "unallocated_amount": {
+      "type": "string",
+      "pattern": "^-?\\d+\\.\\d{2}$"
+    }
+  },
+  "required": [
+    "company",
+    "scope",
+    "payment_type",
+    "partner_code",
+    "count",
+    "unallocated_amount"
+  ],
+  "additionalProperties": false,
+  "x-key-columns": [
+    "company",
+    "scope",
+    "payment_type",
+    "partner_code"
+  ],
+  "x-provenance": "plan+db"
+}

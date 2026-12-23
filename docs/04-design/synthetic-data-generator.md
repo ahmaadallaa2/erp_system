@@ -605,8 +605,8 @@ Each PR: branch → PR → green CI → squash merge. Tests run on the existing 
 | PR-4 — **merged (#23)** | Executor through the services (§12), reconciliation with the plan (`executor.py`, `verify.py`) | `ci` run: every posted document has its journal entry and stock transaction; trial balance balanced; no date after `FIXED_TODAY`; plan totals = DB totals |
 | PR-5 — **merged (#24)** | Snapshots, fingerprint, manifest, `verify_dataset` (§13.4, §14.2) | Two `ci` runs in one test → equal fingerprints (FR-27) |
 | PR-6 — **merged (#27)** | Ground truth, schemas, anomaly labels, dataset card, `build_dataset_card` (§14) | CSVs validate against their schemas; reconciliation passes; manifest hashes match |
-| PR-7 — **this change** | Profiling report, `profile_dataset` (§15) | Each fail check triggers on a deliberately broken fixture |
-| PR-8 | Freeze `wethaq-syn-v1` on `wethaq-server`: commit card, ground truth, profile; store the dump; tag `dataset-v1.0` | `verify_dataset` after restore = manifest fingerprint |
+| PR-7 — **merged (#29)** | Profiling report, `profile_dataset` (§15) | Each fail check triggers on a deliberately broken fixture |
+| PR-8 — **this change** | Freeze `wethaq-syn-v1` on `wethaq-server`: commit card, ground truth, profile; store the dump; tag `dataset-v1.0` | `verify_dataset` after restore = manifest fingerprint |
 | PR-F19 (separate) — **merged (#22)** | Fix F-19: invoice numbers repeat across branches | Two branches post their first invoices; a cancellation reverses only its own branch's stock |
 | PR-F2 (separate) — **merged (#25)** | Fix F-02 branch attribution of reversal entries (S-10) | Branch P&L with a cancelled invoice nets to zero |
 

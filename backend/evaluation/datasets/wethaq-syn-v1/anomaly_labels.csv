@@ -1,0 +1,11 @@
+kind,company,reference,date,note
+large_invoice,A,A/BR-001/SINV-00706,2024-08-13,"total 38185.50, typical 5047.55"
+large_invoice,B,B/BR-001/SINV-00454,2024-11-15,"total 5933.85, typical 951.50"
+duplicate_payment,A,A/BR-001/REC-00928,2025-01-10,repeats A/BR-001/REC-00927
+spike_day,A,BR-002:2025-02-04,2025-02-04,4x the expected invoices
+large_invoice,A,A/BR-001/SINV-01252,2025-02-18,"total 32057.25, typical 4862.95"
+large_invoice,A,A/BR-001/SINV-01883,2025-08-26,"total 38967.20, typical 5325.15"
+spike_day,A,BR-001:2025-09-09,2025-09-09,4x the expected invoices
+duplicate_payment,A,A/BR-001/REC-01720,2025-10-07,repeats A/BR-001/REC-01715
+large_invoice,B,B/BR-001/SINV-00924,2025-11-28,"total 7475.85, typical 1073.50"
+large_invoice,A,A/BR-001/SINV-02485,2026-03-03,"total 35499.75, typical 4851.35"
