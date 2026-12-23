@@ -3,10 +3,10 @@
 | | |
 | --- | --- |
 | Document | BE-S2 Synthetic data generator spec |
-| Version | 0.2 |
-| Date | 2026-12-04 |
+| Version | 1.0 |
+| Date | 2026-12-23 |
 | Owner | Ahmed Alaa Mahmoud Abdeldayem (Team Leader) |
-| Status | Agreed: decisions S-01..S-12 taken by the team leader on 2026-12-04 (section 1). The implementation plan (section 18) is the agreed plan |
+| Status | **Implemented and frozen.** Decisions S-01..S-12 taken by the team leader on 2026-12-04 (section 1); PR-0..PR-8 merged; dataset `wethaq-syn-v1` frozen (tag `dataset-v1.0`, fingerprint `896f86c2…`) and verified on `wethaq-server` on 2026-12-23. "As built" notes record where the implementation refined the plan |
 | Requirements | SRS FR-27, FR-28, FR-29 (and FR-30..FR-33, NFR-04, NFR-10 that depend on them) · proposal §6.4, §8.1, §8.2, §8.9, D8, D10, D11 |
 | Design inputs | [Architecture](architecture.md) §4.1, §5.3, §13, §16.1 (OI-03, OI-11) · [eval-pipeline](diagrams/source/eval-pipeline.mmd) · [Tool catalog v0.2](../02-requirements/tool-catalog.md) · [SRS v1.0](../02-requirements/srs.md) |
 | Verified against code | Local working copy of `erp_system` on 2026-12-04 (`backend/apps/*`, `backend/config/settings.py`, `backend/Dockerfile`, `backend/requirements.txt`) |
@@ -606,7 +606,7 @@ Each PR: branch → PR → green CI → squash merge. Tests run on the existing 
 | PR-5 — **merged (#24)** | Snapshots, fingerprint, manifest, `verify_dataset` (§13.4, §14.2) | Two `ci` runs in one test → equal fingerprints (FR-27) |
 | PR-6 — **merged (#27)** | Ground truth, schemas, anomaly labels, dataset card, `build_dataset_card` (§14) | CSVs validate against their schemas; reconciliation passes; manifest hashes match |
 | PR-7 — **merged (#29)** | Profiling report, `profile_dataset` (§15) | Each fail check triggers on a deliberately broken fixture |
-| PR-8 — **this change** | Freeze `wethaq-syn-v1` on `wethaq-server`: commit card, ground truth, profile; store the dump; tag `dataset-v1.0` | `verify_dataset` after restore = manifest fingerprint |
+| PR-8 — **merged (#30), verified on `wethaq-server`, tagged `dataset-v1.0`** | Freeze `wethaq-syn-v1` on `wethaq-server`: commit card, ground truth, profile; store the dump; tag `dataset-v1.0` | `verify_dataset` after restore = manifest fingerprint |
 | PR-F19 (separate) — **merged (#22)** | Fix F-19: invoice numbers repeat across branches | Two branches post their first invoices; a cancellation reverses only its own branch's stock |
 | PR-F2 (separate) — **merged (#25)** | Fix F-02 branch attribution of reversal entries (S-10) | Branch P&L with a cancelled invoice nets to zero |
 
