@@ -20,6 +20,7 @@ import { loadReports } from "./accountingApi";
 import {
   EMPTY_REPORTS,
   UNBALANCED,
+  isEmptyBalanceSheet,
   isEmptyReports,
   ledgerGroups,
   ledgerTotals,
@@ -100,7 +101,7 @@ export function AccountingPage({ session }: { session: Session }) {
 
   const loading = status === "loading";
   const failed = status === "error";
-  const empty = status === "ready" && isEmptyReports(reports);
+  const empty = status === "ready" && (tab === "balance" ? isEmptyBalanceSheet(reports) : isEmptyReports(reports));
 
   const ledger = useMemo(
     () => reports.ledger.filter((r) => (account === "all" || r.account === account) && (partner === "all" || partnerKey(r) === partner)),

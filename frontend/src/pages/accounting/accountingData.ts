@@ -280,6 +280,14 @@ export function isEmptyReports(r: Reports): boolean {
   return r.trial.every((g) => g.lines.length === 0) && r.ledger.length === 0;
 }
 
+/**
+ * The balance sheet is cumulative, so a period without entries still has one: it is empty only when no account has a
+ * balance up to the date. The derived equity lines (retained earnings, net profit) have no code and are always there.
+ */
+export function isEmptyBalanceSheet(r: Reports): boolean {
+  return [...r.balance.assets, ...r.balance.liabilities, ...r.balance.equity].every((l) => !l.code);
+}
+
 /** Totals of the trial balance: debit, credit, and whether they match. */
 /** Grand totals of the trial balance: every account's debit and credit, not the net per account. */
 export function trialTotals(groups: TrialGroup[]) {
