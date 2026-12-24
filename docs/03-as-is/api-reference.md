@@ -280,6 +280,8 @@ Any company user; branch users only see their branch's warehouses.
 | GET | `/api/inventory/reports/warehouse-balances/` | `warehouse`, `product`, `low_stock` (bool) | `warehouse_id`, `warehouse_name`, `product_id`, `product_name`, `product_code`, `quantity`, `reorder_point`, `is_low_stock`, `average_cost`, `estimated_value` |
 | GET | `/api/inventory/reports/product-movements/` | `product`, `warehouse`, `start_date`, `end_date`, `transaction_type` (`IN`/`OUT`/`TRANSFER`) | `date`, `transaction_id`, `transaction_number`, `reference`, `transaction_type`, `product_id`, `product_name`, `warehouse_id`, `warehouse_name`, `quantity_in`, `quantity_out`, `unit_cost`, `notes` |
 
+Both reports are limited to the user's branch, unless the user has company-wide access. A user with neither gets `403`.
+
 ---
 
 ## Sales

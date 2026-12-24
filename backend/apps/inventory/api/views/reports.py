@@ -8,8 +8,7 @@ from apps.inventory.services.reports import (
     ProductMovementHistoryReportService,
     WarehouseBalanceReportService,
 )
-from apps.users.api.permissions import IsCompanyMember
-from apps.users.roles import has_company_wide_access
+from apps.users.api.permissions import IsCompanyMember, report_branch
 from ..serializers.reports import (
     ProductMovementHistoryFilterSerializer,
     ProductMovementHistoryRowSerializer,
@@ -40,7 +39,7 @@ class ProductMovementHistoryReportAPIView(APIView):
 
         rows = ProductMovementHistoryReportService.rows(
             company=request.user.company,
-            branch=None if has_company_wide_access(request.user) else request.user.branch,
+            branch=report_branch(request.user),
             **filter_serializer.validated_data,
         )
         response_serializer = ProductMovementHistoryRowSerializer(rows, many=True)
@@ -69,7 +68,7 @@ class WarehouseBalanceReportAPIView(APIView):
 
         rows = WarehouseBalanceReportService.rows(
             company=request.user.company,
-            branch=None if has_company_wide_access(request.user) else request.user.branch,
+            branch=report_branch(request.user),
             **filter_serializer.validated_data,
         )
         response_serializer = WarehouseBalanceRowSerializer(rows, many=True)

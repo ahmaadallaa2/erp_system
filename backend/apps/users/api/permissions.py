@@ -1,3 +1,4 @@
+from rest_framework.exceptions import PermissionDenied
 from rest_framework.permissions import BasePermission
 
 from apps.users.roles import (
@@ -7,6 +8,19 @@ from apps.users.roles import (
     is_system_admin,
     user_can_access_branch_object,
 )
+
+
+def report_branch(user):
+    """Branch to restrict report data to, or None for company-wide users.
+
+    Report services read None as "the whole company", so a user who is neither
+    company-wide nor assigned to a branch must be refused here (F-20).
+    """
+    if has_company_wide_access(user):
+        return None
+    if not user.branch_id:
+        raise PermissionDenied("A branch must be assigned to view branch-scoped reports.")
+    return user.branch
 
 
 class IsCompanyMember(BasePermission):
