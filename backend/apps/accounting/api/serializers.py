@@ -11,6 +11,7 @@ from apps.accounting.services.payment_allocation_service import (
     INVOICE_TYPES,
     PaymentAllocationService,
 )
+from apps.users.api.branch_field import DocumentBranchMixin
 
 
 class AccountLookupSerializer(serializers.ModelSerializer):
@@ -96,7 +97,7 @@ class JournalEntryDetailSerializer(serializers.ModelSerializer):
         read_only_fields = fields
 
 
-class PaymentSerializer(serializers.ModelSerializer):
+class PaymentSerializer(DocumentBranchMixin, serializers.ModelSerializer):
     journal_entry_id = serializers.UUIDField(read_only=True)
     allocated_amount = serializers.DecimalField(max_digits=12, decimal_places=2, read_only=True)
     unallocated_amount = serializers.DecimalField(max_digits=12, decimal_places=2, read_only=True)
@@ -141,7 +142,6 @@ class PaymentSerializer(serializers.ModelSerializer):
             "cancelled_at",
             "cancellation_reason",
             "company",
-            "branch",
             "created_at",
             "updated_at",
         ]
@@ -158,12 +158,7 @@ class PaymentSerializer(serializers.ModelSerializer):
                 "Authenticated user is not assigned to a company."
             )
 
-        if not user.branch:
-            raise serializers.ValidationError(
-                "Authenticated user is not assigned to a branch."
-            )
-
-        return attrs
+        return super().validate(attrs)
 
     def validate_partner(self, value):
         request = self.context["request"]
@@ -192,7 +187,6 @@ class PaymentSerializer(serializers.ModelSerializer):
         user = request.user
 
         validated_data["company"] = user.company
-        validated_data["branch"] = user.branch
 
         return super().create(validated_data)
 

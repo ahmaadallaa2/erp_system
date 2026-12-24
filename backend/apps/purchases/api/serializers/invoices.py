@@ -2,6 +2,7 @@ from rest_framework import serializers
 
 from apps.purchases.models.purchase_invoice import PurchaseInvoice
 from apps.purchases.models.purchase_invoice_item import PurchaseInvoiceItem
+from apps.users.api.branch_field import DocumentBranchMixin
 from apps.users.roles import user_can_access_branch_id
 
 
@@ -54,7 +55,7 @@ class PurchaseInvoiceItemSerializer(serializers.ModelSerializer):
         return value
 
 
-class PurchaseInvoiceSerializer(serializers.ModelSerializer):
+class PurchaseInvoiceSerializer(DocumentBranchMixin, serializers.ModelSerializer):
     items = PurchaseInvoiceItemSerializer(many=True, read_only=True)
     journal_entry_id = serializers.UUIDField(read_only=True)
     amount_due = serializers.DecimalField(max_digits=12, decimal_places=2, read_only=True)
@@ -95,7 +96,6 @@ class PurchaseInvoiceSerializer(serializers.ModelSerializer):
             "id",
             "company",
             "invoice_number",
-            "branch",
             "status",
             "total_amount",
             "amount_paid",
@@ -122,22 +122,6 @@ class PurchaseInvoiceSerializer(serializers.ModelSerializer):
         if value.partner_type not in ["supplier", "both"]:
             raise serializers.ValidationError(
                 "Selected partner is not a supplier."
-            )
-
-        return value
-
-    def validate_branch(self, value):
-        request = self.context["request"]
-        user = request.user
-
-        if user.company and value.company_id != user.company_id:
-            raise serializers.ValidationError(
-                "Selected branch does not belong to the user's company."
-            )
-
-        if not user_can_access_branch_id(user, value.id):
-            raise serializers.ValidationError(
-                "Selected branch is outside the user's branch access."
             )
 
         return value
