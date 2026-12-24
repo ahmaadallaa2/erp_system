@@ -22,7 +22,8 @@ from apps.accounting.models.entry import JournalEntry, JournalItem
 from apps.accounting.models.payment import Payment
 from apps.accounting.services.payment_allocation_service import PaymentAllocationService
 from apps.accounting.services.payment_service import PaymentService
-from apps.core.api.pagination import DefaultPagination
+from apps.core.api import lists
+from apps.core.api.pagination import DefaultPagination, OptionalPagination
 from apps.users.api.permissions import (
     CanAllocatePayment,
     CanCancelPayment,
@@ -160,8 +161,7 @@ class JournalEntryViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, view
         }.items():
             if name in f:
                 qs = qs.filter(**{lookup: f[name]})
-        if "search" in f:
-            qs = qs.filter(Q(entry_number__icontains=f["search"]) | Q(reference__icontains=f["search"]))
+        qs = lists.search(qs, f.get("search"), "entry_number", "reference")
         return qs.order_by("-date", "-entry_number", "-id")
 
     def get_permissions(self):
@@ -277,6 +277,7 @@ class PaymentViewSet(viewsets.ModelViewSet):
     serializer_class = PaymentSerializer
     permission_classes = [IsAuthenticated]
     erp_resource = "accounting.payment"
+    pagination_class = OptionalPagination
 
     def get_permissions(self):
         permission_classes = [

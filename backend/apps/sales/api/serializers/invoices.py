@@ -61,6 +61,7 @@ class SalesInvoiceItemSerializer(serializers.ModelSerializer):
 
 class SalesInvoiceSerializer(DocumentBranchMixin, serializers.ModelSerializer):
     items = SalesInvoiceItemSerializer(many=True, read_only=True)
+    customer_name = serializers.CharField(source="customer.name", read_only=True)
     journal_entry_id = serializers.UUIDField(read_only=True)
     amount_due = serializers.DecimalField(max_digits=12, decimal_places=2, read_only=True)
     payment_status = serializers.CharField(read_only=True)
@@ -73,6 +74,7 @@ class SalesInvoiceSerializer(DocumentBranchMixin, serializers.ModelSerializer):
             "branch",
             "invoice_number",
             "customer",
+            "customer_name",
             "warehouse",
             "date",
             "status",
