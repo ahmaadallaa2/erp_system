@@ -1,9 +1,11 @@
-import type { ReactNode } from "react";
-import { BrowserRouter, Navigate, Route, Routes } from "react-router";
+import { Fragment, useEffect, type ReactNode } from "react";
+import { createBrowserRouter, createRoutesFromElements, Navigate, Outlet, Route, RouterProvider, useParams } from "react-router";
 import { NoAccessPage } from "./components/NoAccessPage";
+import { ToastProvider } from "./components/ui/Toast";
 import { canOpen, hasNoCompany } from "./lib/access";
+import { api } from "./lib/api";
 import { LangProvider } from "./lib/i18n";
-import { getSession, type Session } from "./lib/session";
+import { updateSession, useSession, type Session, type SessionUser } from "./lib/session";
 import { LoginPage } from "./pages/login/LoginPage";
 import { DashboardPage } from "./pages/dashboard/DashboardPage";
 import { AskWethaqPage } from "./pages/ask-wethaq/AskWethaqPage";
@@ -11,34 +13,74 @@ import { SalesPage } from "./pages/sales/SalesPage";
 import { PurchasesPage } from "./pages/purchases/PurchasesPage";
 import { InventoryPage } from "./pages/inventory/InventoryPage";
 import { AccountingPage } from "./pages/accounting/AccountingPage";
+import { PartnersPage } from "./pages/partners/PartnersPage";
+import { ProductsPage } from "./pages/products/ProductsPage";
+import { WarehousesPage } from "./pages/warehouses/WarehousesPage";
+import { SettingsPage } from "./pages/settings/SettingsPage";
 
 /**
- * Renders its page only for a signed-in user whose roles open it; otherwise the login page or a "no access" page.
+ * Renders its page only for a signed-in user whose permissions open it; otherwise the login page or a "no access" page.
  * `page` is the sidebar id of the page (lib/access.ts).
  */
 function Protected({ page, children }: { page: string; children: (session: Session) => ReactNode }) {
-  const session = getSession();
+  const session = useSession();
   if (!session?.access) return <Navigate to="/login" replace />;
   if (hasNoCompany(session) || !canOpen(session.user, page)) return <NoAccessPage session={session} active={page} />;
   return <>{children(session)}</>;
 }
 
+/** Reads the permissions again when the app opens, so a change of role shows without signing in again. */
+function Root() {
+  const signedIn = useSession() !== null;
+  useEffect(() => {
+    if (!signedIn) return;
+    api.get<SessionUser>("/auth/me/").then(
+      (user) => updateSession({ user }),
+      () => {} // the saved permissions stay; every endpoint checks again anyway
+    );
+  }, [signedIn]);
+  return (
+    <ToastProvider>
+      <Outlet />
+    </ToastProvider>
+  );
+}
+
+/** Starts a page again when it opens another record. */
+function Keyed({ page, children }: { page: string; children: ReactNode }) {
+  return <Fragment key={page + "/" + (useParams().id ?? "")}>{children}</Fragment>;
+}
+
+const page = (id: string, render: (session: Session) => ReactNode) => (
+  <Keyed page={id}>
+    <Protected page={id}>{render}</Protected>
+  </Keyed>
+);
+
 /** The app's routes. Each page lives in its own folder under src/pages/. */
+const router = createBrowserRouter(
+  createRoutesFromElements(
+    <Route element={<Root />}>
+      <Route path="/login" element={<LoginPage />} />
+      <Route path="/" element={page("dashboard", (s) => <DashboardPage session={s} />)} />
+      <Route path="/ask" element={page("assistant", (s) => <AskWethaqPage session={s} />)} />
+      <Route path="/sales" element={page("sales", (s) => <SalesPage session={s} />)} />
+      <Route path="/purchases" element={page("purchases", (s) => <PurchasesPage session={s} />)} />
+      <Route path="/inventory" element={page("inventory", (s) => <InventoryPage session={s} />)} />
+      <Route path="/partners" element={page("partners", (s) => <PartnersPage session={s} />)} />
+      <Route path="/products" element={page("products", (s) => <ProductsPage session={s} />)} />
+      <Route path="/warehouses" element={page("warehouses", (s) => <WarehousesPage session={s} />)} />
+      <Route path="/accounting" element={page("accounting", (s) => <AccountingPage session={s} />)} />
+      <Route path="/settings/:section?" element={page("settings", (s) => <SettingsPage session={s} />)} />
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Route>
+  )
+);
+
 export default function App() {
   return (
     <LangProvider>
-      <BrowserRouter>
-        <Routes>
-          <Route path="/login" element={<LoginPage />} />
-          <Route path="/" element={<Protected page="dashboard">{(s) => <DashboardPage session={s} />}</Protected>} />
-          <Route path="/ask" element={<Protected page="assistant">{(s) => <AskWethaqPage session={s} />}</Protected>} />
-          <Route path="/sales" element={<Protected page="sales">{(s) => <SalesPage session={s} />}</Protected>} />
-          <Route path="/purchases" element={<Protected page="purchases">{(s) => <PurchasesPage session={s} />}</Protected>} />
-          <Route path="/inventory" element={<Protected page="inventory">{(s) => <InventoryPage session={s} />}</Protected>} />
-          <Route path="/accounting" element={<Protected page="accounting">{(s) => <AccountingPage session={s} />}</Protected>} />
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
-      </BrowserRouter>
+      <RouterProvider router={router} />
     </LangProvider>
   );
 }

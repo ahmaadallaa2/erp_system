@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { scopeKey } from "../lib/access";
 import { useI18n } from "../lib/i18n";
 import type { Session } from "../lib/session";
@@ -128,13 +128,13 @@ function LanguageMenu() {
  * Top bar (Figma "Shell/TopBar"): title at the start, branch and language at the end. The Figma avatar is left out:
  * the signed-in user is already in the sidebar's user card, and a picture that opens nothing reads as a button.
  */
-export function PageTopbar({ title, icon, session }: { title: string; icon: string; session: Session }) {
+export function PageTopbar({ title, icon, session }: { title: string; icon: ReactNode; session: Session }) {
   const { t } = useI18n();
   return (
     <header className="ask-topbar">
       <div className="ask-topbar__title">
         <span className="ask-topbar__tile">
-          <img src={icon} width={20} height={20} alt="" />
+          {typeof icon === "string" ? <img src={icon} width={20} height={20} alt="" /> : icon}
         </span>
         <h1>{title}</h1>
       </div>

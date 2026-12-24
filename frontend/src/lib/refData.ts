@@ -1,0 +1,86 @@
+import { api } from "./api";
+import { getSession } from "./session";
+
+/*
+ * Short lists that many forms choose from. Each is read once per signed-in user and kept until something changes it
+ * (`forget`), because a form opens often and these change rarely.
+ */
+export interface Branch {
+  id: string;
+  code: string;
+  name: string;
+  address: string | null;
+  phone: string | null;
+  is_active: boolean;
+}
+
+export interface Warehouse {
+  id: string;
+  code: string;
+  name: string;
+  branch: string;
+  warehouse_type: "main" | "sub";
+  keeper: string | null;
+  address: string;
+  is_active: boolean;
+}
+
+export interface Unit {
+  id: string;
+  name: string;
+  short_name: string;
+  is_active: boolean;
+}
+
+export interface Category {
+  id: string;
+  name: string;
+  parent: string | null;
+  description: string | null;
+  is_active: boolean;
+}
+
+export interface Account {
+  id: string;
+  code: string;
+  name: string;
+  account_type: "asset" | "liability" | "equity" | "income" | "expense";
+  normal_balance: "debit" | "credit";
+  is_postable: boolean;
+  is_active: boolean;
+}
+
+interface Lists {
+  branches: Branch[];
+  warehouses: Warehouse[];
+  units: Unit[];
+  categories: Category[];
+  accounts: Account[];
+}
+
+const PATHS: Record<keyof Lists, string> = {
+  branches: "/branches/",
+  warehouses: "/inventory/warehouses/",
+  units: "/inventory/units/",
+  categories: "/inventory/categories/",
+  accounts: "/accounting/accounts/",
+};
+
+const kept = new Map<string, Promise<unknown>>();
+
+export function refList<K extends keyof Lists>(name: K): Promise<Lists[K]> {
+  const key = (getSession()?.user?.id ?? "") + ":" + name;
+  let list = kept.get(key) as Promise<Lists[K]> | undefined;
+  if (!list) {
+    list = api.get<Lists[K]>(PATHS[name]);
+    kept.set(key, list);
+    // A failed read is not kept, so the next form tries again.
+    list.catch(() => kept.delete(key));
+  }
+  return list;
+}
+
+/** Call after creating, changing or deleting a record of the list. */
+export function forget(name: keyof Lists): void {
+  for (const key of kept.keys()) if (key.endsWith(":" + name)) kept.delete(key);
+}

@@ -1,0 +1,90 @@
+import { useCallback } from "react";
+import { CheckField, NumberField, SelectField, TextAreaField, TextField, useForm, type Errors } from "../../components/ui/form";
+import { RecordDialog } from "../../components/ui/RecordDialog";
+import { useToast } from "../../components/ui/Toast";
+import { api } from "../../lib/api";
+import { categoryChoices } from "../../lib/categories";
+import { decimalText, inputText, isDecimal } from "../../lib/decimal";
+import { currencyLabel } from "../../lib/format";
+import { useI18n } from "../../lib/i18n";
+import { refList, type Category, type Unit } from "../../lib/refData";
+import { useRemote } from "../../lib/useRemote";
+import { PRODUCT_TYPES, type Product, type ProductType } from "./product";
+
+interface Props {
+  product: Product | null;
+  startName?: string;
+  readOnly?: boolean;
+  onSaved: (product: Product) => void;
+  onClose: () => void;
+}
+
+export function ProductDialog({ product, startName, readOnly, onSaved, onClose }: Props) {
+  const { t } = useI18n();
+  const toast = useToast();
+  const cur = currencyLabel(t);
+  const load = useCallback(async () => {
+    const [units, categories] = await Promise.all([refList("units"), refList("categories")]);
+    return { units, categories };
+  }, []);
+  const { data, status } = useRemote<{ units: Unit[]; categories: Category[] }>(load, { units: [], categories: [] });
+
+  const initial = {
+    name: product?.name ?? startName ?? "",
+    unit: product?.unit ?? "",
+    category: product?.category ?? "",
+    product_type: product?.product_type ?? "storable",
+    barcode: product?.barcode ?? "",
+    sale_price: inputText(product?.sale_price ?? "0"),
+    cost_price: inputText(product?.cost_price ?? "0"),
+    reorder_point: inputText(product?.reorder_point ?? "0"),
+    description: product?.description ?? "",
+    is_active: product?.is_active ?? true,
+  };
+  const form = useForm(initial, (v) => {
+    const e: Errors = {};
+    if (!v.name.trim()) e.name = t("srv.required");
+    if (!v.unit) e.unit = t("products.unit.required");
+    for (const key of ["sale_price", "cost_price", "reorder_point"] as const) if (!isDecimal(v[key] || "0")) e[key] = t("srv.number");
+    return e;
+  });
+  const { values: v, set, errors: e } = form;
+
+  const save = async (values: typeof initial) => {
+    const body = {
+      ...values,
+      name: values.name.trim(),
+      category: values.category || null,
+      sale_price: values.sale_price || "0",
+      cost_price: values.cost_price || "0",
+      reorder_point: values.reorder_point || "0",
+    };
+    const saved = product ? await api.patch<Product>(`/inventory/products/${product.id}/`, body) : await api.post<Product>("/inventory/products/", body);
+    toast(t(product ? "ui.saved" : "ui.created", { name: saved.name }));
+    onSaved(saved);
+  };
+
+  const units = data.units.filter((u) => u.is_active || u.id === v.unit);
+  const stocked = v.product_type !== "service";
+
+  return (
+    <RecordDialog title={product ? product.name : t("products.new")} form={form} onSave={save} onClose={onClose} readOnly={readOnly} size="lg">
+      {product && (
+        <dl className="facts fld--wide">
+          <div><dt>{t("products.sku")}</dt><dd><span className="num">{product.sku}</span></dd></div>
+          {product.product_type !== "service" && <div><dt>{t("products.average")}</dt><dd><span className="num">{decimalText(product.average_cost)}</span> {cur}</dd></div>}
+        </dl>
+      )}
+      <TextField label={t("ui.name")} required maxLength={255} value={v.name} error={e.name} onChange={(name) => set({ name })} />
+      <SelectField label={t("products.type")} required value={v.product_type} error={e.product_type} hint={t("products.type.hint." + v.product_type)} options={PRODUCT_TYPES.map((x) => ({ value: x, label: t("products.t." + x) }))} onChange={(x) => set({ product_type: x as ProductType })} />
+      <SelectField label={t("products.unit")} required value={v.unit} error={e.unit} placeholder={status === "loading" ? t("ui.loading") : t("ui.choose")} hint={status === "ready" && units.length === 0 ? t("products.unit.none") : undefined} options={units.map((u) => ({ value: u.id, label: u.name }))} onChange={(unit) => set({ unit })} />
+      <SelectField label={t("products.category")} value={v.category} error={e.category} placeholder={t("products.category.none")} options={categoryChoices(data.categories, v.category)} onChange={(category) => set({ category })} />
+      <NumberField label={t("products.sale")} suffix={cur} value={v.sale_price} error={e.sale_price} hint={t("products.sale.hint")} onChange={(sale_price) => set({ sale_price })} />
+      <NumberField label={t("products.cost")} suffix={cur} value={v.cost_price} error={e.cost_price} hint={t("products.cost.hint")} onChange={(cost_price) => set({ cost_price })} />
+      <TextField label={t("products.barcode")} maxLength={100} value={v.barcode} error={e.barcode} onChange={(barcode) => set({ barcode })} />
+      {stocked && <NumberField label={t("products.reorder")} value={v.reorder_point} error={e.reorder_point} hint={t("products.reorder.hint")} onChange={(reorder_point) => set({ reorder_point })} />}
+      <TextAreaField wide label={t("ui.description")} value={v.description} error={e.description} onChange={(description) => set({ description })} />
+      <CheckField wide label={t("ui.active")} hint={t("products.active.hint")} checked={v.is_active} onChange={(is_active) => set({ is_active })} />
+    </RecordDialog>
+  );
+}

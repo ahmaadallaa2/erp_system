@@ -14,10 +14,12 @@ export function can(user: SessionUser | undefined, action: string): boolean {
 const NEEDS: Record<string, string[]> = {
   sales: ["sales.invoice.view"],
   purchases: ["purchases.invoice.view"],
-  // The dashboard section that lists the latest invoices.
-  transactions: ["sales.invoice.view", "purchases.invoice.view"],
   inventory: ["inventory.stock_balance.view"],
+  partners: ["partners.partner.view"],
+  products: ["inventory.product.view"],
+  warehouses: ["inventory.warehouse.view"],
   accounting: ["accounting.reports.view"],
+  settings: ["users.user.manage", "core.branch.edit", "core.company.view", "inventory.category.edit"],
 };
 
 export function canOpen(user: SessionUser | undefined, navId: string): boolean {

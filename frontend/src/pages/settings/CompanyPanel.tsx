@@ -1,0 +1,71 @@
+import { useCallback, useEffect } from "react";
+import { Submit } from "../../components/ui/Dialog";
+import { FormAlert, TextAreaField, TextField, useForm, type Errors } from "../../components/ui/form";
+import { useToast } from "../../components/ui/Toast";
+import { can } from "../../lib/access";
+import { api } from "../../lib/api";
+import { useI18n } from "../../lib/i18n";
+import type { Session } from "../../lib/session";
+import { useRemote } from "../../lib/useRemote";
+import { ErrorState, LoadingCard } from "../../components/ui/states";
+
+const FIELDS = ["name", "tax_number", "commercial_record", "email", "phone", "website", "address"] as const;
+type Company = Record<(typeof FIELDS)[number], string>;
+const NONE: Company = { name: "", tax_number: "", commercial_record: "", email: "", phone: "", website: "", address: "" };
+
+export async function loadCompany(): Promise<Company> {
+  const company = await api.get<Record<string, string | null>>("/company/");
+  return Object.fromEntries(FIELDS.map((f) => [f, company[f] ?? ""])) as Company;
+}
+
+/** The details that print on invoices. The legal ones (name, tax number, commercial record) are for system administrators. */
+export function CompanyPanel({ session }: { session: Session }) {
+  const { t } = useI18n();
+  const toast = useToast();
+  const remote = useRemote<Company>(loadCompany, NONE);
+  const canEdit = can(session.user, "core.company.edit");
+  const canEditLegal = canEdit && can(session.user, "core.company.edit_legal");
+  const form = useForm(NONE, (v) => {
+    const e: Errors = {};
+    if (!v.name.trim()) e.name = t("srv.required");
+    return e;
+  });
+  const { values: v, set, errors: e, reset } = form;
+
+  useEffect(() => {
+    if (remote.status === "ready") reset(remote.data);
+  }, [remote.status, remote.data, reset]);
+
+  const save = useCallback(
+    async (values: Company) => {
+      const { name, tax_number, commercial_record, ...contact } = values;
+      await api.patch("/company/", canEditLegal ? values : contact);
+      toast(t("company.saved"));
+    },
+    [canEditLegal, toast, t]
+  );
+
+  if (remote.status === "loading") return <LoadingCard />;
+  if (remote.status === "error") return <ErrorState forbidden={remote.forbidden} retry={remote.reload} />;
+
+  return (
+    <form ref={form.formRef} className="panel" noValidate onSubmit={(ev) => { ev.preventDefault(); void form.submit(save); }}>
+      <FormAlert text={form.formError} />
+      <h2 className="panel__title">{t("company.legal")}</h2>
+      {!canEditLegal && <p className="fld__hint">{t("company.legal.hint")}</p>}
+      <fieldset className="form-grid" disabled={!canEditLegal}>
+        <TextField label={t("company.name")} required value={v.name} error={e.name} onChange={(name) => set({ name })} />
+        <TextField label={t("partners.tax")} value={v.tax_number} error={e.tax_number} onChange={(tax_number) => set({ tax_number })} />
+        <TextField label={t("partners.cr")} value={v.commercial_record} error={e.commercial_record} onChange={(commercial_record) => set({ commercial_record })} />
+      </fieldset>
+      <h2 className="panel__title">{t("company.contact")}</h2>
+      <fieldset className="form-grid" disabled={!canEdit}>
+        <TextField label={t("ui.phone")} type="tel" maxLength={50} value={v.phone} error={e.phone} onChange={(phone) => set({ phone })} />
+        <TextField label={t("ui.email")} type="email" value={v.email} error={e.email} onChange={(email) => set({ email })} />
+        <TextField label={t("ui.website")} type="url" value={v.website} error={e.website} onChange={(website) => set({ website })} />
+        <TextAreaField wide label={t("ui.address")} value={v.address} error={e.address} onChange={(address) => set({ address })} />
+      </fieldset>
+      {canEdit && <div className="actions actions--panel"><Submit label={t("ui.save")} busy={form.busy} disabled={!form.dirty} /></div>}
+    </form>
+  );
+}

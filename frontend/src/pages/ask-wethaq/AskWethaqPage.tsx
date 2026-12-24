@@ -1,4 +1,3 @@
-import { navRoute } from "../../lib/routes";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router";
 import { useI18n } from "../../lib/i18n";
@@ -256,12 +255,7 @@ export function AskWethaqPage({ session }: { session: Session }) {
 
   return (
     <div className="shell">
-      <Sidebar
-        session={session}
-        active="assistant"
-        onNavigate={(id, target) => navigate(navRoute(id) ?? "/", navRoute(id) ? undefined : { state: { navId: id, scrollTo: target } })}
-        onOpenAssistant={reset}
-      />
+      <Sidebar session={session} active="assistant" onActive={reset} />
       <div className="main">
         <PageTopbar title={t("askpage.title")} icon={iconAsk} session={session} />
         <p className="sr-only" role="status" aria-live="polite" aria-atomic="true">{announce.status}</p>
