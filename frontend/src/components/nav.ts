@@ -35,6 +35,8 @@ export const NAV_GROUPS: { titleKey: string; items: NavEntry[] }[] = [
     items: [
       { id: "payments", labelKey: "nav.payments", href: "/payments", icon: '<rect x="2.5" y="5" width="15" height="10.5" rx="1.5"/><circle cx="10" cy="10.2" r="2.2"/><path d="M5.2 8v.01M14.8 12.5v.01"/>' },
       { id: "accounting", labelKey: "nav.accounting", href: "/accounting", icon: '<rect x="4.5" y="2.5" width="11" height="15" rx="1.5"/><path d="M7 6h6M7.5 10h.01M10 10h.01M12.5 10h.01M7.5 13h.01M10 13h.01M12.5 13h.01"/>' },
+      { id: "journal", labelKey: "nav.journal", href: "/journal", icon: '<path d="M5 3h9.5a1 1 0 0 1 1 1v12.5a.5.5 0 0 1-.5.5H5.5A1.5 1.5 0 0 1 4 15.5V4a1 1 0 0 1 1-1z"/><path d="M7.5 7h5M7.5 10h5M7.5 13h3"/>' },
+      { id: "accounts", labelKey: "nav.accounts", href: "/accounts", icon: '<path d="M4 4h4v3H4zM12 8.5h4v3h-4zM12 14h4v3h-4z"/><path d="M6 7v8.5h6M6 10h6"/>' },
     ],
   },
   {

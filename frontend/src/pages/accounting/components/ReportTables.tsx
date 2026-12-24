@@ -248,7 +248,7 @@ export function LedgerTable({ groups, loading, showRunning = true }: { groups: L
                 return (
                   <tr key={r.entry + i}>
                     <td>{isoDateText(r.date, lang)}</td>
-                    <td className="cell-muted"><span className="num">{r.entry}</span></td>
+                    <td className="cell-muted"><Link className="ref-link" to={"/journal?q=" + encodeURIComponent(r.entry)}><span className="num">{r.entry}</span></Link></td>
                     <td className="cell-muted">
                       {href ? <Link className="ref-link" to={href}><span className="num">{r.ref}</span></Link> : <span className="num">{r.ref}</span>}
                     </td>

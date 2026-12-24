@@ -20,6 +20,8 @@ const NEEDS: Record<string, string[]> = {
   warehouses: ["inventory.warehouse.view"],
   payments: ["accounting.payment.view"],
   accounting: ["accounting.reports.view"],
+  journal: ["accounting.journal_entry.view"],
+  accounts: ["accounting.account.view"],
   settings: ["users.user.manage", "core.branch.edit", "core.company.view", "inventory.category.edit"],
 };
 
