@@ -15,9 +15,13 @@ from apps.users.admin import CustomUserAdmin
 from apps.users.models import User
 from apps.users.roles import (
     ROLE_ACCOUNTANT,
+    ROLE_AUDITOR,
+    ROLE_COMPANY_ADMIN,
     ROLE_MODEL_PERMISSIONS,
+    ROLE_SALES_MANAGER,
     ROLE_SALES_USER,
     SYSTEM_ROLES,
+    set_user_roles,
     sync_role_groups,
 )
 
@@ -124,6 +128,46 @@ class AuthApiHardeningTestCase(APITestCase):
         self.assertIn("refresh", response.data)
         self.assertEqual(response.data["user"]["company_id"], str(self.company.id))
         self.assertEqual(response.data["user"]["branch_id"], str(self.branch.id))
+
+    def test_login_and_me_describe_the_access_of_the_user(self):
+        cases = [
+            # roles, company-wide, posts sales, sees accounting reports
+            ([], False, False, False),
+            ([ROLE_SALES_MANAGER], False, True, False),
+            ([ROLE_ACCOUNTANT], False, False, True),
+            ([ROLE_AUDITOR], True, False, True),  # company-wide even with a branch
+            ([ROLE_COMPANY_ADMIN], True, True, True),
+        ]
+        for roles, company_wide, posts_sales, sees_reports in cases:
+            with self.subTest(roles=roles):
+                cache.clear()
+                set_user_roles(self.user, roles)
+                login = self.client.post(
+                    "/api/auth/login/",
+                    {"email": "user@example.com", "password": "password123"},
+                    format="json",
+                ).data["user"]
+                self.client.force_authenticate(self.user)
+                me = self.client.get("/api/auth/me/").data
+                self.client.force_authenticate(None)
+
+                self.assertEqual(login, me)
+                self.assertEqual(me["roles"], roles)
+                self.assertIs(me["company_wide"], company_wide)
+                self.assertEqual("sales.invoice.post" in me["permissions"], posts_sales)
+                self.assertEqual("accounting.reports.view" in me["permissions"], sees_reports)
+
+    def test_user_without_a_company_has_no_access(self):
+        # Every company endpoint refuses this user, so the payload must not promise anything.
+        admin = User.objects.create_superuser(
+            email="root@example.com", password="password123", full_name="Root"
+        )
+        self.client.force_authenticate(admin)
+
+        response = self.client.get("/api/auth/me/")
+
+        self.assertIs(response.data["company_wide"], False)
+        self.assertEqual(response.data["permissions"], [])
 
     def test_refresh_for_deleted_user_is_unauthorized(self):
         refresh = str(RefreshToken.for_user(self.user))

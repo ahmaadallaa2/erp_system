@@ -388,6 +388,13 @@ def has_erp_action_permission(user, action):
     return has_role(user, *allowed_roles)
 
 
+def allowed_erp_actions(user):
+    """Sorted ROLE_ACTIONS keys the user may perform (empty without a company)."""
+    if not getattr(user, "company_id", None):
+        return []
+    return sorted(action for action in ROLE_ACTIONS if has_erp_action_permission(user, action))
+
+
 def assign_role(user, role_name):
     if role_name not in SYSTEM_ROLES:
         raise ValueError(f"Unknown ERP role: {role_name}")
