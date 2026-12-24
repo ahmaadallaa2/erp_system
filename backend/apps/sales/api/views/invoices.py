@@ -149,13 +149,7 @@ class SalesInvoiceViewSet(viewsets.ModelViewSet):
         if not user.company:
             raise ValidationError("Authenticated user is not assigned to a company.")
 
-        if not user.branch:
-            raise ValidationError("Authenticated user is not assigned to a branch.")
-
-        serializer.save(
-            company=user.company,
-            branch=user.branch,
-        )
+        serializer.save(company=user.company)
 
     def perform_update(self, serializer):
         invoice = self.get_object()

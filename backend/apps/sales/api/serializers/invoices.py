@@ -1,6 +1,7 @@
 from rest_framework import serializers
 
 from apps.sales.models import SalesInvoice, SalesInvoiceItem
+from apps.users.api.branch_field import DocumentBranchMixin
 from apps.users.roles import user_can_access_branch_id
 
 
@@ -58,7 +59,7 @@ class SalesInvoiceItemSerializer(serializers.ModelSerializer):
         return value
 
 
-class SalesInvoiceSerializer(serializers.ModelSerializer):
+class SalesInvoiceSerializer(DocumentBranchMixin, serializers.ModelSerializer):
     items = SalesInvoiceItemSerializer(many=True, read_only=True)
     journal_entry_id = serializers.UUIDField(read_only=True)
     amount_due = serializers.DecimalField(max_digits=12, decimal_places=2, read_only=True)
@@ -94,7 +95,6 @@ class SalesInvoiceSerializer(serializers.ModelSerializer):
         read_only_fields = [
             "id",
             "company",
-            "branch",
             "invoice_number",
             "status",
             "total_amount",

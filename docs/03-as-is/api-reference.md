@@ -238,6 +238,10 @@ Headline numbers for posted documents in the user's company and branch scope. An
 
 `customers_receivable` / `suppliers_payable` are posted invoices minus posted payments (an approximation, not a ledger balance).
 
+### `GET /api/branches/`
+
+Branches the user can work in: every branch of the company for a company-wide user, otherwise the user's own. Row: `id`, `code`, `name`, `is_active`. Read-only. Any company user.
+
 ---
 
 ## Partners
@@ -318,7 +322,7 @@ Credit sales invoices. Any company user with branch access can read; see [roles]
 | Method | Path | Description |
 | --- | --- | --- |
 | GET | `/api/sales/invoices/` | List. Query: `status`, `customer` (UUID), `date_from`, `date_to`. |
-| POST | `/api/sales/invoices/` | Create a draft in the user's branch. |
+| POST | `/api/sales/invoices/` | Create a draft. `branch` is optional; see below. |
 | GET / PUT / PATCH / DELETE | `/api/sales/invoices/{id}/` | Detail; update and delete only while draft. |
 | POST | `/api/sales/invoices/{id}/post/` | Post: issues stock for storable products from `warehouse` and creates the journal entry (AR / revenue, COGS / inventory). Empty body. Returns the invoice. **Roles:** CompanyAdmin, SalesManager. |
 | POST | `/api/sales/invoices/{id}/cancel/` | Cancel a posted invoice with reversing stock and journal entries. Body: `{"cancellation_reason": "optional text"}`. Returns the invoice. Releases any payment allocations. **Roles:** CompanyAdmin, SalesManager, AccountingManager. |
@@ -326,6 +330,7 @@ Credit sales invoices. Any company user with branch access can read; see [roles]
 | POST | `/api/sales/invoice-items/` | Add a line to a draft invoice. |
 | GET / PUT / PATCH / DELETE | `/api/sales/invoice-items/{id}/` | Line detail; only for draft invoices. |
 
+- **Branch:** optional on create. The default is the user's branch; a user without one (a company admin, usually) must send it. It must be an active branch of the company that the user can access, and it cannot change later, because the document number belongs to the branch. The warehouse must be in the same branch.
 - **Invoice payload:** `customer` (required), `warehouse` (required before posting when the invoice has stock items), `date`, `notes`.
 - **Invoice response adds (read-only):** `id`, `invoice_number`, `company`, `branch`, `status`, `total_amount`, `amount_paid`, `amount_due`, `payment_status` (`unpaid`, `partially_paid`, `paid`), `journal_entry_id`, `posted_by`, `posted_at`, `cancelled_by`, `cancelled_at`, `cancellation_reason`, `items[]`.
 - **Item payload:** `invoice` (required), `product` (required), `quantity` (required), `unit_price` (required), `notes`. Read-only: `line_total`.
@@ -339,7 +344,7 @@ Supplier invoices. Same rules as sales; see [roles](#roles-and-permissions).
 | Method | Path | Description |
 | --- | --- | --- |
 | GET | `/api/purchases/invoices/` | List. Query: `status`, `supplier` (UUID), `warehouse` (UUID), `date_from`, `date_to`. |
-| POST | `/api/purchases/invoices/` | Create a draft in the user's branch. |
+| POST | `/api/purchases/invoices/` | Create a draft. `branch` is optional; see below. |
 | GET / PUT / PATCH / DELETE | `/api/purchases/invoices/{id}/` | Detail; update and delete only while draft. |
 | POST | `/api/purchases/invoices/{id}/post/` | Post: receives stock into `warehouse`, updates weighted average cost, creates the journal entry (inventory / AP). Empty body. **Roles:** CompanyAdmin, PurchaseManager. |
 | POST | `/api/purchases/invoices/{id}/cancel/` | Cancel a posted invoice. Body: `{"cancellation_reason": "optional text"}`. Releases any payment allocations. **Roles:** CompanyAdmin, PurchaseManager, AccountingManager. |
@@ -347,6 +352,7 @@ Supplier invoices. Same rules as sales; see [roles](#roles-and-permissions).
 | POST | `/api/purchases/invoice-items/` | Add a line to a draft invoice. |
 | GET / PUT / PATCH / DELETE | `/api/purchases/invoice-items/{id}/` | Line detail; only for draft invoices. |
 
+- **Branch:** optional on create. The default is the user's branch; a user without one (a company admin, usually) must send it. It must be an active branch of the company that the user can access, and it cannot change later, because the document number belongs to the branch. The warehouse must be in the same branch.
 - **Invoice payload:** `supplier` (required), `warehouse` (required), `invoice_date`, `vendor_bill_number`, `shipping_cost`, `clearance_cost`, `commission_percentage`, `notes`.
 - **Invoice response adds (read-only):** `id`, `invoice_number`, `company`, `branch`, `status`, `total_amount`, `amount_paid`, `amount_due`, `payment_status` (`unpaid`, `partially_paid`, `paid`), `journal_entry_id`, `posted_by`, `posted_at`, `cancelled_by`, `cancelled_at`, `cancellation_reason`, `items[]`.
 - **Item payload:** `invoice`, `product`, `quantity`, `unit_price` (all required), `notes`. Read-only: `line_total`.
@@ -383,6 +389,7 @@ Receipts from customers (`inbound`) and payments to suppliers (`outbound`). Any 
 | POST | `/api/accounting/payments/{id}/cancel/` | Cancel a posted payment with a reversing entry. Body: `{"cancellation_reason": "optional text"}`. Releases its allocations. **Roles:** CompanyAdmin, AccountingManager. |
 | POST | `/api/accounting/payments/{id}/allocate/` | Allocate to an invoice — see below. |
 
+- **Branch:** optional on create. The default is the user's branch; a user without one (a company admin, usually) must send it. It must be an active branch of the company that the user can access, and it cannot change later, because the document number belongs to the branch.
 - **Payment payload:** `partner` (required), `payment_type` (required), `payment_method` (required), `account` (required: the cash or bank account UUID from the account lookup), `amount`, `date`, `reference`, `notes`.
 - **Response adds (read-only):** `id`, `voucher_number`, `company`, `branch`, `status`, `allocated_amount`, `unallocated_amount`, `journal_entry_id`, `posted_by`, `posted_at`, `cancelled_by`, `cancelled_at`, `cancellation_reason`, `created_at`, `updated_at`.
 
