@@ -4,21 +4,21 @@ Found while connecting the frontend and in a read-only review of the data layer 
 
 Order is by impact.
 
-**Status on 2026-12-24** (checked against `main` at `7821259`; "reproduced" means run on `wethaq-syn-v1`):
+**Status on 2026-12-24** (checked against `main` at `575fd8c`; "reproduced" means run on `wethaq-syn-v1`):
 
 | # | Status |
 |---|---|
-| 1 | **Mostly fixed by #22**: a second branch can post its `SINV-00001`, and a cancel finds the right stock transaction. Still open: the post actions do not catch Django's `ValidationError`. Reproduced: posting a purchase invoice with a total of 0 returns 500 |
+| 1 | **Mostly fixed by #22**: a second branch can post its `SINV-00001`, and a cancel finds the right stock transaction. A refused post answers 400 instead of 500 since #33 |
 | 2 | **Fixed by #25**: `JournalEntry.branch`; reversals keep it. Entries without a branch are company-level by decision |
 | 3 | Open in the API. The page works around it with the trial balance of the day before the period, and the figures are right |
 | 4 | Open. Reproduced: a branch user gets all 5 warehouses of the company and the company-wide `current_balance` of all 241 customers |
-| 5 | Open. The page labels a user without a branch "All branches" |
+| 5 | **Fixed**: the API sends `company_wide` (#35) and the page uses it |
 | 6 | Open |
-| 7 | Open. Measured: 7,593 queries and 7.0 s for the owner's sales list; `prefetch_related("items")` brings it to 3 queries and 2.1 s. Pagination is still needed (11.7 MB) |
-| 8 | Open. Handled in the page with a clear 403 message |
+| 7 | Partly fixed: #34 prefetches the lines (7,593 queries before). Pagination is still open: 11.7 MB for the owner's sales list, 12.4 MB for the stock movements |
+| 8 | **Fixed**: the API sends `permissions` (#35) and the page hides what they do not allow |
 | 9 | Open. Reproduced: a running balance of 10,000,000,000.00 raises `InvalidOperation` |
 
-Also open: F-20, the two inventory report endpoints return the whole company to a user without a branch (not used by the frontend).
+F-20 (two inventory reports returned the whole company to a user without a branch) is fixed by #32.
 
 ## 1. Invoice numbers repeat across branches (reviewed)
 
