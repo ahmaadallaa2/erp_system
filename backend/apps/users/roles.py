@@ -139,9 +139,10 @@ _AI_USER_PERMS = (
     | _model_perms("ai_assistant", ("documentchunk",), VIEW)
 )
 
-# Django model permissions per role (they drive the admin site only; API
-# actions are gated by ROLE_ACTIONS). No role gets delete or users/auth
-# permissions: deletion and user management stay with superusers.
+# Django model permissions per role. They drive the admin site, and the add and
+# change entries also decide who may write through the API (WRITE_RESOURCES
+# below). No role gets delete or users/auth permissions in the admin: there,
+# deletion and user management stay with superusers.
 ROLE_MODEL_PERMISSIONS = {
     ROLE_COMPANY_ADMIN: (
         _model_perms("partners", ("partner",), EDIT)
@@ -183,6 +184,42 @@ ROLE_MODEL_PERMISSIONS = {
     ROLE_AI_USER: _AI_USER_PERMS,
     ROLE_AI_ADMIN: _AI_USER_PERMS | _model_perms("ai_assistant", ("document",), ("change",)),
 }
+
+
+def _roles_with(permission):
+    return {role for role, permissions in ROLE_MODEL_PERMISSIONS.items() if permission in permissions}
+
+
+# API resources with create, edit and delete, and the model whose permissions
+# decide who may do it. Lines (invoice items, stock movements) belong to their
+# document: adding, changing or removing one is an edit of the document.
+MASTER_DATA_RESOURCES = {
+    "partners.partner": ("partners", "partner"),
+    "inventory.product": ("inventory", "product"),
+    "inventory.warehouse": ("inventory", "warehouse"),
+    "inventory.unit": ("inventory", "unit"),
+}
+DOCUMENT_RESOURCES = {
+    "inventory.stock_transaction": ("inventory", "stocktransaction"),
+    "sales.invoice": ("sales", "salesinvoice"),
+    "purchases.invoice": ("purchases", "purchaseinvoice"),
+    "accounting.payment": ("accounting", "payment"),
+}
+
+for _resource, (_app, _model) in {**MASTER_DATA_RESOURCES, **DOCUMENT_RESOURCES}.items():
+    ROLE_ACTIONS[f"{_resource}.create"] = _roles_with(f"{_app}.add_{_model}")
+    ROLE_ACTIONS[f"{_resource}.edit"] = _roles_with(f"{_app}.change_{_model}")
+    # Whoever edits a document may delete its draft (the views refuse anything
+    # but drafts). Master data is deleted by the company admin only.
+    ROLE_ACTIONS[f"{_resource}.delete"] = (
+        set(ROLE_ACTIONS[f"{_resource}.edit"])
+        if _resource in DOCUMENT_RESOURCES
+        else {ROLE_COMPANY_ADMIN}
+    )
+
+# Units are shared by all companies, so no company role may delete one.
+SYSTEM_ADMIN_ACTIONS = {"inventory.unit.delete"}
+ROLE_ACTIONS["inventory.unit.delete"] = set()
 
 
 def sync_role_groups(app_label=None, using=DEFAULT_DB_ALIAS, apps=global_apps):
@@ -384,6 +421,8 @@ def user_can_access_branch_object(user, obj):
 
 
 def has_erp_action_permission(user, action):
+    if action in SYSTEM_ADMIN_ACTIONS:
+        return is_system_admin(user)
     allowed_roles = ROLE_ACTIONS.get(action, set())
     return has_role(user, *allowed_roles)
 

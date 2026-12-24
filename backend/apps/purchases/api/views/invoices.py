@@ -20,6 +20,7 @@ from apps.users.api.permissions import (
     CanCancelPurchaseInvoice,
     CanPostPurchaseInvoice,
     HasBranchAccess,
+    HasERPWritePermission,
     IsCompanyMember,
 )
 from apps.users.roles import scope_queryset_to_user_branch
@@ -105,9 +106,15 @@ from ..serializers import PurchaseInvoiceSerializer, PurchaseInvoiceItemSerializ
 class PurchaseInvoiceViewSet(viewsets.ModelViewSet):
     serializer_class = PurchaseInvoiceSerializer
     permission_classes = [IsAuthenticated]
+    erp_resource = "purchases.invoice"
 
     def get_permissions(self):
-        permission_classes = [IsAuthenticated, IsCompanyMember, HasBranchAccess]
+        permission_classes = [
+            IsAuthenticated,
+            IsCompanyMember,
+            HasBranchAccess,
+            HasERPWritePermission,
+        ]
         if self.action == "post_invoice":
             permission_classes.append(CanPostPurchaseInvoice)
         elif self.action == "cancel_invoice":
@@ -273,11 +280,18 @@ class PurchaseInvoiceViewSet(viewsets.ModelViewSet):
 class PurchaseInvoiceItemViewSet(viewsets.ModelViewSet):
     serializer_class = PurchaseInvoiceItemSerializer
     permission_classes = [IsAuthenticated]
+    erp_resource = "purchases.invoice"
+    erp_lines = True
 
     def get_permissions(self):
         return [
             permission()
-            for permission in [IsAuthenticated, IsCompanyMember, HasBranchAccess]
+            for permission in [
+                IsAuthenticated,
+                IsCompanyMember,
+                HasBranchAccess,
+                HasERPWritePermission,
+            ]
         ]
 
     def get_queryset(self):

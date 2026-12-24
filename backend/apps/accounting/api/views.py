@@ -27,6 +27,7 @@ from apps.users.api.permissions import (
     CanCancelPayment,
     CanPostPayment,
     HasBranchAccess,
+    HasERPWritePermission,
     IsCompanyMember,
 )
 from apps.users.roles import has_company_wide_access, scope_queryset_to_user_branch
@@ -218,9 +219,15 @@ class JournalEntryViewSet(mixins.RetrieveModelMixin, viewsets.GenericViewSet):
 class PaymentViewSet(viewsets.ModelViewSet):
     serializer_class = PaymentSerializer
     permission_classes = [IsAuthenticated]
+    erp_resource = "accounting.payment"
 
     def get_permissions(self):
-        permission_classes = [IsAuthenticated, IsCompanyMember, HasBranchAccess]
+        permission_classes = [
+            IsAuthenticated,
+            IsCompanyMember,
+            HasBranchAccess,
+            HasERPWritePermission,
+        ]
         if self.action == "post_payment":
             permission_classes.append(CanPostPayment)
         elif self.action == "cancel_payment":

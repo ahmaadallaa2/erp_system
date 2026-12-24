@@ -68,6 +68,27 @@ class HasERPActionPermission(BasePermission):
         return has_erp_action_permission(request.user, self.action)
 
 
+class HasERPWritePermission(BasePermission):
+    """Role check for create, update and delete on a ViewSet.
+
+    The view names its resource in `erp_resource` (a key of the resources in
+    users/roles.py). A view over document lines sets `erp_lines = True`, so
+    every write counts as an edit of the document. Reads pass. Custom actions
+    (post, cancel, allocate) have their own permission class.
+    """
+
+    message = HasERPActionPermission.message
+    verbs = {"create": "create", "update": "edit", "partial_update": "edit", "destroy": "delete"}
+
+    def has_permission(self, request, view):
+        verb = self.verbs.get(view.action)
+        if verb is None:
+            return True
+        if getattr(view, "erp_lines", False):
+            verb = "edit"
+        return has_erp_action_permission(request.user, f"{view.erp_resource}.{verb}")
+
+
 class CanPostSalesInvoice(HasERPActionPermission):
     action = "sales.invoice.post"
 

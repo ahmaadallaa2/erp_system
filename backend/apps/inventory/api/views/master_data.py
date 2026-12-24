@@ -1,5 +1,5 @@
 from rest_framework import viewsets
-from rest_framework.permissions import IsAuthenticated
+from rest_framework.permissions import SAFE_METHODS, IsAuthenticated
 from rest_framework.exceptions import ValidationError
 
 from drf_spectacular.utils import (
@@ -12,7 +12,8 @@ from drf_spectacular.utils import (
 from apps.inventory.models.product import Product
 from apps.inventory.models.unit import Unit
 from apps.inventory.models.warehouse import Warehouse
-from apps.users.api.permissions import IsCompanyMember
+from apps.users.api.permissions import HasERPWritePermission, IsCompanyMember
+from apps.users.roles import user_can_access_branch_id
 from ..serializers import ProductSerializer, UnitSerializer, WarehouseSerializer
 
 
@@ -60,6 +61,10 @@ from ..serializers import ProductSerializer, UnitSerializer, WarehouseSerializer
 class UnitViewSet(viewsets.ModelViewSet):
     serializer_class = UnitSerializer
     permission_classes = [IsAuthenticated]
+
+    def get_permissions(self):
+        return [permission() for permission in [IsAuthenticated, HasERPWritePermission]]
+    erp_resource = "inventory.unit"
 
     def get_queryset(self):
         qs = Unit.objects.filter(is_deleted=False).order_by("name")
@@ -130,9 +135,10 @@ class UnitViewSet(viewsets.ModelViewSet):
 class ProductViewSet(viewsets.ModelViewSet):
     serializer_class = ProductSerializer
     permission_classes = [IsAuthenticated]
+    erp_resource = "inventory.product"
 
     def get_permissions(self):
-        return [permission() for permission in [IsAuthenticated, IsCompanyMember]]
+        return [permission() for permission in [IsAuthenticated, IsCompanyMember, HasERPWritePermission]]
 
     def get_queryset(self):
         user = self.request.user
@@ -224,9 +230,10 @@ class ProductViewSet(viewsets.ModelViewSet):
 class WarehouseViewSet(viewsets.ModelViewSet):
     serializer_class = WarehouseSerializer
     permission_classes = [IsAuthenticated]
+    erp_resource = "inventory.warehouse"
 
     def get_permissions(self):
-        return [permission() for permission in [IsAuthenticated, IsCompanyMember]]
+        return [permission() for permission in [IsAuthenticated, IsCompanyMember, HasERPWritePermission]]
 
     def get_queryset(self):
         user = self.request.user
@@ -249,6 +256,13 @@ class WarehouseViewSet(viewsets.ModelViewSet):
             qs = qs.filter(name__icontains=search)
 
         return qs
+
+    def check_object_permissions(self, request, obj):
+        super().check_object_permissions(request, obj)
+
+        # Everyone in the company can read a warehouse; writing needs access to its branch.
+        if request.method not in SAFE_METHODS and not user_can_access_branch_id(request.user, obj.branch_id):
+            self.permission_denied(request, message="User does not have access to this branch.")
 
     def perform_create(self, serializer):
         user = self.request.user
