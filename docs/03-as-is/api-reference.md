@@ -112,10 +112,16 @@ Response `200`:
   "user": {
     "id": "uuid", "email": "user@example.com", "full_name": "Ahmed Ali",
     "phone": null, "job_title": null, "user_type": "employee",
-    "company_id": "uuid | null", "branch_id": "uuid | null"
+    "company_id": "uuid | null", "branch_id": "uuid | null",
+    "company_wide": false, "roles": ["AIUser", "SalesManager"],
+    "permissions": ["sales.invoice.cancel", "sales.invoice.post"]
   }
 }
 ```
+
+- `company_wide`: the user sees every branch of the company, even when a branch is assigned (an Auditor, for example).
+- `permissions`: the protected actions (`ROLE_ACTIONS` in `users/roles.py`) this user may perform. They are for showing or hiding controls; every endpoint checks again.
+- A user without a company gets `company_wide: false` and no permissions, a superuser included.
 
 The access token also carries `email`, `company_id` and `branch_id` claims. Wrong credentials or an inactive user return `401`.
 
@@ -127,7 +133,7 @@ Request `{ "refresh": "<jwt>" }` → Response `200` `{ "access": "<jwt>" }`. A d
 
 ### `GET /api/auth/me/`
 
-Current user profile: `id`, `email`, `full_name`, `phone`, `job_title`, `user_type`, `company_id`, `branch_id`. Any authenticated user.
+Current user profile: `id`, `email`, `full_name`, `phone`, `job_title`, `user_type`, `company_id`, `branch_id`, `company_wide`, `roles`, `permissions` (as in login). Any authenticated user.
 
 ### `GET /api/auth/context/`
 
