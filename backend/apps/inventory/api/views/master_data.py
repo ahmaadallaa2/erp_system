@@ -12,7 +12,7 @@ from drf_spectacular.utils import (
 from apps.inventory.models.product import Product
 from apps.inventory.models.unit import Unit
 from apps.inventory.models.warehouse import Warehouse
-from apps.users.api.permissions import HasERPWritePermission, IsCompanyMember
+from apps.users.api.permissions import HasERPResourcePermission, IsCompanyMember
 from apps.users.roles import user_can_access_branch_id
 from ..serializers import ProductSerializer, UnitSerializer, WarehouseSerializer
 
@@ -63,7 +63,10 @@ class UnitViewSet(viewsets.ModelViewSet):
     permission_classes = [IsAuthenticated]
 
     def get_permissions(self):
-        return [permission() for permission in [IsAuthenticated, HasERPWritePermission]]
+        # Every signed-in user reads units, also one without a role.
+        if self.request.method in SAFE_METHODS:
+            return [IsAuthenticated()]
+        return [IsAuthenticated(), HasERPResourcePermission()]
     erp_resource = "inventory.unit"
 
     def get_queryset(self):
@@ -138,7 +141,7 @@ class ProductViewSet(viewsets.ModelViewSet):
     erp_resource = "inventory.product"
 
     def get_permissions(self):
-        return [permission() for permission in [IsAuthenticated, IsCompanyMember, HasERPWritePermission]]
+        return [permission() for permission in [IsAuthenticated, IsCompanyMember, HasERPResourcePermission]]
 
     def get_queryset(self):
         user = self.request.user
@@ -233,7 +236,7 @@ class WarehouseViewSet(viewsets.ModelViewSet):
     erp_resource = "inventory.warehouse"
 
     def get_permissions(self):
-        return [permission() for permission in [IsAuthenticated, IsCompanyMember, HasERPWritePermission]]
+        return [permission() for permission in [IsAuthenticated, IsCompanyMember, HasERPResourcePermission]]
 
     def get_queryset(self):
         user = self.request.user

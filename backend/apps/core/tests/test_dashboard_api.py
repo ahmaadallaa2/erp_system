@@ -11,6 +11,7 @@ from apps.partners.models import Partner
 from apps.purchases.models.purchase_invoice import PurchaseInvoice
 from apps.sales.models.sales_invoice import SalesInvoice
 from apps.users.models import User
+from apps.users.roles import ROLE_BRANCH_MANAGER, assign_role
 
 
 class DashboardSummaryAPITestCase(APITestCase):
@@ -30,6 +31,7 @@ class DashboardSummaryAPITestCase(APITestCase):
             company=self.company,
             branch=self.branch,
         )
+        assign_role(self.user, ROLE_BRANCH_MANAGER)
 
         self.customer = Partner.objects.create(
             company=self.company,

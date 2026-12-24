@@ -104,11 +104,8 @@ class APIWriteRolesTestCase(APITestCase):
                     delete = ALL - {UNITS}  # units are shared by all companies
                 self.assert_writes(self.user, writable, delete)
 
-    def test_a_user_without_a_role_can_read_and_not_write(self):
+    def test_a_user_without_a_role_cannot_write(self):
         self.assert_writes(self.user, set(), set())
-
-        for url in ALL:
-            self.assertEqual(self.client.get(url).status_code, status.HTTP_200_OK, url)
 
     def test_roles_add_up(self):
         set_user_roles(self.user, [ROLE_SALES_USER, ROLE_INVENTORY_USER])

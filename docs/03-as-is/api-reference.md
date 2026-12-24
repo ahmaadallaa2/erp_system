@@ -72,7 +72,21 @@ Users have one `user_type` and any number of ERP **roles** (Django groups).
 
 Roles: `CompanyAdmin`, `BranchManager`, `SalesUser`, `SalesManager`, `PurchaseUser`, `PurchaseManager`, `InventoryUser`, `InventoryManager`, `Accountant`, `AccountingManager`, `Auditor`, `AIUser`, `AIAdmin`.
 
-**Base rule:** any authenticated user that belongs to a company can list and read the records of their company and branch. Creating, editing, deleting and the actions below require a role. Superusers and the `system_admin` / `company_admin` user types pass every role check, except that a company admin cannot delete units.
+**Base rule:** every read and write needs a role, within the user's company and branch. A user without a role can only read units, branches, the own profile and an empty dashboard. Superusers and the `system_admin` / `company_admin` user types pass every role check, except that a company admin cannot delete units.
+
+**Read**
+
+| Records | Allowed roles |
+| --- | --- |
+| Everything below | CompanyAdmin, BranchManager, Auditor |
+| Partners | sales, purchase and accounting roles |
+| Products, warehouses, stock balances | sales, purchase and inventory roles |
+| Stock transactions and movements | inventory roles |
+| Sales invoices | sales and accounting roles |
+| Purchase invoices | purchase and accounting roles |
+| Payments, accounts, journal entries | accounting roles |
+
+Sales roles are SalesUser and SalesManager, and so on; accounting roles are Accountant and AccountingManager. AIUser and AIAdmin read no business records by themselves.
 
 **Create and edit**
 
@@ -91,7 +105,7 @@ Roles: `CompanyAdmin`, `BranchManager`, `SalesUser`, `SalesManager`, `PurchaseUs
 - Partners, products and warehouses: CompanyAdmin.
 - Units: system administrators only, because all companies share them.
 
-The rules come from `ROLE_MODEL_PERMISSIONS` in `users/roles.py`, which the admin site uses too. Login returns them as `permissions`, for example `sales.invoice.create`, `partners.partner.edit`, `inventory.product.delete`.
+The rules come from `ROLE_MODEL_PERMISSIONS` in `users/roles.py`, which the admin site uses too. Login returns them as `permissions`, for example `sales.invoice.view`, `sales.invoice.create`, `partners.partner.edit`, `inventory.product.delete`.
 
 **Actions**
 
@@ -220,9 +234,22 @@ Validation errors (`400`): duplicate email; missing password on create; weak pas
 
 ## Core (Dashboard)
 
+### `GET /api/dashboard/`
+
+The dashboard of the signed-in user: one section per area the user's roles can read, `null` for the others. Company and branch scope as everywhere. Any company user.
+
+| Section | Needs | Fields |
+| --- | --- | --- |
+| `sales`, `purchases` | `sales.invoice.view`, `purchases.invoice.view` | `posted_total` (all time), `month_total`, `unpaid_count`, `unpaid_total` (posted invoices minus what was allocated to them), `draft_count`, `latest_drafts` (5), `latest` (10, any status) |
+| `inventory` | `inventory.stock_balance.view` | `items` (products), `low_stock_count` (balances at or under the reorder point, zero included), `out_of_stock_count` |
+| `stock_transactions` | `inventory.stock_transaction.view` | `draft_count` |
+| `payments` | `accounting.payment.view` | `draft_count`, `month_inbound`, `month_outbound`, `customers_receivable`, `suppliers_payable` (as in the summary below) |
+
+`as_of` is today's date on the server; month figures run from the first day of that month to `as_of`. Invoice row: `id`, `number`, `date`, `partner_name`, `status`, `total_amount`.
+
 ### `GET /api/dashboard/summary/`
 
-Headline numbers for posted documents in the user's company and branch scope. Any company user.
+All-time totals of posted documents in the user's company and branch scope. **Roles:** CompanyAdmin, BranchManager, Auditor.
 
 ```json
 {
@@ -246,7 +273,7 @@ Branches the user can work in: every branch of the company for a company-wide us
 
 ## Partners
 
-Customers and suppliers. Any company user can read; writing needs a [role](#roles-and-permissions).
+Customers and suppliers. See [roles](#roles-and-permissions).
 
 | Method | Path | Description |
 | --- | --- | --- |
@@ -266,7 +293,7 @@ Partner fields: `name` (required), `partner_type` (default `customer`), `phone`,
 
 ### Master data
 
-Any company user can read; writing needs a [role](#roles-and-permissions). Units are shared across companies; products and warehouses are per company.
+Reading and writing need a [role](#roles-and-permissions); units are readable by everyone. Units are shared across companies; products and warehouses are per company.
 
 | Method | Path | Description |
 | --- | --- | --- |
@@ -285,7 +312,7 @@ Key payloads:
 
 ### Stock transactions
 
-Manual stock documents (receipts, issues, transfers). Any company user with branch access can read; see [roles](#roles-and-permissions) for writing and posting.
+Manual stock documents (receipts, issues, transfers). See [roles](#roles-and-permissions).
 
 | Method | Path | Description |
 | --- | --- | --- |
@@ -302,7 +329,7 @@ Manual stock documents (receipts, issues, transfers). Any company user with bran
 
 ### Balances and inventory reports
 
-Any company user; branch users only see their branch's warehouses.
+See [roles](#roles-and-permissions); branch users only see their branch's warehouses.
 
 | Method | Path | Query | Response (per row) |
 | --- | --- | --- | --- |
@@ -317,7 +344,7 @@ Both reports are limited to the user's branch, unless the user has company-wide 
 
 ## Sales
 
-Credit sales invoices. Any company user with branch access can read; see [roles](#roles-and-permissions) for writing, post and cancel.
+Credit sales invoices. See [roles](#roles-and-permissions).
 
 | Method | Path | Description |
 | --- | --- | --- |
@@ -368,17 +395,17 @@ Supplier invoices. Same rules as sales; see [roles](#roles-and-permissions).
 | GET | `/api/accounting/accounts/` | Active, postable accounts of the company (read-only). Query: `account_type` (`asset`, `liability`, `equity`, `income`, `expense`), `search` (code or name). |
 | GET | `/api/accounting/accounts/{id}/` | One account. |
 
-Row: `id`, `code`, `name`, `account_type`, `normal_balance` (`debit`/`credit`), `is_postable`, `is_active`. Any company user.
+Row: `id`, `code`, `name`, `account_type`, `normal_balance` (`debit`/`credit`), `is_postable`, `is_active`. **Roles:** CompanyAdmin, BranchManager, Auditor, Accountant, AccountingManager.
 
 ### Journal entries
 
-`GET /api/accounting/journal-entries/{id}/` — one entry for drill-down from an invoice or payment (`journal_entry_id`). There is no list or create endpoint. Any company user with branch access.
+`GET /api/accounting/journal-entries/{id}/` — one entry for drill-down from an invoice or payment (`journal_entry_id`). There is no list or create endpoint. Same roles as accounts.
 
 Response: `id`, `entry_number`, `date`, `status`, `reference`, `description`, `branch` (UUID, or `null` for a company-level entry), `journal` `{id, code, name, type}`, `total_debit`, `total_credit`, `items[]` `{id, account_id, account_code, account_name, partner_id, partner_name, debit, credit, description}`.
 
 ### Payments
 
-Receipts from customers (`inbound`) and payments to suppliers (`outbound`). Any company user with branch access can read; see [roles](#roles-and-permissions) for writing.
+Receipts from customers (`inbound`) and payments to suppliers (`outbound`). See [roles](#roles-and-permissions).
 
 | Method | Path | Description |
 | --- | --- | --- |

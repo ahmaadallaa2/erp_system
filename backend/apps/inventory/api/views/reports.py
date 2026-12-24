@@ -8,7 +8,12 @@ from apps.inventory.services.reports import (
     ProductMovementHistoryReportService,
     WarehouseBalanceReportService,
 )
-from apps.users.api.permissions import IsCompanyMember, report_branch
+from apps.users.api.permissions import (
+    CanViewStockBalances,
+    CanViewStockTransactions,
+    IsCompanyMember,
+    report_branch,
+)
 from ..serializers.reports import (
     ProductMovementHistoryFilterSerializer,
     ProductMovementHistoryRowSerializer,
@@ -18,7 +23,7 @@ from ..serializers.reports import (
 
 
 class ProductMovementHistoryReportAPIView(APIView):
-    permission_classes = [IsAuthenticated, IsCompanyMember]
+    permission_classes = [IsAuthenticated, IsCompanyMember, CanViewStockTransactions]
 
     @extend_schema(
         summary="Product movement history report",
@@ -47,7 +52,7 @@ class ProductMovementHistoryReportAPIView(APIView):
 
 
 class WarehouseBalanceReportAPIView(APIView):
-    permission_classes = [IsAuthenticated, IsCompanyMember]
+    permission_classes = [IsAuthenticated, IsCompanyMember, CanViewStockBalances]
 
     @extend_schema(
         summary="Warehouse balance report",

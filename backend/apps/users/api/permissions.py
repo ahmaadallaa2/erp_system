@@ -1,5 +1,5 @@
 from rest_framework.exceptions import PermissionDenied
-from rest_framework.permissions import BasePermission
+from rest_framework.permissions import SAFE_METHODS, BasePermission
 
 from apps.users.roles import (
     can_manage_users,
@@ -68,24 +68,26 @@ class HasERPActionPermission(BasePermission):
         return has_erp_action_permission(request.user, self.action)
 
 
-class HasERPWritePermission(BasePermission):
-    """Role check for create, update and delete on a ViewSet.
+class HasERPResourcePermission(BasePermission):
+    """Role check for reading and writing the resource of a ViewSet.
 
     The view names its resource in `erp_resource` (a key of the resources in
     users/roles.py). A view over document lines sets `erp_lines = True`, so
-    every write counts as an edit of the document. Reads pass. Custom actions
-    (post, cancel, allocate) have their own permission class.
+    every write counts as an edit of the document. A custom action that writes
+    (post, cancel, allocate) has its own permission class; one that reads is a
+    view of the resource.
     """
 
     message = HasERPActionPermission.message
-    verbs = {"create": "create", "update": "edit", "partial_update": "edit", "destroy": "delete"}
+    write_verbs = {"create": "create", "update": "edit", "partial_update": "edit", "destroy": "delete"}
 
     def has_permission(self, request, view):
-        verb = self.verbs.get(view.action)
-        if verb is None:
+        if request.method in SAFE_METHODS:
+            verb = "view"
+        elif view.action in self.write_verbs:
+            verb = "edit" if getattr(view, "erp_lines", False) else self.write_verbs[view.action]
+        else:
             return True
-        if getattr(view, "erp_lines", False):
-            verb = "edit"
         return has_erp_action_permission(request.user, f"{view.erp_resource}.{verb}")
 
 
@@ -123,6 +125,18 @@ class CanPostStockTransaction(HasERPActionPermission):
 
 class CanViewAccountingReports(HasERPActionPermission):
     action = "accounting.reports.view"
+
+
+class CanViewStockBalances(HasERPActionPermission):
+    action = "inventory.stock_balance.view"
+
+
+class CanViewStockTransactions(HasERPActionPermission):
+    action = "inventory.stock_transaction.view"
+
+
+class CanViewDashboardSummary(HasERPActionPermission):
+    action = "dashboard.summary.view"
 
 
 class CanManageUsers(BasePermission):
