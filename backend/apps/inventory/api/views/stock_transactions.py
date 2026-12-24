@@ -1,3 +1,5 @@
+from django.core.exceptions import ValidationError as DjangoValidationError
+
 from rest_framework import status, viewsets
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.exceptions import ValidationError
@@ -142,6 +144,8 @@ class StockTransactionViewSet(viewsets.ModelViewSet):
             StockService.post_transaction(tx, user=request.user)
         except ValueError as exc:
             raise ValidationError(str(exc))
+        except DjangoValidationError as exc:
+            raise ValidationError(exc.messages)
 
         tx.refresh_from_db()
         serializer = self.get_serializer(tx)
