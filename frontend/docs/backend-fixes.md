@@ -4,6 +4,22 @@ Found while connecting the frontend and in a read-only review of the data layer 
 
 Order is by impact.
 
+**Status on 2026-12-24** (checked against `main` at `7821259`; "reproduced" means run on `wethaq-syn-v1`):
+
+| # | Status |
+|---|---|
+| 1 | **Mostly fixed by #22**: a second branch can post its `SINV-00001`, and a cancel finds the right stock transaction. Still open: the post actions do not catch Django's `ValidationError`. Reproduced: posting a purchase invoice with a total of 0 returns 500 |
+| 2 | **Fixed by #25**: `JournalEntry.branch`; reversals keep it. Entries without a branch are company-level by decision |
+| 3 | Open in the API. The page works around it with the trial balance of the day before the period, and the figures are right |
+| 4 | Open. Reproduced: a branch user gets all 5 warehouses of the company and the company-wide `current_balance` of all 241 customers |
+| 5 | Open. The page labels a user without a branch "All branches" |
+| 6 | Open |
+| 7 | Open. Measured: 7,593 queries and 7.0 s for the owner's sales list; `prefetch_related("items")` brings it to 3 queries and 2.1 s. Pagination is still needed (11.7 MB) |
+| 8 | Open. Handled in the page with a clear 403 message |
+| 9 | Open. Reproduced: a running balance of 10,000,000,000.00 raises `InvalidOperation` |
+
+Also open: F-20, the two inventory report endpoints return the whole company to a user without a branch (not used by the frontend).
+
 ## 1. Invoice numbers repeat across branches (reviewed)
 
 - `sales/models/sales_invoice.py` (sequence key `sinv_branch_<branch>`, constraint `unique_sales_invoice_number_per_branch`) and `purchases/models/purchase_invoice.py` (same pattern). Every branch starts at `SINV-00001` / `PINV-00001`.
