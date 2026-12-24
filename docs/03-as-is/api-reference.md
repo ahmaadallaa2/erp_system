@@ -280,7 +280,7 @@ Fields: `name` (required), `address`, `phone`, `is_active`. Read-only: `id`, `co
 
 ### `GET`, `PATCH /api/company/`
 
-The signed-in user's own company: `id`, `name`, `tax_number`, `commercial_record`, `email`, `phone`, `website`, `address`. **Read:** CompanyAdmin, Auditor. **Update:** system administrators only. The logo is managed in the admin.
+The signed-in user's own company: `id`, `name`, `tax_number`, `commercial_record`, `email`, `phone`, `website`, `address`. **Read:** CompanyAdmin, Auditor. **Update:** CompanyAdmin changes `email`, `phone`, `website` and `address`; changing `name`, `tax_number` or `commercial_record` needs a system administrator (`403`). The logo is managed in the admin.
 
 ---
 

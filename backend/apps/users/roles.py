@@ -245,13 +245,17 @@ for _resource, (_app, _model) in {**MASTER_DATA_RESOURCES, **DOCUMENT_RESOURCES}
         else {ROLE_COMPANY_ADMIN}
     )
 
-# Units are shared by all companies, so no company role may delete one. No role
-# may change the company itself: its name and tax number are set by whoever runs
-# the system. Branches are closed, never deleted.
-SYSTEM_ADMIN_ACTIONS = {"inventory.unit.delete", "core.company.edit"}
+# Units are shared by all companies, so no company role may delete one. A
+# company's legal identity (name, tax number, commercial record) is set by
+# whoever runs the system. Branches are closed, never deleted.
+SYSTEM_ADMIN_ACTIONS = {"inventory.unit.delete", "core.company.edit_legal"}
 for _action in SYSTEM_ADMIN_ACTIONS:
     ROLE_ACTIONS[_action] = set()
 del ROLE_ACTIONS["core.branch.delete"]
+
+# The contact details only, through the API. The admin site has no such split,
+# so ROLE_MODEL_PERMISSIONS keeps the company admin on "view" there.
+ROLE_ACTIONS["core.company.edit"] = {ROLE_COMPANY_ADMIN}
 
 
 def sync_role_groups(app_label=None, using=DEFAULT_DB_ALIAS, apps=global_apps):

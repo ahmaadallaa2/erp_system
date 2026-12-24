@@ -128,7 +128,21 @@ class CompanyAPITests(CompanySetupTestCase):
         for user in (self.admin, auditor):
             self.client.force_authenticate(user)
             self.assertEqual(self.client.get(COMPANY).data["id"], str(self.company.pk))
-            self.assertEqual(self.client.patch(COMPANY, {"name": "X"}, format="json").status_code, 403)
+
+        self.assertEqual(self.client.patch(COMPANY, {"phone": "1"}, format="json").status_code, 403)
+
+    def test_company_admin_changes_the_contact_details_only(self):
+        response = self.client.patch(
+            COMPANY, {"name": "Test Company", "tax_number": "", "phone": "0501"}, format="json"
+        )
+        self.assertEqual((response.status_code, response.data["phone"]), (200, "0501"), response.data)
+
+        for field in ("name", "tax_number", "commercial_record"):
+            with self.subTest(field=field):
+                response = self.client.patch(COMPANY, {field: "X", "phone": "0999"}, format="json")
+                self.assertEqual(response.status_code, 403)
+        self.company.refresh_from_db()
+        self.assertEqual((self.company.name, self.company.phone), ("Test Company", "0501"))
 
     def test_system_admin_updates_it(self):
         self.client.force_authenticate(self.create_user("system@example.com", user_type="system_admin"))
