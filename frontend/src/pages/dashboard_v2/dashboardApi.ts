@@ -1,0 +1,87 @@
+import { apiRequest } from "../../lib/api";
+
+/** An invoice row of GET /api/dashboard/. Amounts are decimal strings. */
+interface ApiInvoice {
+  id: string;
+  number: string;
+  date: string;
+  partner_name: string;
+  status: "draft" | "posted" | "cancelled";
+  total_amount: string;
+}
+
+interface ApiInvoices {
+  posted_total: string;
+  unpaid_total: string;
+  draft_count: number;
+  latest_drafts: ApiInvoice[];
+  latest: ApiInvoice[];
+}
+
+/** GET /api/dashboard/ (backend/apps/core/services/dashboard.py): a section the user's roles do not read is null. */
+interface ApiDashboard {
+  sales: ApiInvoices | null;
+  purchases: ApiInvoices | null;
+  inventory: { items: number; low_stock_count: number; out_of_stock_count: number } | null;
+  payments: { customers_receivable: string; suppliers_payable: string } | null;
+}
+
+export interface DashboardInvoice {
+  id: string;
+  no: string;
+  date: string;
+  kind: "sale" | "purchase";
+  partyName: string;
+  status: ApiInvoice["status"];
+  total: number;
+}
+
+export interface InvoiceFigures {
+  posted: number;
+  unpaid: number;
+  drafts: number;
+}
+
+export interface DashboardData {
+  sales: InvoiceFigures | null;
+  purchases: InvoiceFigures | null;
+  inventory: { items: number; low: number; out: number } | null;
+  payments: { receivable: number; payable: number } | null;
+  /** The newest drafts of the kinds the user reads. */
+  latestDrafts: DashboardInvoice[];
+  /** The newest invoices of the kinds the user reads, any status. */
+  latest: DashboardInvoice[];
+}
+
+export const NO_DASHBOARD: DashboardData = { sales: null, purchases: null, inventory: null, payments: null, latestDrafts: [], latest: [] };
+
+const figures = (s: ApiInvoices | null): InvoiceFigures | null =>
+  s && { posted: Number(s.posted_total), unpaid: Number(s.unpaid_total), drafts: s.draft_count };
+
+const row = (kind: DashboardInvoice["kind"]) => (i: ApiInvoice): DashboardInvoice => ({
+  id: i.id,
+  no: i.number,
+  date: i.date,
+  kind,
+  partyName: i.partner_name,
+  status: i.status,
+  total: Number(i.total_amount),
+});
+
+/** Sales and purchases in one list, newest first. */
+function merged(d: ApiDashboard, key: "latest" | "latest_drafts"): DashboardInvoice[] {
+  return [...(d.sales?.[key] ?? []).map(row("sale")), ...(d.purchases?.[key] ?? []).map(row("purchase"))].sort((a, b) => b.date.localeCompare(a.date));
+}
+
+/** The dashboard of the signed-in user. The server decides which sections it has; nothing is computed from samples. */
+export async function loadDashboard(access: string): Promise<DashboardData> {
+  const d = await apiRequest<ApiDashboard>("/dashboard/", access);
+  return {
+    sales: figures(d.sales),
+    purchases: figures(d.purchases),
+    inventory: d.inventory && { items: d.inventory.items, low: d.inventory.low_stock_count, out: d.inventory.out_of_stock_count },
+    payments: d.payments && { receivable: Number(d.payments.customers_receivable), payable: Number(d.payments.suppliers_payable) },
+    latestDrafts: merged(d, "latest_drafts"),
+    latest: merged(d, "latest"),
+  };
+}

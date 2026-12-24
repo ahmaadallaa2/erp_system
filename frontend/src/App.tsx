@@ -8,6 +8,7 @@ import { LangProvider } from "./lib/i18n";
 import { updateSession, useSession, type Session, type SessionUser } from "./lib/session";
 import { LoginPage } from "./pages/login/LoginPage";
 import { DashboardPage } from "./pages/dashboard/DashboardPage";
+import { DashboardV2Page } from "./pages/dashboard_v2/DashboardV2Page";
 import { AskWethaqPage } from "./pages/ask-wethaq/AskWethaqPage";
 import { SalesPage } from "./pages/sales/SalesPage";
 import { PurchasesPage } from "./pages/purchases/PurchasesPage";
@@ -63,6 +64,7 @@ const router = createBrowserRouter(
     <Route element={<Root />}>
       <Route path="/login" element={<LoginPage />} />
       <Route path="/" element={page("dashboard", (s) => <DashboardPage session={s} />)} />
+      <Route path="/dashboard-v2" element={page("dashboard", (s) => <DashboardV2Page session={s} />)} />
       <Route path="/ask" element={page("assistant", (s) => <AskWethaqPage session={s} />)} />
       <Route path="/sales" element={page("sales", (s) => <SalesPage session={s} />)} />
       <Route path="/purchases" element={page("purchases", (s) => <PurchasesPage session={s} />)} />
