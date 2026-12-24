@@ -18,7 +18,7 @@ import { AlertIcon, CloseIcon, DocIcon, SearchIcon } from "../invoices/component
 import iconInventory from "../ask-wethaq/assets/icon-inventory.svg";
 import { BalancesTable, MovementsTable, type BalanceSort, type MoveSort } from "./components/InventoryTables";
 import { loadInventory, type InventoryData } from "./inventoryApi";
-import type { Balance, Movement } from "./inventoryData";
+import { isLowStock, type Balance, type Movement } from "./inventoryData";
 import "../invoices/invoices.css";
 import "./inventory.css";
 
@@ -83,8 +83,9 @@ export function InventoryPage({ session }: { session: Session }) {
 
   const totals = useMemo(
     () => ({
-      items: data.balances.length,
-      low: data.balances.filter((b) => b.status === "low").length,
+      // Products, not rows: a product has one balance row in each warehouse.
+      items: new Set(data.balances.map((b) => b.product)).size,
+      low: data.balances.filter(isLowStock).length,
       valueCents: data.balances.reduce((s, b) => s + b.valueCents, 0),
     }),
     [data]
@@ -97,7 +98,7 @@ export function InventoryPage({ session }: { session: Session }) {
         data.balances.filter(
           (b) =>
             (branch === "all" || b.branch === branch) &&
-            (kind === "all" || b.status === kind) &&
+            (kind === "all" || (kind === "low" ? isLowStock(b) : b.status === kind)) &&
             (!q || foldSearch(b.code).includes(q) || foldSearch(b.name.ar).includes(q) || foldSearch(b.name.en).includes(q))
         ),
         balanceSort,
@@ -169,7 +170,7 @@ export function InventoryPage({ session }: { session: Session }) {
   const branchOptions = [all, ...data.places.map((p) => ({ value: p.id, label: p.name[lang] }))];
   const kindOptions =
     tab === "balances"
-      ? [all, ...STOCK.map((s) => ({ value: s, label: t("inv.s." + s) }))]
+      ? [all, ...STOCK.map((s) => ({ value: s, label: t(s === "low" ? "inv.f.low" : "inv.s." + s) }))]
       : [all, ...TYPES.map((s) => ({ value: s, label: t("inv.t." + s) }))];
   const kindLabel = tab === "balances" ? t("inv.status") : t("inv.type");
 

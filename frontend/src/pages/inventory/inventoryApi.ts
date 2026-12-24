@@ -77,6 +77,7 @@ export async function loadInventory(access: string): Promise<InventoryData> {
       const qty = Number(b.quantity);
       return {
         id: b.id,
+        product: b.product,
         code: product?.sku ?? "",
         name: product ? both(product.name) : DELETED_PRODUCT,
         branch: b.warehouse,

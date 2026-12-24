@@ -21,6 +21,8 @@ export interface Place {
 export interface Balance {
   /** One row per product and warehouse. */
   id: string;
+  /** Id of the product: the same product has one row in each warehouse. */
+  product: string;
   code: string; // "P-001"
   name: Named;
   /** Id of the place (warehouse) holding the stock. */
@@ -31,6 +33,12 @@ export interface Balance {
   /** Quantity × average cost, in cents. */
   valueCents: number;
 }
+
+/**
+ * At or under the reorder point, out of stock included: the rule of the dashboard total (low_stock_products) and of the
+ * stock balance endpoint's low_stock filter. The badge still tells low and out of stock apart.
+ */
+export const isLowStock = (b: Balance): boolean => b.status !== "in";
 
 export interface Movement {
   no: string; // "ST-0042"
