@@ -229,7 +229,7 @@ Rules:
 - Keep fixes to existing ERP code in separate pull requests from analytics-agent work.
 - Every model change ships with its migration.
 - Update the documentation in the same pull request as the code it describes.
-- Do not create or change frontend code unless the team asks for it explicitly (the new UI is being designed first).
+- Frontend work is in `frontend/` (setup: `frontend/README.md`) and goes in separate PRs from backend changes.
 
 ### The shared database
 

@@ -1,6 +1,6 @@
 # وثاق | Wethaq ERP
 
-Commercial ERP for multi-company, multi-branch operations. The Django backend is the source of business truth and exposes a JWT-protected REST API. There is no frontend in this repository right now: the old React prototype was removed (it is kept at git tag `v0-prototype`) and a new UI is being designed in Figma.
+Commercial ERP for multi-company, multi-branch operations. The Django backend is the source of business truth and exposes a JWT-protected REST API. The web interface is a React app in [`frontend/`](frontend/README.md), in Arabic and English. The old prototype is kept at git tag `v0-prototype`.
 
 The product brand is **وثاق** (Wethaq). The UI brand in the sidebar is **وثاق**. Navigation labels are Arabic. Most operational pages are English, with some Arabic titles (general ledger, users placeholder).
 
@@ -46,6 +46,7 @@ List and report filters are implemented with serializers and queryset parameters
 erp_system/
 ├── README.md
 ├── docs/                # all project documentation (see docs/README.md)
+├── frontend/            # React + TypeScript + Vite UI (see frontend/README.md)
 └── backend/
     ├── manage.py
     ├── requirements.txt
