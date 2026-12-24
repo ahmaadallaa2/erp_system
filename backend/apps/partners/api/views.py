@@ -16,6 +16,7 @@ from drf_spectacular.utils import (
     OpenApiTypes,
 )
 
+from apps.core.api import lists
 from apps.core.api.pagination import OptionalPagination
 from apps.partners.models import Partner
 from apps.accounting.models.entry import JournalItem
@@ -62,8 +63,9 @@ def with_balance_totals(queryset):
                 type=OpenApiTypes.STR,
                 location=OpenApiParameter.QUERY,
                 required=False,
-                description="Case-insensitive search by partner name.",
+                description="Search by name, code, phone or mobile.",
             ),
+            lists.ACTIVE_PARAMETER,
         ],
     ),
     retrieve=extend_schema(
@@ -116,9 +118,8 @@ class PartnerViewSet(viewsets.ModelViewSet):
         if partner_type in ["customer", "supplier", "both"]:
             qs = qs.filter(partner_type=partner_type)
 
-        search = self.request.query_params.get("search")
-        if search:
-            qs = qs.filter(name__icontains=search)
+        qs = lists.active(qs, self.request.query_params.get("is_active"))
+        qs = lists.search(qs, self.request.query_params.get("search"), "name", "code", "phone", "mobile")
 
         if self.request.method in SAFE_METHODS:
             qs = with_balance_totals(qs)  # one query for all balances, not one per partner

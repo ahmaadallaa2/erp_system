@@ -123,7 +123,7 @@ The rules come from `ROLE_MODEL_PERMISSIONS` in `users/roles.py`, which the admi
 | Cancel payment | `POST /api/accounting/payments/{id}/cancel/` | CompanyAdmin, AccountingManager |
 | Allocate payment | `POST /api/accounting/payments/{id}/allocate/` | CompanyAdmin, Accountant, AccountingManager |
 | Accounting reports | `GET /api/accounting/reports/*` | CompanyAdmin, Accountant, AccountingManager, Auditor |
-| User administration | `/api/auth/users/` | `system_admin` / superuser (all users) or company admin (`company_admin` type or CompanyAdmin role; own company only) |
+| User administration (`users.user.manage` in `permissions`) | `/api/auth/users/` | `system_admin` / superuser (all users) or company admin (`company_admin` type or CompanyAdmin role; own company only) |
 
 Hide or disable buttons in the UI based on these rules, but always handle a 403 from the API.
 
@@ -172,6 +172,14 @@ Request `{ "refresh": "<jwt>" }` → Response `200` `{ "access": "<jwt>" }`. A d
 ### `GET /api/auth/me/`
 
 Current user profile: `id`, `email`, `full_name`, `phone`, `job_title`, `user_type`, `company_id`, `branch_id`, `company_wide`, `roles`, `permissions` (as in login). Any authenticated user.
+
+### `PATCH /api/auth/me/`
+
+Users change their own `full_name` and `phone`; every other field is ignored. Response as `GET`.
+
+### `POST /api/auth/me/password/`
+
+Body `{"current_password": "...", "new_password": "..."}`. Response `204`; `400` names the field that is wrong. Rate limited like login. Tokens that were already issued stay valid until they expire.
 
 ### `GET /api/auth/context/`
 
@@ -291,7 +299,7 @@ Customers and suppliers. See [roles](#roles-and-permissions).
 
 | Method | Path | Description |
 | --- | --- | --- |
-| GET | `/api/partners/partners/` | List partners. Query: `partner_type` (`customer`, `supplier`, `both`), `search` (name). |
+| GET | `/api/partners/partners/` | List partners. Query: `partner_type` (`customer`, `supplier`, `both`), `search` (name, code, phone or mobile), `is_active`. |
 | POST | `/api/partners/partners/` | Create a partner. |
 | GET | `/api/partners/partners/{id}/` | Retrieve. |
 | PUT / PATCH | `/api/partners/partners/{id}/` | Update. |
@@ -314,7 +322,7 @@ Reading and writing need a [role](#roles-and-permissions); units are readable by
 | GET / POST | `/api/inventory/units/` | List (query: `search`) / create units. |
 | GET / PUT / PATCH / DELETE | `/api/inventory/units/{id}/` | Unit detail. |
 | GET / POST | `/api/inventory/categories/` | List (query: `search`) / create categories. `DELETE` on one is refused with `400` while it has products or subcategories. |
-| GET / POST | `/api/inventory/products/` | List (query: `category`, `product_type` = `storable`/`service`/`consumable`, `search`) / create products. |
+| GET / POST | `/api/inventory/products/` | List (query: `category`, `product_type` = `storable`/`service`/`consumable`, `search` in name, SKU and barcode, `is_active`) / create products. |
 | GET / PUT / PATCH / DELETE | `/api/inventory/products/{id}/` | Product detail. |
 | GET / POST | `/api/inventory/warehouses/` | List (query: `branch`, `warehouse_type` = `main`/`sub`, `search`) / create warehouses. |
 | GET / PUT / PATCH / DELETE | `/api/inventory/warehouses/{id}/` | Warehouse detail. |
@@ -341,7 +349,7 @@ Manual stock documents (receipts, issues, transfers). See [roles](#roles-and-per
 | GET / PUT / PATCH / DELETE | `/api/inventory/stock-movements/{id}/` | Line detail; only for draft transactions. |
 
 - **Transaction payload:** `transaction_type` (required: `IN`, `OUT`, `TRANSFER`), `source_warehouse` (required), `destination_warehouse` (required for `TRANSFER`, must differ from source; must be empty otherwise), `date`, `reference`, `notes`. Read-only: `id`, `code`, `status`, `posted_by`, `posted_at`, `items` (array of movement lines).
-- **Movement payload:** `transaction` (required), `product` (required), `quantity` (required), `unit_cost`, `note`.
+- **Movement payload:** `transaction` (required), `product` (required), `quantity` (required), `unit_cost`, `note`. Read-only: `product_name`, `product_sku`, `unit_name`.
 
 ### Balances and inventory reports
 
@@ -364,7 +372,7 @@ Credit sales invoices. See [roles](#roles-and-permissions).
 
 | Method | Path | Description |
 | --- | --- | --- |
-| GET | `/api/sales/invoices/` | List. Query: `page`, `page_size`, `status` (one or more: `draft,posted`), `customer` (UUID), `date_from`, `date_to`, `search` (number or customer name), `ordering` (`number`, `date`, `customer`, `total`). |
+| GET | `/api/sales/invoices/` | List. Query: `page`, `page_size`, `status` (one or more: `draft,posted`), `customer` (UUID), `date_from`, `date_to`, `unpaid=true` (posted, with an amount due), `search` (number or customer name), `ordering` (`number`, `date`, `customer`, `total`). |
 | GET | `/api/sales/invoices/summary/` | `draft`, `posted`, `cancelled`: `{count, total}` each, and `oldest_draft` `{id, number, date}` or `null`. Takes the filters of the list, except `status`. |
 | POST | `/api/sales/invoices/` | Create a draft. `branch` is optional; see below. |
 | GET / PUT / PATCH / DELETE | `/api/sales/invoices/{id}/` | Detail; update and delete only while draft. |
@@ -376,8 +384,8 @@ Credit sales invoices. See [roles](#roles-and-permissions).
 
 - **Branch:** optional on create. The default is the user's branch; a user without one (a company admin, usually) must send it. It must be an active branch of the company that the user can access, and it cannot change later, because the document number belongs to the branch. The warehouse must be in the same branch.
 - **Invoice payload:** `customer` (required), `warehouse` (required before posting when the invoice has stock items), `date`, `notes`.
-- **Invoice response adds (read-only):** `id`, `invoice_number`, `customer_name`, `company`, `branch`, `status`, `total_amount`, `amount_paid`, `amount_due`, `payment_status` (`unpaid`, `partially_paid`, `paid`), `journal_entry_id`, `posted_by`, `posted_at`, `cancelled_by`, `cancelled_at`, `cancellation_reason`, `items[]`.
-- **Item payload:** `invoice` (required), `product` (required), `quantity` (required), `unit_price` (required), `notes`. Read-only: `line_total`.
+- **Invoice response adds (read-only):** `id`, `invoice_number`, `customer_name`, `company`, `branch`, `branch_name`, `warehouse_name`, `status`, `total_amount`, `amount_paid`, `amount_due`, `payment_status` (`unpaid`, `partially_paid`, `paid`), `journal_entry_id`, `posted_by`, `posted_at`, `cancelled_by`, `cancelled_at`, `cancellation_reason`, `items[]`.
+- **Item payload:** `invoice` (required), `product` (required), `quantity` (required), `unit_price` (required), `notes`. Read-only: `line_total`, `product_name`, `product_sku`, `unit_name`.
 
 ---
 
@@ -387,7 +395,7 @@ Supplier invoices. Same rules as sales; see [roles](#roles-and-permissions).
 
 | Method | Path | Description |
 | --- | --- | --- |
-| GET | `/api/purchases/invoices/` | List. Query: `page`, `page_size`, `status` (one or more: `draft,posted`), `supplier` (UUID), `warehouse` (UUID), `date_from`, `date_to`, `search` (number or supplier name), `ordering` (`number`, `date`, `supplier`, `total`). |
+| GET | `/api/purchases/invoices/` | List. Query: `page`, `page_size`, `status` (one or more: `draft,posted`), `supplier` (UUID), `warehouse` (UUID), `date_from`, `date_to`, `unpaid=true` (posted, with an amount due), `search` (number or supplier name), `ordering` (`number`, `date`, `supplier`, `total`). |
 | GET | `/api/purchases/invoices/summary/` | As the sales summary. |
 | POST | `/api/purchases/invoices/` | Create a draft. `branch` is optional; see below. |
 | GET / PUT / PATCH / DELETE | `/api/purchases/invoices/{id}/` | Detail; update and delete only while draft. |
@@ -399,8 +407,8 @@ Supplier invoices. Same rules as sales; see [roles](#roles-and-permissions).
 
 - **Branch:** optional on create. The default is the user's branch; a user without one (a company admin, usually) must send it. It must be an active branch of the company that the user can access, and it cannot change later, because the document number belongs to the branch. The warehouse must be in the same branch.
 - **Invoice payload:** `supplier` (required), `warehouse` (required), `invoice_date`, `vendor_bill_number`, `shipping_cost`, `clearance_cost`, `commission_percentage`, `notes`.
-- **Invoice response adds (read-only):** `id`, `invoice_number`, `supplier_name`, `company`, `branch`, `status`, `total_amount`, `amount_paid`, `amount_due`, `payment_status` (`unpaid`, `partially_paid`, `paid`), `journal_entry_id`, `posted_by`, `posted_at`, `cancelled_by`, `cancelled_at`, `cancellation_reason`, `items[]`.
-- **Item payload:** `invoice`, `product`, `quantity`, `unit_price` (all required), `notes`. Read-only: `line_total`.
+- **Invoice response adds (read-only):** `id`, `invoice_number`, `supplier_name`, `company`, `branch`, `branch_name`, `warehouse_name`, `status`, `total_amount`, `amount_paid`, `amount_due`, `payment_status` (`unpaid`, `partially_paid`, `paid`), `journal_entry_id`, `posted_by`, `posted_at`, `cancelled_by`, `cancelled_at`, `cancellation_reason`, `items[]`.
+- **Item payload:** `invoice`, `product`, `quantity`, `unit_price` (all required), `notes`. Read-only: `line_total`, `product_name`, `product_sku`, `unit_name`.
 
 ---
 
@@ -411,6 +419,7 @@ Supplier invoices. Same rules as sales; see [roles](#roles-and-permissions).
 | Method | Path | Description |
 | --- | --- | --- |
 | GET | `/api/accounting/accounts/` | Active, postable accounts of the company (read-only). Query: `account_type` (`asset`, `liability`, `equity`, `income`, `expense`), `search` (code or name). |
+| GET | `/api/accounting/accounts/?all=true` | The whole chart, with group accounts and inactive ones. Adds `parent` (UUID or `null`), which builds the tree. |
 | GET | `/api/accounting/accounts/{id}/` | One account. |
 
 Row: `id`, `code`, `name`, `account_type`, `normal_balance` (`debit`/`credit`), `is_postable`, `is_active`. **Roles:** CompanyAdmin, BranchManager, Auditor, Accountant, AccountingManager.
@@ -423,7 +432,7 @@ Row: `id`, `code`, `name`, `account_type`, `normal_balance` (`debit`/`credit`), 
 
 Entries are created by posting documents or in the admin; there is no create endpoint. Same roles as accounts.
 
-Response: `id`, `entry_number`, `date`, `status`, `reference`, `description`, `branch` (UUID, or `null` for a company-level entry), `journal` `{id, code, name, type}`, `total_debit`, `total_credit`, `items[]` `{id, account_id, account_code, account_name, partner_id, partner_name, debit, credit, description}`.
+Response: `id`, `entry_number`, `date`, `status`, `reference`, `description`, `branch` (UUID, or `null` for a company-level entry), `journal` `{id, code, name, type}`, `total_debit`, `total_credit`, `items[]` `{id, account_id, account_code, account_name, partner_id, partner_name, debit, credit, description}`, `source` `{type, id}` (the `sales_invoice`, `purchase_invoice` or `payment` that created it, or `null`).
 
 ### Payments
 
@@ -431,7 +440,8 @@ Receipts from customers (`inbound`) and payments to suppliers (`outbound`). See 
 
 | Method | Path | Description |
 | --- | --- | --- |
-| GET | `/api/accounting/payments/` | List. Query: `status`, `payment_type` (`inbound`/`outbound`), `payment_method` (`cash`/`bank`), `partner` (UUID). |
+| GET | `/api/accounting/payments/` | List. Query: `page`, `page_size`, `status` (one or more: `draft,posted`), `payment_type` (`inbound`/`outbound`), `payment_method` (`cash`/`bank`), `partner` (UUID), `invoice` (UUID: payments allocated to it), `date_from`, `date_to`, `search` (number, partner or reference), `ordering` (`number`, `date`, `partner`, `amount`). |
+| GET | `/api/accounting/payments/{id}/allocations/` | The invoices the payment settles, newest first (rows as in the answer of `allocate`). Same roles as reading payments. |
 | POST | `/api/accounting/payments/` | Create a draft. |
 | GET / PUT / PATCH / DELETE | `/api/accounting/payments/{id}/` | Detail; update and delete only while draft. |
 | POST | `/api/accounting/payments/{id}/post/` | Post: inbound debits cash/bank and credits AR; outbound debits AP and credits cash/bank. Outbound payments are rejected if the cash/bank balance is insufficient. Empty body. **Roles:** CompanyAdmin, Accountant, AccountingManager. |
@@ -440,7 +450,7 @@ Receipts from customers (`inbound`) and payments to suppliers (`outbound`). See 
 
 - **Branch:** optional on create. The default is the user's branch; a user without one (a company admin, usually) must send it. It must be an active branch of the company that the user can access, and it cannot change later, because the document number belongs to the branch.
 - **Payment payload:** `partner` (required), `payment_type` (required), `payment_method` (required), `account` (required: the cash or bank account UUID from the account lookup), `amount`, `date`, `reference`, `notes`.
-- **Response adds (read-only):** `id`, `voucher_number`, `company`, `branch`, `status`, `allocated_amount`, `unallocated_amount`, `journal_entry_id`, `posted_by`, `posted_at`, `cancelled_by`, `cancelled_at`, `cancellation_reason`, `created_at`, `updated_at`.
+- **Response adds (read-only):** `id`, `voucher_number`, `company`, `branch`, `branch_name`, `partner_name`, `account_name`, `status`, `allocated_amount`, `unallocated_amount`, `journal_entry_id`, `posted_by`, `posted_at`, `cancelled_by`, `cancelled_at`, `cancellation_reason`, `created_at`, `updated_at`.
 
 ### Payment allocation — `POST /api/accounting/payments/{id}/allocate/`
 

@@ -258,6 +258,11 @@ del ROLE_ACTIONS["core.branch.delete"]
 ROLE_ACTIONS["core.company.edit"] = {ROLE_COMPANY_ADMIN}
 
 
+# Tells the frontend whether to show the user administration. The endpoint
+# itself is guarded by can_manage_users(), which this mirrors.
+ROLE_ACTIONS["users.user.manage"] = {ROLE_COMPANY_ADMIN}
+
+
 def sync_role_groups(app_label=None, using=DEFAULT_DB_ALIAS, apps=global_apps):
     """
     Create missing role groups and grant their mapped model permissions.

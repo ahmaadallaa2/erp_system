@@ -20,6 +20,7 @@ from drf_spectacular.utils import (
 from apps.accounting.models.account import Account
 from apps.accounting.models.entry import JournalEntry, JournalItem
 from apps.accounting.models.payment import Payment
+from apps.accounting.models.payment_allocation import PaymentAllocation
 from apps.accounting.services.payment_allocation_service import PaymentAllocationService
 from apps.accounting.services.payment_service import PaymentService
 from apps.core.api import lists
@@ -35,6 +36,7 @@ from apps.users.api.permissions import (
 from apps.users.roles import has_company_wide_access, scope_queryset_to_user_branch
 from .serializers import (
     AccountLookupSerializer,
+    AccountTreeSerializer,
     JournalEntryDetailSerializer,
     JournalEntryFilterSerializer,
     JournalEntryListSerializer,
@@ -68,6 +70,13 @@ from .serializers import (
                 required=False,
                 description="Search accounts by code or name.",
             ),
+            OpenApiParameter(
+                name="all",
+                type=OpenApiTypes.BOOL,
+                location=OpenApiParameter.QUERY,
+                required=False,
+                description="`true`: the whole chart, group accounts and inactive ones included. `parent` builds the tree.",
+            ),
         ],
     ),
     retrieve=extend_schema(
@@ -77,9 +86,14 @@ from .serializers import (
     ),
 )
 class AccountLookupViewSet(viewsets.ReadOnlyModelViewSet):
-    serializer_class = AccountLookupSerializer
     permission_classes = [IsAuthenticated]
     erp_resource = "accounting.account"
+
+    def whole_chart(self):
+        return self.action == "list" and self.request.query_params.get("all") == "true"
+
+    def get_serializer_class(self):
+        return AccountTreeSerializer if self.whole_chart() else AccountLookupSerializer
 
     def get_permissions(self):
         return [permission() for permission in [IsAuthenticated, IsCompanyMember, HasERPResourcePermission]]
@@ -90,9 +104,9 @@ class AccountLookupViewSet(viewsets.ReadOnlyModelViewSet):
         qs = Account.objects.filter(
             is_deleted=False,
             company=user.company,
-            is_active=True,
-            is_postable=True,
         ).order_by("code")
+        if not self.whole_chart():
+            qs = qs.filter(is_active=True, is_postable=True)
 
         account_type = self.request.query_params.get("account_type")
         if account_type in ["asset", "liability", "equity", "income", "expense"]:
@@ -188,6 +202,7 @@ class JournalEntryViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, view
         if self.action == "list":
             qs = self.filter_list(qs).annotate(debit_sum=_entry_total("debit"), credit_sum=_entry_total("credit"))
         else:
+            qs = qs.select_related("sales_invoice", "purchase_invoice", "linked_payment")
             qs = qs.prefetch_related("items__account", "items__partner")
         # Entries carry their branch (F-02), reversal entries included; the
         # source-document paths still cover entries without one.
@@ -203,22 +218,36 @@ class JournalEntryViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, view
         )
 
 
+PAYMENT_ORDERING = {
+    "number": "voucher_number",
+    "date": "date",
+    "partner": "partner__name",
+    "amount": "amount",
+}
+
+
 @extend_schema_view(
     list=extend_schema(
         summary="List payments",
         description=(
             "Retrieve payments for the authenticated user's company. "
-            "Results can be filtered by status, payment type, payment method, and partner."
+            "Results can be filtered by status, payment type, payment method, partner, date and invoice."
         ),
         tags=["Payments"],
         parameters=[
+            lists.SEARCH_PARAMETER,
+            lists.ordering_parameter(PAYMENT_ORDERING),
+            OpenApiParameter("date_from", OpenApiTypes.DATE, OpenApiParameter.QUERY),
+            OpenApiParameter("date_to", OpenApiTypes.DATE, OpenApiParameter.QUERY),
+            OpenApiParameter(
+                "invoice", OpenApiTypes.UUID, OpenApiParameter.QUERY, description="Payments allocated to this invoice."
+            ),
             OpenApiParameter(
                 name="status",
                 type=OpenApiTypes.STR,
                 location=OpenApiParameter.QUERY,
                 required=False,
-                enum=["draft", "posted", "cancelled"],
-                description="Filter payments by status.",
+                description="One status or more: `draft`, `posted`, `cancelled`, or `draft,posted`.",
             ),
             OpenApiParameter(
                 name="payment_type",
@@ -300,7 +329,7 @@ class PaymentViewSet(viewsets.ModelViewSet):
         qs = Payment.objects.filter(
             is_deleted=False,
             company=user.company,
-        ).order_by("-date", "-created_at")
+        ).select_related("partner", "branch", "account").order_by("-date", "-created_at")
         qs = scope_queryset_to_user_branch(qs, user, "branch_id")
         qs = qs.annotate(
             allocated_total=Coalesce(
@@ -310,9 +339,10 @@ class PaymentViewSet(viewsets.ModelViewSet):
             )
         )
 
-        status_param = self.request.query_params.get("status")
-        if status_param in ["draft", "posted", "cancelled"]:
-            qs = qs.filter(status=status_param)
+        params = self.request.query_params
+        chosen = lists.statuses(params.get("status"))
+        if chosen:
+            qs = qs.filter(status__in=chosen)
 
         payment_type = self.request.query_params.get("payment_type")
         if payment_type in ["inbound", "outbound"]:
@@ -325,6 +355,18 @@ class PaymentViewSet(viewsets.ModelViewSet):
         partner_id = self.request.query_params.get("partner")
         if partner_id:
             qs = qs.filter(partner_id=partner_id)
+
+        if params.get("date_from"):
+            qs = qs.filter(date__gte=params["date_from"])
+        if params.get("date_to"):
+            qs = qs.filter(date__lte=params["date_to"])
+        if params.get("invoice"):
+            allocations = PaymentAllocation.objects.filter(invoice_object_id=params["invoice"])
+            qs = qs.filter(pk__in=allocations.values("payment"))
+
+        qs = lists.search(qs, params.get("search"), "voucher_number", "partner__name", "reference")
+        if self.action == "list":
+            qs = lists.order(qs, params.get("ordering"), PAYMENT_ORDERING)
 
         return qs
 
@@ -389,6 +431,18 @@ class PaymentViewSet(viewsets.ModelViewSet):
         payment = self.get_queryset().get(pk=payment.pk)
         serializer = self.get_serializer(payment)
         return Response(serializer.data, status=status.HTTP_200_OK)
+
+    @extend_schema(
+        summary="List the allocations of a payment",
+        description="The invoices the payment settles, newest first, with what is still due on each.",
+        tags=["Payments"],
+        responses={200: PaymentAllocationSerializer(many=True)},
+    )
+    @action(detail=True, methods=["get"], url_path="allocations", pagination_class=None)
+    def allocations(self, request, pk=None):
+        rows = self.get_object().allocations.select_related("payment", "invoice_content_type")
+        rows = rows.prefetch_related("invoice")
+        return Response(PaymentAllocationSerializer(rows, many=True).data)
 
     @extend_schema(
         summary="Allocate payment to invoice",

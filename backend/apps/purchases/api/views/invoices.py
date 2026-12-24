@@ -70,6 +70,7 @@ ORDERING = {
                 required=False,
                 description="Filter purchase invoices by warehouse ID.",
             ),
+            lists.UNPAID_PARAMETER,
             OpenApiParameter(
                 name="date_from",
                 type=OpenApiTypes.DATE,
@@ -149,6 +150,9 @@ class PurchaseInvoiceViewSet(viewsets.ModelViewSet):
         if chosen and self.action != "summary":
             qs = qs.filter(status__in=chosen)
 
+        if params.get("unpaid") == "true":
+            qs = lists.unpaid(qs)
+
         qs = lists.search(qs, params.get("search"), "invoice_number", "supplier__name")
 
         supplier_id = self.request.query_params.get("supplier")
@@ -169,9 +173,10 @@ class PurchaseInvoiceViewSet(viewsets.ModelViewSet):
 
         if self.action == "list":
             qs = lists.order(qs, params.get("ordering"), ORDERING)
-            qs = qs.prefetch_related("items")  # one query for all lines, not one per invoice
         if self.action != "summary":
-            qs = qs.select_related("supplier")
+            qs = qs.select_related("supplier", "branch", "warehouse")
+            # One query for the lines of all invoices, with the names they show.
+            qs = qs.prefetch_related("items__product__unit")
 
         return qs
 
@@ -203,7 +208,10 @@ class PurchaseInvoiceViewSet(viewsets.ModelViewSet):
         if invoice.status != "draft":
             raise ValidationError("Only draft purchase invoices can be updated.")
 
-        serializer.save()
+        invoice = serializer.save()
+        # Lines keep the total up to date when they are saved; a change of the shipping or clearance cost must too.
+        invoice.total_amount = PurchaseService._calculate_invoice_total(list(invoice.items.all()), invoice)
+        invoice.save(update_fields=["total_amount", "updated_at"])
 
     def perform_destroy(self, instance):
         if instance.status != "draft":

@@ -6,12 +6,19 @@ from apps.users.roles import user_can_access_branch_id, user_can_access_branch_o
 
 
 class StockMovementSerializer(serializers.ModelSerializer):
+    product_name = serializers.CharField(source="product.name", read_only=True)
+    product_sku = serializers.CharField(source="product.sku", read_only=True)
+    unit_name = serializers.CharField(source="product.unit.name", read_only=True)
+
     class Meta:
         model = StockMovement
         fields = [
             "id",
             "transaction",
             "product",
+            "product_name",
+            "product_sku",
+            "unit_name",
             "quantity",
             "unit_cost",
             "note",

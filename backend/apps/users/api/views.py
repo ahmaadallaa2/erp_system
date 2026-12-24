@@ -9,7 +9,7 @@ from drf_spectacular.utils import (
     extend_schema,
     extend_schema_view,
 )
-from rest_framework import viewsets
+from rest_framework import status, viewsets
 from rest_framework.exceptions import ValidationError
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
@@ -23,8 +23,10 @@ from .permissions import CanManageUsers
 from .serializers import (
     CustomTokenObtainPairSerializer,
     CustomTokenRefreshSerializer,
+    ChangePasswordSerializer,
     MeSerializer,
     ContextSerializer,
+    ProfileSerializer,
     UserAdminSerializer,
 )
 
@@ -67,6 +69,40 @@ class MeAPIView(APIView):
     def get(self, request):
         serializer = MeSerializer(request.user)
         return Response(serializer.data)
+
+    @extend_schema(
+        tags=["Auth"],
+        summary="Update the own profile",
+        description="Users change their own name and phone. Roles, branch and email are set by an administrator.",
+        request=ProfileSerializer,
+        responses={200: MeSerializer},
+    )
+    def patch(self, request):
+        serializer = ProfileSerializer(request.user, data=request.data, partial=True)
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+        return Response(MeSerializer(request.user).data)
+
+
+@extend_schema(
+    tags=["Auth"],
+    summary="Change the own password",
+    description="Needs the current password. Tokens that were already issued stay valid until they expire.",
+    request=ChangePasswordSerializer,
+    responses={204: None},
+)
+class ChangePasswordAPIView(APIView):
+    permission_classes = [IsAuthenticated]
+    # As for sign-in: a stolen token must not allow guessing the password.
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "auth"
+
+    def post(self, request):
+        serializer = ChangePasswordSerializer(data=request.data, context={"request": request})
+        serializer.is_valid(raise_exception=True)
+        request.user.set_password(serializer.validated_data["new_password"])
+        request.user.save(update_fields=["password"])
+        return Response(status=status.HTTP_204_NO_CONTENT)
 
 
 @extend_schema(

@@ -60,6 +60,32 @@ class MeSerializer(serializers.ModelSerializer):
         return allowed_erp_actions(user)
 
 
+class ProfileSerializer(serializers.ModelSerializer):
+    """What users may change about themselves. Everything else is set by an administrator."""
+
+    class Meta:
+        model = User
+        fields = ["full_name", "phone"]
+        extra_kwargs = {"full_name": {"allow_blank": False}}
+
+
+class ChangePasswordSerializer(serializers.Serializer):
+    current_password = serializers.CharField(write_only=True, trim_whitespace=False)
+    new_password = serializers.CharField(write_only=True, trim_whitespace=False)
+
+    def validate_current_password(self, value):
+        if not self.context["request"].user.check_password(value):
+            raise serializers.ValidationError("The current password is not correct.")
+        return value
+
+    def validate_new_password(self, value):
+        try:
+            password_validation.validate_password(value, user=self.context["request"].user)
+        except DjangoValidationError as exc:
+            raise serializers.ValidationError(list(exc.messages)) from exc
+        return value
+
+
 class CustomTokenObtainPairSerializer(TokenObtainPairSerializer):
     @classmethod
     def get_token(cls, user):
