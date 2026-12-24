@@ -228,6 +228,34 @@ class BranchScopingAPITestCase(APITestCase):
         self.assertIn(str(own_payment.journal_entry_id), ledger_entry_ids)
         self.assertNotIn(str(other_payment.journal_entry_id), ledger_entry_ids)
 
+    def test_inventory_reports_refuse_a_user_without_a_branch(self):
+        # F-20: no branch used to mean "the whole company".
+        StockBalance.objects.create(
+            company=self.company,
+            product=self.product,
+            warehouse=self.warehouse,
+            quantity=Decimal("5.00"),
+        )
+        unassigned = User.objects.create_user(
+            email="nobranch@example.com",
+            password="password",
+            full_name="No Branch",
+            company=self.company,
+        )
+        urls = (
+            "/api/inventory/reports/warehouse-balances/",
+            "/api/inventory/reports/product-movements/",
+        )
+
+        self.client.force_authenticate(unassigned)
+        for url in urls:
+            self.assertEqual(self.client.get(url).status_code, status.HTTP_403_FORBIDDEN, url)
+
+        # A company-wide role does not need a branch.
+        assign_role(unassigned, ROLE_COMPANY_ADMIN)
+        for url in urls:
+            self.assertEqual(self.client.get(url).status_code, status.HTTP_200_OK, url)
+
     def create_payment(self, branch):
         return Payment.objects.create(
             company=self.company,
