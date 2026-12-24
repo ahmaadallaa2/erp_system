@@ -131,6 +131,9 @@ class SalesInvoiceViewSet(viewsets.ModelViewSet):
         if date_to:
             qs = qs.filter(date__lte=date_to)
 
+        if self.action == "list":
+            qs = qs.prefetch_related("items")  # one query for all lines, not one per invoice
+
         return qs
 
     def perform_create(self, serializer):
