@@ -5,6 +5,7 @@ from rest_framework.test import APITestCase
 from apps.core.models.company import Branch, Company
 from apps.inventory.models import Category, Product, StockTransaction, Unit, Warehouse
 from apps.users.models import User
+from apps.users.roles import ROLE_INVENTORY_USER, assign_role
 
 
 class StockMovementAPITestCase(APITestCase):
@@ -24,6 +25,7 @@ class StockMovementAPITestCase(APITestCase):
             company=self.company,
             branch=self.branch,
         )
+        assign_role(self.user, ROLE_INVENTORY_USER)
 
         self.unit = Unit.objects.create(name="Piece", short_name="PCS")
         self.category = Category.objects.create(company=self.company, name="Main")

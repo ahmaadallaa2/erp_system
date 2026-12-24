@@ -72,7 +72,28 @@ Users have one `user_type` and any number of ERP **roles** (Django groups).
 
 Roles: `CompanyAdmin`, `BranchManager`, `SalesUser`, `SalesManager`, `PurchaseUser`, `PurchaseManager`, `InventoryUser`, `InventoryManager`, `Accountant`, `AccountingManager`, `Auditor`, `AIUser`, `AIAdmin`.
 
-**Base rule:** any authenticated user that belongs to a company can list, read, create, update and delete (draft) records of their company and branch. The following actions additionally require a role. Superusers and the `system_admin` / `company_admin` user types pass every role check.
+**Base rule:** any authenticated user that belongs to a company can list and read the records of their company and branch. Creating, editing, deleting and the actions below require a role. Superusers and the `system_admin` / `company_admin` user types pass every role check, except that a company admin cannot delete units.
+
+**Create and edit**
+
+| Records | Allowed roles |
+| --- | --- |
+| Partners | CompanyAdmin, BranchManager, SalesUser, SalesManager, PurchaseUser, PurchaseManager |
+| Products, units, warehouses | CompanyAdmin, InventoryManager (warehouses: own branch only) |
+| Stock transactions and their lines | CompanyAdmin, BranchManager, InventoryUser, InventoryManager |
+| Sales invoices and their lines | CompanyAdmin, BranchManager, SalesUser, SalesManager |
+| Purchase invoices and their lines | CompanyAdmin, BranchManager, PurchaseUser, PurchaseManager |
+| Payments | CompanyAdmin, Accountant, AccountingManager |
+
+**Delete**
+
+- Drafts of invoices, stock transactions and payments: the roles that can edit them.
+- Partners, products and warehouses: CompanyAdmin.
+- Units: system administrators only, because all companies share them.
+
+The rules come from `ROLE_MODEL_PERMISSIONS` in `users/roles.py`, which the admin site uses too. Login returns them as `permissions`, for example `sales.invoice.create`, `partners.partner.edit`, `inventory.product.delete`.
+
+**Actions**
 
 | Action | Endpoint | Allowed roles |
 | --- | --- | --- |
@@ -114,7 +135,7 @@ Response `200`:
     "phone": null, "job_title": null, "user_type": "employee",
     "company_id": "uuid | null", "branch_id": "uuid | null",
     "company_wide": false, "roles": ["AIUser", "SalesManager"],
-    "permissions": ["sales.invoice.cancel", "sales.invoice.post"]
+    "permissions": ["partners.partner.create", "sales.invoice.create", "sales.invoice.post", "..."]
   }
 }
 ```
@@ -221,7 +242,7 @@ Headline numbers for posted documents in the user's company and branch scope. An
 
 ## Partners
 
-Customers and suppliers. Any company user.
+Customers and suppliers. Any company user can read; writing needs a [role](#roles-and-permissions).
 
 | Method | Path | Description |
 | --- | --- | --- |
@@ -241,7 +262,7 @@ Partner fields: `name` (required), `partner_type` (default `customer`), `phone`,
 
 ### Master data
 
-Any company user. Units are shared across companies; products and warehouses are per company.
+Any company user can read; writing needs a [role](#roles-and-permissions). Units are shared across companies; products and warehouses are per company.
 
 | Method | Path | Description |
 | --- | --- | --- |
@@ -260,7 +281,7 @@ Key payloads:
 
 ### Stock transactions
 
-Manual stock documents (receipts, issues, transfers). Any company user with branch access; posting requires CompanyAdmin or InventoryManager.
+Manual stock documents (receipts, issues, transfers). Any company user with branch access can read; see [roles](#roles-and-permissions) for writing and posting.
 
 | Method | Path | Description |
 | --- | --- | --- |
@@ -292,7 +313,7 @@ Both reports are limited to the user's branch, unless the user has company-wide 
 
 ## Sales
 
-Credit sales invoices. Any company user with branch access can manage drafts; see [roles](#roles-and-permissions) for post/cancel.
+Credit sales invoices. Any company user with branch access can read; see [roles](#roles-and-permissions) for writing, post and cancel.
 
 | Method | Path | Description |
 | --- | --- | --- |
@@ -313,7 +334,7 @@ Credit sales invoices. Any company user with branch access can manage drafts; se
 
 ## Purchases
 
-Supplier invoices. Same rules as sales; see [roles](#roles-and-permissions) for post/cancel.
+Supplier invoices. Same rules as sales; see [roles](#roles-and-permissions).
 
 | Method | Path | Description |
 | --- | --- | --- |
@@ -351,7 +372,7 @@ Response: `id`, `entry_number`, `date`, `status`, `reference`, `description`, `b
 
 ### Payments
 
-Receipts from customers (`inbound`) and payments to suppliers (`outbound`). Any company user with branch access can manage drafts; the user must have a branch to create one.
+Receipts from customers (`inbound`) and payments to suppliers (`outbound`). Any company user with branch access can read; see [roles](#roles-and-permissions) for writing.
 
 | Method | Path | Description |
 | --- | --- | --- |

@@ -18,6 +18,7 @@ from apps.inventory.services.stock_service import StockService
 from apps.users.api.permissions import (
     CanPostStockTransaction,
     HasBranchAccess,
+    HasERPWritePermission,
     IsCompanyMember,
 )
 from apps.users.roles import scope_queryset_to_user_branch
@@ -78,9 +79,15 @@ from ..serializers import StockTransactionSerializer, StockMovementSerializer
 class StockTransactionViewSet(viewsets.ModelViewSet):
     serializer_class = StockTransactionSerializer
     permission_classes = [IsAuthenticated]
+    erp_resource = "inventory.stock_transaction"
 
     def get_permissions(self):
-        permission_classes = [IsAuthenticated, IsCompanyMember, HasBranchAccess]
+        permission_classes = [
+            IsAuthenticated,
+            IsCompanyMember,
+            HasBranchAccess,
+            HasERPWritePermission,
+        ]
         if self.action == "post_transaction":
             permission_classes.append(CanPostStockTransaction)
         return [permission() for permission in permission_classes]
@@ -199,11 +206,18 @@ class StockTransactionViewSet(viewsets.ModelViewSet):
 class StockMovementViewSet(viewsets.ModelViewSet):
     serializer_class = StockMovementSerializer
     permission_classes = [IsAuthenticated]
+    erp_resource = "inventory.stock_transaction"
+    erp_lines = True
 
     def get_permissions(self):
         return [
             permission()
-            for permission in [IsAuthenticated, IsCompanyMember, HasBranchAccess]
+            for permission in [
+                IsAuthenticated,
+                IsCompanyMember,
+                HasBranchAccess,
+                HasERPWritePermission,
+            ]
         ]
 
     def get_queryset(self):
