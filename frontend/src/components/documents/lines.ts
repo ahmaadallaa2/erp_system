@@ -19,6 +19,8 @@ export interface ApiLine {
   product: string;
   product_name: string;
   product_sku: string;
+  /** Invoice lines only: stock documents have no services. */
+  product_type?: string;
   unit_name: string;
   quantity: string;
   created_at: string;
@@ -36,7 +38,7 @@ export function inTypedOrder<T extends { created_at: string }>(lines: T[]): T[] 
 export function toLines<T extends ApiLine>(items: T[], price: (item: T) => string): Line[] {
   return inTypedOrder(items).map((i) => ({
     key: i.id,
-    product: { id: i.product, name: i.product_name, stocked: true },
+    product: { id: i.product, name: i.product_name, stocked: i.product_type !== "service" },
     quantity: inputText(i.quantity),
     price: inputText(price(i)),
   }));
