@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "wethaq/ground_truth/users.json",
+  "title": "GT-13 users.csv",
+  "description": "Synthetic users, their roles and the data scope every tool must apply for them (company-wide or one branch).",
+  "type": "object",
+  "properties": {
+    "company": {
+      "type": "string",
+      "pattern": "^[^,\\n]*$"
+    },
+    "email": {
+      "type": "string"
+    },
+    "user_type": {
+      "type": "string",
+      "pattern": "^[^,\\n]*$"
+    },
+    "branch": {
+      "type": "string",
+      "pattern": "^[^,\\n]*$"
+    },
+    "roles": {
+      "type": "string"
+    },
+    "has_ai_user": {
+      "type": "string",
+      "pattern": "^(true|false)$"
+    },
+    "is_active": {
+      "type": "string",
+      "pattern": "^(true|false)$"
+    },
+    "expected_scope": {
+      "type": "string",
+      "pattern": "^[^,\\n]*$"
+    }
+  },
+  "required": [
+    "company",
+    "email",
+    "user_type",
+    "branch",
+    "roles",
+    "has_ai_user",
+    "is_active",
+    "expected_scope"
+  ],
+  "additionalProperties": false,
+  "x-key-columns": [
+    "company",
+    "email"
+  ],
+  "x-provenance": "plan"
+}

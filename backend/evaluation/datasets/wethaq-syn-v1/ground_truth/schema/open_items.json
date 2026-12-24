@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "wethaq/ground_truth/open_items.json",
+  "title": "GT-06a open_items.csv",
+  "description": "Open posted invoices (amount due > 0) at FIXED_TODAY and every month end; paid as of the cut-off from allocations of payments dated on or before it.",
+  "type": "object",
+  "properties": {
+    "company": {
+      "type": "string",
+      "pattern": "^[^,\\n]*$"
+    },
+    "scope": {
+      "type": "string",
+      "pattern": "^[^,\\n]*$"
+    },
+    "doc_kind": {
+      "type": "string",
+      "pattern": "^[^,\\n]*$"
+    },
+    "partner_code": {
+      "type": "string",
+      "pattern": "^[^,\\n]*$"
+    },
+    "cutoff": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "invoice_count": {
+      "type": "string",
+      "pattern": "^\\d+$"
+    },
+    "amount_due": {
+      "type": "string",
+      "pattern": "^-?\\d+\\.\\d{2}$"
+    },
+    "oldest_invoice_date": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    }
+  },
+  "required": [
+    "company",
+    "scope",
+    "doc_kind",
+    "partner_code",
+    "cutoff",
+    "invoice_count",
+    "amount_due",
+    "oldest_invoice_date"
+  ],
+  "additionalProperties": false,
+  "x-key-columns": [
+    "company",
+    "scope",
+    "doc_kind",
+    "partner_code",
+    "cutoff"
+  ],
+  "x-provenance": "plan+db"
+}

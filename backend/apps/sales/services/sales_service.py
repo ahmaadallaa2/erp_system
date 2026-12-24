@@ -145,6 +145,8 @@ class SalesService:
                 transaction_type="OUT",
                 status="posted",
                 reference=invoice.invoice_number,
+                # Invoice numbers repeat across branches; the warehouse belongs to one.
+                source_warehouse=invoice.warehouse,
             )
             .prefetch_related("items__product")
             .order_by("-created_at")
@@ -196,6 +198,8 @@ class SalesService:
 
         reversal_entry = JournalEntry.objects.create(
             company=original_entry.company,
+            # The reversal belongs to the same branch as the entry it cancels (F-02).
+            branch=original_entry.branch,
             journal=original_entry.journal,
             date=timezone.now().date(),
             reference=f"REV-{invoice.invoice_number}",

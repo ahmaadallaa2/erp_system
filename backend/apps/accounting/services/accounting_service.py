@@ -1,6 +1,7 @@
 from decimal import Decimal, ROUND_HALF_UP
 
 from django.db import transaction
+from django.db.models import Q
 from django.core.exceptions import ValidationError
 
 from apps.accounting.models import Journal, JournalEntry, JournalItem, Account
@@ -50,11 +51,16 @@ class AccountingService:
             journal_type='purchase'
         )
 
+        # Invoice numbers are sequential per branch, so another branch may
+        # already have an entry with the same reference: only an entry of this
+        # branch's invoice, or an unlinked one, counts as a duplicate.
         if JournalEntry.objects.filter(
             company=invoice.company,
             reference=invoice.invoice_number,
             journal=journal,
             is_deleted=False
+        ).filter(
+            Q(purchase_invoice__isnull=True) | Q(purchase_invoice__branch=invoice.branch)
         ).exists():
             raise ValidationError("تم إنشاء قيد لهذه الفاتورة مسبقًا.")
 
@@ -67,6 +73,7 @@ class AccountingService:
 
         entry = JournalEntry.objects.create(
             company=invoice.company,
+            branch=invoice.branch,
             journal=journal,
             date=invoice.invoice_date,
             reference=invoice.invoice_number,
@@ -120,11 +127,14 @@ class AccountingService:
             journal_type='sale'
         )
 
+        # See create_purchase_invoice_entry: invoice numbers repeat across branches.
         if JournalEntry.objects.filter(
             company=invoice.company,
             reference=invoice.invoice_number,
             journal=journal,
             is_deleted=False
+        ).filter(
+            Q(sales_invoice__isnull=True) | Q(sales_invoice__branch=invoice.branch)
         ).exists():
             raise ValidationError("تم إنشاء قيد لهذه الفاتورة مسبقًا.")
 
@@ -147,6 +157,7 @@ class AccountingService:
 
         entry = JournalEntry.objects.create(
             company=invoice.company,
+            branch=invoice.branch,
             journal=journal,
             date=invoice.date,
             reference=invoice.invoice_number,
@@ -242,6 +253,7 @@ class AccountingService:
 
         entry = JournalEntry.objects.create(
             company=payment.company,
+            branch=payment.branch,
             journal=journal,
             date=payment.date,
             reference=payment.voucher_number,

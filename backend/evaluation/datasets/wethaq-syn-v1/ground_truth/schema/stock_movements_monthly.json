@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "wethaq/ground_truth/stock_movements_monthly.json",
+  "title": "GT-08 stock_movements_monthly.csv",
+  "description": "Posted stock movements per warehouse, product and month. IN includes purchase receipts and the reversals of cancelled sales.",
+  "type": "object",
+  "properties": {
+    "company": {
+      "type": "string",
+      "pattern": "^[^,\\n]*$"
+    },
+    "scope": {
+      "type": "string",
+      "pattern": "^[^,\\n]*$"
+    },
+    "warehouse_code": {
+      "type": "string",
+      "pattern": "^[^,\\n]*$"
+    },
+    "product_code": {
+      "type": "string",
+      "pattern": "^[^,\\n]*$"
+    },
+    "month": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}$"
+    },
+    "qty_in": {
+      "type": "string",
+      "pattern": "^-?\\d+\\.\\d{2}$"
+    },
+    "qty_out": {
+      "type": "string",
+      "pattern": "^-?\\d+\\.\\d{2}$"
+    },
+    "qty_transfer_in": {
+      "type": "string",
+      "pattern": "^-?\\d+\\.\\d{2}$"
+    },
+    "qty_transfer_out": {
+      "type": "string",
+      "pattern": "^-?\\d+\\.\\d{2}$"
+    }
+  },
+  "required": [
+    "company",
+    "scope",
+    "warehouse_code",
+    "product_code",
+    "month",
+    "qty_in",
+    "qty_out",
+    "qty_transfer_in",
+    "qty_transfer_out"
+  ],
+  "additionalProperties": false,
+  "x-key-columns": [
+    "company",
+    "scope",
+    "warehouse_code",
+    "product_code",
+    "month"
+  ],
+  "x-provenance": "plan+db"
+}

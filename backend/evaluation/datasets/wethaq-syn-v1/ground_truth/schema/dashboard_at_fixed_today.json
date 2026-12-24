@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "wethaq/ground_truth/dashboard_at_fixed_today.json",
+  "title": "GT-10 dashboard_at_fixed_today.csv",
+  "description": "Dashboard summary per company and branch. Receivable/payable here are sales minus receipts (the dashboard's definition, F-10), not open invoices (GT-06).",
+  "type": "object",
+  "properties": {
+    "company": {
+      "type": "string",
+      "pattern": "^[^,\\n]*$"
+    },
+    "scope": {
+      "type": "string",
+      "pattern": "^[^,\\n]*$"
+    },
+    "total_sales": {
+      "type": "string",
+      "pattern": "^-?\\d+\\.\\d{2}$"
+    },
+    "total_purchases": {
+      "type": "string",
+      "pattern": "^-?\\d+\\.\\d{2}$"
+    },
+    "inventory_items": {
+      "type": "string",
+      "pattern": "^\\d+$"
+    },
+    "inventory_quantity": {
+      "type": "string",
+      "pattern": "^-?\\d+\\.\\d{2}$"
+    },
+    "customers_receivable": {
+      "type": "string",
+      "pattern": "^-?\\d+\\.\\d{2}$"
+    },
+    "suppliers_payable": {
+      "type": "string",
+      "pattern": "^-?\\d+\\.\\d{2}$"
+    },
+    "low_stock_products": {
+      "type": "string",
+      "pattern": "^\\d+$"
+    }
+  },
+  "required": [
+    "company",
+    "scope",
+    "total_sales",
+    "total_purchases",
+    "inventory_items",
+    "inventory_quantity",
+    "customers_receivable",
+    "suppliers_payable",
+    "low_stock_products"
+  ],
+  "additionalProperties": false,
+  "x-key-columns": [
+    "company",
+    "scope"
+  ],
+  "x-provenance": "plan+db"
+}

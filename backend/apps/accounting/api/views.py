@@ -131,9 +131,12 @@ class JournalEntryViewSet(mixins.RetrieveModelMixin, viewsets.GenericViewSet):
             .select_related("journal")
             .prefetch_related("items__account", "items__partner")
         )
+        # Entries carry their branch (F-02), reversal entries included; the
+        # source-document paths still cover entries without one.
         return scope_queryset_to_user_branch(
             qs,
             user,
+            "branch_id",
             "linked_payment__branch_id",
             "sales_invoice__branch_id",
             "purchase_invoice__branch_id",

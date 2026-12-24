@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "wethaq/ground_truth/entities.json",
+  "title": "GT-11 entities.csv",
+  "description": "Every entity with its ERP code, name, normalized name (catalog v0.2 rules), activity at FIXED_TODAY and the lookup clusters it belongs to.",
+  "type": "object",
+  "properties": {
+    "company": {
+      "type": "string",
+      "pattern": "^[^,\\n]*$"
+    },
+    "entity_type": {
+      "type": "string",
+      "pattern": "^[^,\\n]*$"
+    },
+    "code": {
+      "type": "string",
+      "pattern": "^[^,\\n]*$"
+    },
+    "name": {
+      "type": "string"
+    },
+    "normalized_name": {
+      "type": "string"
+    },
+    "home_branch": {
+      "type": "string",
+      "pattern": "^[^,\\n]*$"
+    },
+    "is_active": {
+      "type": "string",
+      "pattern": "^(true|false)$"
+    },
+    "category_code": {
+      "type": "string",
+      "pattern": "^[^,\\n]*$"
+    },
+    "cluster_id": {
+      "type": "string",
+      "pattern": "^[^,\\n]*$"
+    },
+    "tags": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "company",
+    "entity_type",
+    "code",
+    "name",
+    "normalized_name",
+    "home_branch",
+    "is_active",
+    "category_code",
+    "cluster_id",
+    "tags"
+  ],
+  "additionalProperties": false,
+  "x-key-columns": [
+    "company",
+    "entity_type",
+    "code"
+  ],
+  "x-provenance": "plan"
+}

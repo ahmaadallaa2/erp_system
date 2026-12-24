@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "wethaq/ground_truth/stock_balances.json",
+  "title": "GT-07 stock_balances.csv",
+  "description": "Stock per warehouse and product at FIXED_TODAY. Quantity and reorder point: plan + db; average cost and value: db. Low stock = quantity <= reorder point (as the ERP).",
+  "type": "object",
+  "properties": {
+    "company": {
+      "type": "string",
+      "pattern": "^[^,\\n]*$"
+    },
+    "scope": {
+      "type": "string",
+      "pattern": "^[^,\\n]*$"
+    },
+    "warehouse_code": {
+      "type": "string",
+      "pattern": "^[^,\\n]*$"
+    },
+    "product_code": {
+      "type": "string",
+      "pattern": "^[^,\\n]*$"
+    },
+    "quantity": {
+      "type": "string",
+      "pattern": "^-?\\d+\\.\\d{2}$"
+    },
+    "reorder_point": {
+      "type": "string",
+      "pattern": "^-?\\d+\\.\\d{2}$"
+    },
+    "is_low_stock": {
+      "type": "string",
+      "pattern": "^(true|false)$"
+    },
+    "average_cost": {
+      "type": "string",
+      "pattern": "^-?\\d+\\.\\d{2}$"
+    },
+    "estimated_value": {
+      "type": "string",
+      "pattern": "^-?\\d+\\.\\d{2}$"
+    }
+  },
+  "required": [
+    "company",
+    "scope",
+    "warehouse_code",
+    "product_code",
+    "quantity",
+    "reorder_point",
+    "is_low_stock",
+    "average_cost",
+    "estimated_value"
+  ],
+  "additionalProperties": false,
+  "x-key-columns": [
+    "company",
+    "scope",
+    "warehouse_code",
+    "product_code"
+  ],
+  "x-provenance": "plan+db"
+}

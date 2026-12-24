@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "wethaq/ground_truth/payments_daily.json",
+  "title": "GT-05a payments_daily.csv",
+  "description": "Posted, not cancelled payments per day, type (inbound/outbound) and method (cash/bank).",
+  "type": "object",
+  "properties": {
+    "company": {
+      "type": "string",
+      "pattern": "^[^,\\n]*$"
+    },
+    "scope": {
+      "type": "string",
+      "pattern": "^[^,\\n]*$"
+    },
+    "date": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "payment_type": {
+      "type": "string",
+      "pattern": "^[^,\\n]*$"
+    },
+    "method": {
+      "type": "string",
+      "pattern": "^[^,\\n]*$"
+    },
+    "amount": {
+      "type": "string",
+      "pattern": "^-?\\d+\\.\\d{2}$"
+    },
+    "count": {
+      "type": "string",
+      "pattern": "^\\d+$"
+    }
+  },
+  "required": [
+    "company",
+    "scope",
+    "date",
+    "payment_type",
+    "method",
+    "amount",
+    "count"
+  ],
+  "additionalProperties": false,
+  "x-key-columns": [
+    "company",
+    "scope",
+    "date",
+    "payment_type",
+    "method"
+  ],
+  "x-provenance": "plan+db"
+}

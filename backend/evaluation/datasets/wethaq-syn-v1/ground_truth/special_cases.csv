@@ -1,0 +1,63 @@
+sc_id,n,company,fact
+SC-06,1,A,exactly at reorder point: WH-0001 PROD-000159 qty 26 reorder point 26
+SC-06,2,A,control: one unit above reorder point: WH-0001 PROD-000089 qty 5 reorder point 4
+SC-06,3,A,low only in Jeddah: WH-0003 PROD-000001 qty 6 reorder point 9
+SC-06,4,,balances with zero quantity: 11
+SC-06,5,A,supplier delay (no delivery in the last 60 days): PROD-000010
+SC-06,6,A,supplier delay (no delivery in the last 60 days): PROD-000048
+SC-06,7,A,supplier delay (no delivery in the last 60 days): PROD-000051
+SC-06,8,A,supplier delay (no delivery in the last 60 days): PROD-000057
+SC-06,9,A,supplier delay (no delivery in the last 60 days): PROD-000074
+SC-06,10,A,supplier delay (no delivery in the last 60 days): PROD-000097
+SC-06,11,A,supplier delay (no delivery in the last 60 days): PROD-000111
+SC-06,12,A,supplier delay (no delivery in the last 60 days): PROD-000136
+SC-06,13,A,supplier delay (no delivery in the last 60 days): PROD-000141
+SC-06,14,A,supplier delay (no delivery in the last 60 days): PROD-000143
+SC-06,15,A,supplier delay (no delivery in the last 60 days): PROD-000145
+SC-06,16,A,supplier delay (no delivery in the last 60 days): PROD-000149
+SC-06,17,B,supplier delay (no delivery in the last 60 days): PROD-000021
+SC-06,18,B,supplier delay (no delivery in the last 60 days): PROD-000043
+SC-06,19,B,supplier delay (no delivery in the last 60 days): PROD-000046
+SC-06,20,B,supplier delay (no delivery in the last 60 days): PROD-000048
+SC-06,21,B,supplier delay (no delivery in the last 60 days): PROD-000058
+SC-06,22,B,supplier delay (no delivery in the last 60 days): PROD-000067
+SC-06,23,B,supplier delay (no delivery in the last 60 days): PROD-000073
+SC-06,24,,low-stock balances: 18 of 976
+SC-07-advance,1,A,A/BR-001/REC-02846 CUST-00044 9500.00
+SC-07-advance,2,A,A/BR-001/REC-02881 CUST-00102 8000.00
+SC-07-advance,3,B,B/BR-001/REC-01117 CUST-00008 11500.00
+SC-07-advance,4,A,A/BR-001/REC-02924 CUST-00109 14000.00
+SC-07-advance,5,A,A/BR-001/REC-02955 CUST-00015 13000.00
+SC-07-advance,6,A,A/BR-001/REC-02993 CUST-00155 11500.00
+SC-07-advance,7,B,B/BR-001/REC-01143 CUST-00010 10000.00
+SC-07-advance,8,A,A/BR-001/REC-03027 CUST-00161 12000.00
+SC-07-bounced,1,A,A/BR-001/REC-00631 cancelled on 2024-09-28
+SC-07-bounced,2,A,A/BR-003/REC-00162 cancelled on 2025-03-07
+SC-07-bounced,3,A,A/BR-001/REC-01545 cancelled on 2025-08-17
+SC-07-bounced,4,A,A/BR-001/REC-02026 cancelled on 2026-01-27
+SC-08-top,1,A,A/BR-001/SINV-01125 CUST-00004 total 15723.30 cancelled on 2025-01-02
+SC-13,1,A,2024-04-23 WH-0001 -> WH-0003: 3 products
+SC-13,2,A,2024-07-04 WH-0001 -> WH-0003: 3 products
+SC-13,3,A,2024-09-14 WH-0001 -> WH-0003: 3 products
+SC-13,4,A,2024-11-25 WH-0001 -> WH-0003: 3 products
+SC-13,5,A,2025-02-05 WH-0001 -> WH-0003: 3 products
+SC-13,6,A,2025-04-18 WH-0001 -> WH-0003: 3 products
+SC-13,7,A,2025-06-29 WH-0001 -> WH-0005: 3 products
+SC-13,8,A,2025-09-09 WH-0001 -> WH-0005: 3 products
+SC-13,9,A,2025-11-20 WH-0001 -> WH-0003: 3 products
+SC-13,10,A,2026-01-31 WH-0001 -> WH-0003: 3 products
+SC-13,11,A,2026-04-13 WH-0001 -> WH-0005: 3 products
+SC-13,12,A,2026-06-24 WH-0001 -> WH-0003: 3 products
+SC-18,1,B,B 2023-12-01: forced invoice
+SC-18,2,B,B 2023-12-31: forced invoice
+SC-18,3,B,B 2024-03-01: forced invoice
+SC-18,4,B,B 2024-05-31: forced invoice
+SC-18,5,B,B 2024-11-01: forced invoice
+SC-18,6,B,B 2025-01-31: forced invoice
+SC-18,7,B,B 2025-02-01: forced invoice
+SC-18,8,B,B 2025-02-28: forced invoice
+SC-18,9,B,B 2025-04-30: forced invoice
+SC-18,10,B,B 2025-08-01: forced invoice
+SC-18,11,B,B 2026-05-01: forced invoice
+SC-18,12,B,B 2026-07-31: forced invoice
+SC-18,13,B,B 2026-11-01: forced invoice
