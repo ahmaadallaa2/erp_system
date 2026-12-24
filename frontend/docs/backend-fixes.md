@@ -11,10 +11,10 @@ Order is by impact.
 | 1 | **Mostly fixed by #22**: a second branch can post its `SINV-00001`, and a cancel finds the right stock transaction. A refused post answers 400 instead of 500 since #33 |
 | 2 | **Fixed by #25**: `JournalEntry.branch`; reversals keep it. Entries without a branch are company-level by decision |
 | 3 | Open in the API. The page works around it with the trial balance of the day before the period, and the figures are right |
-| 4 | Open. Reproduced: a branch user gets all 5 warehouses of the company and the company-wide `current_balance` of all 241 customers |
+| 4 | **Closed by decision (2026-12-24)**: a branch user reads the names of all warehouses (transfers need them) and the company-wide balance of a partner (credit decisions need it). Units stay shared by all companies |
 | 5 | **Fixed**: the API sends `company_wide` (#35) and the page uses it |
 | 6 | Open |
-| 7 | Partly fixed: #34 prefetches the lines (7,593 queries before). Pagination is still open: 11.7 MB for the owner's sales list, 12.4 MB for the stock movements |
+| 7 | **Fixed**: #34 prefetches the lines, #42 answers in pages with search, ordering and a summary, and the pages use them. The ledger still returns every row of the month |
 | 8 | **Fixed**: the API sends `permissions` (#35) and the page hides what they do not allow |
 | 9 | Open. Reproduced: a running balance of 10,000,000,000.00 raises `InvalidOperation` |
 

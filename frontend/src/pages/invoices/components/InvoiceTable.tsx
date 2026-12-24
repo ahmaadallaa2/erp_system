@@ -1,32 +1,26 @@
 import { useI18n } from "../../../lib/i18n";
 import { moneyText, currencyLabel } from "../../../lib/format";
-import { isoDateText, rowKey, type Invoice } from "../lib/data";
+import { isoDateText, type Invoice } from "../lib/data";
+import type { InvoiceSortKey } from "../lib/invoicesApi";
 import { useKind } from "../lib/kind";
 import { CheckIcon, PencilIcon } from "./icons";
 import { SortHeader, type SortState } from "../../../components/SortHeader";
 
-export type SortKey = "no" | "date" | "party" | "total";
-
 interface Props {
   rows: Invoice[];
-  /** Called with the row's key (see `rowKey`), not its number: numbers repeat across branches. */
-  onPost: (key: string) => void;
+  onPost: (invoice: Invoice) => void;
   /** False hides the Post button: the user's roles do not post (the server refuses it too). */
   canPost: boolean;
-  /** Keys of the invoices being posted right now. */
+  /** Ids of the invoices being posted right now. */
   posting?: ReadonlySet<string>;
-  sort: SortState<SortKey>;
-  onSort: (key: SortKey) => void;
+  sort: SortState<InvoiceSortKey>;
+  onSort: (key: InvoiceSortKey) => void;
 }
 
 /** The invoices table (Figma "Invoices table"): drafts have a Post button, posted ones an arrow to the invoice. */
 export function InvoiceTable({ rows, onPost, canPost, posting, sort, onSort }: Props) {
   const { t, lang } = useI18n();
-  const { ns, parties } = useKind();
-  const name = (id: string) => {
-    const c = parties.find((x) => x.id === id);
-    return c ? c[lang] : t("sales.deletedParty");
-  };
+  const ns = useKind();
 
   return (
     <div className="invoice-table">
@@ -51,11 +45,11 @@ export function InvoiceTable({ rows, onPost, canPost, posting, sort, onSort }: P
         </thead>
         <tbody>
           {rows.map((r) => (
-            <tr key={rowKey(r)}>
+            <tr key={r.id}>
               <th scope="row" className="cell-no"><span className="num">{r.no}</span></th>
               <td className="cell-date">{isoDateText(r.date, lang)}</td>
               {/* dir="auto": a Latin name is laid out and cut ("…") at its own end, not at its start. */}
-              <td className="cell-bidi" dir="auto" title={name(r.party)}>{name(r.party)}</td>
+              <td className="cell-bidi" dir="auto" title={r.partyName}>{r.partyName}</td>
               <td>
                 {r.status === "posted" ? (
                   <span className="status status--posted"><CheckIcon />{t("sales.s.posted")}</span>
@@ -63,16 +57,16 @@ export function InvoiceTable({ rows, onPost, canPost, posting, sort, onSort }: P
                   <span className="status status--draft"><PencilIcon />{t("sales.s.draft")}</span>
                 )}
               </td>
-              <td className="num-col"><span className="num">{moneyText(r.cents / 100)}</span></td>
+              <td className="num-col"><span className="num">{moneyText(r.total)}</span></td>
               <td className="cell-action">
                 {r.status === "draft" && canPost ? (
                   <button
                     type="button"
                     className="btn btn--outline btn--row"
                     aria-label={t("sales.postRow", { no: r.no })}
-                    aria-disabled={posting?.has(rowKey(r)) || undefined}
-                    aria-busy={posting?.has(rowKey(r)) || undefined}
-                    onClick={() => { if (!posting?.has(rowKey(r))) onPost(rowKey(r)); }}
+                    aria-disabled={posting?.has(r.id) || undefined}
+                    aria-busy={posting?.has(r.id) || undefined}
+                    onClick={() => { if (!posting?.has(r.id)) onPost(r); }}
                   >
                     {t("sales.post")}
                   </button>

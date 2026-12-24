@@ -1,4 +1,7 @@
 import { apiRequest } from "../../lib/api";
+import { apiPage } from "../../lib/paged";
+import type { SortState } from "../../components/SortHeader";
+import type { MoveSort } from "./components/InventoryTables";
 import type { Balance, MoveType, Movement, Named, Place, StockStatus } from "./inventoryData";
 
 /** The API has one name per product, unit and warehouse, so it is used for both languages. */
@@ -35,7 +38,6 @@ interface ApiTransaction {
   source_warehouse: string | null;
   destination_warehouse: string | null;
   date: string;
-  status: "draft" | "posted" | "cancelled";
   reference: string;
   items: unknown[];
 }
@@ -43,7 +45,21 @@ interface ApiTransaction {
 export interface InventoryData {
   places: Place[];
   balances: Balance[];
-  moves: Movement[];
+}
+
+/** What the movements tab shows: the server searches, filters, sorts and cuts it into pages. */
+export interface MovesQuery {
+  search: string;
+  type: MoveType | "all";
+  /** Id of a warehouse, or "all". A transfer belongs to both of its warehouses. */
+  place: string;
+  sort: SortState<MoveSort>;
+  page: number;
+}
+
+export interface MovesPage {
+  rows: Movement[];
+  total: number;
 }
 
 const MOVE_TYPES: Record<ApiTransaction["transaction_type"], MoveType> = { IN: "in", OUT: "out", TRANSFER: "transfer" };
@@ -55,16 +71,15 @@ function stockStatus(qty: number, reorder: string | null): StockStatus {
 }
 
 /**
- * Balances (one row per product and warehouse, valued at the product's average cost) and the posted stock
- * movements, which only some roles may read. The API has no branch names, so rows are placed by warehouse.
+ * Balances: one row per product and warehouse, valued at the product's average cost. The API has no branch names, so
+ * rows are placed by warehouse.
  */
-export async function loadInventory(access: string, withMoves: boolean): Promise<InventoryData> {
-  const [balances, products, units, warehouses, transactions] = await Promise.all([
+export async function loadInventory(access: string): Promise<InventoryData> {
+  const [balances, products, units, warehouses] = await Promise.all([
     apiRequest<ApiBalance[]>("/inventory/stock-balances/", access),
     apiRequest<ApiProduct[]>("/inventory/products/", access),
     apiRequest<ApiUnit[]>("/inventory/units/", access),
     apiRequest<ApiWarehouse[]>("/inventory/warehouses/", access),
-    withMoves ? apiRequest<ApiTransaction[]>("/inventory/stock-transactions/", access) : [],
   ]);
   const productById = new Map(products.map((p) => [p.id, p]));
   const unitById = new Map(units.map((u) => [u.id, u]));
@@ -88,20 +103,37 @@ export async function loadInventory(access: string, withMoves: boolean): Promise
         valueCents: Math.round((Math.round(qty * 100) * Math.round(Number(product?.average_cost ?? 0) * 10000)) / 10000),
       };
     }),
-    moves: transactions
-      .filter((t) => t.status === "posted")
-      .map((t) => {
-        const type = MOVE_TYPES[t.transaction_type];
-        return {
-          no: t.code,
-          date: t.date,
-          type,
-          // The warehouse of the movement is always the source; the destination is only used by transfers.
-          branch: t.source_warehouse ?? "",
-          to: type === "transfer" ? (t.destination_warehouse ?? undefined) : undefined,
-          items: t.items.length,
-          ref: t.reference || null,
-        };
-      }),
+  };
+}
+
+/** One page of the posted stock movements, which only some roles may read. */
+export async function loadMoves(access: string, query: MovesQuery): Promise<MovesPage> {
+  const list = await apiPage<ApiTransaction>(
+    "/inventory/stock-transactions/",
+    access,
+    {
+      status: "posted",
+      search: query.search.trim(),
+      type: query.type === "all" ? undefined : query.type.toUpperCase(),
+      warehouse: query.place === "all" ? undefined : query.place,
+      ordering: (query.sort.dir === "desc" ? "-" : "") + (query.sort.key === "no" ? "number" : "date"),
+    },
+    query.page,
+  );
+  return {
+    total: list.count,
+    rows: list.results.map((t) => {
+      const type = MOVE_TYPES[t.transaction_type];
+      return {
+        no: t.code,
+        date: t.date,
+        type,
+        // The warehouse of the movement is always the source; the destination is only used by transfers.
+        branch: t.source_warehouse ?? "",
+        to: type === "transfer" ? (t.destination_warehouse ?? undefined) : undefined,
+        items: t.items.length,
+        ref: t.reference || null,
+      };
+    }),
   };
 }

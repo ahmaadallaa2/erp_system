@@ -66,21 +66,20 @@ frontend/
 
 ## Backend calls
 
-All calls go through `apiRequest` in `src/lib/api.ts`, which adds the bearer token and handles a 401 (clears the session and returns to `/login`). Sales uses it in `src/pages/sales/salesApi.ts`:
+All calls go through `apiRequest` in `src/lib/api.ts`, which adds the bearer token and handles a 401 (clears the session and returns to `/login`). Large lists are read one page at a time with `apiPage` (`src/lib/paged.ts`): the server searches, filters, sorts and counts, so a page never loads a whole list.
 
-| Call | Used for |
+Sales and Purchases are one page component and one module, `src/pages/invoices/lib/invoicesApi.ts`; `{kind}` is `sales` or `purchases`:
+
+| Endpoint | Used for |
 |---|---|
-| `GET /api/sales/invoices/` | the list (cancelled invoices are left out: the page has Draft and Posted tabs only) |
-| `GET /api/partners/partners/customers/` | the customer filter and the names on the rows (one name, shown in both languages) |
-| `POST /api/sales/invoices/{id}/post/` | the Post button; a refused post keeps the draft and shows an alert |
+| `GET /api/{kind}/invoices/?page=…` | one page of the list, with `status`, `search`, `customer` or `supplier`, and `ordering` (cancelled invoices are left out: the page has Draft and Posted tabs only) |
+| `GET /api/{kind}/invoices/summary/` | the figures above the table (no filters) and the tab counts (with the filters) |
+| `GET /api/partners/partners/customers/` or `suppliers/` | the names in the filter |
+| `POST /api/{kind}/invoices/{id}/post/` | the Post button; a refused post keeps the draft and says why. After a post the page and the figures are read again |
 
-Purchases works the same way in `src/pages/purchases/purchasesApi.ts`: `GET /api/purchases/invoices/` (the date field is `invoice_date`), `GET /api/partners/partners/suppliers/` and `POST /api/purchases/invoices/{id}/post/`.
+Inventory (`src/pages/inventory/inventoryApi.ts`) loads `GET /api/inventory/stock-balances/`, `products/`, `units/` and `warehouses/` together; a balance row is one product in one warehouse, valued at the product's average cost. The movements tab reads `stock-transactions/?page=…` (posted only) when it is opened, for the roles that may read it.
 
-Inventory (`src/pages/inventory/inventoryApi.ts`) loads `GET /api/inventory/stock-balances/`, `products/`, `units/`, `warehouses/` and `stock-transactions/` together. A balance row is one product in one warehouse, valued at the product's average cost; its status is out of stock at zero or less, low at or under the reorder point (the balance's own when above zero, else the product's). Movements are the posted stock transactions; for IN and OUT the warehouse is the transaction's `source_warehouse`, and `destination_warehouse` is only used by transfers. The API has no branch names, so the Branch column and filter show warehouses.
-
-Accounting (`src/pages/accounting/accountingApi.ts`) loads the four reports of the chosen month (`reports/trial-balance|income-statement|balance-sheet|general-ledger/` with `start_date` and `end_date`) together. The Period filter lists the current month and the 11 before it; the balance sheet is as of the month's last day. Account and partner names come from the API (one name, shown in both languages), and the ledger filters are built from the rows returned. Both pages use `useRemote` (`src/lib/useRemote.ts`) for the loading, ready and error states.
-
-To connect another list page, give its `InvoiceKind` a `load` (and `post`) function, as `SalesPage.tsx` does; a page without `load` keeps its sample data. If the backend changes a field the mapping reads (`invoice_number`, `date`, `status`, `total_amount`, `customer`), update `salesApi.ts`.
+Accounting (`src/pages/accounting/accountingApi.ts`) loads the four reports of the chosen month (`reports/trial-balance|income-statement|balance-sheet|general-ledger/` with `start_date` and `end_date`) together. The Period filter lists the current month and the 11 before it; the balance sheet is as of the month's last day. Account and partner names come from the API (one name, shown in both languages), and the ledger filters are built from the rows returned. The pages use `useRemote` (`src/lib/useRemote.ts`) for the loading, ready and error states.
 
 ## Sample data and preview states
 

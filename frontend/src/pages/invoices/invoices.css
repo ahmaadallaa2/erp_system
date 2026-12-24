@@ -248,7 +248,9 @@
 .skel--pill { block-size: 24px; }
 .skel--kpi { inline-size: 110px; block-size: 28px; border-radius: var(--radius-small); }
 .sales-kpis__value:has(.skel--kpi) { align-items: center; }
-.sales-filters.is-loading { opacity: 0.6; }
+.sales-filters.is-loading, .list-page.is-loading > * { opacity: 0.6; }
+/* Only marks the table and its pager as being refreshed; the page lays them out as before. */
+.list-page { display: contents; }
 .sales-loading { margin: 16px 0 0; font-size: var(--text-xs); line-height: 18px; color: var(--color-text-muted); }
 
 .state-card {
