@@ -25,7 +25,8 @@ export function useForm<V extends object>(initial: V, check?: (values: V) => Err
     setValues((v) => ({ ...v, ...change }));
     setErrors((e) => {
       const next = { ...e };
-      for (const name of Object.keys(change)) delete next[name];
+      // "lines" also clears the messages of its rows: "lines.<key>.quantity".
+      for (const name of Object.keys(change)) for (const key of Object.keys(next)) if (key === name || key.startsWith(name + ".")) delete next[key];
       return next;
     });
   }, []);
@@ -57,7 +58,7 @@ export function useForm<V extends object>(initial: V, check?: (values: V) => Err
       let rest: string | null = errorText(t, e);
       if (e instanceof ApiError && e.status === 400) {
         // Only messages of fields that this form shows go next to a field; the others stay on top.
-        for (const [name, message] of Object.entries(e.fields)) if (name in values) known[name] = serverText(t, message);
+        for (const [name, message] of Object.entries(e.fields)) if (name.split(".")[0] in values) known[name] = serverText(t, message);
         if (Object.keys(known).length === Object.keys(e.fields).length && Object.keys(known).length) rest = null;
       }
       setErrors(known);

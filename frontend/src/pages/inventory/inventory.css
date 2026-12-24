@@ -53,3 +53,8 @@
 .inv-table .ledger-note { font-weight: 500; color: var(--color-text-muted); text-align: start; }
 .inv-table .ledger-close td, .inv-table .ledger-close th { font-weight: 600; color: var(--color-text); }
 .inv-table tbody + tbody tr:first-child { border-block-start-width: 2px; }
+
+/* On a phone the figures are stacked, with the line of invoices.css between them. */
+@media (max-width: 640px) {
+  .inv-kpis .sales-kpis__item + .sales-kpis__item::before { content: none; }
+}

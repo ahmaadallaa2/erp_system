@@ -9,10 +9,11 @@ const NONE: InvoiceOverview & InvoiceList = {
   draftTotal: 0,
   posted: 0,
   postedTotal: 0,
+  cancelled: 0,
   oldestDraft: null,
   rows: [],
   total: 0,
-  counts: { draft: 0, posted: 0 },
+  counts: { draft: 0, posted: 0, cancelled: 0 },
 };
 
 /**

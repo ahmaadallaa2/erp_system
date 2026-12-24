@@ -4,8 +4,8 @@ import { PAGE_SIZE, apiPage, useSettled, type ApiPage } from "./paged";
 import { useRemote } from "./useRemote";
 
 /** The search and the page of a list. A new search starts at the first page. */
-export function useListState() {
-  const [query, setQueryText] = useState("");
+export function useListState(start = "") {
+  const [query, setQueryText] = useState(start);
   const [page, setPage] = useState(1);
   const setQuery = useCallback((q: string) => {
     setQueryText(q);

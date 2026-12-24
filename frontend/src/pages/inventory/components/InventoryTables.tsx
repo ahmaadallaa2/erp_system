@@ -5,8 +5,9 @@ import { CheckIcon } from "../../invoices/components/icons";
 import type { Balance, Movement, MoveType, Named, StockStatus } from "../inventoryData";
 import { InIcon, OutIcon, TransferIcon, WarnIcon, XIcon } from "./icons";
 import { Link } from "react-router";
+import { StatusBadge } from "../../../components/documents/status";
 import { SortHeader, type SortState } from "../../../components/SortHeader";
-import { invoiceListHref } from "../../../lib/routes";
+import { documentListHref } from "../../../lib/routes";
 
 export type BalanceSort = "name" | "code" | "qty" | "value";
 export type MoveSort = "no" | "date";
@@ -34,7 +35,7 @@ function TypeBadge({ type }: { type: MoveType }) {
 export function BalancesTable({ rows, places, sort, onSort }: { rows: Balance[] | null; places?: Record<string, Named>; sort: SortState<BalanceSort>; onSort?: (k: BalanceSort) => void }) {
   const { t, lang } = useI18n();
   return (
-    <div className="invoice-table inv-table" aria-busy={rows ? undefined : true}>
+    <div className="invoice-table inv-table data-table" aria-busy={rows ? undefined : true}>
       <table aria-label={t("inv.tab.balances")}>
         <colgroup>
           <col />
@@ -58,12 +59,12 @@ export function BalancesTable({ rows, places, sort, onSort }: { rows: Balance[] 
           <tbody>
             {rows.map((r) => (
               <tr key={r.id}>
-                <th scope="row" className="cell-item cell-bidi" dir="auto" title={r.name[lang]}>{r.name[lang]}</th>
-                <td className="cell-muted"><span className="num">{r.code}</span></td>
-                <td className="cell-bidi" dir="auto" title={places?.[r.branch]?.[lang]}>{places?.[r.branch]?.[lang] ?? <span aria-hidden="true">—</span>}</td>
-                <td><StockBadge status={r.status} /></td>
-                <td className="num-col"><span className="num">{r.qty.toLocaleString("en-US")}</span> <bdi>{r.unit[lang]}</bdi></td>
-                <td className="num-col cell-end"><span className="num">{moneyText(r.valueCents / 100)}</span></td>
+                <th scope="row" className="cell-item cell-main cell-bidi" dir="auto" title={r.name[lang]}>{r.name[lang]}</th>
+                <td className="cell-muted" data-label={t("inv.c.code")}><span className="num">{r.code}</span></td>
+                <td className="cell-bidi" dir="auto" title={places?.[r.branch]?.[lang]} data-label={t("inv.c.branch")}>{places?.[r.branch]?.[lang] ?? <span aria-hidden="true">—</span>}</td>
+                <td data-label={t("inv.c.status")}><StockBadge status={r.status} /></td>
+                <td className="num-col" data-label={t("inv.c.qty")}><span><span className="num">{r.qty.toLocaleString("en-US")}</span> <bdi>{r.unit[lang]}</bdi></span></td>
+                <td className="num-col cell-end" data-label={t("inv.c.value")}><span className="num">{moneyText(r.valueCents / 100)}</span></td>
               </tr>
             ))}
           </tbody>
@@ -90,7 +91,7 @@ export function BalancesTable({ rows, places, sort, onSort }: { rows: Balance[] 
 export function MovementsTable({ rows, places, sort, onSort }: { rows: Movement[] | null; places?: Record<string, Named>; sort: SortState<MoveSort>; onSort?: (k: MoveSort) => void }) {
   const { t, lang } = useI18n();
   return (
-    <div className="invoice-table inv-table" aria-busy={rows ? undefined : true}>
+    <div className="invoice-table inv-table data-table" aria-busy={rows ? undefined : true}>
       <table aria-label={t("inv.tab.moves")}>
         <colgroup>
           <col className="col-move" />
@@ -99,6 +100,7 @@ export function MovementsTable({ rows, places, sort, onSort }: { rows: Movement[
           <col />
           <col className="col-items" />
           <col className="col-ref" />
+          <col className="col-stock" />
         </colgroup>
         <thead>
           <tr>
@@ -108,16 +110,18 @@ export function MovementsTable({ rows, places, sort, onSort }: { rows: Movement[
             <th scope="col">{t("inv.c.branch")}</th>
             <th scope="col" className="num-col">{t("inv.c.items")}</th>
             <th scope="col" className="num-col cell-end">{t("inv.c.ref")}</th>
+            <th scope="col">{t("inv.c.status")}</th>
           </tr>
         </thead>
         {rows ? (
           <tbody>
             {rows.map((r) => (
-              <tr key={r.no}>
-                <th scope="row" className="cell-no"><span className="num">{r.no}</span></th>
-                <td className="cell-date">{isoDateText(r.date, lang)}</td>
-                <td><TypeBadge type={r.type} /></td>
-                <td>
+              <tr key={r.id}>
+                <th scope="row" className="cell-main"><Link className="row-link" to={"/inventory/transactions/" + r.id}><span className="num">{r.no}</span></Link></th>
+                <td className="cell-date" data-label={t("sales.c.date")}>{isoDateText(r.date, lang)}</td>
+                <td data-label={t("inv.c.type")}><TypeBadge type={r.type} /></td>
+                <td data-label={t("inv.c.branch")}>
+                  <span>
                   {places?.[r.branch]?.[lang]}
                   {r.to && (
                     <>
@@ -126,12 +130,13 @@ export function MovementsTable({ rows, places, sort, onSort }: { rows: Movement[
                       {places?.[r.to]?.[lang]}
                     </>
                   )}
+                  </span>
                 </td>
-                <td className="num-col"><span className="num">{r.items}</span></td>
-                <td className="num-col cell-end">
+                <td className="num-col" data-label={t("inv.c.items")}><span className="num">{r.items}</span></td>
+                <td className="num-col cell-end" data-label={t("inv.c.ref")}>
                   {r.ref ? (
-                    invoiceListHref(r.ref) ? (
-                      <Link className="ref-link" to={invoiceListHref(r.ref)!}><span className="num">{r.ref}</span></Link>
+                    documentListHref(r.ref) ? (
+                      <Link className="ref-link" to={documentListHref(r.ref)!}><span className="num">{r.ref}</span></Link>
                     ) : (
                       <span className="num">{r.ref}</span>
                     )
@@ -142,6 +147,7 @@ export function MovementsTable({ rows, places, sort, onSort }: { rows: Movement[
                     </>
                   )}
                 </td>
+                <td data-label={t("inv.c.status")}><StatusBadge voucher status={r.status} /></td>
               </tr>
             ))}
           </tbody>
@@ -155,6 +161,7 @@ export function MovementsTable({ rows, places, sort, onSort }: { rows: Movement[
                 <td><span className="skel" style={{ inlineSize: 110 }} /></td>
                 <td className="num-col"><span className="skel" style={{ inlineSize: 24 }} /></td>
                 <td className="num-col cell-end"><span className="skel" style={{ inlineSize: 72 }} /></td>
+                <td><span className="skel skel--pill" style={{ inlineSize: 72 }} /></td>
               </tr>
             ))}
           </tbody>

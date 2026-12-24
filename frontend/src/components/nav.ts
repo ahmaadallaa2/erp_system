@@ -33,6 +33,7 @@ export const NAV_GROUPS: { titleKey: string; items: NavEntry[] }[] = [
   {
     titleKey: "nav.g.accounts",
     items: [
+      { id: "payments", labelKey: "nav.payments", href: "/payments", icon: '<rect x="2.5" y="5" width="15" height="10.5" rx="1.5"/><circle cx="10" cy="10.2" r="2.2"/><path d="M5.2 8v.01M14.8 12.5v.01"/>' },
       { id: "accounting", labelKey: "nav.accounting", href: "/accounting", icon: '<rect x="4.5" y="2.5" width="11" height="15" rx="1.5"/><path d="M7 6h6M7.5 10h.01M10 10h.01M12.5 10h.01M7.5 13h.01M10 13h.01M12.5 13h.01"/>' },
     ],
   },

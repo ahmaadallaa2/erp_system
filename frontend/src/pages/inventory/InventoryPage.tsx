@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent, type ReactNode } from "react";
-import { useSearchParams } from "react-router";
+import { Link, useSearchParams } from "react-router";
 import { useI18n } from "../../lib/i18n";
 import { can, seesWholeCompany } from "../../lib/access";
 import type { Session } from "../../lib/session";
@@ -15,7 +15,7 @@ import { useRemote } from "../../lib/useRemote";
 import { FilterChip, StateCard } from "../invoices/components/InvoiceStates";
 import { Pager, pageRange } from "../invoices/components/Pager";
 import { ResultStatus } from "../invoices/components/ResultStatus";
-import { AlertIcon, CloseIcon, DocIcon, SearchIcon } from "../invoices/components/icons";
+import { AlertIcon, CloseIcon, DocIcon, PlusIcon, SearchIcon } from "../invoices/components/icons";
 import iconInventory from "../ask-wethaq/assets/icon-inventory.svg";
 import { BalancesTable, MovementsTable, type BalanceSort, type MoveSort } from "./components/InventoryTables";
 import { loadInventory, loadMoves, type InventoryData, type MovesPage, type MovesQuery } from "./inventoryApi";
@@ -27,6 +27,7 @@ type Tab = "balances" | "moves";
 const NONE: InventoryData = { places: [], balances: [] };
 const STOCK = ["in", "low", "out"] as const;
 const TYPES = ["in", "out", "transfer"] as const;
+const MOVE_STATUS = ["draft", "posted", "cancelled"] as const;
 const BALANCE_SORT: SortState<BalanceSort> = { key: "name", dir: "asc" };
 const MOVE_SORT: SortState<MoveSort> = { key: "date", dir: "desc" };
 
@@ -51,6 +52,8 @@ export function InventoryPage({ session }: { session: Session }) {
     const k = params.get("status") ?? "";
     return (seesMoves && params.get("tab") === "moves" ? (TYPES as readonly string[]) : (STOCK as readonly string[])).includes(k) ? k : "all";
   });
+  // Draft, posted or cancelled (movements).
+  const [stage, setStage] = useState<MovesQuery["status"]>(() => MOVE_STATUS.find((x) => x === params.get("stage")) ?? "all");
   const [balanceSort, setBalanceSort] = useState(BALANCE_SORT);
   const [moveSort, setMoveSort] = useState(MOVE_SORT);
   const [page, setPage] = useState(1);
@@ -59,8 +62,8 @@ export function InventoryPage({ session }: { session: Session }) {
   const onMoves = tab === "moves";
   const search = useSettled(query);
   const movesQuery = useMemo<MovesQuery | null>(
-    () => (onMoves ? { search, type: kind as MovesQuery["type"], place: branch, sort: moveSort, page } : null),
-    [onMoves, search, kind, branch, moveSort, page]
+    () => (onMoves ? { search, type: kind as MovesQuery["type"], status: stage, place: branch, sort: moveSort, page } : null),
+    [onMoves, search, kind, stage, branch, moveSort, page]
   );
   const loadMovesPage = useCallback(async () => (movesQuery ? loadMoves(access, movesQuery) : null), [access, movesQuery]);
   const moves = useRemote<MovesPage | null>(loadMovesPage, null, true);
@@ -87,9 +90,11 @@ export function InventoryPage({ session }: { session: Session }) {
     else next.delete("q");
     if (kind !== "all") next.set("status", kind);
     else next.delete("status");
+    if (stage !== "all") next.set("stage", stage);
+    else next.delete("stage");
     if (next.toString() !== params.toString()) setParams(next, { replace: true });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- only a change of the page's own state writes the address
-  }, [tab, query, kind]);
+  }, [tab, query, kind, stage]);
 
   useEffect(() => {
     if (!afterRetry.current) return;
@@ -129,7 +134,7 @@ export function InventoryPage({ session }: { session: Session }) {
   const loading = status === "loading";
   const failed = status === "error";
   const total = onMoves ? (moves.data?.total ?? 0) : balances.length;
-  const filtered = q !== "" || branch !== "all" || kind !== "all";
+  const filtered = q !== "" || branch !== "all" || kind !== "all" || stage !== "all";
   // The server counts the movements that match, so without a filter none means there are none at all.
   const empty = status === "ready" && (onMoves ? total === 0 && !filtered && !moves.updating : data.balances.length === 0);
   const noResults = status === "ready" && !empty && total === 0;
@@ -147,6 +152,7 @@ export function InventoryPage({ session }: { session: Session }) {
     setQuery("");
     setBranch("all");
     setKind("all");
+    setStage("all");
     setPage(1);
   };
   const clearFilters = () => {
@@ -203,6 +209,11 @@ export function InventoryPage({ session }: { session: Session }) {
     />
   );
 
+  const stageLabel = (x: string) => t(x === "draft" ? "sales.tab.draft" : "status.v." + x);
+  const add = can(session.user, "inventory.stock_transaction.create") && (
+    <Link className="btn btn--primary btn--new" to="/inventory/transactions/new"><PlusIcon />{t("stx.add")}</Link>
+  );
+
   return (
     <div className="shell">
       <a className="skip-link" href="#main-content" onClick={skipToMain}>{t("a11y.skip")}</a>
@@ -217,6 +228,7 @@ export function InventoryPage({ session }: { session: Session }) {
             <div className="sales-intro__note">
               <p className="sales-intro__sub">{t("inv.sub")}</p>
             </div>
+            {add}
           </div>
 
           <section className="sales-kpis inv-kpis" aria-label={t("inventorypage.title")} aria-busy={baseStatus === "loading" || undefined}>
@@ -278,6 +290,15 @@ export function InventoryPage({ session }: { session: Session }) {
                 <>
                   {kindSelect}
                   {branchSelect}
+                  <Select
+                    value={stage}
+                    options={[all, ...MOVE_STATUS.map((x) => ({ value: x, label: stageLabel(x) }))]}
+                    onChange={(v) => {
+                      setStage(v as MovesQuery["status"]);
+                      setPage(1);
+                    }}
+                    label={t("inv.status")}
+                  />
                 </>
               )}
             </div>
@@ -313,7 +334,6 @@ export function InventoryPage({ session }: { session: Session }) {
             </div>
           )}
 
-          {/* No button: items appear once a purchase invoice is posted. */}
           {empty && <StateCard icon={<DocIcon />} title={t("inv.empty.title")} body={t("inv.empty.body")} action={null} />}
 
           {noResults && (
@@ -338,6 +358,13 @@ export function InventoryPage({ session }: { session: Session }) {
                     label={kindLabel + " " + (kindOptions.find((o) => o.value === kind)?.label ?? "")}
                     removeLabel={t("sales.chip.remove", { label: kindLabel + " " + (kindOptions.find((o) => o.value === kind)?.label ?? "") })}
                     onRemove={() => setKind("all")}
+                  />
+                )}
+                {stage !== "all" && (
+                  <FilterChip
+                    label={t("inv.status") + " " + stageLabel(stage)}
+                    removeLabel={t("sales.chip.remove", { label: t("inv.status") + " " + stageLabel(stage) })}
+                    onRemove={() => setStage("all")}
                   />
                 )}
               </div>

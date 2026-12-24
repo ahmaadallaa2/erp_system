@@ -1,0 +1,35 @@
+import type { DocStatus } from "../invoices/lib/invoice";
+import type { InvoiceKind } from "../invoices/lib/kind";
+
+export type PaymentType = "inbound" | "outbound";
+
+/** A receipt (inbound) or a payment to a supplier (outbound), as the API sends it. */
+export interface Payment {
+  id: string;
+  voucher_number: string;
+  payment_type: PaymentType;
+  payment_method: "cash" | "bank";
+  partner: string;
+  partner_name: string;
+  branch: string;
+  branch_name: string;
+  account: string;
+  account_name: string;
+  amount: string;
+  allocated_amount: string;
+  unallocated_amount: string;
+  date: string;
+  status: DocStatus;
+  reference: string;
+  notes: string;
+  journal_entry_id: string | null;
+  posted_at: string | null;
+  cancelled_at: string | null;
+  cancellation_reason: string;
+}
+
+/** The invoices each type settles, and who is on the other side. */
+export const SETTLES: Record<PaymentType, { kind: InvoiceKind; side: "customer" | "supplier"; invoiceType: "sales" | "purchase" }> = {
+  inbound: { kind: "sales", side: "customer", invoiceType: "sales" },
+  outbound: { kind: "purchases", side: "supplier", invoiceType: "purchase" },
+};

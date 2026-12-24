@@ -33,6 +33,8 @@ interface ApiWarehouse {
   name: string;
 }
 interface ApiTransaction {
+  id: string;
+  status: Movement["status"];
   code: string;
   transaction_type: "IN" | "OUT" | "TRANSFER";
   source_warehouse: string | null;
@@ -51,6 +53,7 @@ export interface InventoryData {
 export interface MovesQuery {
   search: string;
   type: MoveType | "all";
+  status: Movement["status"] | "all";
   /** Id of a warehouse, or "all". A transfer belongs to both of its warehouses. */
   place: string;
   sort: SortState<MoveSort>;
@@ -106,13 +109,13 @@ export async function loadInventory(access: string): Promise<InventoryData> {
   };
 }
 
-/** One page of the posted stock movements, which only some roles may read. */
+/** One page of the stock documents, which only some roles may read. */
 export async function loadMoves(access: string, query: MovesQuery): Promise<MovesPage> {
   const list = await apiPage<ApiTransaction>(
     "/inventory/stock-transactions/",
     access,
     {
-      status: "posted",
+      status: query.status === "all" ? undefined : query.status,
       search: query.search.trim(),
       type: query.type === "all" ? undefined : query.type.toUpperCase(),
       warehouse: query.place === "all" ? undefined : query.place,
@@ -125,6 +128,8 @@ export async function loadMoves(access: string, query: MovesQuery): Promise<Move
     rows: list.results.map((t) => {
       const type = MOVE_TYPES[t.transaction_type];
       return {
+        id: t.id,
+        status: t.status,
         no: t.code,
         date: t.date,
         type,

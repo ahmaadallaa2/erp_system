@@ -12,6 +12,9 @@ export interface InvoiceQuery {
   search: string;
   /** Id of a customer or supplier, or "all". */
   party: string;
+  /** Dates as YYYY-MM-DD, or "" for no limit. */
+  from: string;
+  to: string;
   sort: SortState<InvoiceSortKey>;
   page: number;
 }
@@ -36,6 +39,7 @@ interface ApiInvoice {
 interface ApiSummary {
   draft: { count: number; total: string };
   posted: { count: number; total: string };
+  cancelled: { count: number; total: string };
   oldest_draft: { number: string; date: string } | null;
 }
 
@@ -46,6 +50,7 @@ export interface InvoiceOverview {
   draftTotal: number;
   posted: number;
   postedTotal: number;
+  cancelled: number;
   oldestDraft: { no: string; date: string } | null;
 }
 
@@ -54,7 +59,7 @@ export interface InvoiceList {
   /** Rows of the tab, on all pages. */
   total: number;
   /** Rows of each tab for the search and the customer. */
-  counts: { draft: number; posted: number };
+  counts: { draft: number; posted: number; cancelled: number };
 }
 
 export async function loadInvoiceOverview(kind: InvoiceKind, access: string): Promise<InvoiceOverview> {
@@ -68,20 +73,21 @@ export async function loadInvoiceOverview(kind: InvoiceKind, access: string): Pr
     draftTotal: Number(s.draft.total),
     posted: s.posted.count,
     postedTotal: Number(s.posted.total),
+    cancelled: s.cancelled.count,
     oldestDraft: s.oldest_draft && { no: s.oldest_draft.number, date: s.oldest_draft.date },
   };
 }
 
-/** One page of the list. Cancelled invoices are left out: the page has tabs for drafts and posted invoices only. */
+/** One page of the list. */
 export async function loadInvoiceList(kind: InvoiceKind, access: string, query: InvoiceQuery): Promise<InvoiceList> {
   const { party, date } = API[kind];
-  const filters = { search: query.search.trim(), [party]: query.party === "all" ? undefined : query.party };
+  const filters = { search: query.search.trim(), [party]: query.party === "all" ? undefined : query.party, date_from: query.from, date_to: query.to };
   const column = { no: "number", date: "date", party, total: "total" }[query.sort.key];
   const [list, summary] = await Promise.all([
     apiPage<ApiInvoice>(
       `/${kind}/invoices/`,
       access,
-      { ...filters, status: query.tab === "all" ? "draft,posted" : query.tab, ordering: (query.sort.dir === "desc" ? "-" : "") + column },
+      { ...filters, status: query.tab === "all" ? undefined : query.tab, ordering: (query.sort.dir === "desc" ? "-" : "") + column },
       query.page,
     ),
     apiRequest<ApiSummary>(`/${kind}/invoices/summary/` + queryString(filters), access),
@@ -96,7 +102,7 @@ export async function loadInvoiceList(kind: InvoiceKind, access: string, query: 
       total: Number(i.total_amount),
     })),
     total: list.count,
-    counts: { draft: summary.draft.count, posted: summary.posted.count },
+    counts: { draft: summary.draft.count, posted: summary.posted.count, cancelled: summary.cancelled.count },
   };
 }
 

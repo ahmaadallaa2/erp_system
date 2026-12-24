@@ -25,6 +25,8 @@ export function useRemote<T>(load: () => Promise<T>, none: T, keep = false) {
   const [data, setData] = useState<T>(none);
   // The last load was refused for lack of permission (403), which a retry cannot fix, so the page can say so.
   const [forbidden, setForbidden] = useState(false);
+  // The record is not there (404): deleted, or outside the user's branch.
+  const [missing, setMissing] = useState(false);
   const [updating, setUpdating] = useState(false);
   const request = useRef(0);
 
@@ -43,6 +45,7 @@ export function useRemote<T>(load: () => Promise<T>, none: T, keep = false) {
       (e: unknown) => {
         if (id !== request.current) return;
         setForbidden(e instanceof ApiError && e.status === 403);
+        setMissing(e instanceof ApiError && e.status === 404);
         setStatus("error");
         setUpdating(false);
       },
@@ -58,5 +61,5 @@ export function useRemote<T>(load: () => Promise<T>, none: T, keep = false) {
     void run();
   }, [run]);
 
-  return { status, data, forbidden, updating, reload: run };
+  return { status, data, forbidden, missing, updating, reload: run };
 }
