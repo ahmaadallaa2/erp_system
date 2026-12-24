@@ -1,4 +1,5 @@
 from django.core.exceptions import ValidationError as DjangoValidationError
+from django.db.models import Q
 
 from rest_framework import status, viewsets
 from rest_framework.permissions import IsAuthenticated
@@ -15,6 +16,8 @@ from drf_spectacular.utils import (
 
 from apps.inventory.models import StockTransaction, StockMovement
 from apps.inventory.services.stock_service import StockService
+from apps.core.api import lists
+from apps.core.api.pagination import OptionalPagination
 from apps.users.api.permissions import (
     CanPostStockTransaction,
     HasBranchAccess,
@@ -26,12 +29,24 @@ from apps.users.roles import user_can_access_branch_object
 from ..serializers import StockTransactionSerializer, StockMovementSerializer
 
 
+ORDERING = {"number": "code", "date": "date"}
+
+
 @extend_schema_view(
     list=extend_schema(
         summary="List stock transactions",
         description="Retrieve stock transactions for the authenticated user's company.",
         tags=["Inventory - Transactions"],
         parameters=[
+            lists.SEARCH_PARAMETER,
+            lists.ordering_parameter(ORDERING),
+            OpenApiParameter(
+                name="warehouse",
+                type=OpenApiTypes.UUID,
+                location=OpenApiParameter.QUERY,
+                required=False,
+                description="Transactions from or to this warehouse.",
+            ),
             OpenApiParameter(
                 name="type",
                 type=OpenApiTypes.STR,
@@ -80,6 +95,7 @@ class StockTransactionViewSet(viewsets.ModelViewSet):
     serializer_class = StockTransactionSerializer
     permission_classes = [IsAuthenticated]
     erp_resource = "inventory.stock_transaction"
+    pagination_class = OptionalPagination
 
     def get_permissions(self):
         permission_classes = [
@@ -113,7 +129,14 @@ class StockTransactionViewSet(viewsets.ModelViewSet):
         if status_param:
             qs = qs.filter(status=status_param)
 
+        warehouse_id = self.request.query_params.get("warehouse")
+        if warehouse_id:
+            qs = qs.filter(Q(source_warehouse=warehouse_id) | Q(destination_warehouse=warehouse_id))
+
+        qs = lists.search(qs, self.request.query_params.get("search"), "code", "reference")
+
         if self.action == "list":
+            qs = lists.order(qs, self.request.query_params.get("ordering"), ORDERING)
             qs = qs.prefetch_related("items")  # one query for all lines, not one per transaction
 
         return qs

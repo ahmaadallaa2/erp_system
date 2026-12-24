@@ -13,6 +13,7 @@ from apps.inventory.models.category import Category
 from apps.inventory.models.product import Product
 from apps.inventory.models.unit import Unit
 from apps.inventory.models.warehouse import Warehouse
+from apps.core.api.pagination import OptionalPagination
 from apps.users.api.permissions import HasERPResourcePermission, IsCompanyMember
 from apps.users.roles import user_can_access_branch_id
 from ..serializers import CategorySerializer, ProductSerializer, UnitSerializer, WarehouseSerializer
@@ -194,6 +195,7 @@ class ProductViewSet(viewsets.ModelViewSet):
     serializer_class = ProductSerializer
     permission_classes = [IsAuthenticated]
     erp_resource = "inventory.product"
+    pagination_class = OptionalPagination
 
     def get_permissions(self):
         return [permission() for permission in [IsAuthenticated, IsCompanyMember, HasERPResourcePermission]]
@@ -204,7 +206,7 @@ class ProductViewSet(viewsets.ModelViewSet):
         qs = Product.objects.filter(
             is_deleted=False,
             company=user.company,
-        ).order_by("name")
+        ).order_by("name", "id")
 
         product_type = self.request.query_params.get("product_type")
         if product_type in ["storable", "service", "consumable"]:

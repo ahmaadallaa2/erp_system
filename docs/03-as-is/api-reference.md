@@ -32,7 +32,8 @@ permission code. The interactive version is at `/api/docs/` (Swagger) and
 | IDs | Every primary key and foreign key is a UUID string. |
 | Money / quantities | Decimal values are sent and returned as **strings**, e.g. `"1250.00"`. Send strings (or numbers) and never do float math on them. |
 | Dates | `date` = `YYYY-MM-DD`; `date-time` = ISO 8601 with timezone (UTC). |
-| Lists | Not paginated: list endpoints return a plain JSON array. |
+| Lists | A plain JSON array with every record, unless `page` or `page_size` is sent: then `{"count", "next", "previous", "results"}` with 25 rows (`page_size` up to 100). **Always send `page` for sales and purchase invoices, stock transactions and payments**: the full lists reach 12 MB. Partners and products accept it too. A page past the end returns `404`. The journal entry list always answers in pages. |
+| Search and ordering | `search` ignores case and matches Arabic letter variants (`أ` and `ا`, `ة` and `ه`) and Arabic digits on invoices, stock transactions and journal entries. `ordering=date` is ascending and `ordering=-date` descending; an unknown name returns `400`. |
 | Company scoping | Every query is limited to the signed-in user's company; objects of other companies return 404. Users without a company get 403 on business endpoints. |
 | Branch scoping | Users with company-wide access (superuser, `system_admin`/`company_admin` user types, or the CompanyAdmin, AccountingManager, Auditor roles) see all branches. Everyone else only sees documents of their own branch. Documents are created in the user's branch. |
 | Read-only fields | Fields marked *(read-only)* below are returned but ignored if sent. |
@@ -331,7 +332,7 @@ Manual stock documents (receipts, issues, transfers). See [roles](#roles-and-per
 
 | Method | Path | Description |
 | --- | --- | --- |
-| GET | `/api/inventory/stock-transactions/` | List. Query: `status` (`draft`, `posted`, `cancelled`), `type` (`IN`, `OUT`, `TRANSFER`). |
+| GET | `/api/inventory/stock-transactions/` | List. Query: `status` (`draft`, `posted`, `cancelled`), `type` (`IN`, `OUT`, `TRANSFER`), `warehouse` (UUID, source or destination), `search` (code or reference), `ordering` (`number`, `date`), `page`, `page_size`. |
 | POST | `/api/inventory/stock-transactions/` | Create a draft. |
 | GET / PUT / PATCH / DELETE | `/api/inventory/stock-transactions/{id}/` | Detail; update and delete only while draft. |
 | POST | `/api/inventory/stock-transactions/{id}/post/` | Post the draft: updates stock balances and weighted average cost (inbound lines with `unit_cost > 0`). Rejects insufficient available quantity. Empty body. Returns the transaction. |
@@ -363,7 +364,8 @@ Credit sales invoices. See [roles](#roles-and-permissions).
 
 | Method | Path | Description |
 | --- | --- | --- |
-| GET | `/api/sales/invoices/` | List. Query: `status`, `customer` (UUID), `date_from`, `date_to`. |
+| GET | `/api/sales/invoices/` | List. Query: `page`, `page_size`, `status` (one or more: `draft,posted`), `customer` (UUID), `date_from`, `date_to`, `search` (number or customer name), `ordering` (`number`, `date`, `customer`, `total`). |
+| GET | `/api/sales/invoices/summary/` | `draft`, `posted`, `cancelled`: `{count, total}` each, and `oldest_draft` `{id, number, date}` or `null`. Takes the filters of the list, except `status`. |
 | POST | `/api/sales/invoices/` | Create a draft. `branch` is optional; see below. |
 | GET / PUT / PATCH / DELETE | `/api/sales/invoices/{id}/` | Detail; update and delete only while draft. |
 | POST | `/api/sales/invoices/{id}/post/` | Post: issues stock for storable products from `warehouse` and creates the journal entry (AR / revenue, COGS / inventory). Empty body. Returns the invoice. **Roles:** CompanyAdmin, SalesManager. |
@@ -374,7 +376,7 @@ Credit sales invoices. See [roles](#roles-and-permissions).
 
 - **Branch:** optional on create. The default is the user's branch; a user without one (a company admin, usually) must send it. It must be an active branch of the company that the user can access, and it cannot change later, because the document number belongs to the branch. The warehouse must be in the same branch.
 - **Invoice payload:** `customer` (required), `warehouse` (required before posting when the invoice has stock items), `date`, `notes`.
-- **Invoice response adds (read-only):** `id`, `invoice_number`, `company`, `branch`, `status`, `total_amount`, `amount_paid`, `amount_due`, `payment_status` (`unpaid`, `partially_paid`, `paid`), `journal_entry_id`, `posted_by`, `posted_at`, `cancelled_by`, `cancelled_at`, `cancellation_reason`, `items[]`.
+- **Invoice response adds (read-only):** `id`, `invoice_number`, `customer_name`, `company`, `branch`, `status`, `total_amount`, `amount_paid`, `amount_due`, `payment_status` (`unpaid`, `partially_paid`, `paid`), `journal_entry_id`, `posted_by`, `posted_at`, `cancelled_by`, `cancelled_at`, `cancellation_reason`, `items[]`.
 - **Item payload:** `invoice` (required), `product` (required), `quantity` (required), `unit_price` (required), `notes`. Read-only: `line_total`.
 
 ---
@@ -385,7 +387,8 @@ Supplier invoices. Same rules as sales; see [roles](#roles-and-permissions).
 
 | Method | Path | Description |
 | --- | --- | --- |
-| GET | `/api/purchases/invoices/` | List. Query: `status`, `supplier` (UUID), `warehouse` (UUID), `date_from`, `date_to`. |
+| GET | `/api/purchases/invoices/` | List. Query: `page`, `page_size`, `status` (one or more: `draft,posted`), `supplier` (UUID), `warehouse` (UUID), `date_from`, `date_to`, `search` (number or supplier name), `ordering` (`number`, `date`, `supplier`, `total`). |
+| GET | `/api/purchases/invoices/summary/` | As the sales summary. |
 | POST | `/api/purchases/invoices/` | Create a draft. `branch` is optional; see below. |
 | GET / PUT / PATCH / DELETE | `/api/purchases/invoices/{id}/` | Detail; update and delete only while draft. |
 | POST | `/api/purchases/invoices/{id}/post/` | Post: receives stock into `warehouse`, updates weighted average cost, creates the journal entry (inventory / AP). Empty body. **Roles:** CompanyAdmin, PurchaseManager. |
@@ -396,7 +399,7 @@ Supplier invoices. Same rules as sales; see [roles](#roles-and-permissions).
 
 - **Branch:** optional on create. The default is the user's branch; a user without one (a company admin, usually) must send it. It must be an active branch of the company that the user can access, and it cannot change later, because the document number belongs to the branch. The warehouse must be in the same branch.
 - **Invoice payload:** `supplier` (required), `warehouse` (required), `invoice_date`, `vendor_bill_number`, `shipping_cost`, `clearance_cost`, `commission_percentage`, `notes`.
-- **Invoice response adds (read-only):** `id`, `invoice_number`, `company`, `branch`, `status`, `total_amount`, `amount_paid`, `amount_due`, `payment_status` (`unpaid`, `partially_paid`, `paid`), `journal_entry_id`, `posted_by`, `posted_at`, `cancelled_by`, `cancelled_at`, `cancellation_reason`, `items[]`.
+- **Invoice response adds (read-only):** `id`, `invoice_number`, `supplier_name`, `company`, `branch`, `status`, `total_amount`, `amount_paid`, `amount_due`, `payment_status` (`unpaid`, `partially_paid`, `paid`), `journal_entry_id`, `posted_by`, `posted_at`, `cancelled_by`, `cancelled_at`, `cancellation_reason`, `items[]`.
 - **Item payload:** `invoice`, `product`, `quantity`, `unit_price` (all required), `notes`. Read-only: `line_total`.
 
 ---

@@ -15,6 +15,9 @@ from drf_spectacular.utils import (
 
 from apps.sales.models import SalesInvoice, SalesInvoiceItem
 from apps.sales.services.sales_service import SalesService
+from apps.core.api import lists
+from apps.core.api.lists import statuses
+from apps.core.api.pagination import OptionalPagination
 from apps.users.api.permissions import (
     CanCancelSalesInvoice,
     CanPostSalesInvoice,
@@ -26,6 +29,14 @@ from apps.users.roles import scope_queryset_to_user_branch
 from ..serializers import SalesInvoiceSerializer, SalesInvoiceItemSerializer
 
 
+ORDERING = {
+    "number": "invoice_number",
+    "date": "date",
+    "customer": "customer__name",
+    "total": "total_amount",
+}
+
+
 @extend_schema_view(
     list=extend_schema(
         summary="List sales invoices",
@@ -35,13 +46,14 @@ from ..serializers import SalesInvoiceSerializer, SalesInvoiceItemSerializer
         ),
         tags=["Sales Invoices"],
         parameters=[
+            lists.SEARCH_PARAMETER,
+            lists.ordering_parameter(ORDERING),
             OpenApiParameter(
                 name="status",
                 type=OpenApiTypes.STR,
                 location=OpenApiParameter.QUERY,
                 required=False,
-                enum=["draft", "posted", "cancelled"],
-                description="Filter invoices by status.",
+                description="One status or more: `draft`, `posted`, `cancelled`, or `draft,posted`.",
             ),
             OpenApiParameter(
                 name="customer",
@@ -99,6 +111,7 @@ class SalesInvoiceViewSet(viewsets.ModelViewSet):
     serializer_class = SalesInvoiceSerializer
     permission_classes = [IsAuthenticated]
     erp_resource = "sales.invoice"
+    pagination_class = OptionalPagination
 
     def get_permissions(self):
         permission_classes = [
@@ -122,9 +135,13 @@ class SalesInvoiceViewSet(viewsets.ModelViewSet):
         ).order_by("-date", "-created_at")
         qs = scope_queryset_to_user_branch(qs, user, "branch_id")
 
-        status_param = self.request.query_params.get("status")
-        if status_param in ["draft", "posted", "cancelled"]:
-            qs = qs.filter(status=status_param)
+        params = self.request.query_params
+        # The summary reports every status, so it takes the other filters only.
+        chosen = statuses(params.get("status"))
+        if chosen and self.action != "summary":
+            qs = qs.filter(status__in=chosen)
+
+        qs = lists.search(qs, params.get("search"), "invoice_number", "customer__name")
 
         customer_id = self.request.query_params.get("customer")
         if customer_id:
@@ -139,9 +156,26 @@ class SalesInvoiceViewSet(viewsets.ModelViewSet):
             qs = qs.filter(date__lte=date_to)
 
         if self.action == "list":
+            qs = lists.order(qs, params.get("ordering"), ORDERING)
             qs = qs.prefetch_related("items")  # one query for all lines, not one per invoice
+        if self.action != "summary":
+            qs = qs.select_related("customer")
 
         return qs
+
+    @extend_schema(
+        summary="Summarize sales invoices",
+        description=(
+            "Count and total of the drafts, the posted and the cancelled invoices, and the oldest draft. "
+            "Takes the filters of the list, except `status`."
+        ),
+        tags=["Sales Invoices"],
+        parameters=[lists.SEARCH_PARAMETER],
+        responses={200: lists.InvoiceSummarySerializer},
+    )
+    @action(detail=False, methods=["get"], pagination_class=None)
+    def summary(self, request):
+        return Response(lists.invoice_summary(self.get_queryset(), "date"))
 
     def perform_create(self, serializer):
         user = self.request.user
