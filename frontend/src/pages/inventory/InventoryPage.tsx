@@ -1,0 +1,393 @@
+import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent, type ReactNode } from "react";
+import { useNavigate, useSearchParams } from "react-router";
+import { useI18n } from "../../lib/i18n";
+import type { Session } from "../../lib/session";
+import { Sidebar } from "../../components/Sidebar";
+import { PageTopbar } from "../../components/PageTopbar";
+import { Select } from "../../components/Select";
+import { Money } from "../../components/Money";
+import { TabList } from "../../components/TabList";
+import { nextSort, sortRows, type SortState } from "../../components/SortHeader";
+import { navRoute } from "../../lib/routes";
+import { foldSearch } from "../../lib/format";
+import { useRemote } from "../../lib/useRemote";
+import { FilterChip, StateCard } from "../invoices/components/InvoiceStates";
+import { Pager, paginate } from "../invoices/components/Pager";
+import { ResultStatus } from "../invoices/components/ResultStatus";
+import { AlertIcon, CloseIcon, DocIcon, SearchIcon } from "../invoices/components/icons";
+import iconInventory from "../ask-wethaq/assets/icon-inventory.svg";
+import { BalancesTable, MovementsTable, type BalanceSort, type MoveSort } from "./components/InventoryTables";
+import { loadInventory, type InventoryData } from "./inventoryApi";
+import { isLowStock, type Balance, type Movement } from "./inventoryData";
+import "../invoices/invoices.css";
+import "./inventory.css";
+
+type Tab = "balances" | "moves";
+const NONE: InventoryData = { places: [], balances: [], moves: [] };
+const STOCK = ["in", "low", "out"] as const;
+const TYPES = ["in", "out", "transfer"] as const;
+const BALANCE_SORT: SortState<BalanceSort> = { key: "name", dir: "asc" };
+const MOVE_SORT: SortState<MoveSort> = { key: "date", dir: "desc" };
+
+/** Inventory (Figma inventory_page): item balances and stock movements, in two tabs. */
+export function InventoryPage({ session }: { session: Session }) {
+  const { t, lang } = useI18n();
+  const navigate = useNavigate();
+  // The scope comes from the JWT: a user tied to one branch sees only it, so the branch filter is not shown.
+  const wholeCompany = !session.user?.branch_id;
+
+  const access = session.access;
+  const load = useCallback(() => loadInventory(access), [access]);
+  const { status, data, reload } = useRemote(load, NONE);
+  // Tab, search and status are in the address too, so the dashboard can open the low-stock list (/inventory?status=low).
+  const [params, setParams] = useSearchParams();
+  const [tab, setTab] = useState<Tab>(() => (params.get("tab") === "moves" ? "moves" : "balances"));
+  const [query, setQuery] = useState(() => params.get("q") ?? "");
+  const [branch, setBranch] = useState("all"); // the id of a warehouse, or "all"
+  // Stock status (balances) or movement type (movements).
+  const [kind, setKind] = useState(() => {
+    const k = params.get("status") ?? "";
+    return (params.get("tab") === "moves" ? (TYPES as readonly string[]) : (STOCK as readonly string[])).includes(k) ? k : "all";
+  });
+  const [balanceSort, setBalanceSort] = useState(BALANCE_SORT);
+  const [moveSort, setMoveSort] = useState(MOVE_SORT);
+  const [page, setPage] = useState(1);
+  const searchRef = useRef<HTMLInputElement>(null);
+  const afterRetry = useRef(false);
+
+  useEffect(() => {
+    document.title = t("inventorypage.title") + " · Wethaq";
+  }, [t]);
+
+  // Other parameters (the development ?preview=) are kept.
+  useEffect(() => {
+    const next = new URLSearchParams(params);
+    if (tab !== "balances") next.set("tab", tab);
+    else next.delete("tab");
+    if (query) next.set("q", query);
+    else next.delete("q");
+    if (kind !== "all") next.set("status", kind);
+    else next.delete("status");
+    if (next.toString() !== params.toString()) setParams(next, { replace: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only a change of the page's own state writes the address
+  }, [tab, query, kind]);
+
+  useEffect(() => {
+    if (!afterRetry.current) return;
+    if (status === "loading") document.querySelector<HTMLElement>(".sales-loading")?.focus();
+    if (status === "ready") {
+      searchRef.current?.focus();
+      afterRetry.current = false;
+    }
+  }, [status]);
+
+  const totals = useMemo(
+    () => ({
+      // Products, not rows: a product has one balance row in each warehouse.
+      items: new Set(data.balances.map((b) => b.product)).size,
+      low: data.balances.filter(isLowStock).length,
+      valueCents: data.balances.reduce((s, b) => s + b.valueCents, 0),
+    }),
+    [data]
+  );
+
+  const q = foldSearch(query.trim());
+  const balances = useMemo(
+    () =>
+      sortRows(
+        data.balances.filter(
+          (b) =>
+            (branch === "all" || b.branch === branch) &&
+            (kind === "all" || (kind === "low" ? isLowStock(b) : b.status === kind)) &&
+            (!q || foldSearch(b.code).includes(q) || foldSearch(b.name.ar).includes(q) || foldSearch(b.name.en).includes(q))
+        ),
+        balanceSort,
+        (b, key) => (key === "name" ? b.name[lang] : key === "code" ? b.code : key === "qty" ? b.qty : b.valueCents),
+        lang
+      ),
+    [data, branch, kind, q, balanceSort, lang]
+  );
+  const moves = useMemo(
+    () =>
+      sortRows(
+        data.moves.filter(
+          (m) =>
+            (branch === "all" || m.branch === branch || m.to === branch) &&
+            (kind === "all" || m.type === kind) &&
+            (!q || foldSearch(m.no).includes(q) || foldSearch(m.ref ?? "").includes(q))
+        ),
+        moveSort,
+        (m, key) => (key === "no" ? m.no : m.date),
+        lang
+      ),
+    [data, branch, kind, q, moveSort, lang]
+  );
+
+  const list: (Balance | Movement)[] = tab === "balances" ? balances : moves;
+  const loading = status === "loading";
+  const failed = status === "error";
+  const empty = status === "ready" && (tab === "balances" ? data.balances : data.moves).length === 0;
+  const noResults = status === "ready" && !empty && list.length === 0;
+  const { pages, current, from, to, rows } = paginate(list, page);
+
+  const resultText =
+    status !== "ready" || empty ? "" : noResults ? t(tab === "balances" ? "inv.none.items" : "inv.none.moves") : t(tab === "balances" ? "inv.showing.items" : "inv.showing.moves", { from, to, total: list.length });
+  const skipToMain = (e: MouseEvent<HTMLAnchorElement>) => {
+    e.preventDefault();
+    document.getElementById("main-content")?.focus();
+  };
+
+  const resetFilters = () => {
+    setQuery("");
+    setBranch("all");
+    setKind("all");
+    setPage(1);
+  };
+  const clearFilters = () => {
+    resetFilters();
+    // The pressed button leaves with the "no results" card, so focus goes to the search box.
+    window.setTimeout(() => searchRef.current?.focus(), 0);
+  };
+  const switchTab = (next: Tab) => {
+    if (next === tab) return;
+    setTab(next);
+    resetFilters(); // the two tabs search and filter different things
+    setBalanceSort(BALANCE_SORT);
+    setMoveSort(MOVE_SORT);
+  };
+
+  const unavailable = (
+    <>
+      <span aria-hidden="true">—</span>
+      <span className="sr-only">{t("sales.unavailable")}</span>
+    </>
+  );
+  const figure = (ready: ReactNode) =>
+    loading ? <span className="skel skel--kpi" aria-hidden="true" /> : failed ? unavailable : ready;
+
+  const all = { value: "all", label: t("sales.all") };
+  const places = useMemo(() => Object.fromEntries(data.places.map((p) => [p.id, p.name])), [data.places]);
+  const branchOptions = [all, ...data.places.map((p) => ({ value: p.id, label: p.name[lang] }))];
+  const kindOptions =
+    tab === "balances"
+      ? [all, ...STOCK.map((s) => ({ value: s, label: t(s === "low" ? "inv.f.low" : "inv.s." + s) }))]
+      : [all, ...TYPES.map((s) => ({ value: s, label: t("inv.t." + s) }))];
+  const kindLabel = tab === "balances" ? t("inv.status") : t("inv.type");
+
+  const branchSelect = wholeCompany && (
+    <Select
+      value={branch}
+      options={branchOptions}
+      onChange={(v) => {
+        setBranch(v);
+        setPage(1);
+      }}
+      label={t("inv.branch")}
+    />
+  );
+  const kindSelect = (
+    <Select
+      value={kind}
+      options={kindOptions}
+      onChange={(v) => {
+        setKind(v);
+        setPage(1);
+      }}
+      label={kindLabel}
+    />
+  );
+
+  return (
+    <div className="shell">
+      <a className="skip-link" href="#main-content" onClick={skipToMain}>{t("a11y.skip")}</a>
+      <Sidebar
+        session={session}
+        active="inventory"
+        onNavigate={(id, target) => {
+          if (id === "inventory") return;
+          const route = navRoute(id);
+          if (route) navigate(route);
+          else navigate("/", { state: { navId: id, scrollTo: target } });
+        }}
+        onOpenAssistant={() => navigate("/ask")}
+      />
+
+      <div className="main sales-main">
+        <PageTopbar title={t("inventorypage.title")} icon={iconInventory} wholeCompany={wholeCompany} />
+
+        <main className="sales-content" id="main-content" tabIndex={-1}>
+          <ResultStatus text={resultText} />
+          <div className="sales-intro inv-intro">
+            <div className="sales-intro__note">
+              <p className="sales-intro__sub">{t("inv.sub")}</p>
+            </div>
+          </div>
+
+          <section className="sales-kpis inv-kpis" aria-label={t("inventorypage.title")} aria-busy={loading || undefined}>
+            <div className="sales-kpis__item">
+              <p className="sales-kpis__label">{t("inv.k.items")}</p>
+              <p className="sales-kpis__value">{figure(<span className="num">{totals.items}</span>)}</p>
+            </div>
+            <div className="sales-kpis__item">
+              <p className="sales-kpis__label">{t("inv.k.low")}</p>
+              <p className="sales-kpis__value">{figure(<span className="num">{totals.low}</span>)}</p>
+            </div>
+            <div className="sales-kpis__item">
+              <p className="sales-kpis__label">{t("inv.k.value")}</p>
+              <p className="sales-kpis__value">{figure(<Money value={totals.valueCents / 100} />)}</p>
+              <p className="sales-kpis__label inv-kpis__note">{t("inv.k.note")}</p>
+            </div>
+          </section>
+
+          <div className="sales-tabs">
+            <TabList
+              id="inv"
+              label={t("inv.tabs")}
+              tabs={(["balances", "moves"] as const).map((id) => ({ id, label: t("inv.tab." + id) }))}
+              value={tab}
+              onChange={switchTab}
+              inert={failed}
+            />
+          </div>
+
+          {!empty && (
+            <div className={"sales-filters" + (loading || failed ? " is-loading" : "")} inert={loading || failed}>
+              <label className="sales-search">
+                <SearchIcon />
+                <input
+                  ref={searchRef}
+                  type="search"
+                  value={query}
+                  placeholder={t(tab === "balances" ? "inv.search.balances" : "inv.search.moves")}
+                  aria-label={t(tab === "balances" ? "inv.search.balances" : "inv.search.moves")}
+                  dir="auto"
+                  onChange={(e) => {
+                    setQuery(e.target.value);
+                    setPage(1);
+                  }}
+                />
+                {query && (
+                  <button type="button" className="sales-search__clear" aria-label={t("sales.search.clear")} onClick={() => { setQuery(""); setPage(1); searchRef.current?.focus(); }}>
+                    <CloseIcon />
+                  </button>
+                )}
+              </label>
+              {/* Figma order: Branch then Status on Balances, Type then Branch on Stock movements. */}
+              {tab === "balances" ? (
+                <>
+                  {branchSelect}
+                  {kindSelect}
+                </>
+              ) : (
+                <>
+                  {kindSelect}
+                  {branchSelect}
+                </>
+              )}
+            </div>
+          )}
+
+          {loading && (
+            <>
+              {tab === "balances" ? <BalancesTable rows={null} sort={balanceSort} /> : <MovementsTable rows={null} sort={moveSort} />}
+              <p className="sales-loading" role="status" tabIndex={-1}>{t("inv.loading")}</p>
+            </>
+          )}
+
+          {failed && (
+            <div role="alert">
+              <StateCard
+                tone="danger"
+                icon={<AlertIcon />}
+                title={t("inv.err.title")}
+                body={t("inv.err.body")}
+                action={
+                  <button
+                    type="button"
+                    className="btn btn--primary"
+                    onClick={() => {
+                      afterRetry.current = true;
+                      reload();
+                    }}
+                  >
+                    {t("sales.err.retry")}
+                  </button>
+                }
+              />
+            </div>
+          )}
+
+          {/* No button: items appear once a purchase invoice is posted. */}
+          {empty && <StateCard icon={<DocIcon />} title={t("inv.empty.title")} body={t("inv.empty.body")} action={null} />}
+
+          {noResults && (
+            <>
+              <div className="filter-chips">
+                {q && (
+                  <FilterChip
+                    label={t("inv.search.chip") + " " + query.trim()}
+                    removeLabel={t("sales.chip.remove", { label: t("inv.search.chip") + " " + query.trim() })}
+                    onRemove={() => setQuery("")}
+                  />
+                )}
+                {branch !== "all" && (
+                  <FilterChip
+                    label={t("inv.branch") + " " + (places[branch]?.[lang] ?? "")}
+                    removeLabel={t("sales.chip.remove", { label: t("inv.branch") + " " + (places[branch]?.[lang] ?? "") })}
+                    onRemove={() => setBranch("all")}
+                  />
+                )}
+                {kind !== "all" && (
+                  <FilterChip
+                    label={kindLabel + " " + (kindOptions.find((o) => o.value === kind)?.label ?? "")}
+                    removeLabel={t("sales.chip.remove", { label: kindLabel + " " + (kindOptions.find((o) => o.value === kind)?.label ?? "") })}
+                    onRemove={() => setKind("all")}
+                  />
+                )}
+              </div>
+              <StateCard
+                icon={<SearchIcon />}
+                title={t(tab === "balances" ? "inv.none.items" : "inv.none.moves")}
+                body={t("sales.none.body")}
+                action={<button type="button" className="btn btn--outline" onClick={clearFilters}>{t("sales.none.clear")}</button>}
+              />
+            </>
+          )}
+
+          {status === "ready" && !empty && !noResults && (
+            <>
+              {tab === "balances" ? (
+                <BalancesTable
+                  rows={rows as Balance[]}
+                  places={places}
+                  sort={balanceSort}
+                  onSort={(key) => {
+                    // Quantities and values read best largest first; names and codes from the start.
+                    setBalanceSort((s) => nextSort(s, key, key === "qty" || key === "value" ? "desc" : "asc"));
+                    setPage(1);
+                  }}
+                />
+              ) : (
+                <MovementsTable
+                  rows={rows as Movement[]}
+                  places={places}
+                  sort={moveSort}
+                  onSort={(key) => {
+                    setMoveSort((s) => nextSort(s, key, key === "date" ? "desc" : "asc"));
+                    setPage(1);
+                  }}
+                />
+              )}
+              <Pager
+                info={t(tab === "balances" ? "inv.showing.items" : "inv.showing.moves", { from, to, total: list.length })}
+                current={current}
+                pages={pages}
+                onGo={setPage}
+              />
+            </>
+          )}
+        </main>
+      </div>
+    </div>
+  );
+}

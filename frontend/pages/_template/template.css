@@ -1,0 +1,2 @@
+/* Page-only styles. Use tokens from ../../shared/css/tokens.css and logical properties. */
+main { padding: 32px var(--gutter); }

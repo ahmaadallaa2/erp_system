@@ -1,0 +1,16 @@
+/*
+ * The two typefaces in tokens.css, shipped with the app (OFL, from @fontsource), so every machine renders the same
+ * type. Without this the page used whatever copy was installed locally, and fell back to the system font elsewhere.
+ *
+ * Weights 400 to 700, the ones the pages use. The whole-weight files are used on purpose: each script's face carries a
+ * unicode-range, so the browser downloads only the scripts a page shows. The per-script files (arabic-400.css,
+ * latin-400.css) have no unicode-range, and loading two of them makes the second replace the first.
+ */
+@import "@fontsource/ibm-plex-sans-arabic/400.css";
+@import "@fontsource/ibm-plex-sans-arabic/500.css";
+@import "@fontsource/ibm-plex-sans-arabic/600.css";
+@import "@fontsource/ibm-plex-sans-arabic/700.css";
+@import "@fontsource/ibm-plex-sans/400.css";
+@import "@fontsource/ibm-plex-sans/500.css";
+@import "@fontsource/ibm-plex-sans/600.css";
+@import "@fontsource/ibm-plex-sans/700.css";

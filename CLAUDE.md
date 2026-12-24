@@ -4,7 +4,7 @@ Guidance for Claude Code in this repository. Read this first, then the documents
 
 ## What this repo is
 
-Wethaq (وثاق) is a multi-company, multi-branch ERP with a Django + DRF backend. There is no frontend in the repo right now: the old React prototype was removed (kept at tag `v0-prototype`) and a new UI is being designed in Figma by another team member. It is also an AI Engineering graduation project at New Mansoura University (team of four, leader Ahmed Alaa, supervisor Dr. Hesham Elkady).
+Wethaq (وثاق) is a multi-company, multi-branch ERP with a Django + DRF backend and a React frontend in `frontend/` (built from the team's Figma file; the old prototype is kept at tag `v0-prototype`). It is also an AI Engineering graduation project at New Mansoura University (team of four, leader Ahmed Alaa, supervisor Dr. Hesham Elkady).
 
 The graduation work adds a **conversational analytics agent**: a new Django app `analytics_agent` that answers Arabic/English questions about ERP data by calling validated, read-only tools, then returns grounded numbers and an automatic chart.
 
@@ -40,6 +40,7 @@ backend/            Django 6 project (Python 3.12)
   config/           settings.py reads backend/.env
   apps/             core, users, partners, inventory, sales, purchases, accounting, ai_assistant
   evaluation/       synthetic data generator (BE-S2); later benchmark, gold answers, harness
+frontend/           React 19 + TypeScript + Vite UI, Arabic (RTL) and English; start with frontend/README.md
 docs/               all documentation (see docs/README.md)
 ```
 
@@ -73,7 +74,14 @@ WETHAQ_ALLOW_SYNTHETIC_DATA=true SYNTHETIC_USERS_PASSWORD=... \
 
 Tests must run with `DEBUG=False` (as CI does): some security tests assume production settings, which are fixed when Django starts.
 
-Do not create or change frontend code unless the team asks for it explicitly.
+Frontend (from `frontend/`, Node 22; how to connect it to a backend: `frontend/docs/run-with-backend.md`):
+
+```bash
+npm ci
+npm run dev        # http://localhost:5173, the origin the backend accepts by default
+npm run typecheck
+npm run build
+```
 
 Full stack in Docker (from the repo root; CPU only, as in the demo):
 
@@ -89,6 +97,9 @@ curl http://localhost:9000/health/
 - **Never commit to `main` directly.** Create a branch (`feat/…`, `fix/…`, `docs/…`, `chore/…`), open a PR with `gh pr create`, and squash-merge.
 - Conventional commit messages: `feat(analytics): …`, `fix(core): …`, `docs: …`.
 - Keep fixes to existing ERP code in **separate PRs** from analytics-agent work, so the contribution boundary stays visible.
+- Keep frontend work in separate PRs from backend changes. If a page needs something the API does not return, add it to `frontend/docs/backend-fixes.md`; do not work around it with invented data.
+- Frontend: no redesign and no new page without a Figma frame. Every number on a page comes from the API. Every user-facing string goes in `src/lib/dict.ts`, in Arabic and in English. Use logical CSS properties, so both directions work.
+- The Ask Wethaq page is a stub that always fails until `POST /api/analytics/ask/` exists. Its design fixtures are for the development preview only. Contract differences: `frontend/docs/ask-api-contract.md`.
 - Every model change comes with its migration. Before a PR, `makemigrations --check --dry-run` must report no changes and the tests must pass.
 - Never commit `.env` files, `.venv/`, `node_modules/` or `__pycache__/`.
 - Update the document in the same change as the code it describes. Record significant technical decisions as a new ADR in `docs/adr/`.
