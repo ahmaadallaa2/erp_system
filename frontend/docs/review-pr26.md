@@ -44,7 +44,7 @@ Not checked: screen readers, phone and tablet widths, browsers other than Chrome
 | L4 | Accounting opens on the current month. On the dataset (data up to 2026-11-15) that is empty. Matters for the demo |
 | L5 | A production build needs an absolute `VITE_API_BASE`; `/api` is rejected. OI-16 plans nginx on one origin, so this must change with the Compose service |
 | L6 | An income statement for a branch leaves out company-level expenses (F-02 decision) and does not say so |
-| L7 | Unused code: 12 dashboard components with sample figures, `pages/`, `shared/js/wethaq.js`. The sample invoices are also still the initial state of the live Sales and Purchases lists (hidden while loading). Delete in one PR |
+| L7 | Unused code: 12 dashboard components with sample figures, `pages/`, `shared/js/wethaq.js`. The sample invoices are also still the initial state of the live Sales and Purchases lists (hidden while loading). Delete in one PR. **Done:** the sample invoices went with #43; the 12 components, `dashboard/lib/`, `pages/`, `shared/js/wethaq.js` and the CSS rules and dict keys only they used are deleted |
 | L8 | No tests. Start with the pure functions: periods, ledger balances, `safeInternalPath` |
 | L9 | Units, accounts and products have one name in the API, so "Piece" and "Accounts Receivable" appear in Arabic pages |
 

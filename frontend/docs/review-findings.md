@@ -1,7 +1,9 @@
 # Frontend review findings (to implement later)
 
-Review only. Nothing here has been applied. Scope: `frontend/src`, desktop 1440, Arabic RTL and English LTR.
+Review only. Nothing here has been applied, except where a row says **Done**. Scope: `frontend/src`, desktop 1440, Arabic RTL and English LTR.
 Contrast ratios below were computed by hand from the tokens in `shared/css/tokens.css`; confirm with a tool before relying on them.
+
+**Update (2026-12-24):** the dashboard's sample-data components were deleted as dead code (no route rendered them): `Chat`, `Kpis`, `Filters`, `Customers`, `Inventory`, `Mix`, `Pnl`, `SalesChart`, `TrendChart`, `Transactions`, `Topbar`, `FollowUp` and all of `dashboard/lib/`, together with the CSS rules and dict keys only they used. Findings that point only at those files (A3, A4, A5, E6, E7, E8) no longer apply. In A10, A11, D3, D7, E2, E3, E9, U2 and U3, only the parts in other files remain.
 
 ## 1. Accessibility review (WCAG 2.1 AA)
 
@@ -106,7 +108,7 @@ Four read-only agents reviewed `frontend/src`. Their line numbers come from grep
 | P3 | KPI markup written four times | `AccountingPage.tsx:151-200` (two status items bypass `stat()`), `InventoryPage.tsx:198-210`, `InvoiceListPage.tsx:208-250` | Shared `<Kpi label value note>`; one `<Dash srText>` for `noData` and `unavailable`. |
 | P4 | Casts and derived state | `InventoryPage.tsx:94-99,330` (`as Balance[]`), `:63-70` (`totals` memo adds nothing), `InvoiceListPage.tsx:95-98,157-161` (`tabCounts` + `tabs`) | Paginate inside each tab branch to drop the casts; build tabs from one `["all","draft","posted"].map`. |
 | P5 | `AskWethaqPage.tsx` clean-up | `:156-159` and `:207-210` (same focus+select, second one mis-indented), `:54-55` (two stacked comments), `:213` (`onShowExamples: reset`), `:62-82` (announcement building) | Extract `focusQuestion()`, delete line 54, pass `reset` directly, move the status-string logic to a pure `announcement(result, t)` function. |
-| P6 | Dead code | `frontend/pages/dashboard/dashboard_v2.*`, `frontend/pages/_template/`, `frontend/shared/js/wethaq.js`, the comment in `vite.config.ts:4`; dict key `sales.k.count` (`dict.ts:19,188`) | Agents' greps found no imports (the files only reference each other). Delete them and the "Legacy static pages" part of `frontend/README.md`. Check that `src` does not import `shared/css` or `shared/assets` before touching those. |
+| P6 | Dead code | `frontend/pages/dashboard/dashboard_v2.*`, `frontend/pages/_template/`, `frontend/shared/js/wethaq.js`, the comment in `vite.config.ts:4`; dict key `sales.k.count` (`dict.ts:19,188`) | **Done** (`pages/`, `shared/js/`, the README section and the dict key are deleted). Agents' greps found no imports (the files only reference each other). Delete them and the "Legacy static pages" part of `frontend/README.md`. Check that `src` does not import `shared/css` or `shared/assets` before touching those. |
 
 ### Efficiency
 

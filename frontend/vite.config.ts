@@ -1,7 +1,7 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 
-// The React app lives at the frontend root. The older static pages in pages/ (dashboard_v2, _template) are not used by it.
+// The React app lives at the frontend root.
 export default defineConfig({
   plugins: [react()],
   // The backend accepts http://localhost:5173 by default (settings.py, .env.example, the shared server).

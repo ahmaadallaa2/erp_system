@@ -136,7 +136,3 @@ Language is stored in `localStorage["wethaq.lang"]`.
 - Live updates (polling).
 - Buttons with no destination yet ("New invoice", the row arrow, "View accounting entry") are hidden until their page exists.
 - **Mobile layouts** of the accounting reports: their tables scroll sideways.
-
-## Legacy static pages
-
-`pages/dashboard/dashboard_v2.*` and `pages/_template/` are the earlier static HTML version. The React app does not use them, and they still load `shared/js/wethaq.js`, which only they need.
