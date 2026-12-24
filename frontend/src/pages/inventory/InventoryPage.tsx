@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import { useNavigate, useSearchParams } from "react-router";
 import { useI18n } from "../../lib/i18n";
+import { can, seesWholeCompany } from "../../lib/access";
 import type { Session } from "../../lib/session";
 import { Sidebar } from "../../components/Sidebar";
 import { PageTopbar } from "../../components/PageTopbar";
@@ -34,20 +35,22 @@ export function InventoryPage({ session }: { session: Session }) {
   const { t, lang } = useI18n();
   const navigate = useNavigate();
   // The scope comes from the JWT: a user tied to one branch sees only it, so the branch filter is not shown.
-  const wholeCompany = !session.user?.branch_id;
+  const wholeCompany = seesWholeCompany(session);
 
   const access = session.access;
-  const load = useCallback(() => loadInventory(access), [access]);
+  // Sales and purchase roles look up stock but do not read its movements: for them there is only the Balances tab.
+  const seesMoves = can(session.user, "inventory.stock_transaction.view");
+  const load = useCallback(() => loadInventory(access, seesMoves), [access, seesMoves]);
   const { status, data, reload } = useRemote(load, NONE);
   // Tab, search and status are in the address too, so the dashboard can open the low-stock list (/inventory?status=low).
   const [params, setParams] = useSearchParams();
-  const [tab, setTab] = useState<Tab>(() => (params.get("tab") === "moves" ? "moves" : "balances"));
+  const [tab, setTab] = useState<Tab>(() => (seesMoves && params.get("tab") === "moves" ? "moves" : "balances"));
   const [query, setQuery] = useState(() => params.get("q") ?? "");
   const [branch, setBranch] = useState("all"); // the id of a warehouse, or "all"
   // Stock status (balances) or movement type (movements).
   const [kind, setKind] = useState(() => {
     const k = params.get("status") ?? "";
-    return (params.get("tab") === "moves" ? (TYPES as readonly string[]) : (STOCK as readonly string[])).includes(k) ? k : "all";
+    return (seesMoves && params.get("tab") === "moves" ? (TYPES as readonly string[]) : (STOCK as readonly string[])).includes(k) ? k : "all";
   });
   const [balanceSort, setBalanceSort] = useState(BALANCE_SORT);
   const [moveSort, setMoveSort] = useState(MOVE_SORT);
@@ -213,7 +216,7 @@ export function InventoryPage({ session }: { session: Session }) {
       />
 
       <div className="main sales-main">
-        <PageTopbar title={t("inventorypage.title")} icon={iconInventory} wholeCompany={wholeCompany} />
+        <PageTopbar title={t("inventorypage.title")} icon={iconInventory} session={session} />
 
         <main className="sales-content" id="main-content" tabIndex={-1}>
           <ResultStatus text={resultText} />
@@ -243,7 +246,7 @@ export function InventoryPage({ session }: { session: Session }) {
             <TabList
               id="inv"
               label={t("inv.tabs")}
-              tabs={(["balances", "moves"] as const).map((id) => ({ id, label: t("inv.tab." + id) }))}
+              tabs={(seesMoves ? (["balances", "moves"] as const) : (["balances"] as const)).map((id) => ({ id, label: t("inv.tab." + id) }))}
               value={tab}
               onChange={switchTab}
               inert={failed}

@@ -1,3 +1,6 @@
+import { canOpen } from "./access";
+import { getSession } from "./session";
+
 /** Sidebar items that are real pages. Any other item still scrolls to a dashboard section. */
 const ROUTES: Record<string, string> = {
   sales: "/sales",
@@ -28,14 +31,16 @@ export function safeInternalPath(href: unknown): string | null {
  * The list that shows an invoice, from a reference in the ledger or a stock movement: "SINV-00022" opens Sales
  * searched for that number, "PINV-00004" Purchases, and a reversal ("REV-SINV-00022") the invoice it reverses.
  * A search and not a single invoice: numbers repeat across branches, so there may be more than one match.
+ * Not a link for a user whose roles do not open that list.
  * The prefixes are the backend defaults (SalesInvoice / PurchaseInvoice.save); any other reference is not a link.
  */
 export function invoiceListHref(ref: string | null | undefined): string | null {
   if (!ref) return null;
   const no = ref.startsWith("REV-") ? ref.slice(4) : ref;
   const q = "?q=" + encodeURIComponent(no);
-  if (no.startsWith("SINV-")) return "/sales" + q;
-  if (no.startsWith("PINV-")) return "/purchases" + q;
+  const user = getSession()?.user;
+  if (no.startsWith("SINV-") && canOpen(user, "sales")) return "/sales" + q;
+  if (no.startsWith("PINV-") && canOpen(user, "purchases")) return "/purchases" + q;
   return null;
 }
 

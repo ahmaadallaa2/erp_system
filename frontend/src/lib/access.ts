@@ -1,0 +1,41 @@
+import type { Session, SessionUser } from "./session";
+
+/*
+ * What the signed-in user may see and do, from the `permissions` the API sends at sign-in (users/roles.py).
+ * This only decides what to show. Every endpoint checks again, so a wrong answer here never opens anything.
+ */
+
+/** A session saved before the API sent `permissions` allows everything here: the server still refuses. */
+export function can(user: SessionUser | undefined, action: string): boolean {
+  return !user?.permissions || user.permissions.includes(action);
+}
+
+/** The permissions that open each page or sidebar item; one of them is enough. An item not listed is open to all. */
+const NEEDS: Record<string, string[]> = {
+  sales: ["sales.invoice.view"],
+  purchases: ["purchases.invoice.view"],
+  // The dashboard section that lists the latest invoices.
+  transactions: ["sales.invoice.view", "purchases.invoice.view"],
+  inventory: ["inventory.stock_balance.view"],
+  accounting: ["accounting.reports.view"],
+};
+
+export function canOpen(user: SessionUser | undefined, navId: string): boolean {
+  return NEEDS[navId]?.some((action) => can(user, action)) ?? true;
+}
+
+/** True when the user sees every branch. An auditor does, even with a branch of their own. */
+export function seesWholeCompany(session: Session): boolean {
+  return session.user?.company_wide ?? !session.user?.branch_id;
+}
+
+/** Dictionary key of the scope shown in the top bar. */
+export function scopeKey(session: Session): string {
+  if (seesWholeCompany(session)) return "branch.all";
+  return session.user?.branch_id ? "askpage.scope.own" : "branch.none";
+}
+
+/** True for an account that no administrator has linked to a company yet: the API refuses every page. */
+export function hasNoCompany(session: Session): boolean {
+  return session.user?.company_id === null;
+}

@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { scopeKey } from "../lib/access";
 import { useI18n } from "../lib/i18n";
+import type { Session } from "../lib/session";
 import type { Lang } from "../lib/types";
 import iconCheck from "./assets/icon-check.svg";
 import iconChevDown from "./assets/icon-chevdown.svg";
@@ -126,7 +128,7 @@ function LanguageMenu() {
  * Top bar (Figma "Shell/TopBar"): title at the start, branch and language at the end. The Figma avatar is left out:
  * the signed-in user is already in the sidebar's user card, and a picture that opens nothing reads as a button.
  */
-export function PageTopbar({ title, icon, wholeCompany }: { title: string; icon: string; wholeCompany: boolean }) {
+export function PageTopbar({ title, icon, session }: { title: string; icon: string; session: Session }) {
   const { t } = useI18n();
   return (
     <header className="ask-topbar">
@@ -140,7 +142,7 @@ export function PageTopbar({ title, icon, wholeCompany }: { title: string; icon:
         {/* The scope comes from the signed-in user (JWT): the whole company, or the user's own branch.
             It is a label, not a control, until switching scope exists, so it has no menu arrow. */}
         <div className="ask-topbar__btn ask-topbar__scope">
-          <span>{t("topbar.branch")} {t(wholeCompany ? "branch.all" : "askpage.scope.own")}</span>
+          <span>{t("topbar.branch")} {t(scopeKey(session))}</span>
         </div>
         <LanguageMenu />
       </div>

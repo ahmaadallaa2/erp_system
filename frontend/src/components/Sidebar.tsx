@@ -2,6 +2,7 @@ import lockupAr from "../../shared/assets/wethaq-lockup-ar.svg";
 import lockupEn from "../../shared/assets/wethaq-lockup-en.svg";
 import { useNavigate } from "react-router";
 import { navRoute } from "../lib/routes";
+import { canOpen } from "../lib/access";
 import { useI18n } from "../lib/i18n";
 import { clearSession, type Session } from "../lib/session";
 
@@ -52,6 +53,8 @@ export function Sidebar({ session, active, onNavigate, onOpenAssistant }: Props)
     clearSession();
     navigate("/login", { replace: true });
   };
+  // Only the pages the user's roles open; a group left without items goes too.
+  const groups = GROUPS.map((g) => ({ ...g, items: g.items.filter((it) => canOpen(session.user, it.id)) })).filter((g) => g.items.length > 0);
   const name = user.name || user.full_name || user.email || "—";
 
   return (
@@ -61,7 +64,7 @@ export function Sidebar({ session, active, onNavigate, onOpenAssistant }: Props)
       </div>
 
       <nav className="nav" aria-label={t("nav.main")}>
-        {GROUPS.map((g) => (
+        {groups.map((g) => (
           <div className="nav-group" key={g.titleKey}>
             <p className="nav-group__title">{t(g.titleKey)}</p>
             {g.items.map((it) => (

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import { useNavigate, useSearchParams } from "react-router";
 import { useI18n } from "../../lib/i18n";
+import { can } from "../../lib/access";
 import type { Session } from "../../lib/session";
 import { ApiError } from "../../lib/api";
 import { Sidebar } from "../../components/Sidebar";
@@ -274,7 +275,7 @@ export function InvoiceListPage({ session, kind }: { session: Session; kind: Inv
       />
 
       <div className="main sales-main">
-        <PageTopbar title={t(`${ns}page.title`)} icon={icon} wholeCompany={!session.user?.branch_id} />
+        <PageTopbar title={t(`${ns}page.title`)} icon={icon} session={session} />
 
         <main className="sales-content" id="main-content" tabIndex={-1}>
           <ResultStatus text={resultText} />
@@ -438,6 +439,7 @@ export function InvoiceListPage({ session, kind }: { session: Session; kind: Inv
                   setPostError(null);
                   setPostKey(key);
                 }}
+                canPost={can(session.user, `${ns}.invoice.post`)}
                 posting={posting}
                 sort={sort}
                 onSort={(key) => {

@@ -6,8 +6,13 @@ export interface SessionUser {
   /** The role the API sends: company_admin, branch_manager, ... */
   user_type?: string;
   company_id?: string | null;
-  /** Empty when the user sees the whole company; set when the user is limited to one branch. */
   branch_id?: string | null;
+  /** True when the user sees every branch, even with a branch of their own (an auditor, for example). */
+  company_wide?: boolean;
+  /** ERP roles, for example SalesUser. */
+  roles?: string[];
+  /** What the user may do, for example "sales.invoice.post" (see lib/access.ts). */
+  permissions?: string[];
 }
 
 export interface Session {
