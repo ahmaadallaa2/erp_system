@@ -1,6 +1,5 @@
-import { navRoute } from "../../lib/routes";
 import { useCallback, useEffect } from "react";
-import { useLocation, useNavigate } from "react-router";
+import { useNavigate } from "react-router";
 import { useI18n } from "../../lib/i18n";
 import type { Session } from "../../lib/session";
 import { useRemote } from "../../lib/useRemote";
@@ -13,12 +12,6 @@ import { AlertIcon } from "../invoices/components/icons";
 import { loadDashboard, NO_DASHBOARD } from "./dashboardApi";
 import iconDashboard from "./assets/icon-dashboard.svg";
 import "../invoices/invoices.css";
-
-function scrollToId(id: string) {
-  const el = document.getElementById(id);
-  if (!id || id === "top" || !el) window.scrollTo({ top: 0, behavior: "smooth" });
-  else el.scrollIntoView({ behavior: "smooth", block: "start" });
-}
 
 /**
  * The dashboard shows only figures the API provides (dashboardApi.ts), for the areas the user's roles read: totals,
@@ -35,15 +28,6 @@ export function DashboardPage({ session }: { session: Session }) {
   // A user without a business role: the server sends no section at all.
   const nothing = status === "ready" && !invoices && !data.inventory && !data.payments;
 
-  // Arriving from another page's sidebar: open at the section that was chosen there.
-  const location = useLocation();
-  useEffect(() => {
-    const state = location.state as { scrollTo?: string } | null;
-    if (!state?.scrollTo) return;
-    const timer = window.setTimeout(() => document.getElementById(state.scrollTo ?? "")?.scrollIntoView({ block: "start" }), 0);
-    return () => window.clearTimeout(timer);
-  }, [location.state]);
-
   useEffect(() => {
     document.title = t("topbar.title") + " · Wethaq";
   }, [t]);
@@ -55,16 +39,7 @@ export function DashboardPage({ session }: { session: Session }) {
 
   return (
     <div className="shell">
-      <Sidebar
-        session={session}
-        active="dashboard"
-        onNavigate={(id, target) => {
-          const route = navRoute(id);
-          if (route) navigate(route);
-          else scrollToId(target);
-        }}
-        onOpenAssistant={() => navigate("/ask")}
-      />
+      <Sidebar session={session} active="dashboard" />
 
       <div className="main">
         <PageTopbar title={t("topbar.title")} icon={iconDashboard} session={session} />

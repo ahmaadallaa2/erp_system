@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent, type ReactNode } from "react";
-import { useNavigate, useSearchParams } from "react-router";
+import { useSearchParams } from "react-router";
 import { useI18n } from "../../lib/i18n";
 import { can } from "../../lib/access";
 import type { Session } from "../../lib/session";
@@ -10,7 +10,6 @@ import { Select } from "../../components/Select";
 import { Money } from "../../components/Money";
 import { TabList } from "../../components/TabList";
 import { nextSort, type SortState } from "../../components/SortHeader";
-import { navRoute } from "../../lib/routes";
 import { useSettled } from "../../lib/paged";
 import { isoDateText, type Invoice, type InvoiceStatus } from "./lib/data";
 import { postInvoice, type InvoiceQuery, type InvoiceSortKey } from "./lib/invoicesApi";
@@ -35,7 +34,6 @@ const DEFAULT_SORT: SortState<InvoiceSortKey> = { key: "date", dir: "desc" };
 /** The invoice list shared by the Sales and Purchases pages (Figma draws them as the same screen). */
 export function InvoiceListPage({ session, ns, icon }: { session: Session; ns: InvoiceKind; icon: string }) {
   const { t, lang } = useI18n();
-  const navigate = useNavigate();
 
   // The tab and the search live in the address too, so the dashboard and the ledger can link to a filtered list
   // (/sales?tab=draft, /sales?q=SINV-00022) and a reload keeps what the person was looking at.
@@ -214,17 +212,7 @@ export function InvoiceListPage({ session, ns, icon }: { session: Session; ns: I
     <KindProvider kind={ns}>
     <div className="shell">
       <a className="skip-link" href="#main-content" onClick={skipToMain}>{t("a11y.skip")}</a>
-      <Sidebar
-        session={session}
-        active={ns}
-        onNavigate={(id, target) => {
-          if (id === ns) return;
-          const route = navRoute(id);
-          if (route) navigate(route);
-          else navigate("/", { state: { navId: id, scrollTo: target } });
-        }}
-        onOpenAssistant={() => navigate("/ask")}
-      />
+      <Sidebar session={session} active={ns} />
 
       <div className="main sales-main">
         <PageTopbar title={t(`${ns}page.title`)} icon={icon} session={session} />

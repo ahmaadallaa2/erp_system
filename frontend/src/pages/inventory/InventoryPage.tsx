@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent, type ReactNode } from "react";
-import { useNavigate, useSearchParams } from "react-router";
+import { useSearchParams } from "react-router";
 import { useI18n } from "../../lib/i18n";
 import { can, seesWholeCompany } from "../../lib/access";
 import type { Session } from "../../lib/session";
@@ -9,7 +9,6 @@ import { Select } from "../../components/Select";
 import { Money } from "../../components/Money";
 import { TabList } from "../../components/TabList";
 import { nextSort, sortRows, type SortState } from "../../components/SortHeader";
-import { navRoute } from "../../lib/routes";
 import { foldSearch } from "../../lib/format";
 import { PAGE_SIZE, useSettled } from "../../lib/paged";
 import { useRemote } from "../../lib/useRemote";
@@ -34,7 +33,6 @@ const MOVE_SORT: SortState<MoveSort> = { key: "date", dir: "desc" };
 /** Inventory (Figma inventory_page): item balances and stock movements, in two tabs. */
 export function InventoryPage({ session }: { session: Session }) {
   const { t, lang } = useI18n();
-  const navigate = useNavigate();
   // The scope comes from the JWT: a user tied to one branch sees only it, so the branch filter is not shown.
   const wholeCompany = seesWholeCompany(session);
 
@@ -208,17 +206,7 @@ export function InventoryPage({ session }: { session: Session }) {
   return (
     <div className="shell">
       <a className="skip-link" href="#main-content" onClick={skipToMain}>{t("a11y.skip")}</a>
-      <Sidebar
-        session={session}
-        active="inventory"
-        onNavigate={(id, target) => {
-          if (id === "inventory") return;
-          const route = navRoute(id);
-          if (route) navigate(route);
-          else navigate("/", { state: { navId: id, scrollTo: target } });
-        }}
-        onOpenAssistant={() => navigate("/ask")}
-      />
+      <Sidebar session={session} active="inventory" />
 
       <div className="main sales-main">
         <PageTopbar title={t("inventorypage.title")} icon={iconInventory} session={session} />

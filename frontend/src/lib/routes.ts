@@ -1,20 +1,9 @@
+import { NAV_ITEMS } from "../components/nav";
 import { canOpen } from "./access";
 import { getSession } from "./session";
 
-/** Sidebar items that are real pages. Any other item still scrolls to a dashboard section. */
-const ROUTES: Record<string, string> = {
-  sales: "/sales",
-  purchases: "/purchases",
-  inventory: "/inventory",
-  accounting: "/accounting",
-};
-
-export function navRoute(id: string): string | undefined {
-  return ROUTES[id];
-}
-
 /** Paths a link from the agent may open. Anything else is dropped. */
-const APP_PATHS = new Set(["/", "/ask", ...Object.values(ROUTES)]);
+const APP_PATHS = new Set(NAV_ITEMS.map((it) => it.href));
 
 /**
  * Agent output is untrusted, so a link it returns only counts when it is a path of this app:

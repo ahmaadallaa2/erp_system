@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from "react";
-import { useNavigate } from "react-router";
 import { useI18n } from "../../lib/i18n";
 import type { Session } from "../../lib/session";
 import { Sidebar } from "../../components/Sidebar";
@@ -7,7 +6,6 @@ import { PageTopbar } from "../../components/PageTopbar";
 import { Select } from "../../components/Select";
 import { Money } from "../../components/Money";
 import { TabList, tabPanelId } from "../../components/TabList";
-import { navRoute } from "../../lib/routes";
 import { moneyText } from "../../lib/format";
 import { useRemote } from "../../lib/useRemote";
 import { StateCard } from "../invoices/components/InvoiceStates";
@@ -72,7 +70,6 @@ const BANNER_ACTION: CSSProperties = {
 /** Accounting (Figma accounting_page): four reports in tabs, all computed from posted entries only. */
 export function AccountingPage({ session }: { session: Session }) {
   const { t, lang } = useI18n();
-  const navigate = useNavigate();
 
   const [tab, setTab] = useState<Tab>("trial");
   const [period, setPeriod] = useState<Period>(() => periodOf(new Date()));
@@ -257,17 +254,7 @@ export function AccountingPage({ session }: { session: Session }) {
   return (
     <div className="shell">
       <a className="skip-link" href="#main-content" onClick={skipToMain}>{t("a11y.skip")}</a>
-      <Sidebar
-        session={session}
-        active="accounting"
-        onNavigate={(id, target) => {
-          if (id === "accounting") return;
-          const route = navRoute(id);
-          if (route) navigate(route);
-          else navigate("/", { state: { navId: id, scrollTo: target } });
-        }}
-        onOpenAssistant={() => navigate("/ask")}
-      />
+      <Sidebar session={session} active="accounting" />
 
       <div className="main sales-main">
         <PageTopbar title={t("nav.accounting")} icon={iconAccounting} session={session} />

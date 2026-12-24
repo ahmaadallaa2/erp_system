@@ -1,8 +1,13 @@
+import { useMemo, useSyncExternalStore } from "react";
+
 /* Session stored by the React login page (LoginPage.tsx via saveSession). */
 export interface SessionUser {
+  id?: string;
   name?: string;
   full_name?: string;
   email?: string;
+  phone?: string | null;
+  job_title?: string | null;
   /** The role the API sends: company_admin, branch_manager, ... */
   user_type?: string;
   company_id?: string | null;
@@ -30,8 +35,8 @@ const ASK_PREFIX = "wethaq.ask.turns:";
  * this only stops the app from showing pages with a token that is certainly dead. A value that is not a JWT
  * (the local demo token) cannot be judged, so it counts as alive.
  */
-function isExpired(access: string): boolean {
-  const parts = access.split(".");
+export function isExpired(token: string): boolean {
+  const parts = token.split(".");
   if (parts.length !== 3) return false;
   try {
     const b64 = parts[1].replace(/-/g, "+").replace(/_/g, "/");
@@ -42,13 +47,22 @@ function isExpired(access: string): boolean {
   }
 }
 
+function read(): string | null {
+  try {
+    return localStorage.getItem(KEY) || sessionStorage.getItem(KEY);
+  } catch {
+    return null;
+  }
+}
+
+/** The saved session. One whose access token has expired still counts while its refresh token can renew it (lib/api.ts). */
 export function getSession(): Session | null {
   try {
-    const raw = localStorage.getItem(KEY) || sessionStorage.getItem(KEY);
+    const raw = read();
     if (!raw) return null;
     const session = JSON.parse(raw) as Partial<Session> | null;
     if (!session || typeof session.access !== "string" || !session.access) return null;
-    if (isExpired(session.access)) {
+    if (isExpired(session.access) && (!session.refresh || isExpired(session.refresh))) {
       clearSession();
       return null;
     }
@@ -56,6 +70,43 @@ export function getSession(): Session | null {
   } catch {
     return null;
   }
+}
+
+const listeners = new Set<() => void>();
+const notify = () => listeners.forEach((l) => l());
+
+function subscribe(listener: () => void): () => void {
+  listeners.add(listener);
+  window.addEventListener("storage", listener); // signed in or out in another tab
+  return () => {
+    listeners.delete(listener);
+    window.removeEventListener("storage", listener);
+  };
+}
+
+/** What a page depends on: who is signed in and what they may do. Not the token: renewing it must not reload a page. */
+function userSnapshot(): string {
+  const session = getSession();
+  return session ? JSON.stringify(session.user ?? {}) : "";
+}
+
+/** The session for rendering. It changes when the user or the permissions change, not when the token is renewed. */
+export function useSession(): Session | null {
+  const user = useSyncExternalStore(subscribe, userSnapshot);
+  return useMemo(() => (user ? getSession() : null), [user]);
+}
+
+/** Replaces part of the saved session, where it is kept: a renewed token, or fresh permissions from the server. */
+export function updateSession(change: Partial<Session>): void {
+  try {
+    const store = localStorage.getItem(KEY) ? localStorage : sessionStorage;
+    const raw = store.getItem(KEY);
+    if (!raw) return;
+    store.setItem(KEY, JSON.stringify({ ...(JSON.parse(raw) as Session), ...change }));
+  } catch {
+    /* storage unavailable */
+  }
+  notify();
 }
 
 /** Sign out: removes the session and anything kept for the signed-in user (the Ask Wethaq conversation). */
@@ -69,6 +120,8 @@ export function clearSession(): void {
   } catch {
     /* storage unavailable */
   }
+  // Not during a render that is only reading the session.
+  queueMicrotask(notify);
 }
 
 /** Saves the session after sign-in. "Remember me" keeps it across browser restarts (localStorage); otherwise it lasts for the tab (sessionStorage). */
@@ -80,4 +133,5 @@ export function saveSession(session: Session, remember: boolean): void {
   } catch {
     /* storage unavailable */
   }
+  notify();
 }
