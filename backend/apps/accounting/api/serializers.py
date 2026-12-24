@@ -64,6 +64,41 @@ class JournalItemLineSerializer(serializers.ModelSerializer):
         read_only_fields = fields
 
 
+class JournalEntryListSerializer(serializers.ModelSerializer):
+    description = serializers.CharField(source="notes", read_only=True)
+    journal = JournalBasicSerializer(read_only=True)
+    # Debit and credit are equal on a posted entry; annotated by the view.
+    total_debit = serializers.DecimalField(source="debit_sum", max_digits=20, decimal_places=2, read_only=True)
+    total_credit = serializers.DecimalField(source="credit_sum", max_digits=20, decimal_places=2, read_only=True)
+
+    class Meta:
+        model = JournalEntry
+        fields = [
+            "id",
+            "entry_number",
+            "date",
+            "status",
+            "reference",
+            "description",
+            "branch",
+            "journal",
+            "total_debit",
+            "total_credit",
+        ]
+        read_only_fields = fields
+
+
+class JournalEntryFilterSerializer(serializers.Serializer):
+    """Query parameters of the journal entry list."""
+
+    date_from = serializers.DateField(required=False)
+    date_to = serializers.DateField(required=False)
+    status = serializers.ChoiceField(choices=JournalEntry.STATUS_CHOICES, required=False)
+    journal_type = serializers.ChoiceField(choices=Journal.JOURNAL_TYPES, required=False)
+    branch = serializers.UUIDField(required=False)
+    search = serializers.CharField(required=False, help_text="Part of the entry number or the reference.")
+
+
 class JournalEntryDetailSerializer(serializers.ModelSerializer):
     description = serializers.CharField(source="notes", read_only=True)
     journal = JournalBasicSerializer(read_only=True)

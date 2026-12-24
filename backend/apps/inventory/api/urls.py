@@ -6,6 +6,7 @@ from .views.reports import (
     WarehouseBalanceReportAPIView,
 )
 from .views import (
+    CategoryViewSet,
     ProductViewSet,
     UnitViewSet,
     WarehouseViewSet,
@@ -16,6 +17,7 @@ from .views import (
 
 router = DefaultRouter()
 router.register("units", UnitViewSet, basename="units")
+router.register("categories", CategoryViewSet, basename="categories")
 router.register("products", ProductViewSet, basename="products")
 router.register("warehouses", WarehouseViewSet, basename="warehouses")
 router.register("stock-transactions", StockTransactionViewSet, basename="stock-transactions")

@@ -1,7 +1,7 @@
 from decimal import Decimal
 
 from django.core.exceptions import ValidationError as DjangoValidationError
-from django.db.models import DecimalField, Q, Sum, Value
+from django.db.models import DecimalField, OuterRef, Q, Subquery, Sum, Value
 from django.db.models.functions import Coalesce
 
 from rest_framework import mixins, serializers, status, viewsets
@@ -18,10 +18,11 @@ from drf_spectacular.utils import (
 )
 
 from apps.accounting.models.account import Account
-from apps.accounting.models.entry import JournalEntry
+from apps.accounting.models.entry import JournalEntry, JournalItem
 from apps.accounting.models.payment import Payment
 from apps.accounting.services.payment_allocation_service import PaymentAllocationService
 from apps.accounting.services.payment_service import PaymentService
+from apps.core.api.pagination import DefaultPagination
 from apps.users.api.permissions import (
     CanAllocatePayment,
     CanCancelPayment,
@@ -34,6 +35,8 @@ from apps.users.roles import has_company_wide_access, scope_queryset_to_user_bra
 from .serializers import (
     AccountLookupSerializer,
     JournalEntryDetailSerializer,
+    JournalEntryFilterSerializer,
+    JournalEntryListSerializer,
     PaymentAllocationRequestSerializer,
     PaymentAllocationSerializer,
     PaymentSerializer,
@@ -101,7 +104,30 @@ class AccountLookupViewSet(viewsets.ReadOnlyModelViewSet):
         return qs
 
 
+def _entry_total(column):
+    """Sum of a column over the lines of each entry, without joining them to the list query."""
+    total = (
+        JournalItem.objects.filter(entry=OuterRef("pk"))
+        .order_by()
+        .values("entry")
+        .annotate(total=Sum(column))
+        .values("total")
+    )
+    money = DecimalField(max_digits=20, decimal_places=2)
+    return Coalesce(Subquery(total, output_field=money), Value(Decimal("0.00")), output_field=money)
+
+
 @extend_schema_view(
+    list=extend_schema(
+        summary="List journal entries",
+        description=(
+            "Journal entries of the user's company and branch scope, newest first, in pages "
+            "(`page`, `page_size` up to 100). The lines are in the detail endpoint."
+        ),
+        tags=["Journal Entries"],
+        parameters=[JournalEntryFilterSerializer],
+        responses={200: JournalEntryListSerializer(many=True)},
+    ),
     retrieve=extend_schema(
         summary="Retrieve journal entry details",
         description=(
@@ -112,10 +138,31 @@ class AccountLookupViewSet(viewsets.ReadOnlyModelViewSet):
         responses={200: JournalEntryDetailSerializer},
     ),
 )
-class JournalEntryViewSet(mixins.RetrieveModelMixin, viewsets.GenericViewSet):
-    serializer_class = JournalEntryDetailSerializer
+class JournalEntryViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, viewsets.GenericViewSet):
+    pagination_class = DefaultPagination
     permission_classes = [IsAuthenticated]
     erp_resource = "accounting.journal_entry"
+
+    def get_serializer_class(self):
+        return JournalEntryListSerializer if self.action == "list" else JournalEntryDetailSerializer
+
+    def filter_list(self, qs):
+        params = JournalEntryFilterSerializer(data=self.request.query_params)
+        params.is_valid(raise_exception=True)
+        f = params.validated_data
+
+        for name, lookup in {
+            "date_from": "date__gte",
+            "date_to": "date__lte",
+            "status": "status",
+            "journal_type": "journal__type",
+            "branch": "branch",
+        }.items():
+            if name in f:
+                qs = qs.filter(**{lookup: f[name]})
+        if "search" in f:
+            qs = qs.filter(Q(entry_number__icontains=f["search"]) | Q(reference__icontains=f["search"]))
+        return qs.order_by("-date", "-entry_number", "-id")
 
     def get_permissions(self):
         return [
@@ -137,8 +184,11 @@ class JournalEntryViewSet(mixins.RetrieveModelMixin, viewsets.GenericViewSet):
                 company=user.company,
             )
             .select_related("journal")
-            .prefetch_related("items__account", "items__partner")
         )
+        if self.action == "list":
+            qs = self.filter_list(qs).annotate(debit_sum=_entry_total("debit"), credit_sum=_entry_total("credit"))
+        else:
+            qs = qs.prefetch_related("items__account", "items__partner")
         # Entries carry their branch (F-02), reversal entries included; the
         # source-document paths still cover entries without one.
         return scope_queryset_to_user_branch(

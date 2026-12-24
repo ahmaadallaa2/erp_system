@@ -9,12 +9,13 @@ from drf_spectacular.utils import (
     OpenApiTypes,
 )
 
+from apps.inventory.models.category import Category
 from apps.inventory.models.product import Product
 from apps.inventory.models.unit import Unit
 from apps.inventory.models.warehouse import Warehouse
 from apps.users.api.permissions import HasERPResourcePermission, IsCompanyMember
 from apps.users.roles import user_can_access_branch_id
-from ..serializers import ProductSerializer, UnitSerializer, WarehouseSerializer
+from ..serializers import CategorySerializer, ProductSerializer, UnitSerializer, WarehouseSerializer
 
 
 @extend_schema_view(
@@ -77,6 +78,60 @@ class UnitViewSet(viewsets.ModelViewSet):
             qs = qs.filter(name__icontains=search)
 
         return qs
+
+
+@extend_schema_view(
+    list=extend_schema(
+        summary="List product categories",
+        description="Categories of the user's company. `parent` builds the tree; it is null at the top level.",
+        tags=["Inventory - Master Data"],
+        parameters=[
+            OpenApiParameter(
+                name="search",
+                type=OpenApiTypes.STR,
+                location=OpenApiParameter.QUERY,
+                required=False,
+                description="Search by category name.",
+            ),
+        ],
+    ),
+    retrieve=extend_schema(summary="Retrieve product category", tags=["Inventory - Master Data"]),
+    create=extend_schema(summary="Create product category", tags=["Inventory - Master Data"]),
+    update=extend_schema(summary="Update product category", tags=["Inventory - Master Data"]),
+    partial_update=extend_schema(summary="Partially update product category", tags=["Inventory - Master Data"]),
+    destroy=extend_schema(
+        summary="Delete product category",
+        description="Refused while the category still has products or subcategories.",
+        tags=["Inventory - Master Data"],
+    ),
+)
+class CategoryViewSet(viewsets.ModelViewSet):
+    serializer_class = CategorySerializer
+    permission_classes = [IsAuthenticated]
+    erp_resource = "inventory.category"
+
+    def get_permissions(self):
+        return [permission() for permission in [IsAuthenticated, IsCompanyMember, HasERPResourcePermission]]
+
+    def get_queryset(self):
+        qs = Category.objects.filter(is_deleted=False, company=self.request.user.company).order_by("name")
+
+        search = self.request.query_params.get("search")
+        if search:
+            qs = qs.filter(name__icontains=search)
+
+        return qs
+
+    def perform_create(self, serializer):
+        serializer.save(company=self.request.user.company)
+
+    def perform_destroy(self, instance):
+        # The delete is a soft one, so the database does not clear these links.
+        if Product.objects.filter(category=instance, is_deleted=False).exists():
+            raise ValidationError("The category still has products. Move them to another category first.")
+        if Category.objects.filter(parent=instance, is_deleted=False).exists():
+            raise ValidationError("The category still has subcategories. Move or delete them first.")
+        instance.delete()
 
 
 @extend_schema_view(

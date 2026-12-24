@@ -32,6 +32,8 @@ PARTNERS = "/api/partners/partners/"
 PRODUCTS = "/api/inventory/products/"
 WAREHOUSES = "/api/inventory/warehouses/"
 UNITS = "/api/inventory/units/"
+CATEGORIES = "/api/inventory/categories/"
+BRANCHES = "/api/branches/"
 STOCK = "/api/inventory/stock-transactions/"
 STOCK_LINES = "/api/inventory/stock-movements/"
 SALES = "/api/sales/invoices/"
@@ -40,9 +42,9 @@ PURCHASES = "/api/purchases/invoices/"
 PURCHASE_LINES = "/api/purchases/invoice-items/"
 PAYMENTS = "/api/accounting/payments/"
 
-MASTER_DATA = {PARTNERS, PRODUCTS, WAREHOUSES, UNITS}
+MASTER_DATA = {PARTNERS, PRODUCTS, WAREHOUSES, UNITS, CATEGORIES}
 DOCUMENTS = {STOCK, STOCK_LINES, SALES, SALES_LINES, PURCHASES, PURCHASE_LINES, PAYMENTS}
-ALL = MASTER_DATA | DOCUMENTS
+ALL = MASTER_DATA | DOCUMENTS | {BRANCHES}
 
 # Written out by hand, not derived from roles.py: a change of the mapping must be a decision.
 CREATE_AND_EDIT = {
@@ -53,7 +55,7 @@ CREATE_AND_EDIT = {
     ROLE_PURCHASE_USER: {PARTNERS, PURCHASES, PURCHASE_LINES},
     ROLE_PURCHASE_MANAGER: {PARTNERS, PURCHASES, PURCHASE_LINES},
     ROLE_INVENTORY_USER: {STOCK, STOCK_LINES},
-    ROLE_INVENTORY_MANAGER: {PRODUCTS, WAREHOUSES, UNITS, STOCK, STOCK_LINES},
+    ROLE_INVENTORY_MANAGER: {PRODUCTS, WAREHOUSES, UNITS, CATEGORIES, STOCK, STOCK_LINES},
     ROLE_ACCOUNTANT: {PAYMENTS},
     ROLE_ACCOUNTING_MANAGER: {PAYMENTS},
     ROLE_AUDITOR: set(),
@@ -92,7 +94,10 @@ class APIWriteRolesTestCase(APITestCase):
                 self.assertEqual(self.is_refused("post", url), url not in create_and_edit, "create")
                 self.assertEqual(self.is_refused("patch", detail), url not in create_and_edit, "edit")
                 self.assertEqual(self.is_refused("put", detail), url not in create_and_edit, "replace")
-                self.assertEqual(self.is_refused("delete", detail), url not in delete, "delete")
+                if url == BRANCHES:  # closed, never deleted
+                    self.assertIn(self.client.delete(detail).status_code, {403, 405})
+                else:
+                    self.assertEqual(self.is_refused("delete", detail), url not in delete, "delete")
 
     def test_every_role(self):
         self.assertEqual(set(CREATE_AND_EDIT), set(SYSTEM_ROLES))
