@@ -34,6 +34,11 @@ class SalesInvoiceItemSerializer(serializers.ModelSerializer):
                 "Selected invoice does not belong to the user's company."
             )
 
+        if not user_can_access_branch_id(user, value.branch_id):
+            raise serializers.ValidationError(
+                "Selected invoice is outside the user's branch access."
+            )
+
         if value.status != "draft":
             raise serializers.ValidationError(
                 "Items can only be added to draft invoices."
