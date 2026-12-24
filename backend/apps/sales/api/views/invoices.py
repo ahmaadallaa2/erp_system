@@ -62,6 +62,7 @@ ORDERING = {
                 required=False,
                 description="Filter invoices by customer ID.",
             ),
+            lists.UNPAID_PARAMETER,
             OpenApiParameter(
                 name="date_from",
                 type=OpenApiTypes.DATE,
@@ -141,6 +142,9 @@ class SalesInvoiceViewSet(viewsets.ModelViewSet):
         if chosen and self.action != "summary":
             qs = qs.filter(status__in=chosen)
 
+        if params.get("unpaid") == "true":
+            qs = lists.unpaid(qs)
+
         qs = lists.search(qs, params.get("search"), "invoice_number", "customer__name")
 
         customer_id = self.request.query_params.get("customer")
@@ -157,9 +161,10 @@ class SalesInvoiceViewSet(viewsets.ModelViewSet):
 
         if self.action == "list":
             qs = lists.order(qs, params.get("ordering"), ORDERING)
-            qs = qs.prefetch_related("items")  # one query for all lines, not one per invoice
         if self.action != "summary":
-            qs = qs.select_related("customer")
+            qs = qs.select_related("customer", "branch", "warehouse")
+            # One query for the lines of all invoices, with the names they show.
+            qs = qs.prefetch_related("items__product__unit")
 
         return qs
 

@@ -7,12 +7,22 @@ from apps.users.roles import user_can_access_branch_id
 
 
 class PurchaseInvoiceItemSerializer(serializers.ModelSerializer):
+    # The names belong to the document: a role that reads invoices but not products (accounting) needs them.
+    product_name = serializers.CharField(source="product.name", read_only=True)
+    product_sku = serializers.CharField(source="product.sku", read_only=True)
+    product_type = serializers.CharField(source="product.product_type", read_only=True)
+    unit_name = serializers.CharField(source="product.unit.name", read_only=True)
+
     class Meta:
         model = PurchaseInvoiceItem
         fields = [
             "id",
             "invoice",
             "product",
+            "product_name",
+            "product_sku",
+            "product_type",
+            "unit_name",
             "quantity",
             "unit_price",
             "line_total",
@@ -63,6 +73,8 @@ class PurchaseInvoiceItemSerializer(serializers.ModelSerializer):
 class PurchaseInvoiceSerializer(DocumentBranchMixin, serializers.ModelSerializer):
     items = PurchaseInvoiceItemSerializer(many=True, read_only=True)
     supplier_name = serializers.CharField(source="supplier.name", read_only=True)
+    branch_name = serializers.CharField(source="branch.name", read_only=True)
+    warehouse_name = serializers.CharField(source="warehouse.name", read_only=True, default=None)
     journal_entry_id = serializers.UUIDField(read_only=True)
     amount_due = serializers.DecimalField(max_digits=12, decimal_places=2, read_only=True)
     payment_status = serializers.CharField(read_only=True)
@@ -74,9 +86,11 @@ class PurchaseInvoiceSerializer(DocumentBranchMixin, serializers.ModelSerializer
             "company",
             "invoice_number",
             "branch",
+            "branch_name",
             "supplier",
             "supplier_name",
             "warehouse",
+            "warehouse_name",
             "status",
             "invoice_date",
             "vendor_bill_number",

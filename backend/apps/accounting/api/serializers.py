@@ -1,5 +1,6 @@
 from decimal import Decimal
 
+from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
 from apps.accounting.models.entry import JournalEntry, JournalItem
@@ -26,6 +27,12 @@ class AccountLookupSerializer(serializers.ModelSerializer):
             "is_postable",
             "is_active",
         ]
+        read_only_fields = fields
+
+
+class AccountTreeSerializer(AccountLookupSerializer):
+    class Meta(AccountLookupSerializer.Meta):
+        fields = [*AccountLookupSerializer.Meta.fields, "parent"]
         read_only_fields = fields
 
 
@@ -99,6 +106,11 @@ class JournalEntryFilterSerializer(serializers.Serializer):
     search = serializers.CharField(required=False, help_text="Part of the entry number or the reference.")
 
 
+class JournalEntrySourceSerializer(serializers.Serializer):
+    type = serializers.ChoiceField(choices=["sales_invoice", "purchase_invoice", "payment"])
+    id = serializers.UUIDField()
+
+
 class JournalEntryDetailSerializer(serializers.ModelSerializer):
     description = serializers.CharField(source="notes", read_only=True)
     journal = JournalBasicSerializer(read_only=True)
@@ -113,6 +125,7 @@ class JournalEntryDetailSerializer(serializers.ModelSerializer):
         read_only=True,
     )
     items = JournalItemLineSerializer(many=True, read_only=True)
+    source = serializers.SerializerMethodField(help_text="The document that created the entry, or null.")
 
     class Meta:
         model = JournalEntry
@@ -128,12 +141,25 @@ class JournalEntryDetailSerializer(serializers.ModelSerializer):
             "total_debit",
             "total_credit",
             "items",
+            "source",
         ]
         read_only_fields = fields
+
+    @extend_schema_field(JournalEntrySourceSerializer(allow_null=True))
+    def get_source(self, entry):
+        # Numbers repeat across branches, so the reference alone does not name one document.
+        for kind in ("sales_invoice", "purchase_invoice", "linked_payment"):
+            document = getattr(entry, kind, None)
+            if document is not None:
+                return {"type": kind.removeprefix("linked_"), "id": str(document.pk)}
+        return None
 
 
 class PaymentSerializer(DocumentBranchMixin, serializers.ModelSerializer):
     journal_entry_id = serializers.UUIDField(read_only=True)
+    partner_name = serializers.CharField(source="partner.name", read_only=True)
+    branch_name = serializers.CharField(source="branch.name", read_only=True)
+    account_name = serializers.CharField(source="account.name", read_only=True)
     allocated_amount = serializers.DecimalField(max_digits=12, decimal_places=2, read_only=True)
     unallocated_amount = serializers.DecimalField(max_digits=12, decimal_places=2, read_only=True)
 
@@ -143,11 +169,14 @@ class PaymentSerializer(DocumentBranchMixin, serializers.ModelSerializer):
             "id",
             "company",
             "branch",
+            "branch_name",
             "voucher_number",
             "partner",
+            "partner_name",
             "payment_type",
             "payment_method",
             "account",
+            "account_name",
             "amount",
             "allocated_amount",
             "unallocated_amount",

@@ -58,6 +58,24 @@ SEARCH_PARAMETER = OpenApiParameter(
 )
 
 
+UNPAID_PARAMETER = OpenApiParameter(
+    "unpaid", bool, description="`true`: posted invoices that still have an amount due."
+)
+
+
+def unpaid(queryset):
+    """Posted invoices that a payment can still be allocated to."""
+    return queryset.filter(status="posted", amount_paid__lt=F("total_amount"))
+
+
+def active(queryset, value):
+    """`is_active=true` or `false`; anything else keeps every record."""
+    return queryset.filter(is_active=value == "true") if value in ("true", "false") else queryset
+
+
+ACTIVE_PARAMETER = OpenApiParameter("is_active", bool, description="Only active (or only inactive) records.")
+
+
 def ordering_parameter(allowed):
     return OpenApiParameter(
         "ordering", str, enum=[sign + name for name in allowed for sign in ("", "-")], description="`-` is descending."

@@ -13,6 +13,7 @@ from apps.inventory.models.category import Category
 from apps.inventory.models.product import Product
 from apps.inventory.models.unit import Unit
 from apps.inventory.models.warehouse import Warehouse
+from apps.core.api import lists
 from apps.core.api.pagination import OptionalPagination
 from apps.users.api.permissions import HasERPResourcePermission, IsCompanyMember
 from apps.users.roles import user_can_access_branch_id
@@ -161,8 +162,9 @@ class CategoryViewSet(viewsets.ModelViewSet):
                 type=OpenApiTypes.STR,
                 location=OpenApiParameter.QUERY,
                 required=False,
-                description="Search by product name.",
+                description="Search by product name, SKU or barcode.",
             ),
+            lists.ACTIVE_PARAMETER,
         ],
     ),
     retrieve=extend_schema(
@@ -216,11 +218,8 @@ class ProductViewSet(viewsets.ModelViewSet):
         if category_id:
             qs = qs.filter(category_id=category_id)
 
-        search = self.request.query_params.get("search")
-        if search:
-            qs = qs.filter(name__icontains=search)
-
-        return qs
+        qs = lists.active(qs, self.request.query_params.get("is_active"))
+        return lists.search(qs, self.request.query_params.get("search"), "name", "sku", "barcode")
 
     def perform_create(self, serializer):
         user = self.request.user
