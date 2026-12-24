@@ -19,7 +19,7 @@ from apps.users.api.permissions import (
     CanCancelSalesInvoice,
     CanPostSalesInvoice,
     HasBranchAccess,
-    HasERPWritePermission,
+    HasERPResourcePermission,
     IsCompanyMember,
 )
 from apps.users.roles import scope_queryset_to_user_branch
@@ -105,7 +105,7 @@ class SalesInvoiceViewSet(viewsets.ModelViewSet):
             IsAuthenticated,
             IsCompanyMember,
             HasBranchAccess,
-            HasERPWritePermission,
+            HasERPResourcePermission,
         ]
         if self.action == "post_invoice":
             permission_classes.append(CanPostSalesInvoice)
@@ -272,7 +272,7 @@ class SalesInvoiceItemViewSet(viewsets.ModelViewSet):
                 IsAuthenticated,
                 IsCompanyMember,
                 HasBranchAccess,
-                HasERPWritePermission,
+                HasERPResourcePermission,
             ]
         ]
 

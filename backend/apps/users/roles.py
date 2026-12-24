@@ -139,9 +139,8 @@ _AI_USER_PERMS = (
     | _model_perms("ai_assistant", ("documentchunk",), VIEW)
 )
 
-# Django model permissions per role. They drive the admin site, and the add and
-# change entries also decide who may write through the API (WRITE_RESOURCES
-# below). No role gets delete or users/auth permissions in the admin: there,
+# Django model permissions per role. They drive the admin site and decide who
+# may read and write through the API (the resources below). No role gets delete or users/auth permissions in the admin: there,
 # deletion and user management stay with superusers.
 ROLE_MODEL_PERMISSIONS = {
     ROLE_COMPANY_ADMIN: (
@@ -205,6 +204,26 @@ DOCUMENT_RESOURCES = {
     "purchases.invoice": ("purchases", "purchaseinvoice"),
     "accounting.payment": ("accounting", "payment"),
 }
+
+READ_ONLY_RESOURCES = {
+    "inventory.stock_balance": ("inventory", "stockbalance"),
+    "accounting.account": ("accounting", "account"),
+    "accounting.journal_entry": ("accounting", "journalentry"),
+}
+
+for _resource, (_app, _model) in {**MASTER_DATA_RESOURCES, **DOCUMENT_RESOURCES, **READ_ONLY_RESOURCES}.items():
+    ROLE_ACTIONS[f"{_resource}.view"] = _roles_with(f"{_app}.view_{_model}")
+
+# Units are names every document needs ("Piece"), so every user reads them.
+ROLE_ACTIONS["inventory.unit.view"] = set(SYSTEM_ROLES)
+
+# The summary adds up sales, purchases, payments and stock in one answer.
+ROLE_ACTIONS["dashboard.summary.view"] = (
+    ROLE_ACTIONS["sales.invoice.view"]
+    & ROLE_ACTIONS["purchases.invoice.view"]
+    & ROLE_ACTIONS["accounting.payment.view"]
+    & ROLE_ACTIONS["inventory.stock_balance.view"]
+)
 
 for _resource, (_app, _model) in {**MASTER_DATA_RESOURCES, **DOCUMENT_RESOURCES}.items():
     ROLE_ACTIONS[f"{_resource}.create"] = _roles_with(f"{_app}.add_{_model}")

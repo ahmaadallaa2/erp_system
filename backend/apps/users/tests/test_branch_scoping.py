@@ -14,7 +14,9 @@ from apps.sales.models.sales_invoice import SalesInvoice
 from apps.users.models import User
 from apps.users.roles import (
     ROLE_ACCOUNTANT,
+    ROLE_BRANCH_MANAGER,
     ROLE_COMPANY_ADMIN,
+    ROLE_INVENTORY_USER,
     ROLE_SALES_MANAGER,
     assign_role,
 )
@@ -35,6 +37,7 @@ class BranchScopingAPITestCase(APITestCase):
             branch=self.branch,
         )
         assign_role(self.user, ROLE_SALES_MANAGER)
+        assign_role(self.user, ROLE_BRANCH_MANAGER)
 
         self.company_user = User.objects.create_user(
             email="company@example.com",
@@ -242,6 +245,7 @@ class BranchScopingAPITestCase(APITestCase):
             full_name="No Branch",
             company=self.company,
         )
+        assign_role(unassigned, ROLE_INVENTORY_USER)
         urls = (
             "/api/inventory/reports/warehouse-balances/",
             "/api/inventory/reports/product-movements/",

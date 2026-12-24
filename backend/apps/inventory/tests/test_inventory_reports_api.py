@@ -14,6 +14,7 @@ from apps.inventory.models import (
     Warehouse,
 )
 from apps.users.models import User
+from apps.users.roles import ROLE_INVENTORY_USER, assign_role
 
 
 class ProductMovementHistoryReportAPITestCase(APITestCase):
@@ -33,6 +34,7 @@ class ProductMovementHistoryReportAPITestCase(APITestCase):
             company=self.company,
             branch=self.branch,
         )
+        assign_role(self.user, ROLE_INVENTORY_USER)
 
         self.unit = Unit.objects.create(name="Piece", short_name="PCS")
         self.category = Category.objects.create(company=self.company, name="Main")
@@ -320,6 +322,7 @@ class WarehouseBalanceReportAPITestCase(APITestCase):
             company=self.company,
             branch=self.branch,
         )
+        assign_role(self.user, ROLE_INVENTORY_USER)
 
         self.unit = Unit.objects.create(name="Piece", short_name="PCS")
         self.category = Category.objects.create(company=self.company, name="Main")

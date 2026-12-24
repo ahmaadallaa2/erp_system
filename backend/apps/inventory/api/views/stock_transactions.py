@@ -18,7 +18,7 @@ from apps.inventory.services.stock_service import StockService
 from apps.users.api.permissions import (
     CanPostStockTransaction,
     HasBranchAccess,
-    HasERPWritePermission,
+    HasERPResourcePermission,
     IsCompanyMember,
 )
 from apps.users.roles import scope_queryset_to_user_branch
@@ -86,7 +86,7 @@ class StockTransactionViewSet(viewsets.ModelViewSet):
             IsAuthenticated,
             IsCompanyMember,
             HasBranchAccess,
-            HasERPWritePermission,
+            HasERPResourcePermission,
         ]
         if self.action == "post_transaction":
             permission_classes.append(CanPostStockTransaction)
@@ -216,7 +216,7 @@ class StockMovementViewSet(viewsets.ModelViewSet):
                 IsAuthenticated,
                 IsCompanyMember,
                 HasBranchAccess,
-                HasERPWritePermission,
+                HasERPResourcePermission,
             ]
         ]
 

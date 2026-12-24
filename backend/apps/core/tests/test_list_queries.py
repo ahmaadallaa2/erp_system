@@ -13,6 +13,7 @@ from apps.purchases.models.purchase_invoice import PurchaseInvoice
 from apps.purchases.models.purchase_invoice_item import PurchaseInvoiceItem
 from apps.sales.models import SalesInvoice, SalesInvoiceItem
 from apps.users.models import User
+from apps.users.roles import ROLE_BRANCH_MANAGER, assign_role
 
 
 class DocumentListQueriesTestCase(APITestCase):
@@ -30,15 +31,15 @@ class DocumentListQueriesTestCase(APITestCase):
         )
         self.warehouse = Warehouse.objects.create(company=self.company, branch=self.branch, name="Main")
         self.partner = Partner.objects.create(company=self.company, partner_type="both", name="Partner")
-        self.client.force_authenticate(
-            User.objects.create_user(
-                email="user@example.com",
-                password="password",
-                full_name="User",
-                company=self.company,
-                branch=self.branch,
-            )
+        user = User.objects.create_user(
+            email="user@example.com",
+            password="password",
+            full_name="User",
+            company=self.company,
+            branch=self.branch,
         )
+        assign_role(user, ROLE_BRANCH_MANAGER)
+        self.client.force_authenticate(user)
 
     def add_sales_invoice(self):
         invoice = SalesInvoice.objects.create(

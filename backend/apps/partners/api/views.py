@@ -12,7 +12,7 @@ from drf_spectacular.utils import (
 )
 
 from apps.partners.models import Partner
-from apps.users.api.permissions import HasERPWritePermission, IsCompanyMember
+from apps.users.api.permissions import HasERPResourcePermission, IsCompanyMember
 from .serializers import PartnerSerializer
 
 
@@ -77,7 +77,7 @@ class PartnerViewSet(viewsets.ModelViewSet):
     erp_resource = "partners.partner"
 
     def get_permissions(self):
-        return [permission() for permission in [IsAuthenticated, IsCompanyMember, HasERPWritePermission]]
+        return [permission() for permission in [IsAuthenticated, IsCompanyMember, HasERPResourcePermission]]
 
     def get_queryset(self):
         user = self.request.user
