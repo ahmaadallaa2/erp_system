@@ -106,6 +106,9 @@ class StockTransactionViewSet(viewsets.ModelViewSet):
         if status_param:
             qs = qs.filter(status=status_param)
 
+        if self.action == "list":
+            qs = qs.prefetch_related("items")  # one query for all lines, not one per transaction
+
         return qs
 
     def perform_create(self, serializer):
