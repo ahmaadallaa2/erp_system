@@ -190,6 +190,8 @@ class PurchaseInvoiceViewSet(viewsets.ModelViewSet):
             PurchaseService.post_invoice(invoice, user=request.user)
         except ValueError as exc:
             raise ValidationError(str(exc))
+        except DjangoValidationError as exc:
+            raise ValidationError(exc.messages)
 
         invoice.refresh_from_db()
         serializer = self.get_serializer(invoice)
