@@ -136,4 +136,4 @@ class DocumentBranchAPITestCase(APITestCase):
 
                 self.assertEqual(response.status_code, status.HTTP_200_OK)
                 self.assertEqual({row["id"] for row in response.data}, {str(pk) for pk in branches})
-        self.assertEqual(self.client.post(BRANCHES, {}).status_code, status.HTTP_405_METHOD_NOT_ALLOWED)
+        self.assertEqual(self.client.post(BRANCHES, {}).status_code, status.HTTP_403_FORBIDDEN)

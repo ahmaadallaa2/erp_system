@@ -64,6 +64,15 @@ class Category(SoftDeleteModel):
             if self.parent.company_id != self.company_id:
                 raise ValidationError(_("التصنيف الأب يجب أن يتبع نفس الشركة."))
 
+            # A loop would never end when the full path is built (__str__).
+            seen = set()
+            ancestor = self.parent
+            while ancestor is not None and ancestor.pk not in seen:
+                if ancestor.pk == self.pk:
+                    raise ValidationError(_("لا يمكن أن يكون التصنيف تابعًا لأحد فروعه."))
+                seen.add(ancestor.pk)
+                ancestor = ancestor.parent
+
     def save(self, *args, **kwargs):
         self.full_clean()
         super().save(*args, **kwargs)

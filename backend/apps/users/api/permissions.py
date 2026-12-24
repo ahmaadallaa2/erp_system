@@ -135,6 +135,14 @@ class CanViewStockTransactions(HasERPActionPermission):
     action = "inventory.stock_transaction.view"
 
 
+class CanViewCompany(HasERPActionPermission):
+    action = "core.company.view"
+
+
+class CanEditCompany(HasERPActionPermission):
+    action = "core.company.edit"
+
+
 class CanViewDashboardSummary(HasERPActionPermission):
     action = "dashboard.summary.view"
 

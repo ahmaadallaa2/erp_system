@@ -197,6 +197,8 @@ MASTER_DATA_RESOURCES = {
     "inventory.product": ("inventory", "product"),
     "inventory.warehouse": ("inventory", "warehouse"),
     "inventory.unit": ("inventory", "unit"),
+    "inventory.category": ("inventory", "category"),
+    "core.branch": ("core", "branch"),
 }
 DOCUMENT_RESOURCES = {
     "inventory.stock_transaction": ("inventory", "stocktransaction"),
@@ -209,6 +211,7 @@ READ_ONLY_RESOURCES = {
     "inventory.stock_balance": ("inventory", "stockbalance"),
     "accounting.account": ("accounting", "account"),
     "accounting.journal_entry": ("accounting", "journalentry"),
+    "core.company": ("core", "company"),
 }
 
 for _resource, (_app, _model) in {**MASTER_DATA_RESOURCES, **DOCUMENT_RESOURCES, **READ_ONLY_RESOURCES}.items():
@@ -216,6 +219,12 @@ for _resource, (_app, _model) in {**MASTER_DATA_RESOURCES, **DOCUMENT_RESOURCES,
 
 # Units are names every document needs ("Piece"), so every user reads them.
 ROLE_ACTIONS["inventory.unit.view"] = set(SYSTEM_ROLES)
+
+# Every company user reads the branches of their scope, to pick one for a document.
+ROLE_ACTIONS["core.branch.view"] = set(SYSTEM_ROLES)
+
+# Products carry their category, so whoever reads products reads the category names.
+ROLE_ACTIONS["inventory.category.view"] = set(ROLE_ACTIONS["inventory.product.view"])
 
 # The summary adds up sales, purchases, payments and stock in one answer.
 ROLE_ACTIONS["dashboard.summary.view"] = (
@@ -236,9 +245,17 @@ for _resource, (_app, _model) in {**MASTER_DATA_RESOURCES, **DOCUMENT_RESOURCES}
         else {ROLE_COMPANY_ADMIN}
     )
 
-# Units are shared by all companies, so no company role may delete one.
-SYSTEM_ADMIN_ACTIONS = {"inventory.unit.delete"}
-ROLE_ACTIONS["inventory.unit.delete"] = set()
+# Units are shared by all companies, so no company role may delete one. A
+# company's legal identity (name, tax number, commercial record) is set by
+# whoever runs the system. Branches are closed, never deleted.
+SYSTEM_ADMIN_ACTIONS = {"inventory.unit.delete", "core.company.edit_legal"}
+for _action in SYSTEM_ADMIN_ACTIONS:
+    ROLE_ACTIONS[_action] = set()
+del ROLE_ACTIONS["core.branch.delete"]
+
+# The contact details only, through the API. The admin site has no such split,
+# so ROLE_MODEL_PERMISSIONS keeps the company admin on "view" there.
+ROLE_ACTIONS["core.company.edit"] = {ROLE_COMPANY_ADMIN}
 
 
 def sync_role_groups(app_label=None, using=DEFAULT_DB_ALIAS, apps=global_apps):

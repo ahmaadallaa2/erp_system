@@ -30,6 +30,7 @@ PARTNERS = {
 }
 STOCK_LOOKUP = {
     "/api/inventory/products/",
+    "/api/inventory/categories/",
     "/api/inventory/warehouses/",
     "/api/inventory/stock-balances/",
     "/api/inventory/reports/warehouse-balances/",
@@ -44,16 +45,18 @@ PURCHASES = {"/api/purchases/invoices/", "/api/purchases/invoice-items/"}
 ACCOUNTING = {
     "/api/accounting/payments/",
     "/api/accounting/accounts/",
+    "/api/accounting/journal-entries/",
     f"/api/accounting/journal-entries/{uuid4()}/",
 }
 SUMMARY = {"/api/dashboard/summary/"}
+COMPANY = {"/api/company/"}
 OPEN = {"/api/dashboard/", "/api/branches/", "/api/inventory/units/", "/api/auth/me/"}
-ALL = PARTNERS | STOCK_LOOKUP | STOCK_DOCUMENTS | SALES | PURCHASES | ACCOUNTING | SUMMARY
+ALL = PARTNERS | STOCK_LOOKUP | STOCK_DOCUMENTS | SALES | PURCHASES | ACCOUNTING | SUMMARY | COMPANY
 
 # Written out by hand, not derived from roles.py: a change of the mapping must be a decision.
 READABLE = {
     ROLE_COMPANY_ADMIN: ALL,
-    ROLE_BRANCH_MANAGER: ALL,
+    ROLE_BRANCH_MANAGER: ALL - COMPANY,
     ROLE_AUDITOR: ALL,
     ROLE_SALES_USER: PARTNERS | STOCK_LOOKUP | SALES,
     ROLE_SALES_MANAGER: PARTNERS | STOCK_LOOKUP | SALES,

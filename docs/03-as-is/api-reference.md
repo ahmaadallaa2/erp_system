@@ -80,7 +80,8 @@ Roles: `CompanyAdmin`, `BranchManager`, `SalesUser`, `SalesManager`, `PurchaseUs
 | --- | --- |
 | Everything below | CompanyAdmin, BranchManager, Auditor |
 | Partners | sales, purchase and accounting roles |
-| Products, warehouses, stock balances | sales, purchase and inventory roles |
+| Products, categories, warehouses, stock balances | sales, purchase and inventory roles |
+| Company details | CompanyAdmin and Auditor only |
 | Stock transactions and movements | inventory roles |
 | Sales invoices | sales and accounting roles |
 | Purchase invoices | purchase and accounting roles |
@@ -93,7 +94,8 @@ Sales roles are SalesUser and SalesManager, and so on; accounting roles are Acco
 | Records | Allowed roles |
 | --- | --- |
 | Partners | CompanyAdmin, BranchManager, SalesUser, SalesManager, PurchaseUser, PurchaseManager |
-| Products, units, warehouses | CompanyAdmin, InventoryManager (warehouses: own branch only) |
+| Products, categories, units, warehouses | CompanyAdmin, InventoryManager (warehouses: own branch only) |
+| Branches | CompanyAdmin |
 | Stock transactions and their lines | CompanyAdmin, BranchManager, InventoryUser, InventoryManager |
 | Sales invoices and their lines | CompanyAdmin, BranchManager, SalesUser, SalesManager |
 | Purchase invoices and their lines | CompanyAdmin, BranchManager, PurchaseUser, PurchaseManager |
@@ -102,7 +104,7 @@ Sales roles are SalesUser and SalesManager, and so on; accounting roles are Acco
 **Delete**
 
 - Drafts of invoices, stock transactions and payments: the roles that can edit them.
-- Partners, products and warehouses: CompanyAdmin.
+- Partners, products, categories and warehouses: CompanyAdmin.
 - Units: system administrators only, because all companies share them.
 
 The rules come from `ROLE_MODEL_PERMISSIONS` in `users/roles.py`, which the admin site uses too. Login returns them as `permissions`, for example `sales.invoice.view`, `sales.invoice.create`, `partners.partner.edit`, `inventory.product.delete`.
@@ -267,7 +269,18 @@ All-time totals of posted documents in the user's company and branch scope. **Ro
 
 ### `GET /api/branches/`
 
-Branches the user can work in: every branch of the company for a company-wide user, otherwise the user's own. Row: `id`, `code`, `name`, `is_active`. Read-only. Any company user.
+Branches the user can work in: every branch of the company for a company-wide user, otherwise the user's own. Any company user.
+
+| Method | Path | Description |
+| --- | --- | --- |
+| GET / POST | `/api/branches/` | List / create. **Create:** CompanyAdmin. |
+| GET / PUT / PATCH | `/api/branches/{id}/` | Retrieve / update. **Update:** CompanyAdmin. |
+
+Fields: `name` (required), `address`, `phone`, `is_active`. Read-only: `id`, `code` (generated: `BR-`). There is no delete: `is_active: false` closes a branch, and new invoices and payments can no longer use it.
+
+### `GET`, `PATCH /api/company/`
+
+The signed-in user's own company: `id`, `name`, `tax_number`, `commercial_record`, `email`, `phone`, `website`, `address`. **Read:** CompanyAdmin, Auditor. **Update:** CompanyAdmin changes `email`, `phone`, `website` and `address`; changing `name`, `tax_number` or `commercial_record` needs a system administrator (`403`). The logo is managed in the admin.
 
 ---
 
@@ -299,6 +312,7 @@ Reading and writing need a [role](#roles-and-permissions); units are readable by
 | --- | --- | --- |
 | GET / POST | `/api/inventory/units/` | List (query: `search`) / create units. |
 | GET / PUT / PATCH / DELETE | `/api/inventory/units/{id}/` | Unit detail. |
+| GET / POST | `/api/inventory/categories/` | List (query: `search`) / create categories. `DELETE` on one is refused with `400` while it has products or subcategories. |
 | GET / POST | `/api/inventory/products/` | List (query: `category`, `product_type` = `storable`/`service`/`consumable`, `search`) / create products. |
 | GET / PUT / PATCH / DELETE | `/api/inventory/products/{id}/` | Product detail. |
 | GET / POST | `/api/inventory/warehouses/` | List (query: `branch`, `warehouse_type` = `main`/`sub`, `search`) / create warehouses. |
@@ -307,6 +321,7 @@ Reading and writing need a [role](#roles-and-permissions); units are readable by
 Key payloads:
 
 - **Unit:** `name` (required), `short_name` (required), `is_active`.
+- **Category:** `name` (required, unique under the same parent), `parent` (category UUID or null), `description`, `is_active`.
 - **Product:** `name` (required), `unit` (required UUID), `category`, `barcode`, `product_type` (default `storable`), `description`, `cost_price`, `sale_price`, `reorder_point`, `income_account`, `expense_account`, `is_active`. Read-only: `id`, `company`, `sku` (generated). `average_cost` is recalculated automatically when inbound stock is posted.
 - **Warehouse:** `name` (required), `branch` (required UUID; a branch user can only write warehouses of the own branch), `warehouse_type` (`main`/`sub`), `keeper` (user UUID), `address`, `is_active`. Read-only: `code`.
 
@@ -399,7 +414,11 @@ Row: `id`, `code`, `name`, `account_type`, `normal_balance` (`debit`/`credit`), 
 
 ### Journal entries
 
-`GET /api/accounting/journal-entries/{id}/` — one entry for drill-down from an invoice or payment (`journal_entry_id`). There is no list or create endpoint. Same roles as accounts.
+`GET /api/accounting/journal-entries/` — entries in the user's company and branch scope, newest first, **in pages**: `{"count", "next", "previous", "results"}`. Query: `page`, `page_size` (default 25, up to 100), `date_from`, `date_to`, `status` (`draft`, `posted`, `cancelled`), `journal_type` (`sale`, `purchase`, `cash`, `bank`, `general`), `branch`, `search` (entry number or reference). An invalid value returns `400`. Row: the fields of one entry below, without `items`.
+
+`GET /api/accounting/journal-entries/{id}/` — one entry with its lines, for drill-down from the list, an invoice or a payment (`journal_entry_id`).
+
+Entries are created by posting documents or in the admin; there is no create endpoint. Same roles as accounts.
 
 Response: `id`, `entry_number`, `date`, `status`, `reference`, `description`, `branch` (UUID, or `null` for a company-level entry), `journal` `{id, code, name, type}`, `total_debit`, `total_credit`, `items[]` `{id, account_id, account_code, account_name, partner_id, partner_name, debit, credit, description}`.
 
