@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent, type ReactNode } from "react";
-import { useNavigate, useSearchParams } from "react-router";
+import { useSearchParams } from "react-router";
 import { useI18n } from "../../lib/i18n";
+import { can, seesWholeCompany } from "../../lib/access";
 import type { Session } from "../../lib/session";
 import { Sidebar } from "../../components/Sidebar";
 import { PageTopbar } from "../../components/PageTopbar";
@@ -8,22 +9,22 @@ import { Select } from "../../components/Select";
 import { Money } from "../../components/Money";
 import { TabList } from "../../components/TabList";
 import { nextSort, sortRows, type SortState } from "../../components/SortHeader";
-import { navRoute } from "../../lib/routes";
 import { foldSearch } from "../../lib/format";
+import { PAGE_SIZE, useSettled } from "../../lib/paged";
 import { useRemote } from "../../lib/useRemote";
 import { FilterChip, StateCard } from "../invoices/components/InvoiceStates";
-import { Pager, paginate } from "../invoices/components/Pager";
+import { Pager, pageRange } from "../invoices/components/Pager";
 import { ResultStatus } from "../invoices/components/ResultStatus";
 import { AlertIcon, CloseIcon, DocIcon, SearchIcon } from "../invoices/components/icons";
 import iconInventory from "../ask-wethaq/assets/icon-inventory.svg";
 import { BalancesTable, MovementsTable, type BalanceSort, type MoveSort } from "./components/InventoryTables";
-import { loadInventory, type InventoryData } from "./inventoryApi";
-import { isLowStock, type Balance, type Movement } from "./inventoryData";
+import { loadInventory, loadMoves, type InventoryData, type MovesPage, type MovesQuery } from "./inventoryApi";
+import { isLowStock } from "./inventoryData";
 import "../invoices/invoices.css";
 import "./inventory.css";
 
 type Tab = "balances" | "moves";
-const NONE: InventoryData = { places: [], balances: [], moves: [] };
+const NONE: InventoryData = { places: [], balances: [] };
 const STOCK = ["in", "low", "out"] as const;
 const TYPES = ["in", "out", "transfer"] as const;
 const BALANCE_SORT: SortState<BalanceSort> = { key: "name", dir: "asc" };
@@ -32,26 +33,44 @@ const MOVE_SORT: SortState<MoveSort> = { key: "date", dir: "desc" };
 /** Inventory (Figma inventory_page): item balances and stock movements, in two tabs. */
 export function InventoryPage({ session }: { session: Session }) {
   const { t, lang } = useI18n();
-  const navigate = useNavigate();
   // The scope comes from the JWT: a user tied to one branch sees only it, so the branch filter is not shown.
-  const wholeCompany = !session.user?.branch_id;
+  const wholeCompany = seesWholeCompany(session);
 
   const access = session.access;
+  // Sales and purchase roles look up stock but do not read its movements: for them there is only the Balances tab.
+  const seesMoves = can(session.user, "inventory.stock_transaction.view");
   const load = useCallback(() => loadInventory(access), [access]);
-  const { status, data, reload } = useRemote(load, NONE);
+  const { status: baseStatus, data, reload: reloadBase } = useRemote(load, NONE);
   // Tab, search and status are in the address too, so the dashboard can open the low-stock list (/inventory?status=low).
   const [params, setParams] = useSearchParams();
-  const [tab, setTab] = useState<Tab>(() => (params.get("tab") === "moves" ? "moves" : "balances"));
+  const [tab, setTab] = useState<Tab>(() => (seesMoves && params.get("tab") === "moves" ? "moves" : "balances"));
   const [query, setQuery] = useState(() => params.get("q") ?? "");
   const [branch, setBranch] = useState("all"); // the id of a warehouse, or "all"
   // Stock status (balances) or movement type (movements).
   const [kind, setKind] = useState(() => {
     const k = params.get("status") ?? "";
-    return (params.get("tab") === "moves" ? (TYPES as readonly string[]) : (STOCK as readonly string[])).includes(k) ? k : "all";
+    return (seesMoves && params.get("tab") === "moves" ? (TYPES as readonly string[]) : (STOCK as readonly string[])).includes(k) ? k : "all";
   });
   const [balanceSort, setBalanceSort] = useState(BALANCE_SORT);
   const [moveSort, setMoveSort] = useState(MOVE_SORT);
   const [page, setPage] = useState(1);
+
+  // The movements are read page by page, and only while their tab is open.
+  const onMoves = tab === "moves";
+  const search = useSettled(query);
+  const movesQuery = useMemo<MovesQuery | null>(
+    () => (onMoves ? { search, type: kind as MovesQuery["type"], place: branch, sort: moveSort, page } : null),
+    [onMoves, search, kind, branch, moveSort, page]
+  );
+  const loadMovesPage = useCallback(async () => (movesQuery ? loadMoves(access, movesQuery) : null), [access, movesQuery]);
+  const moves = useRemote<MovesPage | null>(loadMovesPage, null, true);
+
+  // The warehouse names on the movements come with the balances, so both tabs wait for them.
+  const status = baseStatus !== "ready" || !onMoves ? baseStatus : moves.status === "ready" && !moves.data ? "loading" : moves.status;
+  const reload = () => {
+    if (baseStatus !== "ready") void reloadBase();
+    if (onMoves) void moves.reload();
+  };
   const searchRef = useRef<HTMLInputElement>(null);
   const afterRetry = useRef(false);
 
@@ -107,31 +126,18 @@ export function InventoryPage({ session }: { session: Session }) {
       ),
     [data, branch, kind, q, balanceSort, lang]
   );
-  const moves = useMemo(
-    () =>
-      sortRows(
-        data.moves.filter(
-          (m) =>
-            (branch === "all" || m.branch === branch || m.to === branch) &&
-            (kind === "all" || m.type === kind) &&
-            (!q || foldSearch(m.no).includes(q) || foldSearch(m.ref ?? "").includes(q))
-        ),
-        moveSort,
-        (m, key) => (key === "no" ? m.no : m.date),
-        lang
-      ),
-    [data, branch, kind, q, moveSort, lang]
-  );
-
-  const list: (Balance | Movement)[] = tab === "balances" ? balances : moves;
   const loading = status === "loading";
   const failed = status === "error";
-  const empty = status === "ready" && (tab === "balances" ? data.balances : data.moves).length === 0;
-  const noResults = status === "ready" && !empty && list.length === 0;
-  const { pages, current, from, to, rows } = paginate(list, page);
+  const total = onMoves ? (moves.data?.total ?? 0) : balances.length;
+  const filtered = q !== "" || branch !== "all" || kind !== "all";
+  // The server counts the movements that match, so without a filter none means there are none at all.
+  const empty = status === "ready" && (onMoves ? total === 0 && !filtered && !moves.updating : data.balances.length === 0);
+  const noResults = status === "ready" && !empty && total === 0;
+  const { pages, current, from, to } = pageRange(total, page);
+  const updating = onMoves && moves.updating;
 
   const resultText =
-    status !== "ready" || empty ? "" : noResults ? t(tab === "balances" ? "inv.none.items" : "inv.none.moves") : t(tab === "balances" ? "inv.showing.items" : "inv.showing.moves", { from, to, total: list.length });
+    status !== "ready" || empty ? "" : noResults ? t(tab === "balances" ? "inv.none.items" : "inv.none.moves") : t(tab === "balances" ? "inv.showing.items" : "inv.showing.moves", { from, to, total });
   const skipToMain = (e: MouseEvent<HTMLAnchorElement>) => {
     e.preventDefault();
     document.getElementById("main-content")?.focus();
@@ -163,7 +169,7 @@ export function InventoryPage({ session }: { session: Session }) {
     </>
   );
   const figure = (ready: ReactNode) =>
-    loading ? <span className="skel skel--kpi" aria-hidden="true" /> : failed ? unavailable : ready;
+    baseStatus === "loading" ? <span className="skel skel--kpi" aria-hidden="true" /> : baseStatus === "error" ? unavailable : ready;
 
   const all = { value: "all", label: t("sales.all") };
   const places = useMemo(() => Object.fromEntries(data.places.map((p) => [p.id, p.name])), [data.places]);
@@ -200,20 +206,10 @@ export function InventoryPage({ session }: { session: Session }) {
   return (
     <div className="shell">
       <a className="skip-link" href="#main-content" onClick={skipToMain}>{t("a11y.skip")}</a>
-      <Sidebar
-        session={session}
-        active="inventory"
-        onNavigate={(id, target) => {
-          if (id === "inventory") return;
-          const route = navRoute(id);
-          if (route) navigate(route);
-          else navigate("/", { state: { navId: id, scrollTo: target } });
-        }}
-        onOpenAssistant={() => navigate("/ask")}
-      />
+      <Sidebar session={session} active="inventory" />
 
       <div className="main sales-main">
-        <PageTopbar title={t("inventorypage.title")} icon={iconInventory} wholeCompany={wholeCompany} />
+        <PageTopbar title={t("inventorypage.title")} icon={iconInventory} session={session} />
 
         <main className="sales-content" id="main-content" tabIndex={-1}>
           <ResultStatus text={resultText} />
@@ -223,7 +219,7 @@ export function InventoryPage({ session }: { session: Session }) {
             </div>
           </div>
 
-          <section className="sales-kpis inv-kpis" aria-label={t("inventorypage.title")} aria-busy={loading || undefined}>
+          <section className="sales-kpis inv-kpis" aria-label={t("inventorypage.title")} aria-busy={baseStatus === "loading" || undefined}>
             <div className="sales-kpis__item">
               <p className="sales-kpis__label">{t("inv.k.items")}</p>
               <p className="sales-kpis__value">{figure(<span className="num">{totals.items}</span>)}</p>
@@ -243,10 +239,10 @@ export function InventoryPage({ session }: { session: Session }) {
             <TabList
               id="inv"
               label={t("inv.tabs")}
-              tabs={(["balances", "moves"] as const).map((id) => ({ id, label: t("inv.tab." + id) }))}
+              tabs={(seesMoves ? (["balances", "moves"] as const) : (["balances"] as const)).map((id) => ({ id, label: t("inv.tab." + id) }))}
               value={tab}
               onChange={switchTab}
-              inert={failed}
+              inert={baseStatus === "error"}
             />
           </div>
 
@@ -355,10 +351,10 @@ export function InventoryPage({ session }: { session: Session }) {
           )}
 
           {status === "ready" && !empty && !noResults && (
-            <>
+            <div className={"list-page" + (updating ? " is-loading" : "")} aria-busy={updating || undefined}>
               {tab === "balances" ? (
                 <BalancesTable
-                  rows={rows as Balance[]}
+                  rows={balances.slice((current - 1) * PAGE_SIZE, current * PAGE_SIZE)}
                   places={places}
                   sort={balanceSort}
                   onSort={(key) => {
@@ -369,7 +365,7 @@ export function InventoryPage({ session }: { session: Session }) {
                 />
               ) : (
                 <MovementsTable
-                  rows={rows as Movement[]}
+                  rows={moves.data?.rows ?? []}
                   places={places}
                   sort={moveSort}
                   onSort={(key) => {
@@ -379,12 +375,12 @@ export function InventoryPage({ session }: { session: Session }) {
                 />
               )}
               <Pager
-                info={t(tab === "balances" ? "inv.showing.items" : "inv.showing.moves", { from, to, total: list.length })}
+                info={t(tab === "balances" ? "inv.showing.items" : "inv.showing.moves", { from, to, total })}
                 current={current}
                 pages={pages}
                 onGo={setPage}
               />
-            </>
+            </div>
           )}
         </main>
       </div>

@@ -59,9 +59,9 @@ class GeneralLedgerRowSerializer(serializers.Serializer):
     account_code = serializers.CharField()
     account_name = serializers.CharField()
     partner = serializers.CharField(allow_null=True)
-    debit = serializers.DecimalField(max_digits=12, decimal_places=2)
-    credit = serializers.DecimalField(max_digits=12, decimal_places=2)
-    running_balance = serializers.DecimalField(max_digits=12, decimal_places=2)
+    debit = report_amount()
+    credit = report_amount()
+    running_balance = report_amount()
 
 
 class ReportAccountLineSerializer(serializers.Serializer):

@@ -14,7 +14,9 @@ from apps.sales.models.sales_invoice import SalesInvoice
 from apps.users.models import User
 from apps.users.roles import (
     ROLE_ACCOUNTANT,
+    ROLE_BRANCH_MANAGER,
     ROLE_COMPANY_ADMIN,
+    ROLE_INVENTORY_USER,
     ROLE_SALES_MANAGER,
     assign_role,
 )
@@ -35,6 +37,7 @@ class BranchScopingAPITestCase(APITestCase):
             branch=self.branch,
         )
         assign_role(self.user, ROLE_SALES_MANAGER)
+        assign_role(self.user, ROLE_BRANCH_MANAGER)
 
         self.company_user = User.objects.create_user(
             email="company@example.com",
@@ -227,6 +230,35 @@ class BranchScopingAPITestCase(APITestCase):
         ledger_entry_ids = {row["journal_entry_id"] for row in ledger_response.data}
         self.assertIn(str(own_payment.journal_entry_id), ledger_entry_ids)
         self.assertNotIn(str(other_payment.journal_entry_id), ledger_entry_ids)
+
+    def test_inventory_reports_refuse_a_user_without_a_branch(self):
+        # F-20: no branch used to mean "the whole company".
+        StockBalance.objects.create(
+            company=self.company,
+            product=self.product,
+            warehouse=self.warehouse,
+            quantity=Decimal("5.00"),
+        )
+        unassigned = User.objects.create_user(
+            email="nobranch@example.com",
+            password="password",
+            full_name="No Branch",
+            company=self.company,
+        )
+        assign_role(unassigned, ROLE_INVENTORY_USER)
+        urls = (
+            "/api/inventory/reports/warehouse-balances/",
+            "/api/inventory/reports/product-movements/",
+        )
+
+        self.client.force_authenticate(unassigned)
+        for url in urls:
+            self.assertEqual(self.client.get(url).status_code, status.HTTP_403_FORBIDDEN, url)
+
+        # A company-wide role does not need a branch.
+        assign_role(unassigned, ROLE_COMPANY_ADMIN)
+        for url in urls:
+            self.assertEqual(self.client.get(url).status_code, status.HTTP_200_OK, url)
 
     def create_payment(self, branch):
         return Payment.objects.create(

@@ -8,8 +8,12 @@ from apps.inventory.services.reports import (
     ProductMovementHistoryReportService,
     WarehouseBalanceReportService,
 )
-from apps.users.api.permissions import IsCompanyMember
-from apps.users.roles import has_company_wide_access
+from apps.users.api.permissions import (
+    CanViewStockBalances,
+    CanViewStockTransactions,
+    IsCompanyMember,
+    report_branch,
+)
 from ..serializers.reports import (
     ProductMovementHistoryFilterSerializer,
     ProductMovementHistoryRowSerializer,
@@ -19,7 +23,7 @@ from ..serializers.reports import (
 
 
 class ProductMovementHistoryReportAPIView(APIView):
-    permission_classes = [IsAuthenticated, IsCompanyMember]
+    permission_classes = [IsAuthenticated, IsCompanyMember, CanViewStockTransactions]
 
     @extend_schema(
         summary="Product movement history report",
@@ -40,7 +44,7 @@ class ProductMovementHistoryReportAPIView(APIView):
 
         rows = ProductMovementHistoryReportService.rows(
             company=request.user.company,
-            branch=None if has_company_wide_access(request.user) else request.user.branch,
+            branch=report_branch(request.user),
             **filter_serializer.validated_data,
         )
         response_serializer = ProductMovementHistoryRowSerializer(rows, many=True)
@@ -48,7 +52,7 @@ class ProductMovementHistoryReportAPIView(APIView):
 
 
 class WarehouseBalanceReportAPIView(APIView):
-    permission_classes = [IsAuthenticated, IsCompanyMember]
+    permission_classes = [IsAuthenticated, IsCompanyMember, CanViewStockBalances]
 
     @extend_schema(
         summary="Warehouse balance report",
@@ -69,7 +73,7 @@ class WarehouseBalanceReportAPIView(APIView):
 
         rows = WarehouseBalanceReportService.rows(
             company=request.user.company,
-            branch=None if has_company_wide_access(request.user) else request.user.branch,
+            branch=report_branch(request.user),
             **filter_serializer.validated_data,
         )
         response_serializer = WarehouseBalanceRowSerializer(rows, many=True)

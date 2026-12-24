@@ -1,4 +1,3 @@
-from rest_framework.exceptions import PermissionDenied
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -9,8 +8,11 @@ from apps.accounting.services.reports import (
     FinancialReportService,
     GeneralLedgerReportService,
 )
-from apps.users.api.permissions import CanViewAccountingReports, IsCompanyMember
-from apps.users.roles import has_company_wide_access
+from apps.users.api.permissions import (
+    CanViewAccountingReports,
+    IsCompanyMember,
+    report_branch,
+)
 from .report_serializers import (
     BalanceSheetSerializer,
     GeneralLedgerFilterSerializer,
@@ -19,15 +21,6 @@ from .report_serializers import (
     ReportDateRangeFilterSerializer,
     TrialBalanceSerializer,
 )
-
-
-def report_branch(user):
-    """Branch to restrict report data to, or None for company-wide users."""
-    if has_company_wide_access(user):
-        return None
-    if not user.branch_id:
-        raise PermissionDenied("A branch must be assigned to view branch-scoped reports.")
-    return user.branch
 
 
 class AccountingReportAPIView(APIView):

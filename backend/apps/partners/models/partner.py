@@ -159,15 +159,18 @@ class Partner(SoftDeleteModel):
         """
         حساب الرصيد الحالي من القيود اليومية المعتمدة فقط.
         """
-        totals = self.journal_items.filter(
-            entry__status='posted'
-        ).aggregate(
-            total_debit=Sum('debit'),
-            total_credit=Sum('credit')
-        )
-
-        debit = totals.get('total_debit') or Decimal('0.00')
-        credit = totals.get('total_credit') or Decimal('0.00')
+        if 'posted_debit' in self.__dict__:
+            # Loaded with the partner by the API list, instead of one query per partner.
+            debit, credit = self.posted_debit, self.posted_credit
+        else:
+            totals = self.journal_items.filter(
+                entry__status='posted'
+            ).aggregate(
+                total_debit=Sum('debit'),
+                total_credit=Sum('credit')
+            )
+            debit = totals.get('total_debit') or Decimal('0.00')
+            credit = totals.get('total_credit') or Decimal('0.00')
         init_balance = self.initial_balance or Decimal('0.00')
 
         if self.partner_type == self.PartnerType.CUSTOMER:

@@ -4,6 +4,7 @@ from rest_framework.test import APITestCase
 from apps.accounting.tests.helpers import ensure_account
 from apps.core.models.company import Branch, Company
 from apps.users.models import User
+from apps.users.roles import ROLE_ACCOUNTANT, assign_role
 
 
 class AccountLookupAPITestCase(APITestCase):
@@ -19,6 +20,7 @@ class AccountLookupAPITestCase(APITestCase):
             company=self.company,
             branch=self.branch,
         )
+        assign_role(self.user, ROLE_ACCOUNTANT)
 
         self.cash_account = ensure_account(
             company=self.company,

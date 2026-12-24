@@ -98,7 +98,7 @@ curl http://localhost:9000/health/
 - Conventional commit messages: `feat(analytics): …`, `fix(core): …`, `docs: …`.
 - Keep fixes to existing ERP code in **separate PRs** from analytics-agent work, so the contribution boundary stays visible.
 - Keep frontend work in separate PRs from backend changes. If a page needs something the API does not return, add it to `frontend/docs/backend-fixes.md`; do not work around it with invented data.
-- Frontend: no redesign and no new page without a Figma frame. Every number on a page comes from the API. Every user-facing string goes in `src/lib/dict.ts`, in Arabic and in English. Use logical CSS properties, so both directions work.
+- Frontend: no redesign of a page that has a Figma frame. A new page may be built without a frame, from the existing tokens and the shared components in `frontend/src/components/ui/` (leader's decision, 2026-12-24). Pages and buttons follow the `permissions` of the signed-in user, never role names. Every number on a page comes from the API. Every user-facing string goes in `src/lib/dict.ts`, in Arabic and in English. Use logical CSS properties, so both directions work.
 - The Ask Wethaq page is a stub that always fails until `POST /api/analytics/ask/` exists. Its design fixtures are for the development preview only. Contract differences: `frontend/docs/ask-api-contract.md`.
 - Every model change comes with its migration. Before a PR, `makemigrations --check --dry-run` must report no changes and the tests must pass.
 - Never commit `.env` files, `.venv/`, `node_modules/` or `__pycache__/`.

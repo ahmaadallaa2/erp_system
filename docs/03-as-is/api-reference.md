@@ -32,7 +32,8 @@ permission code. The interactive version is at `/api/docs/` (Swagger) and
 | IDs | Every primary key and foreign key is a UUID string. |
 | Money / quantities | Decimal values are sent and returned as **strings**, e.g. `"1250.00"`. Send strings (or numbers) and never do float math on them. |
 | Dates | `date` = `YYYY-MM-DD`; `date-time` = ISO 8601 with timezone (UTC). |
-| Lists | Not paginated: list endpoints return a plain JSON array. |
+| Lists | A plain JSON array with every record, unless `page` or `page_size` is sent: then `{"count", "next", "previous", "results"}` with 25 rows (`page_size` up to 100). **Always send `page` for sales and purchase invoices, stock transactions and payments**: the full lists reach 12 MB. Partners and products accept it too. A page past the end returns `404`. The journal entry list always answers in pages. |
+| Search and ordering | `search` ignores case and matches Arabic letter variants (`أ` and `ا`, `ة` and `ه`) and Arabic digits on invoices, stock transactions and journal entries. `ordering=date` is ascending and `ordering=-date` descending; an unknown name returns `400`. |
 | Company scoping | Every query is limited to the signed-in user's company; objects of other companies return 404. Users without a company get 403 on business endpoints. |
 | Branch scoping | Users with company-wide access (superuser, `system_admin`/`company_admin` user types, or the CompanyAdmin, AccountingManager, Auditor roles) see all branches. Everyone else only sees documents of their own branch. Documents are created in the user's branch. |
 | Read-only fields | Fields marked *(read-only)* below are returned but ignored if sent. |
@@ -72,7 +73,44 @@ Users have one `user_type` and any number of ERP **roles** (Django groups).
 
 Roles: `CompanyAdmin`, `BranchManager`, `SalesUser`, `SalesManager`, `PurchaseUser`, `PurchaseManager`, `InventoryUser`, `InventoryManager`, `Accountant`, `AccountingManager`, `Auditor`, `AIUser`, `AIAdmin`.
 
-**Base rule:** any authenticated user that belongs to a company can list, read, create, update and delete (draft) records of their company and branch. The following actions additionally require a role. Superusers and the `system_admin` / `company_admin` user types pass every role check.
+**Base rule:** every read and write needs a role, within the user's company and branch. A user without a role can only read units, branches, the own profile and an empty dashboard. Superusers and the `system_admin` / `company_admin` user types pass every role check, except that a company admin cannot delete units.
+
+**Read**
+
+| Records | Allowed roles |
+| --- | --- |
+| Everything below | CompanyAdmin, BranchManager, Auditor |
+| Partners | sales, purchase and accounting roles |
+| Products, categories, warehouses, stock balances | sales, purchase and inventory roles |
+| Company details | CompanyAdmin and Auditor only |
+| Stock transactions and movements | inventory roles |
+| Sales invoices | sales and accounting roles |
+| Purchase invoices | purchase and accounting roles |
+| Payments, accounts, journal entries | accounting roles |
+
+Sales roles are SalesUser and SalesManager, and so on; accounting roles are Accountant and AccountingManager. AIUser and AIAdmin read no business records by themselves.
+
+**Create and edit**
+
+| Records | Allowed roles |
+| --- | --- |
+| Partners | CompanyAdmin, BranchManager, SalesUser, SalesManager, PurchaseUser, PurchaseManager |
+| Products, categories, units, warehouses | CompanyAdmin, InventoryManager (warehouses: own branch only) |
+| Branches | CompanyAdmin |
+| Stock transactions and their lines | CompanyAdmin, BranchManager, InventoryUser, InventoryManager |
+| Sales invoices and their lines | CompanyAdmin, BranchManager, SalesUser, SalesManager |
+| Purchase invoices and their lines | CompanyAdmin, BranchManager, PurchaseUser, PurchaseManager |
+| Payments | CompanyAdmin, Accountant, AccountingManager |
+
+**Delete**
+
+- Drafts of invoices, stock transactions and payments: the roles that can edit them.
+- Partners, products, categories and warehouses: CompanyAdmin.
+- Units: system administrators only, because all companies share them.
+
+The rules come from `ROLE_MODEL_PERMISSIONS` in `users/roles.py`, which the admin site uses too. Login returns them as `permissions`, for example `sales.invoice.view`, `sales.invoice.create`, `partners.partner.edit`, `inventory.product.delete`.
+
+**Actions**
 
 | Action | Endpoint | Allowed roles |
 | --- | --- | --- |
@@ -85,7 +123,7 @@ Roles: `CompanyAdmin`, `BranchManager`, `SalesUser`, `SalesManager`, `PurchaseUs
 | Cancel payment | `POST /api/accounting/payments/{id}/cancel/` | CompanyAdmin, AccountingManager |
 | Allocate payment | `POST /api/accounting/payments/{id}/allocate/` | CompanyAdmin, Accountant, AccountingManager |
 | Accounting reports | `GET /api/accounting/reports/*` | CompanyAdmin, Accountant, AccountingManager, Auditor |
-| User administration | `/api/auth/users/` | `system_admin` / superuser (all users) or company admin (`company_admin` type or CompanyAdmin role; own company only) |
+| User administration (`users.user.manage` in `permissions`) | `/api/auth/users/` | `system_admin` / superuser (all users) or company admin (`company_admin` type or CompanyAdmin role; own company only) |
 
 Hide or disable buttons in the UI based on these rules, but always handle a 403 from the API.
 
@@ -112,10 +150,16 @@ Response `200`:
   "user": {
     "id": "uuid", "email": "user@example.com", "full_name": "Ahmed Ali",
     "phone": null, "job_title": null, "user_type": "employee",
-    "company_id": "uuid | null", "branch_id": "uuid | null"
+    "company_id": "uuid | null", "branch_id": "uuid | null",
+    "company_wide": false, "roles": ["AIUser", "SalesManager"],
+    "permissions": ["partners.partner.create", "sales.invoice.create", "sales.invoice.post", "..."]
   }
 }
 ```
+
+- `company_wide`: the user sees every branch of the company, even when a branch is assigned (an Auditor, for example).
+- `permissions`: the protected actions (`ROLE_ACTIONS` in `users/roles.py`) this user may perform. They are for showing or hiding controls; every endpoint checks again.
+- A user without a company gets `company_wide: false` and no permissions, a superuser included.
 
 The access token also carries `email`, `company_id` and `branch_id` claims. Wrong credentials or an inactive user return `401`.
 
@@ -127,7 +171,15 @@ Request `{ "refresh": "<jwt>" }` → Response `200` `{ "access": "<jwt>" }`. A d
 
 ### `GET /api/auth/me/`
 
-Current user profile: `id`, `email`, `full_name`, `phone`, `job_title`, `user_type`, `company_id`, `branch_id`. Any authenticated user.
+Current user profile: `id`, `email`, `full_name`, `phone`, `job_title`, `user_type`, `company_id`, `branch_id`, `company_wide`, `roles`, `permissions` (as in login). Any authenticated user.
+
+### `PATCH /api/auth/me/`
+
+Users change their own `full_name` and `phone`; every other field is ignored. Response as `GET`.
+
+### `POST /api/auth/me/password/`
+
+Body `{"current_password": "...", "new_password": "..."}`. Response `204`; `400` names the field that is wrong. Rate limited like login. Tokens that were already issued stay valid until they expire.
 
 ### `GET /api/auth/context/`
 
@@ -193,9 +245,22 @@ Validation errors (`400`): duplicate email; missing password on create; weak pas
 
 ## Core (Dashboard)
 
+### `GET /api/dashboard/`
+
+The dashboard of the signed-in user: one section per area the user's roles can read, `null` for the others. Company and branch scope as everywhere. Any company user.
+
+| Section | Needs | Fields |
+| --- | --- | --- |
+| `sales`, `purchases` | `sales.invoice.view`, `purchases.invoice.view` | `posted_total` (all time), `month_total`, `unpaid_count`, `unpaid_total` (posted invoices minus what was allocated to them), `draft_count`, `latest_drafts` (5), `latest` (10, any status) |
+| `inventory` | `inventory.stock_balance.view` | `items` (products), `low_stock_count` (balances at or under the reorder point, zero included), `out_of_stock_count` |
+| `stock_transactions` | `inventory.stock_transaction.view` | `draft_count` |
+| `payments` | `accounting.payment.view` | `draft_count`, `month_inbound`, `month_outbound`, `customers_receivable`, `suppliers_payable` (as in the summary below) |
+
+`as_of` is today's date on the server; month figures run from the first day of that month to `as_of`. Invoice row: `id`, `number`, `date`, `partner_name`, `status`, `total_amount`.
+
 ### `GET /api/dashboard/summary/`
 
-Headline numbers for posted documents in the user's company and branch scope. Any company user.
+All-time totals of posted documents in the user's company and branch scope. **Roles:** CompanyAdmin, BranchManager, Auditor.
 
 ```json
 {
@@ -211,15 +276,30 @@ Headline numbers for posted documents in the user's company and branch scope. An
 
 `customers_receivable` / `suppliers_payable` are posted invoices minus posted payments (an approximation, not a ledger balance).
 
+### `GET /api/branches/`
+
+Branches the user can work in: every branch of the company for a company-wide user, otherwise the user's own. Any company user.
+
+| Method | Path | Description |
+| --- | --- | --- |
+| GET / POST | `/api/branches/` | List / create. **Create:** CompanyAdmin. |
+| GET / PUT / PATCH | `/api/branches/{id}/` | Retrieve / update. **Update:** CompanyAdmin. |
+
+Fields: `name` (required), `address`, `phone`, `is_active`. Read-only: `id`, `code` (generated: `BR-`). There is no delete: `is_active: false` closes a branch, and new invoices and payments can no longer use it.
+
+### `GET`, `PATCH /api/company/`
+
+The signed-in user's own company: `id`, `name`, `tax_number`, `commercial_record`, `email`, `phone`, `website`, `address`. **Read:** CompanyAdmin, Auditor. **Update:** CompanyAdmin changes `email`, `phone`, `website` and `address`; changing `name`, `tax_number` or `commercial_record` needs a system administrator (`403`). The logo is managed in the admin.
+
 ---
 
 ## Partners
 
-Customers and suppliers. Any company user.
+Customers and suppliers. See [roles](#roles-and-permissions).
 
 | Method | Path | Description |
 | --- | --- | --- |
-| GET | `/api/partners/partners/` | List partners. Query: `partner_type` (`customer`, `supplier`, `both`), `search` (name). |
+| GET | `/api/partners/partners/` | List partners. Query: `partner_type` (`customer`, `supplier`, `both`), `search` (name, code, phone or mobile), `is_active`. |
 | POST | `/api/partners/partners/` | Create a partner. |
 | GET | `/api/partners/partners/{id}/` | Retrieve. |
 | PUT / PATCH | `/api/partners/partners/{id}/` | Update. |
@@ -235,13 +315,14 @@ Partner fields: `name` (required), `partner_type` (default `customer`), `phone`,
 
 ### Master data
 
-Any company user. Units are shared across companies; products and warehouses are per company.
+Reading and writing need a [role](#roles-and-permissions); units are readable by everyone. Units are shared across companies; products and warehouses are per company.
 
 | Method | Path | Description |
 | --- | --- | --- |
 | GET / POST | `/api/inventory/units/` | List (query: `search`) / create units. |
 | GET / PUT / PATCH / DELETE | `/api/inventory/units/{id}/` | Unit detail. |
-| GET / POST | `/api/inventory/products/` | List (query: `category`, `product_type` = `storable`/`service`/`consumable`, `search`) / create products. |
+| GET / POST | `/api/inventory/categories/` | List (query: `search`) / create categories. `DELETE` on one is refused with `400` while it has products or subcategories. |
+| GET / POST | `/api/inventory/products/` | List (query: `category`, `product_type` = `storable`/`service`/`consumable`, `search` in name, SKU and barcode, `is_active`) / create products. |
 | GET / PUT / PATCH / DELETE | `/api/inventory/products/{id}/` | Product detail. |
 | GET / POST | `/api/inventory/warehouses/` | List (query: `branch`, `warehouse_type` = `main`/`sub`, `search`) / create warehouses. |
 | GET / PUT / PATCH / DELETE | `/api/inventory/warehouses/{id}/` | Warehouse detail. |
@@ -249,16 +330,17 @@ Any company user. Units are shared across companies; products and warehouses are
 Key payloads:
 
 - **Unit:** `name` (required), `short_name` (required), `is_active`.
+- **Category:** `name` (required, unique under the same parent), `parent` (category UUID or null), `description`, `is_active`.
 - **Product:** `name` (required), `unit` (required UUID), `category`, `barcode`, `product_type` (default `storable`), `description`, `cost_price`, `sale_price`, `reorder_point`, `income_account`, `expense_account`, `is_active`. Read-only: `id`, `company`, `sku` (generated). `average_cost` is recalculated automatically when inbound stock is posted.
-- **Warehouse:** `name` (required), `branch` (required UUID), `warehouse_type` (`main`/`sub`), `keeper` (user UUID), `address`, `is_active`. Read-only: `code`.
+- **Warehouse:** `name` (required), `branch` (required UUID; a branch user can only write warehouses of the own branch), `warehouse_type` (`main`/`sub`), `keeper` (user UUID), `address`, `is_active`. Read-only: `code`.
 
 ### Stock transactions
 
-Manual stock documents (receipts, issues, transfers). Any company user with branch access; posting requires CompanyAdmin or InventoryManager.
+Manual stock documents (receipts, issues, transfers). See [roles](#roles-and-permissions).
 
 | Method | Path | Description |
 | --- | --- | --- |
-| GET | `/api/inventory/stock-transactions/` | List. Query: `status` (`draft`, `posted`, `cancelled`), `type` (`IN`, `OUT`, `TRANSFER`). |
+| GET | `/api/inventory/stock-transactions/` | List. Query: `status` (`draft`, `posted`, `cancelled`), `type` (`IN`, `OUT`, `TRANSFER`), `warehouse` (UUID, source or destination), `search` (code or reference), `ordering` (`number`, `date`), `page`, `page_size`. |
 | POST | `/api/inventory/stock-transactions/` | Create a draft. |
 | GET / PUT / PATCH / DELETE | `/api/inventory/stock-transactions/{id}/` | Detail; update and delete only while draft. |
 | POST | `/api/inventory/stock-transactions/{id}/post/` | Post the draft: updates stock balances and weighted average cost (inbound lines with `unit_cost > 0`). Rejects insufficient available quantity. Empty body. Returns the transaction. |
@@ -267,11 +349,11 @@ Manual stock documents (receipts, issues, transfers). Any company user with bran
 | GET / PUT / PATCH / DELETE | `/api/inventory/stock-movements/{id}/` | Line detail; only for draft transactions. |
 
 - **Transaction payload:** `transaction_type` (required: `IN`, `OUT`, `TRANSFER`), `source_warehouse` (required), `destination_warehouse` (required for `TRANSFER`, must differ from source; must be empty otherwise), `date`, `reference`, `notes`. Read-only: `id`, `code`, `status`, `posted_by`, `posted_at`, `items` (array of movement lines).
-- **Movement payload:** `transaction` (required), `product` (required), `quantity` (required), `unit_cost`, `note`.
+- **Movement payload:** `transaction` (required), `product` (required), `quantity` (required), `unit_cost`, `note`. Read-only: `product_name`, `product_sku`, `unit_name`.
 
 ### Balances and inventory reports
 
-Any company user; branch users only see their branch's warehouses.
+See [roles](#roles-and-permissions); branch users only see their branch's warehouses.
 
 | Method | Path | Query | Response (per row) |
 | --- | --- | --- | --- |
@@ -280,16 +362,19 @@ Any company user; branch users only see their branch's warehouses.
 | GET | `/api/inventory/reports/warehouse-balances/` | `warehouse`, `product`, `low_stock` (bool) | `warehouse_id`, `warehouse_name`, `product_id`, `product_name`, `product_code`, `quantity`, `reorder_point`, `is_low_stock`, `average_cost`, `estimated_value` |
 | GET | `/api/inventory/reports/product-movements/` | `product`, `warehouse`, `start_date`, `end_date`, `transaction_type` (`IN`/`OUT`/`TRANSFER`) | `date`, `transaction_id`, `transaction_number`, `reference`, `transaction_type`, `product_id`, `product_name`, `warehouse_id`, `warehouse_name`, `quantity_in`, `quantity_out`, `unit_cost`, `notes` |
 
+Both reports are limited to the user's branch, unless the user has company-wide access. A user with neither gets `403`.
+
 ---
 
 ## Sales
 
-Credit sales invoices. Any company user with branch access can manage drafts; see [roles](#roles-and-permissions) for post/cancel.
+Credit sales invoices. See [roles](#roles-and-permissions).
 
 | Method | Path | Description |
 | --- | --- | --- |
-| GET | `/api/sales/invoices/` | List. Query: `status`, `customer` (UUID), `date_from`, `date_to`. |
-| POST | `/api/sales/invoices/` | Create a draft in the user's branch. |
+| GET | `/api/sales/invoices/` | List. Query: `page`, `page_size`, `status` (one or more: `draft,posted`), `customer` (UUID), `date_from`, `date_to`, `unpaid=true` (posted, with an amount due), `search` (number or customer name), `ordering` (`number`, `date`, `customer`, `total`). |
+| GET | `/api/sales/invoices/summary/` | `draft`, `posted`, `cancelled`: `{count, total}` each, and `oldest_draft` `{id, number, date}` or `null`. Takes the filters of the list, except `status`. |
+| POST | `/api/sales/invoices/` | Create a draft. `branch` is optional; see below. |
 | GET / PUT / PATCH / DELETE | `/api/sales/invoices/{id}/` | Detail; update and delete only while draft. |
 | POST | `/api/sales/invoices/{id}/post/` | Post: issues stock for storable products from `warehouse` and creates the journal entry (AR / revenue, COGS / inventory). Empty body. Returns the invoice. **Roles:** CompanyAdmin, SalesManager. |
 | POST | `/api/sales/invoices/{id}/cancel/` | Cancel a posted invoice with reversing stock and journal entries. Body: `{"cancellation_reason": "optional text"}`. Returns the invoice. Releases any payment allocations. **Roles:** CompanyAdmin, SalesManager, AccountingManager. |
@@ -297,20 +382,22 @@ Credit sales invoices. Any company user with branch access can manage drafts; se
 | POST | `/api/sales/invoice-items/` | Add a line to a draft invoice. |
 | GET / PUT / PATCH / DELETE | `/api/sales/invoice-items/{id}/` | Line detail; only for draft invoices. |
 
+- **Branch:** optional on create. The default is the user's branch; a user without one (a company admin, usually) must send it. It must be an active branch of the company that the user can access, and it cannot change later, because the document number belongs to the branch. The warehouse must be in the same branch.
 - **Invoice payload:** `customer` (required), `warehouse` (required before posting when the invoice has stock items), `date`, `notes`.
-- **Invoice response adds (read-only):** `id`, `invoice_number`, `company`, `branch`, `status`, `total_amount`, `amount_paid`, `amount_due`, `payment_status` (`unpaid`, `partially_paid`, `paid`), `journal_entry_id`, `posted_by`, `posted_at`, `cancelled_by`, `cancelled_at`, `cancellation_reason`, `items[]`.
-- **Item payload:** `invoice` (required), `product` (required), `quantity` (required), `unit_price` (required), `notes`. Read-only: `line_total`.
+- **Invoice response adds (read-only):** `id`, `invoice_number`, `customer_name`, `company`, `branch`, `branch_name`, `warehouse_name`, `status`, `total_amount`, `amount_paid`, `amount_due`, `payment_status` (`unpaid`, `partially_paid`, `paid`), `journal_entry_id`, `posted_by`, `posted_at`, `cancelled_by`, `cancelled_at`, `cancellation_reason`, `items[]`.
+- **Item payload:** `invoice` (required), `product` (required), `quantity` (required), `unit_price` (required), `notes`. Read-only: `line_total`, `product_name`, `product_sku`, `product_type`, `unit_name`.
 
 ---
 
 ## Purchases
 
-Supplier invoices. Same rules as sales; see [roles](#roles-and-permissions) for post/cancel.
+Supplier invoices. Same rules as sales; see [roles](#roles-and-permissions).
 
 | Method | Path | Description |
 | --- | --- | --- |
-| GET | `/api/purchases/invoices/` | List. Query: `status`, `supplier` (UUID), `warehouse` (UUID), `date_from`, `date_to`. |
-| POST | `/api/purchases/invoices/` | Create a draft in the user's branch. |
+| GET | `/api/purchases/invoices/` | List. Query: `page`, `page_size`, `status` (one or more: `draft,posted`), `supplier` (UUID), `warehouse` (UUID), `date_from`, `date_to`, `unpaid=true` (posted, with an amount due), `search` (number or supplier name), `ordering` (`number`, `date`, `supplier`, `total`). |
+| GET | `/api/purchases/invoices/summary/` | As the sales summary. |
+| POST | `/api/purchases/invoices/` | Create a draft. `branch` is optional; see below. |
 | GET / PUT / PATCH / DELETE | `/api/purchases/invoices/{id}/` | Detail; update and delete only while draft. |
 | POST | `/api/purchases/invoices/{id}/post/` | Post: receives stock into `warehouse`, updates weighted average cost, creates the journal entry (inventory / AP). Empty body. **Roles:** CompanyAdmin, PurchaseManager. |
 | POST | `/api/purchases/invoices/{id}/cancel/` | Cancel a posted invoice. Body: `{"cancellation_reason": "optional text"}`. Releases any payment allocations. **Roles:** CompanyAdmin, PurchaseManager, AccountingManager. |
@@ -318,9 +405,10 @@ Supplier invoices. Same rules as sales; see [roles](#roles-and-permissions) for 
 | POST | `/api/purchases/invoice-items/` | Add a line to a draft invoice. |
 | GET / PUT / PATCH / DELETE | `/api/purchases/invoice-items/{id}/` | Line detail; only for draft invoices. |
 
+- **Branch:** optional on create. The default is the user's branch; a user without one (a company admin, usually) must send it. It must be an active branch of the company that the user can access, and it cannot change later, because the document number belongs to the branch. The warehouse must be in the same branch.
 - **Invoice payload:** `supplier` (required), `warehouse` (required), `invoice_date`, `vendor_bill_number`, `shipping_cost`, `clearance_cost`, `commission_percentage`, `notes`.
-- **Invoice response adds (read-only):** `id`, `invoice_number`, `company`, `branch`, `status`, `total_amount`, `amount_paid`, `amount_due`, `payment_status` (`unpaid`, `partially_paid`, `paid`), `journal_entry_id`, `posted_by`, `posted_at`, `cancelled_by`, `cancelled_at`, `cancellation_reason`, `items[]`.
-- **Item payload:** `invoice`, `product`, `quantity`, `unit_price` (all required), `notes`. Read-only: `line_total`.
+- **Invoice response adds (read-only):** `id`, `invoice_number`, `supplier_name`, `company`, `branch`, `branch_name`, `warehouse_name`, `status`, `total_amount`, `amount_paid`, `amount_due`, `payment_status` (`unpaid`, `partially_paid`, `paid`), `journal_entry_id`, `posted_by`, `posted_at`, `cancelled_by`, `cancelled_at`, `cancellation_reason`, `items[]`.
+- **Item payload:** `invoice`, `product`, `quantity`, `unit_price` (all required), `notes`. Read-only: `line_total`, `product_name`, `product_sku`, `product_type`, `unit_name`.
 
 ---
 
@@ -331,31 +419,38 @@ Supplier invoices. Same rules as sales; see [roles](#roles-and-permissions) for 
 | Method | Path | Description |
 | --- | --- | --- |
 | GET | `/api/accounting/accounts/` | Active, postable accounts of the company (read-only). Query: `account_type` (`asset`, `liability`, `equity`, `income`, `expense`), `search` (code or name). |
+| GET | `/api/accounting/accounts/?all=true` | The whole chart, with group accounts and inactive ones. Adds `parent` (UUID or `null`), which builds the tree. |
 | GET | `/api/accounting/accounts/{id}/` | One account. |
 
-Row: `id`, `code`, `name`, `account_type`, `normal_balance` (`debit`/`credit`), `is_postable`, `is_active`. Any company user.
+Row: `id`, `code`, `name`, `account_type`, `normal_balance` (`debit`/`credit`), `is_postable`, `is_active`. **Roles:** CompanyAdmin, BranchManager, Auditor, Accountant, AccountingManager.
 
 ### Journal entries
 
-`GET /api/accounting/journal-entries/{id}/` — one entry for drill-down from an invoice or payment (`journal_entry_id`). There is no list or create endpoint. Any company user with branch access.
+`GET /api/accounting/journal-entries/` — entries in the user's company and branch scope, newest first, **in pages**: `{"count", "next", "previous", "results"}`. Query: `page`, `page_size` (default 25, up to 100), `date_from`, `date_to`, `status` (`draft`, `posted`, `cancelled`), `journal_type` (`sale`, `purchase`, `cash`, `bank`, `general`), `branch`, `search` (entry number or reference). An invalid value returns `400`. Row: the fields of one entry below, without `items`.
 
-Response: `id`, `entry_number`, `date`, `status`, `reference`, `description`, `branch` (UUID, or `null` for a company-level entry), `journal` `{id, code, name, type}`, `total_debit`, `total_credit`, `items[]` `{id, account_id, account_code, account_name, partner_id, partner_name, debit, credit, description}`.
+`GET /api/accounting/journal-entries/{id}/` — one entry with its lines, for drill-down from the list, an invoice or a payment (`journal_entry_id`).
+
+Entries are created by posting documents or in the admin; there is no create endpoint. Same roles as accounts.
+
+Response: `id`, `entry_number`, `date`, `status`, `reference`, `description`, `branch` (UUID, or `null` for a company-level entry), `journal` `{id, code, name, type}`, `total_debit`, `total_credit`, `items[]` `{id, account_id, account_code, account_name, partner_id, partner_name, debit, credit, description}`, `source` `{type, id}` (the `sales_invoice`, `purchase_invoice` or `payment` that created it, or `null`).
 
 ### Payments
 
-Receipts from customers (`inbound`) and payments to suppliers (`outbound`). Any company user with branch access can manage drafts; the user must have a branch to create one.
+Receipts from customers (`inbound`) and payments to suppliers (`outbound`). See [roles](#roles-and-permissions).
 
 | Method | Path | Description |
 | --- | --- | --- |
-| GET | `/api/accounting/payments/` | List. Query: `status`, `payment_type` (`inbound`/`outbound`), `payment_method` (`cash`/`bank`), `partner` (UUID). |
+| GET | `/api/accounting/payments/` | List. Query: `page`, `page_size`, `status` (one or more: `draft,posted`), `payment_type` (`inbound`/`outbound`), `payment_method` (`cash`/`bank`), `partner` (UUID), `invoice` (UUID: payments allocated to it), `date_from`, `date_to`, `search` (number, partner or reference), `ordering` (`number`, `date`, `partner`, `amount`). |
+| GET | `/api/accounting/payments/{id}/allocations/` | The invoices the payment settles, newest first (rows as in the answer of `allocate`). Same roles as reading payments. |
 | POST | `/api/accounting/payments/` | Create a draft. |
 | GET / PUT / PATCH / DELETE | `/api/accounting/payments/{id}/` | Detail; update and delete only while draft. |
 | POST | `/api/accounting/payments/{id}/post/` | Post: inbound debits cash/bank and credits AR; outbound debits AP and credits cash/bank. Outbound payments are rejected if the cash/bank balance is insufficient. Empty body. **Roles:** CompanyAdmin, Accountant, AccountingManager. |
 | POST | `/api/accounting/payments/{id}/cancel/` | Cancel a posted payment with a reversing entry. Body: `{"cancellation_reason": "optional text"}`. Releases its allocations. **Roles:** CompanyAdmin, AccountingManager. |
 | POST | `/api/accounting/payments/{id}/allocate/` | Allocate to an invoice — see below. |
 
+- **Branch:** optional on create. The default is the user's branch; a user without one (a company admin, usually) must send it. It must be an active branch of the company that the user can access, and it cannot change later, because the document number belongs to the branch.
 - **Payment payload:** `partner` (required), `payment_type` (required), `payment_method` (required), `account` (required: the cash or bank account UUID from the account lookup), `amount`, `date`, `reference`, `notes`.
-- **Response adds (read-only):** `id`, `voucher_number`, `company`, `branch`, `status`, `allocated_amount`, `unallocated_amount`, `journal_entry_id`, `posted_by`, `posted_at`, `cancelled_by`, `cancelled_at`, `cancellation_reason`, `created_at`, `updated_at`.
+- **Response adds (read-only):** `id`, `voucher_number`, `company`, `branch`, `branch_name`, `partner_name`, `account_name`, `status`, `allocated_amount`, `unallocated_amount`, `journal_entry_id`, `posted_by`, `posted_at`, `cancelled_by`, `cancelled_at`, `cancellation_reason`, `created_at`, `updated_at`.
 
 ### Payment allocation — `POST /api/accounting/payments/{id}/allocate/`
 

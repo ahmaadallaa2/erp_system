@@ -16,41 +16,47 @@ export function previewState(): "loading" | "empty" | "error" | null {
  * depends on). `reload` runs it again, for the "Try again" button. Only the newest request may update the page.
  * `none` is the value shown by the empty preview. A preview frame replaces the first load only, so "Try again" in
  * the error preview loads for real.
+ * With `keep`, a new load leaves the data on screen until the answer arrives (`updating` is true meanwhile): for lists
+ * the server searches and cuts into pages, where a skeleton on every change would flicker.
  */
-export function useRemote<T>(load: () => Promise<T>, none: T) {
+export function useRemote<T>(load: () => Promise<T>, none: T, keep = false) {
   const preview = previewState();
   const [status, setStatus] = useState<LoadStatus>(preview === "empty" ? "ready" : preview === "error" ? "error" : "loading");
   const [data, setData] = useState<T>(none);
   // The last load was refused for lack of permission (403), which a retry cannot fix, so the page can say so.
   const [forbidden, setForbidden] = useState(false);
+  const [updating, setUpdating] = useState(false);
   const request = useRef(0);
 
   const run = useCallback(() => {
     const id = ++request.current;
-    setStatus("loading");
-    load().then(
+    setStatus((s) => (keep && s === "ready" ? s : "loading"));
+    setUpdating(true);
+    return load().then(
       (next) => {
         if (id !== request.current) return;
         setData(next);
         setForbidden(false);
         setStatus("ready");
+        setUpdating(false);
       },
       (e: unknown) => {
         if (id !== request.current) return;
         setForbidden(e instanceof ApiError && e.status === 403);
         setStatus("error");
+        setUpdating(false);
       },
     );
-  }, [load]);
+  }, [load, keep]);
 
   // A preview frame stands in for the first load. It stays until `load` changes or `reload` is called.
-  const previewRun = useRef<(() => void) | null | undefined>(undefined);
+  const previewRun = useRef<(() => Promise<void>) | null | undefined>(undefined);
   if (previewRun.current === undefined) previewRun.current = preview ? run : null;
 
   useEffect(() => {
     if (previewRun.current === run) return;
-    run();
+    void run();
   }, [run]);
 
-  return { status, data, forbidden, reload: run };
+  return { status, data, forbidden, updating, reload: run };
 }

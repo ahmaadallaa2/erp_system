@@ -1,5 +1,5 @@
 from rest_framework import viewsets
-from rest_framework.permissions import IsAuthenticated
+from rest_framework.permissions import SAFE_METHODS, IsAuthenticated
 from rest_framework.exceptions import ValidationError
 
 from drf_spectacular.utils import (
@@ -9,11 +9,15 @@ from drf_spectacular.utils import (
     OpenApiTypes,
 )
 
+from apps.inventory.models.category import Category
 from apps.inventory.models.product import Product
 from apps.inventory.models.unit import Unit
 from apps.inventory.models.warehouse import Warehouse
-from apps.users.api.permissions import IsCompanyMember
-from ..serializers import ProductSerializer, UnitSerializer, WarehouseSerializer
+from apps.core.api import lists
+from apps.core.api.pagination import OptionalPagination
+from apps.users.api.permissions import HasERPResourcePermission, IsCompanyMember
+from apps.users.roles import user_can_access_branch_id
+from ..serializers import CategorySerializer, ProductSerializer, UnitSerializer, WarehouseSerializer
 
 
 @extend_schema_view(
@@ -61,6 +65,13 @@ class UnitViewSet(viewsets.ModelViewSet):
     serializer_class = UnitSerializer
     permission_classes = [IsAuthenticated]
 
+    def get_permissions(self):
+        # Every signed-in user reads units, also one without a role.
+        if self.request.method in SAFE_METHODS:
+            return [IsAuthenticated()]
+        return [IsAuthenticated(), HasERPResourcePermission()]
+    erp_resource = "inventory.unit"
+
     def get_queryset(self):
         qs = Unit.objects.filter(is_deleted=False).order_by("name")
 
@@ -69,6 +80,60 @@ class UnitViewSet(viewsets.ModelViewSet):
             qs = qs.filter(name__icontains=search)
 
         return qs
+
+
+@extend_schema_view(
+    list=extend_schema(
+        summary="List product categories",
+        description="Categories of the user's company. `parent` builds the tree; it is null at the top level.",
+        tags=["Inventory - Master Data"],
+        parameters=[
+            OpenApiParameter(
+                name="search",
+                type=OpenApiTypes.STR,
+                location=OpenApiParameter.QUERY,
+                required=False,
+                description="Search by category name.",
+            ),
+        ],
+    ),
+    retrieve=extend_schema(summary="Retrieve product category", tags=["Inventory - Master Data"]),
+    create=extend_schema(summary="Create product category", tags=["Inventory - Master Data"]),
+    update=extend_schema(summary="Update product category", tags=["Inventory - Master Data"]),
+    partial_update=extend_schema(summary="Partially update product category", tags=["Inventory - Master Data"]),
+    destroy=extend_schema(
+        summary="Delete product category",
+        description="Refused while the category still has products or subcategories.",
+        tags=["Inventory - Master Data"],
+    ),
+)
+class CategoryViewSet(viewsets.ModelViewSet):
+    serializer_class = CategorySerializer
+    permission_classes = [IsAuthenticated]
+    erp_resource = "inventory.category"
+
+    def get_permissions(self):
+        return [permission() for permission in [IsAuthenticated, IsCompanyMember, HasERPResourcePermission]]
+
+    def get_queryset(self):
+        qs = Category.objects.filter(is_deleted=False, company=self.request.user.company).order_by("name")
+
+        search = self.request.query_params.get("search")
+        if search:
+            qs = qs.filter(name__icontains=search)
+
+        return qs
+
+    def perform_create(self, serializer):
+        serializer.save(company=self.request.user.company)
+
+    def perform_destroy(self, instance):
+        # The delete is a soft one, so the database does not clear these links.
+        if Product.objects.filter(category=instance, is_deleted=False).exists():
+            raise ValidationError("The category still has products. Move them to another category first.")
+        if Category.objects.filter(parent=instance, is_deleted=False).exists():
+            raise ValidationError("The category still has subcategories. Move or delete them first.")
+        instance.delete()
 
 
 @extend_schema_view(
@@ -97,8 +162,9 @@ class UnitViewSet(viewsets.ModelViewSet):
                 type=OpenApiTypes.STR,
                 location=OpenApiParameter.QUERY,
                 required=False,
-                description="Search by product name.",
+                description="Search by product name, SKU or barcode.",
             ),
+            lists.ACTIVE_PARAMETER,
         ],
     ),
     retrieve=extend_schema(
@@ -130,9 +196,11 @@ class UnitViewSet(viewsets.ModelViewSet):
 class ProductViewSet(viewsets.ModelViewSet):
     serializer_class = ProductSerializer
     permission_classes = [IsAuthenticated]
+    erp_resource = "inventory.product"
+    pagination_class = OptionalPagination
 
     def get_permissions(self):
-        return [permission() for permission in [IsAuthenticated, IsCompanyMember]]
+        return [permission() for permission in [IsAuthenticated, IsCompanyMember, HasERPResourcePermission]]
 
     def get_queryset(self):
         user = self.request.user
@@ -140,7 +208,7 @@ class ProductViewSet(viewsets.ModelViewSet):
         qs = Product.objects.filter(
             is_deleted=False,
             company=user.company,
-        ).order_by("name")
+        ).order_by("name", "id")
 
         product_type = self.request.query_params.get("product_type")
         if product_type in ["storable", "service", "consumable"]:
@@ -150,11 +218,8 @@ class ProductViewSet(viewsets.ModelViewSet):
         if category_id:
             qs = qs.filter(category_id=category_id)
 
-        search = self.request.query_params.get("search")
-        if search:
-            qs = qs.filter(name__icontains=search)
-
-        return qs
+        qs = lists.active(qs, self.request.query_params.get("is_active"))
+        return lists.search(qs, self.request.query_params.get("search"), "name", "sku", "barcode")
 
     def perform_create(self, serializer):
         user = self.request.user
@@ -224,9 +289,10 @@ class ProductViewSet(viewsets.ModelViewSet):
 class WarehouseViewSet(viewsets.ModelViewSet):
     serializer_class = WarehouseSerializer
     permission_classes = [IsAuthenticated]
+    erp_resource = "inventory.warehouse"
 
     def get_permissions(self):
-        return [permission() for permission in [IsAuthenticated, IsCompanyMember]]
+        return [permission() for permission in [IsAuthenticated, IsCompanyMember, HasERPResourcePermission]]
 
     def get_queryset(self):
         user = self.request.user
@@ -249,6 +315,13 @@ class WarehouseViewSet(viewsets.ModelViewSet):
             qs = qs.filter(name__icontains=search)
 
         return qs
+
+    def check_object_permissions(self, request, obj):
+        super().check_object_permissions(request, obj)
+
+        # Everyone in the company can read a warehouse; writing needs access to its branch.
+        if request.method not in SAFE_METHODS and not user_can_access_branch_id(request.user, obj.branch_id):
+            self.permission_denied(request, message="User does not have access to this branch.")
 
     def perform_create(self, serializer):
         user = self.request.user

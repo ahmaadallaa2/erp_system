@@ -1,5 +1,10 @@
+from decimal import Decimal
+
+from django.db.models import DecimalField, OuterRef, Subquery, Sum, Value
+from django.db.models.functions import Coalesce
+
 from rest_framework import viewsets
-from rest_framework.permissions import IsAuthenticated
+from rest_framework.permissions import SAFE_METHODS, IsAuthenticated
 from rest_framework.exceptions import ValidationError
 from rest_framework.decorators import action
 from rest_framework.response import Response
@@ -11,9 +16,29 @@ from drf_spectacular.utils import (
     OpenApiTypes,
 )
 
+from apps.core.api import lists
+from apps.core.api.pagination import OptionalPagination
 from apps.partners.models import Partner
-from apps.users.api.permissions import IsCompanyMember
+from apps.accounting.models.entry import JournalItem
+from apps.users.api.permissions import HasERPResourcePermission, IsCompanyMember
 from .serializers import PartnerSerializer
+
+
+def with_balance_totals(queryset):
+    """Load what Partner.current_balance adds up together with the partners."""
+
+    def total(column):
+        lines = (
+            JournalItem.objects.filter(partner=OuterRef("pk"), entry__status="posted")
+            .order_by()
+            .values("partner")
+            .annotate(total=Sum(column))
+            .values("total")
+        )
+        money = DecimalField(max_digits=20, decimal_places=2)
+        return Coalesce(Subquery(lines, output_field=money), Value(Decimal("0.00")), output_field=money)
+
+    return queryset.annotate(posted_debit=total("debit"), posted_credit=total("credit"))
 
 
 @extend_schema_view(
@@ -38,8 +63,9 @@ from .serializers import PartnerSerializer
                 type=OpenApiTypes.STR,
                 location=OpenApiParameter.QUERY,
                 required=False,
-                description="Case-insensitive search by partner name.",
+                description="Search by name, code, phone or mobile.",
             ),
+            lists.ACTIVE_PARAMETER,
         ],
     ),
     retrieve=extend_schema(
@@ -74,9 +100,11 @@ from .serializers import PartnerSerializer
 class PartnerViewSet(viewsets.ModelViewSet):
     serializer_class = PartnerSerializer
     permission_classes = [IsAuthenticated]
+    erp_resource = "partners.partner"
+    pagination_class = OptionalPagination
 
     def get_permissions(self):
-        return [permission() for permission in [IsAuthenticated, IsCompanyMember]]
+        return [permission() for permission in [IsAuthenticated, IsCompanyMember, HasERPResourcePermission]]
 
     def get_queryset(self):
         user = self.request.user
@@ -84,15 +112,17 @@ class PartnerViewSet(viewsets.ModelViewSet):
         qs = Partner.objects.filter(
             is_deleted=False,
             company=user.company,
-        ).order_by("name")
+        ).order_by("name", "id")
 
         partner_type = self.request.query_params.get("partner_type")
         if partner_type in ["customer", "supplier", "both"]:
             qs = qs.filter(partner_type=partner_type)
 
-        search = self.request.query_params.get("search")
-        if search:
-            qs = qs.filter(name__icontains=search)
+        qs = lists.active(qs, self.request.query_params.get("is_active"))
+        qs = lists.search(qs, self.request.query_params.get("search"), "name", "code", "phone", "mobile")
+
+        if self.request.method in SAFE_METHODS:
+            qs = with_balance_totals(qs)  # one query for all balances, not one per partner
 
         return qs
 
@@ -118,6 +148,9 @@ class PartnerViewSet(viewsets.ModelViewSet):
         queryset = self.get_queryset().filter(
             partner_type__in=["customer", "both"]
         )
+        page = self.paginate_queryset(queryset)
+        if page is not None:
+            return self.get_paginated_response(self.get_serializer(page, many=True).data)
         serializer = self.get_serializer(queryset, many=True)
         return Response(serializer.data)
 
@@ -135,5 +168,8 @@ class PartnerViewSet(viewsets.ModelViewSet):
         queryset = self.get_queryset().filter(
             partner_type__in=["supplier", "both"]
         )
+        page = self.paginate_queryset(queryset)
+        if page is not None:
+            return self.get_paginated_response(self.get_serializer(page, many=True).data)
         serializer = self.get_serializer(queryset, many=True)
         return Response(serializer.data)

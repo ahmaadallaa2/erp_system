@@ -16,14 +16,26 @@ from drf_spectacular.utils import (
 from apps.purchases.models.purchase_invoice import PurchaseInvoice
 from apps.purchases.models.purchase_invoice_item import PurchaseInvoiceItem
 from apps.purchases.services.purchase_service import PurchaseService
+from apps.core.api import lists
+from apps.core.api.lists import statuses
+from apps.core.api.pagination import OptionalPagination
 from apps.users.api.permissions import (
     CanCancelPurchaseInvoice,
     CanPostPurchaseInvoice,
     HasBranchAccess,
+    HasERPResourcePermission,
     IsCompanyMember,
 )
 from apps.users.roles import scope_queryset_to_user_branch
 from ..serializers import PurchaseInvoiceSerializer, PurchaseInvoiceItemSerializer
+
+
+ORDERING = {
+    "number": "invoice_number",
+    "date": "invoice_date",
+    "supplier": "supplier__name",
+    "total": "total_amount",
+}
 
 
 @extend_schema_view(
@@ -35,13 +47,14 @@ from ..serializers import PurchaseInvoiceSerializer, PurchaseInvoiceItemSerializ
         ),
         tags=["Purchase Invoices"],
         parameters=[
+            lists.SEARCH_PARAMETER,
+            lists.ordering_parameter(ORDERING),
             OpenApiParameter(
                 name="status",
                 type=OpenApiTypes.STR,
                 location=OpenApiParameter.QUERY,
                 required=False,
-                enum=["draft", "posted", "cancelled"],
-                description="Filter purchase invoices by status.",
+                description="One status or more: `draft`, `posted`, `cancelled`, or `draft,posted`.",
             ),
             OpenApiParameter(
                 name="supplier",
@@ -57,6 +70,7 @@ from ..serializers import PurchaseInvoiceSerializer, PurchaseInvoiceItemSerializ
                 required=False,
                 description="Filter purchase invoices by warehouse ID.",
             ),
+            lists.UNPAID_PARAMETER,
             OpenApiParameter(
                 name="date_from",
                 type=OpenApiTypes.DATE,
@@ -105,9 +119,16 @@ from ..serializers import PurchaseInvoiceSerializer, PurchaseInvoiceItemSerializ
 class PurchaseInvoiceViewSet(viewsets.ModelViewSet):
     serializer_class = PurchaseInvoiceSerializer
     permission_classes = [IsAuthenticated]
+    erp_resource = "purchases.invoice"
+    pagination_class = OptionalPagination
 
     def get_permissions(self):
-        permission_classes = [IsAuthenticated, IsCompanyMember, HasBranchAccess]
+        permission_classes = [
+            IsAuthenticated,
+            IsCompanyMember,
+            HasBranchAccess,
+            HasERPResourcePermission,
+        ]
         if self.action == "post_invoice":
             permission_classes.append(CanPostPurchaseInvoice)
         elif self.action == "cancel_invoice":
@@ -123,9 +144,16 @@ class PurchaseInvoiceViewSet(viewsets.ModelViewSet):
         ).order_by("-invoice_date", "-id")
         qs = scope_queryset_to_user_branch(qs, user, "branch_id")
 
-        status_param = self.request.query_params.get("status")
-        if status_param in ["draft", "posted", "cancelled"]:
-            qs = qs.filter(status=status_param)
+        params = self.request.query_params
+        # The summary reports every status, so it takes the other filters only.
+        chosen = statuses(params.get("status"))
+        if chosen and self.action != "summary":
+            qs = qs.filter(status__in=chosen)
+
+        if params.get("unpaid") == "true":
+            qs = lists.unpaid(qs)
+
+        qs = lists.search(qs, params.get("search"), "invoice_number", "supplier__name")
 
         supplier_id = self.request.query_params.get("supplier")
         if supplier_id:
@@ -143,7 +171,28 @@ class PurchaseInvoiceViewSet(viewsets.ModelViewSet):
         if date_to:
             qs = qs.filter(invoice_date__lte=date_to)
 
+        if self.action == "list":
+            qs = lists.order(qs, params.get("ordering"), ORDERING)
+        if self.action != "summary":
+            qs = qs.select_related("supplier", "branch", "warehouse")
+            # One query for the lines of all invoices, with the names they show.
+            qs = qs.prefetch_related("items__product__unit")
+
         return qs
+
+    @extend_schema(
+        summary="Summarize purchase invoices",
+        description=(
+            "Count and total of the drafts, the posted and the cancelled invoices, and the oldest draft. "
+            "Takes the filters of the list, except `status`."
+        ),
+        tags=["Purchase Invoices"],
+        parameters=[lists.SEARCH_PARAMETER],
+        responses={200: lists.InvoiceSummarySerializer},
+    )
+    @action(detail=False, methods=["get"], pagination_class=None)
+    def summary(self, request):
+        return Response(lists.invoice_summary(self.get_queryset(), "invoice_date"))
 
     def perform_create(self, serializer):
         user = self.request.user
@@ -151,13 +200,7 @@ class PurchaseInvoiceViewSet(viewsets.ModelViewSet):
         if not user.company:
             raise ValidationError("Authenticated user is not assigned to a company.")
 
-        if not user.branch:
-            raise ValidationError("Authenticated user is not assigned to a branch.")
-
-        serializer.save(
-            company=user.company,
-            branch=user.branch,
-        )
+        serializer.save(company=user.company)
 
     def perform_update(self, serializer):
         invoice = self.get_object()
@@ -165,7 +208,10 @@ class PurchaseInvoiceViewSet(viewsets.ModelViewSet):
         if invoice.status != "draft":
             raise ValidationError("Only draft purchase invoices can be updated.")
 
-        serializer.save()
+        invoice = serializer.save()
+        # Lines keep the total up to date when they are saved; a change of the shipping or clearance cost must too.
+        invoice.total_amount = PurchaseService._calculate_invoice_total(list(invoice.items.all()), invoice)
+        invoice.save(update_fields=["total_amount", "updated_at"])
 
     def perform_destroy(self, instance):
         if instance.status != "draft":
@@ -190,6 +236,8 @@ class PurchaseInvoiceViewSet(viewsets.ModelViewSet):
             PurchaseService.post_invoice(invoice, user=request.user)
         except ValueError as exc:
             raise ValidationError(str(exc))
+        except DjangoValidationError as exc:
+            raise ValidationError(exc.messages)
 
         invoice.refresh_from_db()
         serializer = self.get_serializer(invoice)
@@ -268,11 +316,18 @@ class PurchaseInvoiceViewSet(viewsets.ModelViewSet):
 class PurchaseInvoiceItemViewSet(viewsets.ModelViewSet):
     serializer_class = PurchaseInvoiceItemSerializer
     permission_classes = [IsAuthenticated]
+    erp_resource = "purchases.invoice"
+    erp_lines = True
 
     def get_permissions(self):
         return [
             permission()
-            for permission in [IsAuthenticated, IsCompanyMember, HasBranchAccess]
+            for permission in [
+                IsAuthenticated,
+                IsCompanyMember,
+                HasBranchAccess,
+                HasERPResourcePermission,
+            ]
         ]
 
     def get_queryset(self):

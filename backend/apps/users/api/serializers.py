@@ -8,7 +8,13 @@ from rest_framework_simplejwt.serializers import (
 )
 
 from apps.core.models.company import Branch, Company
-from apps.users.roles import SYSTEM_ROLES, is_system_admin
+from apps.users.roles import (
+    SYSTEM_ROLES,
+    allowed_erp_actions,
+    has_company_wide_access,
+    is_system_admin,
+    user_role_names,
+)
 from apps.users.services.user_admin_service import UserAdminService
 
 User = get_user_model()
@@ -17,6 +23,16 @@ User = get_user_model()
 class MeSerializer(serializers.ModelSerializer):
     company_id = serializers.UUIDField(read_only=True, allow_null=True)
     branch_id = serializers.UUIDField(read_only=True, allow_null=True)
+    company_wide = serializers.SerializerMethodField(
+        help_text="True when the user sees every branch of the company, even if a branch is assigned.",
+    )
+    roles = serializers.SerializerMethodField(help_text="ERP role names.")
+    permissions = serializers.SerializerMethodField(
+        help_text=(
+            "Protected actions the user may perform, for example sales.invoice.post. "
+            "For display only: every endpoint checks the permission again."
+        ),
+    )
 
     class Meta:
         model = User
@@ -29,7 +45,45 @@ class MeSerializer(serializers.ModelSerializer):
             "user_type",
             "company_id",
             "branch_id",
+            "company_wide",
+            "roles",
+            "permissions",
         ]
+
+    def get_company_wide(self, user) -> bool:
+        return bool(user.company_id) and has_company_wide_access(user)
+
+    def get_roles(self, user) -> list[str]:
+        return sorted(user_role_names(user).intersection(SYSTEM_ROLES))
+
+    def get_permissions(self, user) -> list[str]:
+        return allowed_erp_actions(user)
+
+
+class ProfileSerializer(serializers.ModelSerializer):
+    """What users may change about themselves. Everything else is set by an administrator."""
+
+    class Meta:
+        model = User
+        fields = ["full_name", "phone"]
+        extra_kwargs = {"full_name": {"allow_blank": False}}
+
+
+class ChangePasswordSerializer(serializers.Serializer):
+    current_password = serializers.CharField(write_only=True, trim_whitespace=False)
+    new_password = serializers.CharField(write_only=True, trim_whitespace=False)
+
+    def validate_current_password(self, value):
+        if not self.context["request"].user.check_password(value):
+            raise serializers.ValidationError("The current password is not correct.")
+        return value
+
+    def validate_new_password(self, value):
+        try:
+            password_validation.validate_password(value, user=self.context["request"].user)
+        except DjangoValidationError as exc:
+            raise serializers.ValidationError(list(exc.messages)) from exc
+        return value
 
 
 class CustomTokenObtainPairSerializer(TokenObtainPairSerializer):

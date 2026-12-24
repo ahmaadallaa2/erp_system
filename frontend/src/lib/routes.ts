@@ -1,17 +1,9 @@
-/** Sidebar items that are real pages. Any other item still scrolls to a dashboard section. */
-const ROUTES: Record<string, string> = {
-  sales: "/sales",
-  purchases: "/purchases",
-  inventory: "/inventory",
-  accounting: "/accounting",
-};
-
-export function navRoute(id: string): string | undefined {
-  return ROUTES[id];
-}
+import { NAV_ITEMS } from "../components/nav";
+import { canOpen } from "./access";
+import { getSession } from "./session";
 
 /** Paths a link from the agent may open. Anything else is dropped. */
-const APP_PATHS = new Set(["/", "/ask", ...Object.values(ROUTES)]);
+const APP_PATHS = new Set(NAV_ITEMS.map((it) => it.href));
 
 /**
  * Agent output is untrusted, so a link it returns only counts when it is a path of this app:
@@ -28,14 +20,16 @@ export function safeInternalPath(href: unknown): string | null {
  * The list that shows an invoice, from a reference in the ledger or a stock movement: "SINV-00022" opens Sales
  * searched for that number, "PINV-00004" Purchases, and a reversal ("REV-SINV-00022") the invoice it reverses.
  * A search and not a single invoice: numbers repeat across branches, so there may be more than one match.
+ * Not a link for a user whose roles do not open that list.
  * The prefixes are the backend defaults (SalesInvoice / PurchaseInvoice.save); any other reference is not a link.
  */
 export function invoiceListHref(ref: string | null | undefined): string | null {
   if (!ref) return null;
   const no = ref.startsWith("REV-") ? ref.slice(4) : ref;
   const q = "?q=" + encodeURIComponent(no);
-  if (no.startsWith("SINV-")) return "/sales" + q;
-  if (no.startsWith("PINV-")) return "/purchases" + q;
+  const user = getSession()?.user;
+  if (no.startsWith("SINV-") && canOpen(user, "sales")) return "/sales" + q;
+  if (no.startsWith("PINV-") && canOpen(user, "purchases")) return "/purchases" + q;
   return null;
 }
 

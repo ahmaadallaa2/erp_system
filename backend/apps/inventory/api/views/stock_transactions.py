@@ -1,3 +1,6 @@
+from django.core.exceptions import ValidationError as DjangoValidationError
+from django.db.models import Q
+
 from rest_framework import status, viewsets
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.exceptions import ValidationError
@@ -13,14 +16,20 @@ from drf_spectacular.utils import (
 
 from apps.inventory.models import StockTransaction, StockMovement
 from apps.inventory.services.stock_service import StockService
+from apps.core.api import lists
+from apps.core.api.pagination import OptionalPagination
 from apps.users.api.permissions import (
     CanPostStockTransaction,
     HasBranchAccess,
+    HasERPResourcePermission,
     IsCompanyMember,
 )
 from apps.users.roles import scope_queryset_to_user_branch
 from apps.users.roles import user_can_access_branch_object
 from ..serializers import StockTransactionSerializer, StockMovementSerializer
+
+
+ORDERING = {"number": "code", "date": "date"}
 
 
 @extend_schema_view(
@@ -29,6 +38,15 @@ from ..serializers import StockTransactionSerializer, StockMovementSerializer
         description="Retrieve stock transactions for the authenticated user's company.",
         tags=["Inventory - Transactions"],
         parameters=[
+            lists.SEARCH_PARAMETER,
+            lists.ordering_parameter(ORDERING),
+            OpenApiParameter(
+                name="warehouse",
+                type=OpenApiTypes.UUID,
+                location=OpenApiParameter.QUERY,
+                required=False,
+                description="Transactions from or to this warehouse.",
+            ),
             OpenApiParameter(
                 name="type",
                 type=OpenApiTypes.STR,
@@ -76,9 +94,16 @@ from ..serializers import StockTransactionSerializer, StockMovementSerializer
 class StockTransactionViewSet(viewsets.ModelViewSet):
     serializer_class = StockTransactionSerializer
     permission_classes = [IsAuthenticated]
+    erp_resource = "inventory.stock_transaction"
+    pagination_class = OptionalPagination
 
     def get_permissions(self):
-        permission_classes = [IsAuthenticated, IsCompanyMember, HasBranchAccess]
+        permission_classes = [
+            IsAuthenticated,
+            IsCompanyMember,
+            HasBranchAccess,
+            HasERPResourcePermission,
+        ]
         if self.action == "post_transaction":
             permission_classes.append(CanPostStockTransaction)
         return [permission() for permission in permission_classes]
@@ -104,7 +129,17 @@ class StockTransactionViewSet(viewsets.ModelViewSet):
         if status_param:
             qs = qs.filter(status=status_param)
 
-        return qs
+        warehouse_id = self.request.query_params.get("warehouse")
+        if warehouse_id:
+            qs = qs.filter(Q(source_warehouse=warehouse_id) | Q(destination_warehouse=warehouse_id))
+
+        qs = lists.search(qs, self.request.query_params.get("search"), "code", "reference")
+
+        if self.action == "list":
+            qs = lists.order(qs, self.request.query_params.get("ordering"), ORDERING)
+
+        # One query for the lines of all transactions, with the names they show.
+        return qs.prefetch_related("items__product__unit")
 
     def perform_create(self, serializer):
         user = self.request.user
@@ -142,6 +177,8 @@ class StockTransactionViewSet(viewsets.ModelViewSet):
             StockService.post_transaction(tx, user=request.user)
         except ValueError as exc:
             raise ValidationError(str(exc))
+        except DjangoValidationError as exc:
+            raise ValidationError(exc.messages)
 
         tx.refresh_from_db()
         serializer = self.get_serializer(tx)
@@ -192,11 +229,18 @@ class StockTransactionViewSet(viewsets.ModelViewSet):
 class StockMovementViewSet(viewsets.ModelViewSet):
     serializer_class = StockMovementSerializer
     permission_classes = [IsAuthenticated]
+    erp_resource = "inventory.stock_transaction"
+    erp_lines = True
 
     def get_permissions(self):
         return [
             permission()
-            for permission in [IsAuthenticated, IsCompanyMember, HasBranchAccess]
+            for permission in [
+                IsAuthenticated,
+                IsCompanyMember,
+                HasBranchAccess,
+                HasERPResourcePermission,
+            ]
         ]
 
     def get_queryset(self):

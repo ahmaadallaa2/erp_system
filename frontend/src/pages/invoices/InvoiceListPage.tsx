@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent, type ReactNode } from "react";
-import { useNavigate, useSearchParams } from "react-router";
+import { useSearchParams } from "react-router";
 import { useI18n } from "../../lib/i18n";
+import { can } from "../../lib/access";
 import type { Session } from "../../lib/session";
 import { ApiError } from "../../lib/api";
 import { Sidebar } from "../../components/Sidebar";
@@ -8,38 +9,32 @@ import { PageTopbar } from "../../components/PageTopbar";
 import { Select } from "../../components/Select";
 import { Money } from "../../components/Money";
 import { TabList } from "../../components/TabList";
-import { nextSort, sortRows, type SortState } from "../../components/SortHeader";
-import { navRoute } from "../../lib/routes";
-import { foldSearch } from "../../lib/format";
-import { isoDateText, rowKey, type Invoice, type InvoiceStatus } from "./lib/data";
+import { nextSort, type SortState } from "../../components/SortHeader";
+import { useSettled } from "../../lib/paged";
+import { isoDateText, type Invoice, type InvoiceStatus } from "./lib/data";
+import { postInvoice, type InvoiceQuery, type InvoiceSortKey } from "./lib/invoicesApi";
 import { KindProvider, type InvoiceKind } from "./lib/kind";
+import { loadInvoiceLines } from "./lib/lines";
 import { useInvoices } from "./lib/useInvoices";
-import type { SortKey } from "./components/InvoiceTable";
 import { InvoiceTable } from "./components/InvoiceTable";
 import { InvoiceSkeleton } from "./components/InvoiceSkeleton";
 import { EmptyCard, ErrorCard, FilterChip, NoResultsCard } from "./components/InvoiceStates";
 import { PostDialog } from "./components/PostDialog";
 import { PostToast } from "./components/PostToast";
-import { Pager, paginate } from "./components/Pager";
+import { Pager, pageRange } from "./components/Pager";
 import { ResultStatus } from "./components/ResultStatus";
 import { CloseIcon, SearchIcon } from "./components/icons";
 import "./invoices.css";
 
-const PAGE_SIZE = 25;
 type Tab = "all" | InvoiceStatus;
 const TAB_IDS: readonly Tab[] = ["all", "draft", "posted"];
 /** Newest first, as the API sends the list. */
-const DEFAULT_SORT: SortState<SortKey> = { key: "date", dir: "desc" };
+const DEFAULT_SORT: SortState<InvoiceSortKey> = { key: "date", dir: "desc" };
 
 /** The invoice list shared by the Sales and Purchases pages (Figma draws them as the same screen). */
-export function InvoiceListPage({ session, kind }: { session: Session; kind: InvoiceKind }) {
-  const { ns, icon } = kind;
+export function InvoiceListPage({ session, ns, icon }: { session: Session; ns: InvoiceKind; icon: string }) {
   const { t, lang } = useI18n();
-  const navigate = useNavigate();
 
-  const { status, invoices, parties, setInvoices, reload } = useInvoices(kind, session.access);
-  // The people shown on the rows and in the dialog are the loaded ones, so they come from the same source as the list.
-  const liveKind = useMemo(() => ({ ...kind, parties }), [kind, parties]);
   // The tab and the search live in the address too, so the dashboard and the ledger can link to a filtered list
   // (/sales?tab=draft, /sales?q=SINV-00022) and a reload keeps what the person was looking at.
   const [params, setParams] = useSearchParams();
@@ -48,10 +43,16 @@ export function InvoiceListPage({ session, kind }: { session: Session; kind: Inv
     return p && TAB_IDS.includes(p) ? p : "all";
   });
   const [query, setQuery] = useState(() => params.get("q") ?? "");
-  const [sort, setSort] = useState<SortState<SortKey>>(DEFAULT_SORT);
+  const [sort, setSort] = useState<SortState<InvoiceSortKey>>(DEFAULT_SORT);
   const [customer, setCustomer] = useState("all");
   const [page, setPage] = useState(1);
-  const [postKey, setPostKey] = useState<string | null>(null);
+  const search = useSettled(query);
+  const access = session.access;
+  const listQuery = useMemo<InvoiceQuery>(() => ({ tab, search, party: customer, sort, page }), [tab, search, customer, sort, page]);
+  const { status, data, updating, reload } = useInvoices(ns, access, listQuery);
+  const { rows, parties } = data;
+
+  const [post, setPost] = useState<Invoice | null>(null);
   const [toastNo, setToastNo] = useState<string | null>(null);
   // Why the open dialog's post was refused. It shows inside the dialog, which stays open on the same draft.
   const [postError, setPostError] = useState<string | null>(null);
@@ -60,16 +61,14 @@ export function InvoiceListPage({ session, kind }: { session: Session; kind: Inv
   // Invoices whose post request is still running: their button stays but ignores clicks, so one invoice is never posted twice.
   const postingRef = useRef(new Set<string>());
   const [posting, setPosting] = useState<ReadonlySet<string>>(() => new Set());
-  const markPosting = (key: string, on: boolean) => {
-    if (on) postingRef.current.add(key);
-    else postingRef.current.delete(key);
+  const markPosting = (id: string, on: boolean) => {
+    if (on) postingRef.current.add(id);
+    else postingRef.current.delete(id);
     setPosting(new Set(postingRef.current));
   };
   const searchRef = useRef<HTMLInputElement>(null);
   // Stable, so the dialog reads the lines once per invoice and not on every render.
-  const linesOf = kind.lines;
-  const access = session.access;
-  const loadLines = useMemo(() => (linesOf ? (id: string) => linesOf(id, access) : undefined), [linesOf, access]);
+  const loadLines = useCallback((id: string) => loadInvoiceLines(ns, id, access), [ns, access]);
   const afterRetry = useRef(false);
 
   useEffect(() => {
@@ -115,55 +114,13 @@ export function InvoiceListPage({ session, kind }: { session: Session; kind: Inv
 
   const retry = () => {
     afterRetry.current = true;
-    reload();
+    void reload();
   };
-
-  // The figures above the table follow the period, not the search or the customer filter.
-  const totals = useMemo(() => {
-    let drafts = 0;
-    let draftCents = 0;
-    let oldest: (typeof invoices)[number] | null = null;
-    let posted = 0;
-    let postedCents = 0;
-    for (const r of invoices) {
-      if (r.status === "draft") {
-        drafts++;
-        draftCents += r.cents;
-        // The oldest draft is the first one to post: the earliest day, then the lowest number.
-        if (!oldest || r.date < oldest.date || (r.date === oldest.date && r.no < oldest.no)) oldest = r;
-      } else {
-        posted++;
-        postedCents += r.cents;
-      }
-    }
-    return { count: invoices.length, drafts, draftCents, oldest, posted, postedCents };
-  }, [invoices]);
-
-  // Search and customer narrow the list and the tab counts together; the totals above stay for the whole period.
-  const scoped = useMemo(() => {
-    const q = foldSearch(query.trim());
-    return invoices.filter((r) => {
-      if (customer !== "all" && r.party !== customer) return false;
-      if (!q) return true;
-      const c = parties.find((x) => x.id === r.party);
-      return foldSearch(r.no).includes(q) || (c ? foldSearch(c.ar).includes(q) || foldSearch(c.en).includes(q) : false);
-    });
-  }, [invoices, customer, query, parties]);
-  const partyName = useCallback((id: string) => parties.find((x) => x.id === id)?.[lang] ?? "", [parties, lang]);
-  const filtered = useMemo(() => {
-    const list = tab === "all" ? scoped : scoped.filter((r) => r.status === tab);
-    return sortRows(list, sort, (r, key) => (key === "no" ? r.no : key === "date" ? r.date : key === "party" ? partyName(r.party) : r.cents), lang);
-  }, [scoped, tab, sort, partyName, lang]);
-  const tabCounts = useMemo(() => {
-    const drafts = scoped.filter((r) => r.status === "draft").length;
-    return { all: scoped.length, draft: drafts, posted: scoped.length - drafts };
-  }, [scoped]);
 
   const loading = status === "loading";
   const failed = status === "error";
-  const post = postKey ? invoices.find((r) => rowKey(r) === postKey) ?? null : null;
-  const empty = status === "ready" && invoices.length === 0;
-  const noResults = status === "ready" && !empty && filtered.length === 0;
+  const empty = status === "ready" && data.drafts + data.posted === 0;
+  const noResults = status === "ready" && !empty && data.total === 0;
 
   const clearFilters = () => {
     setTab("all");
@@ -185,40 +142,34 @@ export function InvoiceListPage({ session, kind }: { session: Session; kind: Inv
   );
   const count = (n: number) => (loading || failed ? unavailable : n);
 
-  const { pages, current, from, to, rows } = paginate(filtered, page, PAGE_SIZE);
+  const { pages, current, from, to } = pageRange(data.total, page);
 
   const confirmPost = async () => {
-    if (!postKey || postingRef.current.has(postKey)) return;
-    const key = postKey;
-    const row = invoices.find((r) => rowKey(r) === key);
-    if (!row) return;
-    const no = row.no;
+    if (!post || postingRef.current.has(post.id)) return;
+    const { id, no } = post;
     // Where the row sits on this page, so the focus can go to the draft that takes its place.
-    const position = rows.findIndex((r) => rowKey(r) === key);
+    const position = rows.findIndex((r) => r.id === id);
     setPostError(null);
-    // A connected row is posted on the server first, with the dialog still open. A refused post keeps the draft
+    // The invoice is posted on the server first, with the dialog still open. A refused post keeps the draft
     // and says why in the dialog, so the person can go back or try again.
-    let patch: Partial<Invoice> = {};
-    if (row.id && kind.post) {
-      markPosting(key, true);
-      try {
-        patch = await kind.post(row.id, session.access);
-      } catch (e) {
-        markPosting(key, false);
-        const forbidden = e instanceof ApiError && e.status === 403;
-        // The server's reason (not enough stock, a closed period...) is what tells the person what to fix.
-        // Only when it is written in the page language: a server sentence in English inside an Arabic message is worse than none.
-        const detail = e instanceof ApiError ? e.detail ?? "" : "";
-        const reason = (lang === "ar" ? /[\u0600-\u06FF]/ : /^[^\u0600-\u06FF]*$/).test(detail) ? detail : "";
-        setPostError(forbidden ? t("sales.postForbidden", { no }) : reason ? t("sales.postRefused", { no, reason: reason.replace(/\.?$/, ".") }) : t("sales.postFailed", { no }));
-        return;
-      }
-      markPosting(key, false);
+    markPosting(id, true);
+    try {
+      await postInvoice(ns, id, access);
+    } catch (e) {
+      markPosting(id, false);
+      const forbidden = e instanceof ApiError && e.status === 403;
+      // The server's reason (not enough stock, a closed period...) is what tells the person what to fix.
+      // Only when it is written in the page language: a server sentence in English inside an Arabic message is worse than none.
+      const detail = e instanceof ApiError ? e.detail ?? "" : "";
+      const reason = (lang === "ar" ? /[\u0600-\u06FF]/ : /^[^\u0600-\u06FF]*$/).test(detail) ? detail : "";
+      setPostError(forbidden ? t("sales.postForbidden", { no }) : reason ? t("sales.postRefused", { no, reason: reason.replace(/\.?$/, ".") }) : t("sales.postFailed", { no }));
+      return;
     }
-    setPostKey(null);
-    // The row takes what the server answered (date, total); its number and party stay as listed.
-    setInvoices((list) => list.map((r) => (rowKey(r) === key ? { ...r, ...patch, id: r.id, no: r.no, party: r.party, status: "posted" as const } : r)));
+    setPost(null);
     setToastNo(no);
+    // The row, the counts and the totals come from the server again. Until they arrive the row's button stays inert.
+    await reload();
+    markPosting(id, false);
     setFocusAfterPost(Math.max(position, 0));
   };
 
@@ -234,7 +185,7 @@ export function InvoiceListPage({ session, kind }: { session: Session; kind: Inv
     for (let i = Math.min(focusAfterPost, trs.length) - 1; i >= 0 && !target; i--) target = buttonAt(i);
     (target ?? document.querySelector<HTMLElement>('.sales-tab[aria-selected="true"]'))?.focus();
     setFocusAfterPost(null);
-  }, [focusAfterPost, invoices]);
+  }, [focusAfterPost]);
 
   const skipToMain = (e: MouseEvent<HTMLAnchorElement>) => {
     e.preventDefault();
@@ -245,36 +196,26 @@ export function InvoiceListPage({ session, kind }: { session: Session; kind: Inv
 
   const customerOptions = [
     { value: "all", label: t("sales.all") },
-    ...parties.map((c) => ({ value: c.id, label: c[lang] })),
+    ...parties.map((c) => ({ value: c.id, label: c.name })),
   ];
 
   const tabs: { id: Tab; count: number }[] = [
-    { id: "all", count: tabCounts.all },
-    { id: "draft", count: tabCounts.draft },
-    { id: "posted", count: tabCounts.posted },
+    { id: "all", count: data.counts.draft + data.counts.posted },
+    { id: "draft", count: data.counts.draft },
+    { id: "posted", count: data.counts.posted },
   ];
 
   // Spoken after every change of the list (the visible counts sit in the pager, which comes and goes).
-  const resultText = status !== "ready" || empty ? "" : noResults ? t("sales.none.title") : t("sales.showing", { from, to, total: filtered.length });
+  const resultText = status !== "ready" || empty ? "" : noResults ? t("sales.none.title") : t("sales.showing", { from, to, total: data.total });
 
   return (
-    <KindProvider kind={liveKind}>
+    <KindProvider kind={ns}>
     <div className="shell">
       <a className="skip-link" href="#main-content" onClick={skipToMain}>{t("a11y.skip")}</a>
-      <Sidebar
-        session={session}
-        active={ns}
-        onNavigate={(id, target) => {
-          if (id === ns) return;
-          const route = navRoute(id);
-          if (route) navigate(route);
-          else navigate("/", { state: { navId: id, scrollTo: target } });
-        }}
-        onOpenAssistant={() => navigate("/ask")}
-      />
+      <Sidebar session={session} active={ns} />
 
       <div className="main sales-main">
-        <PageTopbar title={t(`${ns}page.title`)} icon={icon} wholeCompany={!session.user?.branch_id} />
+        <PageTopbar title={t(`${ns}page.title`)} icon={icon} session={session} />
 
         <main className="sales-content" id="main-content" tabIndex={-1}>
           <ResultStatus text={resultText} />
@@ -283,12 +224,6 @@ export function InvoiceListPage({ session, kind }: { session: Session; kind: Inv
           <div className="sales-intro">
             <div className="sales-intro__note">
               <p className="sales-intro__sub">{t(`${ns}.sub`)}</p>
-              {!kind.load && (
-                <span className="pill pill--status">
-                  <span className="dot" aria-hidden="true" />
-                  <span>{t("topbar.fresh")}</span>
-                </span>
-              )}
             </div>
             {/* No "New invoice" button until the invoice form exists: a button that does nothing is worse than none. */}
           </div>
@@ -298,10 +233,10 @@ export function InvoiceListPage({ session, kind }: { session: Session; kind: Inv
               <p className="sales-kpis__label">{t("sales.k.oldest")}</p>
               <p className="sales-kpis__value">
                 {figure(
-                  totals.oldest ? (
+                  data.oldestDraft ? (
                     <>
-                      {isoDateText(totals.oldest.date, lang)}
-                      <span className="sales-kpis__sub"><span className="num">{totals.oldest.no}</span></span>
+                      {isoDateText(data.oldestDraft.date, lang)}
+                      <span className="sales-kpis__sub"><span className="num">{data.oldestDraft.no}</span></span>
                     </>
                   ) : (
                     <>
@@ -314,7 +249,7 @@ export function InvoiceListPage({ session, kind }: { session: Session; kind: Inv
             </div>
             <div className="sales-kpis__item">
               <p className="sales-kpis__label">{t(`${ns}.k.total`)}</p>
-              <p className="sales-kpis__value">{figure(<Money value={totals.postedCents / 100} />)}</p>
+              <p className="sales-kpis__value">{figure(<Money value={data.postedTotal} />)}</p>
             </div>
             <div className="sales-kpis__item">
               {/* The drafts are the work to do here, so this figure is also the way to the Draft tab. */}
@@ -330,8 +265,8 @@ export function InvoiceListPage({ session, kind }: { session: Session; kind: Inv
                 <span className="sales-kpis__label">{t("sales.k.drafts")}</span>
                 <span className="sales-kpis__value">{figure(
                     <>
-                      <span className="num">{totals.drafts}</span>
-                      {totals.drafts > 0 && <span className="sales-kpis__sub"><Money value={totals.draftCents / 100} /></span>}
+                      <span className="num">{data.drafts}</span>
+                      {data.drafts > 0 && <span className="sales-kpis__sub"><Money value={data.draftTotal} /></span>}
                     </>
                   )}</span>
                 <span className="sr-only">{t("sales.k.draftsGo")}</span>
@@ -420,8 +355,8 @@ export function InvoiceListPage({ session, kind }: { session: Session; kind: Inv
                 )}
                 {customer !== "all" && (
                   <FilterChip
-                    label={t(`${ns}.customer`) + " " + (parties.find((c) => c.id === customer)?.[lang] ?? "")}
-                    removeLabel={t("sales.chip.remove", { label: t(`${ns}.customer`) + " " + (parties.find((c) => c.id === customer)?.[lang] ?? "") })}
+                    label={t(`${ns}.customer`) + " " + (parties.find((c) => c.id === customer)?.name ?? "")}
+                    removeLabel={t("sales.chip.remove", { label: t(`${ns}.customer`) + " " + (parties.find((c) => c.id === customer)?.name ?? "") })}
                     onRemove={() => setCustomer("all")}
                   />
                 )}
@@ -431,13 +366,14 @@ export function InvoiceListPage({ session, kind }: { session: Session; kind: Inv
           )}
 
           {status === "ready" && !empty && !noResults && (
-            <>
+            <div className={"list-page" + (updating ? " is-loading" : "")} aria-busy={updating || undefined}>
               <InvoiceTable
                 rows={rows}
-                onPost={(key) => {
+                onPost={(invoice) => {
                   setPostError(null);
-                  setPostKey(key);
+                  setPost(invoice);
                 }}
+                canPost={can(session.user, `${ns}.invoice.post`)}
                 posting={posting}
                 sort={sort}
                 onSort={(key) => {
@@ -447,8 +383,8 @@ export function InvoiceListPage({ session, kind }: { session: Session; kind: Inv
                 }}
               />
 
-              <Pager info={t("sales.showing", { from, to, total: filtered.length })} current={current} pages={pages} onGo={setPage} />
-            </>
+              <Pager info={t("sales.showing", { from, to, total: data.total })} current={current} pages={pages} onGo={setPage} />
+            </div>
           )}
         </main>
 
@@ -458,11 +394,11 @@ export function InvoiceListPage({ session, kind }: { session: Session; kind: Inv
       <PostDialog
         invoice={post}
         loadLines={loadLines}
-        busy={postKey !== null && posting.has(postKey)}
+        busy={post !== null && posting.has(post.id)}
         error={postError}
         onConfirm={confirmPost}
         onCancel={() => {
-          setPostKey(null);
+          setPost(null);
           setPostError(null);
         }}
       />

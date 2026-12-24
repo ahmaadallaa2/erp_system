@@ -20,7 +20,7 @@ Two kinds of tools:
 | # | Tool | Kind | Backing | Permission (beyond AIUser) | Default viz |
 | --- | --- | --- | --- | --- | --- |
 | 1 | `lookup_entity` | Helper | Products, partners, warehouses, accounts (company-scoped search) | Any company user | — (used for resolution) |
-| 2 | `dashboard_summary` | Report | `GET /api/dashboard/summary/` | Any company user | KPI cards |
+| 2 | `dashboard_summary` | Report | `GET /api/dashboard/summary/` | CompanyAdmin, BranchManager, Auditor | KPI cards |
 | 3 | `sales_summary` | Helper | Posted sales invoices and lines | Any company user (branch-scoped) | Bar / line / KPI |
 | 4 | `purchases_summary` | Helper | Posted purchase invoices and lines | Any company user (branch-scoped) | Bar / line / KPI |
 | 5 | `open_receivables` | Helper | Posted sales invoices minus allocated inbound payments, as of a date | Any company user (branch-scoped) | Bar + table |

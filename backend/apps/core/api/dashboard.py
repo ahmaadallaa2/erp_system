@@ -1,98 +1,97 @@
-from decimal import Decimal
-
-from django.db.models import Count, F, Sum
+from drf_spectacular.utils import extend_schema
+from rest_framework import serializers
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from apps.accounting.models.payment import Payment
-from apps.inventory.models.stock_balance import StockBalance
-from apps.purchases.models.purchase_invoice import PurchaseInvoice
-from apps.sales.models.sales_invoice import SalesInvoice
-from apps.users.api.permissions import IsCompanyMember
-from apps.users.roles import scope_queryset_to_user_branch
+from apps.core.services.dashboard import dashboard_summary, role_dashboard
+from apps.users.api.permissions import CanViewDashboardSummary, IsCompanyMember
+
+
+def amount():
+    return serializers.DecimalField(max_digits=20, decimal_places=2)
+
+
+class DashboardSummarySerializer(serializers.Serializer):
+    total_sales = amount()
+    total_purchases = amount()
+    inventory_items = serializers.IntegerField()
+    inventory_quantity = amount()
+    customers_receivable = amount()
+    suppliers_payable = amount()
+    low_stock_products = serializers.IntegerField()
+
+
+class DashboardInvoiceSerializer(serializers.Serializer):
+    id = serializers.UUIDField()
+    number = serializers.CharField()
+    date = serializers.DateField()
+    partner_name = serializers.CharField()
+    status = serializers.CharField()
+    total_amount = amount()
+
+
+class DashboardInvoicesSectionSerializer(serializers.Serializer):
+    posted_total = amount()
+    month_total = amount()
+    unpaid_count = serializers.IntegerField()
+    unpaid_total = amount()
+    draft_count = serializers.IntegerField()
+    latest_drafts = DashboardInvoiceSerializer(many=True)
+    latest = DashboardInvoiceSerializer(many=True)
+
+
+class DashboardInventorySectionSerializer(serializers.Serializer):
+    items = serializers.IntegerField()
+    low_stock_count = serializers.IntegerField()
+    out_of_stock_count = serializers.IntegerField()
+
+
+class DashboardStockTransactionsSectionSerializer(serializers.Serializer):
+    draft_count = serializers.IntegerField()
+
+
+class DashboardPaymentsSectionSerializer(serializers.Serializer):
+    draft_count = serializers.IntegerField()
+    month_inbound = amount()
+    month_outbound = amount()
+    customers_receivable = amount()
+    suppliers_payable = amount()
+
+
+class DashboardSerializer(serializers.Serializer):
+    as_of = serializers.DateField()
+    sales = DashboardInvoicesSectionSerializer(allow_null=True)
+    purchases = DashboardInvoicesSectionSerializer(allow_null=True)
+    inventory = DashboardInventorySectionSerializer(allow_null=True)
+    stock_transactions = DashboardStockTransactionsSectionSerializer(allow_null=True)
+    payments = DashboardPaymentsSectionSerializer(allow_null=True)
+
+
+class DashboardAPIView(APIView):
+    permission_classes = [IsAuthenticated, IsCompanyMember]
+
+    @extend_schema(
+        summary="Dashboard of the user",
+        description=(
+            "One section per area the user's roles can read; the others are null. "
+            "Month figures run from the first day of the month to as_of."
+        ),
+        tags=["Core"],
+        responses={200: DashboardSerializer},
+    )
+    def get(self, request):
+        return Response(DashboardSerializer(role_dashboard(request.user)).data)
 
 
 class DashboardSummaryAPIView(APIView):
-    permission_classes = [IsAuthenticated, IsCompanyMember]
+    permission_classes = [IsAuthenticated, IsCompanyMember, CanViewDashboardSummary]
 
+    @extend_schema(
+        summary="Company totals",
+        description="All-time totals of posted documents, for roles that can read all of them.",
+        tags=["Core"],
+        responses={200: DashboardSummarySerializer},
+    )
     def get(self, request):
-        company = request.user.company
-
-        if not company:
-            return Response(self.empty_summary())
-
-        sales = scope_queryset_to_user_branch(
-            SalesInvoice.objects.filter(company=company, status="posted"),
-            request.user,
-            "branch_id",
-        )
-        purchases = scope_queryset_to_user_branch(
-            PurchaseInvoice.objects.filter(company=company, status="posted"),
-            request.user,
-            "branch_id",
-        )
-        inbound = scope_queryset_to_user_branch(
-            Payment.objects.filter(
-                company=company,
-                status="posted",
-                payment_type="inbound",
-            ),
-            request.user,
-            "branch_id",
-        )
-        outbound = scope_queryset_to_user_branch(
-            Payment.objects.filter(
-                company=company,
-                status="posted",
-                payment_type="outbound",
-            ),
-            request.user,
-            "branch_id",
-        )
-        stock_balances = scope_queryset_to_user_branch(
-            StockBalance.objects.filter(company=company),
-            request.user,
-            "warehouse__branch_id",
-        )
-
-        total_sales = self.sum_amount(sales, "total_amount")
-        total_purchases = self.sum_amount(purchases, "total_amount")
-        inbound_payments = self.sum_amount(inbound, "amount")
-        outbound_payments = self.sum_amount(outbound, "amount")
-
-        data = {
-            "total_sales": total_sales,
-            "total_purchases": total_purchases,
-            "inventory_items": stock_balances.aggregate(
-                total=Count("product", distinct=True)
-            )["total"]
-            or 0,
-            "inventory_quantity": self.sum_amount(stock_balances, "quantity"),
-            "customers_receivable": total_sales - inbound_payments,
-            "suppliers_payable": total_purchases - outbound_payments,
-            "low_stock_products": stock_balances.exclude(
-                reorder_point__isnull=True
-            )
-            .filter(quantity__lte=F("reorder_point"))
-            .count(),
-        }
-
-        return Response(data)
-
-    @staticmethod
-    def sum_amount(queryset, field_name):
-        return queryset.aggregate(total=Sum(field_name))["total"] or Decimal("0.00")
-
-    @staticmethod
-    def empty_summary():
-        zero = Decimal("0.00")
-        return {
-            "total_sales": zero,
-            "total_purchases": zero,
-            "inventory_items": 0,
-            "inventory_quantity": zero,
-            "customers_receivable": zero,
-            "suppliers_payable": zero,
-            "low_stock_products": 0,
-        }
+        return Response(dashboard_summary(request.user))

@@ -8,8 +8,8 @@ import { useKind } from "../lib/kind";
 interface Props {
   /** The invoice to post, or null when the dialog is closed. */
   invoice: Invoice | null;
-  /** Reads the invoice's lines. Without it (sample rows) the dialog shows the summary only. */
-  loadLines?: (id: string) => Promise<InvoiceLine[]>;
+  /** Reads the invoice's lines. */
+  loadLines: (id: string) => Promise<InvoiceLine[]>;
   /** The post request is running: the dialog stays open and Post ignores clicks. */
   busy: boolean;
   /** Why the last post was refused, shown in the dialog. The draft is unchanged. */
@@ -31,10 +31,10 @@ const QTY = new Intl.NumberFormat("en-US", { maximumFractionDigits: 3 });
  */
 export function PostDialog({ invoice, loadLines, busy, error, onConfirm, onCancel }: Props) {
   const { t, lang } = useI18n();
-  const { ns, parties } = useKind();
+  const ns = useKind();
   const invoiceNo = invoice?.no ?? null;
   const invoiceId = invoice?.id ?? null;
-  const party = invoice ? parties.find((x) => x.id === invoice.party)?.[lang] ?? t("sales.deletedParty") : "";
+  const party = invoice?.partyName ?? "";
   const ref = useRef<HTMLDialogElement>(null);
   const backRef = useRef<HTMLButtonElement>(null);
   const [tagged, setTagged] = useState<Tagged>({ id: null, state: { status: "loading" } });
@@ -42,7 +42,7 @@ export function PostDialog({ invoice, loadLines, busy, error, onConfirm, onCance
   const request = useRef(0);
 
   const fetchLines = useCallback(() => {
-    if (!invoiceId || !loadLines) return;
+    if (!invoiceId) return;
     const id = ++request.current;
     setTagged({ id: invoiceId, state: { status: "loading" } });
     loadLines(invoiceId).then(
@@ -66,7 +66,7 @@ export function PostDialog({ invoice, loadLines, busy, error, onConfirm, onCance
     if (!invoiceNo && dlg.open) dlg.close();
   }, [invoiceNo]);
 
-  const withLines = Boolean(invoiceId && loadLines);
+  const withLines = Boolean(invoiceId);
   // Post only once the lines are on screen: never post what was not seen.
   const canPost = !withLines || lines.status === "ready";
   const cur = currencyLabel(t);
@@ -148,7 +148,7 @@ export function PostDialog({ invoice, loadLines, busy, error, onConfirm, onCance
           <dl className="post-dialog__summary">
             <div><dt>{t(`${ns}.c.customer`)}</dt><dd><bdi>{party}</bdi></dd></div>
             <div><dt>{t("sales.c.date")}</dt><dd>{isoDateText(invoice.date, lang)}</dd></div>
-            <div><dt>{t("sales.c.total")}</dt><dd><span className="num">{moneyText(invoice.cents / 100)}</span> {cur}</dd></div>
+            <div><dt>{t("sales.c.total")}</dt><dd><span className="num">{moneyText(invoice.total)}</span> {cur}</dd></div>
           </dl>
           {linesBlock}
           <p id="post-dialog-body" className="post-dialog__body">{t(`${ns}.dlg.body`)} {t("sales.dlg.final")}</p>

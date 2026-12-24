@@ -1,0 +1,82 @@
+import type { ApiError } from "./api";
+import type { TFn } from "./types";
+
+/*
+ * The backend answers some rules in English and some in Arabic, whatever the page language is. The ones a person can
+ * meet are translated here, by pattern; `{1}`, `{2}` in the dictionary are the parts the pattern caught.
+ */
+const KNOWN: [RegExp, string][] = [
+  // Django REST framework
+  [/^This field (is required|may not be null|may not be blank|cannot be blank|cannot be null)\.$/, "srv.required"],
+  [/^Enter a valid email address\.$/, "srv.email"],
+  [/^Enter a valid URL\.$/, "srv.url"],
+  [/^A valid (number|integer) is required\.$/, "srv.number"],
+  [/^Date has wrong format/, "srv.date"],
+  [/^Ensure this (?:field|value) has (?:no more than|at most) (\d+) characters/, "srv.maxLength"],
+  [/^Ensure that there are no more than (\d+) digits/, "srv.maxDigits"],
+  [/^Ensure that there are no more than 2 decimal places/, "srv.decimals"],
+  [/^Ensure this value is greater than or equal to/, "srv.positive"],
+  [/^Invalid pk|object does not exist/, "srv.missing"],
+  [/already exists\.?$/, "srv.exists"],
+  [/^User does not have permission|^You do not have permission/, "srv.forbidden"],
+  [/does not have access to this branch|outside the user's branch access/, "srv.otherBranch"],
+  [/^Request was throttled\. Expected available in (\d+) second/, "srv.throttled"],
+  // Passwords
+  [/^This password is too short\. It must contain at least (\d+)/, "srv.pw.short"],
+  [/^This password is too common/, "srv.pw.common"],
+  [/^This password is entirely numeric/, "srv.pw.numeric"],
+  [/^The password is too similar/, "srv.pw.similar"],
+  [/^The current password is not correct/, "srv.pw.current"],
+  // Users, branches, categories
+  [/deactivate your own account/, "srv.user.self"],
+  [/cannot assign the system_admin type/, "srv.user.systemAdmin"],
+  [/^مدير الفرع يجب/, "srv.user.managerBranch"],
+  [/^Branch must belong/, "srv.user.branch"],
+  [/^Only a system administrator can change/, "srv.company.legal"],
+  [/category still has products/, "srv.category.products"],
+  [/category still has subcategories/, "srv.category.children"],
+  [/لا يمكن أن يكون التصنيف/, "srv.category.loop"],
+  // Documents
+  [/^Select a branch/, "srv.branchRequired"],
+  [/^Selected warehouse belongs to another branch/, "srv.warehouseBranch"],
+  [/^Insufficient stock for product '\[[^\]]*\] (.+)'(?: in source warehouse)?\. Available: ([\d.]+), Required: ([\d.]+)/, "srv.stock"],
+  [/^Cannot post an empty/, "srv.empty"],
+  [/total must be greater than zero|بإجمالي صفر/, "srv.zeroTotal"],
+  [/^Warehouse is required to post/, "srv.warehouseRequired"],
+  [/^Purchase landed costs cannot be allocated/, "srv.landedCost"],
+  [/^Only draft|^يمكن ترحيل|can only be added to draft|to a non-draft/, "srv.notDraft"],
+  [/is already cancelled|^Only posted/, "srv.notPosted"],
+  [/^الخدمات لا تنشئ/, "srv.service"],
+  [/^يجب أن تكون الكمية/, "srv.quantity"],
+  [/^لا يمكن أن يكون سعر الوحدة|^لا يمكن أن تكون تكلفة/, "srv.positive"],
+  [/^لا يمكن التحويل إلى نفس المخزن/, "srv.sameWarehouse"],
+  // Payments
+  [/^رصيد الحساب المالي \(([-\d.]+)\) لا يكفي لصرف المبلغ المطلوب \(([\d.]+)\)/, "srv.cash"],
+  [/^Amount exceeds the payment's unallocated balance \(([\d.]+)\)/, "srv.alloc.payment"],
+  [/^Amount exceeds the invoice's outstanding balance \(([\d.]+)\)/, "srv.alloc.invoice"],
+  [/^حساب السند يجب/, "srv.cashAccount"],
+  [/^يجب أن يكون المبلغ/, "srv.amount"],
+  [/^سند القبض يجب/, "srv.receiptCustomer"],
+  [/^سند الصرف يجب/, "srv.paymentSupplier"],
+];
+
+/** A server message in the page language. One that is not known is shown as it came: a reason in the other language beats none. */
+export function serverText(t: TFn, message: string): string {
+  for (const [pattern, key] of KNOWN) {
+    const m = pattern.exec(message.trim());
+    if (m) return t(key, Object.fromEntries(m.slice(1).map((part, i) => [String(i + 1), part ?? ""])));
+  }
+  return message;
+}
+
+/** Why a request failed, in words: the server's reason when it gave one, else what the status means. */
+export function errorText(t: TFn, e: unknown): string {
+  const error = e as Partial<ApiError> | null;
+  const status = error?.status;
+  if (status === 403) return t("srv.forbidden");
+  if (error?.detail && status !== undefined && status < 500 && status !== 404) return serverText(t, error.detail);
+  if (status === 404) return t("srv.gone");
+  if (status === undefined) return t("srv.network");
+  return t("srv.failed");
+}
+

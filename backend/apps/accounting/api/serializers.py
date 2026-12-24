@@ -1,5 +1,6 @@
 from decimal import Decimal
 
+from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
 from apps.accounting.models.entry import JournalEntry, JournalItem
@@ -11,6 +12,7 @@ from apps.accounting.services.payment_allocation_service import (
     INVOICE_TYPES,
     PaymentAllocationService,
 )
+from apps.users.api.branch_field import DocumentBranchMixin
 
 
 class AccountLookupSerializer(serializers.ModelSerializer):
@@ -25,6 +27,12 @@ class AccountLookupSerializer(serializers.ModelSerializer):
             "is_postable",
             "is_active",
         ]
+        read_only_fields = fields
+
+
+class AccountTreeSerializer(AccountLookupSerializer):
+    class Meta(AccountLookupSerializer.Meta):
+        fields = [*AccountLookupSerializer.Meta.fields, "parent"]
         read_only_fields = fields
 
 
@@ -63,6 +71,46 @@ class JournalItemLineSerializer(serializers.ModelSerializer):
         read_only_fields = fields
 
 
+class JournalEntryListSerializer(serializers.ModelSerializer):
+    description = serializers.CharField(source="notes", read_only=True)
+    journal = JournalBasicSerializer(read_only=True)
+    # Debit and credit are equal on a posted entry; annotated by the view.
+    total_debit = serializers.DecimalField(source="debit_sum", max_digits=20, decimal_places=2, read_only=True)
+    total_credit = serializers.DecimalField(source="credit_sum", max_digits=20, decimal_places=2, read_only=True)
+
+    class Meta:
+        model = JournalEntry
+        fields = [
+            "id",
+            "entry_number",
+            "date",
+            "status",
+            "reference",
+            "description",
+            "branch",
+            "journal",
+            "total_debit",
+            "total_credit",
+        ]
+        read_only_fields = fields
+
+
+class JournalEntryFilterSerializer(serializers.Serializer):
+    """Query parameters of the journal entry list."""
+
+    date_from = serializers.DateField(required=False)
+    date_to = serializers.DateField(required=False)
+    status = serializers.ChoiceField(choices=JournalEntry.STATUS_CHOICES, required=False)
+    journal_type = serializers.ChoiceField(choices=Journal.JOURNAL_TYPES, required=False)
+    branch = serializers.UUIDField(required=False)
+    search = serializers.CharField(required=False, help_text="Part of the entry number or the reference.")
+
+
+class JournalEntrySourceSerializer(serializers.Serializer):
+    type = serializers.ChoiceField(choices=["sales_invoice", "purchase_invoice", "payment"])
+    id = serializers.UUIDField()
+
+
 class JournalEntryDetailSerializer(serializers.ModelSerializer):
     description = serializers.CharField(source="notes", read_only=True)
     journal = JournalBasicSerializer(read_only=True)
@@ -77,6 +125,7 @@ class JournalEntryDetailSerializer(serializers.ModelSerializer):
         read_only=True,
     )
     items = JournalItemLineSerializer(many=True, read_only=True)
+    source = serializers.SerializerMethodField(help_text="The document that created the entry, or null.")
 
     class Meta:
         model = JournalEntry
@@ -92,12 +141,25 @@ class JournalEntryDetailSerializer(serializers.ModelSerializer):
             "total_debit",
             "total_credit",
             "items",
+            "source",
         ]
         read_only_fields = fields
 
+    @extend_schema_field(JournalEntrySourceSerializer(allow_null=True))
+    def get_source(self, entry):
+        # Numbers repeat across branches, so the reference alone does not name one document.
+        for kind in ("sales_invoice", "purchase_invoice", "linked_payment"):
+            document = getattr(entry, kind, None)
+            if document is not None:
+                return {"type": kind.removeprefix("linked_"), "id": str(document.pk)}
+        return None
 
-class PaymentSerializer(serializers.ModelSerializer):
+
+class PaymentSerializer(DocumentBranchMixin, serializers.ModelSerializer):
     journal_entry_id = serializers.UUIDField(read_only=True)
+    partner_name = serializers.CharField(source="partner.name", read_only=True)
+    branch_name = serializers.CharField(source="branch.name", read_only=True)
+    account_name = serializers.CharField(source="account.name", read_only=True)
     allocated_amount = serializers.DecimalField(max_digits=12, decimal_places=2, read_only=True)
     unallocated_amount = serializers.DecimalField(max_digits=12, decimal_places=2, read_only=True)
 
@@ -107,11 +169,14 @@ class PaymentSerializer(serializers.ModelSerializer):
             "id",
             "company",
             "branch",
+            "branch_name",
             "voucher_number",
             "partner",
+            "partner_name",
             "payment_type",
             "payment_method",
             "account",
+            "account_name",
             "amount",
             "allocated_amount",
             "unallocated_amount",
@@ -141,7 +206,6 @@ class PaymentSerializer(serializers.ModelSerializer):
             "cancelled_at",
             "cancellation_reason",
             "company",
-            "branch",
             "created_at",
             "updated_at",
         ]
@@ -158,12 +222,7 @@ class PaymentSerializer(serializers.ModelSerializer):
                 "Authenticated user is not assigned to a company."
             )
 
-        if not user.branch:
-            raise serializers.ValidationError(
-                "Authenticated user is not assigned to a branch."
-            )
-
-        return attrs
+        return super().validate(attrs)
 
     def validate_partner(self, value):
         request = self.context["request"]
@@ -192,7 +251,6 @@ class PaymentSerializer(serializers.ModelSerializer):
         user = request.user
 
         validated_data["company"] = user.company
-        validated_data["branch"] = user.branch
 
         return super().create(validated_data)
 

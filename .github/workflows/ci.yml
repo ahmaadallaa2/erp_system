@@ -69,7 +69,7 @@ jobs:
         run: python manage.py test --verbosity 2
 
   frontend:
-    name: Frontend typecheck and build
+    name: Frontend typecheck, tests and build
     runs-on: ubuntu-latest
     timeout-minutes: 10
 
@@ -91,6 +91,9 @@ jobs:
 
       - name: Typecheck
         run: npm run typecheck
+
+      - name: Unit tests
+        run: npm test
 
       # Runs tsc again, then the production build. VITE_API_BASE is read when the app starts, not here.
       - name: Build

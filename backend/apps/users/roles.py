@@ -139,9 +139,9 @@ _AI_USER_PERMS = (
     | _model_perms("ai_assistant", ("documentchunk",), VIEW)
 )
 
-# Django model permissions per role (they drive the admin site only; API
-# actions are gated by ROLE_ACTIONS). No role gets delete or users/auth
-# permissions: deletion and user management stay with superusers.
+# Django model permissions per role. They drive the admin site and decide who
+# may read and write through the API (the resources below). No role gets delete or users/auth permissions in the admin: there,
+# deletion and user management stay with superusers.
 ROLE_MODEL_PERMISSIONS = {
     ROLE_COMPANY_ADMIN: (
         _model_perms("partners", ("partner",), EDIT)
@@ -183,6 +183,84 @@ ROLE_MODEL_PERMISSIONS = {
     ROLE_AI_USER: _AI_USER_PERMS,
     ROLE_AI_ADMIN: _AI_USER_PERMS | _model_perms("ai_assistant", ("document",), ("change",)),
 }
+
+
+def _roles_with(permission):
+    return {role for role, permissions in ROLE_MODEL_PERMISSIONS.items() if permission in permissions}
+
+
+# API resources with create, edit and delete, and the model whose permissions
+# decide who may do it. Lines (invoice items, stock movements) belong to their
+# document: adding, changing or removing one is an edit of the document.
+MASTER_DATA_RESOURCES = {
+    "partners.partner": ("partners", "partner"),
+    "inventory.product": ("inventory", "product"),
+    "inventory.warehouse": ("inventory", "warehouse"),
+    "inventory.unit": ("inventory", "unit"),
+    "inventory.category": ("inventory", "category"),
+    "core.branch": ("core", "branch"),
+}
+DOCUMENT_RESOURCES = {
+    "inventory.stock_transaction": ("inventory", "stocktransaction"),
+    "sales.invoice": ("sales", "salesinvoice"),
+    "purchases.invoice": ("purchases", "purchaseinvoice"),
+    "accounting.payment": ("accounting", "payment"),
+}
+
+READ_ONLY_RESOURCES = {
+    "inventory.stock_balance": ("inventory", "stockbalance"),
+    "accounting.account": ("accounting", "account"),
+    "accounting.journal_entry": ("accounting", "journalentry"),
+    "core.company": ("core", "company"),
+}
+
+for _resource, (_app, _model) in {**MASTER_DATA_RESOURCES, **DOCUMENT_RESOURCES, **READ_ONLY_RESOURCES}.items():
+    ROLE_ACTIONS[f"{_resource}.view"] = _roles_with(f"{_app}.view_{_model}")
+
+# Units are names every document needs ("Piece"), so every user reads them.
+ROLE_ACTIONS["inventory.unit.view"] = set(SYSTEM_ROLES)
+
+# Every company user reads the branches of their scope, to pick one for a document.
+ROLE_ACTIONS["core.branch.view"] = set(SYSTEM_ROLES)
+
+# Products carry their category, so whoever reads products reads the category names.
+ROLE_ACTIONS["inventory.category.view"] = set(ROLE_ACTIONS["inventory.product.view"])
+
+# The summary adds up sales, purchases, payments and stock in one answer.
+ROLE_ACTIONS["dashboard.summary.view"] = (
+    ROLE_ACTIONS["sales.invoice.view"]
+    & ROLE_ACTIONS["purchases.invoice.view"]
+    & ROLE_ACTIONS["accounting.payment.view"]
+    & ROLE_ACTIONS["inventory.stock_balance.view"]
+)
+
+for _resource, (_app, _model) in {**MASTER_DATA_RESOURCES, **DOCUMENT_RESOURCES}.items():
+    ROLE_ACTIONS[f"{_resource}.create"] = _roles_with(f"{_app}.add_{_model}")
+    ROLE_ACTIONS[f"{_resource}.edit"] = _roles_with(f"{_app}.change_{_model}")
+    # Whoever edits a document may delete its draft (the views refuse anything
+    # but drafts). Master data is deleted by the company admin only.
+    ROLE_ACTIONS[f"{_resource}.delete"] = (
+        set(ROLE_ACTIONS[f"{_resource}.edit"])
+        if _resource in DOCUMENT_RESOURCES
+        else {ROLE_COMPANY_ADMIN}
+    )
+
+# Units are shared by all companies, so no company role may delete one. A
+# company's legal identity (name, tax number, commercial record) is set by
+# whoever runs the system. Branches are closed, never deleted.
+SYSTEM_ADMIN_ACTIONS = {"inventory.unit.delete", "core.company.edit_legal"}
+for _action in SYSTEM_ADMIN_ACTIONS:
+    ROLE_ACTIONS[_action] = set()
+del ROLE_ACTIONS["core.branch.delete"]
+
+# The contact details only, through the API. The admin site has no such split,
+# so ROLE_MODEL_PERMISSIONS keeps the company admin on "view" there.
+ROLE_ACTIONS["core.company.edit"] = {ROLE_COMPANY_ADMIN}
+
+
+# Tells the frontend whether to show the user administration. The endpoint
+# itself is guarded by can_manage_users(), which this mirrors.
+ROLE_ACTIONS["users.user.manage"] = {ROLE_COMPANY_ADMIN}
 
 
 def sync_role_groups(app_label=None, using=DEFAULT_DB_ALIAS, apps=global_apps):
@@ -384,8 +462,17 @@ def user_can_access_branch_object(user, obj):
 
 
 def has_erp_action_permission(user, action):
+    if action in SYSTEM_ADMIN_ACTIONS:
+        return is_system_admin(user)
     allowed_roles = ROLE_ACTIONS.get(action, set())
     return has_role(user, *allowed_roles)
+
+
+def allowed_erp_actions(user):
+    """Sorted ROLE_ACTIONS keys the user may perform (empty without a company)."""
+    if not getattr(user, "company_id", None):
+        return []
+    return sorted(action for action in ROLE_ACTIONS if has_erp_action_permission(user, action))
 
 
 def assign_role(user, role_name):

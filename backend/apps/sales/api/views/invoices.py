@@ -15,14 +15,26 @@ from drf_spectacular.utils import (
 
 from apps.sales.models import SalesInvoice, SalesInvoiceItem
 from apps.sales.services.sales_service import SalesService
+from apps.core.api import lists
+from apps.core.api.lists import statuses
+from apps.core.api.pagination import OptionalPagination
 from apps.users.api.permissions import (
     CanCancelSalesInvoice,
     CanPostSalesInvoice,
     HasBranchAccess,
+    HasERPResourcePermission,
     IsCompanyMember,
 )
 from apps.users.roles import scope_queryset_to_user_branch
 from ..serializers import SalesInvoiceSerializer, SalesInvoiceItemSerializer
+
+
+ORDERING = {
+    "number": "invoice_number",
+    "date": "date",
+    "customer": "customer__name",
+    "total": "total_amount",
+}
 
 
 @extend_schema_view(
@@ -34,13 +46,14 @@ from ..serializers import SalesInvoiceSerializer, SalesInvoiceItemSerializer
         ),
         tags=["Sales Invoices"],
         parameters=[
+            lists.SEARCH_PARAMETER,
+            lists.ordering_parameter(ORDERING),
             OpenApiParameter(
                 name="status",
                 type=OpenApiTypes.STR,
                 location=OpenApiParameter.QUERY,
                 required=False,
-                enum=["draft", "posted", "cancelled"],
-                description="Filter invoices by status.",
+                description="One status or more: `draft`, `posted`, `cancelled`, or `draft,posted`.",
             ),
             OpenApiParameter(
                 name="customer",
@@ -49,6 +62,7 @@ from ..serializers import SalesInvoiceSerializer, SalesInvoiceItemSerializer
                 required=False,
                 description="Filter invoices by customer ID.",
             ),
+            lists.UNPAID_PARAMETER,
             OpenApiParameter(
                 name="date_from",
                 type=OpenApiTypes.DATE,
@@ -97,9 +111,16 @@ from ..serializers import SalesInvoiceSerializer, SalesInvoiceItemSerializer
 class SalesInvoiceViewSet(viewsets.ModelViewSet):
     serializer_class = SalesInvoiceSerializer
     permission_classes = [IsAuthenticated]
+    erp_resource = "sales.invoice"
+    pagination_class = OptionalPagination
 
     def get_permissions(self):
-        permission_classes = [IsAuthenticated, IsCompanyMember, HasBranchAccess]
+        permission_classes = [
+            IsAuthenticated,
+            IsCompanyMember,
+            HasBranchAccess,
+            HasERPResourcePermission,
+        ]
         if self.action == "post_invoice":
             permission_classes.append(CanPostSalesInvoice)
         elif self.action == "cancel_invoice":
@@ -115,9 +136,16 @@ class SalesInvoiceViewSet(viewsets.ModelViewSet):
         ).order_by("-date", "-created_at")
         qs = scope_queryset_to_user_branch(qs, user, "branch_id")
 
-        status_param = self.request.query_params.get("status")
-        if status_param in ["draft", "posted", "cancelled"]:
-            qs = qs.filter(status=status_param)
+        params = self.request.query_params
+        # The summary reports every status, so it takes the other filters only.
+        chosen = statuses(params.get("status"))
+        if chosen and self.action != "summary":
+            qs = qs.filter(status__in=chosen)
+
+        if params.get("unpaid") == "true":
+            qs = lists.unpaid(qs)
+
+        qs = lists.search(qs, params.get("search"), "invoice_number", "customer__name")
 
         customer_id = self.request.query_params.get("customer")
         if customer_id:
@@ -131,7 +159,28 @@ class SalesInvoiceViewSet(viewsets.ModelViewSet):
         if date_to:
             qs = qs.filter(date__lte=date_to)
 
+        if self.action == "list":
+            qs = lists.order(qs, params.get("ordering"), ORDERING)
+        if self.action != "summary":
+            qs = qs.select_related("customer", "branch", "warehouse")
+            # One query for the lines of all invoices, with the names they show.
+            qs = qs.prefetch_related("items__product__unit")
+
         return qs
+
+    @extend_schema(
+        summary="Summarize sales invoices",
+        description=(
+            "Count and total of the drafts, the posted and the cancelled invoices, and the oldest draft. "
+            "Takes the filters of the list, except `status`."
+        ),
+        tags=["Sales Invoices"],
+        parameters=[lists.SEARCH_PARAMETER],
+        responses={200: lists.InvoiceSummarySerializer},
+    )
+    @action(detail=False, methods=["get"], pagination_class=None)
+    def summary(self, request):
+        return Response(lists.invoice_summary(self.get_queryset(), "date"))
 
     def perform_create(self, serializer):
         user = self.request.user
@@ -139,13 +188,7 @@ class SalesInvoiceViewSet(viewsets.ModelViewSet):
         if not user.company:
             raise ValidationError("Authenticated user is not assigned to a company.")
 
-        if not user.branch:
-            raise ValidationError("Authenticated user is not assigned to a branch.")
-
-        serializer.save(
-            company=user.company,
-            branch=user.branch,
-        )
+        serializer.save(company=user.company)
 
     def perform_update(self, serializer):
         invoice = self.get_object()
@@ -178,6 +221,8 @@ class SalesInvoiceViewSet(viewsets.ModelViewSet):
             SalesService.post_invoice(invoice, user=request.user)
         except ValueError as exc:
             raise ValidationError(str(exc))
+        except DjangoValidationError as exc:
+            raise ValidationError(exc.messages)
 
         invoice.refresh_from_db()
         serializer = self.get_serializer(invoice)
@@ -256,11 +301,18 @@ class SalesInvoiceViewSet(viewsets.ModelViewSet):
 class SalesInvoiceItemViewSet(viewsets.ModelViewSet):
     serializer_class = SalesInvoiceItemSerializer
     permission_classes = [IsAuthenticated]
+    erp_resource = "sales.invoice"
+    erp_lines = True
 
     def get_permissions(self):
         return [
             permission()
-            for permission in [IsAuthenticated, IsCompanyMember, HasBranchAccess]
+            for permission in [
+                IsAuthenticated,
+                IsCompanyMember,
+                HasBranchAccess,
+                HasERPResourcePermission,
+            ]
         ]
 
     def get_queryset(self):

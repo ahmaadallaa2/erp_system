@@ -19,9 +19,9 @@ npm run test:watch # unit tests, rerun on save
 
 Tests sit next to the code they cover (`*.test.ts`). They cover the pure logic where a mistake shows wrong numbers or
 breaks a link: ledger balances and periods, invoice links, API error messages, sorting. CI runs typecheck, tests and a
-build on every push to `feat/frontend` or `main` that touches `frontend/` (`.github/workflows/frontend.yml`).
+build in the `frontend` job of `.github/workflows/ci.yml`.
 
-Pages are designed for desktop (1440 px wide). Mobile layouts are not built.
+Pages are designed for desktop (1440 px wide). On narrow screens the menu opens from a button, and the record tables become cards.
 
 ## Run with the backend
 
@@ -37,11 +37,31 @@ Sign-in and the Sales list need the backend running, `http://localhost:5173` all
 | `/sales` | Sales invoices | **Backend** (list, customers, post) | `src/pages/sales/` + shared `src/pages/invoices/` |
 | `/purchases` | Purchase invoices | **Backend** (list, suppliers, post) | `src/pages/purchases/` + shared `src/pages/invoices/` |
 | `/inventory` | Inventory (balances, stock movements) | Backend | `src/pages/inventory/` |
+| `/partners` | Customers and suppliers: list, create, edit, delete | Backend | `src/pages/partners/` |
+| `/products` | Products and units: list, create, edit, delete | Backend | `src/pages/products/` |
+| `/warehouses` | Warehouses: list, create, edit, delete | Backend | `src/pages/warehouses/` |
+| `/settings/users`, `/branches`, `/company`, `/categories` | Users and roles, branches, company details, product categories | Backend | `src/pages/settings/` |
 | `/accounting` | Accounting reports (trial balance, income statement, balance sheet, general ledger) | Backend | `src/pages/accounting/` |
 
 Sales and Purchases are one component (`InvoiceListPage`) driven by a small config; only the words and data differ.
 
-The "Transactions" item scrolls to a Dashboard section. Items without a page (Customers, Suppliers, Settings) are hidden.
+The menu is `src/components/nav.ts`, and `src/lib/access.ts` says which permissions open each item. A page checks the same permissions, and so does every button.
+
+## Shared parts of the record pages
+
+In `src/components/ui/`. Use them for a new page instead of writing the same thing again.
+
+| Part | Use |
+|---|---|
+| `PageShell` | menu, top bar, skip link, page title |
+| `DataTable` + `useList.ts` | a list with search, pages, and its loading, empty, no-result, error and no-access states; cards on a phone |
+| `form.tsx` | `useForm` (values, one message per field, the server's answer next to its field) and the fields |
+| `RecordDialog`, `DeleteDialog`, `ConfirmDialog` | the form of one record, deleting it, and any question before a step that cannot be taken back |
+| `Toast` | "Saved" after an action |
+
+- Numbers are typed and sent as decimal text (`src/lib/decimal.ts`), never as floats; Arabic digits work.
+- The backend answers some rules in English and some in Arabic. `src/lib/serverText.ts` turns the known ones into dictionary keys. Add a pattern there when a page can meet a new one.
+- Short lists that forms choose from (branches, warehouses, units, categories, accounts) come from `src/lib/refData.ts`. Call `forget()` after changing one.
 
 ## Layout
 
@@ -52,7 +72,7 @@ frontend/
 ├── shared/               design tokens and base CSS (used by the React app), logo lockups
 ├── src/
 │   ├── main.tsx, App.tsx routes
-│   ├── components/       shared: Sidebar, PageTopbar, Select, TabList, Money, Icon
+│   ├── components/       shared: Sidebar, PageTopbar, Select, TabList, Money, Icon; ui/ for the record pages
 │   ├── lib/              i18n (dict.ts, i18n.tsx), session, routes, format, types
 │   ├── styles/           dashboard.css (app shell and shared layout)
 │   └── pages/            one folder per page, each with its own data file
@@ -72,21 +92,20 @@ frontend/
 
 ## Backend calls
 
-All calls go through `apiRequest` in `src/lib/api.ts`, which adds the bearer token and handles a 401 (clears the session and returns to `/login`). Sales uses it in `src/pages/sales/salesApi.ts`:
+All calls go through `src/lib/api.ts` (`api.get`, `post`, `patch`, `del`), which adds the bearer token. The token lives an hour: an expired one is renewed once with the refresh token and the call is repeated. Only when that is refused is the session cleared and the user sent to `/login`. The permissions are read again (`/auth/me/`) each time the app opens. Large lists are read one page at a time with `apiPage` (`src/lib/paged.ts`): the server searches, filters, sorts and counts, so a page never loads a whole list.
 
-| Call | Used for |
+Sales and Purchases are one page component and one module, `src/pages/invoices/lib/invoicesApi.ts`; `{kind}` is `sales` or `purchases`:
+
+| Endpoint | Used for |
 |---|---|
-| `GET /api/sales/invoices/` | the list (cancelled invoices are left out: the page has Draft and Posted tabs only) |
-| `GET /api/partners/partners/customers/` | the customer filter and the names on the rows (one name, shown in both languages) |
-| `POST /api/sales/invoices/{id}/post/` | the Post button; a refused post keeps the draft and shows an alert |
+| `GET /api/{kind}/invoices/?page=…` | one page of the list, with `status`, `search`, `customer` or `supplier`, and `ordering` (cancelled invoices are left out: the page has Draft and Posted tabs only) |
+| `GET /api/{kind}/invoices/summary/` | the figures above the table (no filters) and the tab counts (with the filters) |
+| `GET /api/partners/partners/customers/` or `suppliers/` | the names in the filter |
+| `POST /api/{kind}/invoices/{id}/post/` | the Post button; a refused post keeps the draft and says why. After a post the page and the figures are read again |
 
-Purchases works the same way in `src/pages/purchases/purchasesApi.ts`: `GET /api/purchases/invoices/` (the date field is `invoice_date`), `GET /api/partners/partners/suppliers/` and `POST /api/purchases/invoices/{id}/post/`.
+Inventory (`src/pages/inventory/inventoryApi.ts`) loads `GET /api/inventory/stock-balances/`, `products/`, `units/` and `warehouses/` together; a balance row is one product in one warehouse, valued at the product's average cost. The movements tab reads `stock-transactions/?page=…` (posted only) when it is opened, for the roles that may read it.
 
-Inventory (`src/pages/inventory/inventoryApi.ts`) loads `GET /api/inventory/stock-balances/`, `products/`, `units/`, `warehouses/` and `stock-transactions/` together. A balance row is one product in one warehouse, valued at the product's average cost; its status is out of stock at zero or less, low at or under the reorder point (the balance's own when above zero, else the product's). Movements are the posted stock transactions; for IN and OUT the warehouse is the transaction's `source_warehouse`, and `destination_warehouse` is only used by transfers. The API has no branch names, so the Branch column and filter show warehouses.
-
-Accounting (`src/pages/accounting/accountingApi.ts`) loads the four reports of the chosen month (`reports/trial-balance|income-statement|balance-sheet|general-ledger/` with `start_date` and `end_date`) together. The Period filter lists the current month and the 11 before it; the balance sheet is as of the month's last day. Account and partner names come from the API (one name, shown in both languages), and the ledger filters are built from the rows returned. Both pages use `useRemote` (`src/lib/useRemote.ts`) for the loading, ready and error states.
-
-To connect another list page, give its `InvoiceKind` a `load` (and `post`) function, as `SalesPage.tsx` does; a page without `load` keeps its sample data. If the backend changes a field the mapping reads (`invoice_number`, `date`, `status`, `total_amount`, `customer`), update `salesApi.ts`.
+Accounting (`src/pages/accounting/accountingApi.ts`) loads the four reports of the chosen month (`reports/trial-balance|income-statement|balance-sheet|general-ledger/` with `start_date` and `end_date`) together. The Period filter lists the current month and the 11 before it; the balance sheet is as of the month's last day. Account and partner names come from the API (one name, shown in both languages), and the ledger filters are built from the rows returned. The pages use `useRemote` (`src/lib/useRemote.ts`) for the loading, ready and error states.
 
 ## Sample data and preview states
 
@@ -115,10 +134,8 @@ Language is stored in `localStorage["wethaq.lang"]`.
 - **Period filter on Sales and Purchases.** The lists show every invoice the API returns.
 - **Ask Wethaq API.** `src/pages/ask-wethaq/api.ts` is a stub that always fails, because the `analytics_agent` backend app does not exist yet. The page shows its failed state; it never invents numbers. Differences between the page and the agreed contract: [docs/ask-api-contract.md](docs/ask-api-contract.md).
 - Live updates (polling).
-- **Token refresh.** A 401 signs the user out; the refresh token is stored but not used yet.
 - Buttons with no destination yet ("New invoice", the row arrow, "View accounting entry") are hidden until their page exists.
-- Pages for Transactions, Customers, Suppliers and Settings.
-- **Mobile layouts.**
+- **Mobile layouts** of the accounting reports: their tables scroll sideways.
 
 ## Legacy static pages
 
