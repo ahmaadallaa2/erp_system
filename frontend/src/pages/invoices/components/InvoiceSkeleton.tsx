@@ -6,7 +6,7 @@ const ROWS = 10;
 /** Frame B: the table header stays, the ten rows are placeholders. */
 export function InvoiceSkeleton() {
   const { t } = useI18n();
-  const { ns } = useKind();
+  const ns = useKind();
   return (
     <>
       <div className="invoice-table" aria-busy="true">

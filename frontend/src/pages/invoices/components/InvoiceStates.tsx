@@ -17,7 +17,7 @@ export function StateCard({ icon, title, body, action, tone }: { icon: ReactNode
 /** Frame C: no invoices exist yet. No action until the invoice form exists. */
 export function EmptyCard() {
   const { t } = useI18n();
-  const { ns } = useKind();
+  const ns = useKind();
   return (
     <StateCard
       icon={<DocIcon />}

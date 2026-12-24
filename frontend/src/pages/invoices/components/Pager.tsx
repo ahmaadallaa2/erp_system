@@ -1,4 +1,5 @@
 import { useI18n } from "../../../lib/i18n";
+import { PAGE_SIZE } from "../../../lib/paged";
 
 interface Props {
   /** "Showing 1–10 of 86 items": the page decides the noun. */
@@ -52,11 +53,9 @@ export function Pager({ info, current, pages, onGo }: Props) {
   );
 }
 
-/** The slice of `list` on page `page`, plus the numbers the pager needs. */
-export function paginate<T>(list: T[], page: number, size = 25) {
-  const pages = Math.max(1, Math.ceil(list.length / size));
+/** The numbers the pager needs, for a list of `total` rows. */
+export function pageRange(total: number, page: number) {
+  const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
   const current = Math.min(page, pages);
-  const from = list.length ? (current - 1) * size + 1 : 0;
-  const to = Math.min(current * size, list.length);
-  return { pages, current, from, to, rows: list.slice((current - 1) * size, current * size) };
+  return { pages, current, from: total ? (current - 1) * PAGE_SIZE + 1 : 0, to: Math.min(current * PAGE_SIZE, total) };
 }
