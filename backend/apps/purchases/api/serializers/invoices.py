@@ -10,6 +10,7 @@ class PurchaseInvoiceItemSerializer(serializers.ModelSerializer):
     # The names belong to the document: a role that reads invoices but not products (accounting) needs them.
     product_name = serializers.CharField(source="product.name", read_only=True)
     product_sku = serializers.CharField(source="product.sku", read_only=True)
+    product_type = serializers.CharField(source="product.product_type", read_only=True)
     unit_name = serializers.CharField(source="product.unit.name", read_only=True)
 
     class Meta:
@@ -20,6 +21,7 @@ class PurchaseInvoiceItemSerializer(serializers.ModelSerializer):
             "product",
             "product_name",
             "product_sku",
+            "product_type",
             "unit_name",
             "quantity",
             "unit_price",

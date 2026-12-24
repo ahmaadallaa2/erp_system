@@ -87,6 +87,7 @@ class FrontendSupportTests(APITestCase):
         self.assertEqual((data["branch_name"], data["warehouse_name"]), ("Riyadh", "Main"))
         self.assertEqual(data["items"][0]["product_name"], "Pump")
         self.assertEqual(data["items"][0]["unit_name"], "Piece")
+        self.assertEqual(data["items"][0]["product_type"], "service")
         self.assertEqual(self.client.get("/api/inventory/products/").status_code, 403)
 
     def test_unpaid_filter_keeps_posted_invoices_with_an_amount_due(self):
