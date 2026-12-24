@@ -2,7 +2,7 @@
 
 React 19 + TypeScript + Vite UI for Wethaq (وثاق), built page by page from the Figma file `o2P1bSSbdb1hIpVMisG4Ew`. Arabic (RTL) is the default; English (LTR) is a toggle in the top bar.
 
-**Status:** sign-in, Sales, Purchases, Inventory and Accounting talk to the backend. The Dashboard and Ask Wethaq still run on sample data (see [Pages](#pages) for which is which).
+**Status:** every page reads the backend except Ask Wethaq, which is a stub that always fails until `POST /api/analytics/ask/` exists (see [Pages](#pages)).
 
 ## Run
 
@@ -10,7 +10,7 @@ From `frontend/`:
 
 ```bash
 npm install
-npm run dev        # http://localhost:5180
+npm run dev        # http://localhost:5173
 npm run typecheck  # tsc --noEmit
 npm run build      # typecheck + production build into dist/
 ```
@@ -19,14 +19,14 @@ Pages are designed for desktop (1440 px wide). Mobile layouts are not built.
 
 ## Run with the backend
 
-Sign-in and the Sales list need the backend running, `http://localhost:5180` allowed in its `CORS_ALLOWED_ORIGINS`, and a user with some data. The steps are in [docs/run-with-backend.md](docs/run-with-backend.md).
+Sign-in and the Sales list need the backend running, `http://localhost:5173` allowed in its `CORS_ALLOWED_ORIGINS` (the default), and a user with some data. The steps are in [docs/run-with-backend.md](docs/run-with-backend.md).
 
 ## Pages
 
 | Route | Page | Data | Source |
 |---|---|---|---|
 | `/login` | Sign in | **Backend** (`POST /api/auth/login/`) | `src/pages/login/` |
-| `/` | Dashboard | Sample | `src/pages/dashboard/` |
+| `/` | Dashboard | **Backend** (summary totals, drafts, latest invoices) | `src/pages/dashboard/` |
 | `/ask` | Ask Wethaq (conversational analytics) | Stub that always fails (no backend app yet) | `src/pages/ask-wethaq/` |
 | `/sales` | Sales invoices | **Backend** (list, customers, post) | `src/pages/sales/` + shared `src/pages/invoices/` |
 | `/purchases` | Purchase invoices | **Backend** (list, suppliers, post) | `src/pages/purchases/` + shared `src/pages/invoices/` |
@@ -35,14 +35,14 @@ Sign-in and the Sales list need the backend running, `http://localhost:5180` all
 
 Sales and Purchases are one component (`InvoiceListPage`) driven by a small config; only the words and data differ.
 
-Sidebar items without a page ("Transactions", "Customers") still scroll to a Dashboard section; "Suppliers" and "Settings" are marked "Coming soon". The sign-in page is at `/login`.
+The "Transactions" item scrolls to a Dashboard section. Items without a page (Customers, Suppliers, Settings) are hidden.
 
 ## Layout
 
 ```text
 frontend/
 ├── index.html
-├── vite.config.ts        dev server on port 5180
+├── vite.config.ts        dev server on port 5173
 ├── shared/               design tokens and base CSS (used by the React app), logo lockups
 ├── src/
 │   ├── main.tsx, App.tsx routes
@@ -80,11 +80,11 @@ Inventory (`src/pages/inventory/inventoryApi.ts`) loads `GET /api/inventory/stoc
 
 Accounting (`src/pages/accounting/accountingApi.ts`) loads the four reports of the chosen month (`reports/trial-balance|income-statement|balance-sheet|general-ledger/` with `start_date` and `end_date`) together. The Period filter lists the current month and the 11 before it; the balance sheet is as of the month's last day. Account and partner names come from the API (one name, shown in both languages), and the ledger filters are built from the rows returned. Both pages use `useRemote` (`src/lib/useRemote.ts`) for the loading, ready and error states.
 
-To connect another list page, give its `InvoiceKind` a `load` (and `post`) function, as `SalesPage.tsx` does; a page without `load` keeps its sample data and shows the "Sample data" pill. If the backend changes a field the mapping reads (`invoice_number`, `date`, `status`, `total_amount`, `customer`), update `salesApi.ts`.
+To connect another list page, give its `InvoiceKind` a `load` (and `post`) function, as `SalesPage.tsx` does; a page without `load` keeps its sample data. If the backend changes a field the mapping reads (`invoice_number`, `date`, `status`, `total_amount`, `customer`), update `salesApi.ts`.
 
 ## Sample data and preview states
 
-Pages that are not connected (Dashboard, Ask Wethaq) keep their sample data. Add a query string to force a state while developing (it works on every connected list page too):
+No page shows sample data as if it were real. Add a query string to force a state while developing (production builds ignore it):
 
 | Query | Shows |
 |---|---|
@@ -105,12 +105,12 @@ Language is stored in `localStorage["wethaq.lang"]`.
 
 ## Not done yet
 
-- **Dashboard.** Still sample data. The backend has only `GET /api/dashboard/summary/` (7 totals: sales, purchases, receivables, payables, inventory items and quantity, low-stock products). The page needs monthly series, segments, branches, customer balances and a P&L, none of which an endpoint returns. Connecting it needs new reporting endpoints (or computing the series client-side from the invoice lists, and the segments have no backend equivalent).
-- **Sales and Purchases details.** The Period filter is still a fixed "October 2026" label (the list shows every invoice the API returns), and a successful post has not been tested against a database with items, a warehouse and accounting accounts.
-- **Ask Wethaq API.** `src/pages/ask-wethaq/api.ts` is a stub that always fails, because the `analytics_agent` backend app does not exist yet. The page shows its failed state; it never invents numbers.
-- **Dashboard** live updates (polling), loading and error states.
+- **Dashboard charts.** The page shows only what the API returns. Monthly series, segments, a P&L and top debtors need new reporting endpoints.
+- **Period filter on Sales and Purchases.** The lists show every invoice the API returns.
+- **Ask Wethaq API.** `src/pages/ask-wethaq/api.ts` is a stub that always fails, because the `analytics_agent` backend app does not exist yet. The page shows its failed state; it never invents numbers. Differences between the page and the agreed contract: [docs/ask-api-contract.md](docs/ask-api-contract.md).
+- Live updates (polling).
 - **Token refresh.** A 401 signs the user out; the refresh token is stored but not used yet.
-- **Buttons with no destination in the design:** "New invoice", the row arrow, and the "View accounting entry" link in the post toast stay disabled.
+- Buttons with no destination yet ("New invoice", the row arrow, "View accounting entry") are hidden until their page exists.
 - Pages for Transactions, Customers, Suppliers and Settings.
 - **Mobile layouts.**
 
