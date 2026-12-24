@@ -11,6 +11,8 @@ interface Props {
   rows: Invoice[];
   /** Called with the row's key (see `rowKey`), not its number: numbers repeat across branches. */
   onPost: (key: string) => void;
+  /** False hides the Post button: the user's roles do not post (the server refuses it too). */
+  canPost: boolean;
   /** Keys of the invoices being posted right now. */
   posting?: ReadonlySet<string>;
   sort: SortState<SortKey>;
@@ -18,7 +20,7 @@ interface Props {
 }
 
 /** The invoices table (Figma "Invoices table"): drafts have a Post button, posted ones an arrow to the invoice. */
-export function InvoiceTable({ rows, onPost, posting, sort, onSort }: Props) {
+export function InvoiceTable({ rows, onPost, canPost, posting, sort, onSort }: Props) {
   const { t, lang } = useI18n();
   const { ns, parties } = useKind();
   const name = (id: string) => {
@@ -63,7 +65,7 @@ export function InvoiceTable({ rows, onPost, posting, sort, onSort }: Props) {
               </td>
               <td className="num-col"><span className="num">{moneyText(r.cents / 100)}</span></td>
               <td className="cell-action">
-                {r.status === "draft" ? (
+                {r.status === "draft" && canPost ? (
                   <button
                     type="button"
                     className="btn btn--outline btn--row"

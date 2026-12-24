@@ -73,8 +73,6 @@ const BANNER_ACTION: CSSProperties = {
 export function AccountingPage({ session }: { session: Session }) {
   const { t, lang } = useI18n();
   const navigate = useNavigate();
-  // The scope comes from the JWT: a user tied to one branch sees only that branch, so the branch menu is not shown.
-  const wholeCompany = !session.user?.branch_id;
 
   const [tab, setTab] = useState<Tab>("trial");
   const [period, setPeriod] = useState<Period>(() => periodOf(new Date()));
@@ -272,7 +270,7 @@ export function AccountingPage({ session }: { session: Session }) {
       />
 
       <div className="main sales-main">
-        <PageTopbar title={t("nav.accounting")} icon={iconAccounting} wholeCompany={wholeCompany} />
+        <PageTopbar title={t("nav.accounting")} icon={iconAccounting} session={session} />
 
         <main className="sales-content" id="main-content" tabIndex={-1}>
           <ResultStatus text={resultText} />

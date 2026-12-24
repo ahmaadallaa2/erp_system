@@ -263,7 +263,7 @@ export function AskWethaqPage({ session }: { session: Session }) {
         onOpenAssistant={reset}
       />
       <div className="main">
-        <PageTopbar title={t("askpage.title")} icon={iconAsk} wholeCompany={!session.user?.branch_id} />
+        <PageTopbar title={t("askpage.title")} icon={iconAsk} session={session} />
         <p className="sr-only" role="status" aria-live="polite" aria-atomic="true">{announce.status}</p>
         <p className="sr-only" role="alert" aria-atomic="true">{announce.alert}</p>
         {current ? (

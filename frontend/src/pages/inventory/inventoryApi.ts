@@ -56,15 +56,15 @@ function stockStatus(qty: number, reorder: string | null): StockStatus {
 
 /**
  * Balances (one row per product and warehouse, valued at the product's average cost) and the posted stock
- * movements. The API has no branch names, so rows are placed by warehouse.
+ * movements, which only some roles may read. The API has no branch names, so rows are placed by warehouse.
  */
-export async function loadInventory(access: string): Promise<InventoryData> {
+export async function loadInventory(access: string, withMoves: boolean): Promise<InventoryData> {
   const [balances, products, units, warehouses, transactions] = await Promise.all([
     apiRequest<ApiBalance[]>("/inventory/stock-balances/", access),
     apiRequest<ApiProduct[]>("/inventory/products/", access),
     apiRequest<ApiUnit[]>("/inventory/units/", access),
     apiRequest<ApiWarehouse[]>("/inventory/warehouses/", access),
-    apiRequest<ApiTransaction[]>("/inventory/stock-transactions/", access),
+    withMoves ? apiRequest<ApiTransaction[]>("/inventory/stock-transactions/", access) : [],
   ]);
   const productById = new Map(products.map((p) => [p.id, p]));
   const unitById = new Map(units.map((u) => [u.id, u]));

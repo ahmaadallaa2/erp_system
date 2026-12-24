@@ -21,8 +21,8 @@ function scrollToId(id: string) {
 }
 
 /**
- * The dashboard shows only figures the API provides (dashboardApi.ts): the summary totals, draft invoices and the
- * latest invoices. The sample-data version (period filters, charts, P&L, sales mix, a chat that answered from
+ * The dashboard shows only figures the API provides (dashboardApi.ts), for the areas the user's roles read: totals,
+ * draft invoices and the latest invoices. The sample-data version (period filters, charts, P&L, sales mix, a chat that answered from
  * sample numbers) was taken off the page because its figures did not come from the company's data.
  */
 export function DashboardPage({ session }: { session: Session }) {
@@ -31,6 +31,9 @@ export function DashboardPage({ session }: { session: Session }) {
   const load = useCallback(() => loadDashboard(session.access), [session.access]);
   const { status, data, forbidden, reload } = useRemote(load, NO_DASHBOARD);
   const loading = status === "loading";
+  const invoices = data.sales !== null || data.purchases !== null;
+  // A user without a business role: the server sends no section at all.
+  const nothing = status === "ready" && !invoices && !data.inventory && !data.payments;
 
   // Arriving from another page's sidebar: open at the section that was chosen there.
   const location = useLocation();
@@ -64,7 +67,7 @@ export function DashboardPage({ session }: { session: Session }) {
       />
 
       <div className="main">
-        <PageTopbar title={t("topbar.title")} icon={iconDashboard} wholeCompany={!session.user?.branch_id} />
+        <PageTopbar title={t("topbar.title")} icon={iconDashboard} session={session} />
 
         <main className="content" id="top">
           {status === "error" ? (
@@ -75,12 +78,14 @@ export function DashboardPage({ session }: { session: Session }) {
               body={t(forbidden ? "dash.err.forbiddenBody" : "dash.err.body")}
               action={forbidden ? null : <button type="button" className="btn btn--primary" onClick={reload}>{t("sales.err.retry")}</button>}
             />
+          ) : nothing ? (
+            <StateCard icon={<AlertIcon />} title={t("access.noRole.title")} body={t("access.noRole.body")} action={null} />
           ) : (
             <>
               <LiveKpis data={data} loading={loading} />
               <AskCard onAsk={ask} />
               <LiveFollowUp data={data} loading={loading} />
-              <RecentInvoices data={data} loading={loading} />
+              {(loading || invoices) && <RecentInvoices data={data} loading={loading} />}
             </>
           )}
         </main>
