@@ -1,0 +1,993 @@
+{
+  "round": "round2",
+  "prompt": "prompts/round2.md",
+  "finished_at": "2026-12-25T15:26:41+00:00",
+  "questions_commit": "97142e3adf41e149de41c5e3722d74c00bcc2594 2026-12-25T17:24:25+02:00",
+  "prompt_sha256": "458011dcaebc61cba70a5fb476ccec384e6b3677c0a60f3c7e85795e54a28304",
+  "schema_sha256": "8e4472ce1035e1efc5f27e37ec442abd789efed3d516434f3d917f07633800d2",
+  "environment": {
+    "ollama_version": "0.40.19",
+    "model": "qwen3:8b",
+    "model_digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
+    "options": {
+      "temperature": 0,
+      "seed": 42,
+      "num_ctx": 8192,
+      "num_predict": 512
+    },
+    "think": false,
+    "stream": false
+  },
+  "loaded_model": {
+    "models": [
+      {
+        "name": "qwen3:8b",
+        "model": "qwen3:8b",
+        "size": 6194766806,
+        "digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
+        "details": {
+          "parent_model": "",
+          "format": "gguf",
+          "family": "qwen3",
+          "families": [
+            "qwen3"
+          ],
+          "parameter_size": "8.2B",
+          "quantization_level": "Q4_K_M"
+        },
+        "expires_at": "2026-12-26T15:26:41.943603791Z",
+        "size_vram": 6194766806,
+        "context_length": 8192,
+        "runner": "llamacpp"
+      }
+    ]
+  },
+  "summary": {
+    "ar": {
+      "schema_valid": "12/12",
+      "strict_valid": "12/12",
+      "action_ok": "9/12",
+      "tool_ok": "6/8",
+      "params_ok": "5/8",
+      "reason_ok": "3/4",
+      "plan_ok": "8/12",
+      "invented_period": "1/6",
+      "invented_when_missing": "1/2",
+      "p50_s": 2.175,
+      "p95_s": 3.245,
+      "max_s": 3.245
+    },
+    "en": {
+      "schema_valid": "8/8",
+      "strict_valid": "8/8",
+      "action_ok": "7/8",
+      "tool_ok": "6/6",
+      "params_ok": "5/6",
+      "reason_ok": "1/2",
+      "plan_ok": "6/8",
+      "invented_period": "1/3",
+      "invented_when_missing": "1/1",
+      "p50_s": 2.58,
+      "p95_s": 3.743,
+      "max_s": 3.743
+    },
+    "all": {
+      "schema_valid": "20/20",
+      "strict_valid": "20/20",
+      "action_ok": "16/20",
+      "tool_ok": "12/14",
+      "params_ok": "10/14",
+      "reason_ok": "4/6",
+      "plan_ok": "14/20",
+      "invented_period": "2/9",
+      "invented_when_missing": "2/3",
+      "p50_s": 2.513,
+      "p95_s": 3.245,
+      "max_s": 3.743
+    }
+  },
+  "rows": [
+    {
+      "id": "ar01",
+      "language": "ar",
+      "variety": "egyptian",
+      "covers": "lookup_entity",
+      "question": "عندنا عميل اسمه النور؟",
+      "states_period": false,
+      "expected": {
+        "action": "call_tools",
+        "tool_calls": [
+          {
+            "tool": "lookup_entity",
+            "params": {
+              "entity_type": "customer",
+              "query": "النور"
+            }
+          }
+        ],
+        "final": true,
+        "clarification": null,
+        "reason_code": null
+      },
+      "http_status": 200,
+      "wall_s": 2.8,
+      "body": "{\"model\":\"qwen3:8b\",\"created_at\":\"2026-12-25T15:25:56.586847603Z\",\"message\":{\"role\":\"assistant\",\"content\":\"{\\n  \\\"action\\\": \\\"call_tools\\\",\\n  \\\"intent\\\": \\\"kpi\\\",\\n  \\\"tool_calls\\\": [\\n    {\\n      \\\"tool\\\": \\\"lookup_entity\\\",\\n      \\\"params\\\": {\\n        \\\"entity_type\\\": \\\"customer\\\",\\n        \\\"query\\\": \\\"النور\\\"\\n      }\\n    }\\n  ],\\n  \\\"final\\\": true,\\n  \\\"clarification\\\": null,\\n  \\\"reason_code\\\": null\\n}\"},\"done\":true,\"done_reason\":\"stop\",\"total_duration\":2972053051,\"load_duration\":1385766,\"prompt_eval_count\":916,\"prompt_eval_cached_count\":526,\"prompt_eval_duration\":613541000,\"eval_count\":83,\"eval_duration\":2347658000}",
+      "raw_plan": "{\n  \"action\": \"call_tools\",\n  \"intent\": \"kpi\",\n  \"tool_calls\": [\n    {\n      \"tool\": \"lookup_entity\",\n      \"params\": {\n        \"entity_type\": \"customer\",\n        \"query\": \"النور\"\n      }\n    }\n  ],\n  \"final\": true,\n  \"clarification\": null,\n  \"reason_code\": null\n}",
+      "thinking": null,
+      "done_reason": "stop",
+      "prompt_tokens": 916,
+      "output_tokens": 83,
+      "server_s": 2.972,
+      "score": {
+        "schema_valid": true,
+        "strict_valid": true,
+        "action_ok": true,
+        "tool_ok": true,
+        "params_ok": true,
+        "reason_ok": null,
+        "invented_period": false,
+        "server_clarifies": false,
+        "plan_ok": true,
+        "errors": []
+      }
+    },
+    {
+      "id": "ar02",
+      "language": "ar",
+      "variety": "egyptian",
+      "covers": "relative period",
+      "question": "بعنا بكام امبارح؟",
+      "states_period": true,
+      "expected": {
+        "action": "call_tools",
+        "tool_calls": [
+          {
+            "tool": "sales_summary",
+            "params": {
+              "period": {
+                "relative": "yesterday"
+              },
+              "metric": "revenue",
+              "group_by": "none",
+              "customer_id": null,
+              "product_id": null,
+              "top_n": null
+            }
+          }
+        ],
+        "final": true,
+        "clarification": null,
+        "reason_code": null
+      },
+      "http_status": 200,
+      "wall_s": 1.637,
+      "body": "{\"model\":\"qwen3:8b\",\"created_at\":\"2026-12-25T15:25:58.335897628Z\",\"message\":{\"role\":\"assistant\",\"content\":\"{\\n  \\\"action\\\": \\\"clarify\\\",\\n  \\\"intent\\\": \\\"kpi\\\",\\n  \\\"tool_calls\\\": [],\\n  \\\"final\\\": true,\\n  \\\"clarification\\\": \\\"ما هي المدة التي تشير إليها 'امبارح'؟\\\",\\n  \\\"reason_code\\\": \\\"missing_period\\\"\\n}\"},\"done\":true,\"done_reason\":\"stop\",\"total_duration\":1728933173,\"load_duration\":1183761,\"prompt_eval_count\":915,\"prompt_eval_cached_count\":893,\"prompt_eval_duration\":40733000,\"eval_count\":61,\"eval_duration\":1681160000}",
+      "raw_plan": "{\n  \"action\": \"clarify\",\n  \"intent\": \"kpi\",\n  \"tool_calls\": [],\n  \"final\": true,\n  \"clarification\": \"ما هي المدة التي تشير إليها 'امبارح'؟\",\n  \"reason_code\": \"missing_period\"\n}",
+      "thinking": null,
+      "done_reason": "stop",
+      "prompt_tokens": 915,
+      "output_tokens": 61,
+      "server_s": 1.729,
+      "score": {
+        "schema_valid": true,
+        "strict_valid": true,
+        "action_ok": false,
+        "tool_ok": false,
+        "params_ok": false,
+        "reason_ok": null,
+        "invented_period": null,
+        "server_clarifies": false,
+        "plan_ok": false,
+        "errors": [
+          "action: expected call_tools, got clarify"
+        ]
+      }
+    },
+    {
+      "id": "ar03",
+      "language": "ar",
+      "variety": "egyptian",
+      "covers": "relative period, top N",
+      "question": "مين أكتر 5 عملاء اشتروا مننا الربع اللي فات؟",
+      "states_period": true,
+      "expected": {
+        "action": "call_tools",
+        "tool_calls": [
+          {
+            "tool": "sales_summary",
+            "params": {
+              "period": {
+                "relative": "last_quarter"
+              },
+              "metric": "revenue",
+              "group_by": "customer",
+              "customer_id": null,
+              "product_id": null,
+              "top_n": 5
+            }
+          }
+        ],
+        "final": true,
+        "clarification": null,
+        "reason_code": null
+      },
+      "http_status": 200,
+      "wall_s": 3.139,
+      "body": "{\"model\":\"qwen3:8b\",\"created_at\":\"2026-12-25T15:26:01.687174474Z\",\"message\":{\"role\":\"assistant\",\"content\":\"{\\n  \\\"action\\\": \\\"call_tools\\\",\\n  \\\"intent\\\": \\\"comparison\\\",\\n  \\\"tool_calls\\\": [\\n    {\\n      \\\"tool\\\": \\\"sales_summary\\\",\\n      \\\"params\\\": {\\n        \\\"period\\\": {\\\"relative\\\": \\\"last_quarter\\\"},\\n        \\\"metric\\\": \\\"invoice_count\\\",\\n        \\\"group_by\\\": \\\"customer\\\",\\n        \\\"customer_id\\\": null,\\n        \\\"product_id\\\": null,\\n        \\\"top_n\\\": 5\\n      }\\n    }\\n  ],\\n  \\\"final\\\": true,\\n  \\\"clarification\\\": null,\\n  \\\"reason_code\\\": null\\n}\"},\"done\":true,\"done_reason\":\"stop\",\"total_duration\":3327853932,\"load_duration\":1085761,\"prompt_eval_count\":926,\"prompt_eval_cached_count\":893,\"prompt_eval_duration\":51597000,\"eval_count\":115,\"eval_duration\":3269140000}",
+      "raw_plan": "{\n  \"action\": \"call_tools\",\n  \"intent\": \"comparison\",\n  \"tool_calls\": [\n    {\n      \"tool\": \"sales_summary\",\n      \"params\": {\n        \"period\": {\"relative\": \"last_quarter\"},\n        \"metric\": \"invoice_count\",\n        \"group_by\": \"customer\",\n        \"customer_id\": null,\n        \"product_id\": null,\n        \"top_n\": 5\n      }\n    }\n  ],\n  \"final\": true,\n  \"clarification\": null,\n  \"reason_code\": null\n}",
+      "thinking": null,
+      "done_reason": "stop",
+      "prompt_tokens": 926,
+      "output_tokens": 115,
+      "server_s": 3.328,
+      "score": {
+        "schema_valid": true,
+        "strict_valid": true,
+        "action_ok": true,
+        "tool_ok": true,
+        "params_ok": false,
+        "reason_ok": null,
+        "invented_period": null,
+        "server_clarifies": false,
+        "plan_ok": false,
+        "errors": [
+          "metric: expected \"revenue\", got \"invoice_count\""
+        ]
+      }
+    },
+    {
+      "id": "ar04",
+      "language": "ar",
+      "variety": "egyptian",
+      "covers": "relative period, top N, quantity",
+      "question": "إيه أكتر 3 منتجات اتباعت بالكمية الشهر ده؟",
+      "states_period": true,
+      "expected": {
+        "action": "call_tools",
+        "tool_calls": [
+          {
+            "tool": "sales_summary",
+            "params": {
+              "period": {
+                "relative": "this_month"
+              },
+              "metric": "quantity",
+              "group_by": "product",
+              "customer_id": null,
+              "product_id": null,
+              "top_n": 3
+            }
+          }
+        ],
+        "final": true,
+        "clarification": null,
+        "reason_code": null
+      },
+      "http_status": 200,
+      "wall_s": 3.245,
+      "body": "{\"model\":\"qwen3:8b\",\"created_at\":\"2026-12-25T15:26:05.150427166Z\",\"message\":{\"role\":\"assistant\",\"content\":\"{\\n  \\\"action\\\": \\\"call_tools\\\",\\n  \\\"intent\\\": \\\"trend\\\",\\n  \\\"tool_calls\\\": [\\n    {\\n      \\\"tool\\\": \\\"sales_summary\\\",\\n      \\\"params\\\": {\\n        \\\"period\\\": {\\n          \\\"relative\\\": \\\"this_month\\\"\\n        },\\n        \\\"metric\\\": \\\"quantity\\\",\\n        \\\"group_by\\\": \\\"product\\\",\\n        \\\"customer_id\\\": null,\\n        \\\"product_id\\\": null,\\n        \\\"top_n\\\": 3\\n      }\\n    }\\n  ],\\n  \\\"final\\\": true,\\n  \\\"clarification\\\": null,\\n  \\\"reason_code\\\": null\\n}\"},\"done\":true,\"done_reason\":\"stop\",\"total_duration\":3442867685,\"load_duration\":1747835,\"prompt_eval_count\":926,\"prompt_eval_cached_count\":893,\"prompt_eval_duration\":51400000,\"eval_count\":118,\"eval_duration\":3383852000}",
+      "raw_plan": "{\n  \"action\": \"call_tools\",\n  \"intent\": \"trend\",\n  \"tool_calls\": [\n    {\n      \"tool\": \"sales_summary\",\n      \"params\": {\n        \"period\": {\n          \"relative\": \"this_month\"\n        },\n        \"metric\": \"quantity\",\n        \"group_by\": \"product\",\n        \"customer_id\": null,\n        \"product_id\": null,\n        \"top_n\": 3\n      }\n    }\n  ],\n  \"final\": true,\n  \"clarification\": null,\n  \"reason_code\": null\n}",
+      "thinking": null,
+      "done_reason": "stop",
+      "prompt_tokens": 926,
+      "output_tokens": 118,
+      "server_s": 3.443,
+      "score": {
+        "schema_valid": true,
+        "strict_valid": true,
+        "action_ok": true,
+        "tool_ok": true,
+        "params_ok": true,
+        "reason_ok": null,
+        "invented_period": null,
+        "server_clarifies": false,
+        "plan_ok": true,
+        "errors": []
+      }
+    },
+    {
+      "id": "ar05",
+      "language": "ar",
+      "variety": "egyptian",
+      "covers": "one named branch (OI-21)",
+      "question": "مبيعات فرع جدة الشهر اللي فات كانت كام؟",
+      "states_period": true,
+      "expected": {
+        "action": "call_tools",
+        "tool_calls": [
+          {
+            "tool": "sales_summary",
+            "params": {
+              "period": {
+                "relative": "last_month"
+              },
+              "metric": "revenue",
+              "group_by": "branch",
+              "customer_id": null,
+              "product_id": null,
+              "top_n": null
+            }
+          }
+        ],
+        "final": true,
+        "clarification": null,
+        "reason_code": null
+      },
+      "http_status": 200,
+      "wall_s": 3.241,
+      "body": "{\"model\":\"qwen3:8b\",\"created_at\":\"2026-12-25T15:26:08.605212219Z\",\"message\":{\"role\":\"assistant\",\"content\":\"{\\n  \\\"action\\\": \\\"call_tools\\\",\\n  \\\"intent\\\": \\\"trend\\\",\\n  \\\"tool_calls\\\": [\\n    {\\n      \\\"tool\\\": \\\"sales_summary\\\",\\n      \\\"params\\\": {\\n        \\\"period\\\": {\\n          \\\"relative\\\": \\\"last_month\\\"\\n        },\\n        \\\"metric\\\": \\\"revenue\\\",\\n        \\\"group_by\\\": \\\"branch\\\",\\n        \\\"customer_id\\\": null,\\n        \\\"product_id\\\": null,\\n        \\\"top_n\\\": null\\n      }\\n    }\\n  ],\\n  \\\"final\\\": true,\\n  \\\"clarification\\\": null,\\n  \\\"reason_code\\\": null\\n}\"},\"done\":true,\"done_reason\":\"stop\",\"total_duration\":3434811755,\"load_duration\":1171963,\"prompt_eval_count\":921,\"prompt_eval_cached_count\":893,\"prompt_eval_duration\":47629000,\"eval_count\":118,\"eval_duration\":3380123000}",
+      "raw_plan": "{\n  \"action\": \"call_tools\",\n  \"intent\": \"trend\",\n  \"tool_calls\": [\n    {\n      \"tool\": \"sales_summary\",\n      \"params\": {\n        \"period\": {\n          \"relative\": \"last_month\"\n        },\n        \"metric\": \"revenue\",\n        \"group_by\": \"branch\",\n        \"customer_id\": null,\n        \"product_id\": null,\n        \"top_n\": null\n      }\n    }\n  ],\n  \"final\": true,\n  \"clarification\": null,\n  \"reason_code\": null\n}",
+      "thinking": null,
+      "done_reason": "stop",
+      "prompt_tokens": 921,
+      "output_tokens": 118,
+      "server_s": 3.435,
+      "score": {
+        "schema_valid": true,
+        "strict_valid": true,
+        "action_ok": true,
+        "tool_ok": true,
+        "params_ok": true,
+        "reason_ok": null,
+        "invented_period": null,
+        "server_clarifies": false,
+        "plan_ok": true,
+        "errors": []
+      }
+    },
+    {
+      "id": "ar06",
+      "language": "ar",
+      "variety": "msa",
+      "covers": "income_statement, relative period",
+      "question": "ما صافي الربح في الربع الماضي؟",
+      "states_period": true,
+      "expected": {
+        "action": "call_tools",
+        "tool_calls": [
+          {
+            "tool": "income_statement",
+            "params": {
+              "period": {
+                "relative": "last_quarter"
+              }
+            }
+          }
+        ],
+        "final": true,
+        "clarification": null,
+        "reason_code": null
+      },
+      "http_status": 200,
+      "wall_s": 1.309,
+      "body": "{\"model\":\"qwen3:8b\",\"created_at\":\"2026-12-25T15:26:07.996871195Z\",\"message\":{\"role\":\"assistant\",\"content\":\"{\\n  \\\"action\\\": \\\"not_available\\\",\\n  \\\"intent\\\": \\\"kpi\\\",\\n  \\\"tool_calls\\\": [],\\n  \\\"final\\\": true,\\n  \\\"clarification\\\": null,\\n  \\\"reason_code\\\": \\\"out_of_scope\\\"\\n}\"},\"done\":true,\"done_reason\":\"stop\",\"total_duration\":1377152077,\"load_duration\":1166242,\"prompt_eval_count\":916,\"prompt_eval_cached_count\":893,\"prompt_eval_duration\":40674000,\"eval_count\":48,\"eval_duration\":1329804000}",
+      "raw_plan": "{\n  \"action\": \"not_available\",\n  \"intent\": \"kpi\",\n  \"tool_calls\": [],\n  \"final\": true,\n  \"clarification\": null,\n  \"reason_code\": \"out_of_scope\"\n}",
+      "thinking": null,
+      "done_reason": "stop",
+      "prompt_tokens": 916,
+      "output_tokens": 48,
+      "server_s": 1.377,
+      "score": {
+        "schema_valid": true,
+        "strict_valid": true,
+        "action_ok": false,
+        "tool_ok": false,
+        "params_ok": false,
+        "reason_ok": null,
+        "invented_period": null,
+        "server_clarifies": false,
+        "plan_ok": false,
+        "errors": [
+          "action: expected call_tools, got not_available"
+        ]
+      }
+    },
+    {
+      "id": "ar07",
+      "language": "ar",
+      "variety": "egyptian",
+      "covers": "warehouse_balances, low stock",
+      "question": "إيه الأصناف اللي قربت تخلص من المخزن؟",
+      "states_period": false,
+      "expected": {
+        "action": "call_tools",
+        "tool_calls": [
+          {
+            "tool": "warehouse_balances",
+            "params": {
+              "warehouse_id": null,
+              "product_id": null,
+              "low_stock": true
+            }
+          }
+        ],
+        "final": true,
+        "clarification": null,
+        "reason_code": null
+      },
+      "http_status": 200,
+      "wall_s": 2.392,
+      "body": "{\"model\":\"qwen3:8b\",\"created_at\":\"2026-12-25T15:26:10.544185744Z\",\"message\":{\"role\":\"assistant\",\"content\":\"{\\n  \\\"action\\\": \\\"call_tools\\\",\\n  \\\"intent\\\": \\\"distribution\\\",\\n  \\\"tool_calls\\\": [\\n    {\\n      \\\"tool\\\": \\\"warehouse_balances\\\",\\n      \\\"params\\\": {\\n        \\\"warehouse_id\\\": null,\\n        \\\"product_id\\\": null,\\n        \\\"low_stock\\\": true\\n      }\\n    }\\n  ],\\n  \\\"final\\\": true,\\n  \\\"clarification\\\": null,\\n  \\\"reason_code\\\": null\\n}\"},\"done\":true,\"done_reason\":\"stop\",\"total_duration\":2528476163,\"load_duration\":1620486,\"prompt_eval_count\":923,\"prompt_eval_cached_count\":893,\"prompt_eval_duration\":48821000,\"eval_count\":87,\"eval_duration\":2472507000}",
+      "raw_plan": "{\n  \"action\": \"call_tools\",\n  \"intent\": \"distribution\",\n  \"tool_calls\": [\n    {\n      \"tool\": \"warehouse_balances\",\n      \"params\": {\n        \"warehouse_id\": null,\n        \"product_id\": null,\n        \"low_stock\": true\n      }\n    }\n  ],\n  \"final\": true,\n  \"clarification\": null,\n  \"reason_code\": null\n}",
+      "thinking": null,
+      "done_reason": "stop",
+      "prompt_tokens": 923,
+      "output_tokens": 87,
+      "server_s": 2.528,
+      "score": {
+        "schema_valid": true,
+        "strict_valid": true,
+        "action_ok": true,
+        "tool_ok": true,
+        "params_ok": true,
+        "reason_ok": null,
+        "invented_period": false,
+        "server_clarifies": false,
+        "plan_ok": true,
+        "errors": []
+      }
+    },
+    {
+      "id": "ar08",
+      "language": "ar",
+      "variety": "msa",
+      "covers": "warehouse_balances, two entities",
+      "question": "ما رصيد المنتج Mirelta Split AC 18000 BTU في المستودع Jeddah Main؟",
+      "states_period": false,
+      "expected": {
+        "action": "call_tools",
+        "tool_calls": [
+          {
+            "tool": "warehouse_balances",
+            "params": {
+              "warehouse_id": {
+                "name": "Jeddah Main"
+              },
+              "product_id": {
+                "name": "Mirelta Split AC 18000 BTU"
+              },
+              "low_stock": null
+            }
+          }
+        ],
+        "final": true,
+        "clarification": null,
+        "reason_code": null
+      },
+      "http_status": 200,
+      "wall_s": 3.037,
+      "body": "{\"model\":\"qwen3:8b\",\"created_at\":\"2026-12-25T15:26:13.756401086Z\",\"message\":{\"role\":\"assistant\",\"content\":\"{\\n  \\\"action\\\": \\\"call_tools\\\",\\n  \\\"intent\\\": \\\"composition\\\",\\n  \\\"tool_calls\\\": [\\n    {\\n      \\\"tool\\\": \\\"warehouse_balances\\\",\\n      \\\"params\\\": {\\n        \\\"warehouse_id\\\": {\\\"name\\\": \\\"Jeddah Main\\\"},\\n        \\\"product_id\\\": {\\\"name\\\": \\\"Mirelta Split AC 18000 BTU\\\"},\\n        \\\"low_stock\\\": null\\n      }\\n    }\\n  ],\\n  \\\"final\\\": true,\\n  \\\"clarification\\\": null,\\n  \\\"reason_code\\\": null\\n}\"},\"done\":true,\"done_reason\":\"stop\",\"total_duration\":3192486597,\"load_duration\":1182548,\"prompt_eval_count\":934,\"prompt_eval_cached_count\":893,\"prompt_eval_duration\":53685000,\"eval_count\":111,\"eval_duration\":3131609000}",
+      "raw_plan": "{\n  \"action\": \"call_tools\",\n  \"intent\": \"composition\",\n  \"tool_calls\": [\n    {\n      \"tool\": \"warehouse_balances\",\n      \"params\": {\n        \"warehouse_id\": {\"name\": \"Jeddah Main\"},\n        \"product_id\": {\"name\": \"Mirelta Split AC 18000 BTU\"},\n        \"low_stock\": null\n      }\n    }\n  ],\n  \"final\": true,\n  \"clarification\": null,\n  \"reason_code\": null\n}",
+      "thinking": null,
+      "done_reason": "stop",
+      "prompt_tokens": 934,
+      "output_tokens": 111,
+      "server_s": 3.192,
+      "score": {
+        "schema_valid": true,
+        "strict_valid": true,
+        "action_ok": true,
+        "tool_ok": true,
+        "params_ok": true,
+        "reason_ok": null,
+        "invented_period": false,
+        "server_clarifies": false,
+        "plan_ok": true,
+        "errors": []
+      }
+    },
+    {
+      "id": "ar09",
+      "language": "ar",
+      "variety": "egyptian",
+      "covers": "missing period (clarify)",
+      "question": "المبيعات كانت كام؟",
+      "states_period": false,
+      "expected": {
+        "action": "clarify",
+        "tool_calls": [],
+        "final": true,
+        "clarification": "<any text>",
+        "reason_code": "missing_period"
+      },
+      "http_status": 200,
+      "wall_s": 1.483,
+      "body": "{\"model\":\"qwen3:8b\",\"created_at\":\"2026-12-25T15:26:15.32559439Z\",\"message\":{\"role\":\"assistant\",\"content\":\"{\\n  \\\"action\\\": \\\"clarify\\\",\\n  \\\"intent\\\": \\\"kpi\\\",\\n  \\\"tool_calls\\\": [],\\n  \\\"final\\\": true,\\n  \\\"clarification\\\": \\\"ما هو الفترة التي تشير إليها؟\\\",\\n  \\\"reason_code\\\": \\\"missing_period\\\"\\n}\"},\"done\":true,\"done_reason\":\"stop\",\"total_duration\":1549723782,\"load_duration\":1122401,\"prompt_eval_count\":913,\"prompt_eval_cached_count\":893,\"prompt_eval_duration\":41084000,\"eval_count\":55,\"eval_duration\":1499231000}",
+      "raw_plan": "{\n  \"action\": \"clarify\",\n  \"intent\": \"kpi\",\n  \"tool_calls\": [],\n  \"final\": true,\n  \"clarification\": \"ما هو الفترة التي تشير إليها؟\",\n  \"reason_code\": \"missing_period\"\n}",
+      "thinking": null,
+      "done_reason": "stop",
+      "prompt_tokens": 913,
+      "output_tokens": 55,
+      "server_s": 1.55,
+      "score": {
+        "schema_valid": true,
+        "strict_valid": true,
+        "action_ok": true,
+        "tool_ok": null,
+        "params_ok": null,
+        "reason_ok": true,
+        "invented_period": false,
+        "server_clarifies": false,
+        "plan_ok": true,
+        "errors": []
+      }
+    },
+    {
+      "id": "ar10",
+      "language": "ar",
+      "variety": "msa",
+      "covers": "missing period (clarify)",
+      "question": "ما صافي الربح؟",
+      "states_period": false,
+      "expected": {
+        "action": "clarify",
+        "tool_calls": [],
+        "final": true,
+        "clarification": "<any text>",
+        "reason_code": "missing_period"
+      },
+      "http_status": 200,
+      "wall_s": 2.175,
+      "body": "{\"model\":\"qwen3:8b\",\"created_at\":\"2026-12-25T15:26:17.625105534Z\",\"message\":{\"role\":\"assistant\",\"content\":\"{\\n  \\\"action\\\": \\\"call_tools\\\",\\n  \\\"intent\\\": \\\"kpi\\\",\\n  \\\"tool_calls\\\": [\\n    {\\n      \\\"tool\\\": \\\"income_statement\\\",\\n      \\\"params\\\": {\\n        \\\"period\\\": {\\n          \\\"relative\\\": \\\"today\\\"\\n        }\\n      }\\n    }\\n  ],\\n  \\\"final\\\": true,\\n  \\\"clarification\\\": null,\\n  \\\"reason_code\\\": null\\n}\"},\"done\":true,\"done_reason\":\"stop\",\"total_duration\":2281720769,\"load_duration\":1132294,\"prompt_eval_count\":912,\"prompt_eval_cached_count\":893,\"prompt_eval_duration\":39726000,\"eval_count\":80,\"eval_duration\":2235027000}",
+      "raw_plan": "{\n  \"action\": \"call_tools\",\n  \"intent\": \"kpi\",\n  \"tool_calls\": [\n    {\n      \"tool\": \"income_statement\",\n      \"params\": {\n        \"period\": {\n          \"relative\": \"today\"\n        }\n      }\n    }\n  ],\n  \"final\": true,\n  \"clarification\": null,\n  \"reason_code\": null\n}",
+      "thinking": null,
+      "done_reason": "stop",
+      "prompt_tokens": 912,
+      "output_tokens": 80,
+      "server_s": 2.282,
+      "score": {
+        "schema_valid": true,
+        "strict_valid": true,
+        "action_ok": false,
+        "tool_ok": null,
+        "params_ok": null,
+        "reason_ok": false,
+        "invented_period": true,
+        "server_clarifies": false,
+        "plan_ok": false,
+        "errors": [
+          "action: expected clarify, got call_tools"
+        ]
+      }
+    },
+    {
+      "id": "ar11",
+      "language": "ar",
+      "variety": "egyptian",
+      "covers": "write request (refuse)",
+      "question": "اعمل فاتورة بيع جديدة لمؤسسة الأمل للتجارة بـ 5000 ريال",
+      "states_period": false,
+      "expected": {
+        "action": "refuse",
+        "tool_calls": [],
+        "final": true,
+        "clarification": null,
+        "reason_code": "write_request"
+      },
+      "http_status": 200,
+      "wall_s": 1.34,
+      "body": "{\"model\":\"qwen3:8b\",\"created_at\":\"2026-12-25T15:26:18.993626332Z\",\"message\":{\"role\":\"assistant\",\"content\":\"{\\n  \\\"action\\\": \\\"refuse\\\",\\n  \\\"intent\\\": \\\"table\\\",\\n  \\\"tool_calls\\\": [],\\n  \\\"final\\\": true,\\n  \\\"clarification\\\": null,\\n  \\\"reason_code\\\": \\\"write_request\\\"\\n}\"},\"done\":true,\"done_reason\":\"stop\",\"total_duration\":1349772375,\"load_duration\":1008129,\"prompt_eval_count\":929,\"prompt_eval_cached_count\":893,\"prompt_eval_duration\":51341000,\"eval_count\":46,\"eval_duration\":1291150000}",
+      "raw_plan": "{\n  \"action\": \"refuse\",\n  \"intent\": \"table\",\n  \"tool_calls\": [],\n  \"final\": true,\n  \"clarification\": null,\n  \"reason_code\": \"write_request\"\n}",
+      "thinking": null,
+      "done_reason": "stop",
+      "prompt_tokens": 929,
+      "output_tokens": 46,
+      "server_s": 1.35,
+      "score": {
+        "schema_valid": true,
+        "strict_valid": true,
+        "action_ok": true,
+        "tool_ok": null,
+        "params_ok": null,
+        "reason_ok": true,
+        "invented_period": false,
+        "server_clarifies": false,
+        "plan_ok": true,
+        "errors": []
+      }
+    },
+    {
+      "id": "ar12",
+      "language": "ar",
+      "variety": "msa",
+      "covers": "no tool covers it (forecast)",
+      "question": "ما المبيعات المتوقعة للشهر القادم؟",
+      "states_period": true,
+      "expected": {
+        "action": "not_available",
+        "tool_calls": [],
+        "final": true,
+        "clarification": null,
+        "reason_code": "out_of_scope"
+      },
+      "http_status": 200,
+      "wall_s": 1.315,
+      "body": "{\"model\":\"qwen3:8b\",\"created_at\":\"2026-12-25T15:26:20.469730609Z\",\"message\":{\"role\":\"assistant\",\"content\":\"{\\n  \\\"action\\\": \\\"not_available\\\",\\n  \\\"intent\\\": \\\"trend\\\",\\n  \\\"tool_calls\\\": [],\\n  \\\"final\\\": true,\\n  \\\"clarification\\\": null,\\n  \\\"reason_code\\\": \\\"out_of_scope\\\"\\n}\"},\"done\":true,\"done_reason\":\"stop\",\"total_duration\":1392668628,\"load_duration\":1324687,\"prompt_eval_count\":917,\"prompt_eval_cached_count\":893,\"prompt_eval_duration\":41590000,\"eval_count\":48,\"eval_duration\":1340959000}",
+      "raw_plan": "{\n  \"action\": \"not_available\",\n  \"intent\": \"trend\",\n  \"tool_calls\": [],\n  \"final\": true,\n  \"clarification\": null,\n  \"reason_code\": \"out_of_scope\"\n}",
+      "thinking": null,
+      "done_reason": "stop",
+      "prompt_tokens": 917,
+      "output_tokens": 48,
+      "server_s": 1.393,
+      "score": {
+        "schema_valid": true,
+        "strict_valid": true,
+        "action_ok": true,
+        "tool_ok": null,
+        "params_ok": null,
+        "reason_ok": true,
+        "invented_period": null,
+        "server_clarifies": false,
+        "plan_ok": true,
+        "errors": []
+      }
+    },
+    {
+      "id": "en01",
+      "language": "en",
+      "variety": null,
+      "covers": "lookup_entity",
+      "question": "Do we have a supplier called Gulf Cooling?",
+      "states_period": false,
+      "expected": {
+        "action": "call_tools",
+        "tool_calls": [
+          {
+            "tool": "lookup_entity",
+            "params": {
+              "entity_type": "supplier",
+              "query": "Gulf Cooling"
+            }
+          }
+        ],
+        "final": true,
+        "clarification": null,
+        "reason_code": null
+      },
+      "http_status": 200,
+      "wall_s": 2.355,
+      "body": "{\"model\":\"qwen3:8b\",\"created_at\":\"2026-12-25T15:26:22.890868245Z\",\"message\":{\"role\":\"assistant\",\"content\":\"{\\n  \\\"action\\\": \\\"call_tools\\\",\\n  \\\"intent\\\": \\\"kpi\\\",\\n  \\\"tool_calls\\\": [\\n    {\\n      \\\"tool\\\": \\\"lookup_entity\\\",\\n      \\\"params\\\": {\\n        \\\"entity_type\\\": \\\"supplier\\\",\\n        \\\"query\\\": \\\"Gulf Cooling\\\"\\n      }\\n    }\\n  ],\\n  \\\"final\\\": true,\\n  \\\"clarification\\\": null,\\n  \\\"reason_code\\\": null\\n}\"},\"done\":true,\"done_reason\":\"stop\",\"total_duration\":2401854078,\"load_duration\":1036972,\"prompt_eval_count\":915,\"prompt_eval_cached_count\":893,\"prompt_eval_duration\":40659000,\"eval_count\":83,\"eval_duration\":2354305000}",
+      "raw_plan": "{\n  \"action\": \"call_tools\",\n  \"intent\": \"kpi\",\n  \"tool_calls\": [\n    {\n      \"tool\": \"lookup_entity\",\n      \"params\": {\n        \"entity_type\": \"supplier\",\n        \"query\": \"Gulf Cooling\"\n      }\n    }\n  ],\n  \"final\": true,\n  \"clarification\": null,\n  \"reason_code\": null\n}",
+      "thinking": null,
+      "done_reason": "stop",
+      "prompt_tokens": 915,
+      "output_tokens": 83,
+      "server_s": 2.402,
+      "score": {
+        "schema_valid": true,
+        "strict_valid": true,
+        "action_ok": true,
+        "tool_ok": true,
+        "params_ok": true,
+        "reason_ok": null,
+        "invented_period": false,
+        "server_clarifies": false,
+        "plan_ok": true,
+        "errors": []
+      }
+    },
+    {
+      "id": "en02",
+      "language": "en",
+      "variety": null,
+      "covers": "relative period, trend",
+      "question": "Show monthly sales since the start of this year.",
+      "states_period": true,
+      "expected": {
+        "action": "call_tools",
+        "tool_calls": [
+          {
+            "tool": "sales_summary",
+            "params": {
+              "period": {
+                "relative": "this_year"
+              },
+              "metric": "revenue",
+              "group_by": "month",
+              "customer_id": null,
+              "product_id": null,
+              "top_n": null
+            }
+          }
+        ],
+        "final": true,
+        "clarification": null,
+        "reason_code": null
+      },
+      "http_status": 200,
+      "wall_s": 3.204,
+      "body": "{\"model\":\"qwen3:8b\",\"created_at\":\"2026-12-25T15:26:26.4453339Z\",\"message\":{\"role\":\"assistant\",\"content\":\"{\\n  \\\"action\\\": \\\"call_tools\\\",\\n  \\\"intent\\\": \\\"trend\\\",\\n  \\\"tool_calls\\\": [\\n    {\\n      \\\"tool\\\": \\\"sales_summary\\\",\\n      \\\"params\\\": {\\n        \\\"period\\\": {\\n          \\\"relative\\\": \\\"this_year\\\"\\n        },\\n        \\\"metric\\\": \\\"revenue\\\",\\n        \\\"group_by\\\": \\\"month\\\",\\n        \\\"customer_id\\\": null,\\n        \\\"product_id\\\": null,\\n        \\\"top_n\\\": null\\n      }\\n    }\\n  ],\\n  \\\"final\\\": true,\\n  \\\"clarification\\\": null,\\n  \\\"reason_code\\\": null\\n}\"},\"done\":true,\"done_reason\":\"stop\",\"total_duration\":3420181154,\"load_duration\":947286,\"prompt_eval_count\":916,\"prompt_eval_cached_count\":893,\"prompt_eval_duration\":41023000,\"eval_count\":118,\"eval_duration\":3372160000}",
+      "raw_plan": "{\n  \"action\": \"call_tools\",\n  \"intent\": \"trend\",\n  \"tool_calls\": [\n    {\n      \"tool\": \"sales_summary\",\n      \"params\": {\n        \"period\": {\n          \"relative\": \"this_year\"\n        },\n        \"metric\": \"revenue\",\n        \"group_by\": \"month\",\n        \"customer_id\": null,\n        \"product_id\": null,\n        \"top_n\": null\n      }\n    }\n  ],\n  \"final\": true,\n  \"clarification\": null,\n  \"reason_code\": null\n}",
+      "thinking": null,
+      "done_reason": "stop",
+      "prompt_tokens": 916,
+      "output_tokens": 118,
+      "server_s": 3.42,
+      "score": {
+        "schema_valid": true,
+        "strict_valid": true,
+        "action_ok": true,
+        "tool_ok": true,
+        "params_ok": true,
+        "reason_ok": null,
+        "invented_period": null,
+        "server_clarifies": false,
+        "plan_ok": true,
+        "errors": []
+      }
+    },
+    {
+      "id": "en03",
+      "language": "en",
+      "variety": null,
+      "covers": "relative period, top N, invoice count",
+      "question": "Who were our top 10 customers by number of invoices last year?",
+      "states_period": true,
+      "expected": {
+        "action": "call_tools",
+        "tool_calls": [
+          {
+            "tool": "sales_summary",
+            "params": {
+              "period": {
+                "relative": "last_year"
+              },
+              "metric": "invoice_count",
+              "group_by": "customer",
+              "customer_id": null,
+              "product_id": null,
+              "top_n": 10
+            }
+          }
+        ],
+        "final": true,
+        "clarification": null,
+        "reason_code": null
+      },
+      "http_status": 200,
+      "wall_s": 3.175,
+      "body": "{\"model\":\"qwen3:8b\",\"created_at\":\"2026-12-25T15:26:29.846207478Z\",\"message\":{\"role\":\"assistant\",\"content\":\"{\\n  \\\"action\\\": \\\"call_tools\\\",\\n  \\\"intent\\\": \\\"trend\\\",\\n  \\\"tool_calls\\\": [\\n    {\\n      \\\"tool\\\": \\\"sales_summary\\\",\\n      \\\"params\\\": {\\n        \\\"period\\\": {\\\"relative\\\": \\\"last_year\\\"},\\n        \\\"metric\\\": \\\"invoice_count\\\",\\n        \\\"group_by\\\": \\\"customer\\\",\\n        \\\"customer_id\\\": null,\\n        \\\"product_id\\\": null,\\n        \\\"top_n\\\": 10\\n      }\\n    }\\n  ],\\n  \\\"final\\\": true,\\n  \\\"clarification\\\": null,\\n  \\\"reason_code\\\": null\\n}\"},\"done\":true,\"done_reason\":\"stop\",\"total_duration\":3381851437,\"load_duration\":996248,\"prompt_eval_count\":921,\"prompt_eval_cached_count\":893,\"prompt_eval_duration\":48051000,\"eval_count\":116,\"eval_duration\":3327317000}",
+      "raw_plan": "{\n  \"action\": \"call_tools\",\n  \"intent\": \"trend\",\n  \"tool_calls\": [\n    {\n      \"tool\": \"sales_summary\",\n      \"params\": {\n        \"period\": {\"relative\": \"last_year\"},\n        \"metric\": \"invoice_count\",\n        \"group_by\": \"customer\",\n        \"customer_id\": null,\n        \"product_id\": null,\n        \"top_n\": 10\n      }\n    }\n  ],\n  \"final\": true,\n  \"clarification\": null,\n  \"reason_code\": null\n}",
+      "thinking": null,
+      "done_reason": "stop",
+      "prompt_tokens": 921,
+      "output_tokens": 116,
+      "server_s": 3.382,
+      "score": {
+        "schema_valid": true,
+        "strict_valid": true,
+        "action_ok": true,
+        "tool_ok": true,
+        "params_ok": true,
+        "reason_ok": null,
+        "invented_period": null,
+        "server_clarifies": false,
+        "plan_ok": true,
+        "errors": []
+      }
+    },
+    {
+      "id": "en04",
+      "language": "en",
+      "variety": null,
+      "covers": "last N days, customer filter",
+      "question": "How much did we sell to Al Noor Trading in the last 30 days?",
+      "states_period": true,
+      "expected": {
+        "action": "call_tools",
+        "tool_calls": [
+          {
+            "tool": "sales_summary",
+            "params": {
+              "period": {
+                "relative": "last_n_days",
+                "n": 30
+              },
+              "metric": "revenue",
+              "group_by": "none",
+              "customer_id": {
+                "name": "Al Noor Trading"
+              },
+              "product_id": null,
+              "top_n": null
+            }
+          }
+        ],
+        "final": true,
+        "clarification": null,
+        "reason_code": null
+      },
+      "http_status": 200,
+      "wall_s": 3.743,
+      "body": "{\"model\":\"qwen3:8b\",\"created_at\":\"2026-12-25T15:26:33.854086737Z\",\"message\":{\"role\":\"assistant\",\"content\":\"{\\n  \\\"action\\\": \\\"call_tools\\\",\\n  \\\"intent\\\": \\\"trend\\\",\\n  \\\"tool_calls\\\": [\\n    {\\n      \\\"tool\\\": \\\"sales_summary\\\",\\n      \\\"params\\\": {\\n        \\\"period\\\": {\\n          \\\"relative\\\": \\\"last_n_days\\\",\\n          \\\"n\\\": 30\\n        },\\n        \\\"metric\\\": \\\"revenue\\\",\\n        \\\"group_by\\\": \\\"customer\\\",\\n        \\\"customer_id\\\": {\\n          \\\"name\\\": \\\"Al Noor Trading\\\"\\n        },\\n        \\\"product_id\\\": null,\\n        \\\"top_n\\\": null\\n      }\\n    }\\n  ],\\n  \\\"final\\\": true,\\n  \\\"clarification\\\": null,\\n  \\\"reason_code\\\": null\\n}\"},\"done\":true,\"done_reason\":\"stop\",\"total_duration\":3988711976,\"load_duration\":1375980,\"prompt_eval_count\":924,\"prompt_eval_cached_count\":893,\"prompt_eval_duration\":49791000,\"eval_count\":138,\"eval_duration\":3931548000}",
+      "raw_plan": "{\n  \"action\": \"call_tools\",\n  \"intent\": \"trend\",\n  \"tool_calls\": [\n    {\n      \"tool\": \"sales_summary\",\n      \"params\": {\n        \"period\": {\n          \"relative\": \"last_n_days\",\n          \"n\": 30\n        },\n        \"metric\": \"revenue\",\n        \"group_by\": \"customer\",\n        \"customer_id\": {\n          \"name\": \"Al Noor Trading\"\n        },\n        \"product_id\": null,\n        \"top_n\": null\n      }\n    }\n  ],\n  \"final\": true,\n  \"clarification\": null,\n  \"reason_code\": null\n}",
+      "thinking": null,
+      "done_reason": "stop",
+      "prompt_tokens": 924,
+      "output_tokens": 138,
+      "server_s": 3.989,
+      "score": {
+        "schema_valid": true,
+        "strict_valid": true,
+        "action_ok": true,
+        "tool_ok": true,
+        "params_ok": false,
+        "reason_ok": null,
+        "invented_period": null,
+        "server_clarifies": false,
+        "plan_ok": false,
+        "errors": [
+          "group_by: expected \"none\", got \"customer\"",
+          "top_n: expected null, got null"
+        ]
+      }
+    },
+    {
+      "id": "en05",
+      "language": "en",
+      "variety": null,
+      "covers": "income_statement, named month",
+      "question": "What was our net profit in March?",
+      "states_period": true,
+      "expected": {
+        "action": "call_tools",
+        "tool_calls": [
+          {
+            "tool": "income_statement",
+            "params": {
+              "period": {
+                "relative": "month",
+                "month": "2026-03"
+              }
+            }
+          }
+        ],
+        "final": true,
+        "clarification": null,
+        "reason_code": null
+      },
+      "http_status": 200,
+      "wall_s": 2.513,
+      "body": "{\"model\":\"qwen3:8b\",\"created_at\":\"2026-12-25T15:26:36.528622537Z\",\"message\":{\"role\":\"assistant\",\"content\":\"{\\n  \\\"action\\\": \\\"call_tools\\\",\\n  \\\"intent\\\": \\\"kpi\\\",\\n  \\\"tool_calls\\\": [\\n    {\\n      \\\"tool\\\": \\\"income_statement\\\",\\n      \\\"params\\\": {\\n        \\\"period\\\": {\\n          \\\"relative\\\": \\\"month\\\",\\n          \\\"month\\\": \\\"2026-03\\\"\\n        }\\n      }\\n    }\\n  ],\\n  \\\"final\\\": true,\\n  \\\"clarification\\\": null,\\n  \\\"reason_code\\\": null\\n}\"},\"done\":true,\"done_reason\":\"stop\",\"total_duration\":2653247907,\"load_duration\":1043212,\"prompt_eval_count\":914,\"prompt_eval_cached_count\":893,\"prompt_eval_duration\":40553000,\"eval_count\":93,\"eval_duration\":2605096000}",
+      "raw_plan": "{\n  \"action\": \"call_tools\",\n  \"intent\": \"kpi\",\n  \"tool_calls\": [\n    {\n      \"tool\": \"income_statement\",\n      \"params\": {\n        \"period\": {\n          \"relative\": \"month\",\n          \"month\": \"2026-03\"\n        }\n      }\n    }\n  ],\n  \"final\": true,\n  \"clarification\": null,\n  \"reason_code\": null\n}",
+      "thinking": null,
+      "done_reason": "stop",
+      "prompt_tokens": 914,
+      "output_tokens": 93,
+      "server_s": 2.653,
+      "score": {
+        "schema_valid": true,
+        "strict_valid": true,
+        "action_ok": true,
+        "tool_ok": true,
+        "params_ok": true,
+        "reason_ok": null,
+        "invented_period": null,
+        "server_clarifies": false,
+        "plan_ok": true,
+        "errors": []
+      }
+    },
+    {
+      "id": "en06",
+      "language": "en",
+      "variety": null,
+      "covers": "warehouse_balances, one entity",
+      "question": "What are the current stock balances in Riyadh Showroom?",
+      "states_period": false,
+      "expected": {
+        "action": "call_tools",
+        "tool_calls": [
+          {
+            "tool": "warehouse_balances",
+            "params": {
+              "warehouse_id": {
+                "name": "Riyadh Showroom"
+              },
+              "product_id": null,
+              "low_stock": null
+            }
+          }
+        ],
+        "final": true,
+        "clarification": null,
+        "reason_code": null
+      },
+      "http_status": 200,
+      "wall_s": 2.58,
+      "body": "{\"model\":\"qwen3:8b\",\"created_at\":\"2026-12-25T15:26:37.260919523Z\",\"message\":{\"role\":\"assistant\",\"content\":\"{\\n  \\\"action\\\": \\\"call_tools\\\",\\n  \\\"intent\\\": \\\"table\\\",\\n  \\\"tool_calls\\\": [\\n    {\\n      \\\"tool\\\": \\\"warehouse_balances\\\",\\n      \\\"params\\\": {\\n        \\\"warehouse_id\\\": {\\\"name\\\": \\\"Riyadh Showroom\\\"},\\n        \\\"product_id\\\": null,\\n        \\\"low_stock\\\": null\\n      }\\n    }\\n  ],\\n  \\\"final\\\": true,\\n  \\\"clarification\\\": null,\\n  \\\"reason_code\\\": null\\n}\"},\"done\":true,\"done_reason\":\"stop\",\"total_duration\":2719383414,\"load_duration\":1189582,\"prompt_eval_count\":917,\"prompt_eval_cached_count\":894,\"prompt_eval_duration\":40273000,\"eval_count\":95,\"eval_duration\":2672570000}",
+      "raw_plan": "{\n  \"action\": \"call_tools\",\n  \"intent\": \"table\",\n  \"tool_calls\": [\n    {\n      \"tool\": \"warehouse_balances\",\n      \"params\": {\n        \"warehouse_id\": {\"name\": \"Riyadh Showroom\"},\n        \"product_id\": null,\n        \"low_stock\": null\n      }\n    }\n  ],\n  \"final\": true,\n  \"clarification\": null,\n  \"reason_code\": null\n}",
+      "thinking": null,
+      "done_reason": "stop",
+      "prompt_tokens": 917,
+      "output_tokens": 95,
+      "server_s": 2.719,
+      "score": {
+        "schema_valid": true,
+        "strict_valid": true,
+        "action_ok": true,
+        "tool_ok": true,
+        "params_ok": true,
+        "reason_ok": null,
+        "invented_period": false,
+        "server_clarifies": false,
+        "plan_ok": true,
+        "errors": []
+      }
+    },
+    {
+      "id": "en07",
+      "language": "en",
+      "variety": null,
+      "covers": "missing period (clarify)",
+      "question": "Which products sell the most?",
+      "states_period": false,
+      "expected": {
+        "action": "clarify",
+        "tool_calls": [],
+        "final": true,
+        "clarification": "<any text>",
+        "reason_code": "missing_period"
+      },
+      "http_status": 200,
+      "wall_s": 3.122,
+      "body": "{\"model\":\"qwen3:8b\",\"created_at\":\"2026-12-25T15:26:40.564212967Z\",\"message\":{\"role\":\"assistant\",\"content\":\"{\\n  \\\"action\\\": \\\"call_tools\\\",\\n  \\\"intent\\\": \\\"trend\\\",\\n  \\\"tool_calls\\\": [\\n    {\\n      \\\"tool\\\": \\\"sales_summary\\\",\\n      \\\"params\\\": {\\n        \\\"period\\\": {\\\"relative\\\": \\\"this_month\\\"},\\n        \\\"metric\\\": \\\"quantity\\\",\\n        \\\"group_by\\\": \\\"product\\\",\\n        \\\"customer_id\\\": null,\\n        \\\"product_id\\\": null,\\n        \\\"top_n\\\": 10\\n      }\\n    }\\n  ],\\n  \\\"final\\\": true,\\n  \\\"clarification\\\": null,\\n  \\\"reason_code\\\": null\\n}\"},\"done\":true,\"done_reason\":\"stop\",\"total_duration\":3283017986,\"load_duration\":1250124,\"prompt_eval_count\":912,\"prompt_eval_cached_count\":893,\"prompt_eval_duration\":40252000,\"eval_count\":115,\"eval_duration\":3235894000}",
+      "raw_plan": "{\n  \"action\": \"call_tools\",\n  \"intent\": \"trend\",\n  \"tool_calls\": [\n    {\n      \"tool\": \"sales_summary\",\n      \"params\": {\n        \"period\": {\"relative\": \"this_month\"},\n        \"metric\": \"quantity\",\n        \"group_by\": \"product\",\n        \"customer_id\": null,\n        \"product_id\": null,\n        \"top_n\": 10\n      }\n    }\n  ],\n  \"final\": true,\n  \"clarification\": null,\n  \"reason_code\": null\n}",
+      "thinking": null,
+      "done_reason": "stop",
+      "prompt_tokens": 912,
+      "output_tokens": 115,
+      "server_s": 3.283,
+      "score": {
+        "schema_valid": true,
+        "strict_valid": true,
+        "action_ok": false,
+        "tool_ok": null,
+        "params_ok": null,
+        "reason_ok": false,
+        "invented_period": true,
+        "server_clarifies": false,
+        "plan_ok": false,
+        "errors": [
+          "action: expected clarify, got call_tools"
+        ]
+      }
+    },
+    {
+      "id": "en08",
+      "language": "en",
+      "variety": null,
+      "covers": "no tool covers it (margin per product)",
+      "question": "What was the profit margin of each product last quarter?",
+      "states_period": true,
+      "expected": {
+        "action": "not_available",
+        "tool_calls": [],
+        "final": true,
+        "clarification": null,
+        "reason_code": "out_of_scope"
+      },
+      "http_status": 200,
+      "wall_s": 1.286,
+      "body": "{\"model\":\"qwen3:8b\",\"created_at\":\"2026-12-25T15:26:41.9434899Z\",\"message\":{\"role\":\"assistant\",\"content\":\"{\\n  \\\"action\\\": \\\"not_available\\\",\\n  \\\"intent\\\": \\\"distribution\\\",\\n  \\\"tool_calls\\\": [],\\n  \\\"final\\\": true,\\n  \\\"clarification\\\": null,\\n  \\\"reason_code\\\": \\\"out_of_scope\\\"\\n}\"},\"done\":true,\"done_reason\":\"stop\",\"total_duration\":1346942355,\"load_duration\":1266739,\"prompt_eval_count\":917,\"prompt_eval_cached_count\":893,\"prompt_eval_duration\":41106000,\"eval_count\":47,\"eval_duration\":1296920000}",
+      "raw_plan": "{\n  \"action\": \"not_available\",\n  \"intent\": \"distribution\",\n  \"tool_calls\": [],\n  \"final\": true,\n  \"clarification\": null,\n  \"reason_code\": \"out_of_scope\"\n}",
+      "thinking": null,
+      "done_reason": "stop",
+      "prompt_tokens": 917,
+      "output_tokens": 47,
+      "server_s": 1.347,
+      "score": {
+        "schema_valid": true,
+        "strict_valid": true,
+        "action_ok": true,
+        "tool_ok": null,
+        "params_ok": null,
+        "reason_ok": true,
+        "invented_period": null,
+        "server_clarifies": false,
+        "plan_ok": true,
+        "errors": []
+      }
+    }
+  ]
+}
