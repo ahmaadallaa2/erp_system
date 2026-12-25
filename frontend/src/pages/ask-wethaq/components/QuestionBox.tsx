@@ -1,5 +1,6 @@
 import { useLayoutEffect, type FormEvent, type KeyboardEvent, type RefObject } from "react";
 import { useI18n } from "../../../lib/i18n";
+import { MAX_QUESTION } from "../api";
 import iconArrowLeft from "../assets/icon-arrowleft.svg";
 import iconArrowLeftSm from "../assets/icon-arrowleft-sm.svg";
 import iconLock from "../assets/icon-lock.svg";
@@ -62,8 +63,9 @@ export function QuestionBox({ value, onChange, onSubmit, inputRef, variant = "la
     }
   };
 
+  // The keys keep stop and send two elements: one that turned from stop into send during the click would send the question again.
   const stop = (
-    <button type="button" className="ask-box__send ask-box__send--sm ask-box__stop" aria-label={t("askpage.stop")} aria-keyshortcuts="Escape" onClick={onStop}>
+    <button key="stop" type="button" className="ask-box__send ask-box__send--sm ask-box__stop" aria-label={t("askpage.stop")} aria-keyshortcuts="Escape" onClick={onStop}>
       <img src={stopButton} width={40} height={40} alt="" />
       <span className="ask-box__stop-icon" aria-hidden="true" />
       <span className="ask-box__tip" aria-hidden="true">{t("askpage.stop")}</span>
@@ -75,6 +77,7 @@ export function QuestionBox({ value, onChange, onSubmit, inputRef, variant = "la
      and the focus ring from frame M. An empty box does not send. The large button keeps the look of frame A. */
   const send = (
     <button
+      key="send"
       type="submit"
       className={"ask-box__send" + (compact ? " ask-box__send--sm" : "")}
       aria-label={t("askpage.send")}
@@ -114,6 +117,7 @@ export function QuestionBox({ value, onChange, onSubmit, inputRef, variant = "la
           rows={1}
           value={value}
           placeholder={t("askpage.placeholder")}
+          maxLength={MAX_QUESTION}
           aria-label={t("ask.inputAria")}
           onChange={(e) => onChange(e.target.value)}
           onKeyDown={onKeyDown}
@@ -131,7 +135,7 @@ export function QuestionBox({ value, onChange, onSubmit, inputRef, variant = "la
           </div>
         )}
       </form>
-
+      {value.length >= MAX_QUESTION && <p className="ask-notice" role="status">{t("askpage.maxLength", { n: MAX_QUESTION })}</p>}
     </>
   );
 }

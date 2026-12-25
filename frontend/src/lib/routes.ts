@@ -1,20 +1,5 @@
-import { PAGE_PATHS } from "../components/nav";
 import { canOpen } from "./access";
 import { getSession } from "./session";
-
-/** Paths a link from the agent may open. Anything else is dropped. */
-const APP_PATHS = new Set(PAGE_PATHS);
-
-/**
- * Agent output is untrusted, so a link it returns only counts when it is a path of this app:
- * no scheme (`javascript:`, `https:`), no `//host`, no backslash tricks. Returns null otherwise.
- */
-export function safeInternalPath(href: unknown): string | null {
-  if (typeof href !== "string") return null;
-  if (!href.startsWith("/") || href.startsWith("//") || href.includes("\\")) return null;
-  const path = href.split(/[?#]/)[0];
-  return APP_PATHS.has(path) ? href : null;
-}
 
 /**
  * The list that shows a document, from a reference in the ledger or a stock movement: "SINV-00022" opens Sales

@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { useI18n } from "../../../lib/i18n";
+import { MAX_QUESTION } from "../../ask-wethaq/api";
 import { Glyph, SEND_PATH, SPARKLE_FILLED } from "../../../components/Icon";
 
 export const ASK_CHIPS = ["ask.q1", "ask.q2", "ask.q3", "ask.q4"];
@@ -32,6 +33,7 @@ export function AskCard({ onAsk }: { onAsk: (question: string) => void }) {
           <input
             type="text"
             value={text}
+            maxLength={MAX_QUESTION}
             onChange={(e) => setText(e.target.value)}
             placeholder={t("ask.placeholder")}
             aria-label={t("ask.inputAria")}

@@ -2,7 +2,7 @@
 
 React 19 + TypeScript + Vite UI for Wethaq (وثاق), built page by page from the Figma file `o2P1bSSbdb1hIpVMisG4Ew`. Arabic (RTL) is the default; English (LTR) is a toggle in the top bar.
 
-**Status:** every page reads the backend except Ask Wethaq, which is a stub that always fails until `POST /api/analytics/ask/` exists (see [Pages](#pages)).
+**Status:** every page reads the backend. Ask Wethaq calls `POST /api/analytics/ask/`, which does not exist yet, so it answers "not available yet" (see [Ask Wethaq](#ask-wethaq)). The same goes for [Purchase decisions](#purchase-decisions).
 
 ## Run
 
@@ -27,9 +27,10 @@ Sign-in and the Sales list need the backend running, `http://localhost:5173` all
 |---|---|---|---|
 | `/login` | Sign in | **Backend** (`POST /api/auth/login/`) | `src/pages/login/` |
 | `/` | Dashboard | **Backend** (summary totals, drafts, latest invoices) | `src/pages/dashboard/` |
-| `/ask` | Ask Wethaq (conversational analytics) | Stub that always fails (no backend app yet) | `src/pages/ask-wethaq/` |
+| `/ask` | Ask Wethaq (conversational analytics) | `POST /api/analytics/ask/` (the endpoint does not exist yet) | `src/pages/ask-wethaq/` |
 | `/sales`, `/sales/new`, `/sales/:id`, `/sales/:id/edit` | Sales invoices: list, create, edit a draft, post, cancel, delete a draft | **Backend** | `src/pages/sales/` + shared `src/pages/invoices/` |
 | `/purchases` and the same three | Purchase invoices | **Backend** | `src/pages/purchases/` + shared `src/pages/invoices/` |
+| `/decisions`, `/decisions/new`, `/decisions/:id` | Purchase decisions: "I have this budget. What should I buy?" | `/api/purchases/decisions/` (the endpoints do not exist yet) | `src/pages/decisions/` |
 | `/inventory` | Inventory (balances, stock documents) | Backend | `src/pages/inventory/` |
 | `/inventory/transactions/new`, `/:id`, `/:id/edit` | Receipt, issue and transfer | Backend | `src/pages/stock/` |
 | `/payments`, `/payments/new`, `/:id`, `/:id/edit` | Receipts and payments, with allocation to invoices | Backend | `src/pages/payments/` |
@@ -96,6 +97,37 @@ frontend/
 - **Accessibility.** Each page has a skip link, one `h1`, a live region that announces results, and a visible focus ring. Tabs use `TabList` (tab pattern with arrow keys); filters use `Select` (listbox with Escape, arrows, type-ahead).
 - **TypeScript is strict** (`noUnusedLocals`, `noUnusedParameters`).
 
+## Ask Wethaq
+
+`src/pages/ask-wethaq/`, built against [docs/ask-api-contract.md](docs/ask-api-contract.md).
+
+| File | Holds |
+|---|---|
+| `contract.ts` | The reply of the API, as agreed |
+| `mapper.ts` | The only reader of that reply: turns it into the view model of `types.ts`. It calculates nothing |
+| `api.ts` | The request: conversation, chosen match, Stop, the 130 s limit, and what each HTTP status means |
+| `format.ts` | Prints the decimal text of the server without rounding, in Latin digits; the words for tools, measures and parameters |
+| `components/VizRenderer.tsx` | The one place that draws: figures, bars, line or table, by the `mark` of the server. `Plot.tsx` is its Recharts side (3.x, pinned, ADR-0002), loaded with the first chart |
+| `fixtures.ts` | Sample replies for the development preview |
+
+- Every answer shows its measure, grouping, period, scope and filters above the number, and copies and exports them with it. What the server did not say shows as "not stated".
+- An answer keeps the language and direction of its question, also on a page in the other language (`LangScope` in `src/lib/i18n.tsx`).
+- Bars lie down above 8 categories, or when the names do not fit under them.
+- Samples, in development only: `/ask?preview=` with `kpi`, `bar`, `ranked`, `line`, `negative`, `table`, `empty`, `clarification`, `period`, `not_available`, `refused`, `permission`, `failed`, `unavailable`, `loading` or `slow`.
+
+## Purchase decisions
+
+`src/pages/decisions/`, built against [docs/decision-api-contract.md](docs/decision-api-contract.md), a **draft to be agreed with the backend**.
+
+- Six steps: inputs, the owner's own quantities, the proposal, three options side by side, the decision, the outcome. `DecisionPage` shows them by the status of the decision.
+- The owner enters their quantities before the proposal exists. The server must not send it earlier; the page also hides one that comes too early.
+- Every estimate shows its range (`Estimate` in `components/parts.tsx`). The page calculates one thing only, the cost while someone types, and labels it as a preview.
+- After a changed forecast the old figures fade, and nobody can decide until the server has calculated again.
+- It never creates a purchase invoice.
+- It opens with `purchases.invoice.create` until the backend defines its own permissions: `NEEDS` in `src/lib/access.ts`.
+- A 404 without a JSON message means the service is not there; with one, the decision is not.
+- Samples, in development only: `/decisions?preview=list`, `/decisions/new?preview=form`, and `/decisions/sample?preview=` with `awaiting`, `proposed`, `accepted`, `edited`, `rejected` or `measured`.
+
 ## Printing
 
 "Print" on an invoice puts `PrintInvoice` on the page only while the print dialog is open; `print.css` hides everything else on paper. The sheet is not a tax invoice: the ERP has no VAT. Tax number and commercial record print only for the roles that read the company details.
@@ -141,7 +173,8 @@ Language is stored in `localStorage["wethaq.lang"]`.
 ## Not done yet
 
 - **Dashboard charts.** The page shows only what the API returns. Monthly series, segments, a P&L and top debtors need new reporting endpoints.
-- **Ask Wethaq API.** `src/pages/ask-wethaq/api.ts` is a stub that always fails, because the `analytics_agent` backend app does not exist yet. The page shows its failed state; it never invents numbers. Differences between the page and the agreed contract: [docs/ask-api-contract.md](docs/ask-api-contract.md).
+- **Ask Wethaq API.** The page is ready and the `analytics_agent` backend app does not exist yet. It was tested with replies in the shape of the contract, not with a real answer. Open points: section E of [docs/ask-api-contract.md](docs/ask-api-contract.md).
+- **Purchase decisions API.** The pages are ready and tested with replies in the shape of the draft contract. The endpoints, the forecast and the measured outcome are backend work, with open questions at the end of the contract.
 - Live updates (polling).
 - **Password reset by email.** There is no endpoint; an admin sets a new password in Settings, and users change their own in `/profile`.
 - Fiscal years, number sequences, system settings, the chart of accounts, manual journal entries and the company logo stay in the Django admin.

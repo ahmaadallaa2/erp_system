@@ -27,6 +27,9 @@ import { AccountingPage } from "./pages/accounting/AccountingPage";
 import { PartnersPage } from "./pages/partners/PartnersPage";
 import { ProductsPage } from "./pages/products/ProductsPage";
 import { WarehousesPage } from "./pages/warehouses/WarehousesPage";
+import { DecisionFormPage } from "./pages/decisions/DecisionFormPage";
+import { DecisionPage } from "./pages/decisions/DecisionPage";
+import { DecisionsPage } from "./pages/decisions/DecisionsPage";
 import { SettingsPage } from "./pages/settings/SettingsPage";
 
 /**
@@ -90,6 +93,9 @@ const router = createBrowserRouter(
       <Route path="/payments/new" element={page("payments", (s) => <PaymentFormPage session={s} />)} />
       <Route path="/payments/:id" element={page("payments", (s) => <PaymentPage session={s} />)} />
       <Route path="/payments/:id/edit" element={page("payments", (s) => <PaymentFormPage session={s} />)} />
+      <Route path="/decisions" element={page("decisions", (s) => <DecisionsPage session={s} />)} />
+      <Route path="/decisions/new" element={page("decisions", (s) => <DecisionFormPage session={s} />)} />
+      <Route path="/decisions/:id" element={page("decisions", (s) => <DecisionPage session={s} />)} />
       <Route path="/partners" element={page("partners", (s) => <PartnersPage session={s} />)} />
       <Route path="/products" element={page("products", (s) => <ProductsPage session={s} />)} />
       <Route path="/warehouses" element={page("warehouses", (s) => <WarehousesPage session={s} />)} />

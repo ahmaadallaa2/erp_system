@@ -23,6 +23,8 @@ export const SETTINGS_NEEDS = {
 const NEEDS: Record<string, string[]> = {
   sales: ["sales.invoice.view"],
   purchases: ["purchases.invoice.view"],
+  // Until the backend defines permissions for decisions (docs/decision-api-contract.md).
+  decisions: ["purchases.invoice.create"],
   inventory: ["inventory.stock_balance.view"],
   partners: ["partners.partner.view"],
   products: ["inventory.product.view"],

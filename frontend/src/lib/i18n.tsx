@@ -22,6 +22,11 @@ interface I18nValue {
 
 const I18nContext = createContext<I18nValue | null>(null);
 
+function translate(lang: Lang, key: string, vars?: Parameters<TFn>[1]): string {
+  const s = DICT[lang][key] ?? DICT.ar[key] ?? key;
+  return vars ? s.replace(/\{(\w+)\}/g, (_, k: string) => (vars[k] !== undefined ? String(vars[k]) : "{" + k + "}")) : s;
+}
+
 export function LangProvider({ children }: { children: ReactNode }) {
   const [lang, setLang] = useState<Lang>(initialLang);
 
@@ -36,20 +41,18 @@ export function LangProvider({ children }: { children: ReactNode }) {
     }
   }, [lang]);
 
-  const t = useCallback<TFn>(
-    (key, vars) => {
-      let s = DICT[lang][key] ?? DICT.ar[key] ?? key;
-      if (vars) {
-        s = s.replace(/\{(\w+)\}/g, (_, k: string) => (vars[k] !== undefined ? String(vars[k]) : "{" + k + "}"));
-      }
-      return s;
-    },
-    [lang]
-  );
+  const t = useCallback<TFn>((key, vars) => translate(lang, key, vars), [lang]);
 
   const toggleLang = useCallback(() => setLang((l) => (l === "ar" ? "en" : "ar")), []);
   const value = useMemo(() => ({ lang, t, toggleLang }), [lang, t, toggleLang]);
 
+  return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>;
+}
+
+/** A part of the page in a language of its own: an answer is in the language of its question. It does not change the page's language. */
+export function LangScope({ lang, children }: { lang: Lang; children: ReactNode }) {
+  const { toggleLang } = useI18n();
+  const value = useMemo<I18nValue>(() => ({ lang, t: (key, vars) => translate(lang, key, vars), toggleLang }), [lang, toggleLang]);
   return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>;
 }
 

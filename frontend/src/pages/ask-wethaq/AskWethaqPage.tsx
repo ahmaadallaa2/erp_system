@@ -2,11 +2,13 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router";
 import { useI18n } from "../../lib/i18n";
 import type { Session } from "../../lib/session";
+import type { Lang } from "../../lib/types";
 import { Sidebar } from "../../components/Sidebar";
-import { AskUnavailableError, askWethaq, type AskOptions } from "./api";
+import { askWethaq } from "./api";
+import { PREVIEWS } from "./fixtures";
+import { figureText, withoutMarks } from "./format";
+import { toReply } from "./mapper";
 import type { Candidate, Turn } from "./types";
-import { currencyUnit, formatNumber } from "./format";
-import { PREVIEW_FRAMES } from "./fixtures";
 import { PageTopbar } from "../../components/PageTopbar";
 import iconAsk from "./assets/icon-ask.svg";
 import { ExampleGroups } from "./components/ExampleGroups";
@@ -18,10 +20,20 @@ import "./ask-wethaq.css";
 /** When a question counts as slow (frame O). The request itself may run up to the server budget. */
 const SLOW_AFTER_MS = 10_000;
 
-/** Dev only: /ask?preview=B shows the design fixture of that frame. Production builds ignore it. */
-function previewKey(): string | null {
+/** Saved conversations of an older shape are left alone. */
+const SAVED_AS = 2;
+
+/** Dev only: /ask?preview=bar shows a sample reply (fixtures.ts). Production builds have neither the samples nor this. */
+function previewTurnsOf(lang: Lang): Turn[] | null {
   if (!import.meta.env.DEV) return null;
-  return new URLSearchParams(window.location.search).get("preview");
+  const frame = PREVIEWS[new URLSearchParams(window.location.search).get("preview") ?? ""];
+  return (
+    frame?.(lang).map((f, i): Turn => {
+      const turn = { id: "preview-" + i, question: f.question };
+      if (f.unavailable) return { ...turn, status: "done", result: { outcome: "failed", cause: "unavailable" } };
+      return f.reply ? { ...turn, status: "done", ...toReply(f.reply) } : { ...turn, status: "loading", slow: f.slow };
+    }) ?? null
+  );
 }
 
 /** Ask Wethaq. No turns: the empty state (frame A). Otherwise the newest turn on top, earlier answers below. */
@@ -32,8 +44,8 @@ export function AskWethaqPage({ session }: { session: Session }) {
   const storeKey = "wethaq.ask.turns:" + (session.user?.email ?? "");
   const [turns, setTurns] = useState<Turn[]>(() => {
     try {
-      const saved = JSON.parse(sessionStorage.getItem(storeKey) ?? "[]") as Turn[];
-      return saved.filter((x) => x.status === "done");
+      const saved = JSON.parse(sessionStorage.getItem(storeKey) ?? "null") as { v?: number; turns?: Turn[] } | null;
+      return saved?.v === SAVED_AS && Array.isArray(saved.turns) ? saved.turns : [];
     } catch {
       return [];
     }
@@ -42,17 +54,11 @@ export function AskWethaqPage({ session }: { session: Session }) {
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const abortRef = useRef<AbortController | null>(null);
 
-  const preview = previewKey();
-  const previewTurns = useMemo(() => {
-    // import.meta.env.DEV is false in production builds, so the fixtures are dropped from the bundle.
-    const frames = import.meta.env.DEV ? PREVIEW_FRAMES : null;
-    return frames && preview && frames[preview] ? frames[preview](lang) : null;
-  }, [preview, lang]);
+  const previewTurns = useMemo(() => previewTurnsOf(lang), [lang]);
   const shown = previewTurns ?? turns;
   const [current, ...older] = shown;
-  // Only answers are worth listing again; failed or refused turns are not.
   // Answers, and questions that failed (so they can be run again); refused or unavailable turns are not repeated.
-  const earlier = older.filter((x) => x.summary || x.result?.outcome === "answered" || x.result?.outcome === "failed");
+  const earlier = older.filter((x) => x.result?.outcome === "answered" || x.result?.outcome === "failed");
   const busy = current?.status === "loading";
 
   // One place that tells screen readers how a question ended (the loading text is removed when it does).
@@ -64,16 +70,12 @@ export function AskWethaqPage({ session }: { session: Session }) {
     let status = "";
     let alert = "";
     if (r.outcome === "answered") {
-      const a = r.answer;
-      const value = a.main
-        ? " " + formatNumber(a.main.value, a.main.format) + (a.main.format === "currency" ? " " + currencyUnit(a.currency, t) : "")
-        : "";
-      status = a.empty ? t("askpage.empty.title") : t("askpage.sr.ready") + " " + a.title + ":" + value;
-    } else if (r.outcome === "clarification") status = t("askpage.sr.clar") + " " + r.prompt;
+      const main = r.answer.kpis[0];
+      status = r.answer.empty ? t("askpage.empty.title") : t("askpage.sr.ready") + " " + r.answer.title + (main ? ": " + withoutMarks(figureText(main, t)) : "");
+    } else if (r.outcome === "clarification") status = t("askpage.sr.clar") + " " + (r.prompt || t("askpage.clar.title"));
     else if (r.outcome === "not_available") status = t("askpage.na.title");
-    else if (r.outcome === "refused") status = t("askpage.refused.title");
-    else if (r.unavailable) alert = t("askpage.off.title") + " " + t("askpage.off.body");
-    else alert = t("askpage.failed.title") + " " + t("askpage.failed.body");
+    else if (r.outcome === "refused") status = t(`askpage.refused.${r.reason}.title`);
+    else alert = t(`askpage.fail.${r.cause}.title`) + " " + t(`askpage.fail.${r.cause}.body`);
     // Clear first, so the same message twice in a row is still read out.
     setAnnounce({ status: "", alert: "" });
     const timer = window.setTimeout(() => setAnnounce({ status, alert }), 50);
@@ -95,19 +97,21 @@ export function AskWethaqPage({ session }: { session: Session }) {
   // A question handed over from the dashboard's Ask card: ask it once, then drop it from the history entry
   // so going back or refreshing does not ask it again.
   const location = useLocation();
-  const handedOver = useRef(false);
   useEffect(() => {
     const q = (location.state as { question?: unknown } | null)?.question;
-    if (handedOver.current || typeof q !== "string" || !q.trim()) return;
-    handedOver.current = true;
-    navigate(location.pathname, { replace: true, state: null });
-    ask(q);
+    if (typeof q !== "string" || !q.trim()) return;
+    // Not during the mount itself: in development React mounts twice, and leaving the page aborts the request.
+    const timer = window.setTimeout(() => {
+      navigate(location.pathname, { replace: true, state: null });
+      ask(q);
+    }, 0);
+    return () => window.clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- runs for the arrival only
   }, [location.state]);
 
   useEffect(() => {
     try {
-      sessionStorage.setItem(storeKey, JSON.stringify(turns.filter((x) => x.status === "done")));
+      sessionStorage.setItem(storeKey, JSON.stringify({ v: SAVED_AS, turns: turns.filter((x) => x.status === "done") }));
     } catch {
       /* storage full or unavailable: the conversation just does not survive a refresh */
     }
@@ -140,37 +144,37 @@ export function AskWethaqPage({ session }: { session: Session }) {
 
   const setTurn = (id: string, patch: Partial<Turn>) => setTurns((ts) => ts.map((x) => (x.id === id ? { ...x, ...patch } : x)));
 
-  const run = async (id: string, q: string, options: AskOptions = {}) => {
+  /** The question goes with the conversation it continues, so "and last month?" is understood. */
+  const run = async (turn: Turn) => {
     abortRef.current?.abort();
     const ac = new AbortController();
     abortRef.current = ac;
     try {
-      const result = await askWethaq(q, session.access, { ...options, signal: ac.signal });
-      setTurn(id, { status: "done", result });
-    } catch (e) {
-      if (ac.signal.aborted) return; // stopped by the person
-      // The API is not wired yet, or it failed: the turn ends as a failure, never with made-up numbers. When the
-      // service is not there at all the page says so, instead of "try again in a moment".
-      setTurn(id, { status: "done", result: { outcome: "failed", unavailable: e instanceof AskUnavailableError } });
+      const reply = await askWethaq(turn.question, { conversationId: turn.conversationId, candidateId: turn.candidate?.id, signal: ac.signal });
+      setTurn(turn.id, { status: "done", ...reply });
+    } catch {
+      // Stopped by the person, or the session ended and the sign-in page opens.
     }
   };
 
-  const ask = (text: string, options: AskOptions = {}) => {
+  const focusBox = () =>
+    window.setTimeout(() => {
+      inputRef.current?.focus();
+      inputRef.current?.select(); // typing replaces the question just asked
+    }, 0);
+
+  const ask = (text: string, candidate?: Turn["candidate"]) => {
     const q = text.trim();
     if (!q) {
       inputRef.current?.focus();
       return;
     }
-    if (previewTurns || busy) return; // the preview is a still picture of a frame
+    if (previewTurns || busy) return; // the preview is a still picture
     setQuestion(q);
-    const id = crypto.randomUUID();
-    setTurns((ts) => [{ id, question: q, status: "loading" }, ...ts]);
-    void run(id, q, options);
-    // The large box, or the chip that was pressed, goes away: keep the keyboard in the question box.
-    window.setTimeout(() => {
-      inputRef.current?.focus();
-      inputRef.current?.select(); // typing replaces the question just asked
-    }, 0);
+    const turn: Turn = { id: crypto.randomUUID(), question: q, status: "loading", candidate, conversationId: turns[0]?.conversationId };
+    setTurns((ts) => [turn, ...ts]);
+    void run(turn);
+    focusBox(); // the large box, or the chip that was pressed, goes away
   };
 
   /** Stop the running question (frame D): it is dropped and stays in the box to edit. */
@@ -203,7 +207,7 @@ export function AskWethaqPage({ session }: { session: Session }) {
   const retryEarlier = (turn: Turn) => {
     if (previewTurns || busy) return;
     setTurns((ts) => ts.filter((x) => x.id !== turn.id));
-    ask(turn.question);
+    ask(turn.question, turn.candidate);
   };
 
   const edit = (turn: Turn) => {
@@ -213,15 +217,13 @@ export function AskWethaqPage({ session }: { session: Session }) {
 
   const actions: TurnActions = {
     onAsk: (q) => ask(q),
-    onChoose: (turn: Turn, c: Candidate) => ask(`${turn.question} (${c.label})`, { candidateId: c.id }),
+    // The same question again, with the match: the server checks it against the ones it offered.
+    onChoose: (turn: Turn, c: Candidate) => ask(turn.question, { id: c.id, name: c.name }),
     onRetry: (turn: Turn) => {
-      if (previewTurns) return;
-      setTurn(turn.id, { status: "loading", result: undefined });
-      void run(turn.id, turn.question);
-      window.setTimeout(() => {
-      inputRef.current?.focus();
-      inputRef.current?.select(); // typing replaces the question just asked
-    }, 0);
+      if (previewTurns || busy) return;
+      setTurn(turn.id, { status: "loading", slow: false, result: undefined, lang: undefined, dir: undefined });
+      void run(turn);
+      focusBox();
     },
     onEdit: edit,
     onShowExamples: () => reset(),
@@ -264,6 +266,7 @@ export function AskWethaqPage({ session }: { session: Session }) {
           <main className="ask-content ask-content--thread">
             <div className="ask-dock" ref={dockRef}>{box("compact")}</div>
             <ReadOnlyNote />
+            {previewTurns && <p className="ask-preview" role="note">{t("askpage.preview")}</p>}
             <TurnView key={current.id} turn={current} actions={actions} />
             <EarlierAnswers turns={earlier} onRetry={retryEarlier} />
           </main>

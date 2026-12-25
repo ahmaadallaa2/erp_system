@@ -3,7 +3,7 @@
 **Actor:** A manager with access to the analytics agent.
 **Platform:** Desktop web, 1280px and wider.
 **Status:** The backend (`backend/apps/analytics_agent`, `POST /api/analytics/ask/`) does not exist yet,
-so only the page and its unavailable state can be audited today. The rest is the target behaviour from
+so today the page can be audited with the development previews and its unavailable state only. The rest is the target behaviour from
 `docs/04-design/architecture.md`.
 
 ## Goal
