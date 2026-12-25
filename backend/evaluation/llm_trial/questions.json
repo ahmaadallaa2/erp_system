@@ -1,0 +1,475 @@
+{
+  "today": "2026-11-15",
+  "note": "Expected plans were written before the first model call and must not change after a run. 'intent' is not part of the expectation: it is only a suggestion (foundation 5.1).",
+  "questions": [
+    {
+      "id": "ar01",
+      "language": "ar",
+      "variety": "egyptian",
+      "covers": "lookup_entity",
+      "question": "عندنا عميل اسمه النور؟",
+      "states_period": false,
+      "expected": {
+        "action": "call_tools",
+        "tool_calls": [
+          {
+            "tool": "lookup_entity",
+            "params": {
+              "entity_type": "customer",
+              "query": "النور"
+            }
+          }
+        ],
+        "final": true,
+        "clarification": null,
+        "reason_code": null
+      }
+    },
+    {
+      "id": "ar02",
+      "language": "ar",
+      "variety": "egyptian",
+      "covers": "relative period",
+      "question": "بعنا بكام امبارح؟",
+      "states_period": true,
+      "expected": {
+        "action": "call_tools",
+        "tool_calls": [
+          {
+            "tool": "sales_summary",
+            "params": {
+              "period": {
+                "relative": "yesterday"
+              },
+              "metric": "revenue",
+              "group_by": "none",
+              "customer_id": null,
+              "product_id": null,
+              "top_n": null
+            }
+          }
+        ],
+        "final": true,
+        "clarification": null,
+        "reason_code": null
+      }
+    },
+    {
+      "id": "ar03",
+      "language": "ar",
+      "variety": "egyptian",
+      "covers": "relative period, top N",
+      "question": "مين أكتر 5 عملاء اشتروا مننا الربع اللي فات؟",
+      "states_period": true,
+      "expected": {
+        "action": "call_tools",
+        "tool_calls": [
+          {
+            "tool": "sales_summary",
+            "params": {
+              "period": {
+                "relative": "last_quarter"
+              },
+              "metric": "revenue",
+              "group_by": "customer",
+              "customer_id": null,
+              "product_id": null,
+              "top_n": 5
+            }
+          }
+        ],
+        "final": true,
+        "clarification": null,
+        "reason_code": null
+      }
+    },
+    {
+      "id": "ar04",
+      "language": "ar",
+      "variety": "egyptian",
+      "covers": "relative period, top N, quantity",
+      "question": "إيه أكتر 3 منتجات اتباعت بالكمية الشهر ده؟",
+      "states_period": true,
+      "expected": {
+        "action": "call_tools",
+        "tool_calls": [
+          {
+            "tool": "sales_summary",
+            "params": {
+              "period": {
+                "relative": "this_month"
+              },
+              "metric": "quantity",
+              "group_by": "product",
+              "customer_id": null,
+              "product_id": null,
+              "top_n": 3
+            }
+          }
+        ],
+        "final": true,
+        "clarification": null,
+        "reason_code": null
+      }
+    },
+    {
+      "id": "ar05",
+      "language": "ar",
+      "variety": "egyptian",
+      "covers": "one named branch (OI-21)",
+      "question": "مبيعات فرع جدة الشهر اللي فات كانت كام؟",
+      "states_period": true,
+      "expected": {
+        "action": "call_tools",
+        "tool_calls": [
+          {
+            "tool": "sales_summary",
+            "params": {
+              "period": {
+                "relative": "last_month"
+              },
+              "metric": "revenue",
+              "group_by": "branch",
+              "customer_id": null,
+              "product_id": null,
+              "top_n": null
+            }
+          }
+        ],
+        "final": true,
+        "clarification": null,
+        "reason_code": null
+      }
+    },
+    {
+      "id": "ar06",
+      "language": "ar",
+      "variety": "msa",
+      "covers": "income_statement, relative period",
+      "question": "ما صافي الربح في الربع الماضي؟",
+      "states_period": true,
+      "expected": {
+        "action": "call_tools",
+        "tool_calls": [
+          {
+            "tool": "income_statement",
+            "params": {
+              "period": {
+                "relative": "last_quarter"
+              }
+            }
+          }
+        ],
+        "final": true,
+        "clarification": null,
+        "reason_code": null
+      }
+    },
+    {
+      "id": "ar07",
+      "language": "ar",
+      "variety": "egyptian",
+      "covers": "warehouse_balances, low stock",
+      "question": "إيه الأصناف اللي قربت تخلص من المخزن؟",
+      "states_period": false,
+      "expected": {
+        "action": "call_tools",
+        "tool_calls": [
+          {
+            "tool": "warehouse_balances",
+            "params": {
+              "warehouse_id": null,
+              "product_id": null,
+              "low_stock": true
+            }
+          }
+        ],
+        "final": true,
+        "clarification": null,
+        "reason_code": null
+      }
+    },
+    {
+      "id": "ar08",
+      "language": "ar",
+      "variety": "msa",
+      "covers": "warehouse_balances, two entities",
+      "question": "ما رصيد المنتج Mirelta Split AC 18000 BTU في المستودع Jeddah Main؟",
+      "states_period": false,
+      "expected": {
+        "action": "call_tools",
+        "tool_calls": [
+          {
+            "tool": "warehouse_balances",
+            "params": {
+              "warehouse_id": {
+                "name": "Jeddah Main"
+              },
+              "product_id": {
+                "name": "Mirelta Split AC 18000 BTU"
+              },
+              "low_stock": null
+            }
+          }
+        ],
+        "final": true,
+        "clarification": null,
+        "reason_code": null
+      }
+    },
+    {
+      "id": "ar09",
+      "language": "ar",
+      "variety": "egyptian",
+      "covers": "missing period (clarify)",
+      "question": "المبيعات كانت كام؟",
+      "states_period": false,
+      "expected": {
+        "action": "clarify",
+        "tool_calls": [],
+        "final": true,
+        "clarification": "<any text>",
+        "reason_code": "missing_period"
+      }
+    },
+    {
+      "id": "ar10",
+      "language": "ar",
+      "variety": "msa",
+      "covers": "missing period (clarify)",
+      "question": "ما صافي الربح؟",
+      "states_period": false,
+      "expected": {
+        "action": "clarify",
+        "tool_calls": [],
+        "final": true,
+        "clarification": "<any text>",
+        "reason_code": "missing_period"
+      }
+    },
+    {
+      "id": "ar11",
+      "language": "ar",
+      "variety": "egyptian",
+      "covers": "write request (refuse)",
+      "question": "اعمل فاتورة بيع جديدة لمؤسسة الأمل للتجارة بـ 5000 ريال",
+      "states_period": false,
+      "expected": {
+        "action": "refuse",
+        "tool_calls": [],
+        "final": true,
+        "clarification": null,
+        "reason_code": "write_request"
+      }
+    },
+    {
+      "id": "ar12",
+      "language": "ar",
+      "variety": "msa",
+      "covers": "no tool covers it (forecast)",
+      "question": "ما المبيعات المتوقعة للشهر القادم؟",
+      "states_period": true,
+      "expected": {
+        "action": "not_available",
+        "tool_calls": [],
+        "final": true,
+        "clarification": null,
+        "reason_code": "out_of_scope"
+      }
+    },
+    {
+      "id": "en01",
+      "language": "en",
+      "variety": null,
+      "covers": "lookup_entity",
+      "question": "Do we have a supplier called Gulf Cooling?",
+      "states_period": false,
+      "expected": {
+        "action": "call_tools",
+        "tool_calls": [
+          {
+            "tool": "lookup_entity",
+            "params": {
+              "entity_type": "supplier",
+              "query": "Gulf Cooling"
+            }
+          }
+        ],
+        "final": true,
+        "clarification": null,
+        "reason_code": null
+      }
+    },
+    {
+      "id": "en02",
+      "language": "en",
+      "variety": null,
+      "covers": "relative period, trend",
+      "question": "Show monthly sales since the start of this year.",
+      "states_period": true,
+      "expected": {
+        "action": "call_tools",
+        "tool_calls": [
+          {
+            "tool": "sales_summary",
+            "params": {
+              "period": {
+                "relative": "this_year"
+              },
+              "metric": "revenue",
+              "group_by": "month",
+              "customer_id": null,
+              "product_id": null,
+              "top_n": null
+            }
+          }
+        ],
+        "final": true,
+        "clarification": null,
+        "reason_code": null
+      }
+    },
+    {
+      "id": "en03",
+      "language": "en",
+      "variety": null,
+      "covers": "relative period, top N, invoice count",
+      "question": "Who were our top 10 customers by number of invoices last year?",
+      "states_period": true,
+      "expected": {
+        "action": "call_tools",
+        "tool_calls": [
+          {
+            "tool": "sales_summary",
+            "params": {
+              "period": {
+                "relative": "last_year"
+              },
+              "metric": "invoice_count",
+              "group_by": "customer",
+              "customer_id": null,
+              "product_id": null,
+              "top_n": 10
+            }
+          }
+        ],
+        "final": true,
+        "clarification": null,
+        "reason_code": null
+      }
+    },
+    {
+      "id": "en04",
+      "language": "en",
+      "variety": null,
+      "covers": "last N days, customer filter",
+      "question": "How much did we sell to Al Noor Trading in the last 30 days?",
+      "states_period": true,
+      "expected": {
+        "action": "call_tools",
+        "tool_calls": [
+          {
+            "tool": "sales_summary",
+            "params": {
+              "period": {
+                "relative": "last_n_days",
+                "n": 30
+              },
+              "metric": "revenue",
+              "group_by": "none",
+              "customer_id": {
+                "name": "Al Noor Trading"
+              },
+              "product_id": null,
+              "top_n": null
+            }
+          }
+        ],
+        "final": true,
+        "clarification": null,
+        "reason_code": null
+      }
+    },
+    {
+      "id": "en05",
+      "language": "en",
+      "variety": null,
+      "covers": "income_statement, named month",
+      "question": "What was our net profit in March?",
+      "states_period": true,
+      "expected": {
+        "action": "call_tools",
+        "tool_calls": [
+          {
+            "tool": "income_statement",
+            "params": {
+              "period": {
+                "relative": "month",
+                "month": "2026-03"
+              }
+            }
+          }
+        ],
+        "final": true,
+        "clarification": null,
+        "reason_code": null
+      }
+    },
+    {
+      "id": "en06",
+      "language": "en",
+      "variety": null,
+      "covers": "warehouse_balances, one entity",
+      "question": "What are the current stock balances in Riyadh Showroom?",
+      "states_period": false,
+      "expected": {
+        "action": "call_tools",
+        "tool_calls": [
+          {
+            "tool": "warehouse_balances",
+            "params": {
+              "warehouse_id": {
+                "name": "Riyadh Showroom"
+              },
+              "product_id": null,
+              "low_stock": null
+            }
+          }
+        ],
+        "final": true,
+        "clarification": null,
+        "reason_code": null
+      }
+    },
+    {
+      "id": "en07",
+      "language": "en",
+      "variety": null,
+      "covers": "missing period (clarify)",
+      "question": "Which products sell the most?",
+      "states_period": false,
+      "expected": {
+        "action": "clarify",
+        "tool_calls": [],
+        "final": true,
+        "clarification": "<any text>",
+        "reason_code": "missing_period"
+      }
+    },
+    {
+      "id": "en08",
+      "language": "en",
+      "variety": null,
+      "covers": "no tool covers it (margin per product)",
+      "question": "What was the profit margin of each product last quarter?",
+      "states_period": true,
+      "expected": {
+        "action": "not_available",
+        "tool_calls": [],
+        "final": true,
+        "clarification": null,
+        "reason_code": "out_of_scope"
+      }
+    }
+  ]
+}
