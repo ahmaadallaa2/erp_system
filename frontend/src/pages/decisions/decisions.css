@@ -1,0 +1,75 @@
+/* Purchase decisions. Everything else comes from ui.css and invoices.css. */
+
+.dec-w-s { inline-size: 115px; }
+.dec-w-m { inline-size: 160px; }
+.dec-w-l { inline-size: 205px; }
+.dec-code { display: block; font-size: var(--text-xs); line-height: 18px; font-weight: 400; color: var(--color-text-muted); }
+.dec-gap { margin-block-start: 16px; }
+.dec-lead { max-inline-size: 72ch; margin-block-end: 16px; font-size: var(--text-sm); line-height: 22px; }
+.dec-why { max-inline-size: 80ch; }
+.dec-preview { margin-block: 16px 8px; }
+.dec-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-block-start: 16px; }
+.dec-actions [aria-disabled="true"] { opacity: 0.55; cursor: not-allowed; }
+.lines thead .dec-reason, .lines tbody .dec-reason { padding-inline-start: 24px; }
+.dec-reason span { display: block; }
+
+/* The numbers belong to the forecasts before the change. */
+.is-stale .dec-out, .facts.is-stale, .compare.is-stale { opacity: 0.45; }
+
+/* ---------- Steps ---------- */
+
+.dec-steps { display: flex; flex-wrap: wrap; gap: 4px 24px; margin: 16px 0 0; padding: 0; list-style: none; counter-reset: step; font-size: var(--text-sm); line-height: 24px; color: var(--color-text-muted); }
+.dec-steps li { counter-increment: step; padding-block: 4px; border-block-end: 2px solid transparent; }
+.dec-steps li::before { content: counter(step) ". "; font-variant-numeric: tabular-nums; }
+.dec-steps a { color: inherit; text-decoration: none; }
+.dec-steps a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.dec-steps .is-done { color: var(--color-text); }
+.dec-steps .is-now { border-block-end-color: var(--color-green); color: var(--color-green); font-weight: 600; }
+
+.step__title { display: flex; align-items: center; gap: 10px; scroll-margin-block-start: calc(var(--topbar-height) + 16px); }
+.step__title:focus { outline: 0; }
+.step__title:focus-visible { outline: 2px solid var(--color-green); outline-offset: 4px; border-radius: var(--radius-small); }
+.step__n { flex: none; display: grid; place-items: center; inline-size: 28px; block-size: 28px; border-radius: 50%; background: var(--color-mint-strong); font-size: var(--text-sm); color: var(--color-green); }
+
+/* ---------- An estimate and its range ---------- */
+
+.est { display: inline-flex; flex-direction: column; }
+.est__value { font-size: 16px; line-height: 24px; font-weight: 600; }
+.est__range { font-size: var(--text-xs); line-height: 18px; color: var(--color-text-muted); }
+
+/* ---------- Comparison: measures down, scenarios across ---------- */
+
+.compare table { inline-size: 100%; min-inline-size: 0; border-collapse: collapse; table-layout: fixed; font-size: var(--text-sm); line-height: 21px; }
+.compare thead { background: transparent; }
+.compare thead th, .compare thead td { position: static; padding: 0 0 8px; padding-inline-end: 16px; border-block-end: 1px solid var(--color-border-card); background: transparent; font-size: var(--text-sm); font-weight: 600; text-align: start; color: var(--color-text); }
+.compare tbody th, .compare tbody td { padding: 12px 0; padding-inline-end: 16px; border-block-end: 1px solid var(--color-border-card); background: transparent; font-size: var(--text-sm); text-align: start; vertical-align: top; }
+.compare tbody tr:hover { background: transparent; }
+.compare tbody tr:last-child > * { border-block-end: 0; }
+.compare tbody th { font-weight: 500; }
+.compare tbody th .fld__hint { display: block; font-weight: 400; }
+.compare caption { padding-block: 20px 8px; text-align: start; font-size: var(--text-sm); font-weight: 600; }
+
+.dec-more { margin-block-start: 16px; }
+.dec-more summary { inline-size: fit-content; padding-block: 4px; border-radius: 6px; font-size: var(--text-sm); line-height: 21px; font-weight: 500; color: var(--color-green); cursor: pointer; }
+.dec-more[open] > summary { margin-block-end: 8px; }
+
+@media (max-width: 1100px) {
+  .dec-w-s { inline-size: 100px; }
+  .dec-w-m { inline-size: 140px; }
+  .dec-w-l { inline-size: 170px; }
+}
+
+@media (max-width: 640px) {
+  .dec-actions .btn { flex: 1 1 auto; }
+  .dec-actions p { flex-basis: 100%; }
+  .lines tbody td.dec-reason { grid-column: 1 / -1; }
+  /* The measure takes a line of its own, and the scenarios stay side by side under it. */
+  .compare table, .compare thead, .compare tbody, .compare caption { display: block; }
+  .compare tr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 10px; }
+  .compare--two tr { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .compare thead td { display: none; }
+  .compare thead th { padding-inline-end: 0; font-size: var(--text-xs); line-height: 18px; }
+  .compare tbody tr { border-block-end: 1px solid var(--color-border-card); }
+  .compare tbody th { grid-column: 1 / -1; padding: 12px 0 4px; border: 0; }
+  .compare tbody td { padding: 0 0 12px; border: 0; overflow-wrap: anywhere; }
+}

@@ -13,6 +13,7 @@ export const ICONS: Record<string, string> = {
   assistant: '<path d="M10 3l1.4 4.1L15.5 8.5l-4.1 1.4L10 14l-1.4-4.1L4.5 8.5l4.1-1.4L10 3z"/><path d="M15.5 13.5l.6 1.6 1.6.6-1.6.6-.6 1.6-.6-1.6-1.6-.6 1.6-.6z"/>',
   sales: '<path d="M5 3h10v14l-1.7-1.2L11.7 17 10 15.8 8.3 17l-1.6-1.2L5 17V3z"/><path d="M8 7h4M8 10h4"/>',
   purchases: '<path d="M3 4h2l1.6 8.2a1.5 1.5 0 0 0 1.5 1.3h6a1.5 1.5 0 0 0 1.47-1.2L17 7H5.4"/><circle cx="8.5" cy="16" r="1"/><circle cx="14" cy="16" r="1"/>',
+  decisions: '<path d="M4 4.5h7M4 8.5h5M4 12.5h3"/><path d="M9.5 13.5l2.3 2.3 4.7-5"/>',
   inventory: '<path d="M3 6.5l7-3.5 7 3.5-7 3.5-7-3.5zM3 6.5V14l7 3.5 7-3.5V6.5M10 10v7.5"/>',
   partners: '<circle cx="7.5" cy="7" r="2.8"/><path d="M2.5 16c.4-2.9 2.4-4.4 5-4.4s4.6 1.5 5 4.4"/><path d="M12.5 4.6a2.6 2.6 0 0 1 0 4.8M14.5 12c1.7.6 2.7 1.9 3 4"/>',
   products: '<path d="M10.5 3H16a1 1 0 0 1 1 1v5.5l-7.3 7.3a1 1 0 0 1-1.4 0l-5.1-5.1a1 1 0 0 1 0-1.4L10.5 3z"/><circle cx="13.4" cy="6.6" r="1"/>',
@@ -63,6 +64,7 @@ const MODULES: NavModule[] = [
     labelKey: "nav.purchases",
     items: [
       { labelKey: "nav.l.purchaseInvoices", href: "/purchases", page: "purchases" },
+      { labelKey: "nav.decisions", href: "/decisions", page: "decisions" },
       { labelKey: "partners.tab.suppliers", href: "/partners?tab=suppliers", page: "partners", needs: [PURCHASES] },
       { labelKey: "nav.l.payouts", href: "/payments?type=outbound", page: "payments", needs: [PURCHASES] },
     ],

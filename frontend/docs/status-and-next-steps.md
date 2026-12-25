@@ -40,6 +40,7 @@ Not connected:
 | Page | Status | Why |
 |---|---|---|
 | Ask Wethaq `/ask` | Calls `POST /api/analytics/ask/` and says "not available yet" on its 404 | The `analytics_agent` backend app does not exist yet |
+| Purchase decisions `/decisions` | Calls `/api/purchases/decisions/` and says "not available yet" on its 404 | No endpoint yet; the contract is a draft (`decision-api-contract.md`) |
 
 Shared pieces:
 - `src/lib/api.ts`: one API client, bearer token, 401 clears the session and goes to `/login`.
