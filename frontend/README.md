@@ -66,7 +66,7 @@ In `src/components/ui/`. Use them for a new page instead of writing the same thi
 
 
 - Numbers are typed and sent as decimal text (`src/lib/decimal.ts`), never as floats; Arabic digits work.
-- The backend answers some rules in English and some in Arabic. `src/lib/serverText.ts` turns the known ones into dictionary keys. Add a pattern there when a page can meet a new one.
+- The backend answers some rules in English and some in Arabic. `src/lib/serverText.ts` turns the known ones into dictionary keys. Add a pattern there when a page can meet a new one. Figures the message carries are caught by the pattern and shown (`{1}`, `{2}`).
 - Short lists that forms choose from (branches, warehouses, units, categories, accounts) come from `src/lib/refData.ts`. Call `forget()` after changing one.
 
 ## Layout

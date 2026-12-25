@@ -24,7 +24,7 @@ F-20 (two inventory reports returned the whole company to a user without a branc
 
 | # | Request |
 |---|---|
-| 10 | **Fixed by `fix/landed-cost-rounding` (leader's decision, 2026-12-25).** Unit costs stay at two decimals; 1004 is debited with the stock value the movements record, 2001 is credited with the invoice total, and the rounding difference (a few cents) goes to 5003 Purchase Expenses, debit or credit. 10 SAR of shipping over 10 and 3 units now posts. New refusals and the obsolete `srv.landedCost`: see §10 |
+| 10 | **Fixed by `fix/landed-cost-rounding` (leader's decision, 2026-12-25).** Unit costs stay at two decimals; 1004 is debited with the stock value the movements record, 2001 is credited with the invoice total, and the rounding difference (a few cents) goes to 5003 Purchase Expenses, debit or credit. 10 SAR of shipping over 10 and 3 units now posts. The new refusals are translated: see §10 |
 | 11 | A posted stock transaction has no cancel, and posting one creates no journal entry, so stock value and account 1004 drift apart |
 | 12 | A document is saved in several calls (header, then each line). One endpoint that takes the header with its lines would make it one step that either works or does not |
 | 13 | Company details (tax number, commercial record, address) are readable by CompanyAdmin and Auditor only, so an invoice printed by sales shows the company and branch names without them. Needs a decision on the access rule |
@@ -93,8 +93,8 @@ F-20 (two inventory reports returned the whole company to a user without a branc
 
 `PurchaseService.post_invoice` no longer refuses an invoice because two-decimal unit costs do not add up to its total. The items are allocated in a stable order (line total, SKU, quantity, unit price; the largest line takes the remainder), and the difference is booked to 5003 with the description `فرق تقريب تكلفة الشحن والتخليص - فاتورة مشتريات <number>`. An invoice without a difference keeps its two lines (1004 and 2001).
 
-- The message `Purchase landed costs cannot be allocated exactly with two-decimal unit costs.` is gone, so `srv.landedCost` (`src/lib/dict.ts`) and its pattern in `src/lib/serverText.ts` are obsolete. They can be removed in a frontend PR.
-- New messages from `POST /api/purchases/invoices/{id}/post/` (400), to translate:
+- The message `Purchase landed costs cannot be allocated exactly with two-decimal unit costs.` is gone, and so are `srv.landedCost` (`src/lib/dict.ts`) and its pattern in `src/lib/serverText.ts`.
+- New messages from `POST /api/purchases/invoices/{id}/post/` (400), translated as `srv.landed.*`:
   - `Shipping and clearance cannot be negative in total.`
   - `Shipping and clearance cannot be allocated: the invoice lines have no value.` (free goods with shipping or clearance)
   - `Landed-cost rounding difference <amount> exceeds the limit <amount>.` (an internal check; should never be seen)
