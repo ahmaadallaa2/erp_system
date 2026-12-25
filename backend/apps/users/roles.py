@@ -76,6 +76,8 @@ ROLE_ACTIONS = {
         ROLE_ACCOUNTING_MANAGER,
         ROLE_AUDITOR,
     },
+    "analytics.ask": {ROLE_AI_USER},
+    "analytics.trace.view": {ROLE_AI_ADMIN},
 }
 
 

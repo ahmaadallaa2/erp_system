@@ -1,18 +1,13 @@
-from rest_framework.permissions import BasePermission
-
-from apps.users.roles import ROLE_AI_ADMIN, ROLE_AI_USER, has_role
+from apps.users.api.permissions import HasERPActionPermission
 
 
-class IsAIUser(BasePermission):
-    message = "The AIUser role is needed to ask questions."
+class IsAIUser(HasERPActionPermission):
+    """AIUser asks questions (FR-26). What a question may read is decided by the user's other roles, tool by tool."""
 
-    def has_permission(self, request, view):
-        # Company admins pass every role check of the ERP (F-15).
-        return has_role(request.user, ROLE_AI_USER)
+    action = "analytics.ask"
 
 
-class IsAIAdmin(BasePermission):
-    message = "The AIAdmin role is needed to read traces."
+class IsAIAdmin(HasERPActionPermission):
+    """AIAdmin reads the questions of the company (FR-25)."""
 
-    def has_permission(self, request, view):
-        return has_role(request.user, ROLE_AI_ADMIN)
+    action = "analytics.trace.view"
