@@ -1,6 +1,6 @@
 import { Fragment, type CSSProperties, type ReactNode } from "react";
 import { Link } from "react-router";
-import { invoiceListHref } from "../../../lib/routes";
+import { documentListHref } from "../../../lib/routes";
 import { useI18n } from "../../../lib/i18n";
 import { currencyLabel, moneyText } from "../../../lib/format";
 import { isoDateText } from "../../invoices/lib/data";
@@ -244,7 +244,7 @@ export function LedgerTable({ groups, loading, showRunning = true }: { groups: L
                 </tr>
               )}
               {g.rows.map((r, i) => {
-                const href = invoiceListHref(r.ref);
+                const href = documentListHref(r.ref);
                 return (
                   <tr key={r.entry + i}>
                     <td>{isoDateText(r.date, lang)}</td>

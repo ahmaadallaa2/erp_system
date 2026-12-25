@@ -14,12 +14,12 @@ export function LoadingCard() {
 }
 
 /** A record that could not be read: no permission, not there (any more), or a failed request, which can be tried again. */
-export function ErrorState({ forbidden, missing, retry }: { forbidden?: boolean; missing?: boolean; retry: () => void }) {
+export function ErrorState({ forbidden, missing, message, retry }: { forbidden?: boolean; missing?: boolean; /** Dictionary prefix of another reason (`<key>.title`, `<key>.body`). */ message?: string; retry?: () => void }) {
   const { t } = useI18n();
-  const key = forbidden ? "access.noAccess" : missing ? "ui.gone" : "ui.err";
+  const key = message ? message : forbidden ? "access.noAccess" : missing ? "ui.gone" : "ui.err";
   return (
     <div role="alert">
-      <StateCard tone="danger" icon={<AlertIcon />} title={t(key + ".title")} body={t(key + ".body")} action={forbidden || missing ? null : <button type="button" className="btn btn--primary" onClick={retry}>{t("sales.err.retry")}</button>} />
+      <StateCard tone="danger" icon={<AlertIcon />} title={t(key + ".title")} body={t(key + ".body")} action={forbidden || missing || !retry ? null : <button type="button" className="btn btn--primary" onClick={retry}>{t("sales.err.retry")}</button>} />
     </div>
   );
 }

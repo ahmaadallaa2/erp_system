@@ -3,7 +3,9 @@ import { moneyText, currencyLabel } from "../../../lib/format";
 import { isoDateText, type Invoice } from "../lib/data";
 import type { InvoiceSortKey } from "../lib/invoicesApi";
 import { useKind } from "../lib/kind";
-import { CheckIcon, PencilIcon } from "./icons";
+import { Link } from "react-router";
+import { StatusBadge } from "../../../components/documents/status";
+import { ChevronIcon } from "./icons";
 import { SortHeader, type SortState } from "../../../components/SortHeader";
 
 interface Props {
@@ -23,7 +25,7 @@ export function InvoiceTable({ rows, onPost, canPost, posting, sort, onSort }: P
   const ns = useKind();
 
   return (
-    <div className="invoice-table">
+    <div className="invoice-table data-table">
       <table aria-label={t(`${ns}page.title`)}>
         <colgroup>
           <col className="col-no" />
@@ -46,18 +48,12 @@ export function InvoiceTable({ rows, onPost, canPost, posting, sort, onSort }: P
         <tbody>
           {rows.map((r) => (
             <tr key={r.id}>
-              <th scope="row" className="cell-no"><span className="num">{r.no}</span></th>
-              <td className="cell-date">{isoDateText(r.date, lang)}</td>
+              <th scope="row" className="cell-main"><Link className="row-link" to={`/${ns}/${r.id}`}><span className="num">{r.no}</span></Link></th>
+              <td className="cell-date" data-label={t("sales.c.date")}>{isoDateText(r.date, lang)}</td>
               {/* dir="auto": a Latin name is laid out and cut ("…") at its own end, not at its start. */}
-              <td className="cell-bidi" dir="auto" title={r.partyName}>{r.partyName}</td>
-              <td>
-                {r.status === "posted" ? (
-                  <span className="status status--posted"><CheckIcon />{t("sales.s.posted")}</span>
-                ) : (
-                  <span className="status status--draft"><PencilIcon />{t("sales.s.draft")}</span>
-                )}
-              </td>
-              <td className="num-col"><span className="num">{moneyText(r.total)}</span></td>
+              <td className="cell-bidi" dir="auto" title={r.partyName} data-label={t(`${ns}.c.customer`)}>{r.partyName}</td>
+              <td data-label={t("sales.c.status")}><StatusBadge status={r.status} /></td>
+              <td className="num-col" data-label={t("sales.c.total")}><span className="num">{moneyText(r.total)}</span></td>
               <td className="cell-action">
                 {r.status === "draft" && canPost ? (
                   <button
@@ -71,8 +67,7 @@ export function InvoiceTable({ rows, onPost, canPost, posting, sort, onSort }: P
                     {t("sales.post")}
                   </button>
                 ) : (
-                  /* No arrow until the invoice page exists: it would look clickable and do nothing. */
-                  null
+                  <Link className="icon-btn" to={`/${ns}/${r.id}`} aria-label={t("sales.view", { no: r.no })}><ChevronIcon /></Link>
                 )}
               </td>
             </tr>

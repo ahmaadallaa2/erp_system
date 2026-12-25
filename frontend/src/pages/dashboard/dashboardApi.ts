@@ -23,7 +23,8 @@ interface ApiDashboard {
   sales: ApiInvoices | null;
   purchases: ApiInvoices | null;
   inventory: { items: number; low_stock_count: number; out_of_stock_count: number } | null;
-  payments: { customers_receivable: string; suppliers_payable: string } | null;
+  stock_transactions: { draft_count: number } | null;
+  payments: { draft_count: number; customers_receivable: string; suppliers_payable: string } | null;
 }
 
 export interface DashboardInvoice {
@@ -46,14 +47,15 @@ export interface DashboardData {
   sales: InvoiceFigures | null;
   purchases: InvoiceFigures | null;
   inventory: { items: number; low: number; out: number } | null;
-  payments: { receivable: number; payable: number } | null;
+  stockDrafts: number | null;
+  payments: { receivable: number; payable: number; drafts: number } | null;
   /** The newest drafts of the kinds the user reads. */
   latestDrafts: DashboardInvoice[];
   /** The newest invoices of the kinds the user reads, any status. */
   latest: DashboardInvoice[];
 }
 
-export const NO_DASHBOARD: DashboardData = { sales: null, purchases: null, inventory: null, payments: null, latestDrafts: [], latest: [] };
+export const NO_DASHBOARD: DashboardData = { sales: null, purchases: null, inventory: null, stockDrafts: null, payments: null, latestDrafts: [], latest: [] };
 
 const figures = (s: ApiInvoices | null): InvoiceFigures | null =>
   s && { posted: Number(s.posted_total), unpaid: Number(s.unpaid_total), drafts: s.draft_count };
@@ -80,7 +82,8 @@ export async function loadDashboard(access: string): Promise<DashboardData> {
     sales: figures(d.sales),
     purchases: figures(d.purchases),
     inventory: d.inventory && { items: d.inventory.items, low: d.inventory.low_stock_count, out: d.inventory.out_of_stock_count },
-    payments: d.payments && { receivable: Number(d.payments.customers_receivable), payable: Number(d.payments.suppliers_payable) },
+    payments: d.payments && { receivable: Number(d.payments.customers_receivable), payable: Number(d.payments.suppliers_payable), drafts: d.payments.draft_count },
+    stockDrafts: d.stock_transactions && d.stock_transactions.draft_count,
     latestDrafts: merged(d, "latest_drafts"),
     latest: merged(d, "latest"),
   };

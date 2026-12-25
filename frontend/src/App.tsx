@@ -11,6 +11,13 @@ import { DashboardPage } from "./pages/dashboard/DashboardPage";
 import { AskWethaqPage } from "./pages/ask-wethaq/AskWethaqPage";
 import { SalesPage } from "./pages/sales/SalesPage";
 import { PurchasesPage } from "./pages/purchases/PurchasesPage";
+import { InvoiceFormPage } from "./pages/invoices/InvoiceFormPage";
+import { InvoicePage } from "./pages/invoices/InvoicePage";
+import { PaymentFormPage } from "./pages/payments/PaymentFormPage";
+import { PaymentPage } from "./pages/payments/PaymentPage";
+import { PaymentsPage } from "./pages/payments/PaymentsPage";
+import { StockFormPage } from "./pages/stock/StockFormPage";
+import { StockPage } from "./pages/stock/StockPage";
 import { InventoryPage } from "./pages/inventory/InventoryPage";
 import { AccountingPage } from "./pages/accounting/AccountingPage";
 import { PartnersPage } from "./pages/partners/PartnersPage";
@@ -67,6 +74,18 @@ const router = createBrowserRouter(
       <Route path="/sales" element={page("sales", (s) => <SalesPage session={s} />)} />
       <Route path="/purchases" element={page("purchases", (s) => <PurchasesPage session={s} />)} />
       <Route path="/inventory" element={page("inventory", (s) => <InventoryPage session={s} />)} />
+      {(["sales", "purchases"] as const).flatMap((kind) => [
+        <Route key={kind + "-new"} path={`/${kind}/new`} element={page(kind, (s) => <InvoiceFormPage session={s} kind={kind} />)} />,
+        <Route key={kind + "-one"} path={`/${kind}/:id`} element={page(kind, (s) => <InvoicePage session={s} kind={kind} />)} />,
+        <Route key={kind + "-edit"} path={`/${kind}/:id/edit`} element={page(kind, (s) => <InvoiceFormPage session={s} kind={kind} />)} />,
+      ])}
+      <Route path="/inventory/transactions/new" element={page("inventory", (s) => <StockFormPage session={s} />)} />
+      <Route path="/inventory/transactions/:id" element={page("inventory", (s) => <StockPage session={s} />)} />
+      <Route path="/inventory/transactions/:id/edit" element={page("inventory", (s) => <StockFormPage session={s} />)} />
+      <Route path="/payments" element={page("payments", (s) => <PaymentsPage session={s} />)} />
+      <Route path="/payments/new" element={page("payments", (s) => <PaymentFormPage session={s} />)} />
+      <Route path="/payments/:id" element={page("payments", (s) => <PaymentPage session={s} />)} />
+      <Route path="/payments/:id/edit" element={page("payments", (s) => <PaymentFormPage session={s} />)} />
       <Route path="/partners" element={page("partners", (s) => <PartnersPage session={s} />)} />
       <Route path="/products" element={page("products", (s) => <ProductsPage session={s} />)} />
       <Route path="/warehouses" element={page("warehouses", (s) => <WarehousesPage session={s} />)} />

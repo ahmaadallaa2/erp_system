@@ -14,8 +14,8 @@ export function StateCard({ icon, title, body, action, tone }: { icon: ReactNode
   );
 }
 
-/** Frame C: no invoices exist yet. No action until the invoice form exists. */
-export function EmptyCard() {
+/** Frame C: no invoices exist yet. `action` creates the first one, for whoever may. */
+export function EmptyCard({ action = null }: { action?: ReactNode }) {
   const { t } = useI18n();
   const ns = useKind();
   return (
@@ -23,7 +23,7 @@ export function EmptyCard() {
       icon={<DocIcon />}
       title={t(`${ns}.empty.title`)}
       body={t("sales.empty.body")}
-      action={null}
+      action={action}
     />
   );
 }

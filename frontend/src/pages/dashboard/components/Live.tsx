@@ -8,11 +8,12 @@ import { Icon, type IconName } from "../../../components/Icon";
 import { Money } from "../../../components/Money";
 import { intText } from "../../../lib/format";
 import { isoDateText } from "../../invoices/lib/data";
-import { draftsHref, invoiceListHref } from "../../../lib/routes";
+import { draftsHref } from "../../../lib/routes";
 import type { DashboardData, DashboardInvoice } from "../dashboardApi";
 import { CardHead } from "./CardHead";
 
 const LATEST = 10;
+const invoiceHref = (i: DashboardInvoice) => (i.kind === "sale" ? "/sales/" : "/purchases/") + i.id;
 
 function Skel({ w }: { w: number }) {
   return <span className="skel" style={{ inlineSize: w }} aria-hidden="true" />;
@@ -114,7 +115,7 @@ export function LiveFollowUp({ data, loading }: { data: DashboardData; loading: 
     </li>
   );
   const drafts = data.latestDrafts.slice(0, 4);
-  const { sales, purchases, inventory } = data;
+  const { sales, purchases, inventory, payments, stockDrafts } = data;
   return (
     <section className="card" id="followup">
       <CardHead icon="list" title={t("fu.title")} subtitle={t("fu.subtitle")} />
@@ -123,6 +124,8 @@ export function LiveFollowUp({ data, loading }: { data: DashboardData; loading: 
         {(loading || inventory) && row("fu.lowStock", inventory?.low ?? 0, "fu.view", "/inventory?status=low", "box", t("fu.lowStock.go"))}
         {(loading || sales) && row("fu.drafts.sale", sales?.drafts ?? 0, "fu.review", draftsHref("sale"), "list", t("fu.drafts.sale.go"))}
         {(loading || purchases) && row("fu.drafts.purchase", purchases?.drafts ?? 0, "fu.review", draftsHref("purchase"), "cart", t("fu.drafts.purchase.go"))}
+        {payments && row("fu.drafts.payment", payments.drafts, "fu.review", "/payments?tab=draft", "cash", t("fu.drafts.payment.go"))}
+        {stockDrafts !== null && row("fu.drafts.stock", stockDrafts, "fu.review", "/inventory?tab=moves&stage=draft", "box", t("fu.drafts.stock.go"))}
       </ul>
       {(sales || purchases) && <h3 className="subhead">{t("fu.latestDrafts")}</h3>}
       {!sales && !purchases ? null : drafts.length === 0 ? (
@@ -131,8 +134,8 @@ export function LiveFollowUp({ data, loading }: { data: DashboardData; loading: 
         <ul className="plain-list">
           {drafts.map((d) => (
             <li key={d.id}>
-              {/* The whole row opens that draft in its list, ready to review and post. */}
-              <Link className="fu-draft" to={draftsHref(d.kind, d.no)}>
+              {/* The whole row opens that draft, ready to review and post. */}
+              <Link className="fu-draft" to={invoiceHref(d)}>
                 <div style={{ minInlineSize: 0 }}>
                   <div className="fu-draft__name"><bdi>{d.partyName}</bdi></div>
                   <div className="fu-draft__meta">
@@ -189,11 +192,7 @@ export function RecentInvoices({ data, loading }: { data: DashboardData; loading
               rows.map((r) => (
                 <tr key={r.id}>
                   <td className="td-no">
-                    {invoiceListHref(r.no) ? (
-                      <Link className="ref-link" to={invoiceListHref(r.no)!}><span className="num">{r.no}</span></Link>
-                    ) : (
-                      <span className="num">{r.no}</span>
-                    )}
+                    <Link className="ref-link" to={invoiceHref(r)}><span className="num">{r.no}</span></Link>
                   </td>
                   <td className="td-muted">{isoDateText(r.date, lang)}</td>
                   <td className="td-name"><bdi>{r.partyName}</bdi></td>

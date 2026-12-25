@@ -1,0 +1,101 @@
+import type { ApiLine } from "../../../components/documents/lines";
+import { api } from "../../../lib/api";
+import type { InvoiceKind } from "./kind";
+
+export type DocStatus = "draft" | "posted" | "cancelled";
+
+export interface InvoiceLineItem extends ApiLine {
+  unit_price: string;
+  line_total: string;
+}
+
+/** One invoice, with the same names for sales and purchases. Amounts are decimal strings, shown as they come. */
+export interface InvoiceDetail {
+  id: string;
+  number: string;
+  status: DocStatus;
+  date: string;
+  party: { id: string; name: string };
+  branch: { id: string; name: string };
+  warehouse: { id: string; name: string } | null;
+  total: string;
+  paid: string;
+  due: string;
+  payment: "unpaid" | "partially_paid" | "paid";
+  entry: string | null;
+  postedAt: string | null;
+  cancelledAt: string | null;
+  cancelReason: string;
+  notes: string;
+  items: InvoiceLineItem[];
+  /** Purchases only. */
+  supplierNumber: string;
+  shipping: string;
+  clearance: string;
+}
+
+interface ApiInvoice {
+  id: string;
+  invoice_number: string;
+  status: DocStatus;
+  date?: string;
+  invoice_date?: string;
+  customer?: string;
+  customer_name?: string;
+  supplier?: string;
+  supplier_name?: string;
+  branch: string;
+  branch_name: string;
+  warehouse: string | null;
+  warehouse_name: string | null;
+  total_amount: string;
+  amount_paid: string;
+  amount_due: string;
+  payment_status: InvoiceDetail["payment"];
+  journal_entry_id: string | null;
+  posted_at: string | null;
+  cancelled_at: string | null;
+  cancellation_reason: string;
+  notes: string | null;
+  vendor_bill_number?: string | null;
+  shipping_cost?: string;
+  clearance_cost?: string;
+  items: InvoiceLineItem[];
+}
+
+function toDetail(i: ApiInvoice): InvoiceDetail {
+  return {
+    id: i.id,
+    number: i.invoice_number,
+    status: i.status,
+    date: i.date ?? i.invoice_date ?? "",
+    party: { id: i.customer ?? i.supplier ?? "", name: i.customer_name ?? i.supplier_name ?? "" },
+    branch: { id: i.branch, name: i.branch_name },
+    warehouse: i.warehouse ? { id: i.warehouse, name: i.warehouse_name ?? "" } : null,
+    total: i.total_amount,
+    paid: i.amount_paid,
+    due: i.amount_due,
+    payment: i.payment_status,
+    entry: i.journal_entry_id,
+    postedAt: i.posted_at,
+    cancelledAt: i.cancelled_at,
+    cancelReason: i.cancellation_reason,
+    notes: i.notes ?? "",
+    items: i.items,
+    supplierNumber: i.vendor_bill_number ?? "",
+    shipping: i.shipping_cost ?? "0.00",
+    clearance: i.clearance_cost ?? "0.00",
+  };
+}
+
+export const invoicePath = (kind: InvoiceKind, id: string) => `/${kind}/invoices/${id}/`;
+
+export async function loadInvoice(kind: InvoiceKind, id: string): Promise<InvoiceDetail> {
+  return toDetail(await api.get<ApiInvoice>(invoicePath(kind, id)));
+}
+
+/** The words that differ between the two kinds. */
+export const SIDE = {
+  sales: { side: "customer", price: "sale_price", dateField: "date", nav: "/sales" },
+  purchases: { side: "supplier", price: "cost_price", dateField: "invoice_date", nav: "/purchases" },
+} as const;

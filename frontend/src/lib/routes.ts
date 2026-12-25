@@ -17,24 +17,24 @@ export function safeInternalPath(href: unknown): string | null {
 }
 
 /**
- * The list that shows an invoice, from a reference in the ledger or a stock movement: "SINV-00022" opens Sales
- * searched for that number, "PINV-00004" Purchases, and a reversal ("REV-SINV-00022") the invoice it reverses.
+ * The list that shows a document, from a reference in the ledger or a stock movement: "SINV-00022" opens Sales
+ * searched for that number, "PINV-00004" Purchases, "REC-" and "PAY-" Payments, and a reversal ("REV-SINV-00022") the document it reverses.
  * A search and not a single invoice: numbers repeat across branches, so there may be more than one match.
  * Not a link for a user whose roles do not open that list.
- * The prefixes are the backend defaults (SalesInvoice / PurchaseInvoice.save); any other reference is not a link.
+ * The prefixes are the backend defaults (SalesInvoice / PurchaseInvoice / Payment.save); any other reference is not a link.
  */
-export function invoiceListHref(ref: string | null | undefined): string | null {
+export function documentListHref(ref: string | null | undefined): string | null {
   if (!ref) return null;
   const no = ref.startsWith("REV-") ? ref.slice(4) : ref;
   const q = "?q=" + encodeURIComponent(no);
   const user = getSession()?.user;
   if (no.startsWith("SINV-") && canOpen(user, "sales")) return "/sales" + q;
   if (no.startsWith("PINV-") && canOpen(user, "purchases")) return "/purchases" + q;
+  if (/^(REC|PAY)-/.test(no) && canOpen(user, "payments")) return "/payments" + q;
   return null;
 }
 
 /** The list of draft invoices of one kind, from the dashboard. */
-export function draftsHref(kind: "sale" | "purchase", no?: string): string {
-  const base = kind === "sale" ? "/sales" : "/purchases";
-  return base + "?tab=draft" + (no ? "&q=" + encodeURIComponent(no) : "");
+export function draftsHref(kind: "sale" | "purchase"): string {
+  return (kind === "sale" ? "/sales" : "/purchases") + "?tab=draft";
 }

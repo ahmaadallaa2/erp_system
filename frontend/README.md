@@ -28,9 +28,11 @@ Sign-in and the Sales list need the backend running, `http://localhost:5173` all
 | `/login` | Sign in | **Backend** (`POST /api/auth/login/`) | `src/pages/login/` |
 | `/` | Dashboard | **Backend** (summary totals, drafts, latest invoices) | `src/pages/dashboard/` |
 | `/ask` | Ask Wethaq (conversational analytics) | Stub that always fails (no backend app yet) | `src/pages/ask-wethaq/` |
-| `/sales` | Sales invoices | **Backend** (list, customers, post) | `src/pages/sales/` + shared `src/pages/invoices/` |
-| `/purchases` | Purchase invoices | **Backend** (list, suppliers, post) | `src/pages/purchases/` + shared `src/pages/invoices/` |
-| `/inventory` | Inventory (balances, stock movements) | Backend | `src/pages/inventory/` |
+| `/sales`, `/sales/new`, `/sales/:id`, `/sales/:id/edit` | Sales invoices: list, create, edit a draft, post, cancel, delete a draft | **Backend** | `src/pages/sales/` + shared `src/pages/invoices/` |
+| `/purchases` and the same three | Purchase invoices | **Backend** | `src/pages/purchases/` + shared `src/pages/invoices/` |
+| `/inventory` | Inventory (balances, stock documents) | Backend | `src/pages/inventory/` |
+| `/inventory/transactions/new`, `/:id`, `/:id/edit` | Receipt, issue and transfer | Backend | `src/pages/stock/` |
+| `/payments`, `/payments/new`, `/:id`, `/:id/edit` | Receipts and payments, with allocation to invoices | Backend | `src/pages/payments/` |
 | `/partners` | Customers and suppliers: list, create, edit, delete | Backend | `src/pages/partners/` |
 | `/products` | Products and units: list, create, edit, delete | Backend | `src/pages/products/` |
 | `/warehouses` | Warehouses: list, create, edit, delete | Backend | `src/pages/warehouses/` |
@@ -52,6 +54,11 @@ In `src/components/ui/`. Use them for a new page instead of writing the same thi
 | `form.tsx` | `useForm` (values, one message per field, the server's answer next to its field) and the fields |
 | `RecordDialog`, `DeleteDialog`, `ConfirmDialog` | the form of one record, deleting it, and any question before a step that cannot be taken back |
 | `Toast` | "Saved" after an action |
+| `Picker` | one record from a long list, searched on the server |
+
+`src/components/documents/` holds what invoices, payments and stock documents share: the partner and product pickers, the line editor, the saved lines, and `saveDocument`. The API saves a document in several calls (the header, then each line), so `saveDocument` remembers what the server already has: after a refused line the next save sends only the rest. The total shown while typing is counted in cents with the server's rounding; the saved total always comes from the API.
+
+
 
 - Numbers are typed and sent as decimal text (`src/lib/decimal.ts`), never as floats; Arabic digits work.
 - The backend answers some rules in English and some in Arabic. `src/lib/serverText.ts` turns the known ones into dictionary keys. Add a pattern there when a page can meet a new one.
@@ -92,12 +99,12 @@ Sales and Purchases are one page component and one module, `src/pages/invoices/l
 
 | Endpoint | Used for |
 |---|---|
-| `GET /api/{kind}/invoices/?page=…` | one page of the list, with `status`, `search`, `customer` or `supplier`, and `ordering` (cancelled invoices are left out: the page has Draft and Posted tabs only) |
+| `GET /api/{kind}/invoices/?page=…` | one page of the list, with `status`, `search`, `customer` or `supplier`, `date_from`, `date_to` and `ordering` |
 | `GET /api/{kind}/invoices/summary/` | the figures above the table (no filters) and the tab counts (with the filters) |
 | `GET /api/partners/partners/customers/` or `suppliers/` | the names in the filter |
 | `POST /api/{kind}/invoices/{id}/post/` | the Post button; a refused post keeps the draft and says why. After a post the page and the figures are read again |
 
-Inventory (`src/pages/inventory/inventoryApi.ts`) loads `GET /api/inventory/stock-balances/`, `products/`, `units/` and `warehouses/` together; a balance row is one product in one warehouse, valued at the product's average cost. The movements tab reads `stock-transactions/?page=…` (posted only) when it is opened, for the roles that may read it.
+Inventory (`src/pages/inventory/inventoryApi.ts`) loads `GET /api/inventory/stock-balances/`, `products/`, `units/` and `warehouses/` together; a balance row is one product in one warehouse, valued at the product's average cost. The movements tab reads `stock-transactions/?page=…` when it is opened, for the roles that may read it.
 
 Accounting (`src/pages/accounting/accountingApi.ts`) loads the four reports of the chosen month (`reports/trial-balance|income-statement|balance-sheet|general-ledger/` with `start_date` and `end_date`) together. The Period filter lists the current month and the 11 before it; the balance sheet is as of the month's last day. Account and partner names come from the API (one name, shown in both languages), and the ledger filters are built from the rows returned. The pages use `useRemote` (`src/lib/useRemote.ts`) for the loading, ready and error states.
 
@@ -125,10 +132,8 @@ Language is stored in `localStorage["wethaq.lang"]`.
 ## Not done yet
 
 - **Dashboard charts.** The page shows only what the API returns. Monthly series, segments, a P&L and top debtors need new reporting endpoints.
-- **Period filter on Sales and Purchases.** The lists show every invoice the API returns.
 - **Ask Wethaq API.** `src/pages/ask-wethaq/api.ts` is a stub that always fails, because the `analytics_agent` backend app does not exist yet. The page shows its failed state; it never invents numbers. Differences between the page and the agreed contract: [docs/ask-api-contract.md](docs/ask-api-contract.md).
 - Live updates (polling).
-- Buttons with no destination yet ("New invoice", the row arrow, "View accounting entry") are hidden until their page exists.
 - **Mobile layouts** of the accounting reports: their tables scroll sideways.
 
 ## Legacy static pages

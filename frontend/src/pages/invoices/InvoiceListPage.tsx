@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent, type ReactNode } from "react";
-import { useSearchParams } from "react-router";
+import { Link, useSearchParams } from "react-router";
 import { useI18n } from "../../lib/i18n";
 import { can } from "../../lib/access";
 import type { Session } from "../../lib/session";
-import { ApiError } from "../../lib/api";
+import { errorText } from "../../lib/serverText";
+import { DateRange, NO_RANGE } from "../../components/ui/DateRange";
 import { Sidebar } from "../../components/Sidebar";
 import { PageTopbar } from "../../components/PageTopbar";
 import { Select } from "../../components/Select";
@@ -23,11 +24,11 @@ import { PostDialog } from "./components/PostDialog";
 import { PostToast } from "./components/PostToast";
 import { Pager, pageRange } from "./components/Pager";
 import { ResultStatus } from "./components/ResultStatus";
-import { CloseIcon, SearchIcon } from "./components/icons";
+import { CloseIcon, PlusIcon, SearchIcon } from "./components/icons";
 import "./invoices.css";
 
 type Tab = "all" | InvoiceStatus;
-const TAB_IDS: readonly Tab[] = ["all", "draft", "posted"];
+const TAB_IDS: readonly Tab[] = ["all", "draft", "posted", "cancelled"];
 /** Newest first, as the API sends the list. */
 const DEFAULT_SORT: SortState<InvoiceSortKey> = { key: "date", dir: "desc" };
 
@@ -45,10 +46,11 @@ export function InvoiceListPage({ session, ns, icon }: { session: Session; ns: I
   const [query, setQuery] = useState(() => params.get("q") ?? "");
   const [sort, setSort] = useState<SortState<InvoiceSortKey>>(DEFAULT_SORT);
   const [customer, setCustomer] = useState("all");
+  const [range, setRange] = useState(NO_RANGE);
   const [page, setPage] = useState(1);
   const search = useSettled(query);
   const access = session.access;
-  const listQuery = useMemo<InvoiceQuery>(() => ({ tab, search, party: customer, sort, page }), [tab, search, customer, sort, page]);
+  const listQuery = useMemo<InvoiceQuery>(() => ({ tab, search, party: customer, from: range.from, to: range.to, sort, page }), [tab, search, customer, range, sort, page]);
   const { status, data, updating, reload } = useInvoices(ns, access, listQuery);
   const { rows, parties } = data;
 
@@ -119,13 +121,14 @@ export function InvoiceListPage({ session, ns, icon }: { session: Session; ns: I
 
   const loading = status === "loading";
   const failed = status === "error";
-  const empty = status === "ready" && data.drafts + data.posted === 0;
+  const empty = status === "ready" && data.drafts + data.posted + data.cancelled === 0;
   const noResults = status === "ready" && !empty && data.total === 0;
 
   const clearFilters = () => {
     setTab("all");
     setQuery("");
     setCustomer("all");
+    setRange(NO_RANGE);
     setPage(1);
     // The button that was pressed disappears with the "no results" card, so focus goes to the search box.
     window.setTimeout(() => searchRef.current?.focus(), 0);
@@ -157,12 +160,8 @@ export function InvoiceListPage({ session, ns, icon }: { session: Session; ns: I
       await postInvoice(ns, id, access);
     } catch (e) {
       markPosting(id, false);
-      const forbidden = e instanceof ApiError && e.status === 403;
-      // The server's reason (not enough stock, a closed period...) is what tells the person what to fix.
-      // Only when it is written in the page language: a server sentence in English inside an Arabic message is worse than none.
-      const detail = e instanceof ApiError ? e.detail ?? "" : "";
-      const reason = (lang === "ar" ? /[\u0600-\u06FF]/ : /^[^\u0600-\u06FF]*$/).test(detail) ? detail : "";
-      setPostError(forbidden ? t("sales.postForbidden", { no }) : reason ? t("sales.postRefused", { no, reason: reason.replace(/\.?$/, ".") }) : t("sales.postFailed", { no }));
+      // The server's reason (not enough stock, no lines...) is what tells the person what to fix.
+      setPostError(t("sales.postRefused", { no, reason: errorText(t, e).replace(/\.?$/, ".") }));
       return;
     }
     setPost(null);
@@ -199,10 +198,15 @@ export function InvoiceListPage({ session, ns, icon }: { session: Session; ns: I
     ...parties.map((c) => ({ value: c.id, label: c.name })),
   ];
 
+  const tabLabel = (id: Tab) => t(id === "cancelled" ? "status.cancelled" : "sales.tab." + id);
+  const add = can(session.user, `${ns}.invoice.create`) && (
+    <Link className="btn btn--primary btn--new" to={`/${ns}/new`}><PlusIcon />{t(`doc.new.${ns}`)}</Link>
+  );
   const tabs: { id: Tab; count: number }[] = [
-    { id: "all", count: data.counts.draft + data.counts.posted },
+    { id: "all", count: data.counts.draft + data.counts.posted + data.counts.cancelled },
     { id: "draft", count: data.counts.draft },
     { id: "posted", count: data.counts.posted },
+    { id: "cancelled", count: data.counts.cancelled },
   ];
 
   // Spoken after every change of the list (the visible counts sit in the pager, which comes and goes).
@@ -225,7 +229,7 @@ export function InvoiceListPage({ session, ns, icon }: { session: Session; ns: I
             <div className="sales-intro__note">
               <p className="sales-intro__sub">{t(`${ns}.sub`)}</p>
             </div>
-            {/* No "New invoice" button until the invoice form exists: a button that does nothing is worse than none. */}
+            {add}
           </div>
 
           <section className="sales-kpis" aria-label={t(`${ns}page.title`)} aria-busy={loading || undefined}>
@@ -282,7 +286,7 @@ export function InvoiceListPage({ session, ns, icon }: { session: Session; ns: I
                 id: x.id,
                 label: (
                   <>
-                    {t("sales.tab." + x.id)}
+                    {tabLabel(x.id)}
                     <span className="sales-tab__count num">{count(x.count)}</span>
                   </>
                 ),
@@ -329,20 +333,27 @@ export function InvoiceListPage({ session, ns, icon }: { session: Session; ns: I
                 label={t(`${ns}.customer`)}
                 ariaLabel={t(`${ns}.customer`)}
               />
+              <DateRange
+                value={range}
+                onChange={(r) => {
+                  setRange(r);
+                  setPage(1);
+                }}
+              />
             </div>
           )}
 
           {loading && <InvoiceSkeleton />}
           {failed && <ErrorCard onRetry={retry} />}
-          {empty && <EmptyCard />}
+          {empty && <EmptyCard action={add} />}
 
           {noResults && (
             <>
               <div className="filter-chips">
                 {tab !== "all" && (
                   <FilterChip
-                    label={t("sales.c.status") + ": " + t("sales.tab." + tab)}
-                    removeLabel={t("sales.chip.remove", { label: t("sales.c.status") + ": " + t("sales.tab." + tab) })}
+                    label={t("sales.c.status") + ": " + tabLabel(tab)}
+                    removeLabel={t("sales.chip.remove", { label: t("sales.c.status") + ": " + tabLabel(tab) })}
                     onRemove={() => setTab("all")}
                   />
                 )}
@@ -358,6 +369,13 @@ export function InvoiceListPage({ session, ns, icon }: { session: Session; ns: I
                     label={t(`${ns}.customer`) + " " + (parties.find((c) => c.id === customer)?.name ?? "")}
                     removeLabel={t("sales.chip.remove", { label: t(`${ns}.customer`) + " " + (parties.find((c) => c.id === customer)?.name ?? "") })}
                     onRemove={() => setCustomer("all")}
+                  />
+                )}
+                {(range.from || range.to) && (
+                  <FilterChip
+                    label={t("ui.period") + ": " + [range.from, range.to].map((d) => (d ? isoDateText(d, lang) : "…")).join(" – ")}
+                    removeLabel={t("sales.chip.remove", { label: t("ui.period") })}
+                    onRemove={() => setRange(NO_RANGE)}
                   />
                 )}
               </div>

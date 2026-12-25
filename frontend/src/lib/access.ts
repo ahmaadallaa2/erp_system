@@ -18,6 +18,7 @@ const NEEDS: Record<string, string[]> = {
   partners: ["partners.partner.view"],
   products: ["inventory.product.view"],
   warehouses: ["inventory.warehouse.view"],
+  payments: ["accounting.payment.view"],
   accounting: ["accounting.reports.view"],
   settings: ["users.user.manage", "core.branch.edit", "core.company.view", "inventory.category.edit"],
 };

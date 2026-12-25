@@ -41,6 +41,8 @@ export interface Balance {
 export const isLowStock = (b: Balance): boolean => b.status !== "in";
 
 export interface Movement {
+  id: string;
+  status: "draft" | "posted" | "cancelled";
   no: string; // "ST-0042"
   /** Date as YYYY-MM-DD. */
   date: string;

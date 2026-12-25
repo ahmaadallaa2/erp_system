@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { useI18n } from "../../lib/i18n";
 import { Actions, ConfirmDialog, Modal, Submit } from "./Dialog";
 import { FormAlert, type useForm } from "./form";
@@ -54,5 +54,18 @@ export function RecordDialog<V extends object>({ title, form, onSave, onClose, r
 /** "You have unsaved changes": leaving is the second choice. */
 export function LeaveDialog({ onStay, onLeave }: { onStay: () => void; onLeave: () => void }) {
   const { t } = useI18n();
-  return <ConfirmDialog title={t("ui.leave.title")} body={t("ui.leave.body")} confirmLabel={t("ui.leave.go")} danger onConfirm={onLeave} onClose={onStay} />;
+  const left = useRef(false); // the dialog also closes after leaving, and that is not staying
+  return (
+    <ConfirmDialog
+      title={t("ui.leave.title")}
+      body={t("ui.leave.body")}
+      confirmLabel={t("ui.leave.go")}
+      danger
+      onConfirm={() => {
+        left.current = true;
+        onLeave();
+      }}
+      onClose={() => !left.current && onStay()}
+    />
+  );
 }

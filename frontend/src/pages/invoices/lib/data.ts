@@ -1,4 +1,4 @@
-export type InvoiceStatus = "draft" | "posted";
+export type InvoiceStatus = "draft" | "posted" | "cancelled";
 
 export interface Invoice {
   /** Identifies the row. Invoice numbers repeat across branches (each branch numbers from 1). */
