@@ -7,8 +7,8 @@ class IsAIUser(BasePermission):
     message = "The AIUser role is needed to ask questions."
 
     def has_permission(self, request, view):
-        # An AI admin reads the traces and may ask as well. Company admins pass every role check of the ERP (F-15).
-        return has_role(request.user, ROLE_AI_USER, ROLE_AI_ADMIN)
+        # Company admins pass every role check of the ERP (F-15).
+        return has_role(request.user, ROLE_AI_USER)
 
 
 class IsAIAdmin(BasePermission):
