@@ -21,6 +21,7 @@ export const SETTINGS_NEEDS = {
 
 /** The permissions that open each page or sidebar item; one of them is enough. An item not listed is open to all. */
 const NEEDS: Record<string, string[]> = {
+  traces: ["analytics.trace.view"],
   sales: ["sales.invoice.view"],
   purchases: ["purchases.invoice.view"],
   // Until the backend defines permissions for decisions (docs/decision-api-contract.md).

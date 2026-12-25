@@ -31,6 +31,8 @@ import { DecisionFormPage } from "./pages/decisions/DecisionFormPage";
 import { DecisionPage } from "./pages/decisions/DecisionPage";
 import { DecisionsPage } from "./pages/decisions/DecisionsPage";
 import { SettingsPage } from "./pages/settings/SettingsPage";
+import { TracePage } from "./pages/traces/TracePage";
+import { TracesPage } from "./pages/traces/TracesPage";
 
 /**
  * Renders its page only for a signed-in user whose permissions open it; otherwise the login page or a "no access" page.
@@ -78,6 +80,8 @@ const router = createBrowserRouter(
       <Route path="/login" element={<LoginPage />} />
       <Route path="/" element={page("dashboard", (s) => <DashboardPage session={s} />)} />
       <Route path="/ask" element={page("assistant", (s) => <AskWethaqPage session={s} />)} />
+      <Route path="/ask/log" element={page("traces", (s) => <TracesPage session={s} />)} />
+      <Route path="/ask/log/:id" element={page("traces", (s) => <TracePage session={s} />)} />
       <Route path="/sales" element={page("sales", (s) => <SalesPage session={s} />)} />
       <Route path="/purchases" element={page("purchases", (s) => <PurchasesPage session={s} />)} />
       <Route path="/inventory" element={page("inventory", (s) => <InventoryPage session={s} />)} />
