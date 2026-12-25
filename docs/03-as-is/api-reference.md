@@ -276,6 +276,53 @@ All-time totals of posted documents in the user's company and branch scope. **Ro
 
 `customers_receivable` / `suppliers_payable` are posted invoices minus posted payments (an approximation, not a ledger balance).
 
+### `GET /api/dashboard/<view>/`
+
+The figures behind the charts of the dashboard. Read-only; the server works out every total, share, average and change, so a page only prints them.
+
+| View | Needs | Content |
+| --- | --- | --- |
+| `overview/` | any company user | `sales`, `purchases` (`total`, `count`, `average`, `unpaid`, `monthly`), `profit` (`net_profit`, `monthly`), `cash` (`money_in`, `money_out`, `net`, `monthly`), `inventory` (`value`, `items`, `low_stock_count`). A part is `null` without its permission: `sales.invoice.view`, `purchases.invoice.view`, `accounting.reports.view`, `accounting.payment.view`, `inventory.stock_balance.view` |
+| `sales/` | `sales.invoice.view` | `revenue`, `invoice_count`, `average_invoice`, `unpaid`, `monthly` (with `year_earlier`), `top_customers`, `top_products`, `categories` (top level), `branches` |
+| `purchases/` | `purchases.invoice.view` | `total`, `invoice_count`, `average_invoice`, `unpaid`, `monthly`, `shipping`, `clearance`, `top_suppliers`, `top_products` |
+| `inventory/` | `inventory.stock_balance.view` | `value`, `items`, `warehouses`, `categories`, `low_stock`; `monthly` (`quantity_in`, `quantity_out`) also needs `inventory.stock_transaction.view`; `not_sold` needs that or `sales.invoice.view`. Both are `null` otherwise |
+| `finance/` | `accounting.reports.view` | `profit` (`revenue`, `cost_of_goods`, `expenses`, `net_profit`, `monthly`), `cash`, `receivables` and `payables` (`total`, `unallocated_payments`, `ages`), each `null` without the permission of its documents |
+
+**Parameters**
+
+| Name | Meaning |
+| --- | --- |
+| `start_date`, `end_date` | Default: the last 12 calendar months, the current one included, up to today. At most 60 months. `400` for a wrong period |
+| `branch` | One branch the user may see. It only narrows the user's own scope; any other branch, known or not, returns `403` |
+
+A user without company-wide access works in their own branch, and gets `403` when they have none, as in the reports.
+
+**Common fields:** `as_of` (today on the server), `start_date`, `end_date`, `previous_start_date`, `previous_end_date`, `branch` (`null` for the whole company) and `notes`.
+
+**Rules**
+
+- Posted documents only, without deleted ones. Sales are counted by `date`, purchases by `invoice_date`.
+- A figure is `{"value", "previous", "change_percent"}`. `previous` is the period of the same length that ends the day before `start_date`, and `null` when it has no documents. `change_percent` (one decimal) is also `null` when the previous value is zero or negative.
+- `monthly` has a row for every month the period touches: `month`, `start_date`, `end_date`, `partial` and the values, `"0.00"` without documents. `partial` marks a month that the period does not cover completely or that is not over yet.
+- `year_earlier` covers the same days a year earlier, so an unfinished month is compared with the same part of the other one. It is `null` before the first posted invoice.
+- Ranked lists have at most 10 rows with a `share` (percent) of the whole, not of the ten. Product shares are of the invoice lines; shipping and clearance belong to an invoice, not to a product.
+- `unpaid`, `receivables` and `payables` are of today, on all posted invoices. The summary below also takes off payments that are not matched with an invoice; the difference is `unallocated_payments`.
+- Stock is of today, valued at the average cost and rounded per balance. Moving stock between warehouses counts as in or out only when it crosses the branch asked for.
+- `not_sold`: products in stock without a posted sale in the last 90 days, `count` and `value` of all of them and the 10 of most value.
+- `profit` is built from the same journal rows as the [income statement](#accounting) and equals it for the same dates. `cost_of_goods` is account 5001.
+
+**Notes** are codes of limits that a page must show:
+
+| Code | Meaning |
+| --- | --- |
+| `no_product_profit` | Sales lines do not store their cost, so there is no profit per product |
+| `age_not_overdue` | Invoices have no due date: `ages` (`0_30`, `31_60`, `61_90`, `over_90`) are days since the invoice date, never "overdue" |
+| `company_expenses_excluded` | Expenses booked on the company, without a branch, are missing from the profit of a branch |
+| `ledger_dates` | Profit follows the ledger: a cancellation counts on the day it was made, so it can differ from the sales view |
+| `stock_now` | Stock is of today, whatever the period: values of earlier days are not kept |
+| `mixed_units` | Quantities add up different units of measure |
+| `no_reorder_points` | No product has a reorder point, so only products at zero are listed |
+
 ### `GET /api/branches/`
 
 Branches the user can work in: every branch of the company for a company-wide user, otherwise the user's own. Any company user.

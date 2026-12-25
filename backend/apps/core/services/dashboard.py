@@ -39,7 +39,7 @@ def _posted_total(model, user):
     return _sum(_scoped(model.objects.filter(status="posted"), user, "branch_id"), "total_amount")
 
 
-def _low_stock(balances):
+def low_stock(balances):
     return balances.exclude(reorder_point__isnull=True).filter(quantity__lte=F("reorder_point"))
 
 
@@ -56,7 +56,7 @@ def dashboard_summary(user):
         "inventory_quantity": _sum(balances, "quantity"),
         "customers_receivable": _receivable(user, total_sales),
         "suppliers_payable": _payable(user, total_purchases),
-        "low_stock_products": _low_stock(balances).count(),
+        "low_stock_products": low_stock(balances).count(),
     }
 
 
@@ -99,7 +99,7 @@ def _inventory_section(user):
     balances = _scoped(StockBalance.objects.all(), user, "warehouse__branch_id")
     return {
         "items": balances.aggregate(total=Count("product", distinct=True))["total"] or 0,
-        "low_stock_count": _low_stock(balances).count(),
+        "low_stock_count": low_stock(balances).count(),
         "out_of_stock_count": balances.filter(quantity__lte=0).count(),
     }
 
