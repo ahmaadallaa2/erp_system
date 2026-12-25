@@ -1,12 +1,12 @@
 # Ask Wethaq: page types compared with the API contract
 
-Compared on 2026-12-24: `src/pages/ask-wethaq/types.ts` (and the components that render it) with
-`docs/04-design/architecture.md` §5.2, §7.1 and §8, and the class diagram `class-contracts`.
-Neither side is changed here. The page keeps its stub until `POST /api/analytics/ask/` exists.
+Compared on 2026-12-24 with `docs/04-design/architecture.md` §5.2, §7.1 and §8, and the class diagram `class-contracts`.
 
-**Result.** The enums agree. The envelope does not: the page's view model needs data that §8 does not return, and §8
-returns one thing the page never shows, the explanation text. A mapper alone can close the group A items. Group B needs
-a decision, because the missing data exists only on the server and the page must not calculate or invent it.
+**Status on 2026-12-25.** The leader accepted **B1 to B10** as recommended. The page is built against the result, which is
+written in full in [The agreed reply](#the-agreed-reply): the types are in `src/pages/ask-wethaq/contract.ts`, and
+`mapper.ts` is the only place that reads them. A1 to A13 are done and the items of section C are gone from the page. The
+page calls `POST /api/analytics/ask/`; until the endpoint exists, its 404 shows "not available yet". Section E lists what
+came up while building and still needs an answer.
 
 ## Already equal
 
@@ -14,7 +14,9 @@ a decision, because the missing data exists only on the server and the page must
 - `VizIntent` (6 values), `VizMark` (5 values), `version`, `language`, `direction`, `title`, `source.tool_call_seq`.
 - Amounts as decimal strings in `viz.table.rows`.
 
-## A. Work for the page (no change to the contract)
+## A. Work for the page (no change to the contract): done
+
+The column "Page today" describes the page before this work.
 
 | # | Contract | Page today | Change |
 |---|---|---|---|
@@ -32,7 +34,7 @@ a decision, because the missing data exists only on the server and the page must
 | A12 | Provenance lists the tools and their resolved parameters (FR-23), and the time zone | `SourcesView` has neither | Add both to the sources panel |
 | A13 | Question of 1 to 1000 characters (FR-01) | No limit in the box | Add `maxLength` |
 
-## B. Decisions for the contract (before the agent is built)
+## B. Decisions for the contract: accepted by the leader, 2026-12-25
 
 | # | The page needs | §8 today | Recommendation |
 |---|---|---|---|
@@ -47,7 +49,7 @@ a decision, because the missing data exists only on the server and the page must
 | B9 | "Data updated at" | Not returned, although §13 says the demo shows "data as of" | Return `provenance.data_as_of` |
 | B10 | Status codes: no AIUser role, question too long, model not reachable | Not specified | 400 for an invalid question, 403 without the role, otherwise 200 with an `outcome`. The page shows "not available yet" only for a missing endpoint |
 
-## C. Remove from the page, or make optional
+## C. Removed from the page
 
 No tool returns these, so nothing should fill them in:
 
@@ -60,3 +62,66 @@ No tool returns these, so nothing should fill them in:
 
 - §11 describes `src/features/analytics/` and the route `/analytics`. The code is `src/pages/ask-wethaq/` and `/ask`.
 - The §8 example has `"end_date": "2026-11-30"` for a dataset whose "today" is 2026-11-15 (OI-20).
+- §8 needs the accepted points B1 to B10. The pull request that builds the endpoint updates it; until then the reply below is the agreed one.
+
+## E. Found while building the page (open, for the agent's pull request)
+
+| # | Point | What the page does until it is settled |
+|---|---|---|
+| E1 | A record parameter resolves to a UUID (`customer_id`), which says nothing to a reader. Send `{ "id": "…", "name": "…" }` in `provenance.tools[].params` | Shows the name when there is one, otherwise the id |
+| E2 | Facts carry `row_count` and `truncated`; the reply does not. A table cut at 200 rows would look complete | Shows the rows that came, and `top_n` when it is among the parameters |
+| E3 | `note = "branch_excludes_company_expenses"` (foundation §7.3) must reach the reader and has no field | Nothing. Only the explanation text can say it |
+| E4 | An unknown or foreign `conversation_id` must answer 400 with the field `conversation_id`, not 404: a 404 means that the service is not there | Drops the id on that 400, so the next question starts a new conversation |
+| E5 | The closed list of `reason_code` | Knows `write_request`, `permission_denied`, `no_data_scope`; for a failure `llm_unavailable`, `llm_model_missing`, `llm_timeout`, `tool_timeout`. Any other code gets a general message |
+
+## The agreed reply
+
+Request: `{ "question": "1 to 1000 characters", "conversation_id": "uuid, optional", "candidate_id": "uuid, optional" }`
+
+```json
+{
+  "turn_id": "uuid", "conversation_id": "uuid",
+  "outcome": "answered", "language": "ar",
+  "answer": "…", "explanation_source": "llm",
+  "viz": {
+    "version": "1", "intent": "comparison", "mark": "bar", "language": "ar", "direction": "rtl", "title": "…",
+    "x": { "field": "label", "type": "nominal", "title": "العميل" },
+    "y": { "field": "value", "type": "quantitative", "format": "currency", "unit": "SAR", "title": "الإيراد" },
+    "kpis": [ { "label": "…", "value": "1240000.00", "format": "currency", "unit": "SAR",
+                "delta": { "pct": "12.4", "polarity": "up_good", "label": "عن الشهر السابق" } } ],
+    "table": { "columns": [ { "field": "label", "title": "العميل" }, { "field": "value", "title": "الإيراد", "format": "currency" } ],
+               "rows": [ { "label": "…", "value": "940000.00" } ] },
+    "source": { "tool_call_seq": 1 }
+  },
+  "clarification": null,
+  "candidates": [ { "id": "uuid", "type": "customer", "code": "CUST-00014", "name": "…", "is_active": true } ],
+  "reason_code": null,
+  "document_count": 812,
+  "provenance": {
+    "tools": [ { "name": "sales_summary", "params": { "start_date": "2026-01-01", "end_date": "2026-11-15", "metric": "revenue", "group_by": "customer", "top_n": 10 } } ],
+    "data_source": "…", "currency": "SAR", "timezone": "Asia/Riyadh",
+    "period": { "start_date": "2026-01-01", "end_date": "2026-11-15" },
+    "scope": { "company": "…", "branch": null },
+    "data_as_of": "2026-11-15T09:30:00Z"
+  },
+  "timings_ms": { "total": 23110, "llm": 20480, "tools": 410 }
+}
+```
+
+- `format`: `currency`, `quantity`, `integer`, `decimal` or `percent`. Values are decimal strings; the page groups the digits and never rounds or adds them.
+- `polarity`: `up_good`, `down_good` or `neutral`. `delta` is left out when the server did not work one out.
+- `period: null` means the tool takes no period (stock balances are always the current ones). `start_date: null` means everything up to `end_date`. `scope.branch: null` means all branches. A field that is missing shows as "not stated".
+- `metric` and `group_by` are sent also when they are the defaults, because the page shows them with every answer.
+- `document_count: 0` shows "no data for this period" and no number, not even 0.00.
+- `answered` needs `viz.table`. A reply without it, or with an unknown `outcome`, shows as a failure.
+
+| Status | Page |
+|---|---|
+| 200 | The outcome |
+| 400 | "The server didn't accept this question", with its message |
+| 401 | The token is renewed once, then the sign-in page |
+| 403 | "Ask Wethaq isn't switched on for your account" |
+| 404 | "Not available yet" |
+| 429 | "Too many questions" |
+| 504, or no reply in 130 s | "The answer took too long" (the server's own limit is 120 s, NFR-07) |
+| Other, or no connection | A failure that can be tried again; the question is kept |

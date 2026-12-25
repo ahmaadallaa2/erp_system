@@ -105,9 +105,6 @@ const MODULES: NavModule[] = [
   },
 ];
 
-/** Every page address of the menu, without its parameters. */
-export const PAGE_PATHS: string[] = ["/settings", ...new Set(MODULES.flatMap((m) => m.items.map((l) => l.href.split("?")[0])))];
-
 /** The modules and links this user may open. A module without links is not shown. */
 export function modulesFor(user: SessionUser | undefined): NavModule[] {
   const allowed = (l: NavLeaf) => canOpen(user, l.page) && (l.needs ?? []).every((need) => (typeof need === "string" ? can(user, need) : need.some((one) => can(user, one))));

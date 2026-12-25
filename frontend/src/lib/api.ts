@@ -84,7 +84,7 @@ function signInAgain(): never {
  * The token lives an hour. An expired one is renewed once and the call repeated, so nobody loses a half-written
  * invoice; when it cannot be renewed the session is cleared and the user is sent to sign in again.
  */
-export async function apiRequest<T>(path: string, access: string, init: { method?: string; body?: unknown } = {}): Promise<T> {
+export async function apiRequest<T>(path: string, access: string, init: { method?: string; body?: unknown; signal?: AbortSignal } = {}): Promise<T> {
   const hasBody = init.body !== undefined;
   const send = (token: string) =>
     fetch(API_BASE + path, {
@@ -95,6 +95,7 @@ export async function apiRequest<T>(path: string, access: string, init: { method
         ...(hasBody ? { "Content-Type": "application/json" } : {}),
       },
       body: hasBody ? JSON.stringify(init.body) : undefined,
+      signal: init.signal,
     });
 
   const session = getSession();

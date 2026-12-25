@@ -39,7 +39,7 @@ Not connected:
 
 | Page | Status | Why |
 |---|---|---|
-| Ask Wethaq `/ask` | Stub (`src/pages/ask-wethaq/api.ts`) that always fails by design | The `analytics_agent` backend app does not exist yet |
+| Ask Wethaq `/ask` | Calls `POST /api/analytics/ask/` and says "not available yet" on its 404 | The `analytics_agent` backend app does not exist yet |
 
 Shared pieces:
 - `src/lib/api.ts`: one API client, bearer token, 401 clears the session and goes to `/login`.
@@ -87,7 +87,7 @@ Ordered by impact.
 ## 5. Not connected or not verified yet
 
 Not connected:
-- Ask Wethaq (stub).
+- Ask Wethaq (built against the contract, no endpoint yet).
 
 Not verified:
 - A successful purchase post. It needs a purchase invoice with a line, a warehouse with stock and the accounting setup. The post dialog's lines for purchases were checked against the API response only (no purchase drafts in the test data).
