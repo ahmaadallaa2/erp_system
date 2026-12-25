@@ -18,6 +18,7 @@ export function Sidebar({ session, active, onActive }: { session: Session; activ
   const { pathname } = useLocation();
   const [open, setOpen] = useState(false);
   const menuRef = useRef<HTMLButtonElement>(null);
+  const navRef = useRef<HTMLElement>(null);
   const user = session.user ?? {};
   const groups = NAV_GROUPS.map((g) => ({ ...g, items: g.items.filter((it) => canOpen(session.user, it.id)) })).filter((g) => g.items.length > 0);
   const name = user.name || user.full_name || user.email || "—";
@@ -25,7 +26,11 @@ export function Sidebar({ session, active, onActive }: { session: Session; activ
   const work = (user.roles ?? []).filter((r) => !r.startsWith("AI")).map((r) => t("roles." + r));
   const role = user.user_type === "employee" && work.length ? work.join(t("ui.comma")) : user.user_type ? t("role." + user.user_type) : "";
 
-  useEffect(() => setOpen(false), [pathname]);
+  useEffect(() => {
+    setOpen(false);
+    // The menu may be longer than the screen: the open page's item is always in sight.
+    navRef.current?.querySelector('[aria-current="page"]')?.scrollIntoView({ block: "nearest" });
+  }, [pathname]);
 
   const signOut = () => {
     clearSession();
@@ -53,7 +58,7 @@ export function Sidebar({ session, active, onActive }: { session: Session; activ
         {t("nav.menu")}
       </button>
 
-      <nav className="nav" id="main-nav" aria-label={t("nav.main")}>
+      <nav ref={navRef} className="nav" id="main-nav" aria-label={t("nav.main")}>
         {groups.map((g) => (
           <div className="nav-group" key={g.titleKey}>
             <p className="nav-group__title">{t(g.titleKey)}</p>

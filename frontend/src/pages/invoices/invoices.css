@@ -212,6 +212,7 @@
 
 
 .status {
+  white-space: nowrap;
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -223,6 +224,7 @@
   line-height: 18px;
   font-weight: 600;
 }
+.status svg { flex: none; }
 .status--posted { background: var(--color-mint-strong); color: var(--color-green); }
 .status--draft { border-color: var(--color-border-control); color: var(--color-text-muted); font-weight: 500; }
 

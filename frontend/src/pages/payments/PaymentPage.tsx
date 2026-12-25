@@ -78,6 +78,7 @@ function Voucher({ session, payment, reload }: { session: Session; payment: Paym
           <div><dt>{t("pay.method")}</dt><dd>{t("pay.m." + payment.payment_method)}</dd></div>
           <div><dt>{t(payment.payment_type === "inbound" ? "pay.account.in" : "pay.account.out")}</dt><dd><bdi>{payment.account_name}</bdi></dd></div>
           {payment.reference && <div><dt>{t("pay.reference")}</dt><dd><bdi>{payment.reference}</bdi></dd></div>}
+          {payment.journal_entry_id && can(session.user, "accounting.journal_entry.view") && <div><dt>{t("je.entry")}</dt><dd><Link className="ref-link" to={"/journal/" + payment.journal_entry_id}>{t("sales.toast.entry")}</Link></dd></div>}
           {payment.posted_at && <div><dt>{t("doc.postedOn")}</dt><dd>{momentText(payment.posted_at, lang)}</dd></div>}
         </dl>
         {payment.notes && <><h2 className="fld__label detail__notes">{t("ui.notes")}</h2><p className="doc-notes" dir="auto">{payment.notes}</p></>}

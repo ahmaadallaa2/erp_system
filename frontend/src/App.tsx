@@ -13,6 +13,10 @@ import { SalesPage } from "./pages/sales/SalesPage";
 import { PurchasesPage } from "./pages/purchases/PurchasesPage";
 import { InvoiceFormPage } from "./pages/invoices/InvoiceFormPage";
 import { InvoicePage } from "./pages/invoices/InvoicePage";
+import { AccountsPage } from "./pages/accounts/AccountsPage";
+import { EntryPage } from "./pages/journal/EntryPage";
+import { JournalPage } from "./pages/journal/JournalPage";
+import { ProfilePage } from "./pages/profile/ProfilePage";
 import { PaymentFormPage } from "./pages/payments/PaymentFormPage";
 import { PaymentPage } from "./pages/payments/PaymentPage";
 import { PaymentsPage } from "./pages/payments/PaymentsPage";
@@ -90,6 +94,10 @@ const router = createBrowserRouter(
       <Route path="/products" element={page("products", (s) => <ProductsPage session={s} />)} />
       <Route path="/warehouses" element={page("warehouses", (s) => <WarehousesPage session={s} />)} />
       <Route path="/accounting" element={page("accounting", (s) => <AccountingPage session={s} />)} />
+      <Route path="/journal" element={page("journal", (s) => <JournalPage session={s} />)} />
+      <Route path="/journal/:id" element={page("journal", (s) => <EntryPage session={s} />)} />
+      <Route path="/accounts" element={page("accounts", (s) => <AccountsPage session={s} />)} />
+      <Route path="/profile" element={page("profile", (s) => <ProfilePage session={s} />)} />
       <Route path="/settings/:section?" element={page("settings", (s) => <SettingsPage session={s} />)} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Route>

@@ -36,6 +36,9 @@ Sign-in and the Sales list need the backend running, `http://localhost:5173` all
 | `/partners` | Customers and suppliers: list, create, edit, delete | Backend | `src/pages/partners/` |
 | `/products` | Products and units: list, create, edit, delete | Backend | `src/pages/products/` |
 | `/warehouses` | Warehouses: list, create, edit, delete | Backend | `src/pages/warehouses/` |
+| `/journal`, `/journal/:id` | Journal entries, read only, linked to their document | Backend | `src/pages/journal/` |
+| `/accounts` | Chart of accounts, read only | Backend | `src/pages/accounts/` |
+| `/profile` | The signed-in user: roles, own name and phone, password | Backend | `src/pages/profile/` |
 | `/settings/users`, `/branches`, `/company`, `/categories` | Users and roles, branches, company details, product categories | Backend | `src/pages/settings/` |
 | `/accounting` | Accounting reports (trial balance, income statement, balance sheet, general ledger) | Backend | `src/pages/accounting/` |
 
@@ -91,6 +94,10 @@ frontend/
 - **Accessibility.** Each page has a skip link, one `h1`, a live region that announces results, and a visible focus ring. Tabs use `TabList` (tab pattern with arrow keys); filters use `Select` (listbox with Escape, arrows, type-ahead).
 - **TypeScript is strict** (`noUnusedLocals`, `noUnusedParameters`).
 
+## Printing
+
+"Print" on an invoice puts `PrintInvoice` on the page only while the print dialog is open; `print.css` hides everything else on paper. The sheet is not a tax invoice: the ERP has no VAT. Tax number and commercial record print only for the roles that read the company details.
+
 ## Backend calls
 
 All calls go through `src/lib/api.ts` (`api.get`, `post`, `patch`, `del`), which adds the bearer token. The token lives an hour: an expired one is renewed once with the refresh token and the call is repeated. Only when that is refused is the session cleared and the user sent to `/login`. The permissions are read again (`/auth/me/`) each time the app opens. Large lists are read one page at a time with `apiPage` (`src/lib/paged.ts`): the server searches, filters, sorts and counts, so a page never loads a whole list.
@@ -134,6 +141,8 @@ Language is stored in `localStorage["wethaq.lang"]`.
 - **Dashboard charts.** The page shows only what the API returns. Monthly series, segments, a P&L and top debtors need new reporting endpoints.
 - **Ask Wethaq API.** `src/pages/ask-wethaq/api.ts` is a stub that always fails, because the `analytics_agent` backend app does not exist yet. The page shows its failed state; it never invents numbers. Differences between the page and the agreed contract: [docs/ask-api-contract.md](docs/ask-api-contract.md).
 - Live updates (polling).
+- **Password reset by email.** There is no endpoint; an admin sets a new password in Settings, and users change their own in `/profile`.
+- Fiscal years, number sequences, system settings, the chart of accounts, manual journal entries and the company logo stay in the Django admin.
 - **Mobile layouts** of the accounting reports: their tables scroll sideways.
 
 ## Legacy static pages

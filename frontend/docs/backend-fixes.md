@@ -20,6 +20,17 @@ Order is by impact.
 
 F-20 (two inventory reports returned the whole company to a user without a branch) is fixed by #32.
 
+**Found while building the document pages (FE-S2, 2026-12-24)**. 10, 11 and 15 were reproduced on a copy of `wethaq-syn-v1`; the others come from reading the API:
+
+| # | Request |
+|---|---|
+| 10 | **Shipping and clearance are often refused.** `PurchaseService` needs the landed cost of one unit to have two decimals exactly: 10 SAR of shipping over 10 and 3 units cannot be posted ("landed costs cannot be allocated exactly"). Fix: keep a rounding difference, or store unit costs with four decimals. Needs a decision, because it changes costing |
+| 11 | A posted stock transaction has no cancel, and posting one creates no journal entry, so stock value and account 1004 drift apart |
+| 12 | A document is saved in several calls (header, then each line). One endpoint that takes the header with its lines would make it one step that either works or does not |
+| 13 | Company details (tax number, commercial record, address) are readable by CompanyAdmin and Auditor only, so an invoice printed by sales shows the company and branch names without them. Needs a decision on the access rule |
+| 14 | `posted_by` and `cancelled_by` are ids; only user administrators can turn them into names |
+| 15 | A partner, product or warehouse that has a balance can be deleted (`204`). The page advises making it inactive instead |
+
 ## 1. Invoice numbers repeat across branches (reviewed)
 
 - `sales/models/sales_invoice.py` (sequence key `sinv_branch_<branch>`, constraint `unique_sales_invoice_number_per_branch`) and `purchases/models/purchase_invoice.py` (same pattern). Every branch starts at `SINV-00001` / `PINV-00001`.

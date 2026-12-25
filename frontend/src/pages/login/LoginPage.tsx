@@ -134,7 +134,6 @@ export function LoginPage() {
               <div className="login-field">
                 <div className="login-field__head">
                   <label className="login-field__label" htmlFor="password">{t("login.password")}</label>
-                  <span className="login-link" aria-disabled="true">{t("login.forgot")}</span>
                 </div>
                 <div className="login-input" data-invalid={passwordError ? "true" : undefined}>
                   <input

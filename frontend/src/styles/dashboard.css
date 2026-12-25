@@ -49,6 +49,13 @@ body { background: var(--color-page); }
 .navitem[aria-current="page"]:hover { background: var(--color-white); }
 .navitem[aria-current="page"] { background: var(--color-white); color: var(--color-ink); font-weight: 700; }
 .navitem:focus-visible { outline-color: var(--color-white); outline-offset: -2px; }
+/* On a laptop screen the whole menu fits without scrolling, or nearly. */
+@media (min-width: 1101px) and (max-height: 960px) {
+  .sidebar { gap: 14px; padding-block: 16px; }
+  .nav { gap: 8px; }
+  .nav-group__title { padding-block-end: 2px; }
+  .navitem { min-block-size: 36px; }
+}
 .navitem[aria-disabled="true"] { opacity: 0.55; cursor: default; }
 .navitem[aria-disabled="true"]:hover { background: transparent; }
 

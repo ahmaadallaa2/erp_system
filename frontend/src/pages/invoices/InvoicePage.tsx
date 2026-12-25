@@ -21,6 +21,7 @@ import { isoDateText } from "./lib/data";
 import { SIDE, invoicePath, loadInvoice, type InvoiceDetail } from "./lib/invoice";
 import type { InvoiceKind } from "./lib/kind";
 import { InvoicePayments } from "./components/InvoicePayments";
+import { PrintInvoice, loadPrintData, type PrintData } from "./components/PrintInvoice";
 
 /** One invoice: what it says, how much is paid, and the next steps the user may take. */
 export function InvoicePage({ session, kind }: { session: Session; kind: InvoiceKind }) {
@@ -50,6 +51,19 @@ function Invoice({ session, kind, invoice, reload }: { session: Session; kind: I
   // "Save and post" in the form comes here with the question already open.
   const [open, setOpen] = useState<"post" | "cancel" | "delete" | null>(() => (canPost && (location.state as { post?: boolean } | null)?.post ? "post" : null));
   const path = invoicePath(kind, invoice.id);
+  const [sheet, setSheet] = useState<PrintData | null>(null);
+  const [preparing, setPreparing] = useState(false);
+  const print = async () => {
+    if (preparing) return;
+    setPreparing(true);
+    try {
+      setSheet(await loadPrintData(session, invoice));
+    } catch (e) {
+      toast(errorText(t, e));
+    }
+    setPreparing(false);
+  };
+  const printed = useCallback(() => setSheet(null), []);
   const due = toCents(invoice.due);
 
   const close = () => {
@@ -70,6 +84,7 @@ function Invoice({ session, kind, invoice, reload }: { session: Session; kind: I
           {posted && due > 0n && can(session.user, "accounting.payment.create") && (
             <Link className="btn btn--primary" to={`/payments/new?invoice=${invoice.id}&kind=${kind}`}>{t(`doc.pay.${kind}`)}</Link>
           )}
+          <button type="button" className="btn btn--outline" aria-disabled={preparing || undefined} onClick={() => void print()}>{t(preparing ? "ui.working" : "print.button")}</button>
           {draft && may("edit") && <Link className="btn btn--outline" to={`${nav}/${invoice.id}/edit`}>{t("ui.edit")}</Link>}
           {draft && may("delete") && <button type="button" className="btn btn--outline btn--outline-danger" onClick={() => setOpen("delete")}>{t("ui.delete")}</button>}
           {posted && may("cancel") && <button type="button" className="btn btn--outline btn--outline-danger" onClick={() => setOpen("cancel")}>{t("doc.cancel")}</button>}
@@ -91,6 +106,7 @@ function Invoice({ session, kind, invoice, reload }: { session: Session; kind: I
           <div><dt>{t("ui.branch")}</dt><dd><bdi>{invoice.branch.name}</bdi></dd></div>
           <div><dt>{t(kind === "purchases" ? "doc.warehouse.in" : "doc.warehouse.out")}</dt><dd>{invoice.warehouse ? <bdi>{invoice.warehouse.name}</bdi> : t("doc.warehouse.notSet")}</dd></div>
           {invoice.supplierNumber && <div><dt>{t("doc.supplierNumber")}</dt><dd><bdi>{invoice.supplierNumber}</bdi></dd></div>}
+          {invoice.entry && can(session.user, "accounting.journal_entry.view") && <div><dt>{t("je.entry")}</dt><dd><Link className="ref-link" to={"/journal/" + invoice.entry}>{t("sales.toast.entry")}</Link></dd></div>}
           {invoice.postedAt && <div><dt>{t("doc.postedOn")}</dt><dd>{momentText(invoice.postedAt, lang)}</dd></div>}
         </dl>
       </div>
@@ -113,6 +129,8 @@ function Invoice({ session, kind, invoice, reload }: { session: Session; kind: I
       </div>
 
       {posted && can(session.user, "accounting.payment.view") && <InvoicePayments invoiceId={invoice.id} />}
+
+      {sheet && <PrintInvoice kind={kind} invoice={invoice} data={sheet} onDone={printed} />}
 
       {open === "post" && (
         <ConfirmDialog

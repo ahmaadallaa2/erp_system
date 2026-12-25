@@ -12,7 +12,7 @@ export interface Column<T> {
   key: string;
   header: string;
   cell: (row: T) => ReactNode;
-  /** Width on a wide screen; columns without one share the rest. */
+  /** Width in px on a 1440 px screen; narrower screens shrink all columns alike. A column without one gets 260. */
   width?: number;
   /** An amount or a quantity: aligned to the end. */
   end?: boolean;
@@ -47,6 +47,8 @@ interface Props<T> {
 }
 
 const SKELETON_ROWS = 8;
+const FREE_WIDTH = 260;
+const ACTIONS_WIDTH = 110;
 
 /**
  * A list with its loading, empty, no-result, error and no-access states and its pager. The first column names the row.
@@ -80,6 +82,8 @@ export function DataTable<T>(p: Props<T>) {
       <StateCard icon={<DocIcon />} title={p.empty.title} body={p.empty.body} action={p.empty.action ?? null} />
     );
 
+  const whole = p.columns.reduce((sum, c) => sum + (c.width ?? FREE_WIDTH), p.actions ? ACTIONS_WIDTH : 0);
+  const share = (width: number) => `${(width / whole) * 100}%`;
   const showing = loading ? "" : t("ui.showing", { from, to, total: p.total });
   const cls = (c: Column<T>, i: number) => [i === 0 ? "cell-main" : "", c.end ? "num-col" : "", c.text ? "cell-bidi" : ""].filter(Boolean).join(" ") || undefined;
 
@@ -89,8 +93,8 @@ export function DataTable<T>(p: Props<T>) {
       <div className="invoice-table data-table" aria-busy={loading || p.updating || undefined}>
         <table aria-label={p.label}>
           <colgroup>
-            {p.columns.map((c) => <col key={c.key} style={c.width ? { inlineSize: c.width } : undefined} />)}
-            {p.actions && <col className="col-actions" />}
+            {p.columns.map((c) => <col key={c.key} style={{ inlineSize: share(c.width ?? FREE_WIDTH) }} />)}
+            {p.actions && <col style={{ inlineSize: share(ACTIONS_WIDTH) }} />}
           </colgroup>
           <thead>
             <tr>
