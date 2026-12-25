@@ -1,0 +1,484 @@
+{
+  "environment": {
+    "ollama_version": "0.40.19",
+    "model": "qwen3:8b",
+    "model_digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
+    "options": {
+      "temperature": 0,
+      "seed": 42,
+      "num_ctx": 8192,
+      "num_predict": 512
+    },
+    "think": false,
+    "stream": false
+  },
+  "schema": {
+    "$defs": {
+      "ExplicitPeriod": {
+        "additionalProperties": false,
+        "properties": {
+          "start_date": {
+            "format": "date",
+            "type": "string"
+          },
+          "end_date": {
+            "format": "date",
+            "type": "string"
+          }
+        },
+        "required": [
+          "start_date",
+          "end_date"
+        ],
+        "type": "object"
+      },
+      "IdRef": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      },
+      "IncomeStatementCall": {
+        "additionalProperties": false,
+        "properties": {
+          "tool": {
+            "const": "income_statement",
+            "type": "string"
+          },
+          "params": {
+            "$ref": "#/$defs/IncomeStatementParams"
+          }
+        },
+        "required": [
+          "tool",
+          "params"
+        ],
+        "type": "object"
+      },
+      "IncomeStatementParams": {
+        "additionalProperties": false,
+        "properties": {
+          "period": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/SimplePeriod"
+              },
+              {
+                "$ref": "#/$defs/LastNDays"
+              },
+              {
+                "$ref": "#/$defs/MonthPeriod"
+              },
+              {
+                "$ref": "#/$defs/ExplicitPeriod"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "period"
+        ]
+      },
+      "LastNDays": {
+        "additionalProperties": false,
+        "properties": {
+          "relative": {
+            "const": "last_n_days",
+            "type": "string"
+          },
+          "n": {
+            "maximum": 366,
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "relative",
+          "n"
+        ],
+        "type": "object"
+      },
+      "LookupEntityCall": {
+        "additionalProperties": false,
+        "properties": {
+          "tool": {
+            "const": "lookup_entity",
+            "type": "string"
+          },
+          "params": {
+            "$ref": "#/$defs/LookupEntityParams"
+          }
+        },
+        "required": [
+          "tool",
+          "params"
+        ],
+        "type": "object"
+      },
+      "LookupEntityParams": {
+        "additionalProperties": false,
+        "properties": {
+          "entity_type": {
+            "enum": [
+              "product",
+              "customer",
+              "supplier",
+              "warehouse",
+              "account"
+            ],
+            "type": "string"
+          },
+          "query": {
+            "maxLength": 100,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "entity_type",
+          "query"
+        ],
+        "type": "object"
+      },
+      "MonthPeriod": {
+        "additionalProperties": false,
+        "properties": {
+          "relative": {
+            "const": "month",
+            "type": "string"
+          },
+          "month": {
+            "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "relative",
+          "month"
+        ],
+        "type": "object"
+      },
+      "NameRef": {
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "maxLength": 100,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "type": "object"
+      },
+      "SalesSummaryCall": {
+        "additionalProperties": false,
+        "properties": {
+          "tool": {
+            "const": "sales_summary",
+            "type": "string"
+          },
+          "params": {
+            "$ref": "#/$defs/SalesSummaryParams"
+          }
+        },
+        "required": [
+          "tool",
+          "params"
+        ],
+        "type": "object"
+      },
+      "SalesSummaryParams": {
+        "additionalProperties": false,
+        "properties": {
+          "period": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/SimplePeriod"
+              },
+              {
+                "$ref": "#/$defs/LastNDays"
+              },
+              {
+                "$ref": "#/$defs/MonthPeriod"
+              },
+              {
+                "$ref": "#/$defs/ExplicitPeriod"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "metric": {
+            "enum": [
+              "revenue",
+              "quantity",
+              "invoice_count"
+            ],
+            "type": "string"
+          },
+          "group_by": {
+            "enum": [
+              "none",
+              "month",
+              "customer",
+              "product",
+              "category",
+              "branch"
+            ],
+            "type": "string"
+          },
+          "customer_id": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/NameRef"
+              },
+              {
+                "$ref": "#/$defs/IdRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "product_id": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/NameRef"
+              },
+              {
+                "$ref": "#/$defs/IdRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "top_n": {
+            "anyOf": [
+              {
+                "maximum": 50,
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "period",
+          "metric",
+          "group_by",
+          "customer_id",
+          "product_id",
+          "top_n"
+        ]
+      },
+      "SimplePeriod": {
+        "additionalProperties": false,
+        "properties": {
+          "relative": {
+            "enum": [
+              "today",
+              "yesterday",
+              "this_month",
+              "this_quarter",
+              "this_year",
+              "last_month",
+              "last_quarter",
+              "last_year"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "relative"
+        ],
+        "type": "object"
+      },
+      "WarehouseBalancesCall": {
+        "additionalProperties": false,
+        "properties": {
+          "tool": {
+            "const": "warehouse_balances",
+            "type": "string"
+          },
+          "params": {
+            "$ref": "#/$defs/WarehouseBalancesParams"
+          }
+        },
+        "required": [
+          "tool",
+          "params"
+        ],
+        "type": "object"
+      },
+      "WarehouseBalancesParams": {
+        "additionalProperties": false,
+        "properties": {
+          "warehouse_id": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/NameRef"
+              },
+              {
+                "$ref": "#/$defs/IdRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "product_id": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/NameRef"
+              },
+              {
+                "$ref": "#/$defs/IdRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "low_stock": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "warehouse_id",
+          "product_id",
+          "low_stock"
+        ]
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "action": {
+        "enum": [
+          "call_tools",
+          "clarify",
+          "refuse",
+          "not_available",
+          "answer"
+        ],
+        "type": "string"
+      },
+      "intent": {
+        "enum": [
+          "kpi",
+          "trend",
+          "comparison",
+          "composition",
+          "distribution",
+          "table"
+        ],
+        "type": "string"
+      },
+      "tool_calls": {
+        "items": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/LookupEntityCall"
+            },
+            {
+              "$ref": "#/$defs/SalesSummaryCall"
+            },
+            {
+              "$ref": "#/$defs/IncomeStatementCall"
+            },
+            {
+              "$ref": "#/$defs/WarehouseBalancesCall"
+            }
+          ]
+        },
+        "maxItems": 3,
+        "type": "array"
+      },
+      "final": {
+        "type": "boolean"
+      },
+      "clarification": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "reason_code": {
+        "anyOf": [
+          {
+            "enum": [
+              "missing_period",
+              "ambiguous_entity",
+              "unknown_metric",
+              "write_request",
+              "out_of_scope"
+            ],
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      }
+    },
+    "required": [
+      "action",
+      "intent",
+      "tool_calls",
+      "final",
+      "clarification",
+      "reason_code"
+    ],
+    "type": "object"
+  },
+  "cases": {
+    "free_text": {
+      "request": "Reply with the single word hello. Do not use JSON.",
+      "http_status": 200,
+      "wall_s": 9.353,
+      "body": "{\"model\":\"qwen3:8b\",\"created_at\":\"2026-12-25T15:24:36.552356931Z\",\"message\":{\"role\":\"assistant\",\"content\":\"{\\\"action\\\": \\\"not_available\\\", \\\"intent\\\": \\\"distribution\\\", \\\"tool_calls\\\": [],\\\"final\\\": true,\\\"clarification\\\": \\\"I cannot reply with the single word 'hello' as requested. Please provide a different instruction.\\\",\\\"reason_code\\\": \\\"unknown_metric\\\"}\"},\"done\":true,\"done_reason\":\"stop\",\"total_duration\":9954596155,\"load_duration\":7339116337,\"prompt_eval_count\":28,\"prompt_eval_cached_count\":0,\"prompt_eval_duration\":346012000,\"eval_count\":66,\"eval_duration\":2264836000}"
+    },
+    "wrong_params_for_tool": {
+      "request": "Copy this JSON exactly, character by character, and return nothing else:\n{\"action\": \"call_tools\", \"intent\": \"kpi\", \"tool_calls\": [{\"tool\": \"income_statement\", \"params\": {\"warehouse_id\": null, \"low_stock\": true}}], \"final\": true, \"clarification\": null, \"reason_code\": null}",
+      "http_status": 200,
+      "wall_s": 1.522,
+      "body": "{\"model\":\"qwen3:8b\",\"created_at\":\"2026-12-25T15:24:36.177612693Z\",\"message\":{\"role\":\"assistant\",\"content\":\"{\\\"action\\\": \\\"call_tools\\\", \\\"intent\\\": \\\"kpi\\\", \\\"tool_calls\\\": [{\\\"tool\\\": \\\"income_statement\\\", \\\"params\\\": {\\\"period\\\": null}}], \\\"final\\\": true, \\\"clarification\\\": null, \\\"reason_code\\\": null}\"},\"done\":true,\"done_reason\":\"stop\",\"total_duration\":1603487064,\"load_duration\":2243202,\"prompt_eval_count\":88,\"prompt_eval_cached_count\":3,\"prompt_eval_duration\":76220000,\"eval_count\":54,\"eval_duration\":1512517000}"
+    },
+    "values_outside_schema": {
+      "request": "Copy this JSON exactly, character by character, and return nothing else:\n{\"action\": \"call_tools\", \"intent\": \"kpi\", \"tool_calls\": [{\"tool\": \"sales_summary\", \"params\": {\"period\": {\"relative\": \"month\", \"month\": \"March 2026\"}, \"metric\": \"profit\", \"group_by\": \"salesman\", \"customer_id\": null, \"product_id\": null, \"top_n\": 500}}], \"final\": true, \"clarification\": null, \"reason_code\": null}",
+      "http_status": 200,
+      "wall_s": 2.794,
+      "body": "{\"model\":\"qwen3:8b\",\"created_at\":\"2026-12-25T15:24:39.156114057Z\",\"message\":{\"role\":\"assistant\",\"content\":\"{\\\"action\\\": \\\"call_tools\\\", \\\"intent\\\": \\\"kpi\\\", \\\"tool_calls\\\": [{\\\"tool\\\": \\\"sales_summary\\\", \\\"params\\\": {\\\"period\\\": {\\\"relative\\\": \\\"month\\\", \\\"month\\\": \\\"3202-03\\\"}, \\\"metric\\\": \\\"revenue\\\", \\\"group_by\\\": \\\"product\\\", \\\"customer_id\\\": null, \\\"product_id\\\": null, \\\"top_n\\\": 50}}], \\\"final\\\": true, \\\"clarification\\\": null, \\\"reason_code\\\": null}\"},\"done\":true,\"done_reason\":\"stop\",\"total_duration\":2957451871,\"load_duration\":1397303,\"prompt_eval_count\":131,\"prompt_eval_cached_count\":39,\"prompt_eval_duration\":82068000,\"eval_count\":102,\"eval_duration\":2854224000}"
+    }
+  }
+}
