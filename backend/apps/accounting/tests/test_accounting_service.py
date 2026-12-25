@@ -1,5 +1,6 @@
 from decimal import Decimal
 
+from django.core.exceptions import ValidationError
 from django.test import TestCase
 
 from apps.core.models.company import Company, Branch
@@ -10,6 +11,7 @@ from apps.purchases.models.purchase_invoice import PurchaseInvoice
 from apps.purchases.models.purchase_invoice_item import PurchaseInvoiceItem
 from apps.sales.models.sales_invoice import SalesInvoice
 from apps.sales.models.sales_invoice_item import SalesInvoiceItem
+from apps.accounting.models import Account, JournalEntry
 from apps.accounting.services.accounting_service import AccountingService
 
 
@@ -201,3 +203,68 @@ class AccountingServiceTestCase(TestCase):
         self.assertEqual(inventory_line.debit, Decimal("230.00"))
         self.assertEqual(payable_line.credit, Decimal("230.00"))
         self.assertEqual(payable_line.partner, self.supplier)
+
+    def _purchase_invoice(self, shipping="0.01"):
+        invoice = PurchaseInvoice.objects.create(
+            company=self.company,
+            branch=self.branch,
+            supplier=self.supplier,
+            warehouse=self.warehouse,
+            status="draft",
+            shipping_cost=Decimal(shipping),
+        )
+        PurchaseInvoiceItem.objects.create(
+            invoice=invoice,
+            product=self.product,
+            quantity=Decimal("3.00"),
+            unit_price=Decimal("10.00"),
+        )
+        invoice.refresh_from_db()
+        return invoice
+
+    def test_purchase_entry_debits_a_positive_rounding_difference_to_5003(self):
+        invoice = self._purchase_invoice()
+
+        entry = AccountingService.create_purchase_invoice_entry(invoice, inventory_amount=Decimal("30.00"))
+
+        lines = {item.account.code: item for item in entry.items.select_related("account")}
+        self.assertEqual(sorted(lines), ["1004", "2001", "5003"])
+        self.assertEqual(lines["1004"].debit, Decimal("30.00"))
+        self.assertEqual(lines["5003"].debit, Decimal("0.01"))
+        self.assertEqual(lines["5003"].credit, Decimal("0.00"))
+        self.assertIsNone(lines["5003"].partner)
+        self.assertEqual(lines["2001"].credit, Decimal("30.01"))
+        self.assertEqual(entry.total_debit, entry.total_credit)
+
+    def test_purchase_entry_credits_a_negative_rounding_difference_to_5003(self):
+        invoice = self._purchase_invoice()
+
+        entry = AccountingService.create_purchase_invoice_entry(invoice, inventory_amount=Decimal("30.02"))
+
+        lines = {item.account.code: item for item in entry.items.select_related("account")}
+        self.assertEqual(lines["1004"].debit, Decimal("30.02"))
+        self.assertEqual(lines["5003"].credit, Decimal("0.01"))
+        self.assertEqual(lines["5003"].debit, Decimal("0.00"))
+        self.assertEqual(lines["2001"].credit, Decimal("30.01"))
+        self.assertEqual(entry.total_debit, entry.total_credit)
+
+    def test_purchase_entry_refuses_a_difference_when_5003_is_not_postable(self):
+        Account.objects.filter(company=self.company, code="5003").update(is_postable=False)
+        invoice = self._purchase_invoice()
+
+        with self.assertRaisesMessage(
+            ValidationError,
+            "Account 5003 (Purchase Expenses) is missing or not postable; "
+            "it receives landed-cost rounding differences.",
+        ):
+            AccountingService.create_purchase_invoice_entry(invoice, inventory_amount=Decimal("30.00"))
+
+        self.assertFalse(JournalEntry.objects.filter(company=self.company).exists())
+
+    def test_purchase_entry_without_a_difference_does_not_need_5003(self):
+        Account.objects.filter(company=self.company, code="5003").update(is_deleted=True)
+        invoice = self._purchase_invoice()
+
+        entry = AccountingService.create_purchase_invoice_entry(invoice, inventory_amount=Decimal("30.01"))
+
+        self.assertEqual(entry.items.count(), 2)

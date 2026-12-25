@@ -1,4 +1,4 @@
-from decimal import Decimal, ROUND_HALF_UP
+from decimal import Decimal, ROUND_DOWN, ROUND_HALF_UP
 
 from django.db import transaction
 from django.utils import timezone
@@ -32,14 +32,32 @@ class PurchaseService:
 
         invoice.total_amount = PurchaseService._calculate_invoice_total(items, invoice)
         invoice.save(update_fields=['total_amount', 'updated_at'])
+
+        extra_cost = (invoice.shipping_cost or Decimal("0.00")) + (invoice.clearance_cost or Decimal("0.00"))
+        if extra_cost < Decimal("0.00"):
+            raise ValueError("Shipping and clearance cannot be negative in total.")
+        line_sum = sum((item.line_total or Decimal("0.00") for item in items), Decimal("0.00"))
+        if extra_cost > Decimal("0.00") and line_sum <= Decimal("0.00"):
+            raise ValueError("Shipping and clearance cannot be allocated: the invoice lines have no value.")
+
+        # A stable order, never the random UUID (F-18): the largest line comes
+        # last and takes the allocation remainder, so a cheap line cannot be
+        # pushed to a negative unit cost.
+        items.sort(key=PurchaseService._allocation_order)
         allocated_unit_costs = PurchaseService._allocated_unit_costs(items, invoice.total_amount)
-        allocated_stock_value = PurchaseService._stock_value_from_allocated_costs(
+        stock_value = PurchaseService._stock_value_from_allocated_costs(
             items,
             allocated_unit_costs,
         )
-        if allocated_stock_value != invoice.total_amount:
+
+        # Two-decimal unit costs leave a rounding difference that is booked to
+        # 5003 (F-05). It cannot exceed half a cent per unit (at least one per
+        # line) plus half a cent for the total; anything larger is not rounding.
+        rounding_difference = invoice.total_amount - stock_value
+        rounding_limit = PurchaseService._rounding_limit(items)
+        if abs(rounding_difference) > rounding_limit:
             raise ValueError(
-                "Purchase landed costs cannot be allocated exactly with two-decimal unit costs."
+                f"Landed-cost rounding difference {rounding_difference} exceeds the limit {rounding_limit}."
             )
 
         # =====================================
@@ -74,7 +92,10 @@ class PurchaseService:
         # =====================================
         # 4. تحديث حالة الفاتورة
         # =====================================
-        journal_entry = AccountingService.create_purchase_invoice_entry(invoice)
+        journal_entry = AccountingService.create_purchase_invoice_entry(
+            invoice,
+            inventory_amount=stock_value,
+        )
         invoice.journal_entry = journal_entry
         invoice.status = 'posted'
         invoice.posted_by = user
@@ -101,6 +122,21 @@ class PurchaseService:
         total += invoice.clearance_cost or Decimal("0.00")
 
         return Decimal(total).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+
+    @staticmethod
+    def _allocation_order(item):
+        return (
+            item.line_total or Decimal("0.00"),
+            item.product.sku,
+            item.quantity,
+            item.unit_price,
+        )
+
+    @staticmethod
+    def _rounding_limit(items):
+        half_cents = sum((max(item.quantity, Decimal("1")) for item in items), Decimal("1"))
+        # The difference is a whole number of cents, so the limit is rounded down.
+        return (Decimal("0.005") * half_cents).quantize(Decimal("0.01"), rounding=ROUND_DOWN)
 
     @staticmethod
     def _allocated_unit_costs(items, invoice_total):

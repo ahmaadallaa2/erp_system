@@ -8,6 +8,12 @@ key, so the order is random between two runs. An invoice with extras is
 therefore accepted only if every order of its lines gives the same unit costs
 and passes the check: otherwise the average cost, COGS and the ledger would
 differ between two generations with the same seed (new finding F-18).
+
+Since 2026-12-25 the ERP no longer refuses such invoices: it allocates in a
+stable order and books the rounding difference to account 5003. The planner
+keeps this rule unchanged, so wethaq-syn-v1 is generated exactly as before and
+has no rounding difference. The arithmetic below still mirrors
+`_allocated_unit_costs`, which did not change.
 """
 
 from decimal import ROUND_HALF_UP, Decimal

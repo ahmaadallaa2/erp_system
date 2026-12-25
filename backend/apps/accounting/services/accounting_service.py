@@ -33,12 +33,20 @@ class AccountingService:
     def create_purchase_invoice_entry(
         invoice,
         inventory_account_code='1004',
-        payable_account_code='2001'
+        payable_account_code='2001',
+        inventory_amount=None,
+        rounding_account_code='5003',
     ):
         """
         إنشاء قيد محاسبي لفاتورة مشتريات:
         - مدين: المخزون
         - دائن: المورد
+
+        inventory_amount is the stock value the movements record (default: the
+        invoice total). Two-decimal unit costs can make it differ from the
+        total by a few cents; that landed-cost rounding difference goes to
+        rounding_account_code (5003 Purchase Expenses), debit or credit, and no
+        line is added when there is no difference (F-05).
         """
 
         if getattr(invoice, 'journal_entry_id', None):
@@ -68,8 +76,27 @@ class AccountingService:
         if total_purchase_amount <= Decimal('0.00'):
             raise ValidationError("لا يمكن إنشاء قيد لفاتورة مشتريات بإجمالي صفر.")
 
+        inventory_value = (
+            total_purchase_amount if inventory_amount is None else Decimal(inventory_amount)
+        )
+        rounding_difference = total_purchase_amount - inventory_value
+
         inventory_acc = AccountingService._get_account_by_code(invoice.company, inventory_account_code)
         payable_acc = AccountingService._get_account_by_code(invoice.company, payable_account_code)
+        rounding_acc = None
+        if rounding_difference != Decimal('0.00'):
+            rounding_acc = Account.objects.filter(
+                company=invoice.company,
+                code=rounding_account_code,
+                is_deleted=False,
+                is_active=True,
+                is_postable=True,
+            ).first()
+            if rounding_acc is None:
+                raise ValidationError(
+                    f"Account {rounding_account_code} (Purchase Expenses) is missing or not postable; "
+                    "it receives landed-cost rounding differences."
+                )
 
         entry = JournalEntry.objects.create(
             company=invoice.company,
@@ -85,9 +112,18 @@ class AccountingService:
             entry=entry,
             account=inventory_acc,
             description=f"إثبات مخزون من فاتورة مشتريات {invoice.invoice_number}",
-            debit=total_purchase_amount,
+            debit=inventory_value,
             credit=Decimal('0.00')
         )
+
+        if rounding_acc is not None:
+            JournalItem.objects.create(
+                entry=entry,
+                account=rounding_acc,
+                description=f"فرق تقريب تكلفة الشحن والتخليص - فاتورة مشتريات {invoice.invoice_number}",
+                debit=max(rounding_difference, Decimal('0.00')),
+                credit=max(-rounding_difference, Decimal('0.00')),
+            )
 
         JournalItem.objects.create(
             entry=entry,

@@ -399,7 +399,7 @@ Supplier invoices. Same rules as sales; see [roles](#roles-and-permissions).
 | GET | `/api/purchases/invoices/summary/` | As the sales summary. |
 | POST | `/api/purchases/invoices/` | Create a draft. `branch` is optional; see below. |
 | GET / PUT / PATCH / DELETE | `/api/purchases/invoices/{id}/` | Detail; update and delete only while draft. |
-| POST | `/api/purchases/invoices/{id}/post/` | Post: receives stock into `warehouse`, updates weighted average cost, creates the journal entry (inventory / AP). Empty body. **Roles:** CompanyAdmin, PurchaseManager. |
+| POST | `/api/purchases/invoices/{id}/post/` | Post: receives stock into `warehouse` with shipping and clearance spread over the lines, updates weighted average cost, creates the journal entry (inventory / AP, and a landed-cost rounding difference on 5003; see below). Empty body. **Roles:** CompanyAdmin, PurchaseManager. |
 | POST | `/api/purchases/invoices/{id}/cancel/` | Cancel a posted invoice. Body: `{"cancellation_reason": "optional text"}`. Releases any payment allocations. **Roles:** CompanyAdmin, PurchaseManager, AccountingManager. |
 | GET | `/api/purchases/invoice-items/` | List lines. Query: `invoice` (UUID). |
 | POST | `/api/purchases/invoice-items/` | Add a line to a draft invoice. |
@@ -409,6 +409,8 @@ Supplier invoices. Same rules as sales; see [roles](#roles-and-permissions).
 - **Invoice payload:** `supplier` (required), `warehouse` (required), `invoice_date`, `vendor_bill_number`, `shipping_cost`, `clearance_cost`, `commission_percentage`, `notes`.
 - **Invoice response adds (read-only):** `id`, `invoice_number`, `supplier_name`, `company`, `branch`, `branch_name`, `warehouse_name`, `status`, `total_amount`, `amount_paid`, `amount_due`, `payment_status` (`unpaid`, `partially_paid`, `paid`), `journal_entry_id`, `posted_by`, `posted_at`, `cancelled_by`, `cancelled_at`, `cancellation_reason`, `items[]`.
 - **Item payload:** `invoice`, `product`, `quantity`, `unit_price` (all required), `notes`. Read-only: `line_total`, `product_name`, `product_sku`, `product_type`, `unit_name`.
+- **Landed cost on posting:** shipping + clearance is spread over the lines in proportion to their line totals, in a stable order (line total, SKU, quantity, unit price; the largest line takes the remainder), and each unit cost is rounded to two decimals. The entry debits 1004 with the stock value the movements record and credits 2001 with `total_amount`. If the two differ (a few cents at most: half a cent per unit), the difference is debited or credited to **5003 Purchase Expenses** on its own line; there is no such line when they are equal. Cancelling reverses every line, 5003 included.
+- **Posting refusals (400):** `Shipping and clearance cannot be negative in total.`; `Shipping and clearance cannot be allocated: the invoice lines have no value.`; `Account 5003 (Purchase Expenses) is missing or not postable; it receives landed-cost rounding differences.`; and `Landed-cost rounding difference <amount> exceeds the limit <amount>.` (an internal check that should never trigger).
 
 ---
 
