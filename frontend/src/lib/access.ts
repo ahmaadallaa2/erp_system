@@ -10,6 +10,15 @@ export function can(user: SessionUser | undefined, action: string): boolean {
   return !user?.permissions || user.permissions.includes(action);
 }
 
+/** The sections of Settings, and the permissions that open each one; one of them is enough. */
+export const SETTINGS_NEEDS = {
+  users: ["users.user.manage"],
+  // Everyone reads the branches of their scope to fill in documents; the page is for whoever runs or reviews the company.
+  branches: ["core.branch.edit", "core.company.view"],
+  company: ["core.company.view"],
+  categories: ["inventory.category.edit", "core.company.view"],
+};
+
 /** The permissions that open each page or sidebar item; one of them is enough. An item not listed is open to all. */
 const NEEDS: Record<string, string[]> = {
   sales: ["sales.invoice.view"],
@@ -22,7 +31,7 @@ const NEEDS: Record<string, string[]> = {
   accounting: ["accounting.reports.view"],
   journal: ["accounting.journal_entry.view"],
   accounts: ["accounting.account.view"],
-  settings: ["users.user.manage", "core.branch.edit", "core.company.view", "inventory.category.edit"],
+  settings: Object.values(SETTINGS_NEEDS).flat(),
 };
 
 export function canOpen(user: SessionUser | undefined, navId: string): boolean {

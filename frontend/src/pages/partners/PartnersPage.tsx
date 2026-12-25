@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { useSearchParams } from "react-router";
 import { Select } from "../../components/Select";
 import { TabList, tabPanelId } from "../../components/TabList";
 import { ActiveBadge, orBlank } from "../../components/ui/badges";
@@ -17,7 +18,8 @@ import { PlusIcon } from "../invoices/components/icons";
 import { PartnerDialog } from "./PartnerDialog";
 import type { Partner } from "./partner";
 
-type Tab = "all" | "customers" | "suppliers";
+const TABS = ["all", "customers", "suppliers"] as const;
+type Tab = (typeof TABS)[number];
 const PATHS: Record<Tab, string> = {
   all: "/partners/partners/",
   customers: "/partners/partners/customers/",
@@ -28,7 +30,14 @@ const PATHS: Record<Tab, string> = {
 export function PartnersPage({ session }: { session: Session }) {
   const { t } = useI18n();
   const list = useListState();
-  const [tab, setTab] = useState<Tab>("all");
+  // The tab is in the address, because the menu links to it.
+  const [url, setUrl] = useSearchParams();
+  const tab = TABS.find((x) => x === url.get("tab")) ?? "all";
+  const [listed, setListed] = useState(tab);
+  if (listed !== tab) {
+    setListed(tab);
+    list.setPage(1);
+  }
   const [active, setActive] = useState("");
   const params = useMemo(() => ({ is_active: active || undefined }), [active]);
   const data = usePagedList<Partner>(PATHS[tab], params, list);
@@ -58,7 +67,7 @@ export function PartnersPage({ session }: { session: Session }) {
         {add}
       </div>
       <div className="sales-tabs">
-        <TabList id="partners" label={t("nav.partners")} tabs={(["all", "customers", "suppliers"] as const).map((id) => ({ id, label: t("partners.tab." + id) }))} value={tab} onChange={(id) => { setTab(id); list.setPage(1); }} />
+        <TabList id="partners" label={t("nav.partners")} tabs={TABS.map((id) => ({ id, label: t("partners.tab." + id) }))} value={tab} onChange={(id) => setUrl(id === "all" ? {} : { tab: id }, { replace: true })} />
       </div>
       <div className="sales-filters">
         <SearchBox value={list.query} onChange={list.setQuery} label={t("partners.search")} />
@@ -74,7 +83,7 @@ export function PartnersPage({ session }: { session: Session }) {
           onPage={list.setPage}
           retry={data.reload}
           filtered={list.query !== "" || active !== "" || tab !== "all"}
-          onClear={() => { list.setQuery(""); setActive(""); setTab("all"); }}
+          onClear={() => { list.setQuery(""); setActive(""); setUrl({}, { replace: true }); }}
           empty={{ title: t("partners.empty.title"), body: t("partners.empty.body"), action: add }}
           actions={canEdit || canDelete ? (p) => <RowActions name={p.name} onEdit={canEdit ? () => setOpen({ partner: p }) : undefined} onDelete={canDelete ? () => setRemoving(p) : undefined} /> : undefined}
         />

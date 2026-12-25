@@ -1,7 +1,7 @@
 import { Navigate, useNavigate, useParams } from "react-router";
 import { TabList, tabPanelId } from "../../components/TabList";
 import { PageShell } from "../../components/ui/PageShell";
-import { can } from "../../lib/access";
+import { can, SETTINGS_NEEDS } from "../../lib/access";
 import { useI18n } from "../../lib/i18n";
 import type { Session, SessionUser } from "../../lib/session";
 import { BranchesPanel } from "./BranchesPanel";
@@ -10,18 +10,8 @@ import { CompanyPanel } from "./CompanyPanel";
 import { UsersPanel } from "./UsersPanel";
 
 const SECTIONS = ["users", "branches", "company", "categories"] as const;
-type Section = (typeof SECTIONS)[number];
 
-/** The sections a user may open; one of the permissions is enough. */
-const NEEDS: Record<Section, string[]> = {
-  users: ["users.user.manage"],
-  // Everyone reads the branches of their scope to fill in documents; the page is for whoever runs or reviews the company.
-  branches: ["core.branch.edit", "core.company.view"],
-  company: ["core.company.view"],
-  categories: ["inventory.category.edit", "core.company.view"],
-};
-
-const sectionsOf = (user: SessionUser | undefined) => SECTIONS.filter((s) => NEEDS[s].some((action) => can(user, action)));
+const sectionsOf = (user: SessionUser | undefined) => SECTIONS.filter((s) => SETTINGS_NEEDS[s].some((action) => can(user, action)));
 
 export function SettingsPage({ session }: { session: Session }) {
   const { t } = useI18n();

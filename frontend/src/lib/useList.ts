@@ -3,10 +3,16 @@ import { foldSearch } from "./format";
 import { PAGE_SIZE, apiPage, useSettled, type ApiPage } from "./paged";
 import { useRemote } from "./useRemote";
 
-/** The search and the page of a list. A new search starts at the first page. */
+/** The search and the page of a list. A new search starts at the first page, and so does one that comes with a link (`start`). */
 export function useListState(start = "") {
   const [query, setQueryText] = useState(start);
   const [page, setPage] = useState(1);
+  const [from, setFrom] = useState(start);
+  if (from !== start) {
+    setFrom(start);
+    setQueryText(start);
+    setPage(1);
+  }
   const setQuery = useCallback((q: string) => {
     setQueryText(q);
     setPage(1);

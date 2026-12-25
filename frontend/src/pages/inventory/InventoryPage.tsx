@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent, type ReactNode } from "react";
-import { Link, useSearchParams } from "react-router";
+import { Link, useNavigationType, useSearchParams } from "react-router";
 import { useI18n } from "../../lib/i18n";
 import { can, seesWholeCompany } from "../../lib/access";
 import type { Session } from "../../lib/session";
@@ -80,6 +80,27 @@ export function InventoryPage({ session }: { session: Session }) {
   useEffect(() => {
     document.title = t("inventorypage.title") + " · Wethaq";
   }, [t]);
+
+  // When the address changes from outside (the menu, Back, Forward), the page follows it.
+  const shownRef = useRef({ tab, query, kind, stage });
+  shownRef.current = { tab, query, kind, stage };
+  const arrived = useNavigationType();
+  useEffect(() => {
+    if (arrived === "REPLACE") return; // the page wrote this address itself, and may have moved on since
+    const now = shownRef.current;
+    const nextTab: Tab = seesMoves && params.get("tab") === "moves" ? "moves" : "balances";
+    const nextQuery = params.get("q") ?? "";
+    const nextKind = (nextTab === "moves" ? TYPES : STOCK).find((x) => x === params.get("status")) ?? "all";
+    const nextStage = MOVE_STATUS.find((x) => x === params.get("stage")) ?? "all";
+    if (nextTab === now.tab && nextQuery === now.query && nextKind === now.kind && nextStage === now.stage) return;
+    if (nextTab !== now.tab) setBranch("all");
+    setTab(nextTab);
+    setQuery(nextQuery);
+    setKind(nextKind);
+    setStage(nextStage);
+    setPage(1);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only a change of the address is followed here
+  }, [params]);
 
   // Other parameters (the development ?preview=) are kept.
   useEffect(() => {

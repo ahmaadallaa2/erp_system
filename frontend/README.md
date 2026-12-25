@@ -44,7 +44,9 @@ Sign-in and the Sales list need the backend running, `http://localhost:5173` all
 
 Sales and Purchases are one component (`InvoiceListPage`) driven by a small config; only the words and data differ.
 
-The menu is `src/components/nav.ts`, and `src/lib/access.ts` says which permissions open each item. A page checks the same permissions, and so does every button.
+The menu is `src/components/nav.ts`: modules (Sales, Inventory, Accounting…) that open to show their pages. Each link has an address of its own (`/payments?type=inbound`, `/accounting?report=income`), so a page with tabs keeps its tab in the address and the menu marks the right link. The same page may be in more than one module. A module with one page for this user is a plain link. The whole menu narrows to a strip of icons, where a module opens its pages beside it. `src/lib/menu.ts` remembers both choices in the browser (`localStorage["wethaq.menu"]`).
+
+`src/lib/access.ts` says which permissions open each page. A page checks the same permissions, and so does every button.
 
 ## Shared parts of the record pages
 
