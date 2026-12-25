@@ -88,7 +88,8 @@ services:
       ANALYTICS_MODEL: ${ANALYTICS_MODEL:-qwen3:8b}
       ANALYTICS_MODEL_DIGEST: ${ANALYTICS_MODEL_DIGEST:-}
       ANALYTICS_NUM_CTX: "8192"
-      ANALYTICS_ALLOW_CLOUD: "false"
+      # "Today" of the agent on a frozen dataset: 2026-11-15 for wethaq-syn-v1. Empty means the real day.
+      ANALYTICS_FIXED_TODAY: ${ANALYTICS_FIXED_TODAY:-}
       # Synthetic data generator (docs/04-design/synthetic-data-generator.md §16).
       # Off unless set in .env; never enable it on a database with real data.
       WETHAQ_ALLOW_SYNTHETIC_DATA: ${WETHAQ_ALLOW_SYNTHETIC_DATA:-false}
