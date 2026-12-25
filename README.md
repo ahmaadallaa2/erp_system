@@ -81,6 +81,7 @@ erp_system/
 | `purchases` | `/api/purchases/` | Purchase invoices and line items, post, cancel. |
 | `accounting` | `/api/accounting/` | Account lookup, journal-entry detail, payments, general ledger, trial balance, income statement, balance sheet. |
 | `ai_assistant` | `/api/ai-assistant/` | Document upload, process, search, and question answering. |
+| `analytics_agent` | `/api/analytics/` | Ask Wethaq: questions about the ERP data in Arabic and English, answered by read-only tools. |
 
 Root routes outside `/api/`:
 

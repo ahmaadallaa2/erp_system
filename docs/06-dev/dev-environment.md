@@ -148,7 +148,7 @@ DB_PORT=5432
 OLLAMA_HOST=http://wethaq-server:11434
 ANALYTICS_MODEL=qwen3:8b
 ANALYTICS_NUM_CTX=8192
-ANALYTICS_ALLOW_CLOUD=false
+ANALYTICS_FIXED_TODAY=2026-11-15
 ```
 
 Save and close Notepad. `backend\.env` is ignored by Git. Check before every commit: `git status` must never show it.

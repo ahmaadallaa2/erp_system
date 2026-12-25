@@ -6,7 +6,7 @@ Guidance for Claude Code in this repository. Read this first, then the documents
 
 Wethaq (وثاق) is a multi-company, multi-branch ERP with a Django + DRF backend and a React frontend in `frontend/` (built from the team's Figma file; the old prototype is kept at tag `v0-prototype`). It is also an AI Engineering graduation project at New Mansoura University (team of four, leader Ahmed Alaa, supervisor Dr. Hesham Elkady).
 
-The graduation work adds a **conversational analytics agent**: a new Django app `analytics_agent` that answers Arabic/English questions about ERP data by calling validated, read-only tools, then returns grounded numbers and an automatic chart.
+The graduation work adds a **conversational analytics agent**: the Django app `analytics_agent`, which answers Arabic/English questions about ERP data by calling validated, read-only tools, then returns grounded numbers and an automatic chart.
 
 ## Sources of truth
 
@@ -30,7 +30,7 @@ These come from the proposal, SRS and ADRs. Do not break them, even if asked cas
 - **Scope comes from the JWT only** (company, branch, role). Never from the question or the LLM output.
 - **Reuse the ERP's service layer and scoping helpers.** Do not re-implement reports or authorization.
 - **Contribution boundary:** new backend code lives only in `backend/apps/analytics_agent/` and, for evaluation tooling (synthetic data generator, benchmark, harness), `backend/evaluation/` (OI-03). Do **not** modify `backend/apps/ai_assistant/` (the existing document RAG).
-- **Local model only** for development and all evaluation (ADR-0001): Ollama, `qwen3:8b`, `think: false`, temperature 0, fixed seed, `num_ctx` 8192. A cloud model is a demo fallback with synthetic data only, and is off by default (`ANALYTICS_ALLOW_CLOUD=false`).
+- **Local model only** for development and all evaluation (ADR-0001): Ollama, `qwen3:8b`, `think: false`, temperature 0, fixed seed, `num_ctx` 8192. There is no cloud client in the code.
 - Forecasting and anomaly detection are stretch goals, not to be started before the Week 11 gate.
 
 ## Repository layout
@@ -38,7 +38,7 @@ These come from the proposal, SRS and ADRs. Do not break them, even if asked cas
 ```text
 backend/            Django 6 project (Python 3.12)
   config/           settings.py reads backend/.env
-  apps/             core, users, partners, inventory, sales, purchases, accounting, ai_assistant
+  apps/             core, users, partners, inventory, sales, purchases, accounting, ai_assistant, analytics_agent
   evaluation/       synthetic data generator (BE-S2); later benchmark, gold answers, harness
 frontend/           React 19 + TypeScript + Vite UI, Arabic (RTL) and English; start with frontend/README.md
 docs/               all documentation (see docs/README.md)
@@ -72,6 +72,13 @@ WETHAQ_ALLOW_SYNTHETIC_DATA=true SYNTHETIC_USERS_PASSWORD=... \
   python manage.py generate_synthetic_data --profile ci --reset --confirm-wipe
 ```
 
+Analytics agent: after a change of a tool, a prompt, the model or Ollama (needs `ANALYTICS_FIXED_TODAY=2026-11-15`):
+
+```bash
+python manage.py verify_tools          # every tool against the ground truth of wethaq-syn-v1
+python manage.py check_llm_contract    # ten questions to the real model; needs Ollama
+```
+
 Tests must run with `DEBUG=False` (as CI does): some security tests assume production settings, which are fixed when Django starts.
 
 Frontend (from `frontend/`, Node 22; how to connect it to a backend: `frontend/docs/run-with-backend.md`):
@@ -99,7 +106,7 @@ curl http://localhost:9000/health/
 - Keep fixes to existing ERP code in **separate PRs** from analytics-agent work, so the contribution boundary stays visible.
 - Keep frontend work in separate PRs from backend changes. If a page needs something the API does not return, add it to `frontend/docs/backend-fixes.md`; do not work around it with invented data.
 - Frontend: no redesign of a page that has a Figma frame. A new page may be built without a frame, from the existing tokens and the shared components in `frontend/src/components/ui/` (leader's decision, 2026-12-24). Pages and buttons follow the `permissions` of the signed-in user, never role names. Every number on a page comes from the API. Every user-facing string goes in `src/lib/dict.ts`, in Arabic and in English. Use logical CSS properties, so both directions work.
-- The Ask Wethaq page calls `POST /api/analytics/ask/` and says "not available yet" until it exists. Its sample replies are for the development preview only. The agreed reply: `frontend/docs/ask-api-contract.md`.
+- The Ask Wethaq page calls `POST /api/analytics/ask/`. Its sample replies are for the development preview only. The agreed reply: `frontend/docs/ask-api-contract.md`.
 - Every model change comes with its migration. Before a PR, `makemigrations --check --dry-run` must report no changes and the tests must pass.
 - Never commit `.env` files, `.venv/`, `node_modules/` or `__pycache__/`.
 - Update the document in the same change as the code it describes. Record significant technical decisions as a new ADR in `docs/adr/`.

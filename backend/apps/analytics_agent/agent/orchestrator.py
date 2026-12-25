@@ -246,7 +246,9 @@ class Asking:
     def _explain(self) -> str:
         own = " ".join(explain.template(c.tool.name, c.params, f, d, self.ctx.currency, self.language) for c, f, d in self.results)
         nothing = all(f.document_count == 0 for _, f, _ in self.results)
-        if nothing or not all(c.tool.explained_by_model for c, _, _ in self.results):
+        # A named branch is told by the server: the model tends to tell the total instead of the branch that was asked for.
+        named = any("asked_for" in d for _, _, d in self.results)
+        if nothing or named or not all(c.tool.explained_by_model for c, _, _ in self.results):
             return own
         given = [explain.compact(c.tool.name, c.params, f, d, self.ctx.currency, self._scope(), self.language) for c, f, d in self.results]
         try:

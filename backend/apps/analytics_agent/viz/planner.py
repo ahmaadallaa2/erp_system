@@ -43,6 +43,7 @@ def label_text(label, facts: Facts, language: str):
     if facts.shape == "series" or (label and MONTH_KEY.fullmatch(str(label))):
         year, month = label.split("-")
         name = pick(texts.MONTHS, language)[int(month) - 1]
+        name = name if language == "ar" else name[:3]  # eleven full English names do not fit under a chart
         one_year = facts.period and facts.period[0] and facts.period[0].year == facts.period[1].year
         return name if one_year else f"{name} {year}"
     return pick(texts.WORDS[label], language) if label in ("uncategorized", "net_profit") else label

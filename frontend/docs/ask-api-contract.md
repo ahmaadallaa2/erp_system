@@ -5,8 +5,8 @@ Compared on 2026-12-24 with `docs/04-design/architecture.md` §5.2, §7.1 and §
 **Status on 2026-12-25.** The leader accepted **B1 to B10** as recommended. The page is built against the result, which is
 written in full in [The agreed reply](#the-agreed-reply): the types are in `src/pages/ask-wethaq/contract.ts`, and
 `mapper.ts` is the only place that reads them. A1 to A13 are done and the items of section C are gone from the page. The
-page calls `POST /api/analytics/ask/`; until the endpoint exists, its 404 shows "not available yet". Section E lists what
-came up while building and still needs an answer.
+page calls `POST /api/analytics/ask/`, which exists since 2026-12-25. Section E lists what came up while building and how it
+was settled.
 
 ## Already equal
 
@@ -64,15 +64,15 @@ No tool returns these, so nothing should fill them in:
 - The §8 example has `"end_date": "2026-11-30"` for a dataset whose "today" is 2026-11-15 (OI-20).
 - §8 needs the accepted points B1 to B10. The pull request that builds the endpoint updates it; until then the reply below is the agreed one.
 
-## E. Found while building the page (open, for the agent's pull request)
+## E. Found while building the page: settled with the endpoint, 2026-12-25
 
-| # | Point | What the page does until it is settled |
+| # | Point | Answer of the server |
 |---|---|---|
-| E1 | A record parameter resolves to a UUID (`customer_id`), which says nothing to a reader. Send `{ "id": "…", "name": "…" }` in `provenance.tools[].params` | Shows the name when there is one, otherwise the id |
-| E2 | Facts carry `row_count` and `truncated`; the reply does not. A table cut at 200 rows would look complete | Shows the rows that came, and `top_n` when it is among the parameters |
-| E3 | `note = "branch_excludes_company_expenses"` (foundation §7.3) must reach the reader and has no field | Nothing. Only the explanation text can say it |
-| E4 | An unknown or foreign `conversation_id` must answer 400 with the field `conversation_id`, not 404: a 404 means that the service is not there | Drops the id on that 400, so the next question starts a new conversation |
-| E5 | The closed list of `reason_code` | Knows `write_request`, `permission_denied`, `no_data_scope`; for a failure `llm_unavailable`, `llm_model_missing`, `llm_timeout`, `tool_timeout`. Any other code gets a general message |
+| E1 | A record parameter as a UUID says nothing to a reader | `{ "id", "code", "name" }` in `provenance.tools[].params` |
+| E2 | A cut table would look complete | `viz.table.total_rows`, and the server adds "The table shows 5 of 147" to `answer` |
+| E3 | The note of a branch income statement has no field | The server adds it to `answer`, also when the model wrote the text |
+| E4 | An unknown or foreign `conversation_id` | 400 with the field `conversation_id`. A candidate that was not offered: 400 with `candidate_id` |
+| E5 | The closed list of `reason_code` | `docs/04-design/architecture.md` §8 |
 
 ## The agreed reply
 

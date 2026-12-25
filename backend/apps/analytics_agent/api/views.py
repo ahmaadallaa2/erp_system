@@ -86,7 +86,7 @@ class ConversationListAPIView(generics.ListAPIView):
 class ConversationAPIView(APIView):
     permission_classes = [IsAuthenticated, IsCompanyMember, IsAIUser]
 
-    @extend_schema(summary="The turns of one conversation, as they were answered", tags=["Analytics"], responses={200: AskReplySerializer(many=True)})
+    @extend_schema(operation_id="analytics_conversation_turns", summary="The turns of one conversation, as they were answered", tags=["Analytics"], responses={200: AskReplySerializer(many=True)})
     def get(self, request, pk):
         conversation = generics.get_object_or_404(own_conversations(request.user), pk=pk)
         turns = conversation.turns.prefetch_related("calls").order_by("turn_index")

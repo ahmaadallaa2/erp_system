@@ -44,7 +44,7 @@ FIELDS = {
     "liabilities": (("الالتزامات", "Liabilities"), "currency"),
     "equity": (("حقوق الملكية", "Equity"), "currency"),
     "total_sales": (("إجمالي المبيعات", "Total sales"), "currency"),
-    "total_purchases": (("إجمالي المشتريات", "Total purchases"), "currency"),
+    "total_purchases": (("إجمالي المشتريات شامل الشحن والتخليص", "Total purchases with shipping and clearance"), "currency"),
     "customers_receivable": (("رصيد العملاء بعد كل المقبوضات", "Customer balance after all receipts"), "currency"),
     "suppliers_payable": (("رصيد الموردين بعد كل المدفوعات", "Supplier balance after all payments"), "currency"),
     "low_stock_products": (("أصناف عند حد إعادة الطلب", "Products at reorder point"), "integer"),

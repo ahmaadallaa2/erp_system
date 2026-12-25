@@ -142,7 +142,7 @@ class ConversationTests(AgentTestCase):
         self.assertEqual(params["customer_id"]["name"], "مؤسسة النور")
 
     def test_a_named_branch_comes_first(self):
-        turn = self.ask("مبيعات فرع جدة الشهر اللي فات كام؟", plan(sales(group_by="branch")))
+        turn = self.ask("مبيعات فرع جدة الشهر اللي فات كام؟", plan(sales(group_by="branch")), text="بلغت المبيعات 1,500.00 ريال.")
         self.assertTrue(turn.answer_text.startswith("المبيعات في Jeddah"))
         self.assertEqual([k["value"] for k in turn.viz_spec["kpis"]], ["300.00", "1500.00"])
 
