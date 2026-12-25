@@ -1,9 +1,9 @@
-import { NAV_ITEMS } from "../components/nav";
+import { PAGE_PATHS } from "../components/nav";
 import { canOpen } from "./access";
 import { getSession } from "./session";
 
 /** Paths a link from the agent may open. Anything else is dropped. */
-const APP_PATHS = new Set(NAV_ITEMS.map((it) => it.href));
+const APP_PATHS = new Set(PAGE_PATHS);
 
 /**
  * Agent output is untrusted, so a link it returns only counts when it is a path of this app:

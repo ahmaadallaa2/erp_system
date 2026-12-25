@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from "react";
+import { useSearchParams } from "react-router";
 import { useI18n } from "../../lib/i18n";
 import type { Session } from "../../lib/session";
 import { Sidebar } from "../../components/Sidebar";
@@ -71,7 +72,15 @@ const BANNER_ACTION: CSSProperties = {
 export function AccountingPage({ session }: { session: Session }) {
   const { t, lang } = useI18n();
 
-  const [tab, setTab] = useState<Tab>("trial");
+  // The report is in the address, because the menu links to each one.
+  const [url, setUrl] = useSearchParams();
+  const tab = TABS.find((x) => x === url.get("report")) ?? "trial";
+  const setTab = (id: Tab) => {
+    const next = new URLSearchParams(url);
+    if (id === "trial") next.delete("report");
+    else next.set("report", id);
+    setUrl(next, { replace: true });
+  };
   const [period, setPeriod] = useState<Period>(() => periodOf(new Date()));
   const access = session.access;
   // The four reports of the chosen period load together; picking another period loads them again.
@@ -82,7 +91,7 @@ export function AccountingPage({ session }: { session: Session }) {
   const afterRetry = useRef(false);
 
   useEffect(() => {
-    document.title = t("nav.accounting") + " · Wethaq";
+    document.title = t("nav.reports") + " · Wethaq";
   }, [t]);
 
   useEffect(() => {
@@ -257,7 +266,7 @@ export function AccountingPage({ session }: { session: Session }) {
       <Sidebar session={session} active="accounting" />
 
       <div className="main sales-main">
-        <PageTopbar title={t("nav.accounting")} icon={iconAccounting} session={session} />
+        <PageTopbar title={t("nav.reports")} icon={iconAccounting} session={session} />
 
         <main className="sales-content" id="main-content" tabIndex={-1}>
           <ResultStatus text={resultText} />
