@@ -6,6 +6,7 @@ from decimal import Decimal
 from unittest.mock import patch
 
 from django.db import connection
+from django.test import override_settings
 from django.test.utils import CaptureQueriesContext
 from rest_framework.test import APITestCase
 
@@ -245,6 +246,16 @@ class DashboardViewsTestCase(APITestCase):
         self.assertEqual((reply["previous_start_date"], reply["previous_end_date"]), ("2024-12-16", "2025-11-30"))
         self.assertEqual(len(reply["monthly"]), 12)
         self.assertEqual([row["month"] for row in reply["monthly"] if row["partial"]], ["2026-11-01"])
+
+    @override_settings(ANALYTICS_FIXED_TODAY="2024-01-31")
+    def test_a_frozen_dataset_has_its_own_day(self):
+        """A demo server stands on the last day of its data, so its newest months are not empty."""
+        for view in VIEWS:
+            reply = self.ask(view)
+            self.assertEqual((reply["as_of"], reply["end_date"]), ("2024-01-31", "2024-01-31"), view)
+        self.assertEqual(reply["start_date"], "2023-02-01")
+        self.client.force_authenticate(self.admin)
+        self.assertEqual(str(self.client.get("/api/dashboard/").data["as_of"]), "2024-01-31")
 
     def test_months_cut_by_the_period_are_partial(self):
         monthly = self.ask("sales", start_date="2026-01-10", end_date="2026-03-31")["monthly"]

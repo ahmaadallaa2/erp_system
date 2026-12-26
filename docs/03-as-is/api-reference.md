@@ -15,6 +15,7 @@ permission code. The interactive version is at `/api/docs/` (Swagger) and
 - [Inventory](#inventory)
 - [Sales](#sales)
 - [Purchases](#purchases)
+  - [Purchase decisions](#purchase-decisions)
 - [Accounting](#accounting)
 - [AI Assistant](#ai-assistant)
 - [Analytics (Ask Wethaq)](#analytics-ask-wethaq)
@@ -257,7 +258,7 @@ The dashboard of the signed-in user: one section per area the user's roles can r
 | `stock_transactions` | `inventory.stock_transaction.view` | `draft_count` |
 | `payments` | `accounting.payment.view` | `draft_count`, `month_inbound`, `month_outbound`, `customers_receivable`, `suppliers_payable` (as in the summary below) |
 
-`as_of` is today's date on the server; month figures run from the first day of that month to `as_of`. Invoice row: `id`, `number`, `date`, `partner_name`, `status`, `total_amount`.
+`as_of` is today's date on the server, or `ANALYTICS_FIXED_TODAY` when it is set; month figures run from the first day of that month to `as_of`. Invoice row: `id`, `number`, `date`, `partner_name`, `status`, `total_amount`.
 
 ### `GET /api/dashboard/summary/`
 
@@ -459,6 +460,26 @@ Supplier invoices. Same rules as sales; see [roles](#roles-and-permissions).
 - **Item payload:** `invoice`, `product`, `quantity`, `unit_price` (all required), `notes`. Read-only: `line_total`, `product_name`, `product_sku`, `product_type`, `unit_name`.
 - **Landed cost on posting:** shipping + clearance is spread over the lines in proportion to their line totals, in a stable order (line total, SKU, quantity, unit price; the largest line takes the remainder), and each unit cost is rounded to two decimals. The entry debits 1004 with the stock value the movements record and credits 2001 with `total_amount`. If the two differ (a few cents at most: half a cent per unit), the difference is debited or credited to **5003 Purchase Expenses** on its own line; there is no such line when they are equal. Cancelling reverses every line, 5003 included.
 - **Posting refusals (400):** `Shipping and clearance cannot be negative in total.`; `Shipping and clearance cannot be allocated: the invoice lines have no value.`; `Account 5003 (Purchase Expenses) is missing or not postable; it receives landed-cost rounding differences.`; and `Landed-cost rounding difference <amount> exceeds the limit <amount>.` (an internal check that should never trigger).
+
+### Purchase decisions
+
+"I have this budget. What should I buy?" A decision is a record in six steps; it never creates an invoice. Bodies, replies and reasons: [decision-api-contract.md](../../frontend/docs/decision-api-contract.md). How the figures are made: [ADR-0006](../adr/0006-purchase-decisions.md).
+
+**Roles:** `purchases.invoice.create` for everything (CompanyAdmin, BranchManager, PurchaseManager, PurchaseUser). A branch user sees the decisions of the warehouses of their branch.
+
+| Method | Path | Description |
+| --- | --- | --- |
+| GET | `/api/purchases/decisions/` | List, always in pages. Query: `page`, `page_size`, `search` (number), `status` (one or more, or `open`), `ordering` (`created_at`, `budget`). |
+| POST | `/api/purchases/decisions/` | Step 1: warehouse, budget, period and 1 to 50 products. Fixes today's stock, cost and past sales. |
+| GET | `/api/purchases/decisions/{id}/` | One decision. `proposal` and `scenarios` are `null` until the owner's quantities are saved. |
+| POST | `/api/purchases/decisions/{id}/own-plan/` | Step 2: the owner's quantities, once. Makes the proposal and three scenarios (up to about 7 seconds for the largest decision). |
+| POST | `/api/purchases/decisions/{id}/recalculate/` | Step 3: changed forecasts; makes the next `revision`. |
+| POST | `/api/purchases/decisions/{id}/decide/` | Step 5: `accept`, `edit` or `reject`. Final. |
+| GET | `/api/purchases/decisions/{id}/outcome/` | Step 6: expected against actual, measured from the day after the period. |
+
+- **409:** the step does not fit the status, or `revision` is not the latest. Read the decision again.
+- **Refusals (400):** `The period starts in the past. Today is <date>.`; `The period ends before it starts.`; `The period must end within 26 weeks, by <date>.`; `The same product is there twice.`; `'<name>' is a service and is not kept in stock.`; `'<name>' has no average cost yet. Post a purchase of it first.`; `The quantities cost <amount>, more than the budget of <amount>.`
+- **Today** is the day in `ANALYTICS_DEFAULT_TIMEZONE`, or `ANALYTICS_FIXED_TODAY` on a server with frozen data.
 
 ---
 

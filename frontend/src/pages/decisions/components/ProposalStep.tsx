@@ -7,7 +7,7 @@ import { useI18n } from "../../../lib/i18n";
 import type { Decision, Proposal } from "../contract";
 import { Estimate, Money, ProductName, Step } from "./parts";
 
-const REASONS = ["covers_forecast", "minimum_order", "budget_limited", "enough_stock", "arrives_too_late", "little_history"];
+const REASONS = ["covers_forecast", "minimum_order", "budget_limited", "enough_stock", "rarely_sold", "minimum_too_large", "arrives_too_late", "little_history"];
 
 /** Step 3: what the server proposes. While the decision is open, the owner can change a forecast and ask for it again. */
 export function ProposalStep({ doc, proposal, open, onRecalculate, onDirty }: { doc: Decision; proposal: Proposal; open: boolean; onRecalculate: (forecasts: { line: string; value: string }[]) => Promise<void>; onDirty: (dirty: boolean) => void }) {

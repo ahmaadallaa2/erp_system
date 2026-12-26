@@ -2,7 +2,7 @@
 
 React 19 + TypeScript + Vite UI for Wethaq (وثاق), built page by page from the Figma file `o2P1bSSbdb1hIpVMisG4Ew`. Arabic (RTL) is the default; English (LTR) is a toggle in the top bar.
 
-**Status:** every page reads the backend. Ask Wethaq calls `POST /api/analytics/ask/`, which does not exist yet, so it answers "not available yet" (see [Ask Wethaq](#ask-wethaq)). The same goes for [Purchase decisions](#purchase-decisions).
+**Status:** every page reads the backend. On a server without Ask Wethaq or [purchase decisions](#purchase-decisions) their pages say "not available yet".
 
 ## Run
 
@@ -31,7 +31,7 @@ Sign-in and the Sales list need the backend running, `http://localhost:5173` all
 | `/ask` | Ask Wethaq (conversational analytics) | `POST /api/analytics/ask/` (the endpoint does not exist yet) | `src/pages/ask-wethaq/` |
 | `/sales`, `/sales/new`, `/sales/:id`, `/sales/:id/edit` | Sales invoices: list, create, edit a draft, post, cancel, delete a draft | **Backend** | `src/pages/sales/` + shared `src/pages/invoices/` |
 | `/purchases` and the same three | Purchase invoices | **Backend** | `src/pages/purchases/` + shared `src/pages/invoices/` |
-| `/decisions`, `/decisions/new`, `/decisions/:id` | Purchase decisions: "I have this budget. What should I buy?" | `/api/purchases/decisions/` (the endpoints do not exist yet) | `src/pages/decisions/` |
+| `/decisions`, `/decisions/new`, `/decisions/:id` | Purchase decisions: "I have this budget. What should I buy?" | `/api/purchases/decisions/` | `src/pages/decisions/` |
 | `/inventory` | Inventory (balances, stock documents) | Backend | `src/pages/inventory/` |
 | `/inventory/transactions/new`, `/:id`, `/:id/edit` | Receipt, issue and transfer | Backend | `src/pages/stock/` |
 | `/payments`, `/payments/new`, `/:id`, `/:id/edit` | Receipts and payments, with allocation to invoices | Backend | `src/pages/payments/` |
@@ -175,14 +175,14 @@ frontend/
 
 ## Purchase decisions
 
-`src/pages/decisions/`, built against [docs/decision-api-contract.md](docs/decision-api-contract.md), a **draft to be agreed with the backend**.
+`src/pages/decisions/`, built against [docs/decision-api-contract.md](docs/decision-api-contract.md).
 
 - Six steps: inputs, the owner's own quantities, the proposal, three options side by side, the decision, the outcome. `DecisionPage` shows them by the status of the decision.
 - The owner enters their quantities before the proposal exists. The server must not send it earlier; the page also hides one that comes too early.
 - Every estimate shows its range (`Estimate` in `components/parts.tsx`). The page calculates one thing only, the cost while someone types, and labels it as a preview.
 - After a changed forecast the old figures fade, and nobody can decide until the server has calculated again.
 - It never creates a purchase invoice.
-- It opens with `purchases.invoice.create` until the backend defines its own permissions: `NEEDS` in `src/lib/access.ts`.
+- It opens with `purchases.invoice.create`, the permission the backend asks for: `NEEDS` in `src/lib/access.ts`.
 - A 404 without a JSON message means the service is not there; with one, the decision is not.
 - Samples, in development only: `/decisions?preview=list`, `/decisions/new?preview=form`, and `/decisions/sample?preview=` with `awaiting`, `proposed`, `accepted`, `edited`, `rejected` or `measured`.
 
@@ -232,7 +232,6 @@ Language is stored in `localStorage["wethaq.lang"]`.
 
 - **Dashboard.** Invoices have no due date, so unpaid amounts are shown by age and never as overdue. Sales lines store no cost, so there is no profit per product. The invoice lists have no branch filter.
 - **Ask Wethaq API.** The page is ready and the `analytics_agent` backend app does not exist yet. It was tested with replies in the shape of the contract, not with a real answer. Open points: section E of [docs/ask-api-contract.md](docs/ask-api-contract.md).
-- **Purchase decisions API.** The pages are ready and tested with replies in the shape of the draft contract. The endpoints, the forecast and the measured outcome are backend work, with open questions at the end of the contract.
 - Live updates (polling).
 - **Password reset by email.** There is no endpoint; an admin sets a new password in Settings, and users change their own in `/profile`.
 - Fiscal years, number sequences, system settings, the chart of accounts, manual journal entries and the company logo stay in the Django admin.

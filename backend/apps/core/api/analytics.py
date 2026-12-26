@@ -1,4 +1,3 @@
-from django.utils import timezone
 from drf_spectacular.utils import extend_schema
 from rest_framework import serializers
 from rest_framework.exceptions import PermissionDenied
@@ -8,6 +7,7 @@ from rest_framework.views import APIView
 
 from apps.core.models.company import Branch
 from apps.core.services import analytics
+from apps.core.services.dashboard import dashboard_today
 from apps.users.api.permissions import (
     CanViewAccountingReports,
     CanViewStockBalances,
@@ -66,7 +66,7 @@ class DashboardFilterSerializer(serializers.Serializer):
 def read_scope(request):
     """The period and the branch to report on. A branch only narrows what the user may see."""
     user = request.user
-    today = timezone.localdate()
+    today = dashboard_today()
     filters = DashboardFilterSerializer(data=request.query_params, context={"today": today})
     filters.is_valid(raise_exception=True)
     chosen = filters.validated_data.get("branch")
