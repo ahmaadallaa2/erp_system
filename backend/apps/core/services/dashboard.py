@@ -10,6 +10,7 @@ from django.utils import timezone
 from apps.accounting.models.payment import Payment
 from apps.inventory.models.stock_balance import StockBalance
 from apps.inventory.models.stock_transaction import StockTransaction
+from apps.inventory.services.transfer_requests import waiting_for
 from apps.purchases.models.purchase_invoice import PurchaseInvoice
 from apps.sales.models.sales_invoice import SalesInvoice
 from apps.users.roles import has_erp_action_permission, scope_queryset_to_user_branch
@@ -116,6 +117,10 @@ def _stock_transactions_section(user):
     return {"draft_count": transactions.filter(status="draft").count()}
 
 
+def _transfer_requests_section(user):
+    return {"waiting_count": waiting_for(user).count()}
+
+
 def _payments_section(user, month_start, today):
     payments = _scoped(Payment.objects.all(), user, "branch_id")
     month = payments.filter(status="posted", date__gte=month_start, date__lte=today).aggregate(
@@ -165,5 +170,6 @@ def role_dashboard(user, today=None):
         ),
         "inventory": section("inventory.stock_balance.view", _inventory_section),
         "stock_transactions": section("inventory.stock_transaction.view", _stock_transactions_section),
+        "transfer_requests": section("inventory.transfer_request.view", _transfer_requests_section),
         "payments": section("accounting.payment.view", _payments_section, month_start, today),
     }

@@ -121,6 +121,8 @@ The rules come from `ROLE_MODEL_PERMISSIONS` in `users/roles.py`, which the admi
 | Post purchase invoice | `POST /api/purchases/invoices/{id}/post/` | CompanyAdmin, PurchaseManager |
 | Cancel purchase invoice | `POST /api/purchases/invoices/{id}/cancel/` | CompanyAdmin, PurchaseManager, AccountingManager |
 | Post stock transaction | `POST /api/inventory/stock-transactions/{id}/post/` | CompanyAdmin, InventoryManager |
+| Ask for a transfer | `POST /api/inventory/transfer-requests/` | CompanyAdmin, BranchManager, SalesUser, SalesManager, InventoryUser, InventoryManager |
+| Approve or reject a transfer request | `POST /api/inventory/transfer-requests/{id}/approve/`, `/reject/` | The keeper of the source warehouse, whatever their role; CompanyAdmin; InventoryManager with access to its branch. Never the user who asked |
 | Post payment | `POST /api/accounting/payments/{id}/post/` | CompanyAdmin, Accountant, AccountingManager |
 | Cancel payment | `POST /api/accounting/payments/{id}/cancel/` | CompanyAdmin, AccountingManager |
 | Allocate payment | `POST /api/accounting/payments/{id}/allocate/` | CompanyAdmin, Accountant, AccountingManager |
@@ -399,6 +401,21 @@ Manual stock documents (receipts, issues, transfers). See [roles](#roles-and-per
 
 - **Transaction payload:** `transaction_type` (required: `IN`, `OUT`, `TRANSFER`), `source_warehouse` (required), `destination_warehouse` (required for `TRANSFER`, must differ from source; must be empty otherwise), `date`, `reference`, `notes`. Read-only: `id`, `code`, `status`, `posted_by`, `posted_at`, `items` (array of movement lines).
 - **Movement payload:** `transaction` (required), `product` (required), `quantity` (required), `unit_cost`, `note`. Read-only: `product_name`, `product_sku`, `unit_name`.
+
+### Transfer requests
+
+A request asks the keeper of a warehouse to move stock to another one. It changes no balance itself: approving it makes and posts a `TRANSFER` stock transaction with the number of the request as its reference. When the user who asks may decide for the source warehouse, the transfer is made at once and the reply says `approved`.
+
+| Method | Path | Description |
+| --- | --- | --- |
+| GET | `/api/inventory/transfer-requests/` | Pages. Query: `status` (`pending`, `approved`, `rejected`, `withdrawn`, with commas), `waiting=true` (only those this user may decide), `search`, `ordering` (`number`, `created_at`). A branch user sees requests from or to their branch, their own, and those of a warehouse they keep. |
+| POST | `/api/inventory/transfer-requests/` | `{ "source_warehouse", "destination_warehouse", "notes", "lines": [ { "product", "quantity" } ] }`. Any active warehouse of the company; one of the two in the user's branch. |
+| GET | `/api/inventory/transfer-requests/{id}/` | The request with `can_decide` and `can_withdraw`. A line has `available` only for whoever decides. |
+| POST | `/api/inventory/transfer-requests/{id}/approve/` | Moves the stock. 400 when the warehouse has too little: the request keeps waiting. |
+| POST | `/api/inventory/transfer-requests/{id}/reject/` | `{ "reason" }`, required. |
+| POST | `/api/inventory/transfer-requests/{id}/withdraw/` | Only the user who asked, only while it waits. |
+
+A request that is already decided answers 409.
 
 ### Balances and inventory reports
 

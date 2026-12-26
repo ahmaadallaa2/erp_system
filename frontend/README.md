@@ -34,6 +34,7 @@ Sign-in and the Sales list need the backend running, `http://localhost:5173` all
 | `/decisions`, `/decisions/new`, `/decisions/:id` | Purchase decisions: "I have this budget. What should I buy?" | `/api/purchases/decisions/` | `src/pages/decisions/` |
 | `/inventory` | Inventory (balances, stock documents) | Backend | `src/pages/inventory/` |
 | `/inventory/transactions/new`, `/:id`, `/:id/edit` | Receipt, issue and transfer | Backend | `src/pages/stock/` |
+| `/transfers`, `/transfers/new`, `/transfers/:id` | Transfer requests: a sales user asks, the keeper of the warehouse decides | Backend | `src/pages/transfers/` |
 | `/payments`, `/payments/new`, `/:id`, `/:id/edit` | Receipts and payments, with allocation to invoices | Backend | `src/pages/payments/` |
 | `/partners` | Customers and suppliers: list, create, edit, delete | Backend | `src/pages/partners/` |
 | `/products` | Products and units: list, create, edit, delete | Backend | `src/pages/products/` |
@@ -49,6 +50,8 @@ Sales and Purchases are one component (`InvoiceListPage`) driven by a small conf
 The menu is `src/components/nav.ts`: modules (Sales, Inventory, Accounting…) that open to show their pages. Each link has an address of its own (`/payments?type=inbound`, `/accounting?report=income`), so a page with tabs keeps its tab in the address and the menu marks the right link. The same page may be in more than one module. A module with one page for this user is a plain link. The whole menu narrows to a strip of icons, where a module opens its pages beside it. The module of the open page opens by itself and closes again when the user leaves it; a module they opened stays open. `src/lib/menu.ts` remembers that and the strip in the browser (`localStorage["wethaq.menu"]`). An address without a page shows "Page not found", and a visitor goes to `/welcome`.
 
 A new document starts on the day of the server and the accounting reports in its month (`serverDay` in `src/pages/dashboard/viewsApi.ts`, from the last reply of the dashboard). On a frozen dataset (`ANALYTICS_FIXED_TODAY`) this is not the day of the computer.
+
+A page that not everyone opens is downloaded when it is first opened (`later` in `src/App.tsx`). Use it for new pages, so the first download does not grow.
 
 `src/lib/access.ts` says which permissions open each page. A page checks the same permissions, and so does every button.
 

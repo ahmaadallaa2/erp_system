@@ -70,6 +70,26 @@ ROLE_ACTIONS = {
         ROLE_COMPANY_ADMIN,
         ROLE_INVENTORY_MANAGER,
     },
+    # Whoever sells, manages a branch or keeps stock may ask for a transfer. The keeper of the source warehouse decides
+    # too, whatever their role is: see inventory/services/transfer_requests.py.
+    "inventory.transfer_request.create": {
+        ROLE_COMPANY_ADMIN,
+        ROLE_BRANCH_MANAGER,
+        ROLE_SALES_USER,
+        ROLE_SALES_MANAGER,
+        ROLE_INVENTORY_USER,
+        ROLE_INVENTORY_MANAGER,
+    },
+    "inventory.transfer_request.view": {
+        ROLE_COMPANY_ADMIN,
+        ROLE_BRANCH_MANAGER,
+        ROLE_SALES_USER,
+        ROLE_SALES_MANAGER,
+        ROLE_INVENTORY_USER,
+        ROLE_INVENTORY_MANAGER,
+        ROLE_AUDITOR,
+    },
+    "inventory.transfer_request.decide": {ROLE_COMPANY_ADMIN, ROLE_INVENTORY_MANAGER},
     "accounting.reports.view": {
         ROLE_COMPANY_ADMIN,
         ROLE_ACCOUNTANT,

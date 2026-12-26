@@ -41,6 +41,8 @@ const KNOWN: [RegExp, string][] = [
   [/^Selected warehouse belongs to another branch/, "srv.warehouseBranch"],
   [/^Insufficient stock for product '\[[^\]]*\] (.+)'(?: in source warehouse)?\. Available: ([\d.]+), Required: ([\d.]+)/, "srv.stock"],
   [/^Cannot post an empty/, "srv.empty"],
+  [/^One of the two warehouses must be in your branch/, "srv.transferBranch"],
+  [/changed meanwhile\. Read it again/, "srv.changed"],
   [/total must be greater than zero|بإجمالي صفر/, "srv.zeroTotal"],
   [/^Warehouse is required to post/, "srv.warehouseRequired"],
   [/^Shipping and clearance cannot be negative/, "srv.landed.negative"],

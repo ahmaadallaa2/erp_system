@@ -95,8 +95,9 @@ interface ConfirmProps {
   body: ReactNode;
   confirmLabel: string;
   danger?: boolean;
-  /** Asks for an optional reason, which `onConfirm` receives. */
+  /** Asks for a reason, which `onConfirm` receives. */
   reasonLabel?: string;
+  reasonRequired?: boolean;
   /** Rejects when the server refuses: the dialog stays open and shows the message `errorOf` returns. */
   onConfirm: (reason: string) => Promise<void> | void;
   errorOf?: (e: unknown) => string;
@@ -105,7 +106,7 @@ interface ConfirmProps {
 }
 
 /** Asks before something that cannot be taken back. It stays open while the request runs, and shows why it was refused. */
-export function ConfirmDialog({ title, body, confirmLabel, danger, reasonLabel, onConfirm, errorOf, onClose, children }: ConfirmProps) {
+export function ConfirmDialog({ title, body, confirmLabel, danger, reasonLabel, reasonRequired, onConfirm, errorOf, onClose, children }: ConfirmProps) {
   const { t } = useI18n();
   const bodyId = useId();
   const reasonId = useId();
@@ -117,6 +118,7 @@ export function ConfirmDialog({ title, body, confirmLabel, danger, reasonLabel, 
     e.preventDefault();
     e.stopPropagation(); // React events reach the form that opened the dialog, too
     if (busy) return;
+    if (reasonLabel && reasonRequired && !reason.trim()) return setError(t("dec.reason.required"));
     setBusy(true);
     setError(null);
     try {

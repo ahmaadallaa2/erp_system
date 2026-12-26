@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useState, type ReactNode } from "react";
+import { Fragment, lazy, Suspense, useEffect, useState, type ComponentType, type ReactNode } from "react";
 import { createBrowserRouter, createRoutesFromElements, Navigate, Outlet, Route, useParams } from "react-router";
 import { RouterProvider } from "react-router/dom"; // the one that can draw a page at once, for the way from the login page
 import { NoAccessPage } from "./components/NoAccessPage";
@@ -36,6 +36,18 @@ import { DecisionsPage } from "./pages/decisions/DecisionsPage";
 import { SettingsPage } from "./pages/settings/SettingsPage";
 import { TracePage } from "./pages/traces/TracePage";
 import { TracesPage } from "./pages/traces/TracesPage";
+
+/**
+ * A page that is downloaded when it is first opened, so the pages everyone opens stay fast. The router keeps the page
+ * before it on the screen until then.
+ */
+function later<P extends object>(load: () => Promise<ComponentType<P>>) {
+  const Page = lazy(async () => ({ default: await load() }));
+  return (props: P) => <Suspense fallback={null}><Page {...props} /></Suspense>;
+}
+const TransfersPage = later(async () => (await import("./pages/transfers/TransfersPage")).TransfersPage);
+const TransferFormPage = later(async () => (await import("./pages/transfers/TransferFormPage")).TransferFormPage);
+const TransferPage = later(async () => (await import("./pages/transfers/TransferPage")).TransferPage);
 
 /**
  * Renders its page only for a signed-in user whose permissions open it; otherwise the login page or a "no access" page.
@@ -114,6 +126,9 @@ const router = createBrowserRouter(
       <Route path="/inventory/transactions/new" element={page("inventory", (s) => <StockFormPage session={s} />)} />
       <Route path="/inventory/transactions/:id" element={page("inventory", (s) => <StockPage session={s} />)} />
       <Route path="/inventory/transactions/:id/edit" element={page("inventory", (s) => <StockFormPage session={s} />)} />
+      <Route path="/transfers" element={page("transfers", (s) => <TransfersPage session={s} />)} />
+      <Route path="/transfers/new" element={page("transfers", (s) => <TransferFormPage session={s} />)} />
+      <Route path="/transfers/:id" element={page("transfers", (s) => <TransferPage session={s} />)} />
       <Route path="/payments" element={page("payments", (s) => <PaymentsPage session={s} />)} />
       <Route path="/payments/new" element={page("payments", (s) => <PaymentFormPage session={s} />)} />
       <Route path="/payments/:id" element={page("payments", (s) => <PaymentPage session={s} />)} />

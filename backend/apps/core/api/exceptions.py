@@ -1,8 +1,16 @@
 from django.core.exceptions import NON_FIELD_ERRORS
 from django.core.exceptions import ValidationError as DjangoValidationError
-from rest_framework.exceptions import ValidationError
+from rest_framework.exceptions import APIException, ValidationError
 from rest_framework.settings import api_settings
 from rest_framework.views import exception_handler as drf_exception_handler
+
+
+class Conflict(APIException):
+    """Somebody else took the step first: the client reads the record again."""
+
+    status_code = 409
+    default_detail = "The record changed meanwhile. Read it again."
+    default_code = "conflict"
 
 
 def exception_handler(exc, context):
