@@ -55,7 +55,7 @@ export function ImportPage({ session }: { session: Session }) {
 function Import({ session, kind }: { session: Session; kind: ImportKind }) {
   const { t, lang } = useI18n();
   const toast = useToast();
-  const places = usePlaces(session);
+  const places = usePlaces(session, kind === "stock");
   const inputId = useId();
   const [warehouse, setWarehouse] = useState("");
   const [date, setDate] = useState(serverDay);
