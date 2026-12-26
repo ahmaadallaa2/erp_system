@@ -8,6 +8,7 @@ from drf_spectacular.utils import OpenApiParameter
 from rest_framework import serializers
 from rest_framework.exceptions import ValidationError
 
+from apps.core.models.pricing import DUE, UNPAID
 from apps.core.services.due_dates import overdue
 
 # Letters that people type for one another in Arabic, and Arabic digits. The
@@ -67,7 +68,7 @@ UNPAID_PARAMETER = OpenApiParameter(
 
 def unpaid(queryset):
     """Posted invoices that a payment can still be allocated to."""
-    return queryset.filter(status="posted", amount_paid__lt=F("total_amount"))
+    return queryset.filter(UNPAID, status="posted")
 
 
 def active(queryset, value):
@@ -115,7 +116,7 @@ def invoice_summary(queryset, date_field):
     for row in rows:
         summary[row["status"]] = {"count": row["count"], "total": row["total"]}
 
-    late = overdue(queryset).aggregate(count=Count("id"), total=Sum(F("total_amount") - F("amount_paid")))
+    late = overdue(queryset).aggregate(count=Count("id"), total=Sum(DUE))
     summary["overdue"] = {"count": late["count"], "total": late["total"] or Decimal("0.00")}
 
     oldest = queryset.filter(status="draft").order_by(date_field, "invoice_number", "id").first()

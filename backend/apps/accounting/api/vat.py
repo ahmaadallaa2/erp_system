@@ -33,7 +33,9 @@ class _CategorySerializer(_AmountsSerializer):
 
 class VatReportSerializer(serializers.Serializer):
     sales = _CategorySerializer(many=True)
+    sales_returns = _CategorySerializer(many=True)
     purchases = _CategorySerializer(many=True)
+    purchase_returns = _CategorySerializer(many=True)
     expenses = _AmountsSerializer()
     output_tax = _money(help_text="VAT on sales.")
     input_tax = _money(help_text="VAT on purchases and expenses.")

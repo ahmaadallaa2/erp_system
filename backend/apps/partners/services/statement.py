@@ -8,13 +8,14 @@ from django.db.models.functions import Coalesce
 
 from apps.accounting.models import JournalItem, Payment
 from apps.accounting.services.reports import branch_entry_q
+from apps.core.models.pricing import DUE, UNPAID
 from apps.partners.models import Partner
 from apps.purchases.models import PurchaseInvoice
 from apps.sales.models import SalesInvoice
 
 ZERO = Decimal("0.00")
 MONEY = DecimalField(max_digits=20, decimal_places=2)
-SOURCES = ("sales_invoice", "purchase_invoice", "linked_payment")
+SOURCES = ("sales_invoice", "purchase_invoice", "linked_payment", "invoice_return")
 
 SIDES = {
     "customer": (SalesInvoice, "date", "inbound"),
@@ -78,12 +79,13 @@ def ageing(company, side, today, branch=None):
     without a due date counts from its own date. Payments that no invoice has used yet are shown beside it.
     """
     model, date_field, payment_type = SIDES[side]
-    invoices = model.objects.filter(company=company, status="posted", amount_paid__lt=F("total_amount"))
-    payments = Payment.objects.filter(company=company, status="posted", payment_type=payment_type, is_deleted=False)
+    invoices = model.objects.filter(company=company, status="posted").filter(UNPAID)
+    payments = Payment.objects.filter(company=company, status="posted", is_deleted=False).filter(
+        Q(payment_type=payment_type, is_refund=False) | Q(is_refund=True) & ~Q(payment_type=payment_type)
+    )
     if branch:
         invoices, payments = invoices.filter(branch=branch), payments.filter(branch=branch)
 
-    due = F("total_amount") - F("amount_paid")
     day = Coalesce("due_date", date_field)
     limits = {name: today - timedelta(days=days) for name, days in (("d30", 30), ("d60", 60), ("d90", 90))}
     buckets = {
@@ -98,14 +100,19 @@ def ageing(company, side, today, branch=None):
         for row in invoices.annotate(since=day)
         .order_by()
         .values(partner=F(side))
-        .annotate(total=_sum(due), **{name: _sum(due, when) for name, when in buckets.items()})
+        .annotate(total=_sum(DUE), **{name: _sum(DUE, when) for name, when in buckets.items()})
     }
     nothing = {"total": ZERO, **{name: ZERO for name in buckets}}
-    free = payments.annotate(used=Coalesce(Sum("allocations__amount", filter=Q(allocations__is_deleted=False)), Value(ZERO), output_field=MONEY))  # fmt: skip
-    for partner, amount, used in free.values_list("partner", "amount", "used"):
+    free = payments.annotate(
+        used=Coalesce(
+            Sum("allocations__amount", filter=Q(allocations__is_deleted=False)), Value(ZERO), output_field=MONEY
+        )
+    )
+    for partner, amount, used, refund in free.values_list("partner", "amount", "used", "is_refund"):
         if amount > used:
             rows.setdefault(partner, {"partner": partner, **nothing, "unallocated": ZERO})
-            rows[partner]["unallocated"] += amount - used
+            rows[partner]["unallocated"] += -amount if refund else amount - used
+    rows = {pk: row for pk, row in rows.items() if row["total"] or row["unallocated"]}
 
     names = Partner.objects.in_bulk(rows)
     result = [

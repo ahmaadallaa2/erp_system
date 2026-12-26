@@ -296,7 +296,9 @@ class AccountingService:
         if cash_or_bank_acc.account_type != 'asset':
             raise ValidationError("حساب السند يجب أن يكون من نوع أصل.")
 
-        partner_acc_code = payable_account_code if payment.payment_type == 'outbound' else receivable_account_code
+        # A refund goes back through the account of the other side: a customer is refunded from the receivables.
+        to_supplier = (payment.payment_type == 'outbound') != payment.is_refund
+        partner_acc_code = payable_account_code if to_supplier else receivable_account_code
         partner_acc = AccountingService._get_account_by_code(payment.company, partner_acc_code)
 
         if payment.payment_type == 'outbound':
@@ -321,7 +323,7 @@ class AccountingService:
                 entry=entry,
                 account=partner_acc,
                 partner=payment.partner,
-                description="سداد للمورد",
+                description="رد مبلغ للعميل" if payment.is_refund else "سداد للمورد",
                 debit=Decimal(payment.amount),
                 credit=Decimal('0.00')
             )
@@ -344,7 +346,7 @@ class AccountingService:
                 entry=entry,
                 account=partner_acc,
                 partner=payment.partner,
-                description="تحصيل من العميل",
+                description="رد مبلغ من المورد" if payment.is_refund else "تحصيل من العميل",
                 debit=Decimal('0.00'),
                 credit=Decimal(payment.amount)
             )

@@ -17,7 +17,7 @@ import type { Session } from "../../lib/session";
 import { useRemote } from "../../lib/useRemote";
 import { isoDateText } from "../invoices/lib/data";
 import { Allocations } from "./Allocations";
-import { SETTLES, type Payment } from "./payment";
+import { sideOf, titleKey, type Payment } from "./payment";
 
 /** One receipt or payment, and the invoices it settles. */
 export function PaymentPage({ session }: { session: Session }) {
@@ -26,7 +26,7 @@ export function PaymentPage({ session }: { session: Session }) {
   const load = useCallback(() => api.get<Payment>(`/accounting/payments/${id}/`), [id]);
   const { status, data: payment, forbidden, missing, reload } = useRemote<Payment | null>(load, null, true);
   return (
-    <PageShell session={session} active="payments" title={payment ? `${t("pay.title." + payment.payment_type)} ${payment.voucher_number}` : t("nav.payments")} back={{ to: "/payments", label: t("nav.payments") }}>
+    <PageShell session={session} active="payments" title={payment ? `${t(titleKey(payment.payment_type, payment.is_refund))} ${payment.voucher_number}` : t("nav.payments")} back={{ to: "/payments", label: t("nav.payments") }}>
       {status === "error" ? <ErrorState forbidden={forbidden} missing={missing} retry={reload} /> : payment ? <Voucher session={session} payment={payment} reload={reload} /> : <LoadingCard />}
     </PageShell>
   );
@@ -37,7 +37,7 @@ function Voucher({ session, payment, reload }: { session: Session; payment: Paym
   const navigate = useNavigate();
   const toast = useToast();
   const location = useLocation();
-  const { side } = SETTLES[payment.payment_type];
+  const side = sideOf(payment.payment_type, payment.is_refund);
   const cur = currencyLabel(t);
   const may = (action: string) => can(session.user, "accounting.payment." + action);
   const draft = payment.status === "draft";
@@ -84,13 +84,13 @@ function Voucher({ session, payment, reload }: { session: Session; payment: Paym
         {payment.notes && <><h2 className="fld__label detail__notes">{t("ui.notes")}</h2><p className="doc-notes" dir="auto">{payment.notes}</p></>}
       </div>
 
-      {posted && <Allocations session={session} payment={payment} onChanged={reload} />}
-      {draft && <p className="note">{t("pay.allocateAfter")}</p>}
+      {posted && !payment.is_refund && <Allocations session={session} payment={payment} onChanged={reload} />}
+      {draft && !payment.is_refund && <p className="note">{t("pay.allocateAfter")}</p>}
 
       {open === "post" && (
         <ConfirmDialog
           title={t("pay.post.title", { no })}
-          body={<><p>{t("pay.post." + payment.payment_type)}</p><p>{t("doc.post.final")}</p></>}
+          body={<><p>{t((payment.is_refund ? "pay.refund.post." : "pay.post.") + payment.payment_type)}</p><p>{t("doc.post.final")}</p></>}
           confirmLabel={t("sales.post")}
           errorOf={(e) => errorText(t, e)}
           onConfirm={async () => {

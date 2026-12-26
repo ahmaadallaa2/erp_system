@@ -72,6 +72,12 @@ class Payment(SoftDeleteModel):
         verbose_name=_("حساب الخزينة / البنك")
     )
 
+    is_refund = models.BooleanField(
+        _("رد مبلغ"),
+        default=False,
+        help_text=_("Money that goes back: to a customer (outbound), or from a supplier (inbound)."),
+    )
+
     amount = models.DecimalField(
         _("المبلغ"),
         max_digits=12,
@@ -187,6 +193,12 @@ class Payment(SoftDeleteModel):
 
         if self.account_id and self.account.account_type != 'asset':
             raise ValidationError(_("حساب السند يجب أن يكون من نوع أصل (خزينة أو بنك)."))
+
+        if self.is_refund:
+            wanted = 'customer' if self.payment_type == 'outbound' else 'supplier'
+            if self.partner_id and self.partner.partner_type not in [wanted, 'both']:
+                raise ValidationError({'partner': f'A refund of this kind needs a {wanted}.'})
+            return
 
         if self.payment_type == 'inbound':
             if self.partner_id and self.partner.partner_type not in ['customer', 'both']:

@@ -12,6 +12,7 @@ export interface InvoiceLineItem extends ApiLine {
   tax_category: string;
   tax_rate: string;
   tax_amount: string;
+  returned_quantity: string;
   /** After every discount, before VAT. */
   line_total: string;
 }
@@ -34,6 +35,8 @@ export interface InvoiceDetail {
   net: string;
   tax: string;
   total: string;
+  /** What came back, with VAT. */
+  returned: string;
   paid: string;
   due: string;
   payment: "unpaid" | "partially_paid" | "paid";
@@ -71,6 +74,7 @@ interface ApiInvoice {
   net_amount: string;
   tax_amount: string;
   total_amount: string;
+  returned_amount: string;
   amount_paid: string;
   amount_due: string;
   payment_status: InvoiceDetail["payment"];
@@ -101,6 +105,7 @@ function toDetail(i: ApiInvoice): InvoiceDetail {
     net: i.net_amount,
     tax: i.tax_amount,
     total: i.total_amount,
+    returned: i.returned_amount,
     paid: i.amount_paid,
     due: i.amount_due,
     payment: i.payment_status,

@@ -18,6 +18,8 @@ interface Amounts {
 }
 interface Report {
   sales: (Amounts & { category: TaxCategory })[];
+  sales_returns: (Amounts & { category: TaxCategory })[];
+  purchase_returns: (Amounts & { category: TaxCategory })[];
   purchases: (Amounts & { category: TaxCategory })[];
   expenses: Amounts;
   output_tax: string;
@@ -80,6 +82,8 @@ export function VatPage({ session }: { session: Session }) {
       </div>
     </div>
   );
+  /** Returns are taken off; a category without any is left out. */
+  const less = (list: Report["sales"]) => list.filter((r) => toCents(r.taxable) !== 0n).map((r) => ({ taxable: "-" + r.taxable, tax: "-" + r.tax, label: t("ret.returned") + ": " + t("vat.c." + r.category) }));
   const named = (list: Report["sales"]) => list.map((r) => ({ ...r, label: t("vat.c." + r.category) }));
 
   return (
@@ -105,8 +109,8 @@ export function VatPage({ session }: { session: Session }) {
             </dl>
             {!data.matches_ledger && <p className="alert" role="status">{t("vat.mismatch")}</p>}
           </div>
-          {rows(t("nav.sales"), "sales", named(data.sales), data.output_tax)}
-          {rows(t("vat.purchases"), "purchases", [...named(data.purchases), { ...data.expenses, label: t("vat.expenses") }], data.input_tax)}
+          {rows(t("nav.sales"), "sales", [...named(data.sales), ...less(data.sales_returns)], data.output_tax)}
+          {rows(t("vat.purchases"), "purchases", [...named(data.purchases), ...less(data.purchase_returns), { ...data.expenses, label: t("vat.expenses") }], data.input_tax)}
         </>
       )}
     </PageShell>

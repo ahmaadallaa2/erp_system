@@ -95,6 +95,8 @@ def why_not_cancel(document):
         return "This stock document is already cancelled."
     if hasattr(document, "count_surplus") or hasattr(document, "count_shortage"):
         return "This document belongs to a stock count. Correct it with a new count."
+    if hasattr(document, "invoice_return"):
+        return "This document belongs to a return, and a posted return is final."
     number = (document.reference or "").removeprefix("REV-")
     for invoice in (SalesInvoice, PurchaseInvoice):
         same = {"company": document.company, "warehouse": document.source_warehouse, "invoice_number": number}

@@ -12,6 +12,7 @@ from apps.core.models import Company
 # role: (name, code of its group)
 ROLES = {
     "stock_differences": ("Inventory Differences", "5000"),
+    "sales_returns": ("Sales Returns", "4000"),
     "vat_output": ("VAT on Sales", "2000"),
     "vat_input": ("VAT on Purchases", "1000"),
 }

@@ -57,6 +57,9 @@ const CountPage = later(async () => (await import("./pages/counts/CountPage")).C
 const StatementPage = later(async () => (await import("./pages/statement/StatementPage")).StatementPage);
 const AgeingPage = later(async () => (await import("./pages/statement/AgeingPage")).AgeingPage);
 const VatPage = later(async () => (await import("./pages/vat/VatPage")).VatPage);
+const ReturnsPage = later(async () => (await import("./pages/returns/ReturnsPage")).ReturnsPage);
+const ReturnFormPage = later(async () => (await import("./pages/returns/ReturnFormPage")).ReturnFormPage);
+const ReturnPage = later(async () => (await import("./pages/returns/ReturnPage")).ReturnPage);
 const ClosingPage = later(async () => (await import("./pages/closing/ClosingPage")).ClosingPage);
 
 /**
@@ -150,6 +153,10 @@ const router = createBrowserRouter(
       <Route path="/partners/:id/statement" element={page("partners", (s) => <StatementPage session={s} />)} />
       <Route path="/ageing" element={page("ageing", (s) => <AgeingPage session={s} />)} />
       <Route path="/vat" element={page("vat", (s) => <VatPage session={s} />)} />
+      <Route path="/returns" element={page("returns", (s) => <ReturnsPage session={s} />)} />
+      <Route path="/returns/new" element={page("returns", (s) => <ReturnFormPage session={s} />)} />
+      <Route path="/returns/:id" element={page("returns", (s) => <ReturnPage session={s} />)} />
+      <Route path="/returns/:id/edit" element={page("returns", (s) => <ReturnFormPage session={s} />)} />
       <Route path="/closing" element={page("closing", (s) => <ClosingPage session={s} />)} />
       <Route path="/payments" element={page("payments", (s) => <PaymentsPage session={s} />)} />
       <Route path="/payments/new" element={page("payments", (s) => <PaymentFormPage session={s} />)} />

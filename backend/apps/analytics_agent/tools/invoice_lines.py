@@ -7,6 +7,7 @@ from typing import Literal, Optional
 from django.db.models import Case, Count, F, Sum, Value, When
 from django.db.models.functions import TruncMonth
 
+from apps.core.models.pricing import LINE_NET, LINE_QUANTITY
 from apps.analytics_agent.contracts.facts import MAX_ROWS, Facts, dec
 from apps.analytics_agent.contracts.plan import EntityRef, Period, Strict, TopN
 from apps.analytics_agent.tools.base import Tool
@@ -72,10 +73,10 @@ class InvoiceLinesTool(Tool):
 
     def _measure(self, metric):
         if metric == "quantity":
-            return Sum("quantity")
+            return Sum(LINE_QUANTITY)
         if metric == "invoice_count":
             return Count("invoice_id", distinct=True)
-        return Sum("line_total")
+        return Sum(LINE_NET)
 
     def _groups(self, ctx, lines, group_by):
         """The queryset with `key` and `label` of each group."""

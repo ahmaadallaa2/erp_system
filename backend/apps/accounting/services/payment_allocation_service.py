@@ -76,6 +76,9 @@ class PaymentAllocationService:
         if payment.partner_id != getattr(invoice, config["partner_field"]):
             raise ValidationError("Payment and invoice must belong to the same partner.")
 
+        if payment.is_refund:
+            raise ValidationError("A refund cannot be allocated to an invoice.")
+
         if payment.payment_type != config["payment_type"]:
             raise ValidationError(
                 "Sales invoices can only be settled by inbound payments, and "
@@ -132,6 +135,28 @@ class PaymentAllocationService:
         invoice.amount_paid = locked.amount_paid
         for allocation in allocations:
             allocation.soft_delete()
+
+    @staticmethod
+    def release_excess(invoice):
+        """
+        After a return, an invoice may be paid with more than it is now worth. The newest allocations give the rest
+        back, so the payment can settle another invoice or be refunded.
+        """
+        excess = -invoice.amount_due
+        if excess <= ZERO:
+            return
+        invoice.amount_paid -= excess
+        invoice.save(update_fields=["amount_paid", "updated_at"])
+        for allocation in invoice.allocations.filter(is_deleted=False).order_by("-created_at"):
+            taken = min(allocation.amount, excess)
+            if taken == allocation.amount:
+                allocation.soft_delete()
+            else:
+                allocation.amount -= taken
+                allocation.save(update_fields=["amount", "updated_at"])
+            excess -= taken
+            if not excess:
+                return
 
     @staticmethod
     def _parse_amount(amount):

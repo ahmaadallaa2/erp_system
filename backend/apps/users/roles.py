@@ -96,6 +96,29 @@ ROLE_ACTIONS = {
     "accounting.period.reopen": {ROLE_COMPANY_ADMIN},
     # A sales user edits customers, but does not raise the limit that stops their own invoices.
     "partners.credit.edit": {ROLE_COMPANY_ADMIN, ROLE_SALES_MANAGER},
+    # Returns: whoever writes invoices writes their returns, and whoever posts invoices posts them.
+    "sales.return.view": {
+        ROLE_COMPANY_ADMIN,
+        ROLE_BRANCH_MANAGER,
+        ROLE_SALES_USER,
+        ROLE_SALES_MANAGER,
+        ROLE_ACCOUNTANT,
+        ROLE_ACCOUNTING_MANAGER,
+        ROLE_AUDITOR,
+    },
+    "sales.return.create": {ROLE_COMPANY_ADMIN, ROLE_SALES_USER, ROLE_SALES_MANAGER},
+    "sales.return.post": {ROLE_COMPANY_ADMIN, ROLE_SALES_MANAGER},
+    "purchases.return.view": {
+        ROLE_COMPANY_ADMIN,
+        ROLE_BRANCH_MANAGER,
+        ROLE_PURCHASE_USER,
+        ROLE_PURCHASE_MANAGER,
+        ROLE_ACCOUNTANT,
+        ROLE_ACCOUNTING_MANAGER,
+        ROLE_AUDITOR,
+    },
+    "purchases.return.create": {ROLE_COMPANY_ADMIN, ROLE_PURCHASE_USER, ROLE_PURCHASE_MANAGER},
+    "purchases.return.post": {ROLE_COMPANY_ADMIN, ROLE_PURCHASE_MANAGER},
     "partners.statement.view": {
         ROLE_COMPANY_ADMIN,
         ROLE_BRANCH_MANAGER,

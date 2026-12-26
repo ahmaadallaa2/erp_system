@@ -2,7 +2,7 @@ export interface StatementRow {
   date: string;
   entry: string;
   reference: string;
-  source: { type: "sales_invoice" | "purchase_invoice" | "payment"; id: string } | null;
+  source: { type: "sales_invoice" | "purchase_invoice" | "payment" | "invoice_return"; id: string } | null;
   description: string;
   debit: string;
   credit: string;

@@ -50,11 +50,11 @@ export function PaymentsPage({ session }: { session: Session }) {
   const columns: Column<Payment>[] = [
     { key: "no", header: t("pay.no"), width: 140, sort: "number", cell: (p) => <Link className="row-link" to={"/payments/" + p.id}><span className="num">{p.voucher_number}</span></Link> },
     { key: "date", header: t("sales.c.date"), width: 150, sort: "date", cell: (p) => isoDateText(p.date, lang) },
-    { key: "type", header: t("inv.c.type"), width: 110, cell: (p) => t("pay.t." + p.payment_type) },
+    { key: "type", header: t("inv.c.type"), width: 110, cell: (p) => t(p.is_refund ? "pay.t.refund" : "pay.t." + p.payment_type) },
     { key: "partner", header: t("pay.partner"), sort: "partner", text: (p) => p.partner_name, cell: (p) => p.partner_name },
     { key: "amount", header: `${t("pay.amount")} (${cur})`, width: 160, end: true, sort: "amount", cell: (p) => <span className="num">{decimalText(p.amount)}</span> },
     // What is left matters on a posted payment only.
-    { key: "left", header: `${t("pay.left")} (${cur})`, width: 170, end: true, cell: (p) => (p.status === "posted" ? <span className="num">{decimalText(p.unallocated_amount)}</span> : orBlank("")) },
+    { key: "left", header: `${t("pay.left")} (${cur})`, width: 170, end: true, cell: (p) => (p.status === "posted" && !p.is_refund ? <span className="num">{decimalText(p.unallocated_amount)}</span> : orBlank("")) },
     { key: "status", header: t("sales.c.status"), width: 130, cell: (p) => <StatusBadge voucher status={p.status} /> },
   ];
   const add = can(session.user, "accounting.payment.create") && (

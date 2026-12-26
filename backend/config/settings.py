@@ -140,6 +140,7 @@ INSTALLED_APPS = [
     'apps.inventory',
     'apps.partners',
     'apps.purchases',
+    'apps.returns',
     'apps.accounting',
     'apps.sales',
     'apps.ai_assistant',

@@ -5,7 +5,7 @@ from decimal import Decimal
 from django.db.models import Count, F, Q, Sum
 
 from apps.accounting.models.payment import Payment
-from apps.core.models.pricing import NET
+from apps.core.models.pricing import DUE, NET, UNPAID
 from apps.core.services.clock import dashboard_today
 from apps.core.services.due_dates import overdue
 from apps.inventory.models.stock_balance import StockBalance
@@ -29,17 +29,23 @@ def _sum(queryset, field):
 
 
 def _receivable(user, sales_total):
-    inbound = _scoped(Payment.objects.filter(status="posted", payment_type="inbound"), user, "branch_id")
-    return sales_total - _sum(inbound, "amount")
+    return sales_total - _settled(user, "inbound", "outbound")
 
 
 def _payable(user, purchases_total):
-    outbound = _scoped(Payment.objects.filter(status="posted", payment_type="outbound"), user, "branch_id")
-    return purchases_total - _sum(outbound, "amount")
+    return purchases_total - _settled(user, "outbound", "inbound")
+
+
+def _settled(user, paid, refunded):
+    """What customers or suppliers were paid with, less what was refunded."""
+    payments = _scoped(Payment.objects.filter(status="posted"), user, "branch_id")
+    return _sum(payments.filter(payment_type=paid, is_refund=False), "amount") - _sum(
+        payments.filter(payment_type=refunded, is_refund=True), "amount"
+    )
 
 
 def _posted_total(model, user):
-    return _sum(_scoped(model.objects.filter(status="posted"), user, "branch_id"), "total_amount")
+    return _sum(_scoped(model.objects.filter(status="posted"), user, "branch_id"), F("total_amount") - F("returned_amount"))
 
 
 def _net_total(model, user):
@@ -87,16 +93,14 @@ def _invoice_section(user, model, date_field, partner_field, month_start, today)
     invoices = _scoped(model.objects.all(), user, "branch_id")
     drafts = invoices.filter(status="draft")
     posted = invoices.filter(status="posted")
-    unpaid = posted.filter(amount_paid__lt=F("total_amount")).aggregate(
-        count=Count("id"), total=Sum("total_amount"), paid=Sum("amount_paid")
-    )
+    unpaid = posted.filter(UNPAID).aggregate(count=Count("id"), total=Sum(DUE))
     this_month = {f"{date_field}__gte": month_start, f"{date_field}__lte": today}
 
     return {
         "posted_total": _sum(posted, NET),
         "month_total": _sum(posted.filter(**this_month), NET),
         "unpaid_count": unpaid["count"],
-        "unpaid_total": (unpaid["total"] or ZERO) - (unpaid["paid"] or ZERO),
+        "unpaid_total": unpaid["total"] or ZERO,
         "overdue_count": overdue(posted, today).count(),
         "draft_count": drafts.count(),
         "latest_drafts": _invoice_rows(drafts, date_field, partner_field, LATEST_DRAFTS),
