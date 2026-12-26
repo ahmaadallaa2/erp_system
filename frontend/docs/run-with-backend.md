@@ -26,7 +26,7 @@ Then run the UI:
 cd frontend
 cp .env.example .env     # optional in development: VITE_API_BASE defaults to http://localhost:9000/api
 npm install
-npm run dev              # http://localhost:5173, sign in at /login
+npm run dev              # http://localhost:5173 opens the welcome page; sign in at /login
 ```
 
 If the page shows its error state, check that the backend is up and that `CORS_ALLOWED_ORIGINS` contains `http://localhost:5173` (the browser console shows a CORS error when it does not). A 401 from the API signs you out and returns you to `/login`.
