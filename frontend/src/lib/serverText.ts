@@ -53,6 +53,14 @@ const KNOWN: [RegExp, string][] = [
   [/^يجب أن تكون الكمية/, "srv.quantity"],
   [/^لا يمكن أن يكون سعر الوحدة|^لا يمكن أن تكون تكلفة/, "srv.positive"],
   [/^لا يمكن التحويل إلى نفس المخزن/, "srv.sameWarehouse"],
+  // Purchase decisions
+  [/^The period starts in the past\. Today is ([\d-]+)\.$/, "srv.dec.past"],
+  [/^The period ends before it starts\.$/, "dec.end.before"],
+  [/^The period must end within 26 weeks, by ([\d-]+)\.$/, "srv.dec.far"],
+  [/^The same product is there twice\.$/, "dec.product.twice"],
+  [/^'(.+)' is a service and is not kept in stock\.$/, "srv.dec.service"],
+  [/^'(.+)' has no average cost yet/, "srv.dec.cost"],
+  [/^The quantities cost ([\d.]+), more than the budget of ([\d.]+)\.$/, "srv.dec.budget"],
   // Payments
   [/^رصيد الحساب المالي \(([-\d.]+)\) لا يكفي لصرف المبلغ المطلوب \(([\d.]+)\)/, "srv.cash"],
   [/^Amount exceeds the payment's unallocated balance \(([\d.]+)\)/, "srv.alloc.payment"],
