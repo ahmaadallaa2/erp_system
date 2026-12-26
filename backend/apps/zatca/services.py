@@ -1,6 +1,9 @@
 """Issuing e-invoices, linking a company to ZATCA, and sending what was issued."""
 
+import base64
+import binascii
 import re
+import time
 import uuid
 from datetime import datetime, timedelta
 from datetime import timezone as dt_timezone
@@ -8,6 +11,7 @@ from decimal import Decimal
 
 from django.db import transaction
 from django.utils import timezone
+from lxml import etree
 
 from apps.core.models.pricing import cents
 from apps.returns.models import InvoiceReturn
@@ -330,19 +334,35 @@ def send(pk, transport=None) -> EInvoice:
     issued.status = {200: EInvoice.Status.ACCEPTED, 202: EInvoice.Status.WARNED, 409: EInvoice.Status.ACCEPTED}.get(
         status, EInvoice.Status.REJECTED
     )
-    issued.save(update_fields=["tries", "messages", "sent_at", "cleared_xml", "status"])
+    issued.qr = _stamped_qr(issued.cleared_xml) or issued.qr
+    issued.save(update_fields=["tries", "messages", "sent_at", "cleared_xml", "status", "qr"])
     return issued
 
 
-def send_waiting(company=None, transport=None) -> dict:
-    """Sends everything that waits, oldest first. It stops at the first one that ZATCA cannot be reached for."""
+def _stamped_qr(cleared) -> str:
+    """A cleared invoice comes back with the stamp of ZATCA and a new QR code, which is the one to print."""
+    try:
+        root = etree.fromstring(base64.b64decode(cleared), etree.XMLParser(resolve_entities=False, no_network=True))
+    except (etree.XMLSyntaxError, binascii.Error, ValueError):
+        return ""
+    names = {"cac": xml.CAC, "cbc": xml.CBC}
+    path = "string(cac:AdditionalDocumentReference[cbc:ID='QR']//cbc:EmbeddedDocumentBinaryObject)"
+    return root.xpath(path, namespaces=names).strip()
+
+
+def send_waiting(company=None, transport=None, seconds=None) -> dict:
+    """
+    Sends everything that waits, oldest first. It stops at the first one that ZATCA cannot be reached for, and after
+    `seconds`, so that a request of a user ends in time.
+    """
+    end = time.monotonic() + seconds if seconds else None
     waiting = EInvoice.objects.filter(status=EInvoice.Status.WAITING, unit__linked_at__isnull=False)
     if company:
         waiting = waiting.filter(company=company)
     done = {"sent": 0, "rejected": 0, "waiting": 0}
     stopped = set()
     for issued in waiting.order_by("unit", "counter").only("pk", "unit"):
-        if issued.unit_id in stopped:
+        if issued.unit_id in stopped or (end and time.monotonic() > end):
             done["waiting"] += 1
             continue
         status = send(issued.pk, transport).status
