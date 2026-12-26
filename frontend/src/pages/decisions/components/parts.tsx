@@ -47,14 +47,31 @@ export function Money({ value }: { value: string }) {
   return <><span className="num">{decimalText(value)}</span> {currencyLabel(t)}</>;
 }
 
-/** An estimate with its range. Without a range it says so, because the number alone would look certain. */
-export function Estimate({ range, money }: { range: Range | null | undefined; money?: boolean }) {
+/** Where the bars of one row end, so all of them are drawn to one scale. Only for drawing: no number on the page comes from it. */
+export const scaleOf = (values: (string | null | undefined)[]) => Math.max(0, ...values.map(Number).filter(Number.isFinite));
+
+/** A likely range on a line from 0, or one measured value. It repeats the numbers beside it, so a screen reader skips it. */
+export function RangeBar({ range, actual, max }: { range?: Range; actual?: string; max: number }) {
+  if (!(max > 0)) return null;
+  const at = (v: string) => Math.min(100, Math.max(0, (Number(v) / max) * 100));
+  return (
+    <span className="range" aria-hidden="true">
+      {range?.low && range.high && <span className="range__span" style={{ insetInlineStart: at(range.low) + "%", inlineSize: at(range.high) - at(range.low) + "%" }} />}
+      {range && <span className="range__at" style={{ insetInlineStart: at(range.expected) + "%" }} />}
+      {actual !== undefined && <span className="range__at range__at--actual" style={{ insetInlineStart: at(actual) + "%" }} />}
+    </span>
+  );
+}
+
+/** An estimate with its range. Without a range it says so, because the number alone would look certain. `max` draws the range too. */
+export function Estimate({ range, money, max }: { range: Range | null | undefined; money?: boolean; max?: number }) {
   const { t } = useI18n();
   const show = (v: string) => (money ? decimalText(v) : quantityText(v));
   if (!range?.expected) return <span className="est__range">{t("dec.unknown")}</span>;
   return (
     <span className="est">
       <span className="est__value"><span className="sr-only">{t("dec.about")} </span><span className="num">{show(range.expected)}</span></span>
+      {max !== undefined && <RangeBar range={range} max={max} />}
       <span className="est__range">{range.low && range.high ? t("dec.range", { low: show(range.low), high: show(range.high) }) : t("dec.noRange")}</span>
     </span>
   );

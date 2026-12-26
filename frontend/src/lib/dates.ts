@@ -11,3 +11,11 @@ const TIME_AR = new Intl.DateTimeFormat("ar-EG-u-nu-latn", { day: "numeric", mon
 export function momentText(iso: string, lang: "ar" | "en"): string {
   return (lang === "ar" ? TIME_AR : TIME_EN).format(new Date(iso));
 }
+
+const DAY_EN = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric" });
+const DAY_AR = new Intl.DateTimeFormat("ar-EG-u-nu-latn", { day: "numeric", month: "long", year: "numeric" });
+
+/** Only the day of such a moment, for a list. */
+export function dayText(iso: string, lang: "ar" | "en"): string {
+  return (lang === "ar" ? DAY_AR : DAY_EN).format(new Date(iso));
+}

@@ -7,7 +7,7 @@ import { DataTable, type Column } from "../../components/ui/DataTable";
 import { PageShell } from "../../components/ui/PageShell";
 import { SearchBox } from "../../components/ui/SearchBox";
 import { decimalText } from "../../lib/decimal";
-import { momentText } from "../../lib/dates";
+import { dayText } from "../../lib/dates";
 import { currencyLabel } from "../../lib/format";
 import { useI18n } from "../../lib/i18n";
 import type { Session } from "../../lib/session";
@@ -45,7 +45,7 @@ export function DecisionsPage({ session }: { session: Session }) {
     { key: "status", header: t("dec.c.status"), width: 180, cell: (d) => <DecisionBadge status={d.status} /> },
     { key: "budget", header: `${t("dec.c.budget")} (${currencyLabel(t)})`, width: 150, end: true, sort: "budget", cell: (d) => <span className="num">{decimalText(d.budget)}</span> },
     { key: "warehouse", header: t("dec.c.warehouse"), width: 180, text: (d) => d.warehouse_name, cell: (d) => d.warehouse_name },
-    { key: "created", header: t("dec.c.created"), width: 190, sort: "created_at", cell: (d) => momentText(d.created_at, lang) },
+    { key: "created", header: t("dec.c.created"), width: 150, sort: "created_at", cell: (d) => dayText(d.created_at, lang) },
     { key: "end", header: t("dec.c.until"), width: 140, cell: (d) => isoDateText(d.end_date, lang) },
     { key: "by", header: t("dec.c.decidedBy"), width: 180, text: (d) => d.decided_by_name ?? "", cell: (d) => orBlank(d.decided_by_name) },
   ];

@@ -180,6 +180,9 @@ frontend/
 - Six steps: inputs, the owner's own quantities, the proposal, three options side by side, the decision, the outcome. `DecisionPage` shows them by the status of the decision.
 - The owner enters their quantities before the proposal exists. The server must not send it earlier; the page also hides one that comes too early.
 - Every estimate shows its range (`Estimate` in `components/parts.tsx`). The page calculates one thing only, the cost while someone types, and labels it as a preview.
+- In the comparison and the outcome a bar draws each range too, on one scale per row. All options look the same, because the page does not say which is best; the gold mark is what really happened.
+- Products of different units have no total of stock left. The page says so, before and after the measurement.
+- The period starts on the day of the server (`serverDay`), which on a frozen dataset is not the day of the computer.
 - After a changed forecast the old figures fade, and nobody can decide until the server has calculated again.
 - It never creates a purchase invoice.
 - It opens with `purchases.invoice.create`, the permission the backend asks for: `NEEDS` in `src/lib/access.ts`.
