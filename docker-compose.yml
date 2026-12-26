@@ -71,6 +71,8 @@ services:
       DEBUG: "False"
       APP_ENV: Production
       SECRET_KEY: ${SECRET_KEY:?Set SECRET_KEY in .env}
+      # Encrypts the ZATCA keys of the companies. Empty: a key made from SECRET_KEY.
+      ZATCA_ENCRYPTION_KEY: ${ZATCA_ENCRYPTION_KEY:-}
       ALLOWED_HOSTS: ${ALLOWED_HOSTS:-localhost,127.0.0.1}
       CSRF_TRUSTED_ORIGINS: ${CSRF_TRUSTED_ORIGINS:-http://localhost:9000,http://127.0.0.1:9000}
       CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-}
