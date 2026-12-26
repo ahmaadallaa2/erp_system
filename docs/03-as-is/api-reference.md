@@ -133,6 +133,8 @@ The rules come from `ROLE_MODEL_PERMISSIONS` in `users/roles.py`, which the admi
 | Cancel an expense | `POST /api/accounting/expenses/{id}/cancel/` | CompanyAdmin, AccountingManager |
 | Add or change an account | `POST`, `PATCH /api/accounting/accounts/` | CompanyAdmin, AccountingManager |
 | Close the books up to a day | `POST /api/accounting/closing/` | CompanyAdmin, AccountingManager; opening again: CompanyAdmin |
+| Write a return | `/api/returns/` | Sales: CompanyAdmin, SalesUser, SalesManager. Purchases: CompanyAdmin, PurchaseUser, PurchaseManager |
+| Post a return | `POST /api/returns/{id}/post/` | Sales: CompanyAdmin, SalesManager. Purchases: CompanyAdmin, PurchaseManager |
 | Read a statement and the ages of debts | `GET /api/partners/partners/{id}/statement/`, `GET /api/partners/ageing/` | CompanyAdmin, BranchManager, sales, purchase and accounting roles, Auditor |
 | Change a customer's credit limit | `PATCH /api/partners/partners/{id}/` | CompanyAdmin, SalesManager |
 | Post payment | `POST /api/accounting/payments/{id}/post/` | CompanyAdmin, Accountant, AccountingManager |
@@ -554,6 +556,28 @@ Supplier invoices. Same rules as sales; see [roles](#roles-and-permissions).
 
 ---
 
+## Returns
+
+Goods of a posted invoice that go back, all or some: a credit note to a customer (`CN-`) or a return to a supplier (`DN-`). `kind` is `sales` or `purchases`, and decides the permissions: `sales.return.*` or `purchases.return.*`. Whoever writes invoices writes their returns; whoever posts invoices posts them.
+
+| Method | Path | Notes |
+| --- | --- | --- |
+| GET | `/api/returns/?kind=` | Pages. `invoice`, `status`, `search`, `ordering` (`number`, `date`, `total`) |
+| GET | `/api/returns/returnable/?kind=&invoice=` | The lines of the invoice, with `left`: what can still be returned |
+| POST | `/api/returns/` | A draft: `{ "kind", "invoice", "date", "reason", "warehouse", "lines": [ { "item", "quantity" } ] }`. `item` is a line of the invoice. `warehouse: null` means that the goods did not move |
+| GET, PUT, DELETE | `/api/returns/{id}/` | `PUT` writes a draft again whole; only a draft is changed or deleted |
+| POST | `/api/returns/{id}/post/` | Moves the goods, writes the entry and lowers what is due |
+
+- The value comes from the invoice: `line_total`, so after its discounts, and its VAT. Many small returns add up to the invoice exactly.
+- Posting raises `returned_amount` of the invoice, and `amount_due` = `total_amount` - `returned_amount` - `amount_paid`. When the invoice was paid, the newest allocations give the excess back to their payments, so it can settle another invoice or be refunded.
+- Goods of a sale come back at the cost they left with. Goods of a purchase leave at the average cost; the difference from the supplier's price goes to Inventory Differences.
+- Sales and purchases as a measure go down on the day of the invoice, as with a cancellation. The ledger and the VAT return use the day of the return.
+- An invoice with a return cannot be cancelled, and a posted return is final.
+
+**Refunds.** A payment with `is_refund: true` goes the other way: `outbound` to a customer, `inbound` from a supplier. It is refused when it is more than the credit of the partner, and it is not allocated to an invoice.
+
+---
+
 ## Accounting
 
 ### Account lookup
@@ -662,7 +686,7 @@ No invoice, payment, stock transaction or journal entry dated on or before that 
 
 ### VAT return
 
-`GET /api/accounting/reports/vat/?start_date=&end_date=` (report readers) returns `sales` and `purchases` by category (`taxable`, `tax`), `expenses`, `output_tax`, `input_tax`, `net_tax` (negative: the company gets VAT back), and `ledger_net_tax` with `matches_ledger`, the same figure from the VAT accounts. A cancelled invoice counts on its own date and is taken off on the day of the cancellation, so a return that was already sent does not change.
+`GET /api/accounting/reports/vat/?start_date=&end_date=` (report readers) returns `sales`, `purchases` and their returns (`sales_returns`, `purchase_returns`) by category (`taxable`, `tax`), `expenses`, `output_tax`, `input_tax`, `net_tax` (negative: the company gets VAT back), and `ledger_net_tax` with `matches_ledger`, the same figure from the VAT accounts. A cancelled invoice counts on its own date and is taken off on the day of the cancellation, so a return that was already sent does not change.
 
 An expense with `has_vat: true` includes VAT in its amount; `tax_amount` is the part of it that is VAT.
 

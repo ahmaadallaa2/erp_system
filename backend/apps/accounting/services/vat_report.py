@@ -7,6 +7,7 @@ from django.db.models import F, Q, Sum
 from apps.accounting.models import Expense, JournalItem
 from apps.accounting.services.reports import branch_entry_q
 from apps.purchases.models import PurchaseInvoice
+from apps.returns.models import InvoiceReturn
 from apps.sales.models import SalesInvoice
 
 ZERO = Decimal("0.00")
@@ -24,12 +25,16 @@ def vat_report(company, start, end, branch=None):
     sales = _documents(SalesInvoice, "date", company, branch, start, end)
     purchases = _documents(PurchaseInvoice, "invoice_date", company, branch, start, end)
     expenses = _expenses(company, branch, start, end)
-    output = sum((row["tax"] for row in sales), ZERO)
-    inputs = sum((row["tax"] for row in purchases), ZERO) + expenses["tax"]
+    sales_returns = _returns("sales", company, branch, start, end)
+    purchase_returns = _returns("purchases", company, branch, start, end)
+    output = _tax(sales) - _tax(sales_returns)
+    inputs = _tax(purchases) - _tax(purchase_returns) + expenses["tax"]
     ledger = _ledger(company, branch, start, end)
     return {
         "sales": sales,
+        "sales_returns": sales_returns,
         "purchases": purchases,
+        "purchase_returns": purchase_returns,
         "expenses": expenses,
         "output_tax": output,
         "input_tax": inputs,
@@ -54,6 +59,23 @@ def _documents(model, date_field, company, branch, start, end):
                 totals[row["category"]]["taxable"] += sign * row["taxable"]
                 totals[row["category"]]["tax"] += sign * row["tax"]
     return [{"category": category, **totals[category]} for category in RATED]
+
+
+def _returns(kind, company, branch, start, end):
+    """A return counts on its own day, whatever the day of its invoice."""
+    rows = InvoiceReturn.objects.filter(company=company, kind=kind, status="posted", date__range=(start, end))
+    if branch:
+        rows = rows.filter(branch=branch)
+    totals = {category: {"taxable": ZERO, "tax": ZERO} for category in RATED}
+    for document in rows.prefetch_related("lines"):
+        for row in document.tax_lines(list(document.lines.all())):
+            totals[row["category"]]["taxable"] += row["taxable"]
+            totals[row["category"]]["tax"] += row["tax"]
+    return [{"category": category, **totals[category]} for category in RATED]
+
+
+def _tax(rows):
+    return sum((row["tax"] for row in rows), ZERO)
 
 
 def _expenses(company, branch, start, end):

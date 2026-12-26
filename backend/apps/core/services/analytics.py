@@ -17,7 +17,7 @@ from decimal import ROUND_HALF_UP, Decimal
 from django.db.models import Count, DecimalField, Exists, F, Max, Min, OuterRef, Q, Sum
 from django.db.models.functions import Round, TruncMonth
 
-from apps.core.models.pricing import NET
+from apps.core.models.pricing import DUE, LINE_NET, LINE_QUANTITY, NET, UNPAID
 from apps.accounting.models.payment import Payment
 from apps.accounting.services.reports import FinancialReportService
 from apps.core.models.company import Branch
@@ -193,7 +193,7 @@ def _invoice_totals(scope, model, field, with_year_earlier=False):
         total=Sum(NET, filter=before),
         count=Count("id", filter=before),
         first=Min(field),
-        unpaid=Sum(F("total_amount") - F("amount_paid"), filter=Q(amount_paid__lt=F("total_amount"))),
+        unpaid=Sum(DUE, filter=UNPAID),
     )
     sums = {"total": Sum(NET), "count": Count("id")}
     months = _by_month(invoices.filter(_between(field, scope.start, scope.end)), field, **sums)
@@ -266,7 +266,7 @@ def _top_products(lines, whole):
             sku=F("product__sku"),
             unit=F("product__unit__name"),
         )
-        .annotate(total=Sum("line_total"), sold=Sum("quantity"))
+        .annotate(total=Sum(LINE_NET), sold=Sum(LINE_QUANTITY))
         .order_by("-total", "product_id")[:TOP]
     )
     return [
@@ -288,7 +288,7 @@ def sales_dashboard(scope):
     revenue = totals["total"]["value"]
     lines = _lines(scope, SalesInvoiceItem, "date")
     categories = list(
-        lines.order_by("product__category_id").values_list("product__category_id").annotate(total=Sum("line_total"))
+        lines.order_by("product__category_id").values_list("product__category_id").annotate(total=Sum(LINE_NET))
     )
     lines_total = sum((total for _, total in categories), ZERO)
 
@@ -331,7 +331,7 @@ def purchases_dashboard(scope):
     )
     whole = totals["total"]["value"]
     # Shares of the goods alone: shipping and clearance belong to an invoice, not to a product.
-    goods = lines.aggregate(total=Sum("line_total"))["total"] or ZERO
+    goods = lines.aggregate(total=Sum(LINE_NET))["total"] or ZERO
     shipping, clearance = landed["shipping"] or ZERO, landed["clearance"] or ZERO
 
     return {
@@ -564,18 +564,21 @@ def _cash(scope):
 
 def _ages(scope, model, field, payment_type):
     """What is left to pay on posted invoices today, by days since the invoice date."""
-    left = F("total_amount") - F("amount_paid")
     sums = {}
     for name, youngest, oldest in AGE_BUCKETS:
         # An invoice dated after today is as new as one of today.
         when = Q() if youngest == 0 else Q(**{f"{field}__lte": scope.today - timedelta(days=youngest)})
         if oldest is not None:
             when &= Q(**{f"{field}__gte": scope.today - timedelta(days=oldest)})
-        sums[f"total_{name}"] = Sum(left, filter=when & Q(amount_paid__lt=F("total_amount")))
-        sums[f"count_{name}"] = Count("id", filter=when & Q(amount_paid__lt=F("total_amount")))
+        sums[f"total_{name}"] = Sum(DUE, filter=when & UNPAID)
+        sums[f"count_{name}"] = Count("id", filter=when & UNPAID)
     row = _invoices(scope, model).aggregate(**sums, allocated=Sum("amount_paid"))
     whole = sum((row[f"total_{name}"] or ZERO for name, _, _ in AGE_BUCKETS), ZERO)
-    paid = _payments(scope).filter(payment_type=payment_type).aggregate(total=Sum("amount"))["total"] or ZERO
+    money = _payments(scope).aggregate(
+        paid=Sum("amount", filter=Q(payment_type=payment_type, is_refund=False)),
+        refunded=Sum("amount", filter=Q(is_refund=True) & ~Q(payment_type=payment_type)),
+    )
+    paid = (money["paid"] or ZERO) - (money["refunded"] or ZERO)
     return {
         "total": whole,
         # Payments that no invoice has been matched with: the summary takes them off, the ages cannot.

@@ -26,3 +26,4 @@ Status: Proposed | Accepted | Superseded by NNNN
 | [0006](0006-purchase-decisions.md) | Purchase decisions: a small statistical engine in its own app | Accepted |
 | [0007](0007-complete-erp-beside-the-evaluation.md) | The ERP grows beside the evaluation of Ask Wethaq | Accepted |
 | [0008](0008-vat-and-discounts.md) | VAT and discounts on invoices | Accepted |
+| [0009](0009-returns.md) | Returns of invoices | Accepted |

@@ -29,6 +29,7 @@ export function useInvoiceTotals(invoice: InvoiceDetail): Row[] {
     rows.push({ key: "tax", label: rate ? t("vat.tax.rate", { rate: quantityText(rate) }) : t("vat.tax"), value: money(tax) });
   }
   rows.push({ key: "total", label: t(tax > 0n ? "vat.total" : "sales.c.total"), value: money(invoice.total), kind: "sum" });
+  if (toCents(invoice.returned) > 0n) rows.push({ key: "returned", label: t("ret.returned"), value: <><span className="num" dir="ltr">{decimalText(-toCents(invoice.returned))}</span> {cur}</> });
   if (invoice.status === "posted") {
     rows.push({ key: "paid", label: t("doc.paid"), value: money(invoice.paid) });
     rows.push({ key: "due", label: t("doc.due"), value: money(invoice.due), kind: "due" });

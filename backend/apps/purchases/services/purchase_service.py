@@ -203,6 +203,9 @@ class PurchaseService:
         if not invoice.journal_entry_id:
             raise ValueError("Posted purchase invoice has no linked journal entry.")
 
+        if invoice.returned_amount:
+            raise ValueError("Goods of this invoice were returned. Return the rest instead of cancelling it.")
+
         original_stock_tx = PurchaseService._get_original_stock_transaction(invoice)
         reversal_stock_tx = PurchaseService._create_reversal_stock_transaction(
             invoice=invoice,

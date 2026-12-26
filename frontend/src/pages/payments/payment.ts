@@ -9,6 +9,8 @@ export interface Payment {
   id: string;
   voucher_number: string;
   payment_type: PaymentType;
+  /** Money that goes back: to a customer (outbound), or from a supplier (inbound). */
+  is_refund: boolean;
   payment_method: "cash" | "bank";
   partner: string;
   partner_name: string;
@@ -34,6 +36,11 @@ export const SETTLES: Record<PaymentType, { kind: InvoiceKind; side: "customer" 
   inbound: { kind: "sales", side: "customer", invoiceType: "sales" },
   outbound: { kind: "purchases", side: "supplier", invoiceType: "purchase" },
 };
+
+/** Who is on the other side: a refund goes to the side that usually pays. */
+export const sideOf = (type: PaymentType, refund: boolean) => (refund ? SETTLES[type === "inbound" ? "outbound" : "inbound"].side : SETTLES[type].side);
+/** Dictionary key of what the voucher is called. */
+export const titleKey = (type: PaymentType, refund: boolean) => (refund ? "pay.refund." : "pay.title.") + type;
 
 /**
  * Accounts the backend posts to by itself (accounting_service.py): receivables and inventory. They are assets too, but

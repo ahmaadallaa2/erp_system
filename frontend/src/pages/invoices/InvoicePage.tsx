@@ -17,6 +17,7 @@ import { useI18n } from "../../lib/i18n";
 import { errorText } from "../../lib/serverText";
 import type { Session } from "../../lib/session";
 import { useRemote } from "../../lib/useRemote";
+import { InvoiceReturns } from "../returns/InvoiceReturns";
 import { isoDateText } from "./lib/data";
 import { SIDE, invoicePath, loadInvoice, type InvoiceDetail } from "./lib/invoice";
 import type { InvoiceKind } from "./lib/kind";
@@ -90,7 +91,8 @@ function Invoice({ session, kind, invoice, reload }: { session: Session; kind: I
           <button type="button" className="btn btn--outline" aria-disabled={preparing || undefined} onClick={() => void print()}>{t(preparing ? "ui.working" : "print.button")}</button>
           {draft && may("edit") && <Link className="btn btn--outline" to={`${nav}/${invoice.id}/edit`}>{t("ui.edit")}</Link>}
           {draft && may("delete") && <button type="button" className="btn btn--outline btn--outline-danger" onClick={() => setOpen("delete")}>{t("ui.delete")}</button>}
-          {posted && may("cancel") && <button type="button" className="btn btn--outline btn--outline-danger" onClick={() => setOpen("cancel")}>{t("doc.cancel")}</button>}
+          {posted && can(session.user, `${kind}.return.create`) && invoice.items.some((i) => toCents(i.quantity) > toCents(i.returned_quantity)) && <Link className="btn btn--outline" to={`/returns/new?kind=${kind}&invoice=${invoice.id}`}>{t("ret.make")}</Link>}
+          {posted && toCents(invoice.returned) === 0n && may("cancel") && <button type="button" className="btn btn--outline btn--outline-danger" onClick={() => setOpen("cancel")}>{t("doc.cancel")}</button>}
         </div>
       </div>
 
@@ -128,6 +130,7 @@ function Invoice({ session, kind, invoice, reload }: { session: Session; kind: I
         </div>
       </div>
 
+      {posted && can(session.user, `${kind}.return.view`) && <InvoiceReturns kind={kind} invoice={invoice.id} />}
       {posted && can(session.user, "accounting.payment.view") && <InvoicePayments invoiceId={invoice.id} />}
 
       {sheet && <PrintInvoice kind={kind} invoice={invoice} data={sheet} onDone={printed} />}

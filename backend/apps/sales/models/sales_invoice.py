@@ -148,18 +148,6 @@ class SalesInvoice(PricedInvoice, SoftDeleteModel):
         customer_name = self.customer.name if self.customer_id else "-"
         return f"{self.invoice_number or '-'} - {customer_name}"
 
-    @property
-    def amount_due(self):
-        return self.total_amount - self.amount_paid
-
-    @property
-    def payment_status(self):
-        if self.amount_paid <= Decimal("0.00"):
-            return "unpaid"
-        if self.amount_paid >= self.total_amount:
-            return "paid"
-        return "partially_paid"
-
     def clean(self):
         super().clean()
 

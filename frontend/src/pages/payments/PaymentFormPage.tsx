@@ -19,7 +19,8 @@ import type { Session } from "../../lib/session";
 import { serverDay } from "../dashboard/viewsApi";
 import { useRemote } from "../../lib/useRemote";
 import { loadInvoice, type InvoiceDetail } from "../invoices/lib/invoice";
-import { isMoney, SETTLES, type Payment, type PaymentType } from "./payment";
+import type { Partner } from "../partners/partner";
+import { isMoney, sideOf, titleKey, type Payment, type PaymentType } from "./payment";
 
 /** Bank and cash in the standard chart (chart_of_accounts_seed.py), the first choice for each method. */
 const USUAL = { cash: "1002", bank: "1001" } as const;
@@ -28,6 +29,8 @@ interface Start {
   payment: Payment | null;
   /** The invoice this payment is made for, when it was opened from one. */
   invoice: InvoiceDetail | null;
+  /** Who gets a refund, when the page was opened for one. */
+  partner: { id: string; name: string } | null;
   accounts: Account[];
 }
 
@@ -39,15 +42,17 @@ export function PaymentFormPage({ session }: { session: Session }) {
   const places = usePlaces(session, false);
   const [start, setStart] = useState<Start | null>(null);
   const invoiceId = params.get("invoice");
+  const partnerId = params.get("partner");
   const kind = params.get("kind") === "purchases" ? "purchases" : "sales";
   const load = useCallback(async (): Promise<Start> => {
-    const [payment, invoice, accounts] = await Promise.all([
+    const [payment, invoice, partner, accounts] = await Promise.all([
       id ? api.get<Payment>(`/accounting/payments/${id}/`) : null,
       invoiceId ? loadInvoice(kind, invoiceId) : null,
+      partnerId ? api.get<Partner>(`/partners/partners/${partnerId}/`) : null,
       refList("accounts"),
     ]);
-    return { payment, invoice, accounts: accounts.filter(isMoney) };
-  }, [id, invoiceId, kind]);
+    return { payment, invoice, partner, accounts: accounts.filter(isMoney) };
+  }, [id, invoiceId, partnerId, kind]);
   const remote = useRemote<Start | null>(load, null);
   // Kept from the first answer: a form must not start again while someone is writing in it.
   useEffect(() => {
@@ -57,7 +62,8 @@ export function PaymentFormPage({ session }: { session: Session }) {
   if (!can(session.user, `accounting.payment.${id ? "edit" : "create"}`)) return <NoAccessPage session={session} active="payments" />;
 
   const type: PaymentType = start?.payment?.payment_type ?? (invoiceId ? (kind === "sales" ? "inbound" : "outbound") : params.get("type") === "outbound" ? "outbound" : "inbound");
-  const title = start?.payment ? t("doc.edit", { no: start.payment.voucher_number }) : t("pay.title." + type);
+  const refund = start?.payment?.is_refund ?? params.get("refund") === "1";
+  const title = start?.payment ? t("doc.edit", { no: start.payment.voucher_number }) : t(titleKey(type, refund));
   const back = id ? { to: "/payments/" + id, label: t("doc.backTo", { no: start?.payment?.voucher_number ?? "" }) } : { to: "/payments", label: t("nav.payments") };
 
   return (
@@ -71,28 +77,28 @@ export function PaymentFormPage({ session }: { session: Session }) {
       ) : places.branches.length === 0 ? (
         <ErrorState message="doc.noBranch" />
       ) : (
-        <PaymentForm key={type} session={session} type={type} start={start} places={places} />
+        <PaymentForm key={type} session={session} type={type} refund={refund} amount={params.get("amount") ?? ""} branch={params.get("branch") ?? ""} start={start} places={places} />
       )}
     </PageShell>
   );
 }
 
-function PaymentForm({ session, type, start, places }: { session: Session; type: PaymentType; start: Start; places: ReturnType<typeof usePlaces> }) {
+function PaymentForm({ session, type, refund, amount, branch, start, places }: { session: Session; type: PaymentType; refund: boolean; amount: string; branch: string; start: Start; places: ReturnType<typeof usePlaces> }) {
   const { t } = useI18n();
   const navigate = useNavigate();
   const toast = useToast();
   const { payment, invoice, accounts } = start;
-  const { side } = SETTLES[type];
+  const side = sideOf(type, refund);
   const cur = currencyLabel(t);
   const accountFor = (method: "cash" | "bank") => accounts.find((a) => a.code === USUAL[method])?.id ?? "";
 
   const form = useForm(
     {
-      branch: payment?.branch ?? invoice?.branch.id ?? places.defaultBranch,
-      partner: payment ? { id: payment.partner, name: payment.partner_name } : (invoice?.party ?? null),
+      branch: payment?.branch ?? invoice?.branch.id ?? (branch || places.defaultBranch),
+      partner: payment ? { id: payment.partner, name: payment.partner_name } : (invoice?.party ?? start.partner),
       payment_method: payment?.payment_method ?? ("cash" as "cash" | "bank"),
       account: payment?.account ?? accountFor("cash"),
-      amount: inputText(payment?.amount ?? invoice?.due),
+      amount: inputText(payment?.amount ?? invoice?.due ?? amount),
       date: payment?.date ?? serverDay(),
       reference: payment?.reference ?? "",
       notes: payment?.notes ?? "",
@@ -114,7 +120,7 @@ function PaymentForm({ session, type, start, places }: { session: Session; type:
   const submit = async (thenPost: boolean) => {
     let id = payment?.id ?? "";
     const ok = await form.submit(async ({ branch, partner, ...values }) => {
-      const body = { ...values, partner: partner?.id, payment_type: type, ...(payment ? {} : { branch }) };
+      const body = { ...values, partner: partner?.id, payment_type: type, is_refund: refund, ...(payment ? {} : { branch }) };
       id = (payment ? await api.patch<Payment>(`/accounting/payments/${id}/`, body) : await api.post<Payment>("/accounting/payments/", body)).id;
     });
     if (!ok) return;
@@ -127,6 +133,7 @@ function PaymentForm({ session, type, start, places }: { session: Session; type:
     <form ref={form.formRef} noValidate onSubmit={(ev) => { ev.preventDefault(); void submit(false); }}>
       <div className="panel">
         <FormAlert text={form.formError} />
+        {refund && <p className="note note--in">{t("pay.refund.note." + type)}</p>}
         {invoice && <p className="note note--in">{t("pay.forInvoice", { no: invoice.number, due: decimalText(invoice.due), cur })}</p>}
         <div className="form-grid">
           <PartyField session={session} side={side} value={v.partner} error={e.partner} onPick={(p) => set({ partner: { id: p.id, name: p.name } })} />

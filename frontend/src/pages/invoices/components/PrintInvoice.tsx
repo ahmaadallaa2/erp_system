@@ -25,7 +25,7 @@ export interface PrintData {
 }
 
 /** What the sheet shows besides the invoice. A part the user may not read is left out. */
-export async function loadPrintData(session: Session, invoice: InvoiceDetail): Promise<PrintData> {
+export async function loadPrintData(session: Session, invoice: { branch: { id: string }; party: { id: string } }): Promise<PrintData> {
   const [context, details, branches, party] = await Promise.all([
     loadContext(),
     can(session.user, "core.company.view") ? loadCompany().catch(() => null) : null,

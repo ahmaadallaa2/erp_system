@@ -3,7 +3,7 @@ from decimal import ROUND_HALF_UP, Decimal
 from django.core.exceptions import ValidationError
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
-from django.db.models import F
+from django.db.models import F, Q
 from django.utils.translation import gettext_lazy as _
 
 ZERO = Decimal("0.00")
@@ -42,6 +42,13 @@ class PricedInvoice(models.Model):
         _("ضريبة القيمة المضافة"), max_digits=12, decimal_places=2, default=ZERO, editable=False
     )
 
+    returned_amount = models.DecimalField(
+        _("المرتجع شامل الضريبة"), max_digits=12, decimal_places=2, default=ZERO, editable=False
+    )
+    returned_tax = models.DecimalField(
+        _("ضريبة المرتجع"), max_digits=12, decimal_places=2, default=ZERO, editable=False
+    )
+
     class Meta:
         abstract = True
 
@@ -51,7 +58,20 @@ class PricedInvoice(models.Model):
     is_taxed = True
 
     @property
+    def amount_due(self) -> Decimal:
+        return self.total_amount - self.returned_amount - self.amount_paid
+
+    @property
+    def payment_status(self) -> str:
+        if self.returned_amount and self.amount_due <= ZERO:
+            return "paid"
+        if self.amount_paid <= ZERO:
+            return "unpaid"
+        return "paid" if self.amount_due <= ZERO else "partially_paid"
+
+    @property
     def net_amount(self) -> Decimal:
+        """The invoice as it was written; what came back later is in `returned_amount`."""
         return self.total_amount - self.tax_amount
 
     def recalculate(self):
@@ -125,6 +145,12 @@ class PricedLine(models.Model):
         help_text=_("Empty: the company was not registered for VAT."),
     )
     tax_rate = models.DecimalField(_("نسبة الضريبة"), max_digits=5, decimal_places=2, default=ZERO, editable=False)
+    returned_quantity = models.DecimalField(
+        _("الكمية المرتجعة"), max_digits=10, decimal_places=2, default=ZERO, editable=False
+    )
+    returned_net = models.DecimalField(
+        _("قيمة المرتجع قبل الضريبة"), max_digits=12, decimal_places=2, default=ZERO, editable=False
+    )
 
     class Meta:
         abstract = True
@@ -153,8 +179,14 @@ class PricedLine(models.Model):
         self.line_total = self.value_after_own_discount - (self.discount_share or ZERO)
 
 
-# Sales or purchases as a measure, for a query: without VAT, after discounts.
-NET = F("total_amount") - F("tax_amount")
+# Sales or purchases as a measure, for a query: without VAT, after discounts and returns. A return counts on the day of
+# its invoice, as a cancellation does; the ledger and the VAT return go by the day of the return itself.
+NET = F("total_amount") - F("tax_amount") - F("returned_amount") + F("returned_tax")
+LINE_NET = F("line_total") - F("returned_net")
+LINE_QUANTITY = F("quantity") - F("returned_quantity")
+# What is still to be paid on a posted invoice.
+DUE = F("total_amount") - F("returned_amount") - F("amount_paid")
+UNPAID = Q(amount_paid__lt=F("total_amount") - F("returned_amount"))
 
 
 def check_discount(invoice, items):

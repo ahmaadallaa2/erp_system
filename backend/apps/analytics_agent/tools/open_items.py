@@ -43,7 +43,7 @@ class OpenItemsTool(Tool):
         if partner:
             invoices = invoices.filter(**{f"{self.partner}_id": partner.id})
         zero = Value(0, output_field=MONEY)
-        due = invoices.annotate(due=F("total_amount") - Coalesce(Subquery(paid, output_field=MONEY), zero, output_field=MONEY)).filter(due__gt=0)
+        due = invoices.annotate(due=F("total_amount") - F("returned_amount") - Coalesce(Subquery(paid, output_field=MONEY), zero, output_field=MONEY)).filter(due__gt=0)
         # One row per open invoice, added up here: the sums stay free of the joins of the scope.
         open_rows = due.values_list(f"{self.partner}__code", f"{self.partner}__name", self.date_field, "due")
         partners: dict[str, dict] = {}

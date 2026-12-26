@@ -8,6 +8,7 @@ from decimal import Decimal
 
 from django.db.models import Case, F, Min, Q, Sum, When
 
+from apps.core.models.pricing import LINE_QUANTITY
 from apps.inventory.models import StockBalance, StockMovement
 from apps.sales.models.sales_invoice_item import SalesInvoiceItem
 
@@ -92,6 +93,6 @@ def _sales(warehouse, products, first: date, today: date) -> dict:
         )
         .order_by()
         .values_list("product_id", "invoice__date")
-        .annotate(Sum("quantity"))
+        .annotate(sold=Sum(LINE_QUANTITY))
     )
     return defaultdict(lambda: ZERO, {(product, day): sold for product, day, sold in rows})

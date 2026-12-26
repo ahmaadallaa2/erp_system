@@ -157,7 +157,7 @@ class JournalEntryFilterSerializer(serializers.Serializer):
 
 
 class JournalEntrySourceSerializer(serializers.Serializer):
-    type = serializers.ChoiceField(choices=["sales_invoice", "purchase_invoice", "payment", "expense", "stock_transaction"])
+    type = serializers.ChoiceField(choices=["sales_invoice", "purchase_invoice", "payment", "expense", "stock_transaction", "invoice_return"])
     id = serializers.UUIDField()
 
 
@@ -207,7 +207,7 @@ class JournalEntryDetailSerializer(serializers.ModelSerializer):
     @extend_schema_field(JournalEntrySourceSerializer(allow_null=True))
     def get_source(self, entry):
         # Numbers repeat across branches, so the reference alone does not name one document.
-        for kind in ("sales_invoice", "purchase_invoice", "linked_payment", "expense", "stock_transaction"):
+        for kind in ("sales_invoice", "purchase_invoice", "linked_payment", "expense", "stock_transaction", "invoice_return"):
             document = getattr(entry, kind, None)
             if document is not None:
                 return {"type": kind.removeprefix("linked_"), "id": str(document.pk)}
@@ -233,6 +233,7 @@ class PaymentSerializer(DocumentBranchMixin, serializers.ModelSerializer):
             "partner",
             "partner_name",
             "payment_type",
+            "is_refund",
             "payment_method",
             "account",
             "account_name",

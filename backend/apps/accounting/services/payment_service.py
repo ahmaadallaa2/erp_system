@@ -24,6 +24,13 @@ class PaymentService:
         if payment.journal_entry_id:
             raise ValidationError("يوجد قيد يومية مرتبط بهذا السند بالفعل.")
 
+        if payment.is_refund:
+            # What the partner has with the company: a refund is never more than that.
+            sign = -1 if payment.payment_type == "outbound" else 1
+            credit = sign * payment.partner.owes
+            if payment.amount > credit:
+                raise ValidationError(f"The refund is more than the balance that can be refunded ({max(credit, 0)}).")
+
         entry = AccountingService.create_payment_journal_entry(payment)
 
         payment.journal_entry = entry

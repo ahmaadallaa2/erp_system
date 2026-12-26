@@ -41,6 +41,7 @@ Sign-in and the Sales list need the backend running, `http://localhost:5173` all
 | `/partners/:id/statement` | Statement of a customer or a supplier, and its print sheet | Backend | `src/pages/statement/` |
 | `/ageing` | Unpaid invoices by partner and age | Backend | `src/pages/statement/AgeingPage.tsx` |
 | `/vat` | The figures of the VAT return | Backend | `src/pages/vat/` |
+| `/returns`, `/returns/new`, `/returns/:id` | Returns of sales and of purchases, opened from the invoice | Backend | `src/pages/returns/` |
 | `/closing` | The day up to which the books are closed | Backend | `src/pages/closing/` |
 | `/payments`, `/payments/new`, `/:id`, `/:id/edit` | Receipts and payments, with allocation to invoices | Backend | `src/pages/payments/` |
 | `/partners` | Customers and suppliers: list, create, edit, delete | Backend | `src/pages/partners/` |

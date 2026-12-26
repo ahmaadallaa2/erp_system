@@ -107,6 +107,9 @@ class SalesService:
         if not invoice.journal_entry_id:
             raise ValueError("Posted sales invoice has no linked journal entry.")
 
+        if invoice.returned_amount:
+            raise ValueError("Goods of this invoice were returned. Return the rest instead of cancelling it.")
+
         stock_items = [
             item for item in invoice.items.select_related("product")
             if item.product and item.product.product_type != "service"

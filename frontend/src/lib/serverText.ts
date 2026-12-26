@@ -74,7 +74,12 @@ const KNOWN: [RegExp, string][] = [
   [/^Choose an expense account/, "srv.exp.account"],
   [/^Choose a cash or bank account/, "srv.exp.from"],
   [/^القيد غير متوازن: إجمالي المدين \(([\d.]+)\) لا يساوي إجمالي الدائن \(([\d.]+)\)/, "srv.je.unbalanced"],
+  [/^Only ([\d.]+) of '(.+)' can still be returned/, "srv.ret.left"],
+  [/^Goods of this invoice were returned/, "srv.ret.cancel"],
+  [/^The return is before the date/, "ret.before"],
+  [/belongs to a return/, "srv.ret.stock"],
   // Payments
+  [/^The refund is more than the balance that can be refunded \(([\d.]+)\)/, "srv.refund"],
   [/^رصيد الحساب المالي \(([-\d.]+)\) لا يكفي لصرف المبلغ المطلوب \(([\d.]+)\)/, "srv.cash"],
   [/^Amount exceeds the payment's unallocated balance \(([\d.]+)\)/, "srv.alloc.payment"],
   [/^Amount exceeds the invoice's outstanding balance \(([\d.]+)\)/, "srv.alloc.invoice"],

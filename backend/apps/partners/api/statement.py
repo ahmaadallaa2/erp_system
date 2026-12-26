@@ -28,7 +28,7 @@ class PeriodSerializer(serializers.Serializer):
 
 
 class _SourceSerializer(serializers.Serializer):
-    type = serializers.ChoiceField(choices=["sales_invoice", "purchase_invoice", "payment"])
+    type = serializers.ChoiceField(choices=["sales_invoice", "purchase_invoice", "payment", "invoice_return"])
     id = serializers.UUIDField()
 
 
