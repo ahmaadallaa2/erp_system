@@ -1,69 +1,64 @@
-import { useCallback, useEffect } from "react";
-import { useNavigate } from "react-router";
+import { useEffect, useState } from "react";
+import { PageShell } from "../../components/ui/PageShell";
+import { TabList, tabPanelId } from "../../components/TabList";
+import { preloadPlot } from "../../components/charts/Chart";
+import { can, seesWholeCompany } from "../../lib/access";
 import { useI18n } from "../../lib/i18n";
 import type { Session } from "../../lib/session";
-import { useRemote } from "../../lib/useRemote";
-import { Sidebar } from "../../components/Sidebar";
-import { PageTopbar } from "../../components/PageTopbar";
-import { AskCard } from "./components/AskCard";
-import { LiveFollowUp, LiveKpis, RecentInvoices } from "./components/Live";
 import { StateCard } from "../invoices/components/InvoiceStates";
 import { AlertIcon } from "../invoices/components/icons";
-import { loadDashboard, NO_DASHBOARD } from "./dashboardApi";
-import iconDashboard from "./assets/icon-dashboard.svg";
-import "../invoices/invoices.css";
+import { FilterBar } from "./components/FilterBar";
+import { useFilters } from "./filters";
+import { FinanceDashboard } from "./views/FinanceDashboard";
+import { InventoryDashboard } from "./views/InventoryDashboard";
+import { OverviewDashboard } from "./views/OverviewDashboard";
+import { PurchasesDashboard } from "./views/PurchasesDashboard";
+import { SalesDashboard } from "./views/SalesDashboard";
+import type { ViewBase } from "./viewsApi";
+import "./dashboard-views.css";
+
+const PAGES = { overview: OverviewDashboard, sales: SalesDashboard, purchases: PurchasesDashboard, inventory: InventoryDashboard, finance: FinanceDashboard };
+const READS = ["sales.invoice.view", "purchases.invoice.view", "inventory.stock_balance.view", "accounting.reports.view", "accounting.payment.view"];
 
 /**
- * The dashboard shows only figures the API provides (dashboardApi.ts), for the areas the user's roles read: totals,
- * draft invoices and the latest invoices. The sample-data version (period filters, charts, P&L, sales mix, a chat that answered from
- * sample numbers) was taken off the page because its figures did not come from the company's data.
+ * The dashboard: one page with a view per area the user reads, under one filter bar. The tab, the period and the branch
+ * live in the address. Every figure comes from GET /api/dashboard/<view>/; the page only prints and draws it.
  */
 export function DashboardPage({ session }: { session: Session }) {
   const { t } = useI18n();
-  const navigate = useNavigate();
-  const load = useCallback(() => loadDashboard(session.access), [session.access]);
-  const { status, data, forbidden, reload } = useRemote(load, NO_DASHBOARD);
-  const loading = status === "loading";
-  const invoices = data.sales !== null || data.purchases !== null;
-  // A user without a business role: the server sends no section at all.
-  const nothing = status === "ready" && !invoices && !data.inventory && !data.payments;
-
-  useEffect(() => {
-    document.title = t("topbar.title") + " · Wethaq";
-  }, [t]);
-
-  // Questions go to the Ask Wethaq page, where the analytics agent answers them from the company's data.
-  const ask = useCallback((text: string) => {
-    if (text.trim()) navigate("/ask", { state: { question: text.trim() } });
-  }, [navigate]);
-
+  const noBranch = !seesWholeCompany(session) && !session.user?.branch_id;
+  const noRole = !READS.some((action) => can(session.user, action));
   return (
-    <div className="shell">
-      <Sidebar session={session} active="dashboard" />
+    <PageShell session={session} active="dashboard" title={t("topbar.title")}>
+      {noRole ? (
+        <StateCard icon={<AlertIcon />} title={t("access.noRole.title")} body={t("access.noRole.body")} action={null} />
+      ) : noBranch ? (
+        <StateCard icon={<AlertIcon />} title={t("doc.noBranch.title")} body={t("dv.noBranch")} action={null} />
+      ) : (
+        <Views session={session} />
+      )}
+    </PageShell>
+  );
+}
 
-      <div className="main">
-        <PageTopbar title={t("topbar.title")} icon={iconDashboard} session={session} />
-
-        <main className="content" id="top">
-          {status === "error" ? (
-            <StateCard
-              tone="danger"
-              icon={<AlertIcon />}
-              title={t(forbidden ? "dash.err.forbidden" : "dash.err.title")}
-              body={t(forbidden ? "dash.err.forbiddenBody" : "dash.err.body")}
-              action={forbidden ? null : <button type="button" className="btn btn--primary" onClick={reload}>{t("sales.err.retry")}</button>}
-            />
-          ) : nothing ? (
-            <StateCard icon={<AlertIcon />} title={t("access.noRole.title")} body={t("access.noRole.body")} action={null} />
-          ) : (
-            <>
-              <LiveKpis data={data} loading={loading} />
-              <AskCard onAsk={ask} />
-              <LiveFollowUp data={data} loading={loading} />
-              {(loading || invoices) && <RecentInvoices data={data} loading={loading} />}
-            </>
-          )}
-        </main>
+function Views({ session }: { session: Session }) {
+  const { t } = useI18n();
+  const filters = useFilters(session);
+  const [shown, setShown] = useState<ViewBase | null>();
+  useEffect(preloadPlot, []);
+  // On a phone the tabs scroll sideways: bring the chosen one into sight, without moving the page.
+  useEffect(() => {
+    document.getElementById("dashboard-tab-" + filters.view)?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }, [filters.view]);
+  const Page = PAGES[filters.view];
+  return (
+    <div className="dash">
+      <div className="sales-tabs sales-tabs--first">
+        <TabList id="dashboard" label={t("topbar.title")} tabs={filters.views.map((id) => ({ id, label: t("dv.tab." + id) }))} value={filters.view} onChange={(id) => filters.set({ tab: id === "overview" ? "" : id })} />
+      </div>
+      <FilterBar filters={filters} shown={shown} />
+      <div className="dash__view" role="tabpanel" id={tabPanelId("dashboard")} aria-labelledby={"dashboard-tab-" + filters.view}>
+        <Page key={filters.view} session={session} filters={filters} onShown={setShown} />
       </div>
     </div>
   );

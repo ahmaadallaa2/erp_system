@@ -1,0 +1,94 @@
+/* The shared charts: Chart, ChartTable, DeltaPill, RankList and Sparkline. Tokens only, logical properties only. */
+
+/* ---------- Change pill ---------- */
+
+.delta-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 8px 0 0;
+  padding: 4px 12px;
+  border-radius: 14px;
+  background: var(--color-mint-bg);
+  color: var(--color-success-soft-text);
+  font-size: var(--text-xs);
+  line-height: 20px;
+  font-weight: 500;
+}
+.delta-pill--down { background: var(--color-danger-soft-bg); color: var(--color-danger); }
+.delta-pill__turn { transform: rotate(180deg); }
+.delta-pill--flat { padding: 3px 11px; border: 1px solid var(--color-skeleton); background: var(--color-page); color: var(--color-text-muted); }
+.delta-pill__dash { font-weight: 700; }
+
+/* ---------- Chart ---------- */
+
+.viz { margin: 24px 0 0; }
+.viz__title { font-size: var(--text-xs); line-height: 20px; color: var(--color-text-muted); }
+.viz-plot { inline-size: 100%; margin-block-start: 8px; border-radius: var(--radius-small); }
+.viz-plot--lying { max-block-size: 560px; overflow: hidden auto; }
+.viz-plot svg { font-family: inherit; }
+.viz-plot svg:focus:not(:focus-visible) { outline: 0; }
+.viz-plot svg:focus-visible { outline: 2px solid var(--color-green); outline-offset: 2px; border-radius: var(--radius-small); }
+.viz-tip { max-inline-size: 260px; padding: 8px 12px; border: 1px solid var(--color-border-card); border-radius: var(--radius-small); background: var(--color-white); box-shadow: var(--shadow-card); }
+.viz-tip p { margin: 0; }
+.viz-tip__label { font-size: 12px; line-height: 18px; color: var(--color-text-muted); overflow-wrap: anywhere; }
+.viz-tip__value { font-size: var(--text-sm); line-height: 21px; font-weight: 600; color: var(--color-text); }
+.viz-wait { margin: 24px 0 0; font-size: var(--text-sm); line-height: 21px; color: var(--color-text-muted); }
+.viz-data { margin-block-start: 20px; }
+.viz-data summary { inline-size: fit-content; padding-block: 4px; border-radius: 6px; color: var(--color-green); font-size: var(--text-sm); line-height: 21px; font-weight: 500; cursor: pointer; }
+.viz-data .answer-table-wrap { margin-block-start: 12px; }
+
+/* ---------- Table ---------- */
+
+.answer-table-wrap { position: relative; max-block-size: 440px; margin-block-start: 24px; overflow: auto; border-radius: var(--radius-small); }
+.answer-table-wrap:focus-visible { outline: 2px solid var(--color-green); outline-offset: 2px; }
+.answer-table { inline-size: 100%; border-collapse: separate; border-spacing: 0; font-size: var(--text-sm); line-height: 21px; }
+.answer-table th { position: sticky; inset-block-start: 0; z-index: 1; padding: 10px 16px; background: var(--color-page); text-align: start; font-size: var(--text-xs); line-height: 20px; font-weight: 500; color: var(--color-text-muted); }
+.answer-table td { padding: 10px 16px; color: var(--color-text); overflow-wrap: anywhere; }
+.answer-table__row + .answer-table__row td { border-block-start: 1px solid var(--color-border-card); }
+.answer-table .is-num { text-align: end; }
+.answer-table .is-num .num { white-space: nowrap; }
+
+/* ---------- More than one series ---------- */
+
+.viz-legend { display: flex; flex-wrap: wrap; gap: 4px 20px; margin: 0; padding: 0; list-style: none; font-size: var(--text-xs); line-height: 20px; color: var(--color-text); }
+.viz-legend li { display: inline-flex; align-items: center; gap: 8px; }
+.viz-key { flex: none; inline-size: 12px; block-size: 12px; border-radius: 3px; background: var(--key); }
+.viz-key--line { inline-size: 16px; block-size: 3px; border-radius: 2px; }
+.viz-tip__row { display: flex; align-items: center; gap: 8px; margin-block-start: 2px; font-size: var(--text-xs); line-height: 20px; color: var(--color-text-muted); }
+.viz-tip__row b { margin-inline-start: auto; padding-inline-start: 12px; font-weight: 600; color: var(--color-text); white-space: nowrap; }
+.viz-tip--rows { max-inline-size: 300px; }
+
+/* ---------- Sparkline ---------- */
+
+.spark { flex: none; display: block; overflow: visible; }
+
+/* ---------- Ranked list ---------- */
+
+.rank-list { margin: 0; padding: 0; list-style: none; container-type: inline-size; }
+.rank-row { position: relative; display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 4fr) minmax(76px, auto) 52px; align-items: center; gap: 12px; min-block-size: 36px; margin-inline: -8px; padding-inline: 8px; border-radius: var(--radius-small); font-size: var(--text-xs); line-height: 20px; }
+.rank-list--plain .rank-row { grid-template-columns: minmax(0, 6fr) minmax(0, 4fr) minmax(76px, auto); }
+.rank-row:has(.rank-row__link:hover) { background: var(--color-surface-muted); }
+.rank-row:has(.rank-row__link:focus-visible) { outline: 2px solid var(--color-green); outline-offset: -2px; }
+.rank-row__name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--color-text); }
+/* A name keeps its own direction, so a long one is cut at its end; it still starts where the row starts. */
+[dir="rtl"] .rank-row__name { text-align: right; }
+[dir="ltr"] .rank-row__name { text-align: left; }
+.rank-row__link { color: inherit; text-decoration: none; outline: 0; }
+.rank-row__link::after { content: ""; position: absolute; inset: 0; }
+.rank-row:has(.rank-row__link:hover) .rank-row__name { color: var(--color-green); text-decoration: underline; text-underline-offset: 3px; }
+.rank-row__bar { block-size: 10px; }
+.rank-row__fill { display: block; block-size: 100%; min-inline-size: 2px; border-start-end-radius: 4px; border-end-end-radius: 4px; background: var(--key); }
+.rank-row__value { font-weight: 600; text-align: end; color: var(--color-text); white-space: nowrap; }
+.rank-row__share { text-align: end; color: var(--color-text-muted); }
+@container (max-width: 400px) {
+  .rank-row, .rank-list--plain .rank-row { grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; padding-block: 8px; }
+  .rank-row__share { grid-row: 1; grid-column: 2; }
+  .rank-row__value { grid-row: 2; grid-column: 2; }
+  .rank-list--plain .rank-row__value { grid-row: 1; }
+  .rank-list--plain .rank-row__bar { grid-column: 1 / -1; }
+}
+
+/* A chart inside a card that has its own title. */
+.viz--bare { margin: 0; }
+.viz--bare .viz-plot { margin-block-start: 0; }

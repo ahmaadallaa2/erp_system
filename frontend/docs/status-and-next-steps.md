@@ -28,7 +28,7 @@ Connected to the backend (read through `apiRequest` in `src/lib/api.ts`):
 
 | Page | Route | Backend calls | Actions | Status |
 |---|---|---|---|---|
-| Dashboard | `/` | `GET /api/dashboard/summary/`, plus the Sales and Purchases list calls | None (read only) | Connected: four totals (all posted invoices), low-stock count, draft invoices, latest 10 invoices. The sample-data widgets were taken off the page (see section 3) |
+| Dashboard | `/` | `GET /api/dashboard/` and `GET /api/dashboard/{overview,sales,purchases,inventory,finance}/` | None (read only) | Connected: five views with charts, filtered by period and branch (see `README.md`, Dashboard) |
 | Sign-in | `/login` | `POST /api/auth/login/` | Sign in | Connected and tested in the browser |
 | Sales invoices | `/sales` | `GET /api/sales/invoices/`, `GET /api/partners/partners/customers/`, and for the post dialog `GET /api/sales/invoices/{id}/`, `/inventory/products/`, `/inventory/units/` | Post a draft (`POST /api/sales/invoices/{id}/post/`) | Connected. A successful post was tested once (SINV-00004) |
 | Purchase invoices | `/purchases` | `GET /api/purchases/invoices/`, `GET /api/partners/partners/suppliers/` | Post a draft (`POST /api/purchases/invoices/{id}/post/`) | Connected. A refused post (empty invoice) was tested. A successful post was not tested |
@@ -61,7 +61,7 @@ Local test data (dev database only, not committed):
 - Accounting: trial balance now shows each account's debit and credit balance. Totals are the sums of those columns (12,300 each side for December 2026, matching the API's `debit_balance` and `credit_balance`). Before this, the page netted each account and showed 10,000, which was wrong.
 - Documentation updated: `README.md`, `docs/run-with-backend.md`, `docs/review-findings.md`.
 - UI review must-fix items (December 2026):
-  - Dashboard shows only API figures (`src/pages/dashboard/dashboardApi.ts`, `components/Live.tsx`). Taken off the page because no endpoint feeds them: period and segment filters, the sales and net-profit charts, P&L, top debtors, the inventory card, sales mix, and the side chat that answered from sample numbers. The dashboard's Ask card now opens Ask Wethaq with the question. The old components and `lib/data.ts` are still in the repository, unused, for when the endpoints exist. The dashboard uses the shared page top bar, so the fake date and the "sample data" pill are gone.
+  - Dashboard shows only API figures (`src/pages/dashboard/dashboardApi.ts`, `components/Live.tsx`). Taken off the page because no endpoint feeds them: period and segment filters, the sales and net-profit charts, P&L, top debtors, the inventory card, sales mix, and the side chat that answered from sample numbers. The dashboard's Ask card now opens Ask Wethaq with the question. The charts came back on real endpoints on 2026-12-26 and the old sample components were deleted. The dashboard uses the shared page top bar, so the fake date and the "sample data" pill are gone.
   - Phone layout: Sales and Purchases widened to 645px on a 375px phone. Cause: the screen-reader-only label in the table header was positioned outside the scrolling table. Fixed with `position: relative` on `.invoice-table` (and `.table-wrap`).
   - Sidebar below 1100px: labels were `display: none`, so the icon links had no accessible name. Labels are now visually hidden but announced, each link has a tooltip and a real `href` (opens in a new tab). Phone layouts are out of scope for now (desktop first).
 - Fonts bundled (December 2026): IBM Plex Sans and IBM Plex Sans Arabic come from `@fontsource` (two new dependencies, OFL) through `shared/css/fonts.css`. Before this, the page showed Plex only on a machine with it installed; the English UI fell back to the system font everywhere checked. Run `npm install` after pulling.
@@ -72,8 +72,8 @@ Local test data (dev database only, not committed):
 
 Ordered by impact.
 
-1. **Dashboard scope.** Done in part: the KPIs the summary endpoint gives are connected and the other widgets were removed rather than marked "coming soon". Decide which removed widgets come back, in what order, once their endpoints exist (item 2).
-2. **Backend endpoints for the dashboard.** Needed: a monthly series (sales, purchases, expenses, net profit), customer and supplier balances, and a branch filter. Each one is a backend change, in a separate PR from the analytics work (CLAUDE.md boundary). Decide who writes them and when.
+1. **Dashboard scope.** Done (2026-12-26): five views on real endpoints.
+2. **Backend endpoints for the dashboard.** Done (#55).
 3. **Definitions the dashboard depends on.** What "paid", "due" and "overdue" mean in the backend (the invoice model may not store a payment status); what "segment" means (product category?); which accounts count as expenses. These must be agreed before any dashboard number is connected.
 4. **Ask Wethaq.** This is the graduation project's main deliverable: the `analytics_agent` app, the tool catalogue, the JSON Schema validator, the response contract, and an ADR. Decide the model runtime for the demo: Ollama `qwen3:8b` on `wethaq-server` (not reachable from the development machine right now), or the cloud fallback with synthetic data (off by default).
 5. **Accounting default period.** The page opens on the current month, but the test data is in October to December 2026. There is no endpoint that returns the last month with posted entries (the journal entries endpoint has no list action). Options: a backend endpoint, or scanning up to 12 months from the frontend (12 requests).

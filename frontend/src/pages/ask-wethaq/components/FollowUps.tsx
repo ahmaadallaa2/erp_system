@@ -2,7 +2,7 @@ import { useState } from "react";
 import { LangScope, useI18n } from "../../../lib/i18n";
 import type { TFn } from "../../../lib/types";
 import iconChevDown from "../../../components/assets/icon-chevdown.svg";
-import { formatValue, unitText } from "../format";
+import { formatValue, unitText } from "../../../components/charts/format";
 import type { AnswerView, Turn } from "../types";
 import { Answer } from "./Answer";
 

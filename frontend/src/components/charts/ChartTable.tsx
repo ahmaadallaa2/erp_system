@@ -1,10 +1,12 @@
-import { useI18n } from "../../../lib/i18n";
-import { Blank } from "../../../components/ui/badges";
-import { formatValue, unitText } from "../format";
-import type { TableView } from "../types";
+import { Link } from "react-router";
+import { useI18n } from "../../lib/i18n";
+import { Blank } from "../ui/badges";
+import { formatValue, unitText } from "./format";
+import type { TableView } from "./types";
+import "./charts.css";
 
-/** The answer's data as rows (FR-20), in the order of the server. Numbers sit at the end of their column. */
-export function DataTable({ table, caption }: { table: TableView; caption: string }) {
+/** The data of a chart as rows (FR-20), in the order of the server. Numbers sit at the end of their column. */
+export function ChartTable({ table, caption }: { table: TableView; caption: string }) {
   const { t } = useI18n();
   if (table.rows.length === 0) return <p className="viz-wait">{t("askpage.table.none")}</p>;
   return (
@@ -23,11 +25,12 @@ export function DataTable({ table, caption }: { table: TableView; caption: strin
         <tbody>
           {table.rows.map((r, i) => (
             <tr key={i} className="answer-table__row">
-              {table.columns.map((c) => {
+              {table.columns.map((c, at) => {
+                const link = at === 0 ? table.links?.[i] : undefined;
                 const value = r[c.key];
                 return (
                   <td key={c.key} className={c.numeric ? "is-num" : undefined}>
-                    {value === null ? <Blank /> : c.numeric ? <span className="num">{formatValue(value, c.format)}</span> : <bdi>{value}</bdi>}
+                    {value === null ? <Blank /> : c.numeric ? <span className="num">{formatValue(value, c.format)}</span> : link ? <Link className="ref-link" to={link}><bdi>{value}</bdi></Link> : <bdi>{value}</bdi>}
                   </td>
                 );
               })}
