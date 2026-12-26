@@ -41,7 +41,28 @@ function chartOf(viz: VizSpec, currency: string | undefined): ChartView | undefi
     return { label: cell(r[x.field]) ?? "—", values: [value !== null && isNumeric(value) ? value : null] };
   });
   if (points.every((p) => p.values[0] === null)) return undefined; // nothing to draw: the table says what came
-  return { mark, xTitle: x.title, yTitle: y.title, format: y.format, unit: y.unit ?? (y.format === "currency" ? currency : undefined), series: [{ label: y.title, tone: "main" }], points };
+  // A ranking comes in its order: the first bar answers "who" or "which". Months and equal figures have no such bar.
+  const numbers = points.map((p) => Number(p.values[0] ?? NaN));
+  const ranked = mark === "bar" && x.type === "nominal" && numbers.length > 1 && numbers[0] > numbers[1] && numbers.every((n, i) => i === 0 || n <= numbers[i - 1]);
+  return { mark, answer: ranked ? 0 : undefined, xTitle: x.title, yTitle: y.title, format: y.format, unit: y.unit ?? (y.format === "currency" ? currency : undefined), series: [{ label: y.title, tone: "main" }], points };
+}
+
+const ASKS_FOR_THE_FIRST = /(?:^|\s)(?:ال)?(?:[أا]كبر|[أا]كثر|[أا]كتر|[أا]على|[أا]فضل|مين)(?=\s|$|[؟?])|\b(?:who|top|biggest|largest|highest|most|best)\b/i;
+
+/** Whether the question is for a name, not for a sum. It only picks which of two figures of the server is the larger one. */
+export function leadsWithFirst(answer: AnswerView, question: string) {
+  return !!answer.first && (answer.kpis.length === 0 || ASKS_FOR_THE_FIRST.test(question));
+}
+
+/** The first of a ranking. A ranking of one has no chart, but is the plainest answer to "who". */
+function firstOf(viz: VizSpec, chart: ChartView | undefined, currency: string | undefined): AnswerView["first"] {
+  const rows = viz.table.rows;
+  if (chart ? chart.answer === undefined : viz.intent !== "comparison" || rows.length !== 1) return undefined;
+  const table = tableOf(viz, currency);
+  const [name, figure] = [viz.x?.field ?? "label", viz.y?.field ?? "value"].map((key) => table.columns.find((c) => c.key === key));
+  const value = figure && table.rows[0][figure.key];
+  if (!name || !value || !isNumeric(value)) return undefined;
+  return { name: table.rows[0][name.key] ?? "—", kind: name.title, value, format: figure.format, unit: figure.unit, of: Math.max(viz.table.total_rows ?? 0, rows.length) };
 }
 
 function answerOf(r: AskResponse): AnswerView {
@@ -58,6 +79,7 @@ function answerOf(r: AskResponse): AnswerView {
   const shown = tools[(viz.source?.tool_call_seq ?? 1) - 1];
   const param = (key: string) => shown?.params.find((x) => x.key === key)?.value;
   const currency = p?.currency || undefined;
+  const chart = chartOf(viz, currency);
   return {
     title: viz.title,
     explanation: r.answer?.trim() ?? "",
@@ -78,7 +100,8 @@ function answerOf(r: AskResponse): AnswerView {
       unit: k.unit ?? (k.format === "currency" ? currency : undefined),
       delta: k.delta ? { pct: k.delta.pct, label: k.delta.label, polarity: POLARITY[k.delta.polarity] ?? "neutral" } : undefined,
     })),
-    chart: chartOf(viz, currency),
+    first: firstOf(viz, chart, currency),
+    chart,
     figuresOnly: viz.mark === "kpi" && (viz.kpis ?? []).length > 0,
     table: tableOf(viz, currency),
     empty: r.document_count === 0,

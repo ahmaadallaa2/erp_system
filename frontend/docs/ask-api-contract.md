@@ -58,6 +58,8 @@ No tool returns these, so nothing should fill them in:
 - `highlight` on a bar, `highlightRow`, `total` and `sortedBy` in the table, unless the visualization rules (§7.2) define them.
 - `action` on a refusal (a button that opens another screen). The page can choose the target itself from `reason_code`.
 
+The page marks one bar itself, and asks nothing of the server for it: when a bar chart of names arrives in falling order with a clear first, the first bar is gold and its name and value stand at the top of the card. Both are read from the first row of `viz.table`; nothing is compared or added up beyond checking that order. A question for a name ("who", "the biggest") puts that name first and the total beside it; any other question puts the total first. "First of 14" is `viz.table.total_rows`.
+
 ## D. The document to correct
 
 - §11 describes `src/features/analytics/` and the route `/analytics`. The code is `src/pages/ask-wethaq/` and `/ask`.
@@ -90,7 +92,7 @@ Request: `{ "question": "1 to 1000 characters", "conversation_id": "uuid, option
     "kpis": [ { "label": "…", "value": "1240000.00", "format": "currency", "unit": "SAR",
                 "delta": { "pct": "12.4", "polarity": "up_good", "label": "عن الشهر السابق" } } ],
     "table": { "columns": [ { "field": "label", "title": "العميل" }, { "field": "value", "title": "الإيراد", "format": "currency" } ],
-               "rows": [ { "label": "…", "value": "940000.00" } ] },
+               "rows": [ { "label": "…", "value": "940000.00" } ], "total_rows": 10 },
     "source": { "tool_call_seq": 1 }
   },
   "clarification": null,

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { Bar, BarChart, CartesianGrid, ComposedChart, LabelList, Line, ReferenceLine, Tooltip, XAxis, YAxis } from "recharts";
+import { Bar, BarChart, CartesianGrid, Cell, ComposedChart, LabelList, Line, ReferenceLine, Tooltip, XAxis, YAxis } from "recharts";
 import { useI18n } from "../../lib/i18n";
 import { niceScale } from "../../lib/format";
 import { compactValue, figureText } from "./format";
@@ -251,6 +251,7 @@ export default function Plot({ chart, rtl, label, height: asked }: { chart: Char
             )}
             {tooltip}
             <Bar dataKey="v0" fill={toneColor(series[0]?.tone ?? "main")} maxBarSize={lying ? 20 : 48} radius={lying ? [0, 4, 4, 0] : [4, 4, 0, 0]} isAnimationActive={false}>
+              {chart.answer !== undefined && points.map((_, i) => <Cell key={i} fill={i === chart.answer ? "var(--color-mark-gold)" : toneColor(series[0]?.tone ?? "main")} />)}
               {(lying || points.length <= MAX_LABELLED) && (
                 <LabelList dataKey="v0" content={(p) => <EndLabel {...(p as EndProps)} lying={lying} rtl={rtl} text={short} />} />
               )}

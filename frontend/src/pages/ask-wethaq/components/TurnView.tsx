@@ -38,7 +38,7 @@ function TurnBody({ turn, actions }: { turn: Turn; actions: TurnActions }) {
       return r.answer.empty ? (
         <EmptyResultCard facts={r.answer.facts} onAsk={actions.onAsk} />
       ) : (
-        <Answer answer={r.answer} rtl={turn.dir ? turn.dir === "rtl" : lang === "ar"} />
+        <Answer answer={r.answer} question={turn.question} rtl={turn.dir ? turn.dir === "rtl" : lang === "ar"} />
       );
     case "clarification":
       return <ClarificationCard prompt={r.prompt} candidates={r.candidates} onChoose={(c) => actions.onChoose(turn, c)} onRephrase={() => actions.onEdit(turn)} />;
