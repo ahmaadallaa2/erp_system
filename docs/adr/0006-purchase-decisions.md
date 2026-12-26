@@ -50,9 +50,15 @@ Related: [API contract](../../frontend/docs/decision-api-contract.md) · [backte
 3. **Whole units** are proposed.
 4. **Two reasons are new in the contract**: `minimum_too_large`, and `rarely_sold` for a product with an empty shelf that hardly ever sells. In the backtest, with a quarter of the shelves empty at the start, one line in four has the second. Without them the page would say "Not stated".
 
-### Fixed day
+### The record and the API
 
-The data of `wethaq_demo` ends on 2026-11-15. With the real date, the last 26 weeks would hold about 80 % of the usual sales. The API gets a setting for a fixed day, as `ANALYTICS_FIXED_TODAY` does for the agent. The engine takes the day as an input.
+1. **The decision keeps what it was based on**: the stock, the cost and the daily sales of its first day. A later calculation reads the same past, whatever is posted or cancelled meanwhile. Every revision of the proposal is kept as the owner saw it.
+2. **The owner's quantities come first, and the server enforces it.** Nothing is calculated before they are saved, so no reply can hold a proposal.
+3. **Each step locks the decision.** A step that does not fit the status, or a `revision` that is not the latest, is answered with 409. The database refuses a decision that is half taken.
+4. **The outcome is read from the ERP at each request** and not stored. A document posted late or cancelled then counts, at the price that the figures can still change after the period.
+5. **The period ends within 26 weeks from today**: no further ahead than the forecast looks back.
+6. **One fixed day for a server with frozen data.** The data of `wethaq_demo` ends on 2026-11-15; with the real date the last 26 weeks would hold about 80 % of the usual sales. The app reads `ANALYTICS_FIXED_TODAY` and `ANALYTICS_DEFAULT_TIMEZONE`, which Ask Wethaq already uses, so both always mean the same day. An outcome is then measured only when that day is moved past the period.
+7. **Plain models, not `BaseModel`**, which would copy half a year of figures into `AuditLog` at each save. People, products and warehouses of a decision cannot be deleted from the database.
 
 ## Consequences
 
@@ -60,5 +66,5 @@ The data of `wethaq_demo` ends on 2026-11-15. With the real date, the last 26 we
 - **When money is short, it favours sales over full shelves.** With half the money a trader needs to repeat the last period, it loses 1 to 4 points less demand than that trader but leaves 0.3 to 2.2 more days without stock per product: slow products are the first to go. With all the money it loses the same or less (0 to 4 points) and buys less.
 - Seasons are not modelled. Before a summer the forecast for air conditioners is too low, and after it too high. The owner can change the forecast.
 - The ranges and the comparison with a trader were checked on synthetic data. They show that the engine does what it should, not what it is worth to a real company.
-- A decision about 50 products over 38 days takes 1 to 3 seconds in plain Python. The time grows with the period, so the API should limit its length.
+- The largest decision allowed, 50 products that sell every day over 26 weeks, takes about 7 seconds in plain Python; 50 usual products over 38 days take 1. The request waits for it.
 - The backtest (about 8 minutes, no database) is run again when a rule or a constant of the engine changes. A test compares the constants with the report.

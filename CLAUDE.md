@@ -44,6 +44,7 @@ Read ADR-0006 and `frontend/docs/decision-api-contract.md` first. The leader dec
 - The owner's plan and the edited quantities may not go over the budget (400 on `lines`).
 - Everything needs `purchases.invoice.create`. The creator may decide. Both people are saved.
 - No delete and no correction. After a reject the basis of the outcome is `nothing`.
+- Nothing is calculated before the owner's quantities are saved, so no reply can show a proposal too early.
 - Never add up percentiles: add up each path, then take the percentiles of the totals.
 
 ## Repository layout

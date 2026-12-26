@@ -1,6 +1,6 @@
 # Purchase decisions: API contract
 
-**Status: draft, to be agreed with the backend.** Written on 2026-12-25 while building `/decisions`. No endpoint exists yet: the page says "not available yet" until `GET /api/purchases/decisions/` answers.
+**Status: agreed and built (2026-12-26).** Backend: `backend/apps/purchase_decisions/`; why it works this way: [ADR-0006](../../docs/adr/0006-purchase-decisions.md). On a server without it the page says "not available yet".
 
 The page answers one question: *"I have this budget. What should I buy?"* It saves a decision. It never creates a purchase invoice.
 
@@ -12,12 +12,12 @@ The types are in `src/pages/decisions/contract.ts`.
 2. **The owner's quantities come first.** Until they are saved, `proposal` and `scenarios` are `null` in every reply, and `recalculate` and `decide` answer 409. Seeing the proposal first would pull the owner's numbers towards it, and the comparison would mean nothing. The server enforces this, because hiding the proposal in the page would still send it to the browser. Once saved, the owner's quantities cannot change.
 3. **A forecast is never certain.** Every forecast and scenario figure is a range: `{ "low", "expected", "high" }`.
 4. **An outcome is not a proof.** It compares what was expected with what happened. It does not say that the decision caused it.
-5. Company, branch and user come from the token. A warehouse outside the user's scope is refused.
+5. Company, branch and user come from the token. A warehouse outside the user's scope is refused. A decision belongs to the branch of its warehouse.
 6. Amounts and quantities are decimal strings with up to two decimals. Days are decimal strings too, because an expected value may be a fraction. Dates are `YYYY-MM-DD`, moments are ISO 8601 in UTC.
 
 ## Access
 
-Until the backend defines its own permissions, everything here needs the existing `purchases.invoice.create`. Suggested later: `purchases.decision.view`, `.create` and `.decide`, so that one person can prepare a decision and another can take it.
+Everything needs the existing `purchases.invoice.create`: CompanyAdmin, BranchManager, PurchaseManager and PurchaseUser. The person who created a decision may also take it; both names are saved. Possible later: `purchases.decision.view`, `.create` and `.decide`, so that one person prepares a decision and another takes it.
 
 ## Endpoints
 
@@ -31,7 +31,7 @@ Until the backend defines its own permissions, everything here needs the existin
 | `POST /{id}/decide/` | Step 5: accept, edit or reject | Decision |
 | `GET /{id}/outcome/` | Step 6: expected against actual | Outcome |
 
-`own-plan` is not in the first list of endpoints. It is separate because rule 2 needs a saved step between the inputs and the proposal.
+`own-plan` is separate because rule 2 needs a saved step between the inputs and the proposal. There is no delete and no correction: the owner starts a new decision.
 
 ## Status
 
@@ -49,21 +49,21 @@ Until the backend defines its own permissions, everything here needs the existin
 }
 ```
 
-Lead time and minimum order are inputs of the decision because the ERP does not store them. `minimum_order` may be `null`. 1 to 50 products, each once, no services.
+Lead time and minimum order are inputs of the decision because the ERP does not store them. `minimum_order` may be `null`. 1 to 50 active products, each once, no services, each with an average cost above zero. The period starts today or later and ends within 26 weeks from today, which is as far back as the forecast reads.
 
-`POST /{id}/own-plan/`: every line, zero included.
+`POST /{id}/own-plan/`: every line, zero included. The cost may not go over the budget.
 
 ```json
 { "lines": [ { "line": "uuid", "quantity": "20.00" } ] }
 ```
 
-`POST /{id}/recalculate/`: only the changed lines. `revision` is the one the owner is looking at.
+`POST /{id}/recalculate/`: only the changed lines. A forecast changed earlier stays. Sending the value of `system_forecast` gives the line back to the system. `revision` is the one the owner is looking at.
 
 ```json
 { "revision": 1, "forecasts": [ { "line": "uuid", "value": "60.00" } ] }
 ```
 
-`POST /{id}/decide/`: `reason` is required for `edit` and `reject`; `lines` (every line) only with `edit`.
+`POST /{id}/decide/`: `reason` is required for `edit` and `reject`; `lines` (every line) only with `edit`, within the budget.
 
 ```json
 { "revision": 1, "action": "edit", "reason": "…", "lines": [ { "line": "uuid", "quantity": "25.00" } ] }
@@ -112,9 +112,22 @@ Lead time and minimum order are inputs of the decision because the ERP does not 
 
 - `own_plan`, `proposal`, `scenarios` and `decision` are `null` until they exist.
 - `unit_cost` is the cost the server uses in every total: the average cost of the product today. It is fixed when the decision is created. The owner needs it for step 2, and it gives away nothing of the proposal.
-- `forecast` is the expected demand in the period. `forecast_source` is `system` or `owner`; `system_forecast` stays, so the page can show both. After a change by the owner the server widens or shifts the range itself.
+- `forecast` is the expected demand in the period. `forecast_source` is `system` or `owner`; `system_forecast` stays, so the page can show both. After a change by the owner the server moves the range itself: the owner's number is its middle.
+- Every revision is drawn again, so the range of a product that nobody changed can move by a unit or two.
 - `range_percent`: how often the real figure should fall inside the range, for example 80. `null` when the server cannot say; the page then says only that it is an estimate.
-- `reasons` is a closed list: `covers_forecast`, `minimum_order`, `budget_limited`, `enough_stock`, `arrives_too_late`, `little_history`. The page holds the words in both languages.
+- `reasons` is a closed list. The page holds the words in both languages.
+
+| Reason | Meaning |
+|---|---|
+| `covers_forecast` | The quantity covers the expected demand that the stock does not |
+| `minimum_order` | Beside it: raised to the minimum order |
+| `budget_limited` | Less than wanted, or nothing, because the money goes first to what is more likely to be sold |
+| `enough_stock` | Nothing: the stock is enough |
+| `rarely_sold` | Nothing: the shelf is empty, but a sale in the period is unlikely (under 30 %) |
+| `minimum_too_large` | Nothing: most of the minimum order would probably stay on the shelf |
+| `arrives_too_late` | Nothing: it would arrive after the period |
+| `little_history` | Beside any other: fewer than 8 weeks of past sales, so the estimate is less reliable |
+
 - `scenarios` has three entries: `proposal`, `own` and `nothing`.
 
 ### The three measures
@@ -146,7 +159,9 @@ Lead time and minimum order are inputs of the decision because the ERP does not 
 ```
 
 - `state`: `not_due` or `measured`. While `not_due`, every `actual` is `null` and the page says "not measured yet".
-- `basis`: what the expectation belongs to. `proposal` after accept, `edited` after edit (the server works out the ranges of the edited quantities), `nothing` after reject.
+- `basis`: what the expectation belongs to. `proposal` after accept, `edited` after edit (the server works out the ranges of the edited quantities), `nothing` after reject. **A purchase made after a reject makes that comparison weak**: the stock then includes goods that the expectation did not.
+- The actual figures are read from the ERP at each request, so a document that is posted late or cancelled is part of the answer. `measured_at` is the moment of the request.
+- Nothing checks that the decided quantities were really bought.
 - `position`: `below`, `within` or `above` the expected range. The server compares, not the page.
 - 409 when nothing is decided yet.
 
@@ -160,11 +175,11 @@ Lead time and minimum order are inputs of the decision because the ERP does not 
 | 404 without one | The service does not exist on this server | "Not available yet" |
 | 409 | The decision changed meanwhile (other `revision`, or already decided) | Reads it again and says so |
 
-## Open questions for the backend
+## Answers to the open questions (leader, 2026-12-26)
 
-1. How far back the forecast looks, and what it does with a product without sales. Forecasting is a stretch goal behind the Week 11 gate (`CLAUDE.md`), so this needs the leader's decision before the backend starts.
-2. Is the average cost the right `unit_cost`, or the last purchase price?
-3. May the owner's plan or the edited quantities go over the budget? The page allows typing it, warns in the preview, and leaves the answer to the server (400).
-4. Who may decide, and may it be the person who created the decision?
-5. May an open decision be deleted or its inputs corrected? The page offers neither; a new one is started instead.
-6. If a rejected decision is followed by a purchase anyway, "nothing" is a poor basis for its outcome. Should a rejected decision have an outcome at all?
+1. The forecast reads 26 weeks of sales. Fewer than 8 weeks give the reason `little_history`; without a sale the system forecast is 0 and the owner may change it.
+2. `unit_cost` is the average cost of the product, fixed when the decision is created.
+3. Neither the owner's plan nor the edited quantities may go over the budget (400 on `lines`).
+4. Whoever creates a decision may also take it.
+5. An open decision is neither deleted nor corrected.
+6. A rejected decision has an outcome, with the basis `nothing` and the weakness named above.
