@@ -1,5 +1,12 @@
 from django.urls import path
 
+from .analytics import (
+    FinanceDashboardAPIView,
+    InventoryDashboardAPIView,
+    OverviewDashboardAPIView,
+    PurchasesDashboardAPIView,
+    SalesDashboardAPIView,
+)
 from .branches import BranchViewSet
 from .company import CompanyAPIView
 from .dashboard import DashboardAPIView, DashboardSummaryAPIView
@@ -18,4 +25,9 @@ urlpatterns = [
         DashboardSummaryAPIView.as_view(),
         name="dashboard-summary",
     ),
+    path("dashboard/overview/", OverviewDashboardAPIView.as_view(), name="dashboard-overview"),
+    path("dashboard/sales/", SalesDashboardAPIView.as_view(), name="dashboard-sales"),
+    path("dashboard/purchases/", PurchasesDashboardAPIView.as_view(), name="dashboard-purchases"),
+    path("dashboard/inventory/", InventoryDashboardAPIView.as_view(), name="dashboard-inventory"),
+    path("dashboard/finance/", FinanceDashboardAPIView.as_view(), name="dashboard-finance"),
 ]

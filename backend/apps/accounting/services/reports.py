@@ -219,7 +219,8 @@ class FinancialReportService:
         }
 
     @staticmethod
-    def _account_rows(account_types, company, start_date=None, end_date=None, branch=None):
+    def posted_items(account_types, company, start_date=None, end_date=None, branch=None):
+        """The journal items every report is built from. The dashboards group the same rows by month."""
         queryset = JournalItem.objects.filter(
             entry__company=company,
             entry__status="posted",
@@ -240,8 +241,13 @@ class FinancialReportService:
                 entry__in=JournalEntry.objects.filter(branch_entry_q(branch)).values("pk")
             )
 
+        return queryset
+
+    @classmethod
+    def _account_rows(cls, account_types, company, start_date=None, end_date=None, branch=None):
         totals = (
-            queryset.values(
+            cls.posted_items(account_types, company, start_date, end_date, branch)
+            .values(
                 "account_id",
                 "account__code",
                 "account__name",
