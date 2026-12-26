@@ -46,7 +46,9 @@ Sign-in and the Sales list need the backend running, `http://localhost:5173` all
 
 Sales and Purchases are one component (`InvoiceListPage`) driven by a small config; only the words and data differ.
 
-The menu is `src/components/nav.ts`: modules (Sales, Inventory, Accounting…) that open to show their pages. Each link has an address of its own (`/payments?type=inbound`, `/accounting?report=income`), so a page with tabs keeps its tab in the address and the menu marks the right link. The same page may be in more than one module. A module with one page for this user is a plain link. The whole menu narrows to a strip of icons, where a module opens its pages beside it. `src/lib/menu.ts` remembers both choices in the browser (`localStorage["wethaq.menu"]`).
+The menu is `src/components/nav.ts`: modules (Sales, Inventory, Accounting…) that open to show their pages. Each link has an address of its own (`/payments?type=inbound`, `/accounting?report=income`), so a page with tabs keeps its tab in the address and the menu marks the right link. The same page may be in more than one module. A module with one page for this user is a plain link. The whole menu narrows to a strip of icons, where a module opens its pages beside it. The module of the open page opens by itself and closes again when the user leaves it; a module they opened stays open. `src/lib/menu.ts` remembers that and the strip in the browser (`localStorage["wethaq.menu"]`). An address without a page shows "Page not found", and a visitor goes to `/welcome`.
+
+A new document starts on the day of the server and the accounting reports in its month (`serverDay` in `src/pages/dashboard/viewsApi.ts`, from the last reply of the dashboard). On a frozen dataset (`ANALYTICS_FIXED_TODAY`) this is not the day of the computer.
 
 `src/lib/access.ts` says which permissions open each page. A page checks the same permissions, and so does every button.
 

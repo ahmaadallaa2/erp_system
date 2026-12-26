@@ -13,9 +13,9 @@ import { ErrorState, LoadingCard } from "../../components/ui/states";
 import { useToast } from "../../components/ui/Toast";
 import { can } from "../../lib/access";
 import { api } from "../../lib/api";
-import { today } from "../../lib/dates";
 import { useI18n } from "../../lib/i18n";
 import type { Session } from "../../lib/session";
+import { serverDay } from "../dashboard/viewsApi";
 import { useRemote } from "../../lib/useRemote";
 import { STOCK_LIST, STOCK_PATH, STOCK_TYPES, type StockDocument, type StockType } from "./stock";
 
@@ -60,7 +60,7 @@ function StockForm({ session, doc, type, places }: { session: Session; doc: Stoc
     transaction_type: doc?.transaction_type ?? type,
     source_warehouse: doc?.source_warehouse ?? places.defaultWarehouse(places.defaultBranch),
     destination_warehouse: doc?.destination_warehouse ?? "",
-    date: doc?.date ?? today(),
+    date: doc?.date ?? serverDay(),
     reference: doc?.reference ?? "",
     notes: doc?.notes ?? "",
     lines: doc?.items.length ? toLines(doc.items, (i) => (Number(i.unit_cost) ? i.unit_cost : "")) : [emptyLine()],

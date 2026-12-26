@@ -396,7 +396,7 @@
   .sales-kpis { grid-template-columns: minmax(0, 1fr); gap: 16px; }
   .sales-kpis__item + .sales-kpis__item { border-inline-start: 0; border-block-start: 1px solid var(--color-border-card); padding-block-start: 16px; }
   .sales-tabs { flex-direction: column; align-items: stretch; margin-block-start: 24px; }
-  .sales-tabs__note { padding-block: 8px 0; order: 2; }
+  .sales-tabs__note { order: -1; margin: 0; } /* under the figures it speaks of */
   .sales-filters { flex-wrap: wrap; }
   .sales-search { flex-basis: 100%; }
   .sales-pager { flex-direction: column-reverse; align-items: stretch; }

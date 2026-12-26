@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router";
 import { useI18n } from "../../lib/i18n";
+import { useTitle } from "../../lib/useTitle";
 import type { Session } from "../../lib/session";
 import type { Lang } from "../../lib/types";
 import { Sidebar } from "../../components/Sidebar";
@@ -83,9 +84,7 @@ export function AskWethaqPage({ session }: { session: Session }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [resultKey]);
 
-  useEffect(() => {
-    document.title = t("askpage.title") + " · Wethaq";
-  }, [t]);
+  useTitle(t("askpage.title"));
 
   // In the preview, the box shows the question of the frame, as in the design.
   useEffect(() => {

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import { Link, useNavigationType, useSearchParams } from "react-router";
 import { useI18n } from "../../lib/i18n";
+import { useTitle } from "../../lib/useTitle";
 import { can, seesWholeCompany } from "../../lib/access";
 import type { Session } from "../../lib/session";
 import { Sidebar } from "../../components/Sidebar";
@@ -77,9 +78,7 @@ export function InventoryPage({ session }: { session: Session }) {
   const searchRef = useRef<HTMLInputElement>(null);
   const afterRetry = useRef(false);
 
-  useEffect(() => {
-    document.title = t("inventorypage.title") + " · Wethaq";
-  }, [t]);
+  useTitle(t("inventorypage.title"));
 
   // When the address changes from outside (the menu, Back, Forward), the page follows it.
   const shownRef = useRef({ tab, query, kind, stage });

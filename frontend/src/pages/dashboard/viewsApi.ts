@@ -153,14 +153,14 @@ export interface ViewQuery {
 
 const DAY = "wethaq.day";
 
-/** The day of the server, from its last reply today; until the first one, the day of this computer. */
+/** The day of the server, from its last reply today, in any tab; until the first one, the day of this computer. */
 export function serverDay(): string {
-  const [asked, day] = (sessionStorage.getItem(DAY) ?? "").split(" ");
+  const [asked, day] = (localStorage.getItem(DAY) ?? "").split(" ");
   return asked === today() ? day : today();
 }
 
 export async function loadView<V extends View>(view: V, access: string, { start, end, branch }: ViewQuery): Promise<Views[V]> {
   const reply = await apiRequest<Views[V]>(`/dashboard/${view}/` + queryString({ start_date: start, end_date: end, branch }), access);
-  sessionStorage.setItem(DAY, today() + " " + reply.as_of);
+  localStorage.setItem(DAY, today() + " " + reply.as_of);
   return reply;
 }

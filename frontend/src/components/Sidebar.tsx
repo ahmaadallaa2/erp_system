@@ -53,11 +53,13 @@ export function Sidebar({ session, active, onActive }: { session: Session; activ
 
   useLayoutEffect(() => enterModule(currentModule), [currentModule]);
 
+  /** The menu may be longer than the screen: the item of the open page is always in sight. */
+  const inSight = () => navRef.current?.querySelector('[aria-current="page"]')?.scrollIntoView({ block: "nearest" });
+
   useEffect(() => {
     setOpen(false);
     setFlyout(null);
-    // The menu may be longer than the screen: the open page's item is always in sight.
-    navRef.current?.querySelector('[aria-current="page"]')?.scrollIntoView({ block: "nearest" });
+    inSight();
   }, [pathname, search, rail]);
 
   // The pages beside the strip close on a press anywhere else.
@@ -123,7 +125,7 @@ export function Sidebar({ session, active, onActive }: { session: Session; activ
     >
       <div className="sidebar__head">
         <div className="sidebar__logo">
-          <img src={rail ? mark : lang === "ar" ? lockupAr : lockupEn} alt="Wethaq" height={32} />
+          <img src={rail ? mark : lang === "ar" ? lockupAr : lockupEn} alt={t("app.name")} height={32} />
         </div>
         <button type="button" className="sidebar__fold" onClick={toggleRail} aria-expanded={!rail} aria-controls="main-nav" aria-label={t(rail ? "nav.expand" : "nav.collapse")} title={t(rail ? "nav.expand" : "nav.collapse")}>
           <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -179,7 +181,7 @@ export function Sidebar({ session, active, onActive }: { session: Session; activ
                   </div>
                 )
               ) : (
-                <div className="nav-sub" id={"nav-" + m.id} role="group" aria-label={label} inert={!shown}>
+                <div className="nav-sub" id={"nav-" + m.id} role="group" aria-label={label} inert={!shown} onTransitionEnd={(e) => e.propertyName === "grid-template-rows" && shown && m.id === currentModule && inSight()}>
                   <div className="nav-sub__list">{m.items.map((item) => link(item))}</div>
                 </div>
               )}

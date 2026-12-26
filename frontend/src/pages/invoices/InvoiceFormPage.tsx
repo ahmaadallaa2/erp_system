@@ -13,11 +13,11 @@ import { ErrorState, LoadingCard } from "../../components/ui/states";
 import { useToast } from "../../components/ui/Toast";
 import { can, seesWholeCompany } from "../../lib/access";
 import { ApiError } from "../../lib/api";
-import { today } from "../../lib/dates";
 import { decimalText, inputText, isDecimal, toCents } from "../../lib/decimal";
 import { currencyLabel } from "../../lib/format";
 import { useI18n } from "../../lib/i18n";
 import type { Session } from "../../lib/session";
+import { serverDay } from "../dashboard/viewsApi";
 import { NoAccessPage } from "../../components/NoAccessPage";
 import { SIDE, loadInvoice, type InvoiceDetail } from "./lib/invoice";
 import type { InvoiceKind } from "./lib/kind";
@@ -82,7 +82,7 @@ function InvoiceForm({ session, kind, invoice, places }: { session: Session; kin
       branch,
       party: invoice?.party ?? (null as { id: string; name: string } | null),
       warehouse: invoice ? (invoice.warehouse?.id ?? "") : places.defaultWarehouse(branch),
-      date: invoice?.date ?? today(),
+      date: invoice?.date ?? serverDay(),
       vendor_bill_number: invoice?.supplierNumber ?? "",
       shipping_cost: inputText(invoice?.shipping ?? "0"),
       clearance_cost: inputText(invoice?.clearance ?? "0"),

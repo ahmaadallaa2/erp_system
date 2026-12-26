@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from "react";
 import { useSearchParams } from "react-router";
 import { useI18n } from "../../lib/i18n";
+import { useTitle } from "../../lib/useTitle";
 import type { Session } from "../../lib/session";
 import { Sidebar } from "../../components/Sidebar";
 import { PageTopbar } from "../../components/PageTopbar";
@@ -28,6 +29,7 @@ import {
   periodLabel,
   periodOf,
   periodOptions,
+  serverDate,
   previewUnbalanced,
   statementTotals,
   trialTotals,
@@ -81,7 +83,7 @@ export function AccountingPage({ session }: { session: Session }) {
     else next.set("report", id);
     setUrl(next, { replace: true });
   };
-  const [period, setPeriod] = useState<Period>(() => periodOf(new Date()));
+  const [period, setPeriod] = useState<Period>(() => periodOf(serverDate()));
   const access = session.access;
   // The four reports of the chosen period load together; picking another period loads them again.
   const load = useCallback(() => (previewUnbalanced() ? Promise.resolve(UNBALANCED) : loadReports(access, period)), [access, period]);
@@ -90,9 +92,7 @@ export function AccountingPage({ session }: { session: Session }) {
   const [partner, setPartner] = useState("all");
   const afterRetry = useRef(false);
 
-  useEffect(() => {
-    document.title = t("nav.reports") + " · Wethaq";
-  }, [t]);
+  useTitle(t("nav.reports"));
 
   useEffect(() => {
     if (!afterRetry.current) return;

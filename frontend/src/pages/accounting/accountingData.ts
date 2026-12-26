@@ -1,3 +1,4 @@
+import { serverDay } from "../dashboard/viewsApi";
 /*
  * Models of the Accounting reports and the sample used by the design previews (Figma accounting_page). The page loads
  * its reports from the API (see accountingApi.ts); each report mirrors the shape of its endpoint
@@ -78,6 +79,12 @@ export type Period = string;
 const pad = (n: number) => String(n).padStart(2, "0");
 const iso = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 
+/** The day of the server. On a frozen dataset the reports then open in a month that has entries. */
+export function serverDate(): Date {
+  const [y, m, d] = serverDay().split("-").map(Number);
+  return new Date(y, m - 1, d);
+}
+
 /** The month of a date, as YYYY-MM. */
 export function periodOf(d: Date): Period {
   return d.getFullYear() + "-" + pad(d.getMonth() + 1);
@@ -87,7 +94,7 @@ export function periodOf(d: Date): Period {
  * The periods the menu offers, most used first: the year to date, the current quarter and the three before it,
  * last year, then the current month and the 11 before it.
  */
-export function periodOptions(now = new Date()): Period[] {
+export function periodOptions(now = serverDate()): Period[] {
   const y = now.getFullYear();
   const q = Math.floor(now.getMonth() / 3); // 0..3
   const quarters = Array.from({ length: 4 }, (_, i) => {
@@ -99,7 +106,7 @@ export function periodOptions(now = new Date()): Period[] {
 }
 
 /** First and last day of a period, as YYYY-MM-DD (the filters of the report endpoints). The year to date ends today. */
-export function periodRange(p: Period, now = new Date()): { start: string; end: string } {
+export function periodRange(p: Period, now = serverDate()): { start: string; end: string } {
   const [ys, rest] = p.split("-");
   const y = Number(ys);
   if (rest === "YTD") return { start: `${y}-01-01`, end: iso(now) };

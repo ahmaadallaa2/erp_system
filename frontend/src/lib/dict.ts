@@ -214,6 +214,8 @@ export const DICT: Record<"ar" | "en", Record<string, string>> = {
       "filter.from": "من", "filter.to": "إلى",
 
       "status.cancelled": "ملغاة", "branch.none": "غير محدد",
+      "app.name": "وثاق",
+      "access.notFound.title": "الصفحة غير موجودة", "access.notFound.body": "ربما تغيّر الرابط أو كُتب بشكل غير صحيح. ابدأ من لوحة التحكم أو من القائمة.", "access.notFound.go": "لوحة التحكم",
       "access.noAccess.title": "لا تملك صلاحية فتح هذه الصفحة", "access.noAccess.body": "إذا كنت تحتاجها في عملك، اطلب الصلاحية من مدير النظام في شركتك.",
       "access.noCompany.title": "حسابك غير مرتبط بشركة", "access.noCompany.body": "اطلب من مدير النظام ربط حسابك بالشركة، ثم سجّل الدخول من جديد.",
       "access.noRole.title": "لم تُحدَّد لك صلاحيات بعد", "access.noRole.body": "اطلب من مدير النظام في شركتك تحديد دورك، ثم سجّل الدخول من جديد.",
@@ -1241,6 +1243,8 @@ export const DICT: Record<"ar" | "en", Record<string, string>> = {
       "filter.from": "From", "filter.to": "To",
 
       "status.cancelled": "Cancelled", "branch.none": "Not assigned",
+      "app.name": "Wethaq",
+      "access.notFound.title": "Page not found", "access.notFound.body": "The link may have changed or been typed wrong. Start from the dashboard or the menu.", "access.notFound.go": "Dashboard",
       "access.noAccess.title": "You can't open this page", "access.noAccess.body": "If you need it for your work, ask your company's administrator for access.",
       "access.noCompany.title": "Your account isn't linked to a company", "access.noCompany.body": "Ask your administrator to link your account to the company, then sign in again.",
       "access.noRole.title": "You don't have a role yet", "access.noRole.body": "Ask your company's administrator to give you a role, then sign in again.",

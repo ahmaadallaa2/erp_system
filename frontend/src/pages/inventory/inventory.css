@@ -8,7 +8,7 @@
 
 /* ---------- Summary strip: the value stat is taller (it has a note), so all three are centred ---------- */
 
-.inv-kpis { padding-block: 5px; }
+.inv-kpis { padding-block: 12px; }
 .inv-kpis .sales-kpis__item { position: relative; display: flex; flex-direction: column; justify-content: center; }
 /* Figma draws 56px dividers centred in the strip, not full-height borders. */
 .inv-kpis .sales-kpis__item + .sales-kpis__item { border-inline-start: 0; }
@@ -56,5 +56,6 @@
 
 /* On a phone the figures are stacked, with the line of invoices.css between them. */
 @media (max-width: 640px) {
+  .inv-kpis { padding-block: 18px; }
   .inv-kpis .sales-kpis__item + .sales-kpis__item::before { content: none; }
 }
