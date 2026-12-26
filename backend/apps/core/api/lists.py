@@ -8,6 +8,8 @@ from drf_spectacular.utils import OpenApiParameter
 from rest_framework import serializers
 from rest_framework.exceptions import ValidationError
 
+from apps.core.services.due_dates import overdue
+
 # Letters that people type for one another in Arabic, and Arabic digits. The
 # same folding as foldSearch() in frontend/src/lib/format.ts.
 _FROM = "أإآىةؤئ" + "٠١٢٣٤٥٦٧٨٩" + "۰۱۲۳۴۵۶۷۸۹"
@@ -97,6 +99,7 @@ class InvoiceSummarySerializer(serializers.Serializer):
     draft = _StatusTotalSerializer()
     posted = _StatusTotalSerializer()
     cancelled = _StatusTotalSerializer()
+    overdue = _StatusTotalSerializer(help_text="Posted invoices past their due date, and what is still to pay on them.")
     oldest_draft = _OldestDraftSerializer(allow_null=True)
 
 
@@ -111,6 +114,9 @@ def invoice_summary(queryset, date_field):
     )
     for row in rows:
         summary[row["status"]] = {"count": row["count"], "total": row["total"]}
+
+    late = overdue(queryset).aggregate(count=Count("id"), total=Sum(F("total_amount") - F("amount_paid")))
+    summary["overdue"] = {"count": late["count"], "total": late["total"] or Decimal("0.00")}
 
     oldest = queryset.filter(status="draft").order_by(date_field, "invoice_number", "id").first()
     summary["oldest_draft"] = oldest and {

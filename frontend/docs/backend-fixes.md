@@ -25,7 +25,7 @@ F-20 (two inventory reports returned the whole company to a user without a branc
 | # | Request |
 |---|---|
 | 10 | **Fixed by `fix/landed-cost-rounding` (leader's decision, 2026-12-25).** Unit costs stay at two decimals; 1004 is debited with the stock value the movements record, 2001 is credited with the invoice total, and the rounding difference (a few cents) goes to 5003 Purchase Expenses, debit or credit. 10 SAR of shipping over 10 and 3 units now posts. The new refusals are translated: see §10 |
-| 11 | A posted stock transaction has no cancel, and posting one creates no journal entry, so stock value and account 1004 drift apart |
+| 11 | **Fixed (2026-12-26, ADR-0007)**: a posted stock transaction can be cancelled, and a company can turn on journal entries for its stock documents. Off by default, so for `wethaq-syn-v1` stock value and account 1004 still differ |
 | 12 | A document is saved in several calls (header, then each line). One endpoint that takes the header with its lines would make it one step that either works or does not |
 | 13 | Company details (tax number, commercial record, address) are readable by CompanyAdmin and Auditor only, so an invoice printed by sales shows the company and branch names without them. Needs a decision on the access rule |
 | 14 | `posted_by` and `cancelled_by` are ids; only user administrators can turn them into names |

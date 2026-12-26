@@ -96,6 +96,17 @@ ROLE_ACTIONS = {
     "accounting.period.reopen": {ROLE_COMPANY_ADMIN},
     # A sales user edits customers, but does not raise the limit that stops their own invoices.
     "partners.credit.edit": {ROLE_COMPANY_ADMIN, ROLE_SALES_MANAGER},
+    "partners.statement.view": {
+        ROLE_COMPANY_ADMIN,
+        ROLE_BRANCH_MANAGER,
+        ROLE_SALES_USER,
+        ROLE_SALES_MANAGER,
+        ROLE_PURCHASE_USER,
+        ROLE_PURCHASE_MANAGER,
+        ROLE_ACCOUNTANT,
+        ROLE_ACCOUNTING_MANAGER,
+        ROLE_AUDITOR,
+    },
     # Whoever sells, manages a branch or keeps stock may ask for a transfer. The keeper of the source warehouse decides
     # too, whatever their role is: see inventory/services/transfer_requests.py.
     "inventory.transfer_request.create": {

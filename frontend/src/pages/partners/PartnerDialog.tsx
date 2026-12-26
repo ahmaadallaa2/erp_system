@@ -1,3 +1,4 @@
+import { Link } from "react-router";
 import { CheckField, NumberField, SelectField, TextAreaField, TextField, useForm, type Errors } from "../../components/ui/form";
 import { RecordDialog } from "../../components/ui/RecordDialog";
 import { useToast } from "../../components/ui/Toast";
@@ -23,7 +24,8 @@ export function PartnerDialog({ partner, start, readOnly, onSaved, onClose }: Pr
   const { t } = useI18n();
   const toast = useToast();
   const cur = currencyLabel(t);
-  const canSetLimit = can(useSession()?.user, "partners.credit.edit");
+  const user = useSession()?.user;
+  const canSetLimit = can(user, "partners.credit.edit");
   const initial = {
     name: partner?.name ?? start?.name ?? "",
     partner_type: partner?.partner_type ?? start?.partner_type ?? "customer",
@@ -64,6 +66,7 @@ export function PartnerDialog({ partner, start, readOnly, onSaved, onClose }: Pr
         <dl className="facts fld--wide">
           <div><dt>{t("ui.code")}</dt><dd><span className="num">{partner.code}</span></dd></div>
           <div><dt>{t("partners.balance")}</dt><dd><span className="num">{decimalText(partner.current_balance)}</span> {cur}</dd></div>
+          {can(user, "partners.statement.view") && <div><dt>{t("st.title")}</dt><dd><Link className="ref-link" to={`/partners/${partner.id}/statement`}>{t("st.open")}</Link></dd></div>}
         </dl>
       )}
       <TextField label={t("ui.name")} required maxLength={150} value={v.name} error={e.name} onChange={(name) => set({ name })} />

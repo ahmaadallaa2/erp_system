@@ -8,7 +8,8 @@ export type InvoiceSortKey = "no" | "date" | "party" | "total";
 
 /** What the list shows: the server searches, filters, sorts and cuts it into pages. */
 export interface InvoiceQuery {
-  tab: "all" | InvoiceStatus;
+  /** A status, or the posted invoices past their due date. */
+  tab: "all" | InvoiceStatus | "overdue";
   search: string;
   /** Id of a customer or supplier, or "all". */
   party: string;
@@ -40,6 +41,7 @@ interface ApiSummary {
   draft: { count: number; total: string };
   posted: { count: number; total: string };
   cancelled: { count: number; total: string };
+  overdue: { count: number; total: string };
   oldest_draft: { number: string; date: string } | null;
 }
 
@@ -59,7 +61,7 @@ export interface InvoiceList {
   /** Rows of the tab, on all pages. */
   total: number;
   /** Rows of each tab for the search and the customer. */
-  counts: { draft: number; posted: number; cancelled: number };
+  counts: { draft: number; posted: number; cancelled: number; overdue: number };
 }
 
 export async function loadInvoiceOverview(kind: InvoiceKind, access: string): Promise<InvoiceOverview> {
@@ -87,7 +89,7 @@ export async function loadInvoiceList(kind: InvoiceKind, access: string, query: 
     apiPage<ApiInvoice>(
       `/${kind}/invoices/`,
       access,
-      { ...filters, status: query.tab === "all" ? undefined : query.tab, ordering: (query.sort.dir === "desc" ? "-" : "") + column },
+      { ...filters, status: query.tab === "all" || query.tab === "overdue" ? undefined : query.tab, overdue: query.tab === "overdue" ? "true" : undefined, ordering: (query.sort.dir === "desc" ? "-" : "") + column },
       query.page,
     ),
     apiRequest<ApiSummary>(`/${kind}/invoices/summary/` + queryString(filters), access),
@@ -102,7 +104,7 @@ export async function loadInvoiceList(kind: InvoiceKind, access: string, query: 
       total: Number(i.total_amount),
     })),
     total: list.count,
-    counts: { draft: summary.draft.count, posted: summary.posted.count, cancelled: summary.cancelled.count },
+    counts: { draft: summary.draft.count, posted: summary.posted.count, cancelled: summary.cancelled.count, overdue: summary.overdue.count },
   };
 }
 

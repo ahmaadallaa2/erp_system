@@ -16,7 +16,7 @@ from apps.users.roles import ROLE_BRANCH_MANAGER, ROLE_COMPANY_ADMIN, set_user_r
 TODAY = date(2026, 11, 15)
 
 
-@patch("apps.core.services.dashboard.timezone.localdate", return_value=TODAY)
+@patch("apps.core.services.clock.timezone.localdate", return_value=TODAY)
 class RoleDashboardAPITestCase(APITestCase):
     def setUp(self):
         self.company = Company.objects.create(name="Test Company")
