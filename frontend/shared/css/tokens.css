@@ -8,6 +8,8 @@
   --color-green: #116a43;          /* primary button, focus, status dot */
   --color-gold: #c8a45d;           /* headline accent on dark */
   --color-orange: #d97706;         /* pill dot */
+  --color-mark-green: #3fb68b;     /* the green stroke of the mark (shared/assets/wethaq-mark.svg) */
+  --color-mark-gold: #c9a866;      /* the diamond of the mark; the headline gold above is another shade */
 
   /* Surfaces */
   --color-page: #faf8f4;

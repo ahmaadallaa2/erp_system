@@ -1,0 +1,105 @@
+/* The public welcome page. Every class is prefixed welcome__. Colours and sizes come from tokens.css. */
+
+/* The page ends in ink too: behind the scrollbar gutter, and where the browser lets the page bounce. */
+:root:has(.welcome),
+body:has(.welcome) { background: var(--color-ink); }
+/* No empty gutter here: it would cut a strip off the scene. */
+:root:has(.welcome) { scrollbar-gutter: auto; }
+
+.welcome {
+  position: relative;
+  background: var(--color-ink);
+  color: var(--color-text-on-dark);
+}
+
+/* The canvas stays in the window while the page scrolls over it, and never takes the wheel or a touch. */
+.welcome__canvas {
+  position: sticky;
+  inset-block-start: 0;
+  block-size: 100vh;
+  block-size: 100svh;
+  margin-block-end: -100vh;
+  margin-block-end: -100svh;
+  pointer-events: none;
+}
+.welcome__canvas canvas {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  opacity: 0;
+  transition: opacity 0.5s ease-out;
+}
+.welcome__canvas canvas.is-ready { opacity: 1; }
+
+.welcome__page {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-block-size: 100vh;
+  min-block-size: 100svh;
+}
+
+.welcome__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 32px var(--gutter) 0;
+}
+.welcome__name { margin: 0; font-size: var(--text-sm); line-height: 20px; color: var(--color-text-on-dark-muted); }
+.welcome__lang {
+  min-inline-size: var(--target-min);
+  min-block-size: var(--target-min);
+  padding-inline: 12px;
+  margin-inline-end: -12px;
+  border: 0;
+  border-radius: var(--radius-small);
+  background: transparent;
+  color: var(--color-text-on-dark);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+.welcome__lang:hover { background: var(--color-surface-on-dark); }
+
+.welcome__bond {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 34rem) minmax(0, 1fr);
+  padding: 0 var(--gutter) 48px;
+}
+
+.welcome__text { align-self: center; display: flex; flex-direction: column; align-items: flex-start; }
+.welcome__title { margin: 0; margin-inline-end: -3rem; /* over the empty corner of the scene, for one line less in English */ font-size: var(--text-display); line-height: 60px; font-weight: 600; }
+.welcome__title span { display: block; }
+.welcome__accent { color: var(--color-gold); }
+.welcome__lead {
+  margin: 24px 0 0;
+  max-inline-size: var(--form-width);
+  font-size: var(--text-lg);
+  line-height: 28px;
+  color: var(--color-text-on-dark-muted);
+}
+[dir="rtl"] .welcome__title { font-size: 48px; line-height: 64px; }
+[dir="rtl"] .welcome__lead { line-height: 30px; }
+
+.welcome__go {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: 208px;
+  block-size: var(--button-height);
+  margin-block-start: 40px;
+  padding-inline: 32px;
+  border-radius: var(--radius-control);
+  background: var(--color-green);
+  color: var(--color-text-on-dark);
+  font-size: 16px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.welcome__go:hover { filter: brightness(1.12); }
+
+/* The green ring of the app does not show on ink. */
+.welcome :focus-visible { outline: 2px solid var(--color-white); outline-offset: 3px; }
+
+.welcome__place { display: grid; place-items: center; min-block-size: 0; }
+.welcome__place img { inline-size: min(100%, 520px); block-size: auto; }

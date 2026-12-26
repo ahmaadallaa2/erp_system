@@ -1,4 +1,4 @@
-import { Fragment, useEffect, type ReactNode } from "react";
+import { Fragment, lazy, Suspense, useEffect, type ReactNode } from "react";
 import { createBrowserRouter, createRoutesFromElements, Navigate, Outlet, Route, RouterProvider, useParams } from "react-router";
 import { NoAccessPage } from "./components/NoAccessPage";
 import { ToastProvider } from "./components/ui/Toast";
@@ -73,11 +73,15 @@ const page = (id: string, render: (session: Session) => ReactNode) => (
   </Keyed>
 );
 
+/** The public page, with the only 3D of the app. It is loaded on its own; when it cannot be fetched the visitor gets the sign-in page. */
+const WelcomePage = lazy(() => import("./pages/welcome/WelcomePage").catch(() => ({ default: () => <Navigate to="/login" replace /> })));
+
 /** The app's routes. Each page lives in its own folder under src/pages/. */
 const router = createBrowserRouter(
   createRoutesFromElements(
     <Route element={<Root />}>
       <Route path="/login" element={<LoginPage />} />
+      <Route path="/welcome" element={<Suspense fallback={<div style={{ minHeight: "100vh", background: "var(--color-ink)" }} />}><WelcomePage /></Suspense>} />
       <Route path="/" element={page("dashboard", (s) => <DashboardPage session={s} />)} />
       <Route path="/ask" element={page("assistant", (s) => <AskWethaqPage session={s} />)} />
       <Route path="/ask/log" element={page("traces", (s) => <TracesPage session={s} />)} />
