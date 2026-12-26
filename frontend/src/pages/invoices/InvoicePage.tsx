@@ -21,6 +21,7 @@ import { isoDateText } from "./lib/data";
 import { SIDE, invoicePath, loadInvoice, type InvoiceDetail } from "./lib/invoice";
 import type { InvoiceKind } from "./lib/kind";
 import { InvoicePayments } from "./components/InvoicePayments";
+import { useInvoiceTotals } from "./components/InvoiceTotals";
 import { PrintInvoice, loadPrintData, type PrintData } from "./components/PrintInvoice";
 
 /** One invoice: what it says, how much is paid, and the next steps the user may take. */
@@ -71,6 +72,7 @@ function Invoice({ session, kind, invoice, reload }: { session: Session; kind: I
     if (location.state) navigate(location.pathname, { replace: true, state: null });
   };
   const money = (amount: string) => <><span className="num">{decimalText(amount)}</span> {cur}</>;
+  const totals = useInvoiceTotals(invoice);
 
   return (
     <>
@@ -115,17 +117,13 @@ function Invoice({ session, kind, invoice, reload }: { session: Session; kind: I
 
       <div className="panel">
         <h2 className="panel__title">{t("doc.lines")}</h2>
-        <LinesTable rows={inTypedOrder(invoice.items).map((i) => ({ id: i.id, name: i.product_name, code: i.product_sku, unit: i.unit_name, quantity: i.quantity, price: i.unit_price, total: i.line_total }))} priceLabel={t("sales.dlg.c.price")} />
+        <LinesTable rows={inTypedOrder(invoice.items).map((i) => ({ id: i.id, name: i.product_name, code: i.product_sku, unit: i.unit_name, quantity: i.quantity, price: i.unit_price, off: i.discount_percent, total: decimalText(toCents(i.line_total) + toCents(i.discount_share)).replace(/,/g, "") }))} priceLabel={t("sales.dlg.c.price")} />
         <div className="doc-foot">
           <div className="doc-foot__notes">
             {invoice.notes && <><h3 className="fld__label">{t("ui.notes")}</h3><p className="doc-notes" dir="auto">{invoice.notes}</p></>}
           </div>
           <div className="totals">
-            {toCents(invoice.shipping) > 0n && <div className="totals__row"><span>{t("doc.shipping")}</span><span>{money(invoice.shipping)}</span></div>}
-            {toCents(invoice.clearance) > 0n && <div className="totals__row"><span>{t("doc.clearance")}</span><span>{money(invoice.clearance)}</span></div>}
-            <div className="totals__row totals__row--sum"><span>{t("sales.c.total")}</span><span>{money(invoice.total)}</span></div>
-            {posted && <div className="totals__row"><span>{t("doc.paid")}</span><span>{money(invoice.paid)}</span></div>}
-            {posted && <div className="totals__row totals__row--due"><span>{t("doc.due")}</span><span>{money(invoice.due)}</span></div>}
+            {totals.map((r) => <div key={r.key} className={"totals__row" + (r.kind ? " totals__row--" + r.kind : "")}><span>{r.label}</span><span>{r.value}</span></div>)}
           </div>
         </div>
       </div>

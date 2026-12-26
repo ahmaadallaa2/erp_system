@@ -3,6 +3,7 @@ from decimal import Decimal, ROUND_DOWN, ROUND_HALF_UP
 from django.db import transaction
 from django.utils import timezone
 
+from apps.core.models.pricing import cents, check_discount
 from apps.accounting.models import JournalEntry, JournalItem
 from apps.accounting.services.accounting_service import AccountingService
 from apps.accounting.services.payment_allocation_service import PaymentAllocationService
@@ -30,10 +31,14 @@ class PurchaseService:
         if not items:
             raise ValueError("Cannot post an empty invoice.")
 
-        invoice.total_amount = PurchaseService._calculate_invoice_total(items, invoice)
-        invoice.save(update_fields=['total_amount', 'updated_at'])
+        check_discount(invoice, items)
+        # The cost of the goods is what is left after the VAT: the company gets the VAT back.
+        cost = PurchaseService._calculate_invoice_total(items, invoice)
+        invoice.tax_amount = sum((row["tax"] for row in invoice.tax_lines(items)), Decimal("0.00"))
+        invoice.total_amount = cost + invoice.tax_amount
+        invoice.save(update_fields=['total_amount', 'tax_amount', 'updated_at'])
 
-        extra_cost = (invoice.shipping_cost or Decimal("0.00")) + (invoice.clearance_cost or Decimal("0.00"))
+        extra_cost = invoice.added_cost
         if extra_cost < Decimal("0.00"):
             raise ValueError("Shipping and clearance cannot be negative in total.")
         line_sum = sum((item.line_total or Decimal("0.00") for item in items), Decimal("0.00"))
@@ -44,7 +49,7 @@ class PurchaseService:
         # last and takes the allocation remainder, so a cheap line cannot be
         # pushed to a negative unit cost.
         items.sort(key=PurchaseService._allocation_order)
-        allocated_unit_costs = PurchaseService._allocated_unit_costs(items, invoice.total_amount)
+        allocated_unit_costs = PurchaseService._allocated_unit_costs(items, cost)
         stock_value = PurchaseService._stock_value_from_allocated_costs(
             items,
             allocated_unit_costs,
@@ -53,7 +58,7 @@ class PurchaseService:
         # Two-decimal unit costs leave a rounding difference that is booked to
         # 5003 (F-05). It cannot exceed half a cent per unit (at least one per
         # line) plus half a cent for the total; anything larger is not rounding.
-        rounding_difference = invoice.total_amount - stock_value
+        rounding_difference = cost - stock_value
         rounding_limit = PurchaseService._rounding_limit(items)
         if abs(rounding_difference) > rounding_limit:
             raise ValueError(
@@ -118,8 +123,7 @@ class PurchaseService:
             (item.line_total or Decimal("0.00"))
             for item in items
         )
-        total += invoice.shipping_cost or Decimal("0.00")
-        total += invoice.clearance_cost or Decimal("0.00")
+        total += invoice.added_cost
 
         return Decimal(total).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
 
@@ -147,7 +151,12 @@ class PurchaseService:
         extra_cost = Decimal(invoice_total or Decimal("0.00")) - line_total
 
         if extra_cost <= Decimal("0.00") or line_total <= Decimal("0.00"):
-            return {item.id: item.unit_price for item in items}
+            return {
+                item.id: item.unit_price
+                if item.line_total == item.gross_value
+                else cents(item.line_total / item.quantity)  # a discounted line costs less than its price
+                for item in items
+            }
 
         allocated_costs = {}
         allocated_extra = Decimal("0.00")

@@ -4,18 +4,19 @@ import { useLeaveGuard } from "../../components/documents/useLeaveGuard";
 import { usePlaces } from "../../components/documents/usePlaces";
 import { NoAccessPage } from "../../components/NoAccessPage";
 import { Submit } from "../../components/ui/Dialog";
-import { FormAlert, NumberField, SelectField, TextAreaField, TextField, useForm, type Errors } from "../../components/ui/form";
+import { CheckField, FormAlert, NumberField, SelectField, TextAreaField, TextField, useForm, type Errors } from "../../components/ui/form";
 import { PageShell } from "../../components/ui/PageShell";
 import { ErrorState, LoadingCard } from "../../components/ui/states";
 import { useToast } from "../../components/ui/Toast";
 import { can, seesWholeCompany } from "../../lib/access";
 import { api } from "../../lib/api";
-import { inputText, isDecimal, toCents } from "../../lib/decimal";
+import { inputText, isDecimal, quantityText, toCents } from "../../lib/decimal";
 import { currencyLabel } from "../../lib/format";
 import { useI18n } from "../../lib/i18n";
 import { refList, type Account } from "../../lib/refData";
 import type { Session } from "../../lib/session";
 import { useRemote } from "../../lib/useRemote";
+import { useVat } from "../../lib/vat";
 import { serverDay } from "../dashboard/viewsApi";
 import { isMoney } from "../payments/payment";
 import { EXPENSES, EXPENSES_PATH, type Expense } from "./expense";
@@ -80,6 +81,7 @@ function ExpenseForm({ session, start, places }: { session: Session; start: Star
       date: expense?.date ?? serverDay(),
       payee: expense?.payee ?? "",
       reference: expense?.reference ?? "",
+      has_vat: expense?.has_vat ?? false,
       notes: expense?.notes ?? "",
     },
     (v) => {
@@ -93,6 +95,7 @@ function ExpenseForm({ session, start, places }: { session: Session; start: Star
     }
   );
   const { values: v, set, errors: e } = form;
+  const vat = useVat();
   const guard = useLeaveGuard(form.dirty);
   const pickBranch = !expense && seesWholeCompany(session) && (places.branches.length > 1 || !v.branch);
   const choose = (value: string) => (value ? undefined : t("ui.choose"));
@@ -120,6 +123,7 @@ function ExpenseForm({ session, start, places }: { session: Session; start: Star
           <TextField label={t("sales.c.date")} type="date" required value={v.date} error={e.date} onChange={(date) => set({ date })} />
           <TextField label={t("exp.payee")} maxLength={255} value={v.payee} error={e.payee} onChange={(payee) => set({ payee })} />
           <TextField label={t("pay.reference")} maxLength={100} value={v.reference} error={e.reference} hint={t("exp.reference.hint")} onChange={(reference) => set({ reference })} />
+          {vat.registered && <CheckField wide label={t("vat.expense")} hint={t("vat.expense.hint", { rate: quantityText(vat.rate) })} checked={v.has_vat} onChange={(has_vat) => set({ has_vat })} />}
           <TextAreaField wide label={t("ui.notes")} value={v.notes} error={e.notes} onChange={(notes) => set({ notes })} />
         </div>
       </div>

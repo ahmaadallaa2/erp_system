@@ -1,3 +1,6 @@
+from decimal import Decimal
+
+from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.db.models import Q # ضروري من أجل الـ Constraints
 from django.utils.translation import gettext_lazy as _
@@ -30,6 +33,18 @@ class Company(SoftDeleteModel):
         _("إنشاء قيود لحركات المخزون"),
         default=False,
         help_text=_("ينشئ قيدًا عند ترحيل إذن إضافة أو صرف أو جرد."),
+    )
+    vat_registered = models.BooleanField(
+        _("مسجلة في ضريبة القيمة المضافة"),
+        default=False,
+        help_text=_("تُضاف الضريبة إلى الفواتير الجديدة."),
+    )
+    vat_rate = models.DecimalField(
+        _("نسبة ضريبة القيمة المضافة"),
+        max_digits=5,
+        decimal_places=2,
+        default=Decimal("15.00"),
+        validators=[MinValueValidator(Decimal("0")), MaxValueValidator(Decimal("100"))],
     )
     books_closed_until = models.DateField(
         _("الدفاتر مقفلة حتى"),

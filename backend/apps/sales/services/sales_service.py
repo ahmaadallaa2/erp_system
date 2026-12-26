@@ -3,6 +3,7 @@ from decimal import Decimal
 from django.db import transaction
 from django.utils import timezone
 
+from apps.core.models.pricing import check_discount
 from apps.accounting.models import JournalEntry, JournalItem
 from apps.accounting.services.accounting_service import AccountingService
 from apps.accounting.services.payment_allocation_service import PaymentAllocationService
@@ -30,6 +31,8 @@ class SalesService:
         items = list(invoice.items.select_related("product"))
         if not items:
             raise ValueError("Cannot post an empty sales invoice.")
+
+        check_discount(invoice, items)
 
         if invoice.total_amount <= Decimal("0.00"):
             raise ValueError("Invoice total must be greater than zero before posting.")

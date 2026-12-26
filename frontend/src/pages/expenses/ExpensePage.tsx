@@ -9,7 +9,7 @@ import { useToast } from "../../components/ui/Toast";
 import { can } from "../../lib/access";
 import { api } from "../../lib/api";
 import { momentText } from "../../lib/dates";
-import { decimalText } from "../../lib/decimal";
+import { decimalText, toCents } from "../../lib/decimal";
 import { currencyLabel } from "../../lib/format";
 import { useI18n } from "../../lib/i18n";
 import { errorText } from "../../lib/serverText";
@@ -73,6 +73,7 @@ function ExpenseView({ session, doc, reload }: { session: Session; doc: Expense;
           <div><dt>{t("exp.from")}</dt><dd><bdi>{doc.paid_from_name}</bdi></dd></div>
           <div><dt>{t("sales.c.date")}</dt><dd>{isoDateText(doc.date, lang)}</dd></div>
           <div><dt>{t("ui.branch")}</dt><dd><bdi>{doc.branch_name}</bdi></dd></div>
+          {toCents(doc.tax_amount) > 0n && <div><dt>{t("vat.included")}</dt><dd><span className="num">{decimalText(doc.tax_amount)}</span> {currencyLabel(t)}</dd></div>}
           {doc.payee && <div><dt>{t("exp.payee")}</dt><dd><bdi>{doc.payee}</bdi></dd></div>}
           {doc.reference && <div><dt>{t("pay.reference")}</dt><dd><bdi>{doc.reference}</bdi></dd></div>}
           {doc.journal_entry && can(session.user, "accounting.journal_entry.view") && <div><dt>{t("je.entry")}</dt><dd><Link className="ref-link" to={"/journal/" + doc.journal_entry}>{t("sales.toast.entry")}</Link></dd></div>}

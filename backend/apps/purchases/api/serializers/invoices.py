@@ -26,6 +26,11 @@ class PurchaseInvoiceItemSerializer(serializers.ModelSerializer):
             "unit_name",
             "quantity",
             "unit_price",
+            "discount_percent",
+            "discount_share",
+            "tax_category",
+            "tax_rate",
+            "tax_amount",
             "line_total",
             "notes",
             "created_at",
@@ -33,6 +38,10 @@ class PurchaseInvoiceItemSerializer(serializers.ModelSerializer):
         ]
         read_only_fields = [
             "id",
+            "discount_share",
+            "tax_category",
+            "tax_rate",
+            "tax_amount",
             "line_total",
             "created_at",
             "updated_at",
@@ -80,6 +89,7 @@ class PurchaseInvoiceSerializer(DueDateMixin, DocumentBranchMixin, serializers.M
     branch_name = serializers.CharField(source="branch.name", read_only=True)
     warehouse_name = serializers.CharField(source="warehouse.name", read_only=True, default=None)
     journal_entry_id = serializers.UUIDField(read_only=True)
+    net_amount = serializers.DecimalField(max_digits=12, decimal_places=2, read_only=True)
     amount_due = serializers.DecimalField(max_digits=12, decimal_places=2, read_only=True)
     payment_status = serializers.CharField(read_only=True)
 
@@ -100,6 +110,9 @@ class PurchaseInvoiceSerializer(DueDateMixin, DocumentBranchMixin, serializers.M
             "due_date",
             "is_overdue",
             "vendor_bill_number",
+            "discount_amount",
+            "net_amount",
+            "tax_amount",
             "total_amount",
             "amount_paid",
             "amount_due",
@@ -113,6 +126,7 @@ class PurchaseInvoiceSerializer(DueDateMixin, DocumentBranchMixin, serializers.M
             "cancellation_reason",
             "shipping_cost",
             "clearance_cost",
+            "has_vat",
             "commission_percentage",
             "notes",
             "items",
@@ -124,6 +138,7 @@ class PurchaseInvoiceSerializer(DueDateMixin, DocumentBranchMixin, serializers.M
             "company",
             "invoice_number",
             "status",
+            "tax_amount",
             "total_amount",
             "amount_paid",
             "journal_entry",
@@ -168,3 +183,8 @@ class PurchaseInvoiceSerializer(DueDateMixin, DocumentBranchMixin, serializers.M
             )
 
         return value
+
+    def create(self, validated_data):
+        # A supplier without a tax number cannot charge VAT. The user may still say otherwise.
+        validated_data.setdefault("has_vat", bool(validated_data["supplier"].tax_number))
+        return super().create(validated_data)

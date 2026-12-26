@@ -8,6 +8,7 @@ from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
 from apps.core.models import Sequence, SoftDeleteModel
+from apps.core.models.pricing import cents
 
 
 class Expense(SoftDeleteModel):
@@ -38,6 +39,17 @@ class Expense(SoftDeleteModel):
     )
     amount = models.DecimalField(
         _("المبلغ"), max_digits=12, decimal_places=2, validators=[MinValueValidator(Decimal("0.01"))]
+    )
+    tax_amount = models.DecimalField(
+        _("ضريبة القيمة المضافة"),
+        max_digits=12,
+        decimal_places=2,
+        default=Decimal("0.00"),
+        editable=False,
+        help_text=_("Part of the amount: what the company gets back."),
+    )
+    has_vat = models.BooleanField(
+        _("يشمل ضريبة"), default=False, help_text=_("The amount on the receipt includes VAT.")
     )
     payee = models.CharField(_("المستفيد"), max_length=255, blank=True)
     reference = models.CharField(_("المرجع"), max_length=100, blank=True)
@@ -90,5 +102,9 @@ class Expense(SoftDeleteModel):
     def save(self, *args, **kwargs):
         if not self.number:
             self.number = Sequence.next_number(f"expense_branch_{self.branch_id}", prefix="EXP-", padding=5)
+        if self.status == self.Status.DRAFT:
+            taxed = self.has_vat and self.company.vat_registered
+            rate = self.company.vat_rate if taxed else Decimal("0")
+            self.tax_amount = cents(self.amount * rate / (100 + rate))
         self.full_clean()
         super().save(*args, **kwargs)

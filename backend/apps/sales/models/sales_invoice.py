@@ -8,9 +8,10 @@ from django.utils.translation import gettext_lazy as _
 from django.utils import timezone
 
 from apps.core.models import SoftDeleteModel, Sequence
+from apps.core.models.pricing import PricedInvoice
 
 
-class SalesInvoice(SoftDeleteModel):
+class SalesInvoice(PricedInvoice, SoftDeleteModel):
     STATUS_CHOICES = [
         ('draft', _('مسودة')),
         ('posted', _('مرحلة')),

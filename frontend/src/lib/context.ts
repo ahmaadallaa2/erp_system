@@ -2,7 +2,7 @@ import { api } from "./api";
 
 /** The names of the user's company and branch (GET /api/auth/context/). */
 export interface Context {
-  company: { id: string; name: string } | null;
+  company: { id: string; name: string; vat_registered?: boolean; vat_rate?: string } | null;
   branch: { id: string; name: string } | null;
 }
 

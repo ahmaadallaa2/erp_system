@@ -1,9 +1,11 @@
+from django.db import transaction
 from drf_spectacular.utils import extend_schema, extend_schema_view
 from rest_framework import generics, serializers
 from rest_framework.exceptions import PermissionDenied
 from rest_framework.permissions import IsAuthenticated
 
 from apps.core.models.company import Company
+from apps.core.models.pricing import reprice_drafts
 from apps.users.api.permissions import CanEditCompany, CanViewCompany, IsCompanyMember
 from apps.users.roles import has_erp_action_permission
 
@@ -24,6 +26,8 @@ class CompanySerializer(serializers.ModelSerializer):
             "address",
             "enforce_credit_limit",
             "post_stock_entries",
+            "vat_registered",
+            "vat_rate",
         ]
         read_only_fields = ["id"]
 
@@ -63,4 +67,8 @@ class CompanyAPIView(generics.RetrieveUpdateAPIView):
         ]
         if changed and not has_erp_action_permission(self.request.user, "core.company.edit_legal"):
             raise PermissionDenied(f"Only a system administrator can change: {', '.join(changed)}.")
-        serializer.save()
+        before = (serializer.instance.vat_registered, serializer.instance.vat_rate)
+        with transaction.atomic():
+            company = serializer.save()
+            if before != (company.vat_registered, company.vat_rate):
+                reprice_drafts(company)

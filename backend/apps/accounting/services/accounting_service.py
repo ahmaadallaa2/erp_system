@@ -5,6 +5,7 @@ from django.db.models import Q
 from django.core.exceptions import ValidationError
 
 from apps.accounting.models import Journal, JournalEntry, JournalItem, Account
+from apps.accounting.services.system_accounts import system_account
 
 
 class AccountingService:
@@ -77,9 +78,9 @@ class AccountingService:
             raise ValidationError("لا يمكن إنشاء قيد لفاتورة مشتريات بإجمالي صفر.")
 
         inventory_value = (
-            total_purchase_amount if inventory_amount is None else Decimal(inventory_amount)
+            invoice.net_amount if inventory_amount is None else Decimal(inventory_amount)
         )
-        rounding_difference = total_purchase_amount - inventory_value
+        rounding_difference = invoice.net_amount - inventory_value
 
         inventory_acc = AccountingService._get_account_by_code(invoice.company, inventory_account_code)
         payable_acc = AccountingService._get_account_by_code(invoice.company, payable_account_code)
@@ -123,6 +124,15 @@ class AccountingService:
                 description=f"فرق تقريب تكلفة الشحن والتخليص - فاتورة مشتريات {invoice.invoice_number}",
                 debit=max(rounding_difference, Decimal('0.00')),
                 credit=max(-rounding_difference, Decimal('0.00')),
+            )
+
+        if invoice.tax_amount:
+            JournalItem.objects.create(
+                entry=entry,
+                account=system_account(invoice.company, 'vat_input'),
+                description=f"ضريبة مدخلات - فاتورة مشتريات {invoice.invoice_number}",
+                debit=invoice.tax_amount,
+                credit=Decimal('0.00')
             )
 
         JournalItem.objects.create(
@@ -215,8 +225,17 @@ class AccountingService:
             account=revenue_acc,
             description=f"إيراد مبيعات - فاتورة {invoice.invoice_number}",
             debit=Decimal('0.00'),
-            credit=total_sales_amount
+            credit=invoice.net_amount
         )
+
+        if invoice.tax_amount:
+            JournalItem.objects.create(
+                entry=entry,
+                account=system_account(invoice.company, 'vat_output'),
+                description=f"ضريبة مخرجات - فاتورة {invoice.invoice_number}",
+                debit=Decimal('0.00'),
+                credit=invoice.tax_amount
+            )
 
         if total_cogs > Decimal('0.00'):
             JournalItem.objects.create(
