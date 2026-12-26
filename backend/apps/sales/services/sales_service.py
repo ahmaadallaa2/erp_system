@@ -9,6 +9,7 @@ from apps.accounting.services.accounting_service import AccountingService
 from apps.accounting.services.payment_allocation_service import PaymentAllocationService
 from apps.inventory.models import StockTransaction
 from apps.inventory.services.stock_service import StockService
+from apps.zatca.services import issue
 
 from .credit import check_credit
 
@@ -89,6 +90,7 @@ class SalesService:
                 "updated_at",
             ]
         )
+        issue(invoice)
 
         return stock_tx
 
@@ -106,6 +108,9 @@ class SalesService:
 
         if not invoice.journal_entry_id:
             raise ValueError("Posted sales invoice has no linked journal entry.")
+
+        if hasattr(invoice, "e_invoice"):
+            raise ValueError("This invoice was issued to ZATCA. Return it instead of cancelling it.")
 
         if invoice.returned_amount:
             raise ValueError("Goods of this invoice were returned. Return the rest instead of cancelling it.")

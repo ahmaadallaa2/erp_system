@@ -17,6 +17,7 @@ export const SETTINGS_NEEDS = {
   branches: ["core.branch.edit", "core.company.view"],
   company: ["core.company.view"],
   categories: ["inventory.category.edit", "core.company.view"],
+  zatca: ["zatca.unit.manage"],
 };
 
 /** The permissions that open each page or sidebar item; one of them is enough. An item not listed is open to all. */
@@ -36,6 +37,7 @@ const NEEDS: Record<string, string[]> = {
   accounting: ["accounting.reports.view"],
   journal: ["accounting.journal_entry.view"],
   accounts: ["accounting.account.view"],
+  einvoices: ["zatca.document.view"],
   returns: ["sales.return.view", "purchases.return.view"],
   vat: ["accounting.reports.view"],
   ageing: ["partners.statement.view"],

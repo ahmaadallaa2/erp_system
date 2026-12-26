@@ -18,6 +18,8 @@ import { errorText } from "../../lib/serverText";
 import type { Session } from "../../lib/session";
 import { useRemote } from "../../lib/useRemote";
 import { InvoiceReturns } from "../returns/InvoiceReturns";
+import { EInvoiceNote } from "../zatca/EInvoiceNote";
+import { loadQr } from "../zatca/zatca";
 import { isoDateText } from "./lib/data";
 import { SIDE, invoicePath, loadInvoice, type InvoiceDetail } from "./lib/invoice";
 import type { InvoiceKind } from "./lib/kind";
@@ -59,7 +61,8 @@ function Invoice({ session, kind, invoice, reload }: { session: Session; kind: I
     if (preparing) return;
     setPreparing(true);
     try {
-      setSheet(await loadPrintData(session, invoice));
+      const [data, code] = await Promise.all([loadPrintData(session, invoice), kind === "sales" && posted ? loadQr("invoice", invoice.id) : null]);
+      setSheet({ ...data, code: code?.image ?? "" });
     } catch (e) {
       toast(errorText(t, e));
     }
@@ -130,6 +133,7 @@ function Invoice({ session, kind, invoice, reload }: { session: Session; kind: I
         </div>
       </div>
 
+      {posted && kind === "sales" && <EInvoiceNote session={session} kind="invoice" id={invoice.id} />}
       {posted && can(session.user, `${kind}.return.view`) && <InvoiceReturns kind={kind} invoice={invoice.id} />}
       {posted && can(session.user, "accounting.payment.view") && <InvoicePayments invoiceId={invoice.id} />}
 

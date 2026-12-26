@@ -47,9 +47,9 @@ ADDED_LATER = {
     Account: {"system_role"},
     Company: {"enforce_credit_limit", "books_closed_until", "post_stock_entries", "vat_registered", "vat_rate"},
     JournalEntry: {"is_manual", "reversal_of"},
-    Partner: {"payment_days"},
+    Partner: {"payment_days", "street", "building_number", "district", "postal_code"},
     Payment: {"is_refund"},
-    Product: {"tax_category"},
+    Product: {"tax_category", "tax_reason"},
     PurchaseInvoice: {"due_date", "discount_amount", "tax_amount", "has_vat", "returned_amount", "returned_tax"},
     PurchaseInvoiceItem: {
         "discount_percent", "discount_share", "tax_category", "tax_rate", "returned_quantity", "returned_net",

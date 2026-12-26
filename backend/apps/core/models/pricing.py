@@ -22,6 +22,20 @@ class TaxCategory(models.TextChoices):
     EXEMPT = "E", _("معفى من الضريبة")
 
 
+class TaxReason(models.TextChoices):
+    """Why a product has no VAT, by the code ZATCA wants on the invoice (BT-121)."""
+
+    EXPORT_GOODS = "VATEX-SA-32", "Export of goods"
+    EXPORT_SERVICES = "VATEX-SA-33", "Export of services"
+    MEDICINES = "VATEX-SA-35", "Medicines and medical equipment"
+    METALS = "VATEX-SA-36", "Qualifying metals"
+    EDUCATION = "VATEX-SA-EDU", "Private education to citizen"
+    HEALTH = "VATEX-SA-HEA", "Private healthcare to citizen"
+    FINANCIAL = "VATEX-SA-29", "Financial services mentioned in Article 29 of the VAT Regulations"
+    LIFE_INSURANCE = "VATEX-SA-29-7", "Life insurance services mentioned in Article 29 of the VAT Regulations"
+    REAL_ESTATE = "VATEX-SA-30", "Real estate transactions mentioned in Article 30 of the VAT Regulations"
+
+
 class PricedInvoice(models.Model):
     """
     The money of an invoice.

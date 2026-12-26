@@ -26,6 +26,7 @@
   .print-sheet .sheet-num { text-align: end; white-space: nowrap; }
   .sheet-code { font-size: 8.5pt; color: #444; }
   .sheet-foot { display: flex; justify-content: space-between; gap: 24pt; margin-block-start: 12pt; break-inside: avoid; }
+  .sheet-qr { inline-size: 112pt; block-size: 112pt; margin-block-end: 8pt; }
   .sheet-foot dl { flex: none; inline-size: 210pt; margin: 0; }
   .sheet-foot dl > div { display: flex; justify-content: space-between; gap: 12pt; padding-block: 2pt; }
   .sheet-foot dd { margin: 0; font-weight: 500; }

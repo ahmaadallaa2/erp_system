@@ -114,7 +114,9 @@ export async function apiRequest<T>(path: string, access: string, init: { method
     const detail = firstMessage(body);
     throw new ApiError(res.status, detail && detail.length <= 300 ? detail : null, fieldMessages(body));
   }
-  return (res.status === 204 ? null : await res.json()) as T;
+  if (res.status === 204) return null as T;
+  // A file (the XML of an e-invoice) comes as it is.
+  return ((res.headers.get("Content-Type") ?? "").includes("json") ? await res.json() : await res.blob()) as T;
 }
 
 /** Calls with the token of the signed-in user. */

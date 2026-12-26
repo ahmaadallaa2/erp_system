@@ -135,6 +135,9 @@ The rules come from `ROLE_MODEL_PERMISSIONS` in `users/roles.py`, which the admi
 | Close the books up to a day | `POST /api/accounting/closing/` | CompanyAdmin, AccountingManager; opening again: CompanyAdmin |
 | Write a return | `/api/returns/` | Sales: CompanyAdmin, SalesUser, SalesManager. Purchases: CompanyAdmin, PurchaseUser, PurchaseManager |
 | Post a return | `POST /api/returns/{id}/post/` | Sales: CompanyAdmin, SalesManager. Purchases: CompanyAdmin, PurchaseManager |
+| Link the company to ZATCA | `/api/zatca/unit/` | CompanyAdmin |
+| Read e-invoices | `GET /api/zatca/documents/` | CompanyAdmin, SalesManager, Accountant, AccountingManager, Auditor |
+| Send e-invoices | `POST /api/zatca/documents/{id}/send/`, `/send-waiting/` | CompanyAdmin, SalesManager, Accountant, AccountingManager |
 | Read a statement and the ages of debts | `GET /api/partners/partners/{id}/statement/`, `GET /api/partners/ageing/` | CompanyAdmin, BranchManager, sales, purchase and accounting roles, Auditor |
 | Change a customer's credit limit | `PATCH /api/partners/partners/{id}/` | CompanyAdmin, SalesManager |
 | Post payment | `POST /api/accounting/payments/{id}/post/` | CompanyAdmin, Accountant, AccountingManager |
@@ -577,6 +580,25 @@ Goods of a posted invoice that go back, all or some: a credit note to a customer
 **Refunds.** A payment with `is_refund: true` goes the other way: `outbound` to a customer, `inbound` from a supplier. It is refused when it is more than the credit of the partner, and it is not allocated to an invoice.
 
 ---
+
+## E-invoices (ZATCA)
+
+Design and limits: [ADR-0010](../adr/0010-zatca-e-invoicing.md). Nothing here changes a company that is not linked.
+
+| Method | Path | Notes |
+| --- | --- | --- |
+| GET, PATCH | `/api/zatca/unit/` | The unit of the company: `environment` (`simulation`, `production`, `sandbox`), `branch_name`, `industry` and the national address. `missing` names what has to be filled in before linking. Keys are never returned |
+| POST | `/api/zatca/unit/link/` | `{ "otp" }`, six digits from the Fatoora portal. Takes some seconds |
+| DELETE | `/api/zatca/unit/link/` | Deletes the keys. What was issued stays |
+| GET | `/api/zatca/qr/?kind=invoice\|return&id=` | `qr`, `image` (SVG data URI) and `document`. For a company that is not linked: the five tags of phase 1, or empty without VAT |
+| GET | `/api/zatca/documents/` | Issued documents. `status` (`waiting`, `accepted`, `warned`, `rejected`), `search`, `page` |
+| GET | `/api/zatca/documents/{id}/xml/` | The signed XML |
+| POST | `/api/zatca/documents/{id}/send/`, `/send-waiting/` | Sends one, or all that wait. An unreachable server leaves them `waiting` |
+
+- Posting a sales invoice or a sales return of a linked company issues the document in the same transaction. A customer with a tax number or a commercial record gets a tax invoice and needs the full address (`street`, `building_number`, `district`, `city`, `postal_code`); without it posting returns `400`.
+- A product with `tax_category` `Z` or `E` needs its `tax_reason` (codes `VATEX-SA-…`).
+- An issued invoice cannot be cancelled. Return it.
+- `python manage.py zatca_send` sends what waits, for every linked company.
 
 ## Accounting
 

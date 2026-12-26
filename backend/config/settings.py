@@ -141,6 +141,7 @@ INSTALLED_APPS = [
     'apps.partners',
     'apps.purchases',
     'apps.returns',
+    'apps.zatca',
     'apps.accounting',
     'apps.sales',
     'apps.ai_assistant',

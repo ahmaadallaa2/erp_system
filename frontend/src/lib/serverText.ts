@@ -78,6 +78,10 @@ const KNOWN: [RegExp, string][] = [
   [/^Goods of this invoice were returned/, "srv.ret.cancel"],
   [/^The return is before the date/, "ret.before"],
   [/belongs to a return/, "srv.ret.stock"],
+  [/^The tax invoice needs more about '(.+)'/, "srv.zatca.customer"],
+  [/^'(.+)' has no VAT, and the invoice must say why/, "srv.zatca.reason"],
+  [/^This invoice was issued to ZATCA/, "srv.zatca.cancel"],
+  [/^ZATCA could not be reached/, "srv.zatca.down"],
   // Payments
   [/^The refund is more than the balance that can be refunded \(([\d.]+)\)/, "srv.refund"],
   [/^رصيد الحساب المالي \(([-\d.]+)\) لا يكفي لصرف المبلغ المطلوب \(([\d.]+)\)/, "srv.cash"],

@@ -16,7 +16,7 @@ Read the relevant document before changing behaviour. If documents disagree, thi
 2. `docs/00-proposal/graduation-proposal.md` (v2.1, approved) wins on **scope**.
 3. `docs/02-requirements/srs.md` and `tool-catalog.md` for requirements (FR-xx, NFR-xx).
 4. `docs/04-design/architecture.md` and `docs/adr/` for design decisions.
-5. `docs/01-vision/vision-and-scope.md` is the long-term product (ZATCA, mobile). It is **not** graduation scope.
+5. `docs/01-vision/vision-and-scope.md` is the long-term product (mobile). It is **not** graduation scope. ZATCA is in the code (ADR-0010) but not in the graduation scope.
 
 Never trust or edit `docs/archive/`.
 
@@ -52,7 +52,7 @@ Read ADR-0006 and `frontend/docs/decision-api-contract.md` first. The leader dec
 ```text
 backend/            Django 6 project (Python 3.12)
   config/           settings.py reads backend/.env
-  apps/             core, users, partners, inventory, sales, purchases, returns, accounting, ai_assistant, analytics_agent, purchase_decisions
+  apps/             core, users, partners, inventory, sales, purchases, returns, zatca, accounting, ai_assistant, analytics_agent, purchase_decisions
   evaluation/       synthetic data generator (BE-S2); later benchmark, gold answers, harness
 frontend/           React 19 + TypeScript + Vite UI, Arabic (RTL) and English; start with frontend/README.md
 docs/               all documentation (see docs/README.md)
