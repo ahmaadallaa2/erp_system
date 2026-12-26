@@ -35,6 +35,7 @@ Sign-in and the Sales list need the backend running, `http://localhost:5173` all
 | `/inventory` | Inventory (balances, stock documents) | Backend | `src/pages/inventory/` |
 | `/inventory/transactions/new`, `/:id`, `/:id/edit` | Receipt, issue and transfer | Backend | `src/pages/stock/` |
 | `/transfers`, `/transfers/new`, `/transfers/:id` | Transfer requests: a sales user asks, the keeper of the warehouse decides | Backend | `src/pages/transfers/` |
+| `/closing` | The day up to which the books are closed | Backend | `src/pages/closing/` |
 | `/payments`, `/payments/new`, `/:id`, `/:id/edit` | Receipts and payments, with allocation to invoices | Backend | `src/pages/payments/` |
 | `/partners` | Customers and suppliers: list, create, edit, delete | Backend | `src/pages/partners/` |
 | `/products` | Products and units: list, create, edit, delete | Backend | `src/pages/products/` |

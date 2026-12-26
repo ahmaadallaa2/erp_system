@@ -48,6 +48,7 @@ function later<P extends object>(load: () => Promise<ComponentType<P>>) {
 const TransfersPage = later(async () => (await import("./pages/transfers/TransfersPage")).TransfersPage);
 const TransferFormPage = later(async () => (await import("./pages/transfers/TransferFormPage")).TransferFormPage);
 const TransferPage = later(async () => (await import("./pages/transfers/TransferPage")).TransferPage);
+const ClosingPage = later(async () => (await import("./pages/closing/ClosingPage")).ClosingPage);
 
 /**
  * Renders its page only for a signed-in user whose permissions open it; otherwise the login page or a "no access" page.
@@ -129,6 +130,7 @@ const router = createBrowserRouter(
       <Route path="/transfers" element={page("transfers", (s) => <TransfersPage session={s} />)} />
       <Route path="/transfers/new" element={page("transfers", (s) => <TransferFormPage session={s} />)} />
       <Route path="/transfers/:id" element={page("transfers", (s) => <TransferPage session={s} />)} />
+      <Route path="/closing" element={page("closing", (s) => <ClosingPage session={s} />)} />
       <Route path="/payments" element={page("payments", (s) => <PaymentsPage session={s} />)} />
       <Route path="/payments/new" element={page("payments", (s) => <PaymentFormPage session={s} />)} />
       <Route path="/payments/:id" element={page("payments", (s) => <PaymentPage session={s} />)} />

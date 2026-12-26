@@ -26,6 +26,12 @@ class Company(SoftDeleteModel):
         default=False,
         help_text=_("يمنع ترحيل فاتورة مبيعات تتخطى حد ائتمان العميل."),
     )
+    books_closed_until = models.DateField(
+        _("الدفاتر مقفلة حتى"),
+        null=True,
+        blank=True,
+        help_text=_("لا يُرحَّل أي مستند بتاريخ هذا اليوم أو قبله."),
+    )
 
     class Meta:
         verbose_name = _("الشركة")

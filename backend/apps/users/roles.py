@@ -70,6 +70,8 @@ ROLE_ACTIONS = {
         ROLE_COMPANY_ADMIN,
         ROLE_INVENTORY_MANAGER,
     },
+    "accounting.period.close": {ROLE_COMPANY_ADMIN, ROLE_ACCOUNTING_MANAGER},
+    "accounting.period.reopen": {ROLE_COMPANY_ADMIN},
     # A sales user edits customers, but does not raise the limit that stops their own invoices.
     "partners.credit.edit": {ROLE_COMPANY_ADMIN, ROLE_SALES_MANAGER},
     # Whoever sells, manages a branch or keeps stock may ask for a transfer. The keeper of the source warehouse decides
