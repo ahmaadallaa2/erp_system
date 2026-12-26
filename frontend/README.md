@@ -25,7 +25,7 @@ Sign-in and the Sales list need the backend running, `http://localhost:5173` all
 
 | Route | Page | Data | Source |
 |---|---|---|---|
-| `/welcome` | What Wethaq is, for a visitor: the only public page beside `/login`, and the only one with 3D ([ADR-0005](../docs/adr/0005-welcome-page-3d.md)) | None | `src/pages/welcome/` |
+| `/welcome` | What Wethaq is, for a visitor. It shares one 3D scene with `/login` ([ADR-0005](../docs/adr/0005-welcome-page-3d.md)) | None | `src/pages/welcome/` |
 | `/login` | Sign in | **Backend** (`POST /api/auth/login/`) | `src/pages/login/` |
 | `/` | Dashboard | **Backend** (`GET /api/dashboard/` and its five views) | `src/pages/dashboard/` |
 | `/ask` | Ask Wethaq (conversational analytics) | `POST /api/analytics/ask/` (the endpoint does not exist yet) | `src/pages/ask-wethaq/` |
@@ -99,21 +99,23 @@ frontend/
 - **Accessibility.** Each page has a skip link, one `h1`, a live region that announces results, and a visible focus ring. Tabs use `TabList` (tab pattern with arrow keys); filters use `Select` (listbox with Escape, arrows, type-ahead).
 - **TypeScript is strict** (`noUnusedLocals`, `noUnusedParameters`).
 
-## Welcome page
+## Welcome and login pages
 
-`src/pages/welcome/`, the first page a visitor sees and the only one with 3D ([ADR-0005](../docs/adr/0005-welcome-page-3d.md)). Three sections scroll over a scene that stays in the window: the mark locks and the columns form وثاق, the columns become a bar chart, and the word comes back beside the names of the modules.
+`src/pages/welcome/` and `src/pages/login/`, the only pages with 3D ([ADR-0005](../docs/adr/0005-welcome-page-3d.md)). They are two pages beside one scene: `PublicStage` is their layout route, so the scene stays while a visitor goes from one to the other. On the welcome page three sections scroll over a scene that stays in the window: the mark locks and the columns form وثاق, the columns become a bar chart, and the word comes back beside the names of the modules.
 
 | File | Holds |
 |---|---|
-| `WelcomePage.tsx`, `welcome.css` | All of the text, as HTML. `data-shape` of a section (`word` or `chart`) says what the columns show beside it |
-| `BondCanvas.tsx` | The canvas: opens the WebGL2 context, then fetches the scene. The only file that knows both React and the scene |
+| `PublicStage.tsx`, `stage.css` | What both pages share: the bar, the ink ground, the canvas. Opens the WebGL2 context once a page is there, then fetches the scene. The only file that knows both React and the scene. A page joins with `useStage` |
+| `WelcomePage.tsx`, `welcome.css` | The text of the welcome page, as HTML. `data-shape` of a section (`word` or `chart`) says what the columns show beside it |
 | `scene/index.ts` | `mountScene`: camera, loop, sizes, and what stops it |
 | `scene/chapters.ts` | Reads where the page is between the sections. Scrolling stays the browser's own |
 | `scene/field.ts` | The columns. Their heights are computed in the vertex shader |
 | `scene/mark.ts`, `word.ts`, `svg.ts` | The mark and the word, built from the files in `shared/assets/` |
 | `scene/timeline.ts` | The times of the opening |
 
-- Import nothing from `scene/` outside this folder: `three` must not reach another page. `npm run build` shows it as the `scene` chunk.
+- The login form is ready before the scene and works without it. A direct visit to `/login` has no opening. While the server answers a sign-in, waves run over the field; they add no time to it.
+- The login page left its Figma frame by the leader's decision of 2026-12-26. Its fields are for the ink ground: use the `-on-dark` tokens there.
+- Import nothing from `scene/` outside this folder: `three` must not reach a page behind sign-in. `npm run build` shows it as the `scene` chunk.
 - The chart is an example without figures, and says so. It is read from the right in Arabic.
 - Without WebGL2, or when the browser takes the context away, the logo stands in place of the scene. With reduced motion, and on a device that cannot keep up, each section gets one still frame.
 - The drawing stops in a hidden tab, off the screen, and after 24 seconds without a scroll.

@@ -25,6 +25,8 @@
   --color-border-control: #7a818c;  /* 3:1 on white and on the page ground */
   --color-border-on-dark: rgba(255, 255, 255, 0.1);
   --color-surface-on-dark: rgba(255, 255, 255, 0.05);
+  --color-border-control-on-dark: #62768d; /* 3:1 on ink */
+  --color-danger-on-dark: #ff9d92;         /* error text and borders on ink */
   --color-focus-ring: rgba(17, 106, 67, 0.18);
   --color-danger: #b42318;
 
