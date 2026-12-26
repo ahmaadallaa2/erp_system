@@ -122,8 +122,8 @@ a.btn { text-decoration: none; }
 /* The end side is pinned like the start side in invoices.css: a dir="auto" cell's own end follows its text. */
 [dir="rtl"] .data-table .cell-bidi { padding-inline: 0; padding-left: 12px; }
 [dir="ltr"] .data-table .cell-bidi { padding-inline: 0; padding-right: 12px; }
-[dir="rtl"] .data-table .cell-bidi:first-child { padding-right: 22px; }
-[dir="ltr"] .data-table .cell-bidi:first-child { padding-left: 22px; }
+[dir="rtl"] .data-table tbody .cell-bidi:first-child { padding-left: 12px; padding-right: 22px; }
+[dir="ltr"] .data-table tbody .cell-bidi:first-child { padding-left: 22px; padding-right: 12px; }
 .data-table .cell-action { padding-inline-end: 16px; }
 .data-table tbody td:not(.cell-bidi) { overflow-wrap: anywhere; }
 .data-table .tags { display: flex; flex-wrap: wrap; gap: 4px; padding-block: 8px; }
