@@ -28,6 +28,7 @@ const NEEDS: Record<string, string[]> = {
   decisions: ["purchases.invoice.create"],
   inventory: ["inventory.stock_balance.view"],
   transfers: ["inventory.transfer_request.view"],
+  counts: ["inventory.stock_count.view"],
   partners: ["partners.partner.view"],
   products: ["inventory.product.view"],
   warehouses: ["inventory.warehouse.view"],

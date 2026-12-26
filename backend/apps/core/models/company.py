@@ -26,6 +26,11 @@ class Company(SoftDeleteModel):
         default=False,
         help_text=_("يمنع ترحيل فاتورة مبيعات تتخطى حد ائتمان العميل."),
     )
+    post_stock_entries = models.BooleanField(
+        _("إنشاء قيود لحركات المخزون"),
+        default=False,
+        help_text=_("ينشئ قيدًا عند ترحيل إذن إضافة أو صرف أو جرد."),
+    )
     books_closed_until = models.DateField(
         _("الدفاتر مقفلة حتى"),
         null=True,

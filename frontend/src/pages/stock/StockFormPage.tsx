@@ -17,7 +17,7 @@ import { useI18n } from "../../lib/i18n";
 import type { Session } from "../../lib/session";
 import { serverDay } from "../dashboard/viewsApi";
 import { useRemote } from "../../lib/useRemote";
-import { STOCK_LIST, STOCK_PATH, STOCK_TYPES, type StockDocument, type StockType } from "./stock";
+import { REASONS, STOCK_LIST, STOCK_PATH, STOCK_TYPES, type StockDocument, type StockType } from "./stock";
 
 /** Creates a receipt, an issue or a transfer (/inventory/transactions/new) or changes a draft. */
 export function StockFormPage({ session }: { session: Session }) {
@@ -62,6 +62,7 @@ function StockForm({ session, doc, type, places }: { session: Session; doc: Stoc
     destination_warehouse: doc?.destination_warehouse ?? "",
     date: doc?.date ?? serverDay(),
     reference: doc?.reference ?? "",
+    reason: doc?.reason ?? "",
     notes: doc?.notes ?? "",
     lines: doc?.items.length ? toLines(doc.items, (i) => (Number(i.unit_cost) ? i.unit_cost : "")) : [emptyLine()],
   }));
@@ -114,9 +115,10 @@ function StockForm({ session, doc, type, places }: { session: Session; doc: Stoc
         <FormAlert text={form.formError} />
         <div className="form-grid form-grid--3">
           {/* The number of the document names its type, so a saved one keeps it. */}
-          <SelectField label={t("inv.c.type")} required disabled={doc !== null || saved.current?.id !== null} value={v.transaction_type} error={e.transaction_type} hint={t("stx.hint." + v.transaction_type)} options={STOCK_TYPES.map((x) => ({ value: x, label: t("stx.t." + x) }))} onChange={(x) => set({ transaction_type: x as StockType })} />
+          <SelectField label={t("inv.c.type")} required disabled={doc !== null || saved.current?.id !== null} value={v.transaction_type} error={e.transaction_type} hint={t("stx.hint." + v.transaction_type)} options={STOCK_TYPES.map((x) => ({ value: x, label: t("stx.t." + x) }))} onChange={(x) => set({ transaction_type: x as StockType, reason: "" })} />
           <SelectField label={t("stx.source." + v.transaction_type)} required value={v.source_warehouse} error={e.source_warehouse} placeholder={v.source_warehouse ? undefined : t("ui.choose")} hint={options.length === 0 ? t("doc.warehouse.none") : undefined} options={options} onChange={(source_warehouse) => set({ source_warehouse })} />
           {v.transaction_type === "TRANSFER" && <SelectField label={t("stx.destination")} required value={v.destination_warehouse} error={e.destination_warehouse} placeholder={t("ui.choose")} options={options.filter((o) => o.value !== v.source_warehouse)} onChange={(destination_warehouse) => set({ destination_warehouse })} />}
+          {REASONS[v.transaction_type].length > 0 && <SelectField label={t("stx.reason")} value={v.reason} error={e.reason} options={[{ value: "", label: t("stx.reason.none") }, ...REASONS[v.transaction_type].map((x) => ({ value: x, label: t("stx.r." + x) }))]} onChange={(reason) => set({ reason })} />}
           <TextField label={t("sales.c.date")} type="date" required value={v.date} error={e.date} onChange={(date) => set({ date })} />
           <TextField label={t("inv.c.ref")} maxLength={100} value={v.reference} error={e.reference} hint={t("stx.reference.hint")} onChange={(reference) => set({ reference })} />
         </div>

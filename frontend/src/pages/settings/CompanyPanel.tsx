@@ -10,12 +10,14 @@ import { useRemote } from "../../lib/useRemote";
 import { ErrorState, LoadingCard } from "../../components/ui/states";
 
 const FIELDS = ["name", "tax_number", "commercial_record", "email", "phone", "website", "address"] as const;
-type Company = Record<(typeof FIELDS)[number], string> & { enforce_credit_limit: boolean };
-const NONE: Company = { name: "", tax_number: "", commercial_record: "", email: "", phone: "", website: "", address: "", enforce_credit_limit: false };
+/** Rules a company turns on for itself. */
+const RULES = ["enforce_credit_limit", "post_stock_entries"] as const;
+type Company = Record<(typeof FIELDS)[number], string> & Record<(typeof RULES)[number], boolean>;
+const NONE: Company = { name: "", tax_number: "", commercial_record: "", email: "", phone: "", website: "", address: "", enforce_credit_limit: false, post_stock_entries: false };
 
 export async function loadCompany(): Promise<Company> {
-  const company = await api.get<Record<(typeof FIELDS)[number], string | null> & { enforce_credit_limit?: boolean }>("/company/");
-  return { ...(Object.fromEntries(FIELDS.map((f) => [f, company[f] ?? ""])) as Record<(typeof FIELDS)[number], string>), enforce_credit_limit: company.enforce_credit_limit ?? false };
+  const company = await api.get<Record<string, string | boolean | null>>("/company/");
+  return { ...Object.fromEntries(FIELDS.map((f) => [f, company[f] ?? ""])), ...Object.fromEntries(RULES.map((r) => [r, company[r] === true])) } as Company;
 }
 
 /** The details that print on invoices. The legal ones (name, tax number, commercial record) are for system administrators. */
@@ -67,7 +69,7 @@ export function CompanyPanel({ session }: { session: Session }) {
       </fieldset>
       <h2 className="panel__title">{t("company.rules")}</h2>
       <fieldset className="form-grid" disabled={!canEdit}>
-        <CheckField wide label={t("credit.enforce")} hint={t("credit.enforce.hint")} checked={v.enforce_credit_limit} onChange={(enforce_credit_limit) => set({ enforce_credit_limit })} />
+        {RULES.map((rule) => <CheckField key={rule} wide label={t("rule." + rule)} hint={t(`rule.${rule}.hint`)} checked={v[rule]} onChange={(on) => set({ [rule]: on } as Partial<Company>)} />)}
       </fieldset>
       {canEdit && <div className="actions actions--panel"><Submit label={t("ui.save")} busy={form.busy} disabled={!form.dirty} /></div>}
     </form>

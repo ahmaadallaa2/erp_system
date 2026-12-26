@@ -108,6 +108,15 @@ class Account(SoftDeleteModel):
         verbose_name=_('نشط')
     )
 
+    system_role = models.CharField(
+        max_length=30,
+        blank=True,
+        default='',
+        editable=False,
+        verbose_name=_('دور الحساب'),
+        help_text=_('Names an account that a feature posts to by itself: see services/system_accounts.py.')
+    )
+
     class Meta:
         verbose_name = _('حساب')
         verbose_name_plural = _('دليل الحسابات')
@@ -117,6 +126,11 @@ class Account(SoftDeleteModel):
                 fields=['company', 'code'],
                 condition=Q(is_deleted=False),
                 name='unique_account_code_per_company'
+            ),
+            models.UniqueConstraint(
+                fields=['company', 'system_role'],
+                condition=Q(is_deleted=False) & ~Q(system_role=''),
+                name='unique_account_role_per_company'
             )
         ]
         indexes = [

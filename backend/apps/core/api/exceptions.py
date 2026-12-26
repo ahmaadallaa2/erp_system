@@ -1,8 +1,19 @@
+from contextlib import contextmanager
+
 from django.core.exceptions import NON_FIELD_ERRORS
 from django.core.exceptions import ValidationError as DjangoValidationError
 from rest_framework.exceptions import APIException, ValidationError
 from rest_framework.settings import api_settings
 from rest_framework.views import exception_handler as drf_exception_handler
+
+
+@contextmanager
+def refused():
+    """A service that refuses raises ValueError with the reason: the client gets it as a 400."""
+    try:
+        yield
+    except ValueError as exc:
+        raise ValidationError(str(exc)) from exc
 
 
 class Conflict(APIException):

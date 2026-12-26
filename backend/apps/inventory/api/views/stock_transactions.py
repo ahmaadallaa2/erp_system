@@ -1,7 +1,6 @@
-from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db.models import Q
 
-from rest_framework import status, viewsets
+from rest_framework import serializers, status, viewsets
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.exceptions import ValidationError
 from rest_framework.decorators import action
@@ -15,8 +14,9 @@ from drf_spectacular.utils import (
 )
 
 from apps.inventory.models import StockTransaction, StockMovement
-from apps.inventory.services.stock_service import StockService
+from apps.inventory.services import documents
 from apps.core.api import lists
+from apps.core.api.exceptions import refused
 from apps.core.api.pagination import OptionalPagination
 from apps.users.api.permissions import (
     CanPostStockTransaction,
@@ -30,6 +30,10 @@ from ..serializers import StockTransactionSerializer, StockMovementSerializer
 
 
 ORDERING = {"number": "code", "date": "date"}
+
+
+class CancelSerializer(serializers.Serializer):
+    reason = serializers.CharField(required=False, allow_blank=True, default="", max_length=1000)
 
 
 @extend_schema_view(
@@ -95,6 +99,7 @@ class StockTransactionViewSet(viewsets.ModelViewSet):
     serializer_class = StockTransactionSerializer
     permission_classes = [IsAuthenticated]
     erp_resource = "inventory.stock_transaction"
+    erp_verbs = {"cancel": "cancel"}
     pagination_class = OptionalPagination
 
     def get_permissions(self):
@@ -139,7 +144,7 @@ class StockTransactionViewSet(viewsets.ModelViewSet):
             qs = lists.order(qs, self.request.query_params.get("ordering"), ORDERING)
 
         # One query for the lines of all transactions, with the names they show.
-        return qs.prefetch_related("items__product__unit")
+        return qs.select_related("reversed_by").prefetch_related("items__product__unit")
 
     def perform_create(self, serializer):
         user = self.request.user
@@ -173,16 +178,27 @@ class StockTransactionViewSet(viewsets.ModelViewSet):
     def post_transaction(self, request, pk=None):
         tx = self.get_object()
 
-        try:
-            StockService.post_transaction(tx, user=request.user)
-        except ValueError as exc:
-            raise ValidationError(str(exc))
-        except DjangoValidationError as exc:
-            raise ValidationError(exc.messages)
+        with refused():
+            documents.post(tx.pk, request.user)
+        return Response(self.get_serializer(self.get_object()).data, status=status.HTTP_200_OK)
 
-        tx.refresh_from_db()
-        serializer = self.get_serializer(tx)
-        return Response(serializer.data, status=status.HTTP_200_OK)
+    @extend_schema(
+        summary="Cancel a posted stock transaction",
+        description=(
+            "Posts the opposite transaction, dated today, and returns it. The stock of an invoice or of a stock count "
+            "is not cancelled here."
+        ),
+        tags=["Inventory - Transactions"],
+        request=CancelSerializer,
+        responses={201: StockTransactionSerializer},
+    )
+    @action(detail=True, methods=["post"])
+    def cancel(self, request, pk=None):
+        reason = CancelSerializer(data=request.data)
+        reason.is_valid(raise_exception=True)
+        with refused():
+            reversal = documents.cancel(self.get_object().pk, request.user, reason.validated_data["reason"])
+        return Response(self.get_serializer(self.get_queryset().get(pk=reversal.pk)).data, status=status.HTTP_201_CREATED)
 
 
 @extend_schema_view(

@@ -51,7 +51,7 @@ function StockView({ session, doc, warehouses, reload }: Data & { session: Sessi
   const may = (action: string) => can(session.user, "inventory.stock_transaction." + action);
   const draft = doc.status === "draft";
   const canPost = draft && may("post");
-  const [open, setOpen] = useState<"post" | "delete" | null>(() => (canPost && (location.state as { post?: boolean } | null)?.post ? "post" : null));
+  const [open, setOpen] = useState<"post" | "delete" | "cancel" | null>(() => (canPost && (location.state as { post?: boolean } | null)?.post ? "post" : null));
   const path = `${STOCK_PATH}${doc.id}/`;
   const close = () => {
     setOpen(null);
@@ -69,15 +69,20 @@ function StockView({ session, doc, warehouses, reload }: Data & { session: Sessi
           {canPost && <button type="button" className="btn btn--primary" onClick={() => setOpen("post")}>{t("sales.post")}</button>}
           {draft && may("edit") && <Link className="btn btn--outline" to={`/inventory/transactions/${doc.id}/edit`}>{t("ui.edit")}</Link>}
           {draft && may("delete") && <button type="button" className="btn btn--outline btn--outline-danger" onClick={() => setOpen("delete")}>{t("ui.delete")}</button>}
+          {doc.can_cancel && may("cancel") && <button type="button" className="btn btn--outline btn--outline-danger" onClick={() => setOpen("cancel")}>{t("stx.cancel")}</button>}
         </div>
       </div>
       {draft && !may("post") && <p className="note">{t("stx.awaitsPost")}</p>}
+      {doc.reversed_by && <p className="note note--in">{t("stx.reversed")} <Link className="ref-link" to={"/inventory/transactions/" + doc.reversed_by}>{t("stx.reversal.view")}</Link></p>}
+      {doc.reversal_of && <p className="note note--in">{t("stx.isReversal")} <Link className="ref-link" to={"/inventory/transactions/" + doc.reversal_of}>{t("stx.original.view")}</Link></p>}
       <div className="panel">
         <dl className="detail">
           <div><dt>{t("stx.source." + doc.transaction_type)}</dt><dd>{place(doc.source_warehouse)}</dd></div>
           {doc.destination_warehouse && <div><dt>{t("stx.destination")}</dt><dd>{place(doc.destination_warehouse)}</dd></div>}
           <div><dt>{t("sales.c.date")}</dt><dd>{isoDateText(doc.date, lang)}</dd></div>
           {doc.reference && <div><dt>{t("inv.c.ref")}</dt><dd>{href ? <Link className="ref-link" to={href}><span className="num">{doc.reference}</span></Link> : <bdi>{doc.reference}</bdi>}</dd></div>}
+          {doc.reason && <div><dt>{t("stx.reason")}</dt><dd>{t("stx.r." + doc.reason)}</dd></div>}
+          {doc.journal_entry && can(session.user, "accounting.journal_entry.view") && <div><dt>{t("je.entry")}</dt><dd><Link className="ref-link" to={"/journal/" + doc.journal_entry}>{t("sales.toast.entry")}</Link></dd></div>}
           {doc.posted_at && <div><dt>{t("doc.postedOn")}</dt><dd>{momentText(doc.posted_at, lang)}</dd></div>}
         </dl>
       </div>
@@ -95,6 +100,22 @@ function StockView({ session, doc, warehouses, reload }: Data & { session: Sessi
           onConfirm={async () => {
             await api.post(path + "post/");
             toast(t("stx.posted", { no: doc.code }));
+            await reload();
+          }}
+          onClose={close}
+        />
+      )}
+      {open === "cancel" && (
+        <ConfirmDialog
+          title={t("stx.cancel.title", { no: doc.code })}
+          body={<p>{t("stx.cancel.body")}</p>}
+          confirmLabel={t("stx.cancel")}
+          danger
+          reasonLabel={t("doc.cancel.reason")}
+          errorOf={(e) => errorText(t, e)}
+          onConfirm={async (reason) => {
+            await api.post(path + "cancel/", { reason });
+            toast(t("stx.cancelled", { no: doc.code }));
             await reload();
           }}
           onClose={close}

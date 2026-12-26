@@ -21,8 +21,17 @@ export interface StockDocument {
   reference: string | null;
   notes: string | null;
   posted_at: string | null;
+  reason: string;
+  journal_entry: string | null;
+  reversal_of: string | null;
+  reversed_by: string | null;
+  /** Null in a list. */
+  can_cancel: boolean | null;
   items: StockLine[];
 }
+
+/** Why stock comes in or goes out without an invoice. It decides the other side of the journal entry. */
+export const REASONS: Record<StockType, string[]> = { IN: ["opening", "surplus"], OUT: ["damage", "use", "shortage"], TRANSFER: [] };
 
 export const STOCK_PATH = "/inventory/stock-transactions/";
 /** Where the list is: the movements tab of the inventory page. */

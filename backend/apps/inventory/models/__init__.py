@@ -5,6 +5,7 @@ from .warehouse import Warehouse
 from .stock_balance import StockBalance
 from .stock_movement import StockMovement
 from .stock_transaction import StockTransaction
+from .stock_count import StockCount, StockCountLine
 from .transfer_request import TransferRequest, TransferRequestLine
 
 __all__ = [
@@ -15,6 +16,8 @@ __all__ = [
     'StockBalance',
     'StockMovement',
     'StockTransaction',
+    'StockCount',
+    'StockCountLine',
     'TransferRequest',
     'TransferRequestLine',
 ]

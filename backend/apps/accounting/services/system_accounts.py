@@ -1,0 +1,42 @@
+"""Accounts a feature needs beyond the standard chart. One is made the first time a company uses the feature.
+
+They are found by their role and not by a code, because a company may already have given the next code to an account of
+its own.
+"""
+
+from django.db import transaction
+
+from apps.accounting.models import Account
+from apps.core.models import Company
+
+# role: (name, code of its group, takes a partner)
+ROLES = {
+    "stock_differences": ("Inventory Differences", "5000"),
+}
+
+
+@transaction.atomic
+def system_account(company, role):
+    found = Account.objects.filter(company=company, system_role=role, is_deleted=False).first()
+    if found:
+        return found
+    # Two documents that need it first at the same moment make it once.
+    Company.objects.select_for_update().get(pk=company.pk)
+    found = Account.objects.filter(company=company, system_role=role, is_deleted=False).first()
+    if found:
+        return found
+    name, group_code = ROLES[role]
+    group = Account.objects.get(company=company, code=group_code, is_deleted=False)
+    taken = set(Account.objects.filter(company=company).values_list("code", flat=True))
+    code = int(group_code) + 1
+    while str(code) in taken:
+        code += 1
+    return Account.objects.create(
+        company=company,
+        code=str(code),
+        name=name,
+        parent=group,
+        account_type=group.account_type,
+        normal_balance=group.normal_balance,
+        system_role=role,
+    )
