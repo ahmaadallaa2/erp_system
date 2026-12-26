@@ -1,4 +1,5 @@
 import { useEffect, useRef, useSyncExternalStore, type RefObject } from "react";
+import type { Shape } from "./scene/chapters";
 import { openContext, releaseContext } from "./scene/context";
 
 const REDUCED = "(prefers-reduced-motion: reduce)";
@@ -12,12 +13,14 @@ function onReducedChange(changed: () => void) {
 interface Props {
   /** The element the picture is centred on. */
   place: RefObject<HTMLElement | null>;
+  /** Holds the sections of the page; `data-shape` of each says what the columns show beside it. */
+  chapters: RefObject<HTMLElement | null>;
   /** There is no WebGL2, the drawing code cannot be fetched, or the browser took the context away. */
   onUnavailable: () => void;
 }
 
 /** The canvas behind the page. three is fetched only here, and only after the browser gave a WebGL2 context. */
-export function BondCanvas({ place, onUnavailable }: Props) {
+export function BondCanvas({ place, chapters, onUnavailable }: Props) {
   const host = useRef<HTMLDivElement>(null);
   const still = useSyncExternalStore(onReducedChange, () => matchMedia(REDUCED).matches);
   const unavailable = useRef(onUnavailable);
@@ -39,7 +42,13 @@ export function BondCanvas({ place, onUnavailable }: Props) {
 
     import("./scene").then(({ mountScene }) => {
       if (left) return;
-      dispose = mountScene(canvas, gl, { place: place.current!, still, onReady: () => canvas.classList.add("is-ready"), onLost: fail });
+      dispose = mountScene(canvas, gl, {
+        place: place.current!,
+        chapters: [...chapters.current!.querySelectorAll<HTMLElement>("[data-shape]")].map((element) => ({ element, shape: element.dataset.shape as Shape })),
+        still,
+        onReady: () => canvas.classList.add("is-ready"),
+        onLost: fail,
+      });
     }).catch(fail);
 
     return () => {
@@ -48,7 +57,7 @@ export function BondCanvas({ place, onUnavailable }: Props) {
       releaseContext(gl);
       canvas.remove();
     };
-  }, [place, still]);
+  }, [place, chapters, still]);
 
-  return <div className="welcome__canvas" ref={host} aria-hidden="true" />;
+  return <div className="welcome__canvas" ref={host} />;
 }

@@ -25,6 +25,9 @@ const VERTEX = /* glsl */ `
   uniform vec2 uWaveFrom;
   uniform sampler2D uWord;
   uniform vec2 uWordSize;
+  uniform float uChart;
+  uniform float uGrow;
+  uniform float uSide;
 
   varying vec3 vNormalW;
   varying vec2 vPlace;
@@ -35,8 +38,14 @@ const VERTEX = /* glsl */ `
   varying float vFacing;
   varying float vLetter;
   varying float vCrest;
+  varying float vBar;
+  varying float vAnswer;
 
   const float GAP = 0.07;
+
+  /* An example of a chart and not a figure: no numbers belong to these bars. Each is four columns wide, with two between. */
+  const float BARS[7] = float[7](0.40, 0.54, 0.47, 0.66, 0.59, 0.80, 1.0);
+  const float TALLEST = 24.0;
 
   float letterAt(vec2 p) {
     ivec2 c = ivec2(floor(p + uWordSize * 0.5));
@@ -48,8 +57,16 @@ const VERTEX = /* glsl */ `
     return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453);
   }
 
-  /* x: height, y: how far the column has become part of the word, z: the crest of the wave over it */
-  vec3 columnAt(vec2 p) {
+  /* Which bar a column belongs to, counted in the direction of the text; -1 for none. */
+  int barAt(vec2 p) {
+    float x = p.x * uSide + 20.0;
+    if (x < 0.0 || x > 40.0 || p.y < 2.0 || p.y > 5.0) return -1;
+    float i = floor(x / 6.0);
+    return x - i * 6.0 < 4.0 ? int(i) : -1;
+  }
+
+  /* x: height, y: how far the column has become part of the word, z: the crest of the wave over it, w: how far it is a bar */
+  vec4 columnAt(vec2 p) {
     float letter = letterAt(p);
     float swell = sin(p.x * 0.21 + uTime * 0.55) * sin(p.y * 0.27 - uTime * 0.42) + 0.5 * sin((p.x + p.y) * 0.13 - uTime * 0.33);
     float d = distance(p, uWaveFrom);
@@ -60,8 +77,14 @@ const VERTEX = /* glsl */ `
     /* uneven like stone, and lower around the word, so nothing beside it competes */
     float aside = smoothstep(0.75, 1.5, length(p / vec2(24.0, 13.0)));
     float calm = 0.55 + 0.22 * swell + (0.25 + 1.35 * aside) * chance(p) * chance(p.yx + 3.1);
-    float risen = letter * rise;
-    return vec3(max(0.05, mix(calm, ${WORD_HEIGHT.toFixed(1)}, risen) + crest * (4.2 - 2.2 * letter)), risen, crest);
+    /* From the word to the chart and back: the change runs through the columns in the direction of the text. */
+    float turn = smoothstep(0.0, 1.0, uChart * 1.7 - 0.7 * clamp(p.x * uSide / 48.0 + 0.5, 0.0, 1.0));
+    float risen = letter * rise * (1.0 - turn);
+    int i = barAt(p);
+    float bar = i < 0 ? 0.0 : turn;
+    float height = mix(calm, ${WORD_HEIGHT.toFixed(1)}, risen) + crest * (4.2 - 2.2 * letter);
+    if (i >= 0) height = mix(height, 0.6 + TALLEST * BARS[i] * uGrow, turn);
+    return vec4(max(0.05, height), risen, crest, bar);
   }
 
   void main() {
@@ -69,10 +92,12 @@ const VERTEX = /* glsl */ `
     int col = gl_InstanceID % ${COLS};
     vec2 p = vec2(float(col) - ${(COLS / 2 - 0.5).toFixed(1)}, float(row) - ${MIDDLE_ROW.toFixed(1)});
 
-    vec3 me = columnAt(p);
+    vec4 me = columnAt(p);
     vHeight = me.x;
     vLetter = me.y;
     vCrest = me.z;
+    vBar = me.w;
+    vAnswer = barAt(p) == 6 ? 1.0 : 0.0;
     vPlace = p;
     vNormalW = normal;
     vOnTop = position.xz;
@@ -107,6 +132,8 @@ const FRAGMENT = /* glsl */ `
   varying float vFacing;
   varying float vLetter;
   varying float vCrest;
+  varying float vBar;
+  varying float vAnswer;
 
   /* how much a taller neighbour darkens this point of the top; near is 1 at the shared edge */
   float shade(float neighbour, float near) {
@@ -120,18 +147,19 @@ const FRAGMENT = /* glsl */ `
     float lamp = uLampPower * max(dot(vNormalW, toLamp / lampDistance), 0.0) * 260.0 / (120.0 + lampDistance * lampDistance);
 
     vec3 stone = mix(uInk, uNavy, 0.42);
+    vec3 bar = mix(uGreen, uGold, vAnswer); /* the last bar is the answer */
     vec3 color;
     if (vNormalW.y > 0.5) {
       vec2 e = vOnTop + 0.5;
       float open = (1.0 - shade(vAround.x, 1.0 - e.x)) * (1.0 - shade(vAround.y, e.x)) * (1.0 - shade(vAround.z, 1.0 - e.y)) * (1.0 - shade(vAround.w, e.y));
-      color = mix(stone, uWhite, vLetter);
-      color += uGreen * lamp * 0.34 * (1.0 - vLetter);
+      color = mix(mix(stone, uWhite, vLetter), mix(bar, uWhite, 0.25), vBar);
+      color += uGreen * lamp * 0.34 * (1.0 - vLetter) * (1.0 - vBar);
       color *= open;
     } else {
-      float toward = vNormalW.z > 0.5 ? 0.62 : 0.34;
+      float toward = vNormalW.z > 0.5 ? mix(0.62, 0.92, vBar) : mix(0.34, 0.42, vBar);
       float seen = max(vHeight - vFacing, 0.001);
       float up = clamp((vY - vFacing) / seen, 0.0, 1.0);
-      color = mix(stone, uGreen, vLetter) * toward * (0.18 + 0.82 * up * up);
+      color = mix(mix(stone, uGreen, vLetter), bar, vBar) * toward * mix(0.18 + 0.82 * up * up, 0.34 + 0.66 * up, vBar);
       color += uGreen * lamp * 0.2 * up;
     }
     /* the wave is light passing through the columns: gold on its slopes, nearly white on its ridge */
@@ -141,7 +169,7 @@ const FRAGMENT = /* glsl */ `
 
     /* a pool of light around the word and the mark; everything beyond it is the ink of the page */
     vec2 r = (vPlace - vec2(0.0, -3.0)) / vec2(45.0, 32.0);
-    float pool = max(1.0 - smoothstep(0.3, 1.0, length(r)), vLetter);
+    float pool = max(1.0 - smoothstep(0.3, 1.0, length(r)), max(vLetter, vBar));
     gl_FragColor = vec4(mix(uInk, color, pool), 1.0);
     #include <colorspace_fragment>
   }
@@ -179,6 +207,9 @@ export function createField(colors: SceneColors, waveFrom: Vector2, waveSpeed: n
     uWaveFrom: { value: waveFrom },
     uWord: { value: texture },
     uWordSize: { value: new Vector2(word.cols, word.rows) },
+    uChart: { value: 0 },
+    uGrow: { value: 1 },
+    uSide: { value: 1 },
     uInk: { value: colors.ink },
     uNavy: { value: colors.navy },
     uWhite: { value: colors.white },
@@ -193,11 +224,17 @@ export function createField(colors: SceneColors, waveFrom: Vector2, waveSpeed: n
 
   return {
     mesh,
-    /** `sinceLock` is negative until the pieces lock; `glow` is the light of the mark on the field. */
-    update(time: number, sinceLock: number, glow: number) {
-      uniforms.uTime.value = time;
+    /** `drift` moves the stones gently, `sinceLock` is negative until the pieces lock, `glow` is the light of the mark on the field. */
+    update(drift: number, sinceLock: number, glow: number) {
+      uniforms.uTime.value = drift;
       uniforms.uSinceLock.value = sinceLock;
       uniforms.uLampPower.value = glow;
+    },
+    /** `amount` 0 is the word and 1 the chart; `grown` is the height of the bars; `rtl` puts the first bar on the right. */
+    chart(amount: number, grown: number, rtl: boolean) {
+      uniforms.uChart.value = amount;
+      uniforms.uGrow.value = grown;
+      uniforms.uSide.value = rtl ? -1 : 1;
     },
     dispose() {
       mesh.geometry.dispose();
