@@ -11,7 +11,7 @@ import { Card, type Source } from "./Card";
 
 const locale = (lang: Lang) => (lang === "ar" ? "ar-EG-u-nu-latn" : "en-US");
 const FORMATS = new Map<string, Intl.DateTimeFormat>();
-function monthName(iso: string, lang: Lang, long: boolean): string {
+export function monthName(iso: string, lang: Lang, long: boolean): string {
   const key = lang + long;
   let f = FORMATS.get(key);
   if (!f) FORMATS.set(key, (f = new Intl.DateTimeFormat(locale(lang), { month: long ? "long" : "short", ...(long && { year: "numeric" }), timeZone: "UTC" })));

@@ -1,4 +1,5 @@
 import { apiRequest } from "../../lib/api";
+import { today } from "../../lib/dates";
 import { queryString } from "../../lib/paged";
 
 /* The replies of GET /api/dashboard/<view>/ (docs/03-as-is/api-reference.md). Amounts and percentages are decimal text
@@ -150,6 +151,16 @@ export interface ViewQuery {
   branch?: string;
 }
 
-export function loadView<V extends View>(view: V, access: string, { start, end, branch }: ViewQuery): Promise<Views[V]> {
-  return apiRequest<Views[V]>(`/dashboard/${view}/` + queryString({ start_date: start, end_date: end, branch }), access);
+const DAY = "wethaq.day";
+
+/** The day of the server, from its last reply today; until the first one, the day of this computer. */
+export function serverDay(): string {
+  const [asked, day] = (sessionStorage.getItem(DAY) ?? "").split(" ");
+  return asked === today() ? day : today();
+}
+
+export async function loadView<V extends View>(view: V, access: string, { start, end, branch }: ViewQuery): Promise<Views[V]> {
+  const reply = await apiRequest<Views[V]>(`/dashboard/${view}/` + queryString({ start_date: start, end_date: end, branch }), access);
+  sessionStorage.setItem(DAY, today() + " " + reply.as_of);
+  return reply;
 }

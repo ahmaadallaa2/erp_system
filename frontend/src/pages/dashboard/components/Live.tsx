@@ -27,8 +27,9 @@ function StatusBadge({ r }: { r: DashboardInvoice }) {
   );
 }
 
+/** What waits, as counts. The newest drafts themselves are in the list of the newest invoices. */
 export function LiveFollowUp({ data, loading }: { data: DashboardData; loading: boolean }) {
-  const { t, lang } = useI18n();
+  const { t } = useI18n();
   const row = (label: string, count: number, action: string, to: string, icon: IconName, actionLabel: string) => (
     <li className="fu-row">
       <span className="icon-chip">
@@ -46,7 +47,6 @@ export function LiveFollowUp({ data, loading }: { data: DashboardData; loading: 
       )}
     </li>
   );
-  const drafts = data.latestDrafts.slice(0, 4);
   const { sales, purchases, inventory, payments, stockDrafts } = data;
   return (
     <section className="card" id="followup">
@@ -59,33 +59,6 @@ export function LiveFollowUp({ data, loading }: { data: DashboardData; loading: 
         {payments && row("fu.drafts.payment", payments.drafts, "fu.review", "/payments?tab=draft", "cash", t("fu.drafts.payment.go"))}
         {stockDrafts !== null && row("fu.drafts.stock", stockDrafts, "fu.review", "/inventory?tab=moves&stage=draft", "box", t("fu.drafts.stock.go"))}
       </ul>
-      {(sales || purchases) && (
-        <div className="fu-drafts">
-          <h3 className="subhead">{t("fu.latestDrafts")}</h3>
-          {drafts.length === 0 ? (
-        <p className="empty">{t("dash.noDrafts")}</p>
-      ) : (
-        <ul className="plain-list">
-          {drafts.map((d) => (
-            <li key={d.id}>
-              {/* The whole row opens that draft, ready to review and post. */}
-              <Link className="fu-draft" to={invoiceHref(d)}>
-                <div style={{ minInlineSize: 0 }}>
-                  <div className="fu-draft__name"><bdi>{d.partyName}</bdi></div>
-                  <div className="fu-draft__meta">
-                    <span className="num">{d.no}</span> · {isoDateText(d.date, lang)} · {t("kind." + d.kind)}
-                  </div>
-                </div>
-                <div className="fu-draft__amount">
-                  <Money value={d.total} />
-                </div>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      )}
-        </div>
-      )}
     </section>
   );
 }

@@ -216,7 +216,7 @@ export const DICT: Record<"ar" | "en", Record<string, string>> = {
       "access.noAccess.title": "لا تملك صلاحية فتح هذه الصفحة", "access.noAccess.body": "إذا كنت تحتاجها في عملك، اطلب الصلاحية من مدير النظام في شركتك.",
       "access.noCompany.title": "حسابك غير مرتبط بشركة", "access.noCompany.body": "اطلب من مدير النظام ربط حسابك بالشركة، ثم سجّل الدخول من جديد.",
       "access.noRole.title": "لم تُحدَّد لك صلاحيات بعد", "access.noRole.body": "اطلب من مدير النظام في شركتك تحديد دورك، ثم سجّل الدخول من جديد.",
-      "dash.noDrafts": "لا توجد فواتير مسودة.", "dash.tx.subtitle": "أحدث {n} فواتير مبيعات ومشتريات", "dash.tx.empty": "لا توجد فواتير بعد.",
+      "dash.tx.subtitle": "أحدث {n} فواتير مبيعات ومشتريات", "dash.tx.empty": "لا توجد فواتير بعد.",
 
       "trend.up": "ارتفاع", "trend.down": "انخفاض", "trend.flat": "بدون تغيير",
       "ask.title": "اسأل وثاق عن أداء شركتك", "ask.subtitle": "الإجابة من بيانات شركتك، للقراءة فقط",
@@ -359,7 +359,7 @@ export const DICT: Record<"ar" | "en", Record<string, string>> = {
 
       "fu.title": "قائمة المتابعة", "fu.subtitle": "عناصر تحتاج إلى إجراء منك",
       "fu.lowStock": "أصناف منخفضة المخزون", "fu.view": "عرض", "fu.review": "مراجعة",
-      "fu.latestDrafts": "آخر الفواتير المسودة",
+      
 
       "tx.title": "آخر المعاملات",
 
@@ -1233,7 +1233,7 @@ export const DICT: Record<"ar" | "en", Record<string, string>> = {
       "access.noAccess.title": "You can't open this page", "access.noAccess.body": "If you need it for your work, ask your company's administrator for access.",
       "access.noCompany.title": "Your account isn't linked to a company", "access.noCompany.body": "Ask your administrator to link your account to the company, then sign in again.",
       "access.noRole.title": "You don't have a role yet", "access.noRole.body": "Ask your company's administrator to give you a role, then sign in again.",
-      "dash.noDrafts": "No draft invoices.", "dash.tx.subtitle": "Latest {n} sales and purchase invoices", "dash.tx.empty": "No invoices yet.",
+      "dash.tx.subtitle": "Latest {n} sales and purchase invoices", "dash.tx.empty": "No invoices yet.",
 
       "trend.up": "Up", "trend.down": "Down", "trend.flat": "No change",
       "ask.title": "Ask Wethaq about your company", "ask.subtitle": "Answers come from your company's data, read-only",
@@ -1376,7 +1376,7 @@ export const DICT: Record<"ar" | "en", Record<string, string>> = {
 
       "fu.title": "Follow-ups", "fu.subtitle": "Items that need your action",
       "fu.lowStock": "Low-stock items", "fu.view": "View", "fu.review": "Review",
-      "fu.latestDrafts": "Latest draft invoices",
+      
 
       "tx.title": "Latest transactions",
 
