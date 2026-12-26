@@ -1,4 +1,4 @@
-# 0005. 3D on the public welcome page
+# 0005. 3D on the public pages
 
 Date: 2026-12-26
 Status: Accepted
@@ -21,8 +21,8 @@ Related: `frontend/src/pages/welcome/` · [ADR-0002](0002-chart-library.md) (cha
 ## Decision
 
 1. **Plain `three`, pinned to an exact version** (0.188.0, with the same `@types/three`), because three changes its API in minor releases. No React Three Fiber, GSAP or scroll library.
-2. **Only `/welcome` may load it.** The page is a lazy route, and the scene is a second lazy chunk that is fetched after the browser has given a WebGL2 context. No other page imports from `src/pages/welcome/scene/`.
-3. **The scene is behind one function**, `mountScene(canvas, gl, options)`, which returns what stops it. React knows nothing about three, and three knows nothing about React.
+2. **Only the public pages, `/welcome` and `/login`, may load it.** The scene is a lazy chunk, fetched after the text is on the page and the browser has given a WebGL2 context. No page behind sign-in imports from `src/pages/welcome/scene/`. (Until 2026-12-26 only `/welcome`; the leader added `/login`, so that signing in does not leave the place the visitor is in. The two pages are routes of one layout, `PublicStage`, and share one canvas.)
+3. **The scene is behind one function**, `mountScene(canvas, gl, options)`. It returns a handle: another page is shown, the page waits, dispose. React knows nothing about three, and three knows nothing about React.
 4. **The field is one instanced draw, and the vertex shader computes the heights** from `gl_InstanceID`, the time and a small texture that holds the word. JavaScript sends it a few numbers per frame. The chart is a second height function in the same shader, so the change from the word to the chart is one number, taken from the scroll position.
 5. **The word and the mark are generated from our SVG files** when the page opens. Letters are sampled at a third of a stroke. Dots are smaller than a stroke and would sample to ragged shapes, so they take two by two whole columns.
 6. **Without 3D the page is complete.** All text is HTML. With no WebGL2 or a lost context the logo stands in place of the scene; with `prefers-reduced-motion` one still frame is drawn for each section.
@@ -31,8 +31,10 @@ Related: `frontend/src/pages/welcome/` · [ADR-0002](0002-chart-library.md) (cha
 
 ## Consequences
 
-- The rest of the app pays under 1 kB: the route and two colour tokens.
+- The rest of the app pays under 2 kB: the two pages without the scene.
+- A sign-in page that staff open every day now downloads the scene once, after the form is ready. The browser keeps it after that.
 - An update of three is a deliberate step: change both pinned versions and look at the page again.
 - On a computer without a graphics card the visitor sees still pictures and not the movement. The text and the buttons are the same.
 - The shaders are ours to maintain. There is no automatic test of the picture, so a change needs a look in a browser, in Arabic and in English.
+- The login page no longer follows its Figma frame.
 - Every mount creates its own canvas and gives its context back at once, because browsers keep only a few contexts alive.

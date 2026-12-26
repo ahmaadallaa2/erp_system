@@ -22,5 +22,5 @@ Status: Proposed | Accepted | Superseded by NNNN
 | [0002](0002-chart-library.md) | Chart library and visualization spec (RTL) | Accepted |
 | [0003](0003-structured-output.md) | Structured-output method for the LLM plan | Accepted · Amendment 1 accepted (2026-12-04) |
 | [0004](0004-trace-storage.md) | Trace storage and retention | Accepted · corrected, Amendment 1 accepted (2026-12-04) |
-| [0005](0005-welcome-page-3d.md) | 3D on the public welcome page (`three`, used directly) | Accepted |
+| [0005](0005-welcome-page-3d.md) | 3D on the public pages (`three`, used directly) | Accepted |
 | [0006](0006-purchase-decisions.md) | Purchase decisions: a small statistical engine in its own app | Accepted |

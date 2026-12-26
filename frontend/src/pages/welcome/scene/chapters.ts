@@ -12,11 +12,11 @@ export interface Chapter {
  * Where the reader is between the sections: 0 beside the first, 1 beside the second, 0.5 halfway. It only reads the
  * scroll position, which stays the browser's own.
  */
-export function followChapters(chapters: Chapter[], canvas: HTMLCanvasElement) {
+export function followChapters(canvas: HTMLCanvasElement) {
   let stops: number[] = [];
   return {
     /** Call it when the size of the page changes, not in every frame: it makes the browser lay the page out. */
-    measure() {
+    measure(chapters: Chapter[]) {
       // Beside a full canvas a text is read in the middle of the window; under a short one (phone), in the part left free.
       const top = canvas.clientHeight < innerHeight * 0.8 ? canvas.clientHeight : 0;
       const line = (top + innerHeight) / 2;
@@ -25,7 +25,7 @@ export function followChapters(chapters: Chapter[], canvas: HTMLCanvasElement) {
         const box = element.getBoundingClientRect();
         return Math.min(end, Math.max(0, scrollY + box.top + box.height / 2 - line));
       });
-      stops[0] = 0;
+      if (stops.length) stops[0] = 0;
     },
     position(): number {
       let at = 0;
@@ -39,6 +39,7 @@ export function followChapters(chapters: Chapter[], canvas: HTMLCanvasElement) {
 
 /** How much of the chart shows at a position. Each shape rests for a while beside its text before it changes. */
 export function chartAt(chapters: Chapter[], position: number): number {
+  if (!chapters.length) return 0;
   const from = Math.min(Math.floor(position), chapters.length - 1);
   const to = Math.min(from + 1, chapters.length - 1);
   const x = clamp01((position - from - 0.2) / 0.6);
