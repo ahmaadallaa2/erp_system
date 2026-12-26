@@ -22,6 +22,8 @@ export interface PrintData {
   details: Awaited<ReturnType<typeof loadCompany>> | null;
   branch: Branch | null;
   party: Partner | null;
+  /** The QR code of the tax invoice, as a picture. */
+  code?: string;
 }
 
 /** What the sheet shows besides the invoice. A part the user may not read is left out. */
@@ -62,7 +64,7 @@ export function PrintInvoice({ kind, invoice, data, onDone }: { kind: InvoiceKin
           {line(t("partners.cr"), details?.commercial_record, true)}
         </div>
         <div className="sheet-head__no">
-          <h2>{t(taxed && kind === "sales" ? "vat.invoice" : `print.${kind}`)}</h2>
+          <h2>{t(taxed && kind === "sales" ? (party?.tax_number || party?.commercial_record ? "vat.invoice" : "vat.invoice.simplified") : `print.${kind}`)}</h2>
           <p className="sheet-no"><span className="num">{invoice.number}</span></p>
           <p>{isoDateText(invoice.date, lang)}</p>
           {invoice.status !== "posted" && <p className="sheet-flag">{t(invoice.status === "draft" ? "print.draft" : "status.cancelled")}</p>}
@@ -72,7 +74,7 @@ export function PrintInvoice({ kind, invoice, data, onDone }: { kind: InvoiceKin
       <section className="sheet-party">
         <h3>{t(`doc.${SIDE[kind].side}`)}</h3>
         <p className="sheet-party__name"><bdi>{invoice.party.name}</bdi></p>
-        {line(t("ui.address"), [party?.address, party?.city].filter(Boolean).join(t("ui.comma")))}
+        {line(t("ui.address"), [party?.address, party?.building_number, party?.street, party?.district, party?.city, party?.postal_code].filter(Boolean).join(t("ui.comma")))}
         {line(t("ui.phone"), party?.phone, true)}
         {line(t("partners.tax"), party?.tax_number, true)}
         {line(t("doc.supplierNumber"), invoice.supplierNumber, true)}
@@ -106,7 +108,7 @@ export function PrintInvoice({ kind, invoice, data, onDone }: { kind: InvoiceKin
       </table>
 
       <div className="sheet-foot">
-        <div>{invoice.notes && <><h3>{t("ui.notes")}</h3><p className="doc-notes" dir="auto">{invoice.notes}</p></>}</div>
+        <div>{data.code && <img className="sheet-qr" src={data.code} alt="" />}{invoice.notes && <><h3>{t("ui.notes")}</h3><p className="doc-notes" dir="auto">{invoice.notes}</p></>}</div>
         <dl>
           {totals.map((r) => <div key={r.key} className={r.kind === "sum" ? "sheet-total" : undefined}><dt>{r.label}</dt><dd>{r.value}</dd></div>)}
         </dl>

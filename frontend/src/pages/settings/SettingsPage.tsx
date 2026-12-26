@@ -8,8 +8,9 @@ import { BranchesPanel } from "./BranchesPanel";
 import { CategoriesPanel } from "./CategoriesPanel";
 import { CompanyPanel } from "./CompanyPanel";
 import { UsersPanel } from "./UsersPanel";
+import { ZatcaPanel } from "./ZatcaPanel";
 
-const SECTIONS = ["users", "branches", "company", "categories"] as const;
+const SECTIONS = ["users", "branches", "company", "categories", "zatca"] as const;
 
 const sectionsOf = (user: SessionUser | undefined) => SECTIONS.filter((s) => SETTINGS_NEEDS[s].some((action) => can(user, action)));
 
@@ -32,6 +33,7 @@ export function SettingsPage({ session }: { session: Session }) {
         {section === "branches" && <BranchesPanel session={session} />}
         {section === "company" && <CompanyPanel session={session} />}
         {section === "categories" && <CategoriesPanel session={session} />}
+        {section === "zatca" && <ZatcaPanel />}
       </div>
     </PageShell>
   );

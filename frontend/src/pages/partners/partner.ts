@@ -13,6 +13,10 @@ export interface Partner {
   website: string | null;
   address: string;
   city: string | null;
+  street: string;
+  building_number: string;
+  district: string;
+  postal_code: string;
   tax_number: string | null;
   commercial_record: string | null;
   credit_limit: string;

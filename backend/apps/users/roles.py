@@ -96,6 +96,10 @@ ROLE_ACTIONS = {
     "accounting.period.reopen": {ROLE_COMPANY_ADMIN},
     # A sales user edits customers, but does not raise the limit that stops their own invoices.
     "partners.credit.edit": {ROLE_COMPANY_ADMIN, ROLE_SALES_MANAGER},
+    # Linking the company to ZATCA, and what was issued to it.
+    "zatca.unit.manage": {ROLE_COMPANY_ADMIN},
+    "zatca.document.view": {ROLE_COMPANY_ADMIN, ROLE_SALES_MANAGER, ROLE_ACCOUNTANT, ROLE_ACCOUNTING_MANAGER, ROLE_AUDITOR},
+    "zatca.document.send": {ROLE_COMPANY_ADMIN, ROLE_SALES_MANAGER, ROLE_ACCOUNTANT, ROLE_ACCOUNTING_MANAGER},
     # Returns: whoever writes invoices writes their returns, and whoever posts invoices posts them.
     "sales.return.view": {
         ROLE_COMPANY_ADMIN,

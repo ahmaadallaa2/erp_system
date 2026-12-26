@@ -16,6 +16,7 @@ export interface Product {
   sale_price: string;
   /** The VAT category: standard, zero-rated or exempt. */
   tax_category: string;
+  tax_reason: string;
   reorder_point: string;
   is_active: boolean;
 }

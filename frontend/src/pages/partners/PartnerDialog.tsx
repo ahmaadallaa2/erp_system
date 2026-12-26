@@ -8,6 +8,7 @@ import { decimalText, inputText, isDecimal } from "../../lib/decimal";
 import { currencyLabel } from "../../lib/format";
 import { useI18n } from "../../lib/i18n";
 import { useSession } from "../../lib/session";
+import { useVat } from "../../lib/vat";
 import { PARTNER_TYPES, type Partner, type PartnerType } from "./partner";
 
 interface Props {
@@ -25,6 +26,7 @@ export function PartnerDialog({ partner, start, readOnly, onSaved, onClose }: Pr
   const toast = useToast();
   const cur = currencyLabel(t);
   const user = useSession()?.user;
+  const vat = useVat();
   const canSetLimit = can(user, "partners.credit.edit");
   const initial = {
     name: partner?.name ?? start?.name ?? "",
@@ -34,6 +36,10 @@ export function PartnerDialog({ partner, start, readOnly, onSaved, onClose }: Pr
     email: partner?.email ?? "",
     website: partner?.website ?? "",
     city: partner?.city ?? "",
+    street: partner?.street ?? "",
+    building_number: partner?.building_number ?? "",
+    district: partner?.district ?? "",
+    postal_code: partner?.postal_code ?? "",
     address: partner?.address ?? "",
     tax_number: partner?.tax_number ?? "",
     commercial_record: partner?.commercial_record ?? "",
@@ -48,6 +54,8 @@ export function PartnerDialog({ partner, start, readOnly, onSaved, onClose }: Pr
     if (!v.name.trim()) e.name = t("srv.required");
     if (!isDecimal(v.credit_limit || "0")) e.credit_limit = t("srv.number");
     if (v.payment_days && !/^\d{1,3}$/.test(v.payment_days)) e.payment_days = t("credit.days.wrong");
+    if (v.building_number && !/^\d{4}$/.test(v.building_number)) e.building_number = t("zatca.digits", { n: 4 });
+    if (v.postal_code && !/^\d{5}$/.test(v.postal_code)) e.postal_code = t("zatca.digits", { n: 5 });
     if (!isDecimal((v.initial_balance || "0").replace(/^-/, ""))) e.initial_balance = t("srv.number");
     return e;
   });
@@ -79,6 +87,14 @@ export function PartnerDialog({ partner, start, readOnly, onSaved, onClose }: Pr
       <TextField label={t("partners.cr")} maxLength={50} value={v.commercial_record} error={e.commercial_record} onChange={(commercial_record) => set({ commercial_record })} />
       <TextField label={t("partners.city")} maxLength={50} value={v.city} error={e.city} onChange={(city) => set({ city })} />
       <TextField label={t("ui.address")} value={v.address} error={e.address} onChange={(address) => set({ address })} />
+      {vat.registered && (
+        <>
+          <TextField label={t("zatca.f.street")} maxLength={127} value={v.street} error={e.street} hint={t("zatca.address.hint")} onChange={(street) => set({ street })} />
+          <TextField label={t("zatca.f.building_number")} maxLength={4} value={v.building_number} error={e.building_number} onChange={(building_number) => set({ building_number })} />
+          <TextField label={t("zatca.f.district")} maxLength={127} value={v.district} error={e.district} onChange={(district) => set({ district })} />
+          <TextField label={t("zatca.f.postal_code")} maxLength={5} value={v.postal_code} error={e.postal_code} onChange={(postal_code) => set({ postal_code })} />
+        </>
+      )}
       <NumberField label={t("partners.limit")} suffix={cur} value={v.credit_limit} error={e.credit_limit} hint={t(canSetLimit ? "partners.limit.hint" : "credit.limit.who")} disabled={!canSetLimit} onChange={(credit_limit) => set({ credit_limit })} />
       <TextField label={t("credit.days")} maxLength={3} value={v.payment_days} error={e.payment_days} hint={t("credit.days.hint")} onChange={(payment_days) => set({ payment_days })} />
       <NumberField label={t("partners.opening")} suffix={cur} value={v.initial_balance} error={e.initial_balance} hint={t("partners.opening.hint")} onChange={(initial_balance) => set({ initial_balance })} />

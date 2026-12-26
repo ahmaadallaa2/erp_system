@@ -1,6 +1,7 @@
 from decimal import Decimal
 
 from django.conf import settings
+from django.core.validators import RegexValidator
 from django.db import models
 from django.db.models import Q, Sum
 from django.utils.translation import gettext_lazy as _
@@ -74,6 +75,16 @@ class Partner(SoftDeleteModel):
         null=True,
         verbose_name=_("المدينة")
     )
+    # The national address, in the parts that ZATCA wants on a tax invoice.
+    street = models.CharField(_("الشارع"), max_length=127, blank=True, default="")
+    building_number = models.CharField(
+        _("رقم المبنى"), max_length=4, blank=True, default="", validators=[RegexValidator(r"^\d{4}$")]
+    )
+    district = models.CharField(_("الحي"), max_length=127, blank=True, default="")
+    postal_code = models.CharField(
+        _("الرمز البريدي"), max_length=5, blank=True, default="", validators=[RegexValidator(r"^\d{5}$")]
+    )
+
     tax_number = models.CharField(
         max_length=50,
         blank=True,

@@ -86,6 +86,7 @@ class ProductSerializer(serializers.ModelSerializer):
             "average_cost",
             "sale_price",
             "tax_category",
+            "tax_reason",
             "reorder_point",
             "income_account",
             "expense_account",

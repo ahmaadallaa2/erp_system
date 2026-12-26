@@ -10,7 +10,7 @@ from django.utils.translation import gettext_lazy as _
 from apps.core.models.base import SoftDeleteModel
 from apps.core.models.sequences import Sequence
 from apps.core.models.company import Company
-from apps.core.models.pricing import TaxCategory
+from apps.core.models.pricing import TaxCategory, TaxReason
 from .category import Category
 from .unit import Unit
 
@@ -80,6 +80,10 @@ class Product(SoftDeleteModel):
         choices=TaxCategory.choices,
         default=TaxCategory.STANDARD,
         help_text=_("يُستخدم عند تسجيل الشركة في ضريبة القيمة المضافة."),
+    )
+
+    tax_reason = models.CharField(
+        _("سبب عدم فرض الضريبة"), max_length=20, choices=TaxReason.choices, blank=True, default=""
     )
 
     income_account = models.ForeignKey(

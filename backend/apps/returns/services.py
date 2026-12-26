@@ -145,6 +145,11 @@ def post(pk, user):
     document.posted_by = user
     document.posted_at = timezone.now()
     document.save()
+    if document.kind == SALES:
+        # A credit note goes to ZATCA like the invoice. Imported here because zatca reads the models of this app.
+        from apps.zatca.services import issue
+
+        issue(document)
     return document
 
 

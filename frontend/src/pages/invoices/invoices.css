@@ -35,7 +35,8 @@
 .btn--outline { background: var(--color-white); border-color: var(--color-green); color: var(--color-green); }
 .btn--outline:hover { background: var(--color-mint-bg); }
 .btn--new { padding-inline: 18px; }
-.btn[aria-disabled="true"] { cursor: default; }
+.btn[aria-disabled="true"], .btn:disabled { cursor: default; }
+.btn--outline:disabled, .btn--outline:disabled:hover { border-color: var(--color-border-card); background: var(--color-surface-muted); color: var(--color-text-muted); }
 /* Unavailable: a flat grey button with readable text (about 5:1), not a faded green one. */
 .btn--primary[aria-disabled="true"], .btn--primary[aria-disabled="true"]:hover { border-color: var(--color-border-card); background: var(--color-surface-muted); color: var(--color-text-muted); }
 .btn--row { padding-inline: 15px; border-radius: var(--radius-small); font-size: var(--text-xs); }

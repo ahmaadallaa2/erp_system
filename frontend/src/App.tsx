@@ -60,6 +60,7 @@ const VatPage = later(async () => (await import("./pages/vat/VatPage")).VatPage)
 const ReturnsPage = later(async () => (await import("./pages/returns/ReturnsPage")).ReturnsPage);
 const ReturnFormPage = later(async () => (await import("./pages/returns/ReturnFormPage")).ReturnFormPage);
 const ReturnPage = later(async () => (await import("./pages/returns/ReturnPage")).ReturnPage);
+const EInvoicesPage = later(async () => (await import("./pages/zatca/EInvoicesPage")).EInvoicesPage);
 const ClosingPage = later(async () => (await import("./pages/closing/ClosingPage")).ClosingPage);
 
 /**
@@ -157,6 +158,7 @@ const router = createBrowserRouter(
       <Route path="/returns/new" element={page("returns", (s) => <ReturnFormPage session={s} />)} />
       <Route path="/returns/:id" element={page("returns", (s) => <ReturnPage session={s} />)} />
       <Route path="/returns/:id/edit" element={page("returns", (s) => <ReturnFormPage session={s} />)} />
+      <Route path="/e-invoices" element={page("einvoices", (s) => <EInvoicesPage session={s} />)} />
       <Route path="/closing" element={page("closing", (s) => <ClosingPage session={s} />)} />
       <Route path="/payments" element={page("payments", (s) => <PaymentsPage session={s} />)} />
       <Route path="/payments/new" element={page("payments", (s) => <PaymentFormPage session={s} />)} />

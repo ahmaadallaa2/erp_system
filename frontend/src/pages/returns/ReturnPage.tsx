@@ -18,6 +18,7 @@ import type { Session } from "../../lib/session";
 import { useRemote } from "../../lib/useRemote";
 import { isoDateText } from "../invoices/lib/data";
 import { SIDE } from "../invoices/lib/invoice";
+import { EInvoiceNote } from "../zatca/EInvoiceNote";
 import { PrintReturn } from "./PrintReturn";
 import { RETURNS_PATH, returnsHref, type InvoiceReturn } from "./return";
 
@@ -90,6 +91,7 @@ function ReturnView({ session, doc, reload }: { session: Session; doc: InvoiceRe
           </div>
         </div>
       </div>
+      {!draft && kind === "sales" && <EInvoiceNote session={session} kind="return" id={doc.id} />}
       {open === "post" && (
         <ConfirmDialog
           title={t("ret.post.title", { no })}

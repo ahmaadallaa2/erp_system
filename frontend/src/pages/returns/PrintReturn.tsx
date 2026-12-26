@@ -9,11 +9,15 @@ import { useRemote } from "../../lib/useRemote";
 import { loadPrintData, type PrintData } from "../invoices/components/PrintInvoice";
 import { isoDateText } from "../invoices/lib/data";
 import { SIDE } from "../invoices/lib/invoice";
+import { loadQr } from "../zatca/zatca";
 import type { InvoiceReturn } from "./return";
 
 /** The credit note, or the return to a supplier, on A4. */
 export function PrintReturn({ session, doc, onDone }: { session: Session; doc: InvoiceReturn; onDone: () => void }) {
-  const load = useCallback(() => loadPrintData(session, { branch: { id: doc.branch }, party: { id: doc.partner } }), [session, doc.branch, doc.partner]);
+  const load = useCallback(async () => {
+    const [data, code] = await Promise.all([loadPrintData(session, { branch: { id: doc.branch }, party: { id: doc.partner } }), doc.kind === "sales" && doc.status === "posted" ? loadQr("return", doc.id) : null]);
+    return { ...data, code: code?.image ?? "" };
+  }, [session, doc]);
   const { data } = useRemote<PrintData | null>(load, null);
   return data && <Sheet doc={doc} data={data} onDone={onDone} />;
 }
@@ -72,7 +76,7 @@ function Sheet({ doc, data, onDone }: { doc: InvoiceReturn; data: PrintData; onD
         </tbody>
       </table>
       <div className="sheet-foot">
-        <div />
+        <div>{data.code && <img className="sheet-qr" src={data.code} alt="" />}</div>
         <dl>
           {taxed && <div><dt>{t("vat.net")}</dt><dd>{money(doc.net_amount)}</dd></div>}
           {taxed && <div><dt>{t("vat.tax")}</dt><dd>{money(doc.tax_amount)}</dd></div>}

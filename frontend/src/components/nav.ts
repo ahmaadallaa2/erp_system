@@ -16,6 +16,7 @@ export const ICONS: Record<string, string> = {
   purchases: '<path d="M3 4h2l1.6 8.2a1.5 1.5 0 0 0 1.5 1.3h6a1.5 1.5 0 0 0 1.47-1.2L17 7H5.4"/><circle cx="8.5" cy="16" r="1"/><circle cx="14" cy="16" r="1"/>',
   expenses: '<path d="M3 6.5h14v9H3zM3 9.5h14"/><path d="M6 13h3"/><path d="M6 6.5V4h8v2.5"/>',
   counts: '<rect x="4" y="4" width="12" height="13" rx="1.5"/><path d="M8 4V3h4v1M7 9l1.2 1.2L10.5 8M7 13.5h5.5M12.5 9.5h.5"/>',
+  einvoices: '<rect x="3.5" y="3.5" width="5" height="5" rx="1"/><rect x="11.5" y="3.5" width="5" height="5" rx="1"/><rect x="3.5" y="11.5" width="5" height="5" rx="1"/><path d="M11.5 11.5h2v2M16.5 11.5v5h-5v-1.5"/>',
   returns: '<path d="M7 4L4 7l3 3"/><path d="M4 7h8a4 4 0 0 1 0 8H7"/>',
   vat: '<path d="M6 14L14 6"/><circle cx="7" cy="7" r="1.7"/><circle cx="13" cy="13" r="1.7"/><rect x="3" y="3" width="14" height="14" rx="2"/>',
   ageing: '<circle cx="10" cy="10" r="6.5"/><path d="M10 6.5V10l2.5 1.8"/>',
@@ -71,6 +72,7 @@ const MODULES: NavModule[] = [
     items: [
       { labelKey: "nav.l.salesInvoices", href: "/sales", page: "sales" },
       { labelKey: "nav.returns.sales", href: "/returns?kind=sales", page: "returns", needs: ["sales.return.view"] },
+      { labelKey: "nav.einvoices", href: "/e-invoices", page: "einvoices" },
       { labelKey: "partners.tab.customers", href: "/partners?tab=customers", page: "partners", needs: [SALES] },
       { labelKey: "nav.l.receipts", href: "/payments?type=inbound", page: "payments", needs: [SALES] },
     ],
@@ -126,7 +128,7 @@ const MODULES: NavModule[] = [
   {
     id: "settings",
     labelKey: "nav.settings",
-    items: (["users", "branches", "company", "categories"] as const).map((id) => ({ labelKey: "settings.tab." + id, href: "/settings/" + id, page: "settings", needs: [SETTINGS_NEEDS[id]] })),
+    items: (["users", "branches", "company", "categories", "zatca"] as const).map((id) => ({ labelKey: "settings.tab." + id, href: "/settings/" + id, page: "settings", needs: [SETTINGS_NEEDS[id]] })),
   },
 ];
 
