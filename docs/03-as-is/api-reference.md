@@ -258,7 +258,7 @@ The dashboard of the signed-in user: one section per area the user's roles can r
 | `stock_transactions` | `inventory.stock_transaction.view` | `draft_count` |
 | `payments` | `accounting.payment.view` | `draft_count`, `month_inbound`, `month_outbound`, `customers_receivable`, `suppliers_payable` (as in the summary below) |
 
-`as_of` is today's date on the server; month figures run from the first day of that month to `as_of`. Invoice row: `id`, `number`, `date`, `partner_name`, `status`, `total_amount`.
+`as_of` is today's date on the server, or `ANALYTICS_FIXED_TODAY` when it is set; month figures run from the first day of that month to `as_of`. Invoice row: `id`, `number`, `date`, `partner_name`, `status`, `total_amount`.
 
 ### `GET /api/dashboard/summary/`
 

@@ -346,7 +346,7 @@ ANALYTICS_MODEL_DIGEST = os.getenv('ANALYTICS_MODEL_DIGEST', '')
 ANALYTICS_SEED = env_int('ANALYTICS_SEED', default=42)
 ANALYTICS_NUM_CTX = env_int('ANALYTICS_NUM_CTX', default=8192)
 ANALYTICS_DEFAULT_TIMEZONE = os.getenv('ANALYTICS_DEFAULT_TIMEZONE', 'Asia/Riyadh')
-# "Today" of the agent for a frozen dataset, for example 2026-11-15 for wethaq-syn-v1. Empty: the real day.
+# "Today" of the agent and the dashboards for a frozen dataset, for example 2026-11-15 for wethaq-syn-v1. Empty: the real day.
 ANALYTICS_FIXED_TODAY = os.getenv('ANALYTICS_FIXED_TODAY', '')
 ANALYTICS_MAX_TOOL_CALLS = env_int('ANALYTICS_MAX_TOOL_CALLS', default=3)
 ANALYTICS_TOOL_TIMEOUT_S = env_int('ANALYTICS_TOOL_TIMEOUT_S', default=10)
