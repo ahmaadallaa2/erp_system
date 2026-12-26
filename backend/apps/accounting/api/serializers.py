@@ -12,7 +12,11 @@ from apps.accounting.services.payment_allocation_service import (
     INVOICE_TYPES,
     PaymentAllocationService,
 )
+from apps.accounting.services.chart_of_accounts_seed import STANDARD_CHART_OF_ACCOUNTS
 from apps.users.api.branch_field import DocumentBranchMixin
+
+
+STANDARD_CODES = {row["code"] for row in STANDARD_CHART_OF_ACCOUNTS}
 
 
 class AccountLookupSerializer(serializers.ModelSerializer):
@@ -34,6 +38,50 @@ class AccountTreeSerializer(AccountLookupSerializer):
     class Meta(AccountLookupSerializer.Meta):
         fields = [*AccountLookupSerializer.Meta.fields, "parent"]
         read_only_fields = fields
+
+
+class AccountEditSerializer(serializers.ModelSerializer):
+    """A new account under a group, or a new name for one. Its type and its side are those of the group."""
+
+    class Meta:
+        model = Account
+        fields = ["id", "code", "name", "parent", "is_active"]
+
+    def validate_parent(self, value):
+        if value is None or value.company_id != self.context["request"].user.company_id or value.is_postable:
+            raise serializers.ValidationError("Choose a group account of the company.")
+        return value
+
+    def validate_code(self, value):
+        user = self.context["request"].user
+        same = Account.objects.filter(company=user.company, code=value, is_deleted=False)
+        if self.instance:
+            same = same.exclude(pk=self.instance.pk)
+        if same.exists():
+            raise serializers.ValidationError("An account with this code already exists.")
+        return value
+
+    def validate(self, attrs):
+        if self.instance is None and attrs.get("parent") is None:
+            raise serializers.ValidationError({"parent": "Choose a group account of the company."})
+        # The services post to the accounts of the standard chart by their code.
+        if self.instance and self.instance.code in STANDARD_CODES:
+            for field in ("code", "parent", "is_active"):
+                if field in attrs and attrs[field] != getattr(self.instance, field):
+                    raise serializers.ValidationError({field: "Only the name of a standard account can be changed."})
+        if self.instance and "parent" in attrs and attrs["parent"].account_type != self.instance.account_type:
+            raise serializers.ValidationError({"parent": "The group must be of the same type."})
+        return attrs
+
+    def create(self, validated_data):
+        group = validated_data["parent"]
+        return Account.objects.create(
+            company=group.company,
+            account_type=group.account_type,
+            normal_balance=group.normal_balance,
+            is_postable=True,
+            **validated_data,
+        )
 
 
 class JournalBasicSerializer(serializers.ModelSerializer):
@@ -107,7 +155,7 @@ class JournalEntryFilterSerializer(serializers.Serializer):
 
 
 class JournalEntrySourceSerializer(serializers.Serializer):
-    type = serializers.ChoiceField(choices=["sales_invoice", "purchase_invoice", "payment"])
+    type = serializers.ChoiceField(choices=["sales_invoice", "purchase_invoice", "payment", "expense"])
     id = serializers.UUIDField()
 
 
@@ -126,6 +174,7 @@ class JournalEntryDetailSerializer(serializers.ModelSerializer):
     )
     items = JournalItemLineSerializer(many=True, read_only=True)
     source = serializers.SerializerMethodField(help_text="The document that created the entry, or null.")
+    reversed_by = serializers.SerializerMethodField()
 
     class Meta:
         model = JournalEntry
@@ -142,13 +191,21 @@ class JournalEntryDetailSerializer(serializers.ModelSerializer):
             "total_credit",
             "items",
             "source",
+            "is_manual",
+            "reversal_of",
+            "reversed_by",
         ]
         read_only_fields = fields
+
+    @extend_schema_field(serializers.UUIDField(allow_null=True))
+    def get_reversed_by(self, entry):
+        reversal = getattr(entry, "reversed_by", None)
+        return reversal and str(reversal.pk)
 
     @extend_schema_field(JournalEntrySourceSerializer(allow_null=True))
     def get_source(self, entry):
         # Numbers repeat across branches, so the reference alone does not name one document.
-        for kind in ("sales_invoice", "purchase_invoice", "linked_payment"):
+        for kind in ("sales_invoice", "purchase_invoice", "linked_payment", "expense"):
             document = getattr(entry, kind, None)
             if document is not None:
                 return {"type": kind.removeprefix("linked_"), "id": str(document.pk)}

@@ -1,3 +1,4 @@
+import type { Account } from "../../lib/refData";
 import type { DocStatus } from "../invoices/lib/invoice";
 import type { InvoiceKind } from "../invoices/lib/kind";
 
@@ -33,3 +34,11 @@ export const SETTLES: Record<PaymentType, { kind: InvoiceKind; side: "customer" 
   inbound: { kind: "sales", side: "customer", invoiceType: "sales" },
   outbound: { kind: "purchases", side: "supplier", invoiceType: "purchase" },
 };
+
+/**
+ * Accounts the backend posts to by itself (accounting_service.py): receivables and inventory. They are assets too, but
+ * money is never received into them.
+ */
+const NOT_MONEY = new Set(["1003", "1004"]);
+/** An account that holds money: cash or a bank. */
+export const isMoney = (a: Account): boolean => a.account_type === "asset" && !NOT_MONEY.has(a.code);

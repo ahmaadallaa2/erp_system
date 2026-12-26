@@ -121,6 +121,7 @@ export async function apiRequest<T>(path: string, access: string, init: { method
 export const api = {
   get: <T>(path: string) => apiRequest<T>(path, ""),
   post: <T>(path: string, body: unknown = {}) => apiRequest<T>(path, "", { method: "POST", body }),
+  put: <T>(path: string, body: unknown) => apiRequest<T>(path, "", { method: "PUT", body }),
   patch: <T>(path: string, body: unknown) => apiRequest<T>(path, "", { method: "PATCH", body }),
   del: (path: string) => apiRequest<null>(path, "", { method: "DELETE" }),
 };

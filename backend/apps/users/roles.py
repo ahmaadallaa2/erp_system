@@ -70,6 +70,28 @@ ROLE_ACTIONS = {
         ROLE_COMPANY_ADMIN,
         ROLE_INVENTORY_MANAGER,
     },
+    # A branch manager records what the branch spends; accounting posts it.
+    "accounting.expense.view": {
+        ROLE_COMPANY_ADMIN,
+        ROLE_BRANCH_MANAGER,
+        ROLE_ACCOUNTANT,
+        ROLE_ACCOUNTING_MANAGER,
+        ROLE_AUDITOR,
+    },
+    "accounting.expense.create": {
+        ROLE_COMPANY_ADMIN,
+        ROLE_BRANCH_MANAGER,
+        ROLE_ACCOUNTANT,
+        ROLE_ACCOUNTING_MANAGER,
+    },
+    "accounting.expense.post": {ROLE_COMPANY_ADMIN, ROLE_ACCOUNTANT, ROLE_ACCOUNTING_MANAGER},
+    "accounting.expense.cancel": {ROLE_COMPANY_ADMIN, ROLE_ACCOUNTING_MANAGER},
+    # Manual entries: the accountant writes, the accounting manager posts.
+    "accounting.journal_entry.create": {ROLE_COMPANY_ADMIN, ROLE_ACCOUNTANT, ROLE_ACCOUNTING_MANAGER},
+    "accounting.journal_entry.post": {ROLE_COMPANY_ADMIN, ROLE_ACCOUNTING_MANAGER},
+    "accounting.journal_entry.reverse": {ROLE_COMPANY_ADMIN, ROLE_ACCOUNTING_MANAGER},
+    "accounting.account.create": {ROLE_COMPANY_ADMIN, ROLE_ACCOUNTING_MANAGER},
+    "accounting.account.edit": {ROLE_COMPANY_ADMIN, ROLE_ACCOUNTING_MANAGER},
     "accounting.period.close": {ROLE_COMPANY_ADMIN, ROLE_ACCOUNTING_MANAGER},
     "accounting.period.reopen": {ROLE_COMPANY_ADMIN},
     # A sales user edits customers, but does not raise the limit that stops their own invoices.
@@ -270,6 +292,10 @@ for _resource, (_app, _model) in {**MASTER_DATA_RESOURCES, **DOCUMENT_RESOURCES}
         if _resource in DOCUMENT_RESOURCES
         else {ROLE_COMPANY_ADMIN}
     )
+
+for _resource in ("accounting.expense", "accounting.journal_entry"):
+    for _verb in ("edit", "delete"):
+        ROLE_ACTIONS[f"{_resource}.{_verb}"] = set(ROLE_ACTIONS[f"{_resource}.create"])
 
 # Units are shared by all companies, so no company role may delete one. A
 # company's legal identity (name, tax number, commercial record) is set by

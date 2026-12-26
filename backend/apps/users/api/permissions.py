@@ -74,8 +74,8 @@ class HasERPResourcePermission(BasePermission):
     The view names its resource in `erp_resource` (a key of the resources in
     users/roles.py). A view over document lines sets `erp_lines = True`, so
     every write counts as an edit of the document. A custom action that writes
-    (post, cancel, allocate) has its own permission class; one that reads is a
-    view of the resource.
+    (post, cancel, allocate) has its own permission class, or is named with its
+    verb in `erp_verbs`; one that reads is a view of the resource.
     """
 
     message = HasERPActionPermission.message
@@ -86,6 +86,8 @@ class HasERPResourcePermission(BasePermission):
             verb = "view"
         elif view.action in self.write_verbs:
             verb = "edit" if getattr(view, "erp_lines", False) else self.write_verbs[view.action]
+        elif view.action in getattr(view, "erp_verbs", {}):
+            verb = view.erp_verbs[view.action]
         else:
             return True
         return has_erp_action_permission(request.user, f"{view.erp_resource}.{verb}")

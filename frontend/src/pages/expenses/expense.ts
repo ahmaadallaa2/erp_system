@@ -1,0 +1,26 @@
+import type { DocStatus } from "../invoices/lib/invoice";
+
+export const EXPENSES = "/expenses";
+export const EXPENSES_PATH = "/accounting/expenses/";
+
+/** Money spent on something other than goods, as the API sends it. */
+export interface Expense {
+  id: string;
+  number: string;
+  date: string;
+  status: DocStatus;
+  branch: string;
+  branch_name: string;
+  account: string;
+  account_name: string;
+  paid_from: string;
+  paid_from_name: string;
+  amount: string;
+  payee: string;
+  reference: string;
+  notes: string;
+  journal_entry: string | null;
+  posted_at: string | null;
+  cancelled_at: string | null;
+  cancellation_reason: string;
+}
