@@ -36,3 +36,11 @@ export function useInvoiceTotals(invoice: InvoiceDetail): Row[] {
   }
   return rows;
 }
+
+export function InvoiceTotals({ invoice }: { invoice: InvoiceDetail }) {
+  return (
+    <div className="totals">
+      {useInvoiceTotals(invoice).map((r) => <div key={r.key} className={"totals__row" + (r.kind ? " totals__row--" + r.kind : "")}><span>{r.label}</span><span>{r.value}</span></div>)}
+    </div>
+  );
+}

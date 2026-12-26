@@ -133,6 +133,8 @@ The rules come from `ROLE_MODEL_PERMISSIONS` in `users/roles.py`, which the admi
 | Cancel an expense | `POST /api/accounting/expenses/{id}/cancel/` | CompanyAdmin, AccountingManager |
 | Add or change an account | `POST`, `PATCH /api/accounting/accounts/` | CompanyAdmin, AccountingManager |
 | Close the books up to a day | `POST /api/accounting/closing/` | CompanyAdmin, AccountingManager; opening again: CompanyAdmin |
+| Write a quotation or a purchase order | `/api/orders/` | Quotations: CompanyAdmin, SalesUser, SalesManager. Purchase orders: CompanyAdmin, PurchaseUser, PurchaseManager |
+| Send, approve, close or take back to draft | `POST /api/orders/{id}/open/`, `/close/`, `/draft/` | Quotations: whoever writes them. Purchase orders: CompanyAdmin, PurchaseManager |
 | Write a return | `/api/returns/` | Sales: CompanyAdmin, SalesUser, SalesManager. Purchases: CompanyAdmin, PurchaseUser, PurchaseManager |
 | Post a return | `POST /api/returns/{id}/post/` | Sales: CompanyAdmin, SalesManager. Purchases: CompanyAdmin, PurchaseManager |
 | Link the company to ZATCA | `/api/zatca/unit/` | CompanyAdmin |
@@ -558,6 +560,22 @@ Supplier invoices. Same rules as sales; see [roles](#roles-and-permissions).
 - **Today** is the day in `ANALYTICS_DEFAULT_TIMEZONE`, or `ANALYTICS_FIXED_TODAY` on a server with frozen data.
 
 ---
+
+## Quotations and purchase orders
+
+One resource for both, by `kind`: `sales` is a quotation (`QT-…`), `purchases` a purchase order (`PO-…`). Design: [ADR-0011](../adr/0011-quotations-and-purchase-orders.md).
+
+| Method | Path | Notes |
+| --- | --- | --- |
+| GET | `/api/orders/?kind=` | `state`: `draft`, `open`, `done` (all of it is on invoices), `closed`; `search`, `ordering` (`number`, `date`, `until`, `total`), `page` |
+| POST, PUT | `/api/orders/`, `/api/orders/{id}/` | `kind`, `branch`, `partner`, `warehouse`, `date`, `until`, `has_vat`, `discount_amount`, `notes`, `lines` (`product`, `quantity`, `unit_price`, `discount_percent`). Written whole; drafts only. A product appears once |
+| DELETE | `/api/orders/{id}/` | Drafts only |
+| POST | `/api/orders/{id}/open/` | A quotation is sent, a purchase order is approved |
+| POST | `/api/orders/{id}/invoice/` | `{ "warehouse", "lines": [{ "line", "quantity" }] }`. Makes a draft invoice and returns `{ "invoice", "number" }`. Needs `<kind>.invoice.create` |
+| POST | `/api/orders/{id}/draft/` | Back to draft, while nothing of it is on an invoice |
+| POST | `/api/orders/{id}/close/` | `{ "reason" }`. Declined, or the rest is not coming |
+
+`progress` (`none`, `some`, `all`), and `invoiced` and `left` of each line, are read from the invoices that are not cancelled, drafts included. `is_past` is true for an open order that is not finished and whose `until` has passed. A step that no longer fits the status returns `409`.
 
 ## Returns
 

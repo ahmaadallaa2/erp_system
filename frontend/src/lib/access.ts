@@ -38,6 +38,7 @@ const NEEDS: Record<string, string[]> = {
   journal: ["accounting.journal_entry.view"],
   accounts: ["accounting.account.view"],
   einvoices: ["zatca.document.view"],
+  orders: ["sales.order.view", "purchases.order.view"],
   returns: ["sales.return.view", "purchases.return.view"],
   vat: ["accounting.reports.view"],
   ageing: ["partners.statement.view"],
