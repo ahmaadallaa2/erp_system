@@ -1,4 +1,4 @@
-import { Fragment, lazy, Suspense, useEffect, useState, type ReactNode } from "react";
+import { Fragment, useEffect, useState, type ReactNode } from "react";
 import { createBrowserRouter, createRoutesFromElements, Navigate, Outlet, Route, RouterProvider, useParams } from "react-router";
 import { NoAccessPage } from "./components/NoAccessPage";
 import { ToastProvider } from "./components/ui/Toast";
@@ -7,6 +7,8 @@ import { api } from "./lib/api";
 import { LangProvider } from "./lib/i18n";
 import { getSession, updateSession, useSession, type Session, type SessionUser } from "./lib/session";
 import { LoginPage } from "./pages/login/LoginPage";
+import { PublicStage } from "./pages/welcome/PublicStage";
+import { WelcomePage } from "./pages/welcome/WelcomePage";
 import { DashboardPage } from "./pages/dashboard/DashboardPage";
 import { AskWethaqPage } from "./pages/ask-wethaq/AskWethaqPage";
 import { SalesPage } from "./pages/sales/SalesPage";
@@ -73,9 +75,6 @@ const page = (id: string, render: (session: Session) => ReactNode) => (
   </Keyed>
 );
 
-/** The public page, with the only 3D of the app. It is loaded on its own; when it cannot be fetched the visitor gets the sign-in page. */
-const WelcomePage = lazy(() => import("./pages/welcome/WelcomePage").catch(() => ({ default: () => <Navigate to="/login" replace /> })));
-
 /**
  * The address people open first. Who arrives without a session sees the welcome page before the login page.
  * It is decided on arrival only: signing out here, or a session that ends, goes to the login page as everywhere else.
@@ -89,8 +88,10 @@ function Home() {
 const router = createBrowserRouter(
   createRoutesFromElements(
     <Route element={<Root />}>
-      <Route path="/login" element={<LoginPage />} />
-      <Route path="/welcome" element={<Suspense fallback={<div style={{ minHeight: "100vh", background: "var(--color-ink)" }} />}><WelcomePage /></Suspense>} />
+      <Route element={<PublicStage />}>
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/welcome" element={<WelcomePage />} />
+      </Route>
       <Route path="/" element={<Home />} />
       <Route path="/ask" element={page("assistant", (s) => <AskWethaqPage session={s} />)} />
       <Route path="/ask/log" element={page("traces", (s) => <TracesPage session={s} />)} />

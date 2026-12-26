@@ -40,6 +40,8 @@ export interface SceneOptions {
   place: HTMLElement;
   /** The sections of the page from top to bottom, and what the columns show beside each. */
   chapters: Chapter[];
+  /** Play the opening. Without it the scene starts in its finished pose. */
+  opening: boolean;
   /** A still frame of the finished pose for each chapter and no loop, for prefers-reduced-motion. */
   still: boolean;
   /** The first frame is on the canvas. */
@@ -48,12 +50,24 @@ export interface SceneOptions {
   onLost: () => void;
 }
 
+export interface SceneHandle {
+  /** Another page stands beside the scene now. */
+  show: (chapters: Chapter[]) => void;
+  /** Waves run over the field for as long as it is on. */
+  busy: (on: boolean) => void;
+  dispose: () => void;
+}
+
+/** Seconds between two waves while the page waits. */
+const WAVE_EVERY = 1.5;
+
 /**
- * Draws the scene on a canvas that already has a WebGL2 context (openContext) and returns what stops it.
+ * Draws the scene on a canvas that already has a WebGL2 context (openContext) and returns its handle.
  * It draws only while the tab is visible and the canvas is on the screen. The caller releases the context.
  */
-export function mountScene(canvas: HTMLCanvasElement, gl: WebGL2RenderingContext, options: SceneOptions): () => void {
-  const { place, chapters, onReady, onLost } = options;
+export function mountScene(canvas: HTMLCanvasElement, gl: WebGL2RenderingContext, options: SceneOptions): SceneHandle {
+  const { place, onReady, onLost } = options;
+  let { chapters } = options;
   const colors = readColors();
   const renderer = new WebGLRenderer({ canvas, context: gl });
   renderer.setClearColor(colors.ink);
@@ -66,13 +80,13 @@ export function mountScene(canvas: HTMLCanvasElement, gl: WebGL2RenderingContext
   // The wave starts under the mark, as it stands beside the word.
   const waveFrom = new Vector2(0, -MARK_ABOVE * Math.sin(VIEW.word.pitch));
   const field = createField(colors, waveFrom, WAVE_SPEED, markAt);
-  const reader = followChapters(chapters, canvas);
+  const reader = followChapters(canvas);
 
   const scene = new Scene();
   scene.add(field.mesh, mark.group);
 
   let still = options.still;
-  let clock = still ? FINISHED : 0;
+  let clock = still || !options.opening ? FINISHED : 0;
   let drift = 0;
   let last = 0;
   let stirred = 0;
@@ -86,12 +100,15 @@ export function mountScene(canvas: HTMLCanvasElement, gl: WebGL2RenderingContext
 
   const offset = new Vector2();
   let fit = 0;
-  let at = 0;
+  let chart = 0;
+  let waiting = false;
+  /** Seconds since the last wave of a waiting page; negative when none runs. */
+  let wave = -1;
   let rtl = document.documentElement.dir === "rtl";
   let grown = 1;
 
   /** Turns the camera for the shape, and aims it so that the picture sits in `place`. */
-  function aim(chart: number, ease: number) {
+  function aim(ease: number) {
     const pitch = VIEW.word.pitch + (VIEW.chart.pitch - VIEW.word.pitch) * chart;
     const middle = VIEW.word.middle + (VIEW.chart.middle - VIEW.word.middle) * chart;
     up.set(0, Math.cos(pitch), -Math.sin(pitch));
@@ -119,17 +136,20 @@ export function mountScene(canvas: HTMLCanvasElement, gl: WebGL2RenderingContext
     camera.setViewOffset(width, height, -offset.x, -offset.y, width, height);
   }
 
+  /** What the columns should show for the reader's position; a still scene shows one shape or the other. */
+  const wanted = () => chartAt(chapters, still ? Math.round(reader.position()) : reader.position());
+
   /** `ease` is the part of the way to the reader's position that this frame covers; 1 jumps there. */
   function draw(ease: number) {
     if (!ready) ease = 1;
-    const goal = still ? Math.round(reader.position()) : reader.position();
-    at += (goal - at) * ease;
-    if (Math.abs(goal - at) < 0.0005) at = goal;
-    const chart = chartAt(chapters, at);
-    aim(chart, ease);
+    const goal = wanted();
+    chart += (goal - chart) * ease;
+    if (Math.abs(goal - chart) < 0.0005) chart = goal;
+    aim(ease);
     mark.update(clock);
     const flash = still || clock < LOCK ? 0 : Math.exp(-(clock - LOCK) * 2.2);
     field.update(drift, clock - LOCK, 0.35 * progress(clock, 0, STROKES_START) + 0.65 * progress(clock, LOCK - 0.1, LOCK + 0.1) + 1.4 * flash);
+    field.wave(wave);
     field.chart(chart, 1 - (1 - grown) ** 3, rtl);
     renderer.render(scene, camera);
     if (!ready) {
@@ -169,8 +189,10 @@ export function mountScene(canvas: HTMLCanvasElement, gl: WebGL2RenderingContext
     clock += passed;
     drift += passed * (1 - progress(now - stirred, REST_FROM * 1000, REST_BY * 1000));
     grown = clamp01(grown + passed / 0.9);
+    if (wave >= 0) wave += passed;
+    if (wave > WAVE_EVERY) wave = waiting ? 0 : wave > 4 ? -1 : wave;
     draw(still ? 1 : 1 - Math.exp(-passed * 9));
-    if (now - stirred < REST_BY * 1000) wake();
+    if (waiting || now - stirred < REST_BY * 1000) wake();
   }
 
   function wake() {
@@ -202,12 +224,12 @@ export function mountScene(canvas: HTMLCanvasElement, gl: WebGL2RenderingContext
   }
 
   function scrolled() {
-    if (!still || Math.round(reader.position()) !== at) stir();
+    if (!still || wanted() !== chart) stir();
   }
 
   const resized = new ResizeObserver(() => {
     resize();
-    reader.measure();
+    reader.measure(chapters);
     draw(1); // setSize clears the canvas: draw in the same frame, so it does not blink
     if (!still) stir();
   });
@@ -227,26 +249,41 @@ export function mountScene(canvas: HTMLCanvasElement, gl: WebGL2RenderingContext
     onLost();
   };
 
+  function show(next: Chapter[]) {
+    for (const { element } of chapters) resized.unobserve(element);
+    chapters = next;
+    for (const { element } of chapters) resized.observe(element); // its first call measures and draws
+  }
+
   last = stirred = performance.now();
+  show(chapters);
   resized.observe(canvas);
-  for (const { element } of chapters) resized.observe(element);
   seen.observe(canvas);
   turned.observe(document.documentElement, { attributes: true, attributeFilter: ["dir"] });
   addEventListener("scroll", scrolled, { passive: true });
   document.addEventListener("visibilitychange", look);
   canvas.addEventListener("webglcontextlost", lost);
 
-  return () => {
-    stopped = true;
-    cancelAnimationFrame(request);
-    resized.disconnect();
-    seen.disconnect();
-    turned.disconnect();
-    removeEventListener("scroll", scrolled);
-    document.removeEventListener("visibilitychange", look);
-    canvas.removeEventListener("webglcontextlost", lost);
-    field.dispose();
-    mark.dispose();
-    renderer.dispose();
+  return {
+    show,
+    busy(on) {
+      waiting = on;
+      if (still || !on) return;
+      if (wave < 0) wave = 0;
+      stir();
+    },
+    dispose() {
+      stopped = true;
+      cancelAnimationFrame(request);
+      resized.disconnect();
+      seen.disconnect();
+      turned.disconnect();
+      removeEventListener("scroll", scrolled);
+      document.removeEventListener("visibilitychange", look);
+      canvas.removeEventListener("webglcontextlost", lost);
+      field.dispose();
+      mark.dispose();
+      renderer.dispose();
+    },
   };
 }

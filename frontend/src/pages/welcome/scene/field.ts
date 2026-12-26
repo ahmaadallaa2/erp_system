@@ -26,6 +26,7 @@ const VERTEX = /* glsl */ `
   uniform sampler2D uWord;
   uniform vec2 uWordSize;
   uniform float uChart;
+  uniform float uWave;
   uniform float uGrow;
   uniform float uSide;
 
@@ -73,6 +74,10 @@ const VERTEX = /* glsl */ `
     float since = uSinceLock - d / uWaveSpeed;
     float front = since * uWaveSpeed / 2.0;
     float crest = uSinceLock > 0.0 ? exp(-front * front) * exp(-d / 60.0) : 0.0;
+    if (uWave >= 0.0) { /* a page that waits: lower and softer than the wave of the bond */
+      float w = (uWave * uWaveSpeed - d) / 2.6;
+      crest = max(crest, 0.42 * exp(-w * w) * exp(-d / 40.0));
+    }
     float rise = since > 0.0 ? 1.0 - exp(-5.5 * since) * cos(7.5 * since) : 0.0;
     /* uneven like stone, and lower around the word, so nothing beside it competes */
     float aside = smoothstep(0.75, 1.5, length(p / vec2(24.0, 13.0)));
@@ -208,6 +213,7 @@ export function createField(colors: SceneColors, waveFrom: Vector2, waveSpeed: n
     uWord: { value: texture },
     uWordSize: { value: new Vector2(word.cols, word.rows) },
     uChart: { value: 0 },
+    uWave: { value: -1 },
     uGrow: { value: 1 },
     uSide: { value: 1 },
     uInk: { value: colors.ink },
@@ -229,6 +235,10 @@ export function createField(colors: SceneColors, waveFrom: Vector2, waveSpeed: n
       uniforms.uTime.value = drift;
       uniforms.uSinceLock.value = sinceLock;
       uniforms.uLampPower.value = glow;
+    },
+    /** Seconds since a wave of a waiting page started; negative for none. */
+    wave(since: number) {
+      uniforms.uWave.value = since;
     },
     /** `amount` 0 is the word and 1 the chart; `grown` is the height of the bars; `rtl` puts the first bar on the right. */
     chart(amount: number, grown: number, rtl: boolean) {
