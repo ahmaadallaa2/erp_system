@@ -2,7 +2,7 @@ import { useCallback, useMemo } from "react";
 import { useSearchParams } from "react-router";
 import { can, seesWholeCompany } from "../../lib/access";
 import type { Session } from "../../lib/session";
-import type { View, ViewQuery } from "./viewsApi";
+import { serverDay, type View, type ViewQuery } from "./viewsApi";
 
 export const PERIODS = ["12m", "month", "3m", "year", "custom"] as const;
 export type Period = (typeof PERIODS)[number];
@@ -20,9 +20,9 @@ const NEEDS: Partial<Record<View, string>> = {
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
 const iso = (year: number, month: number) => new Date(Date.UTC(year, month, 1)).toISOString().slice(0, 10);
 
-/** First day of a chosen period. The server works in UTC, so its month is counted in UTC too. */
+/** First day of a chosen period, counted from the day of the server: a demo server may stand on the last day of its data. */
 function startOf(period: Period): string | undefined {
-  const now = new Date();
+  const now = new Date(serverDay());
   const [y, m] = [now.getUTCFullYear(), now.getUTCMonth()];
   return period === "month" ? iso(y, m) : period === "3m" ? iso(y, m - 2) : period === "year" ? iso(y, 0) : undefined;
 }

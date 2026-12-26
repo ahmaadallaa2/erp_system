@@ -131,9 +131,12 @@ frontend/
 | `viewsApi.ts` | The replies of `GET /api/dashboard/<view>/` |
 | `views/` | One file per view. Each asks once; its cards share the reply |
 | `components/Card.tsx` | A card with its own loading, empty, error and no-access state, and the table view |
+| `components/LeadFigure.tsx` | The first figure of the overview, on ink, with its months as columns. The newest is gold, and hatched while its month is not complete |
 | `components/TrendCard.tsx`, `RankCard.tsx`, `KpiBand.tsx` | Figures by month, ranked rows, and the figures at the top |
 
 - The page calculates no business figure: totals, shares, averages and changes come from the server. It only works out bar lengths and shortens numbers on a chart. The exact figure is in the tooltip and the table.
+- The first screen of the overview answers two questions: the figure that matters most to this user (the first one they may read), and what waits for them. The newest drafts are in the list of the newest invoices.
+- Signing in draws the ink of the login page back until it is the menu (`src/lib/arrival.ts`, `src/styles/arrival.css`): once, half a second, no 3D, and not with reduced motion.
 - A month, customer or supplier opens its invoice list, filtered (`/sales?tab=posted&party=…&from=…&to=…`). With a branch chosen there is no such link, because those lists have no branch filter.
 - The follow-up list and the latest invoices are of today, so the filters do not change them.
 - The server's `notes` codes become the sentences under a card (`dv.note.*`).

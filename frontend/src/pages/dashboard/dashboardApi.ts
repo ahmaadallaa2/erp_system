@@ -49,13 +49,11 @@ export interface DashboardData {
   inventory: { items: number; low: number; out: number } | null;
   stockDrafts: number | null;
   payments: { receivable: number; payable: number; drafts: number } | null;
-  /** The newest drafts of the kinds the user reads. */
-  latestDrafts: DashboardInvoice[];
   /** The newest invoices of the kinds the user reads, any status. */
   latest: DashboardInvoice[];
 }
 
-export const NO_DASHBOARD: DashboardData = { sales: null, purchases: null, inventory: null, stockDrafts: null, payments: null, latestDrafts: [], latest: [] };
+export const NO_DASHBOARD: DashboardData = { sales: null, purchases: null, inventory: null, stockDrafts: null, payments: null, latest: [] };
 
 const figures = (s: ApiInvoices | null): InvoiceFigures | null =>
   s && { posted: Number(s.posted_total), unpaid: Number(s.unpaid_total), drafts: s.draft_count };
@@ -71,8 +69,8 @@ const row = (kind: DashboardInvoice["kind"]) => (i: ApiInvoice): DashboardInvoic
 });
 
 /** Sales and purchases in one list, newest first. */
-function merged(d: ApiDashboard, key: "latest" | "latest_drafts"): DashboardInvoice[] {
-  return [...(d.sales?.[key] ?? []).map(row("sale")), ...(d.purchases?.[key] ?? []).map(row("purchase"))].sort((a, b) => b.date.localeCompare(a.date));
+function merged(d: ApiDashboard): DashboardInvoice[] {
+  return [...(d.sales?.latest ?? []).map(row("sale")), ...(d.purchases?.latest ?? []).map(row("purchase"))].sort((a, b) => b.date.localeCompare(a.date));
 }
 
 /** The dashboard of the signed-in user. The server decides which sections it has; nothing is computed from samples. */
@@ -84,7 +82,6 @@ export async function loadDashboard(access: string): Promise<DashboardData> {
     inventory: d.inventory && { items: d.inventory.items, low: d.inventory.low_stock_count, out: d.inventory.out_of_stock_count },
     payments: d.payments && { receivable: Number(d.payments.customers_receivable), payable: Number(d.payments.suppliers_payable), drafts: d.payments.draft_count },
     stockDrafts: d.stock_transactions && d.stock_transactions.draft_count,
-    latestDrafts: merged(d, "latest_drafts"),
-    latest: merged(d, "latest"),
+    latest: merged(d),
   };
 }

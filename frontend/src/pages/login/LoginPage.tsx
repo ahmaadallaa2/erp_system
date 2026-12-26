@@ -3,6 +3,7 @@ import { Navigate, useNavigate } from "react-router";
 import { useI18n } from "../../lib/i18n";
 import { LoginError, login, type LoginFailure } from "../../lib/auth";
 import { getSession, saveSession } from "../../lib/session";
+import { arrive } from "../../lib/arrival";
 import { useStage } from "../welcome/PublicStage";
 import "./login.css";
 
@@ -56,8 +57,10 @@ export function LoginPage() {
     setLoading(true);
     try {
       const session = await login(trimmed, password);
-      saveSession(session, remember);
-      navigate("/", { replace: true });
+      arrive(() => {
+        saveSession(session, remember);
+        navigate("/", { replace: true, flushSync: true });
+      });
     } catch (err) {
       setLoading(false);
       setFailure(err instanceof LoginError ? err.reason : "network");

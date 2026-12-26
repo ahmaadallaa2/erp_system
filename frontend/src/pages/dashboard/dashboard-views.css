@@ -26,6 +26,22 @@
 .kpi-cell__foot .delta-pill { margin: 0; padding-inline: 10px; }
 .kpi-cell__note { margin: 0; padding-block: 4px; font-size: var(--text-xs); line-height: 20px; color: var(--color-text-muted); }
 
+/* The first figure of the overview, on the ink of the menu. */
+.dash-lead { display: flex; flex-direction: column; min-inline-size: 0; padding: 28px 32px; border-radius: var(--radius-card); background: var(--color-ink); color: var(--color-text-on-dark); }
+.dash-lead:has(.dash-lead__months), .dash-lead[aria-busy]:empty { min-block-size: 372px; }
+.dash-lead .kpi-cell { flex: none; padding: 0; background: transparent; }
+.dash-lead .kpi-cell__head { block-size: auto; }
+.dash-lead .kpi-cell__label { font-size: var(--text-lg); line-height: 28px; color: var(--color-text-on-dark-muted); }
+.dash-lead .kpi-cell__value { block-size: auto; margin-block-start: 4px; font-size: clamp(34px, 4.2vw, 56px); line-height: 1.25; color: var(--color-text-on-dark); }
+.dash-lead .kpi-cell__value .cur { font-size: var(--text-lg); color: var(--color-text-on-dark-muted); }
+.dash-lead .kpi-cell__foot { margin-block-start: 10px; }
+.dash-lead .kpi-cell__note { color: var(--color-text-on-dark-muted); }
+.dash-lead .dash-state { color: var(--color-text-on-dark-muted); }
+.dash-lead__months { flex: 1; display: flex; align-items: flex-end; gap: clamp(4px, 0.8vw, 10px); min-block-size: 120px; margin-block-start: 28px; }
+.dash-lead__months > * { flex: 1; min-inline-size: 0; max-inline-size: 72px; background: var(--color-mark-green); }
+.dash-lead__months > :last-child { background: var(--color-mark-gold); }
+.dash-lead__months > [data-partial] { background: repeating-linear-gradient(135deg, var(--color-mark-gold) 0 4px, transparent 4px 8px); box-shadow: inset 0 0 0 1px var(--color-mark-gold); }
+
 /* ---------- Cards ---------- */
 
 .dash-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); gap: 20px; }
@@ -71,7 +87,7 @@
 .dash-table .two-lines { padding: 0; overflow-wrap: anywhere; }
 .dash-table__unit { color: var(--color-text-muted); }
 
-/* ---------- Follow-up: what waits beside the newest drafts ---------- */
+/* ---------- Follow-up: what waits ---------- */
 
 .dash .fu-list { gap: 0; }
 .dash .fu-row { min-block-size: 57px; padding: 8px 0; border: 0; border-radius: 0; }
@@ -81,15 +97,8 @@
 .dash .fu-row__count { font-size: 18px; line-height: 24px; }
 .dash .fu-row .link-btn { min-inline-size: 64px; text-align: center; }
 .dash .fu-row:not(:has(.link-btn)) .fu-row__count { margin-inline-end: 76px; }
-.dash :is(.fu-draft__amount, .td-amount) .cur { font-size: 11px; }
-#followup .fu-drafts .subhead { margin-block-start: 0; }
-@media (min-width: 900px) {
-  #followup:has(.fu-drafts) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 32px; align-items: start; }
-  #followup .card__head { grid-column: 1 / -1; }
-}
-@media (max-width: 899px) {
-  #followup .fu-drafts { margin-block-start: 20px; }
-}
+.dash .td-amount .cur { font-size: 11px; }
+#followup .fu-list { margin-block-start: 0; }
 
 @media (prefers-reduced-motion: no-preference) {
   .is-updating > *, .kpi-band > *, .dash-card > * { transition: opacity 150ms ease-out; }
@@ -101,6 +110,8 @@
   .dash .sales-tabs__list { gap: 0; justify-content: space-between; }
   .dash .sales-tab { padding-inline: 6px; }
   .dash-card, .dash .ask { padding: 16px; }
+  .dash-lead { padding: 20px; }
+  .dash-lead:has(.dash-lead__months), .dash-lead[aria-busy]:empty { min-block-size: 300px; }
   .dash .ask__head { flex: 1 1 100%; }
   .dash .ask__head > * { min-inline-size: 0; }
   .dash-filters__fields { inline-size: 100%; }
