@@ -3,7 +3,7 @@ import { quantityText } from "../../../lib/decimal";
 import { currencyLabel } from "../../../lib/format";
 import { useI18n } from "../../../lib/i18n";
 import type { Decision, Scenario, ScenarioKey } from "../contract";
-import { Estimate, ProductName, Step } from "./parts";
+import { Estimate, ProductName, scaleOf, Step } from "./parts";
 
 const ORDER: ScenarioKey[] = ["proposal", "own", "nothing"];
 
@@ -11,6 +11,7 @@ const ORDER: ScenarioKey[] = ["proposal", "own", "nothing"];
 export function Scenarios({ doc, scenarios, stale }: { doc: Decision; scenarios: Scenario[]; stale: boolean }) {
   const { t } = useI18n();
   const shown = ORDER.map((key) => scenarios.find((s) => s.key === key)).filter((s) => s !== undefined);
+  const scale = (key: "days_out_of_stock" | "stock_left" | "cash_tied_up") => scaleOf(shown.map((s) => s[key]?.high ?? s[key]?.expected));
   const head = (
     <thead>
       <tr>
@@ -32,9 +33,9 @@ export function Scenarios({ doc, scenarios, stale }: { doc: Decision; scenarios:
         <table aria-label={t("dec.sc.title")}>
           {head}
           <tbody>
-            {row(t("dec.m.days"), t("dec.m.days.hint"), (s) => <Estimate range={s.days_out_of_stock} />)}
-            {row(t("dec.m.stock"), t("dec.m.stock.hint"), (s) => (s.stock_left ? <Estimate range={s.stock_left} /> : <span className="est__range">{t("dec.m.units")}</span>))}
-            {row(`${t("dec.m.cash")} (${currencyLabel(t)})`, t("dec.m.cash.hint"), (s) => <Estimate range={s.cash_tied_up} money />)}
+            {row(t("dec.m.days"), t("dec.m.days.hint"), (s) => <Estimate range={s.days_out_of_stock} max={scale("days_out_of_stock")} />)}
+            {row(t("dec.m.stock"), t("dec.m.stock.hint"), (s) => (s.stock_left ? <Estimate range={s.stock_left} max={scale("stock_left")} /> : <span className="est__range">{t("dec.m.units")}</span>))}
+            {row(`${t("dec.m.cash")} (${currencyLabel(t)})`, t("dec.m.cash.hint"), (s) => <Estimate range={s.cash_tied_up} max={scale("cash_tied_up")} money />)}
           </tbody>
         </table>
         <details className="dec-more">

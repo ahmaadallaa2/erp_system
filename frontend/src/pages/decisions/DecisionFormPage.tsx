@@ -9,12 +9,12 @@ import { FormAlert, NumberField, NumberInput, SelectField, TextField, useForm, t
 import { PageShell } from "../../components/ui/PageShell";
 import { TrashIcon } from "../../components/ui/RowActions";
 import { ErrorState, LoadingCard } from "../../components/ui/states";
-import { today } from "../../lib/dates";
 import { isDecimal } from "../../lib/decimal";
 import { currencyLabel } from "../../lib/format";
 import { useI18n } from "../../lib/i18n";
 import type { Session } from "../../lib/session";
 import { useRemote } from "../../lib/useRemote";
+import { serverDay } from "../dashboard/viewsApi";
 import { PlusIcon } from "../invoices/components/icons";
 import { decisions, isUnavailable } from "./api";
 import { NotAvailable } from "./components/parts";
@@ -69,7 +69,7 @@ function Inputs({ session, places }: { session: Session; places: ReturnType<type
   const nextKey = useRef(1);
   const table = useRef<HTMLDivElement>(null);
   const focusRow = useRef<number | null>(null);
-  const [start] = useState(() => ({ budget: "", warehouse: places.defaultWarehouse(places.defaultBranch), start_date: today(), end_date: "", lines: [{ key: 0, product: null, lead: "", minimum: "" }] as Row[] }));
+  const [start] = useState(() => ({ budget: "", warehouse: places.defaultWarehouse(places.defaultBranch), start_date: serverDay(), end_date: "", lines: [{ key: 0, product: null, lead: "", minimum: "" }] as Row[] }));
   const form = useForm(start, (v) => {
     const e: Errors = {};
     if (!isDecimal(v.budget) || !/[1-9]/.test(v.budget)) e.budget = t("dec.budget.required");

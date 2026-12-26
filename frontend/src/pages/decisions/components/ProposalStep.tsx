@@ -51,6 +51,7 @@ export function ProposalStep({ doc, proposal, open, onRecalculate, onDirty }: { 
                 const line = lines.get(p.line);
                 if (!line) return null;
                 const error = form.errors["forecasts." + p.line];
+                const mine = doc.own_plan?.lines.find((x) => x.line === p.line);
                 const known = p.reasons.filter((x) => REASONS.includes(x));
                 return (
                   <tr key={p.line}>
@@ -66,7 +67,7 @@ export function ProposalStep({ doc, proposal, open, onRecalculate, onDirty }: { 
                       )}
                       {p.forecast_source === "owner" && <p className="fld__hint">{t("dec.fc.yours", { n: quantityText(p.system_forecast) })}</p>}
                     </td>
-                    <td className="num-col dec-out" data-label={t("dec.c.quantity")}><strong className="num">{quantityText(p.quantity)}</strong> <bdi className="lines__unit">{line.product.unit}</bdi></td>
+                    <td className="num-col dec-out" data-label={t("dec.c.quantity")}><strong className="num">{quantityText(p.quantity)}</strong> <bdi className="lines__unit">{line.product.unit}</bdi>{mine && <p className="fld__hint">{t("dec.own.yours", { n: quantityText(mine.quantity) })}</p>}</td>
                     <td className="num-col dec-out" data-label={`${t("dec.c.unitCost")} (${cur})`}><span className="num">{decimalText(line.unit_cost)}</span></td>
                     <td className="num-col dec-out" data-label={`${t("dec.c.total")} (${cur})`}><span className="num">{decimalText(p.total)}</span></td>
                     <td className="dec-reason dec-out" data-label={t("dec.c.reason")}>{known.length ? known.map((x) => <span key={x}>{t("dec.r." + x)}</span>) : t("dec.r.other")}</td>
