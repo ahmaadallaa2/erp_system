@@ -61,6 +61,9 @@ const ReturnsPage = later(async () => (await import("./pages/returns/ReturnsPage
 const ReturnFormPage = later(async () => (await import("./pages/returns/ReturnFormPage")).ReturnFormPage);
 const ReturnPage = later(async () => (await import("./pages/returns/ReturnPage")).ReturnPage);
 const EInvoicesPage = later(async () => (await import("./pages/zatca/EInvoicesPage")).EInvoicesPage);
+const OrdersPage = later(async () => (await import("./pages/orders/OrdersPage")).OrdersPage);
+const OrderPage = later(async () => (await import("./pages/orders/OrderPage")).OrderPage);
+const OrderFormPage = later(async () => (await import("./pages/orders/OrderFormPage")).OrderFormPage);
 const ClosingPage = later(async () => (await import("./pages/closing/ClosingPage")).ClosingPage);
 
 /**
@@ -154,6 +157,10 @@ const router = createBrowserRouter(
       <Route path="/partners/:id/statement" element={page("partners", (s) => <StatementPage session={s} />)} />
       <Route path="/ageing" element={page("ageing", (s) => <AgeingPage session={s} />)} />
       <Route path="/vat" element={page("vat", (s) => <VatPage session={s} />)} />
+      <Route path="/orders" element={page("orders", (s) => <OrdersPage session={s} />)} />
+      <Route path="/orders/new" element={page("orders", (s) => <OrderFormPage session={s} />)} />
+      <Route path="/orders/:id" element={page("orders", (s) => <OrderPage session={s} />)} />
+      <Route path="/orders/:id/edit" element={page("orders", (s) => <OrderFormPage session={s} />)} />
       <Route path="/returns" element={page("returns", (s) => <ReturnsPage session={s} />)} />
       <Route path="/returns/new" element={page("returns", (s) => <ReturnFormPage session={s} />)} />
       <Route path="/returns/:id" element={page("returns", (s) => <ReturnPage session={s} />)} />

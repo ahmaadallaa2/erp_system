@@ -24,7 +24,7 @@ import { isoDateText } from "./lib/data";
 import { SIDE, invoicePath, loadInvoice, type InvoiceDetail } from "./lib/invoice";
 import type { InvoiceKind } from "./lib/kind";
 import { InvoicePayments } from "./components/InvoicePayments";
-import { useInvoiceTotals } from "./components/InvoiceTotals";
+import { InvoiceTotals } from "./components/InvoiceTotals";
 import { PrintInvoice, loadPrintData, type PrintData } from "./components/PrintInvoice";
 
 /** One invoice: what it says, how much is paid, and the next steps the user may take. */
@@ -76,7 +76,6 @@ function Invoice({ session, kind, invoice, reload }: { session: Session; kind: I
     if (location.state) navigate(location.pathname, { replace: true, state: null });
   };
   const money = (amount: string) => <><span className="num">{decimalText(amount)}</span> {cur}</>;
-  const totals = useInvoiceTotals(invoice);
 
   return (
     <>
@@ -127,9 +126,7 @@ function Invoice({ session, kind, invoice, reload }: { session: Session; kind: I
           <div className="doc-foot__notes">
             {invoice.notes && <><h3 className="fld__label">{t("ui.notes")}</h3><p className="doc-notes" dir="auto">{invoice.notes}</p></>}
           </div>
-          <div className="totals">
-            {totals.map((r) => <div key={r.key} className={"totals__row" + (r.kind ? " totals__row--" + r.kind : "")}><span>{r.label}</span><span>{r.value}</span></div>)}
-          </div>
+          <InvoiceTotals invoice={invoice} />
         </div>
       </div>
 

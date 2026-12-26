@@ -36,9 +36,9 @@ class TaxReason(models.TextChoices):
     REAL_ESTATE = "VATEX-SA-30", "Real estate transactions mentioned in Article 30 of the VAT Regulations"
 
 
-class PricedInvoice(models.Model):
+class PricedDocument(models.Model):
     """
-    The money of an invoice.
+    The money of an invoice, a quotation or a purchase order.
 
     total_amount = the lines after every discount + what is added to them + VAT. It is what the partner pays. Sales
     and purchases as a measure are `total_amount - tax_amount`: see NET.
@@ -56,13 +56,6 @@ class PricedInvoice(models.Model):
         _("ضريبة القيمة المضافة"), max_digits=12, decimal_places=2, default=ZERO, editable=False
     )
 
-    returned_amount = models.DecimalField(
-        _("المرتجع شامل الضريبة"), max_digits=12, decimal_places=2, default=ZERO, editable=False
-    )
-    returned_tax = models.DecimalField(
-        _("ضريبة المرتجع"), max_digits=12, decimal_places=2, default=ZERO, editable=False
-    )
-
     class Meta:
         abstract = True
 
@@ -70,18 +63,6 @@ class PricedInvoice(models.Model):
     added_cost = ZERO
     # Whether VAT is on this invoice at all, when the company is registered.
     is_taxed = True
-
-    @property
-    def amount_due(self) -> Decimal:
-        return self.total_amount - self.returned_amount - self.amount_paid
-
-    @property
-    def payment_status(self) -> str:
-        if self.returned_amount and self.amount_due <= ZERO:
-            return "paid"
-        if self.amount_paid <= ZERO:
-            return "unpaid"
-        return "paid" if self.amount_due <= ZERO else "partially_paid"
 
     @property
     def net_amount(self) -> Decimal:
@@ -136,8 +117,34 @@ class PricedInvoice(models.Model):
         ]
 
 
-class PricedLine(models.Model):
-    """The money of an invoice line: line_total = quantity x price - its own discount - its share of the invoice's."""
+class PricedInvoice(PricedDocument):
+    """The money of an invoice, which can also be paid and returned."""
+
+    returned_amount = models.DecimalField(
+        _("المرتجع شامل الضريبة"), max_digits=12, decimal_places=2, default=ZERO, editable=False
+    )
+    returned_tax = models.DecimalField(
+        _("ضريبة المرتجع"), max_digits=12, decimal_places=2, default=ZERO, editable=False
+    )
+
+    class Meta:
+        abstract = True
+
+    @property
+    def amount_due(self) -> Decimal:
+        return self.total_amount - self.returned_amount - self.amount_paid
+
+    @property
+    def payment_status(self) -> str:
+        if self.returned_amount and self.amount_due <= ZERO:
+            return "paid"
+        if self.amount_paid <= ZERO:
+            return "unpaid"
+        return "paid" if self.amount_due <= ZERO else "partially_paid"
+
+
+class PricedDocumentLine(models.Model):
+    """The money of a line: line_total = quantity x price - its own discount - its share of the invoice's."""
 
     discount_percent = models.DecimalField(
         _("نسبة الخصم"),
@@ -159,12 +166,6 @@ class PricedLine(models.Model):
         help_text=_("Empty: the company was not registered for VAT."),
     )
     tax_rate = models.DecimalField(_("نسبة الضريبة"), max_digits=5, decimal_places=2, default=ZERO, editable=False)
-    returned_quantity = models.DecimalField(
-        _("الكمية المرتجعة"), max_digits=10, decimal_places=2, default=ZERO, editable=False
-    )
-    returned_net = models.DecimalField(
-        _("قيمة المرتجع قبل الضريبة"), max_digits=12, decimal_places=2, default=ZERO, editable=False
-    )
 
     class Meta:
         abstract = True
@@ -191,6 +192,20 @@ class PricedLine(models.Model):
     def price(self):
         self.set_tax()
         self.line_total = self.value_after_own_discount - (self.discount_share or ZERO)
+
+
+class PricedLine(PricedDocumentLine):
+    """The money of an invoice line, which can also be returned."""
+
+    returned_quantity = models.DecimalField(
+        _("الكمية المرتجعة"), max_digits=10, decimal_places=2, default=ZERO, editable=False
+    )
+    returned_net = models.DecimalField(
+        _("قيمة المرتجع قبل الضريبة"), max_digits=12, decimal_places=2, default=ZERO, editable=False
+    )
+
+    class Meta:
+        abstract = True
 
 
 # Sales or purchases as a measure, for a query: without VAT, after discounts and returns. A return counts on the day of

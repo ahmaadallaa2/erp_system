@@ -41,6 +41,7 @@ Sign-in and the Sales list need the backend running, `http://localhost:5173` all
 | `/partners/:id/statement` | Statement of a customer or a supplier, and its print sheet | Backend | `src/pages/statement/` |
 | `/ageing` | Unpaid invoices by partner and age | Backend | `src/pages/statement/AgeingPage.tsx` |
 | `/vat` | The figures of the VAT return | Backend | `src/pages/vat/` |
+| `/orders`, `/orders/new`, `/orders/:id`, `/orders/:id/edit` | Quotations (`?kind=sales`) and purchase orders (`?kind=purchases`), and making their invoices | Backend | `src/pages/orders/` |
 | `/returns`, `/returns/new`, `/returns/:id` | Returns of sales and of purchases, opened from the invoice | Backend | `src/pages/returns/` |
 | `/e-invoices` | What was issued to ZATCA, what waits and what was refused | Backend | `src/pages/zatca/` |
 | `/closing` | The day up to which the books are closed | Backend | `src/pages/closing/` |

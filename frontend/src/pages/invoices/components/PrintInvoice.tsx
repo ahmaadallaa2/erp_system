@@ -37,11 +37,18 @@ export async function loadPrintData(session: Session, invoice: { branch: { id: s
   return { company: context.company?.name ?? "", details, branch: branches.find((b) => b.id === invoice.branch.id) ?? null, party };
 }
 
+/** A quotation or a purchase order prints as an invoice does, with its own title and its last day. */
+export interface OrderSheet {
+  title: string;
+  draft: boolean;
+  until: { label: string; text: string } | null;
+}
+
 /**
  * The invoice on A4, in the page language. It is on the page only while printing (print.css hides the rest), and calls
  * the browser's print dialog as soon as it is there.
  */
-export function PrintInvoice({ kind, invoice, data, onDone }: { kind: InvoiceKind; invoice: InvoiceDetail; data: PrintData; onDone: () => void }) {
+export function PrintInvoice({ kind, invoice, data, order, onDone }: { kind: InvoiceKind; invoice: InvoiceDetail; data: PrintData; order?: OrderSheet; onDone: () => void }) {
   const { t, lang } = useI18n();
   const { company, details, branch, party } = data;
 
@@ -64,10 +71,11 @@ export function PrintInvoice({ kind, invoice, data, onDone }: { kind: InvoiceKin
           {line(t("partners.cr"), details?.commercial_record, true)}
         </div>
         <div className="sheet-head__no">
-          <h2>{t(taxed && kind === "sales" ? (party?.tax_number || party?.commercial_record ? "vat.invoice" : "vat.invoice.simplified") : `print.${kind}`)}</h2>
+          <h2>{order?.title ?? t(taxed && kind === "sales" ? (party?.tax_number || party?.commercial_record ? "vat.invoice" : "vat.invoice.simplified") : `print.${kind}`)}</h2>
           <p className="sheet-no"><span className="num">{invoice.number}</span></p>
           <p>{isoDateText(invoice.date, lang)}</p>
-          {invoice.status !== "posted" && <p className="sheet-flag">{t(invoice.status === "draft" ? "print.draft" : "status.cancelled")}</p>}
+          {order?.until && <p>{order.until.label}: {order.until.text}</p>}
+          {(order ? order.draft : invoice.status !== "posted") && <p className="sheet-flag">{t(invoice.status === "draft" ? "print.draft" : "status.cancelled")}</p>}
         </div>
       </header>
 

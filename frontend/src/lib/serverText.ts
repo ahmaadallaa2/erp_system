@@ -82,6 +82,8 @@ const KNOWN: [RegExp, string][] = [
   [/^'(.+)' has no VAT, and the invoice must say why/, "srv.zatca.reason"],
   [/^This invoice was issued to ZATCA/, "srv.zatca.cancel"],
   [/^ZATCA could not be reached/, "srv.zatca.down"],
+  [/^An invoice was made from this document/, "srv.ord.invoiced"],
+  [/^Only (.+) of '(.+)' is left/, "srv.ord.left"],
   // Payments
   [/^The refund is more than the balance that can be refunded \(([\d.]+)\)/, "srv.refund"],
   [/^رصيد الحساب المالي \(([-\d.]+)\) لا يكفي لصرف المبلغ المطلوب \(([\d.]+)\)/, "srv.cash"],

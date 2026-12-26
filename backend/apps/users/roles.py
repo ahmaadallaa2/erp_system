@@ -100,6 +100,22 @@ ROLE_ACTIONS = {
     "zatca.unit.manage": {ROLE_COMPANY_ADMIN},
     "zatca.document.view": {ROLE_COMPANY_ADMIN, ROLE_SALES_MANAGER, ROLE_ACCOUNTANT, ROLE_ACCOUNTING_MANAGER, ROLE_AUDITOR},
     "zatca.document.send": {ROLE_COMPANY_ADMIN, ROLE_SALES_MANAGER, ROLE_ACCOUNTANT, ROLE_ACCOUNTING_MANAGER},
+    # Quotations and purchase orders. A sales user sends their own quotation; a purchase order needs a manager.
+    "sales.order.view": {ROLE_COMPANY_ADMIN, ROLE_BRANCH_MANAGER, ROLE_SALES_USER, ROLE_SALES_MANAGER, ROLE_AUDITOR},
+    "sales.order.create": {ROLE_COMPANY_ADMIN, ROLE_SALES_USER, ROLE_SALES_MANAGER},
+    "sales.order.approve": {ROLE_COMPANY_ADMIN, ROLE_SALES_USER, ROLE_SALES_MANAGER},
+    "purchases.order.view": {
+        ROLE_COMPANY_ADMIN,
+        ROLE_BRANCH_MANAGER,
+        ROLE_PURCHASE_USER,
+        ROLE_PURCHASE_MANAGER,
+        ROLE_INVENTORY_MANAGER,
+        ROLE_ACCOUNTANT,
+        ROLE_ACCOUNTING_MANAGER,
+        ROLE_AUDITOR,
+    },
+    "purchases.order.create": {ROLE_COMPANY_ADMIN, ROLE_PURCHASE_USER, ROLE_PURCHASE_MANAGER},
+    "purchases.order.approve": {ROLE_COMPANY_ADMIN, ROLE_PURCHASE_MANAGER},
     # Returns: whoever writes invoices writes their returns, and whoever posts invoices posts them.
     "sales.return.view": {
         ROLE_COMPANY_ADMIN,
