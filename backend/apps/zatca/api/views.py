@@ -140,7 +140,7 @@ class EInvoiceViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, viewsets
     @extend_schema(summary="Send everything that waits", tags=TAGS, request=None)
     @action(detail=False, methods=["post"], url_path="send-waiting")
     def send_waiting(self, request):
-        return Response(services.send_waiting(request.user.company))
+        return Response(services.send_waiting(request.user.company, seconds=90))
 
 
 class QrAPIView(APIView):

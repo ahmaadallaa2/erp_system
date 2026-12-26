@@ -40,4 +40,4 @@ The XML can also be checked with the SDK of ZATCA: download it from the page of 
 - If `SECRET_KEY` changes and `ZATCA_ENCRYPTION_KEY` is not set, the company has to be linked again.
 - Something has to run `zatca_send` every few minutes on the server. Without it a simplified invoice can miss the 24 hours.
 - The date on the document is the date of the invoice. An invoice posted with an old date is sent with that date, and ZATCA may warn about it.
-- The final XML of a cleared invoice, with the stamp of ZATCA, is kept in `cleared_xml`.
+- The final XML of a cleared invoice, with the stamp of ZATCA, is kept in `cleared_xml`, and its QR code replaces ours. So a tax invoice to a business is printed after it is accepted.
