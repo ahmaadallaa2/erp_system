@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import { Link, useSearchParams } from "react-router";
 import { useI18n } from "../../lib/i18n";
+import { useTitle } from "../../lib/useTitle";
 import { can } from "../../lib/access";
 import type { Session } from "../../lib/session";
 import { errorText } from "../../lib/serverText";
@@ -73,9 +74,7 @@ export function InvoiceListPage({ session, ns, icon }: { session: Session; ns: I
   const loadLines = useCallback((id: string) => loadInvoiceLines(ns, id, access), [ns, access]);
   const afterRetry = useRef(false);
 
-  useEffect(() => {
-    document.title = t(`${ns}page.title`) + " · Wethaq";
-  }, [t]);
+  useTitle(t(`${ns}page.title`));
 
   // Other parameters (the development ?preview=) are kept. When the address changes from outside (Back, Forward, a
   // link), the state follows it.

@@ -22,7 +22,7 @@ export function SettingsPage({ session }: { session: Session }) {
   if (!section) return <Navigate to={"/settings/" + sections[0]} replace />;
 
   return (
-    <PageShell session={session} active="settings" title={t("nav.settings")}>
+    <PageShell session={session} active="settings" title={t("nav.settings")} tabTitle={t("settings.tab." + section)}>
       <p className="sales-intro__sub">{t("settings.sub")}</p>
       <div className="sales-tabs sales-tabs--first">
         <TabList id="settings" label={t("nav.settings")} tabs={sections.map((id) => ({ id, label: t("settings.tab." + id) }))} value={section} onChange={(id) => navigate("/settings/" + id, { replace: true })} />

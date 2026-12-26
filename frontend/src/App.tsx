@@ -1,5 +1,6 @@
 import { Fragment, useEffect, useState, type ReactNode } from "react";
-import { createBrowserRouter, createRoutesFromElements, Navigate, Outlet, Route, RouterProvider, useParams } from "react-router";
+import { createBrowserRouter, createRoutesFromElements, Navigate, Outlet, Route, useParams } from "react-router";
+import { RouterProvider } from "react-router/dom"; // the one that can draw a page at once, for the way from the login page
 import { NoAccessPage } from "./components/NoAccessPage";
 import { ToastProvider } from "./components/ui/Toast";
 import { canOpen, hasNoCompany } from "./lib/access";
@@ -84,6 +85,12 @@ function Home() {
   return visitor ? <Navigate to="/welcome" replace /> : page("dashboard", (s) => <DashboardPage session={s} />);
 }
 
+/** An address that has no page: an old link, or one with a mistake. A visitor starts at the front door. */
+function Unknown() {
+  const session = useSession();
+  return session?.access ? <NoAccessPage session={session} /> : <Navigate to="/" replace />;
+}
+
 /** The app's routes. Each page lives in its own folder under src/pages/. */
 const router = createBrowserRouter(
   createRoutesFromElements(
@@ -123,7 +130,7 @@ const router = createBrowserRouter(
       <Route path="/accounts" element={page("accounts", (s) => <AccountsPage session={s} />)} />
       <Route path="/profile" element={page("profile", (s) => <ProfilePage session={s} />)} />
       <Route path="/settings/:section?" element={page("settings", (s) => <SettingsPage session={s} />)} />
-      <Route path="*" element={<Navigate to="/" replace />} />
+      <Route path="*" element={<Unknown />} />
     </Route>
   )
 );

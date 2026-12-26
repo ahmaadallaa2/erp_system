@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Navigate, useNavigate } from "react-router";
 import { useI18n } from "../../lib/i18n";
+import { useTitle } from "../../lib/useTitle";
 import { LoginError, login, type LoginFailure } from "../../lib/auth";
 import { getSession, saveSession } from "../../lib/session";
 import { arrive } from "../../lib/arrival";
@@ -29,9 +30,7 @@ export function LoginPage() {
   const [passwordError, setPasswordError] = useState("");
   const [failure, setFailure] = useState<LoginFailure | null>(null);
 
-  useEffect(() => {
-    document.title = t("login.heading") + " · Wethaq";
-  }, [t]);
+  useTitle(t("login.heading"));
 
   // Waves run over the field while the server answers. They add no time to it.
   useEffect(() => {

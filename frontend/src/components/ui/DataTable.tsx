@@ -124,7 +124,7 @@ export function DataTable<T>(p: Props<T>) {
                   {p.columns.map((c, i) => {
                     const text = c.text?.(row);
                     const props = { className: cls(c, i), dir: text ? "auto" : undefined, title: text, "data-label": c.header };
-                    return i === 0 ? <th key={c.key} scope="row" {...props}>{c.cell(row)}</th> : <td key={c.key} {...props}>{c.cell(row)}</td>;
+                    return i === 0 ? <th key={c.key} scope="row" {...props}>{c.cell(row)}</th> : <td key={c.key} {...props}>{text ? <span className="cell-text">{c.cell(row)}</span> : c.cell(row)}</td>;
                   })}
                   {p.actions && <td className="cell-action">{p.actions(row)}</td>}
                 </tr>

@@ -11,12 +11,12 @@ import { ErrorState, LoadingCard } from "../../components/ui/states";
 import { useToast } from "../../components/ui/Toast";
 import { can, seesWholeCompany } from "../../lib/access";
 import { api } from "../../lib/api";
-import { today } from "../../lib/dates";
 import { decimalText, inputText, isDecimal, toCents } from "../../lib/decimal";
 import { currencyLabel } from "../../lib/format";
 import { useI18n } from "../../lib/i18n";
 import { refList, type Account } from "../../lib/refData";
 import type { Session } from "../../lib/session";
+import { serverDay } from "../dashboard/viewsApi";
 import { useRemote } from "../../lib/useRemote";
 import { loadInvoice, type InvoiceDetail } from "../invoices/lib/invoice";
 import { SETTLES, type Payment, type PaymentType } from "./payment";
@@ -98,7 +98,7 @@ function PaymentForm({ session, type, start, places }: { session: Session; type:
       payment_method: payment?.payment_method ?? ("cash" as "cash" | "bank"),
       account: payment?.account ?? accountFor("cash"),
       amount: inputText(payment?.amount ?? invoice?.due),
-      date: payment?.date ?? today(),
+      date: payment?.date ?? serverDay(),
       reference: payment?.reference ?? "",
       notes: payment?.notes ?? "",
     },
