@@ -101,12 +101,12 @@ frontend/
 
 ## Welcome and login pages
 
-`src/pages/welcome/` and `src/pages/login/`, the only pages with 3D ([ADR-0005](../docs/adr/0005-welcome-page-3d.md)). They are two pages beside one scene: `PublicStage` is their layout route, so the scene stays while a visitor goes from one to the other. On the welcome page three sections scroll over a scene that stays in the window: the mark locks and the columns form وثاق, the columns become a bar chart, and the word comes back beside the names of the modules.
+`src/pages/welcome/` and `src/pages/login/`, the only pages with 3D ([ADR-0005](../docs/adr/0005-welcome-page-3d.md)). They are two pages beside one scene: `PublicStage` is their layout route, so the scene stays while a visitor goes from one to the other. On the welcome page four sections scroll over a scene that stays in the window: the mark locks and the columns form وثاق, the columns become a bar chart, then three options for one budget of which one is taken, and the word comes back beside the names of the modules.
 
 | File | Holds |
 |---|---|
 | `PublicStage.tsx`, `stage.css` | What both pages share: the bar, the ink ground, the canvas. Opens the WebGL2 context once a page is there, then fetches the scene. The only file that knows both React and the scene. A page joins with `useStage` |
-| `WelcomePage.tsx`, `welcome.css` | The text of the welcome page, as HTML. `data-shape` of a section (`word` or `chart`) says what the columns show beside it |
+| `WelcomePage.tsx`, `welcome.css` | The text of the welcome page, as HTML. `data-shape` of a section (`word`, `chart` or `options`) says what the columns show beside it |
 | `scene/index.ts` | `mountScene`: camera, loop, sizes, and what stops it |
 | `scene/chapters.ts` | Reads where the page is between the sections. Scrolling stays the browser's own |
 | `scene/field.ts` | The columns. Their heights are computed in the vertex shader |

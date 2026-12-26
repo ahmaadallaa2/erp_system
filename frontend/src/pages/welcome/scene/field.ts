@@ -25,7 +25,8 @@ const VERTEX = /* glsl */ `
   uniform vec2 uWaveFrom;
   uniform sampler2D uWord;
   uniform vec2 uWordSize;
-  uniform float uChart;
+  uniform float uRaised;
+  uniform float uOptions;
   uniform float uWave;
   uniform float uGrow;
   uniform float uSide;
@@ -41,12 +42,23 @@ const VERTEX = /* glsl */ `
   varying float vCrest;
   varying float vBar;
   varying float vAnswer;
+  varying float vLeft;
 
   const float GAP = 0.07;
 
   /* An example of a chart and not a figure: no numbers belong to these bars. Each is four columns wide, with two between. */
   const float BARS[7] = float[7](0.40, 0.54, 0.47, 0.66, 0.59, 0.80, 1.0);
   const float TALLEST = 24.0;
+
+  /*
+   * Three ways to spend one budget: nine products each, a tower for the quantity of each. No numbers belong to them
+   * either, but each option adds up to the same 4.0. The far row comes first, so nothing tall hides what is behind it.
+   */
+  const float OPTIONS[27] = float[27](
+    0.95, 0.50, 0.70,  0.35, 0.60, 0.25,  0.15, 0.30, 0.20,
+    0.60, 1.00, 0.75,  0.50, 0.30, 0.40,  0.20, 0.10, 0.15,
+    0.45, 0.65, 0.90,  0.70, 0.20, 0.45,  0.30, 0.25, 0.10);
+  const float FULLEST = 18.0;
 
   float letterAt(vec2 p) {
     ivec2 c = ivec2(floor(p + uWordSize * 0.5));
@@ -66,7 +78,28 @@ const VERTEX = /* glsl */ `
     return x - i * 6.0 < 4.0 ? int(i) : -1;
   }
 
-  /* x: height, y: how far the column has become part of the word, z: the crest of the wave over it, w: how far it is a bar */
+  /* Which tower of which option a column belongs to, as option * 9 + row * 3 + column; -1 for none. */
+  int towerAt(vec2 p) {
+    float x = p.x * uSide + 23.0; /* halves, so no rounding at the edge of a tower */
+    float z = p.y + 6.5;
+    if (x < 0.0 || x > 45.0 || z < 0.0 || z > 11.0) return -1;
+    float option = floor(x / 17.0);
+    x -= option * 17.0;
+    if (x > 11.0 || mod(x, 4.0) > 3.0 || mod(z, 4.0) > 3.0) return -1;
+    return int(option) * 9 + int(z / 4.0) * 3 + int(x / 4.0);
+  }
+
+  /* A change runs through the columns in the direction of the text. */
+  float turnAt(vec2 p, float amount) {
+    return smoothstep(0.0, 1.0, amount * 1.7 - 0.7 * clamp(p.x * uSide / 48.0 + 0.5, 0.0, 1.0));
+  }
+
+  /* One option is taken when all three stand; the other two step back. */
+  float chosen() {
+    return smoothstep(0.72, 1.0, uOptions);
+  }
+
+  /* x: height, y: how far the column has become part of the word, z: the crest of the wave over it, w: how far it is a bar or a tower */
   vec4 columnAt(vec2 p) {
     float letter = letterAt(p);
     float swell = sin(p.x * 0.21 + uTime * 0.55) * sin(p.y * 0.27 - uTime * 0.42) + 0.5 * sin((p.x + p.y) * 0.13 - uTime * 0.33);
@@ -82,13 +115,16 @@ const VERTEX = /* glsl */ `
     /* uneven like stone, and lower around the word, so nothing beside it competes */
     float aside = smoothstep(0.75, 1.5, length(p / vec2(24.0, 13.0)));
     float calm = 0.55 + 0.22 * swell + (0.25 + 1.35 * aside) * chance(p) * chance(p.yx + 3.1);
-    /* From the word to the chart and back: the change runs through the columns in the direction of the text. */
-    float turn = smoothstep(0.0, 1.0, uChart * 1.7 - 0.7 * clamp(p.x * uSide / 48.0 + 0.5, 0.0, 1.0));
+    float turn = turnAt(p, uRaised);
+    float other = turnAt(p, uOptions);
     float risen = letter * rise * (1.0 - turn);
     int i = barAt(p);
-    float bar = i < 0 ? 0.0 : turn;
+    int t = towerAt(p);
+    float bar = turn * mix(i < 0 ? 0.0 : 1.0, t < 0 ? 0.0 : 1.0, other);
     float height = mix(calm, ${WORD_HEIGHT.toFixed(1)}, risen) + crest * (4.2 - 2.2 * letter);
-    if (i >= 0) height = mix(height, 0.6 + TALLEST * BARS[i] * uGrow, turn);
+    float asBar = i < 0 ? height : 0.6 + TALLEST * BARS[i] * uGrow;
+    float asTower = t < 0 ? height : 0.6 + FULLEST * OPTIONS[t] * uGrow * (t / 9 == 1 ? 1.0 + 0.12 * chosen() : 1.0 - 0.3 * chosen());
+    height = mix(height, mix(asBar, asTower, other), turn);
     return vec4(max(0.05, height), risen, crest, bar);
   }
 
@@ -102,7 +138,10 @@ const VERTEX = /* glsl */ `
     vLetter = me.y;
     vCrest = me.z;
     vBar = me.w;
-    vAnswer = barAt(p) == 6 ? 1.0 : 0.0;
+    float other = turnAt(p, uOptions);
+    int tower = towerAt(p);
+    vAnswer = mix(barAt(p) == 6 ? 1.0 : 0.0, tower >= 0 && tower / 9 == 1 ? chosen() : 0.0, other);
+    vLeft = tower >= 0 && tower / 9 != 1 ? chosen() * other : 0.0;
     vPlace = p;
     vNormalW = normal;
     vOnTop = position.xz;
@@ -139,6 +178,7 @@ const FRAGMENT = /* glsl */ `
   varying float vCrest;
   varying float vBar;
   varying float vAnswer;
+  varying float vLeft;
 
   /* how much a taller neighbour darkens this point of the top; near is 1 at the shared edge */
   float shade(float neighbour, float near) {
@@ -152,7 +192,8 @@ const FRAGMENT = /* glsl */ `
     float lamp = uLampPower * max(dot(vNormalW, toLamp / lampDistance), 0.0) * 260.0 / (120.0 + lampDistance * lampDistance);
 
     vec3 stone = mix(uInk, uNavy, 0.42);
-    vec3 bar = mix(uGreen, uGold, vAnswer); /* the last bar is the answer */
+    /* the last bar is the answer, the option in the middle the one that is taken */
+    vec3 bar = mix(mix(uGreen, uGold, vAnswer), stone, 0.68 * vLeft);
     vec3 color;
     if (vNormalW.y > 0.5) {
       vec2 e = vOnTop + 0.5;
@@ -212,7 +253,8 @@ export function createField(colors: SceneColors, waveFrom: Vector2, waveSpeed: n
     uWaveFrom: { value: waveFrom },
     uWord: { value: texture },
     uWordSize: { value: new Vector2(word.cols, word.rows) },
-    uChart: { value: 0 },
+    uRaised: { value: 0 },
+    uOptions: { value: 0 },
     uWave: { value: -1 },
     uGrow: { value: 1 },
     uSide: { value: 1 },
@@ -240,9 +282,10 @@ export function createField(colors: SceneColors, waveFrom: Vector2, waveSpeed: n
     wave(since: number) {
       uniforms.uWave.value = since;
     },
-    /** `amount` 0 is the word and 1 the chart; `grown` is the height of the bars; `rtl` puts the first bar on the right. */
-    chart(amount: number, grown: number, rtl: boolean) {
-      uniforms.uChart.value = amount;
+    /** `raised` and `options` as in Pose; `grown` is the height of what stands; `rtl` puts the first bar on the right. */
+    shape(raised: number, options: number, grown: number, rtl: boolean) {
+      uniforms.uRaised.value = raised;
+      uniforms.uOptions.value = options;
       uniforms.uGrow.value = grown;
       uniforms.uSide.value = rtl ? -1 : 1;
     },

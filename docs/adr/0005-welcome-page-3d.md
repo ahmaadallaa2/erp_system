@@ -7,7 +7,7 @@ Related: `frontend/src/pages/welcome/` · [ADR-0002](0002-chart-library.md) (cha
 
 ## Context
 
-- `/welcome` is a public page that has to explain Wethaq in under a minute and be remembered. Its picture is our own mark in three pieces that lock, over a field of almost 10,000 columns that rise into the word وثاق, become a bar chart while the visitor scrolls, and return to the word.
+- `/welcome` is a public page that has to explain Wethaq in under a minute and be remembered. Its picture is our own mark in three pieces that lock, over a field of almost 10,000 columns that rise into the word وثاق, become a bar chart and then three options for a purchase while the visitor scrolls, and return to the word.
 - The working pages of the ERP must stay fast. The main chunk is 228 kB gzip and may grow by 3 kB at most; the welcome page and its 3D code may take 180 kB together.
 - The scene is one fixed camera, one instanced mesh, three small meshes and two shaders. Nothing in it is clicked or dragged.
 
@@ -23,7 +23,7 @@ Related: `frontend/src/pages/welcome/` · [ADR-0002](0002-chart-library.md) (cha
 1. **Plain `three`, pinned to an exact version** (0.188.0, with the same `@types/three`), because three changes its API in minor releases. No React Three Fiber, GSAP or scroll library.
 2. **Only the public pages, `/welcome` and `/login`, may load it.** The scene is a lazy chunk, fetched after the text is on the page and the browser has given a WebGL2 context. No page behind sign-in imports from `src/pages/welcome/scene/`. (Until 2026-12-26 only `/welcome`; the leader added `/login`, so that signing in does not leave the place the visitor is in. The two pages are routes of one layout, `PublicStage`, and share one canvas.)
 3. **The scene is behind one function**, `mountScene(canvas, gl, options)`. It returns a handle: another page is shown, the page waits, dispose. React knows nothing about three, and three knows nothing about React.
-4. **The field is one instanced draw, and the vertex shader computes the heights** from `gl_InstanceID`, the time and a small texture that holds the word. JavaScript sends it a few numbers per frame. The chart is a second height function in the same shader, so the change from the word to the chart is one number, taken from the scroll position.
+4. **The field is one instanced draw, and the vertex shader computes the heights** from `gl_InstanceID`, the time and a small texture that holds the word. JavaScript sends it a few numbers per frame. The chart and the options are two more height functions in the same shader, so a change of shape is two numbers taken from the scroll position: how far a shape stands instead of the word, and which of the two it is.
 5. **The word and the mark are generated from our SVG files** when the page opens. Letters are sampled at a third of a stroke. Dots are smaller than a stroke and would sample to ragged shapes, so they take two by two whole columns.
 6. **Without 3D the page is complete.** All text is HTML. With no WebGL2 or a lost context the logo stands in place of the scene; with `prefers-reduced-motion` one still frame is drawn for each section.
 7. **Scrolling stays native.** The scene reads `scrollY` and never listens to the wheel or to a touch.
