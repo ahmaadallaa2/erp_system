@@ -1,7 +1,9 @@
 """Figures of the dashboards. Every query is limited to the user's company and branch."""
 
+from datetime import date
 from decimal import Decimal
 
+from django.conf import settings
 from django.db.models import Count, F, Q, Sum
 from django.utils import timezone
 
@@ -129,13 +131,19 @@ def _payments_section(user, month_start, today):
     }
 
 
+def dashboard_today():
+    """Today, or the fixed day of a server that shows a frozen dataset, as for Ask Wethaq."""
+    fixed = settings.ANALYTICS_FIXED_TODAY
+    return date.fromisoformat(fixed) if fixed else timezone.localdate()
+
+
 def role_dashboard(user, today=None):
     """The sections the user may read; a section without permission is None.
 
     The section follows the view action of its records, so the dashboard never
     shows a figure of a list the user cannot open.
     """
-    today = today or timezone.localdate()
+    today = today or dashboard_today()
     month_start = today.replace(day=1)
 
     def section(action, build, *args):
