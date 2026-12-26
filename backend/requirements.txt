@@ -10,10 +10,11 @@ gunicorn==23.0.0
 langchain>=0.3,<1.0
 langchain-community>=0.3,<1.0
 langchain-ollama>=0.2,<1.0
-ollama>=0.4,<1.0
+ollama==0.6.5
 pillow==12.1.0
 psycopg2-binary==2.9.11
 PyJWT==2.11.0
+pydantic==2.14.4
 pypdf>=5.0,<7.0
 python-docx>=1.1,<2.0
 python-dotenv==1.2.1

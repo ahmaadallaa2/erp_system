@@ -17,6 +17,7 @@ permission code. The interactive version is at `/api/docs/` (Swagger) and
 - [Purchases](#purchases)
 - [Accounting](#accounting)
 - [AI Assistant](#ai-assistant)
+- [Analytics (Ask Wethaq)](#analytics-ask-wethaq)
 - [System endpoints](#system-endpoints)
 
 ---
@@ -657,6 +658,21 @@ Document Q&A over uploaded PDF/DOCX files. Any company user; documents are compa
 | POST | `/api/ai-assistant/documents/{id}/ask/` | Question answering. Body `{"question": "...", "top_k": 5}` → `{answer, citations: [{chunk_id, chunk_index, page_number, text, score}]}`. |
 
 Document fields: `id`, `company`, `uploaded_by`, `file` (URL), `original_filename`, `file_type`, `file_size`, `status` (`uploaded`, `processing`, `ready`, `failed`), `notes`, `chunks_count`, `created_at`, `updated_at`.
+
+---
+
+## Analytics (Ask Wethaq)
+
+Questions about the ERP data in Arabic or English, answered by read-only tools. The caller's company, branch and roles decide what a tool may read. Fields of the reply: `frontend/docs/ask-api-contract.md`; status codes and `reason_code`: `docs/04-design/architecture.md` §8.
+
+| Method | Path | Role | Description |
+| --- | --- | --- | --- |
+| POST | `/api/analytics/ask/` | AIUser | Body `{"question": "...", "conversation_id"?, "candidate_id"?}`. 200 with an `outcome`: `answered`, `clarification`, `refused`, `not_available` or `failed`. Can take up to 120 s |
+| GET | `/api/analytics/conversations/` | AIUser | The caller's own conversations, in pages: `{id, title, turn_count, created_at}` |
+| GET | `/api/analytics/conversations/{id}/` | AIUser (owner) | The turns, each as `ask/` replied |
+| GET | `/api/analytics/tools/` | AIUser | Names, descriptions and parameters of the tools |
+| GET | `/api/analytics/traces/` | AIAdmin | Questions of the company, in pages. Filters: `outcome`, `user`, `start_date`, `end_date` |
+| GET | `/api/analytics/traces/{id}/` | AIAdmin | One question with the plans of the model, tool calls, facts and timings |
 
 ---
 

@@ -143,6 +143,7 @@ INSTALLED_APPS = [
     'apps.accounting',
     'apps.sales',
     'apps.ai_assistant',
+    'apps.analytics_agent',
 
     # Evaluation tooling (synthetic data generator, later the harness; OI-03)
     'evaluation',
@@ -286,6 +287,7 @@ REST_FRAMEWORK = {
     ),
     "DEFAULT_THROTTLE_RATES": {
         "auth": os.getenv("AUTH_THROTTLE_RATE", "10/minute"),
+        "analytics_ask": os.getenv("ANALYTICS_THROTTLE_RATE", "20/minute"),
     },
     # Number of trusted reverse proxies in front of Django. 0 ignores
     # X-Forwarded-For so clients cannot spoof their IP to dodge throttling.
@@ -333,6 +335,23 @@ SIMPLE_JWT = {
 }
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
+# -----------------------------------------------------------------------------
+# Analytics agent (docs/04-design/architecture.md, section 13)
+# -----------------------------------------------------------------------------
+OLLAMA_HOST = os.getenv('OLLAMA_HOST', 'http://ollama:11434')
+ANALYTICS_MODEL = os.getenv('ANALYTICS_MODEL', 'qwen3:8b')
+ANALYTICS_MODEL_DIGEST = os.getenv('ANALYTICS_MODEL_DIGEST', '')
+ANALYTICS_SEED = env_int('ANALYTICS_SEED', default=42)
+ANALYTICS_NUM_CTX = env_int('ANALYTICS_NUM_CTX', default=8192)
+ANALYTICS_DEFAULT_TIMEZONE = os.getenv('ANALYTICS_DEFAULT_TIMEZONE', 'Asia/Riyadh')
+# "Today" of the agent for a frozen dataset, for example 2026-11-15 for wethaq-syn-v1. Empty: the real day.
+ANALYTICS_FIXED_TODAY = os.getenv('ANALYTICS_FIXED_TODAY', '')
+ANALYTICS_MAX_TOOL_CALLS = env_int('ANALYTICS_MAX_TOOL_CALLS', default=3)
+ANALYTICS_TOOL_TIMEOUT_S = env_int('ANALYTICS_TOOL_TIMEOUT_S', default=10)
+ANALYTICS_LLM_TIMEOUT_S = env_int('ANALYTICS_LLM_TIMEOUT_S', default=60)
+ANALYTICS_QUESTION_TIMEOUT_S = env_int('ANALYTICS_QUESTION_TIMEOUT_S', default=120)
+ANALYTICS_CONTEXT_TURNS = env_int('ANALYTICS_CONTEXT_TURNS', default=5)
 
 # Django's default LOGGING drops request errors when DEBUG=False unless ADMINS
 # email is configured; send them to stdout so the platform log captures them.

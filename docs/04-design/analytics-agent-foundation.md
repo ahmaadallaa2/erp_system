@@ -3,10 +3,10 @@
 | | |
 | --- | --- |
 | Document | AI-S1 design: foundation of the `analytics_agent` app |
-| Version | 0.1 |
-| Date | 2026-12-23 |
+| Version | 1.0 |
+| Date | 2026-12-25 |
 | Owner | Ahmed Alaa Mahmoud Abdeldayem (Team Leader) |
-| Status | **Draft, for approval.** No code is written before the decisions in §2 are taken |
+| Status | **Approved and built.** The leader delegated the decisions on 2026-12-25; OI-20 to OI-24 were taken as recommended. §12.1 lists what the code does differently |
 | Inputs | [Architecture v0.2](architecture.md) · [SRS v1.0](../02-requirements/srs.md) · [Tool catalog v0.2](../02-requirements/tool-catalog.md) · [ADR-0001](../adr/0001-local-llm-model.md) · [ADR-0003](../adr/0003-structured-output.md) · [ADR-0004](../adr/0004-trace-storage.md) · [Generator spec](synthetic-data-generator.md) |
 | Verified against | `main` at `7821259` (2026-12-23), PostgreSQL 16, Django 6.0.2, Pydantic 2.14, dataset `wethaq-syn-v1` |
 
@@ -494,6 +494,27 @@ A proposal, to be expanded into the implementation plan after approval. Each ste
 
 The contract test (OI-30 and the union question) can be run on the server at any time before PR 6 and is worth doing early, because it is the only remaining unknown.
 
+### 12.1 As built (2026-12-25)
+
+The app went further than this first slice: all 13 tools of the catalog, the explanation, the charts and the API are in one pull request. Differences from the text above:
+
+| Topic | Built |
+| --- | --- |
+| Permissions | Every tool asks for the ERP's own view action of its data (tool catalog v0.3). API reading follows the role table since 2026-12-24, so "any company user" would have let a user ask for figures whose list is closed to them |
+| `as_of`, `period` | `open_receivables`, `open_payables` and `balance_sheet` take `as_of` as a period and use its last day, never later than today. `trial_balance` may have no period. The other tools with dates require one |
+| Named branch (OI-21) | A branch name in an entity parameter is turned into `group_by = branch` by the validator. The answer starts with the figure of the named branch. A user of one branch who names another is told that only the own branch is shown |
+| Invented period | When neither the question nor the conversation has a word for a time, a period in the plan is dropped and the user is asked. In the plan trial the model did not invent one; this is the guard for when it does |
+| Profit per product, future | The validator answers `not_available` when the question asks for them and the plan is a sales tool. The model made this mistake once in the trial (en08) |
+| Chosen candidate | Its id replaces the open reference in the stored plan, and the plan runs without asking the model again. Only candidates of the turn before are accepted |
+| Comparison | A total comes with the period before it: a finished period with the whole one before, a running one with the same days. Nothing to compare with means no percentage, not 0% |
+| Ledger without account and partner | At most 31 days; otherwise a question back (`too_broad`) |
+| Tables | The text of an answer that is a table is always the server's own. Notes and "shows 5 of 147" are added by the server to every text |
+| Cloud client | Not written. There is no code that could send data outside; `ANALYTICS_ALLOW_CLOUD` is no longer a setting |
+
+**Checked** on the frozen dataset with `manage.py verify_tools`: 138,991 figures for 7 scopes of both companies (36 months and 12 random ranges each), none different from the ground truth. The slowest call was `product_movements` over several years, 1.9 s.
+
+**Not checked yet:** the prompt with 13 tools on the real model. The trial had 4 tools. Run `manage.py check_llm_contract` on the server.
+
 ---
 
 ## 13. Risks
@@ -512,3 +533,4 @@ The contract test (OI-30 and the union question) can be run on the server at any
 | Version | Date | Changes |
 | --- | --- | --- |
 | 0.1 | 2026-12-23 | First draft for approval |
+| 1.0 | 2026-12-25 | OI-20 to OI-24 decided as recommended; built; §12.1 records the differences |

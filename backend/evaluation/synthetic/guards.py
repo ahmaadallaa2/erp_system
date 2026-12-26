@@ -10,6 +10,7 @@ Real deployments never set the flag.
 import os
 
 from django.core.management import call_command
+from django.db import connection
 
 from apps.core.models.company import Company
 
@@ -60,8 +61,15 @@ def prepare_database(*, reset: bool, confirm_wipe: bool) -> None:
         raise GuardError("--reset deletes every row in the database; add --confirm-wipe to confirm.")
 
     if reset:
-        # flush re-emits post_migrate, which recreates the ERP role groups.
-        call_command("flush", interactive=False, verbosity=0)
+        # flush re-emits post_migrate, which recreates the ERP role groups. The traces of the analytics agent are
+        # append-only; --reset with --confirm-wipe is the decision to lose them with the rest (ADR-0004).
+        with connection.cursor() as cursor:
+            cursor.execute("SET wethaq.allow_trace_purge = 'on'")
+        try:
+            call_command("flush", interactive=False, verbosity=0)
+        finally:
+            with connection.cursor() as cursor:
+                cursor.execute("RESET wethaq.allow_trace_purge")
 
     if database_has_companies():
         raise GuardError(

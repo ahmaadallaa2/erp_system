@@ -3,8 +3,8 @@
 | | |
 | --- | --- |
 | Document | DOC-02 Tool Catalog |
-| Version | 0.2 |
-| Date | 2026-12-04 |
+| Version | 0.3 |
+| Date | 2026-12-25 |
 | Status | **Frozen** with SRS v1.0 (2026-12-04). Changes only through the change log at the end |
 | Related | [SRS v1.0](srs.md) · [Proposal Section 7.2](../00-proposal/graduation-proposal.md) · [API reference](../03-as-is/api-reference.md) · [Architecture §4.3](../04-design/architecture.md) |
 
@@ -19,27 +19,29 @@ Two kinds of tools:
 
 | # | Tool | Kind | Backing | Permission (beyond AIUser) | Default viz |
 | --- | --- | --- | --- | --- | --- |
-| 1 | `lookup_entity` | Helper | Products, partners, warehouses, accounts (company-scoped search) | Any company user | — (used for resolution) |
-| 2 | `dashboard_summary` | Report | `GET /api/dashboard/summary/` | CompanyAdmin, BranchManager, Auditor | KPI cards |
-| 3 | `sales_summary` | Helper | Posted sales invoices and lines | Any company user (branch-scoped) | Bar / line / KPI |
-| 4 | `purchases_summary` | Helper | Posted purchase invoices and lines | Any company user (branch-scoped) | Bar / line / KPI |
-| 5 | `open_receivables` | Helper | Posted sales invoices minus allocated inbound payments, as of a date | Any company user (branch-scoped) | Bar + table |
-| 6 | `open_payables` | Helper | Posted purchase invoices minus allocated outbound payments, as of a date | Any company user (branch-scoped) | Bar + table |
-| 7 | `payments_summary` | Helper | Posted payments | Any company user (branch-scoped) | Bar / KPI |
-| 8 | `warehouse_balances` | Report | `GET /api/inventory/reports/warehouse-balances/` | Any company user (branch-scoped) | Table / bar |
-| 9 | `product_movements` | Report | `GET /api/inventory/reports/product-movements/` | Any company user (branch-scoped) | Line / table |
-| 10 | `income_statement` | Report | `GET /api/accounting/reports/income-statement/` | Accounting-report role | KPI + bar |
-| 11 | `balance_sheet` | Report | `GET /api/accounting/reports/balance-sheet/` | Accounting-report role | Table / bar |
-| 12 | `trial_balance` | Report | `GET /api/accounting/reports/trial-balance/` | Accounting-report role | Table |
-| 13 | `general_ledger` | Report | `GET /api/accounting/reports/general-ledger/` | Accounting-report role | Table |
+| 1 | `lookup_entity` | Helper | Products, partners, warehouses, accounts (company-scoped search) | View action of the kind asked for: products, partners, warehouses or accounts | — (used for resolution) |
+| 2 | `dashboard_summary` | Report | `GET /api/dashboard/summary/` | `dashboard.summary.view` | KPI cards |
+| 3 | `sales_summary` | Helper | Posted sales invoices and lines | `sales.invoice.view` | Bar / line / KPI |
+| 4 | `purchases_summary` | Helper | Posted purchase invoices and lines | `purchases.invoice.view` | Bar / line / KPI |
+| 5 | `open_receivables` | Helper | Posted sales invoices minus allocated inbound payments, as of a date | `sales.invoice.view` | Bar + table |
+| 6 | `open_payables` | Helper | Posted purchase invoices minus allocated outbound payments, as of a date | `purchases.invoice.view` | Bar + table |
+| 7 | `payments_summary` | Helper | Posted payments | `accounting.payment.view` | Bar / KPI |
+| 8 | `warehouse_balances` | Report | `GET /api/inventory/reports/warehouse-balances/` | `inventory.stock_balance.view` | Table / bar |
+| 9 | `product_movements` | Report | `GET /api/inventory/reports/product-movements/` | `inventory.stock_transaction.view` | Line / table |
+| 10 | `income_statement` | Report | `GET /api/accounting/reports/income-statement/` | `accounting.reports.view` | KPI + bar |
+| 11 | `balance_sheet` | Report | `GET /api/accounting/reports/balance-sheet/` | `accounting.reports.view` | Table / bar |
+| 12 | `trial_balance` | Report | `GET /api/accounting/reports/trial-balance/` | `accounting.reports.view` | Table |
+| 13 | `general_ledger` | Report | `GET /api/accounting/reports/general-ledger/` | `accounting.reports.view` | Table |
 
-Accounting-report role = CompanyAdmin, Accountant, AccountingManager or Auditor (or a company-wide user type).
+A permission is an action of `ROLE_ACTIONS` in `apps/users/roles.py`: a user can ask for the figures whose list they can open, and for no others. All results are limited to the user's branch unless the user sees the whole company.
 
 ## Common parameter rules
 
 | Parameter | Type | Rule |
 | --- | --- | --- |
-| `start_date`, `end_date` | date `YYYY-MM-DD` | Optional unless stated; `start_date` ≤ `end_date`; relative dates resolved by the server (FR-04) |
+| `start_date`, `end_date` | date `YYYY-MM-DD` | What the tool receives. The model writes one parameter, `period`: a word (`last_month`), `last_n_days`, a named month or two dates; the server turns it into dates (OI-20). A period that is still running ends today. Required unless stated: without one the user is asked |
+| `as_of` | date | The last day of a period written by the model, never later than today. Default today |
+| Rows | — | At most 200 per call, with `row_count` (OI-22). Totals are worked out before the cut |
 | `*_id` | `EntityRef` | A UUID **or** `{ "name": "..." }`; must resolve to exactly one entity in the user's company (see *Entity references*) |
 | `top_n` | integer | 1–50, default 10 |
 | `group_by` | enum | Only the values listed for the tool |
@@ -130,8 +132,10 @@ Mirror of `open_receivables` for posted purchase invoices and outbound payments,
 | `start_date`, `end_date` | date | yes | — |
 | `payment_type` | enum | no | `inbound`, `outbound` |
 | `group_by` | enum | no | `none`, `month`, `method`, `partner` |
+| `partner_id` | `EntityRef` | no | Filter |
+| `top_n` | integer | no | Applies when grouped by partner |
 
-Output: `{rows: [{key, label, amount, count}], total}`.
+Output: per row `amount` and `count`, plus the total. Without `payment_type`, money in and money out are separate figures with their difference; they are never added together.
 
 ## 8. `warehouse_balances`
 
@@ -141,25 +145,25 @@ Example: "Which products are below reorder point?" / "إيه المنتجات ا
 
 ## 9. `product_movements`
 
-Parameters (all optional): `product_id`, `warehouse_id`, `start_date`, `end_date`, `transaction_type` (`IN`, `OUT`, `TRANSFER`, optional). Output rows: date, document number, type, warehouse, `quantity_in`, `quantity_out`, `unit_cost`.
+Parameters: `start_date`, `end_date` (required), `product_id`, `warehouse_id`, `transaction_type` (`IN`, `OUT`, `TRANSFER`, optional). Output rows: date, document number, type, warehouse, `quantity_in`, `quantity_out`, `unit_cost`.
 
 ## 10. `income_statement`
 
-Parameters: `start_date`, `end_date`. Output: income and expense sections with account balances, totals, `net_profit` (negative = loss).
+Parameters: `start_date`, `end_date` (required, OI-24). Output: income and expense sections with account balances, totals, `net_profit` (negative = loss).
 
 Example: "What was net profit last month?" / "صافي الربح الشهر اللي فات كام؟"
 
 ## 11. `balance_sheet`
 
-Parameters: `start_date`, `end_date` (balances as of `end_date`). Output: assets, liabilities, equity (with `retained_earnings`, `net_profit`), `is_balanced`.
+Parameter: `as_of`. Output: assets, liabilities, equity (with the profit so far as a line of its own); a note when the sides differ.
 
 ## 12. `trial_balance`
 
-Parameters: `start_date`, `end_date`. Output: sections by account type with debit/credit totals and balances, `totals.is_balanced`.
+Parameters: `start_date`, `end_date` (optional: everything up to today). Output: sections by account type with debit/credit totals and balances, `totals.is_balanced`.
 
 ## 13. `general_ledger`
 
-Parameters: `start_date`, `end_date`, `account_id` (optional), `partner_id` (optional). Output: lines with date, entry number, account, partner, debit, credit, running balance. The agent should require at least an account or a partner, or a range of 31 days or less, to keep answers readable.
+Parameters: `start_date`, `end_date`, `account_id` (optional), `partner_id` (optional). Output: lines with date, entry number, account, partner, debit, credit, running balance. It needs an account or a partner, or a range of 31 days or less; otherwise the user is asked to choose.
 
 ---
 
@@ -180,3 +184,4 @@ Parameters: `start_date`, `end_date`, `account_id` (optional), `partner_id` (opt
 | --- | --- | --- |
 | 0.1 | 2026-12-01 | First draft |
 | 0.2 | 2026-12-04 | Frozen with SRS v1.0. `EntityRef` for every entity parameter; exact matching rules for `lookup_entity`; ranking tie-break by code; `group_by=category` in `sales_summary` and `purchases_summary`; `as_of` semantics of `open_receivables` / `open_payables` from allocations; notes on the two receivable and purchase measures (SRS A-6) |
+| 0.3 | 2026-12-25 | As built. Permissions are the view actions of the ERP roles instead of "any company user"; `period` and `as_of` (OI-20); at most 200 rows (OI-22); a period is required in `income_statement` and `product_movements` (OI-24); `partner_id` and `top_n` in `payments_summary` |

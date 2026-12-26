@@ -3,8 +3,8 @@
 | | |
 | --- | --- |
 | Document | DOC-04 System Design: Architecture |
-| Version | 0.2 (draft) |
-| Date | 2026-12-04 |
+| Version | 0.3 |
+| Date | 2026-12-25 |
 | Owner | Ahmed Alaa Mahmoud Abdeldayem (Team Leader) |
 | Status | Draft, for team review |
 | Diagrams | [diagrams/README.md](diagrams/README.md): 13 diagrams, text sources in `diagrams/source/`, embedded below |
@@ -13,6 +13,8 @@
 | Verified against code | `erp_system` commit `8bf0922` (2026-12-03) |
 
 This document describes **how** the graduation release is built. The SRS says **what** it must do; requirement IDs (FR-xx, NFR-xx) refer to it. Detailed AI-layer prompts and the visualization rules catalogue will go into `ai-layer.md`; UI foundations into `design-system.md`.
+
+**Changes in 0.3 (2026-12-25, agent built):** the reply, status codes and `reason_code` of §8 as agreed with the page; no cloud client (§10, §13); the page as it is (§11). How the code differs from the plan of the first slice: [foundation §12.1](analytics-agent-foundation.md).
 
 **Changes in 0.2 (DOC-05, 2026-12-04):** all inline diagrams replaced by the generated diagrams in [diagrams/](diagrams/README.md); new deployment views (§3.2) and data contracts (§4.4); validator result kinds, the plan field `final` and the explanation fallback in §5.1; `run_id` removed from the API and the data model (§8, §9); two new trust-boundary rows (§12); the open items found while drawing are listed in §16.1. All design changes listed in §16.1 as decided were agreed by the team on 2026-12-04.
 
@@ -277,18 +279,31 @@ No PUT/PATCH/DELETE on traces (NFR-11). The evaluation harness uses no special h
 
 ```json
 {
-  "turn_id": "uuid", "conversation_id": "uuid",
+  "turn_id": "uuid", "conversation_id": "uuid", "question": "…",
   "outcome": "answered", "language": "ar",
   "answer": "…", "explanation_source": "llm",
-  "viz": { "…VizSpec…" },
-  "clarification": null, "candidates": [],
+  "viz": { "…VizSpec…": "with kpis, x, y and table" },
+  "clarification": null, "candidates": [], "reason_code": null, "document_count": 812,
   "provenance": {
-    "tools": [ { "name": "sales_summary", "params": { "start_date": "2026-11-01", "end_date": "2026-11-30", "group_by": "month" } } ],
-    "data_source": "Posted sales invoices", "currency": "SAR", "timezone": "Asia/Riyadh"
+    "tools": [ { "name": "sales_summary", "params": { "start_date": "2026-11-01", "end_date": "2026-11-15", "metric": "revenue", "group_by": "month" } } ],
+    "data_source": "Posted sales invoices", "currency": "SAR", "timezone": "Asia/Riyadh",
+    "period": { "start_date": "2026-11-01", "end_date": "2026-11-15" },
+    "scope": { "company": "…", "branch": null }, "data_as_of": "2026-11-15T20:59:59Z"
   },
   "timings_ms": { "total": 23110, "llm": 20480, "tools": 410 }
 }
 ```
+
+The request also takes `candidate_id`, one of the candidates of the turn before. The field-by-field contract with the page is [ask-api-contract.md](../../frontend/docs/ask-api-contract.md).
+
+`reason_code` is one of: `write_request`, `permission_denied`, `no_data_scope` (refused); `out_of_scope` (not_available); `missing_period`, `ambiguous_entity`, `entity_not_found`, `unknown_metric`, `too_broad` (clarification); `llm_unavailable`, `llm_model_missing`, `llm_timeout`, `invalid_plan`, `budget_exceeded`, `tool_timeout`, `tool_error`, `trace_write_failed`, `internal_error` (failed).
+
+| Status | When |
+| --- | --- |
+| 200 | Every question that was accepted, whatever its outcome |
+| 400 | Question empty or over 1,000 characters; `conversation_id` that is not the caller's; `candidate_id` that was not offered |
+| 401, 403 | Not signed in; no `AIUser` role |
+| 429 | More than `ANALYTICS_THROTTLE_RATE` questions |
 
 ---
 
@@ -306,8 +321,8 @@ Decided in DOC-05 (shown in Figure 9.1): trace models are plain `models.Model` w
 
 ## 10. LLM client
 
-- `LLMClient` interface with `OllamaClient` (default) and `CloudClient` (demo fallback).
-- **Cloud guard (D2, C-4, NFR-05):** `CloudClient` refuses to run unless `ANALYTICS_ALLOW_CLOUD=true` **and** the requesting company's ID is listed in `ANALYTICS_SYNTHETIC_COMPANY_IDS`. The endpoint used is stored on every turn.
+- `LLMClient` interface with `OllamaClient`. It refuses a model with a `cloud` tag, which Ollama would serve through the same local address (OI-30).
+- **Cloud (D2, C-4, NFR-05):** no cloud client was written (2026-12-25). The guard described in DOC-05 is needed only if the team decides to add one.
 - Settings per call: model and digest (ADR-0001), `format` schema (ADR-0003), temperature 0, seed, `num_ctx`, `think: false`, timeout `min(60 s, remaining budget)`.
 - The client records wall time and Ollama's own counters (prompt and generated tokens and their durations) into `timings`, which separates prompt-processing cost from generation cost in the latency analysis.
 
@@ -315,16 +330,7 @@ Decided in DOC-05 (shown in Figure 9.1): trace models are plain `models.Model` w
 
 ## 11. Frontend
 
-```text
-frontend/src/features/analytics/
-├── AnalyticsPage.tsx         route /analytics; chat column + result panel
-├── components/ChatThread.tsx, QuestionInput.tsx, ClarificationChips.tsx
-├── components/AnswerCard.tsx  text + VizRenderer + "show data" toggle
-├── components/VizRenderer.tsx mark → KpiCards | BarChartView | LineChartView | DataTable
-├── components/ProvenancePanel.tsx  tools, resolved dates and entities, source (FR-23)
-├── api.ts                     axios calls to /api/analytics/*
-└── format.ts                  Intl number/date formatting (ar-SA-u-nu-latn / en)
-```
+The page is `/ask`, in `frontend/src/pages/ask-wethaq/`: `AskWethaqPage.tsx`, `components/`, `contract.ts` (the types of §8), `mapper.ts` (the only place that reads them) and `format.ts`.
 
 - Clarification candidates render as chips; choosing one sends a follow-up in the same conversation.
 - The trace viewer for AIAdmin is a simple list and detail view (FR-25).
@@ -347,7 +353,7 @@ frontend/src/features/analytics/
 | Prompt content | Prompt injection in the question or in entity names | Delimited user content; instructions never taken from data; injection items in the benchmark | NFR-03 |
 | Tool facts → prompts | Second-order injection: names and text from the database go back into re-plan and explanation prompts | Facts and entity names are delimited as data, like the question | NFR-03 |
 | LLM → answer | Numbers that are not in the facts | Grounding check against facts and derived values; template explanation on failure | FR-13 |
-| Backend → Cloud | Real data leaving (the question and the facts) | Cloud guard (Section 10) | C-4, NFR-05 |
+| Backend → Cloud | Real data leaving (the question and the facts) | No cloud client exists (Section 10) | C-4, NFR-05 |
 | Traces | Tampering, secret leakage | Append-only trigger; no secrets or JWTs stored | NFR-02, NFR-11 |
 
 A static check in CI fails if `analytics_agent` contains `cursor(`, `.raw(` or `.extra(` (NFR-01).
@@ -366,8 +372,8 @@ A static check in CI fails if `analytics_agent` contains `cursor(`, `.raw(` or `
 | `ANALYTICS_MAX_TOOL_CALLS` | `3` | FR-10 |
 | `ANALYTICS_TOOL_TIMEOUT_S` / `_LLM_TIMEOUT_S` / `_QUESTION_TIMEOUT_S` | `10` / `60` / `120` | NFR-07 |
 | `ANALYTICS_CONTEXT_TURNS` | `5` | FR-03 |
-| `ANALYTICS_ALLOW_CLOUD` | `false` | D2 |
-| `ANALYTICS_SYNTHETIC_COMPANY_IDS` | empty | Cloud guard |
+| `ANALYTICS_SEED` | `42` | ADR-0001 |
+| `ANALYTICS_THROTTLE_RATE` | `20/minute` | Questions per user: the model answers one at a time |
 
 Secrets come from the environment only (NFR-02).
 
