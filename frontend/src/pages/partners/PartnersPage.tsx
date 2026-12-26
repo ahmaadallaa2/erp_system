@@ -13,6 +13,7 @@ import { decimalText } from "../../lib/decimal";
 import { currencyLabel } from "../../lib/format";
 import { useI18n } from "../../lib/i18n";
 import type { Session } from "../../lib/session";
+import { ImportLink } from "../import/ImportLink";
 import { useListState, usePagedList } from "../../lib/useList";
 import { PlusIcon } from "../invoices/components/icons";
 import { PartnerDialog } from "./PartnerDialog";
@@ -64,7 +65,7 @@ export function PartnersPage({ session }: { session: Session }) {
     <PageShell session={session} active="partners" title={t("nav.partners")}>
       <div className="sales-intro">
         <p className="sales-intro__sub">{t("partners.sub")}</p>
-        {add}
+        {add && <div className="btn-pair"><ImportLink kind="partners" />{add}</div>}
       </div>
       <div className="sales-tabs">
         <TabList id="partners" label={t("nav.partners")} tabs={TABS.map((id) => ({ id, label: t("partners.tab." + id) }))} value={tab} onChange={(id) => setUrl(id === "all" ? {} : { tab: id }, { replace: true })} />

@@ -85,7 +85,9 @@ function signInAgain(): never {
  * invoice; when it cannot be renewed the session is cleared and the user is sent to sign in again.
  */
 export async function apiRequest<T>(path: string, access: string, init: { method?: string; body?: unknown; signal?: AbortSignal } = {}): Promise<T> {
-  const hasBody = init.body !== undefined;
+  // A file goes as a form, and the browser writes its Content-Type.
+  const form = init.body instanceof FormData ? init.body : null;
+  const hasBody = init.body !== undefined && !form;
   const send = (token: string) =>
     fetch(API_BASE + path, {
       method: init.method ?? "GET",
@@ -94,7 +96,7 @@ export async function apiRequest<T>(path: string, access: string, init: { method
         Authorization: `Bearer ${token}`,
         ...(hasBody ? { "Content-Type": "application/json" } : {}),
       },
-      body: hasBody ? JSON.stringify(init.body) : undefined,
+      body: form ?? (hasBody ? JSON.stringify(init.body) : undefined),
       signal: init.signal,
     });
 

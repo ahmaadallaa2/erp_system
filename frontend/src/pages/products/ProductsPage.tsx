@@ -15,6 +15,7 @@ import { currencyLabel } from "../../lib/format";
 import { useI18n } from "../../lib/i18n";
 import { refList, type Category } from "../../lib/refData";
 import type { Session } from "../../lib/session";
+import { ImportLink } from "../import/ImportLink";
 import { useListState, usePagedList } from "../../lib/useList";
 import { useRemote } from "../../lib/useRemote";
 import { PlusIcon } from "../invoices/components/icons";
@@ -83,7 +84,7 @@ function ProductsPanel({ session }: { session: Session }) {
         <SearchBox value={list.query} onChange={list.setQuery} label={t("products.search")} />
         <Select value={type} label={t("inv.type")} options={[{ value: "", label: t("sales.all") }, ...PRODUCT_TYPES.map((x) => ({ value: x, label: t("products.t." + x) }))]} onChange={(x) => { setType(x); list.setPage(1); }} />
         <Select value={category} label={t("products.category") + ":"} options={[{ value: "", label: t("sales.all") }, ...categoryChoices(categories, category)]} onChange={(x) => { setCategory(x); list.setPage(1); }} />
-        <span className="sales-filters__end">{add}</span>
+        <span className="sales-filters__end">{add && <ImportLink kind="products" />}{add}</span>
       </div>
       <DataTable
         {...data}

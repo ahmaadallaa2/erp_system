@@ -17,6 +17,7 @@ import { FilterChip, StateCard } from "../invoices/components/InvoiceStates";
 import { Pager, pageRange } from "../invoices/components/Pager";
 import { ResultStatus } from "../invoices/components/ResultStatus";
 import { AlertIcon, CloseIcon, DocIcon, PlusIcon, SearchIcon } from "../invoices/components/icons";
+import { ImportLink } from "../import/ImportLink";
 import iconInventory from "../ask-wethaq/assets/icon-inventory.svg";
 import { BalancesTable, MovementsTable, type BalanceSort, type MoveSort } from "./components/InventoryTables";
 import { loadInventory, loadMoves, type InventoryData, type MovesPage, type MovesQuery } from "./inventoryApi";
@@ -248,7 +249,7 @@ export function InventoryPage({ session }: { session: Session }) {
             <div className="sales-intro__note">
               <p className="sales-intro__sub">{t("inv.sub")}</p>
             </div>
-            {add}
+            {add && <div className="btn-pair"><ImportLink kind="stock" />{add}</div>}
           </div>
 
           <section className="sales-kpis inv-kpis" aria-label={t("inventorypage.title")} aria-busy={baseStatus === "loading" || undefined}>

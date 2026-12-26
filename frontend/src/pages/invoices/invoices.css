@@ -48,6 +48,7 @@
 
 .sales-intro { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .sales-intro__sub { margin: 0; font-size: var(--text-sm); line-height: 21px; color: var(--color-text-muted); }
+.btn-pair { display: flex; gap: 10px; }
 .sales-intro__note { display: flex; align-items: center; gap: 16px; }
 
 .sales-kpis {

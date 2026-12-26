@@ -134,7 +134,7 @@ a.btn { text-decoration: none; }
 .two-lines__sub { max-inline-size: 100%; font-size: var(--text-xs); line-height: 18px; font-weight: 400; color: var(--color-text-muted); overflow: hidden; text-overflow: ellipsis; }
 
 .sales-tabs--first { margin-block-start: 16px; }
-.sales-filters__end { margin-inline-start: auto; }
+.sales-filters__end { display: flex; flex-wrap: wrap; gap: 10px; margin-inline-start: auto; }
 .sales-filters__end:empty { display: none; }
 
 /* The toast region holds the notice of invoices.css. */
