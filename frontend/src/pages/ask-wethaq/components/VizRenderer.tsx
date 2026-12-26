@@ -1,44 +1,10 @@
-import { lazy, Suspense, useLayoutEffect, useRef } from "react";
+import { useLayoutEffect, useRef } from "react";
 import { useI18n } from "../../../lib/i18n";
-import iconArrowDownRed from "../assets/icon-arrowdown-red.svg";
-import iconArrowUp from "../assets/icon-arrowup.svg";
-import { formatValue, unitText } from "../format";
-import type { AnswerView, Delta, Kpi } from "../types";
-import { DataTable } from "./DataTable";
-
-/** Recharts comes with the first chart, not with the app. When it cannot be fetched the page points to the table. */
-const Plot = lazy(() => import("./Plot").catch(() => ({ default: PlotFailed })));
-
-function PlotFailed() {
-  const { t } = useI18n();
-  return <p className="viz-wait" role="alert">{t("askpage.chart.failed")}</p>;
-}
-
-/** Change against another period, as the server worked it out. The arrow stays on the left in both languages, as in the design. */
-function DeltaPill({ delta }: { delta: Delta }) {
-  const { t } = useI18n();
-  const down = delta.pct.trim().startsWith("-");
-  const size = delta.pct.trim().replace(/^[-+]/, "");
-  const flat = /^0*(\.0*)?$/.test(size);
-  // Green when the change is good news, red when it is bad news, grey when it is neither.
-  const tone = flat || delta.polarity === "neutral" ? "flat" : !down === (delta.polarity === "up-good") ? "good" : "bad";
-  /* The green asset points up and the red one is drawn pointing up too; a fall turns them. */
-  const arrow =
-    tone === "flat" ? (
-      <span className="delta-pill__dash" aria-hidden="true">{flat ? "—" : down ? "↓" : "↑"}</span>
-    ) : (
-      <img src={tone === "good" ? iconArrowUp : iconArrowDownRed} width={14} height={14} alt="" className={down ? "delta-pill__turn" : undefined} />
-    );
-  return (
-    <p className={"delta-pill" + (tone === "bad" ? " delta-pill--down" : tone === "flat" ? " delta-pill--flat" : "")} dir="ltr">
-      <span className="sr-only">{t(flat ? "trend.flat" : down ? "trend.down" : "trend.up")}</span>
-      {arrow}
-      <span dir="auto">
-        <span className="num">{formatValue(size, "percent")}</span> {delta.label}
-      </span>
-    </p>
-  );
-}
+import { Chart } from "../../../components/charts/Chart";
+import { ChartTable } from "../../../components/charts/ChartTable";
+import { DeltaPill } from "../../../components/charts/DeltaPill";
+import { formatValue, unitText } from "../../../components/charts/format";
+import type { AnswerView, Kpi } from "../types";
 
 /** The main number shrinks from 40 to 32 to 28px to fit its column; it is never cut or shortened (frame N). */
 const VALUE_SIZES: [number, number][] = [[40, 56], [32, 44], [28, 40]];
@@ -104,24 +70,14 @@ export function KpiBlock({ kpis }: { kpis: Kpi[] }) {
 }
 
 /**
- * The one place that draws an answer (ADR-0002): bars, a line or the table, by the mark the server chose. The figures
+ * Draws an answer with the shared charts (ADR-0002): bars, a line or the table, by the mark the server chose. The figures
  * (`KpiBlock`) stand above it, and every mark has its data as a table (FR-20).
  */
 export function VizRenderer({ answer, view, rtl }: { answer: AnswerView; view: "chart" | "table"; rtl: boolean }) {
   const { t } = useI18n();
   const chart = answer.chart;
-  if (chart && view === "chart") {
-    const unit = unitText(chart, t);
-    return (
-      <figure className="viz">
-        <figcaption className="viz__title">{chart.yTitle + (unit ? ` (${unit})` : "")}</figcaption>
-        <Suspense fallback={<p className="viz-wait" role="status">{t("ui.loading")}</p>}>
-          <Plot chart={chart} rtl={rtl} label={t("askpage.chart.aria", { title: answer.title })} />
-        </Suspense>
-      </figure>
-    );
-  }
-  const table = <DataTable table={answer.table} caption={answer.title} />;
+  if (chart && view === "chart") return <Chart chart={chart} rtl={rtl} label={t("askpage.chart.aria", { title: answer.title })} />;
+  const table = <ChartTable table={answer.table} caption={answer.title} />;
   if (answer.figuresOnly)
     return (
       <details className="viz-data">

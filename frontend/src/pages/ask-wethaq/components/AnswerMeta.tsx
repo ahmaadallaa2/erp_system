@@ -1,7 +1,8 @@
 import { useI18n } from "../../../lib/i18n";
 import type { TFn } from "../../../lib/types";
 import { useToast } from "../../../components/ui/Toast";
-import { factRows, figureText, isNumeric, unitText, withoutMarks } from "../format";
+import { figureText, isNumeric, unitText, withoutMarks } from "../../../components/charts/format";
+import { factRows } from "../format";
 import type { AnswerView } from "../types";
 import iconChevDownGreen from "../assets/icon-chevdown-green.svg";
 import iconChevUpGreen from "../assets/icon-chevup-green.svg";

@@ -31,6 +31,7 @@ The candidates named in the SRS are Vega-Lite, Recharts and Chart.js.
    - Add an Arabic-capable font ahead of Inter (for example IBM Plex Sans Arabic or Noto Sans Arabic, self-hosted), and set `<html lang>` from the UI language.
    - Format numbers with `Intl.NumberFormat` using **Latin digits** in Arabic (`ar-SA-u-nu-latn`), SAR currency and 2 decimals, so numbers match the facts and the provenance panel (NFR-08). Dates are `YYYY-MM-DD`.
    - Long Arabic category labels: truncate with a tooltip; switch to a horizontal bar when there are more than 8 categories.
+   - Since 2026-12-26 the drawing lives in `frontend/src/components/charts/` and serves the dashboard too, which adds several series, stacked bars and sparklines. `VizRenderer` still maps the viz spec to it. The spec (v1) did not change.
 4. **No LLM-generated chart code or specs.** The LLM may suggest an `intent` in its plan, but the rules decide the `mark` and can override an intent that does not fit the data shape.
 
 ## Consequences

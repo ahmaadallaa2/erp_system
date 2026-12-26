@@ -53,6 +53,7 @@
   --color-navy-mid: #3d5573;           /* purchases series: lighter step of the brand navy */
   --color-navy-soft: #9db0c7;          /* secondary chart steps, partial period */
   --color-green-mid: #4f9d77;          /* lighter step of the brand green for chart segments */
+  --color-navy-chart: #6b86a8;          /* comparison series beside the brand green: 3:1 on white, distinct for colour-blind readers */
   --color-slate-soft: #cbd5e1;         /* purchases series, partial/current period */
   --color-surface-muted: #f2f5f7;      /* inventory KPI cards, progress track */
   --color-border-card: #d1d6db;        /* card outline, dividers, gridlines */

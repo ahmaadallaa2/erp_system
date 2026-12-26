@@ -1,6 +1,7 @@
 import type { ApiParam, AskResponse, VizSpec } from "./contract";
-import { isNumeric } from "./format";
-import type { AnswerView, ChartView, FailCause, Polarity, RefusedReason, Reply, TableView, ToolCall, TurnResult } from "./types";
+import { isNumeric } from "../../components/charts/format";
+import type { ChartView, Polarity, TableView } from "../../components/charts/types";
+import type { AnswerView, FailCause, RefusedReason, Reply, ToolCall, TurnResult } from "./types";
 
 /** The reply is not what the contract says. The page then shows a failure and no numbers. */
 export class BadReplyError extends Error {}
@@ -37,10 +38,10 @@ function chartOf(viz: VizSpec, currency: string | undefined): ChartView | undefi
   if ((mark !== "bar" && mark !== "line") || !x || !y || viz.table.rows.length === 0) return undefined;
   const points = viz.table.rows.map((r) => {
     const value = cell(r[y.field]);
-    return { label: cell(r[x.field]) ?? "—", value: value !== null && isNumeric(value) ? value : null };
+    return { label: cell(r[x.field]) ?? "—", values: [value !== null && isNumeric(value) ? value : null] };
   });
-  if (points.every((p) => p.value === null)) return undefined; // nothing to draw: the table says what came
-  return { mark, xTitle: x.title, yTitle: y.title, format: y.format, unit: y.unit ?? (y.format === "currency" ? currency : undefined), points };
+  if (points.every((p) => p.values[0] === null)) return undefined; // nothing to draw: the table says what came
+  return { mark, xTitle: x.title, yTitle: y.title, format: y.format, unit: y.unit ?? (y.format === "currency" ? currency : undefined), series: [{ label: y.title, tone: "main" }], points };
 }
 
 function answerOf(r: AskResponse): AnswerView {

@@ -1,43 +1,12 @@
+import type { ChartView, Delta, Figure, TableView } from "../../components/charts/types";
 import type { Lang } from "../../lib/types";
 
 /* The view model of Ask Wethaq: what the components render. mapper.ts builds it from the reply of the API (contract.ts).
    Values stay the text the server sent; format.ts prints them. */
 
-/** Whether a rise is good news (sales), bad news (costs) or neither. Comes with the number. */
-export type Polarity = "up-good" | "down-good" | "neutral";
-
-export interface Delta {
-  /** Signed percentage as decimal text. */
-  pct: string;
-  polarity: Polarity;
-  /** The comparison, in the answer's language. */
-  label: string;
-}
-
-/** A number as decimal text, how to print it, and its unit (an ISO currency for money). */
-export interface Figure {
-  value: string;
-  format?: string;
-  unit?: string;
-}
-
 export interface Kpi extends Figure {
   label: string;
   delta?: Delta;
-}
-
-export interface ChartView {
-  mark: "bar" | "line";
-  xTitle: string;
-  yTitle: string;
-  format?: string;
-  unit?: string;
-  points: { label: string; value: string | null }[];
-}
-
-export interface TableView {
-  columns: { key: string; title: string; format?: string; unit?: string; numeric: boolean }[];
-  rows: Record<string, string | null>[];
 }
 
 /** A period: null means "as it is now", undefined that the server did not say. */

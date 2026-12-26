@@ -36,8 +36,8 @@ const DEFAULT_SORT: SortState<InvoiceSortKey> = { key: "date", dir: "desc" };
 export function InvoiceListPage({ session, ns, icon }: { session: Session; ns: InvoiceKind; icon: string }) {
   const { t, lang } = useI18n();
 
-  // The tab and the search live in the address too, so the dashboard and the ledger can link to a filtered list
-  // (/sales?tab=draft, /sales?q=SINV-00022) and a reload keeps what the person was looking at.
+  // The tab and the filters live in the address too, so the dashboard and the ledger can link to a filtered list
+  // (/sales?tab=draft, /sales?q=SINV-00022, /sales?party=<id>&from=2026-01-01&to=2026-01-31) and a reload keeps what the person was looking at.
   const [params, setParams] = useSearchParams();
   const [tab, setTab] = useState<Tab>(() => {
     const p = params.get("tab") as Tab | null;
@@ -45,8 +45,8 @@ export function InvoiceListPage({ session, ns, icon }: { session: Session; ns: I
   });
   const [query, setQuery] = useState(() => params.get("q") ?? "");
   const [sort, setSort] = useState<SortState<InvoiceSortKey>>(DEFAULT_SORT);
-  const [customer, setCustomer] = useState("all");
-  const [range, setRange] = useState(NO_RANGE);
+  const [customer, setCustomer] = useState(() => params.get("party") || "all");
+  const [range, setRange] = useState(() => ({ from: params.get("from") ?? "", to: params.get("to") ?? "" }));
   const [page, setPage] = useState(1);
   const search = useSettled(query);
   const access = session.access;
@@ -100,9 +100,13 @@ export function InvoiceListPage({ session, ns, icon }: { session: Session; ns: I
     else next.delete("tab");
     if (query) next.set("q", query);
     else next.delete("q");
+    for (const [key, value] of Object.entries({ party: customer === "all" ? "" : customer, ...range })) {
+      if (value) next.set(key, value);
+      else next.delete(key);
+    }
     if (next.toString() !== params.toString()) setParams(next, { replace: true });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- only a change of the page's own state writes the address
-  }, [tab, query]);
+  }, [tab, query, customer, range]);
 
   // After "Try again" the button disappears: focus the loading notice, then the search box once the list is back.
   useEffect(() => {

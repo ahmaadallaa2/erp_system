@@ -6,7 +6,7 @@ import type { Lang } from "../../lib/types";
 import { Sidebar } from "../../components/Sidebar";
 import { askWethaq } from "./api";
 import { PREVIEWS } from "./fixtures";
-import { figureText, withoutMarks } from "./format";
+import { figureText, withoutMarks } from "../../components/charts/format";
 import { toReply } from "./mapper";
 import type { Candidate, Turn } from "./types";
 import { PageTopbar } from "../../components/PageTopbar";

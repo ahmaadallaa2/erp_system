@@ -205,20 +205,6 @@
 .answer-stat__label { margin: 0; font-size: var(--text-xs); line-height: 20px; color: var(--color-text-muted); }
 .answer-stat__value { margin: 4px 0 0; font-size: 24px; line-height: 34px; font-weight: 600; color: var(--color-text); }
 
-.delta-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  margin: 8px 0 0;
-  padding: 4px 12px;
-  border-radius: 14px;
-  background: var(--color-mint-bg);
-  color: var(--color-success-soft-text);
-  font-size: var(--text-xs);
-  line-height: 20px;
-  font-weight: 500;
-}
-
 /* ---------- What the number is ---------- */
 
 .answer-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px 24px; margin: 14px 0 0; padding: 12px 16px; border-radius: var(--radius-control); background: var(--color-page); }
@@ -228,38 +214,12 @@
 
 /* ---------- Chart ---------- */
 
-.viz { margin: 24px 0 0; }
-.viz__title { font-size: var(--text-xs); line-height: 20px; color: var(--color-text-muted); }
-.viz-plot { inline-size: 100%; margin-block-start: 8px; border-radius: var(--radius-small); }
-.viz-plot--lying { max-block-size: 560px; overflow: hidden auto; }
-.viz-plot svg { font-family: inherit; }
-.viz-plot svg:focus:not(:focus-visible) { outline: 0; }
-.viz-plot svg:focus-visible { outline: 2px solid var(--color-green); outline-offset: 2px; border-radius: var(--radius-small); }
-.viz-tip { max-inline-size: 260px; padding: 8px 12px; border: 1px solid var(--color-border-card); border-radius: var(--radius-small); background: var(--color-white); box-shadow: var(--shadow-card); }
-.viz-tip p { margin: 0; }
-.viz-tip__label { font-size: 12px; line-height: 18px; color: var(--color-text-muted); overflow-wrap: anywhere; }
-.viz-tip__value { font-size: var(--text-sm); line-height: 21px; font-weight: 600; color: var(--color-text); }
-.viz-wait { margin: 24px 0 0; font-size: var(--text-sm); line-height: 21px; color: var(--color-text-muted); }
-.viz-data { margin-block-start: 20px; }
-.viz-data summary { inline-size: fit-content; padding-block: 4px; border-radius: 6px; color: var(--color-green); font-size: var(--text-sm); line-height: 21px; font-weight: 500; cursor: pointer; }
-.viz-data .answer-table-wrap { margin-block-start: 12px; }
-
 /* The grey bars while an answer is prepared. */
 .bar-chart { margin-block-start: 54px; padding-block-start: 20px; }
 .bar-chart__plot { position: relative; display: flex; align-items: flex-end; block-size: 130px; }
 .bar-chart__base { position: absolute; inset-inline: 0; inset-block-end: -1px; block-size: 1px; background: var(--color-border-card); }
 .bar-chart__slot { flex: 1; min-inline-size: 0; display: flex; justify-content: center; align-items: flex-end; block-size: 100%; }
 .bar-chart__bar { inline-size: 70%; max-inline-size: 56px; }
-
-/* ---------- Table ---------- */
-
-.answer-table-wrap { position: relative; max-block-size: 440px; margin-block-start: 24px; overflow: auto; border-radius: var(--radius-small); }
-.answer-table-wrap:focus-visible { outline: 2px solid var(--color-green); outline-offset: 2px; }
-.answer-table { inline-size: 100%; border-collapse: separate; border-spacing: 0; font-size: var(--text-sm); line-height: 21px; }
-.answer-table th { position: sticky; inset-block-start: 0; z-index: 1; padding: 10px 16px; background: var(--color-page); text-align: start; font-size: var(--text-xs); line-height: 20px; font-weight: 500; color: var(--color-text-muted); }
-.answer-table td { padding: 10px 16px; color: var(--color-text); overflow-wrap: anywhere; }
-.answer-table__row + .answer-table__row td { border-block-start: 1px solid var(--color-border-card); }
-.answer-table .is-num { text-align: end; }
 
 /* ---------- Under the card ---------- */
 
@@ -474,9 +434,6 @@
 
 /* ---------- Decrease (frame L) and empty result (frame K) ---------- */
 
-.delta-pill--down { background: var(--color-danger-soft-bg); color: var(--color-danger); }
-.delta-pill__turn { transform: rotate(180deg); }
-
 .msg-card--empty { padding-block-end: 25px; }
 .msg-card--empty .msg-card__text { margin-block-start: 8px; }
 .msg-card--empty .msg-card__chips { margin-block-start: 4px; }
@@ -524,9 +481,6 @@
 .sources-btn:focus-visible, .text-link:focus-visible { outline: 2px solid var(--color-green); outline-offset: 4px; }
 
 /* No change. */
-.delta-pill--flat { padding: 3px 11px; border: 1px solid var(--color-skeleton); background: var(--color-page); color: var(--color-text-muted); }
-.delta-pill__dash { font-weight: 700; }
-
 /* ======================================================================
    Long text (frame N): nothing is cut short and nothing leaves its card.
    ====================================================================== */

@@ -26,7 +26,7 @@ Sign-in and the Sales list need the backend running, `http://localhost:5173` all
 | Route | Page | Data | Source |
 |---|---|---|---|
 | `/login` | Sign in | **Backend** (`POST /api/auth/login/`) | `src/pages/login/` |
-| `/` | Dashboard | **Backend** (summary totals, drafts, latest invoices) | `src/pages/dashboard/` |
+| `/` | Dashboard | **Backend** (`GET /api/dashboard/` and its five views) | `src/pages/dashboard/` |
 | `/ask` | Ask Wethaq (conversational analytics) | `POST /api/analytics/ask/` (the endpoint does not exist yet) | `src/pages/ask-wethaq/` |
 | `/sales`, `/sales/new`, `/sales/:id`, `/sales/:id/edit` | Sales invoices: list, create, edit a draft, post, cancel, delete a draft | **Backend** | `src/pages/sales/` + shared `src/pages/invoices/` |
 | `/purchases` and the same three | Purchase invoices | **Backend** | `src/pages/purchases/` + shared `src/pages/invoices/` |
@@ -79,7 +79,8 @@ frontend/
 ├── shared/               design tokens and base CSS (used by the React app), logo lockups
 ├── src/
 │   ├── main.tsx, App.tsx routes
-│   ├── components/       shared: Sidebar, PageTopbar, Select, TabList, Money, Icon; ui/ for the record pages
+│   ├── components/       shared: Sidebar, PageTopbar, Select, TabList, Money, Icon; ui/ for the record pages;
+│   │                     charts/ for every chart
 │   ├── lib/              i18n (dict.ts, i18n.tsx), session, routes, format, types
 │   ├── styles/           dashboard.css (app shell and shared layout)
 │   └── pages/            one folder per page, each with its own data file
@@ -97,6 +98,37 @@ frontend/
 - **Accessibility.** Each page has a skip link, one `h1`, a live region that announces results, and a visible focus ring. Tabs use `TabList` (tab pattern with arrow keys); filters use `Select` (listbox with Escape, arrows, type-ahead).
 - **TypeScript is strict** (`noUnusedLocals`, `noUnusedParameters`).
 
+## Dashboard
+
+`src/pages/dashboard/`: five views as tabs (Overview, Sales, Purchases, Inventory, Finance) under one filter bar.
+
+| File | Holds |
+|---|---|
+| `filters.ts` | The tab, the period and the branch, read from and written to the address (`tab`, `period`, `from`, `to`, `branch`), and which tabs the user's permissions allow |
+| `viewsApi.ts` | The replies of `GET /api/dashboard/<view>/` |
+| `views/` | One file per view. Each asks once; its cards share the reply |
+| `components/Card.tsx` | A card with its own loading, empty, error and no-access state, and the table view |
+| `components/TrendCard.tsx`, `RankCard.tsx`, `KpiBand.tsx` | Figures by month, ranked rows, and the figures at the top |
+
+- The page calculates no business figure: totals, shares, averages and changes come from the server. It only works out bar lengths and shortens numbers on a chart. The exact figure is in the tooltip and the table.
+- A month, customer or supplier opens its invoice list, filtered (`/sales?tab=posted&party=…&from=…&to=…`). With a branch chosen there is no such link, because those lists have no branch filter.
+- The follow-up list and the latest invoices are of today, so the filters do not change them.
+- The server's `notes` codes become the sentences under a card (`dv.note.*`).
+
+## Charts
+
+`src/components/charts/`, used by the dashboard and by Ask Wethaq (ADR-0002).
+
+| File | Holds |
+|---|---|
+| `Chart.tsx`, `Plot.tsx` | Bars, lines and stacked bars, for one or more series. `Plot.tsx` is the Recharts side (3.x, pinned), loaded with the first chart |
+| `ChartTable.tsx` | The table behind every chart |
+| `RankList.tsx`, `Sparkline.tsx`, `DeltaPill.tsx` | Ranked rows, the small line beside a figure, and a change with its direction in words |
+| `format.ts` | Prints the decimal text of the server without rounding; short numbers for axes |
+
+- Colours are the tones `main`, `compare` and `strong`, never a value. The comparison line has no dots, so the lines differ without colour too.
+- Lines are named at their end when they end apart, otherwise in a legend. A month that is not whole is dashed, with a hollow dot and a `*`.
+
 ## Ask Wethaq
 
 `src/pages/ask-wethaq/`, built against [docs/ask-api-contract.md](docs/ask-api-contract.md).
@@ -106,8 +138,8 @@ frontend/
 | `contract.ts` | The reply of the API, as agreed |
 | `mapper.ts` | The only reader of that reply: turns it into the view model of `types.ts`. It calculates nothing |
 | `api.ts` | The request: conversation, chosen match, Stop, the 130 s limit, and what each HTTP status means |
-| `format.ts` | Prints the decimal text of the server without rounding, in Latin digits; the words for tools, measures and parameters |
-| `components/VizRenderer.tsx` | The one place that draws: figures, bars, line or table, by the `mark` of the server. `Plot.tsx` is its Recharts side (3.x, pinned, ADR-0002), loaded with the first chart |
+| `format.ts` | The words for tools, measures and parameters |
+| `components/VizRenderer.tsx` | Chooses figures, chart or table by the `mark` of the server. The drawing is in `src/components/charts/` |
 | `fixtures.ts` | Sample replies for the development preview |
 
 - Every answer shows its measure, grouping, period, scope and filters above the number, and copies and exports them with it. What the server did not say shows as "not stated".
@@ -172,7 +204,7 @@ Language is stored in `localStorage["wethaq.lang"]`.
 
 ## Not done yet
 
-- **Dashboard charts.** The page shows only what the API returns. Monthly series, segments, a P&L and top debtors need new reporting endpoints.
+- **Dashboard.** Invoices have no due date, so unpaid amounts are shown by age and never as overdue. Sales lines store no cost, so there is no profit per product. The invoice lists have no branch filter.
 - **Ask Wethaq API.** The page is ready and the `analytics_agent` backend app does not exist yet. It was tested with replies in the shape of the contract, not with a real answer. Open points: section E of [docs/ask-api-contract.md](docs/ask-api-contract.md).
 - **Purchase decisions API.** The pages are ready and tested with replies in the shape of the draft contract. The endpoints, the forecast and the measured outcome are backend work, with open questions at the end of the contract.
 - Live updates (polling).
