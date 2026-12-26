@@ -1,7 +1,6 @@
 """PR-5 acceptance (spec §13.4, FR-27): two runs with the same inputs give the same fingerprint."""
 
-import csv
-import gzip
+import json
 import re
 from io import StringIO
 from pathlib import Path
@@ -90,8 +89,11 @@ class FingerprintTests(TempDatasetsMixin, TestCase):
 
 class FrozenColumnsTests(SimpleTestCase):
     def test_the_columns_are_those_of_the_frozen_dataset(self):
-        """A new column of the ERP belongs in snapshot.ADDED_LATER, or `verify_dataset` refuses the frozen database."""
-        frozen = Path(snapshot.__file__).parents[1] / "datasets" / "wethaq-syn-v1" / "snapshots"
+        """
+        A new column of the ERP belongs in snapshot.ADDED_LATER, or `verify_dataset` refuses the frozen database.
+        frozen_columns.json holds the headers of the snapshots of wethaq-syn-v1, which are not in git.
+        """
+        frozen = json.loads(Path(__file__).with_name("frozen_columns.json").read_text())
         for name, model in snapshot.TABLES:
-            with self.subTest(name), gzip.open(frozen / f"{name}.csv.gz", "rt", encoding="utf-8", newline="") as file:
-                self.assertEqual([f.name for f in snapshot._columns(model)], next(csv.reader(file)))
+            with self.subTest(name):
+                self.assertEqual([f.name for f in snapshot._columns(model)], frozen[name])
