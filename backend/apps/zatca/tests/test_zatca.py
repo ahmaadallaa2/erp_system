@@ -280,6 +280,20 @@ class SendTests(ZatcaTestCase):
         headers = self.zatca.asked[-1][1]
         self.assertEqual((headers["clearance-status"], headers["accept-version"]), ("1", "V2"))
 
+    def test_the_code_of_a_cleared_invoice_is_that_of_zatca(self):
+        self.link()
+        self.business()
+        issued = self.sale().e_invoice
+        stamped = issued.xml.replace(issued.qr, "U1RBTVA=")
+        self.zatca.answer = (200, {"clearedInvoice": base64.b64encode(stamped.encode()).decode()})
+        self.assertEqual(self.send(issued).qr, "U1RBTVA=")
+
+    def test_a_request_of_a_user_ends_in_time(self):
+        self.link()
+        self.sale()
+        done = services.send_waiting(self.company, self.zatca.transport, seconds=-1)
+        self.assertEqual(done, {"sent": 0, "rejected": 0, "waiting": 1})
+
     def test_a_business_without_an_address(self):
         self.link()
         self.customer.tax_number = "311111111111113"
