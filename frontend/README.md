@@ -37,6 +37,7 @@ Sign-in and the Sales list need the backend running, `http://localhost:5173` all
 | `/transfers`, `/transfers/new`, `/transfers/:id` | Transfer requests: a sales user asks, the keeper of the warehouse decides | Backend | `src/pages/transfers/` |
 | `/expenses`, `/expenses/new`, `/expenses/:id` | Expenses: rent, salaries and the like | Backend | `src/pages/expenses/` |
 | `/journal/new`, `/journal/:id/edit` | Writes a manual journal entry | Backend | `src/pages/journal/EntryFormPage.tsx` |
+| `/stock-counts`, `/stock-counts/:id` | Stock counts: what a warehouse really holds, and posting the differences | Backend | `src/pages/counts/` |
 | `/closing` | The day up to which the books are closed | Backend | `src/pages/closing/` |
 | `/payments`, `/payments/new`, `/:id`, `/:id/edit` | Receipts and payments, with allocation to invoices | Backend | `src/pages/payments/` |
 | `/partners` | Customers and suppliers: list, create, edit, delete | Backend | `src/pages/partners/` |

@@ -23,6 +23,7 @@ class CompanySerializer(serializers.ModelSerializer):
             "website",
             "address",
             "enforce_credit_limit",
+            "post_stock_entries",
         ]
         read_only_fields = ["id"]
 

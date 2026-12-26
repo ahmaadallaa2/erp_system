@@ -121,6 +121,9 @@ The rules come from `ROLE_MODEL_PERMISSIONS` in `users/roles.py`, which the admi
 | Post purchase invoice | `POST /api/purchases/invoices/{id}/post/` | CompanyAdmin, PurchaseManager |
 | Cancel purchase invoice | `POST /api/purchases/invoices/{id}/cancel/` | CompanyAdmin, PurchaseManager, AccountingManager |
 | Post stock transaction | `POST /api/inventory/stock-transactions/{id}/post/` | CompanyAdmin, InventoryManager |
+| Cancel a posted stock transaction | `POST /api/inventory/stock-transactions/{id}/cancel/` | CompanyAdmin, InventoryManager |
+| Begin, write or delete a stock count | `/api/inventory/stock-counts/` | CompanyAdmin, InventoryUser, InventoryManager |
+| Post a stock count | `POST /api/inventory/stock-counts/{id}/post/` | CompanyAdmin, InventoryManager |
 | Ask for a transfer | `POST /api/inventory/transfer-requests/` | CompanyAdmin, BranchManager, SalesUser, SalesManager, InventoryUser, InventoryManager |
 | Approve or reject a transfer request | `POST /api/inventory/transfer-requests/{id}/approve/`, `/reject/` | The keeper of the source warehouse, whatever their role; CompanyAdmin; InventoryManager with access to its branch. Never the user who asked |
 | Write, change or delete a draft manual entry | `/api/accounting/journal-entries/` | CompanyAdmin, Accountant, AccountingManager |
@@ -429,6 +432,24 @@ A request asks the keeper of a warehouse to move stock to another one. It change
 | POST | `/api/inventory/transfer-requests/{id}/withdraw/` | Only the user who asked, only while it waits. |
 
 A request that is already decided answers 409.
+
+### Cancelling a stock transaction, and its journal entry
+
+`POST /api/inventory/stock-transactions/{id}/cancel/` `{ "reason" }` posts the opposite transaction, dated today, and returns it. Both stay `posted`; `reversal_of` and `reversed_by` link them. It is refused for the stock of an invoice (cancel the invoice), for a document of a stock count, and when the stock is no longer there. `can_cancel` says it in advance, in every answer but the list.
+
+A receipt or an issue may carry a `reason`: `opening` or `surplus` for `IN`; `damage`, `use` or `shortage` for `OUT`. When the company turns on `post_stock_entries` (`PATCH /api/company/`, default `false`), posting one creates a journal entry between Inventory and Owner Capital (`opening`) or Inventory Differences (the rest). That account is created the first time it is needed. A transfer has no entry: the company owns the same stock.
+
+### Stock counts
+
+| Method | Path | Notes |
+| --- | --- | --- |
+| GET | `/api/inventory/stock-counts/` | Pages. `status` (`draft`, `posted`), `warehouse`, `search`, `ordering` (`number`, `date`) |
+| POST | `/api/inventory/stock-counts/` | `{ "warehouse", "category" (or null), "date", "notes" }`. Its lines are the products the warehouse holds now |
+| GET, DELETE | `/api/inventory/stock-counts/{id}/` | Only a draft is deleted |
+| PUT | `/api/inventory/stock-counts/{id}/lines/` | `{ "lines": [ { "product", "counted" (or null) } ] }`. Only the products sent change; a product that is not on the list is added |
+| POST | `/api/inventory/stock-counts/{id}/post/` | Corrects the balances |
+
+Posting adds the difference between what was counted and the balance when the count began, so sales during the count stay counted in. It creates one receipt and one issue at most (`receipt`, `issue`). A line without `counted` is left as it is. `expected`, `difference` and `summary` are null for a user who may not post the count, while it is a draft: whoever counts is not shown what should be there.
 
 ### Balances and inventory reports
 

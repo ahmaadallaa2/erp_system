@@ -52,6 +52,8 @@ const ExpensesPage = later(async () => (await import("./pages/expenses/ExpensesP
 const ExpenseFormPage = later(async () => (await import("./pages/expenses/ExpenseFormPage")).ExpenseFormPage);
 const ExpensePage = later(async () => (await import("./pages/expenses/ExpensePage")).ExpensePage);
 const EntryFormPage = later(async () => (await import("./pages/journal/EntryFormPage")).EntryFormPage);
+const CountsPage = later(async () => (await import("./pages/counts/CountsPage")).CountsPage);
+const CountPage = later(async () => (await import("./pages/counts/CountPage")).CountPage);
 const ClosingPage = later(async () => (await import("./pages/closing/ClosingPage")).ClosingPage);
 
 /**
@@ -140,6 +142,8 @@ const router = createBrowserRouter(
       <Route path="/expenses/:id/edit" element={page("expenses", (s) => <ExpenseFormPage session={s} />)} />
       <Route path="/journal/new" element={page("journal", (s) => <EntryFormPage session={s} />)} />
       <Route path="/journal/:id/edit" element={page("journal", (s) => <EntryFormPage session={s} />)} />
+      <Route path="/stock-counts" element={page("counts", (s) => <CountsPage session={s} />)} />
+      <Route path="/stock-counts/:id" element={page("counts", (s) => <CountPage session={s} />)} />
       <Route path="/closing" element={page("closing", (s) => <ClosingPage session={s} />)} />
       <Route path="/payments" element={page("payments", (s) => <PaymentsPage session={s} />)} />
       <Route path="/payments/new" element={page("payments", (s) => <PaymentFormPage session={s} />)} />

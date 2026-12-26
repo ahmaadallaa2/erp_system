@@ -29,7 +29,7 @@ export interface Entry extends EntryRow {
     description: string | null;
   }[];
   /** The document that created the entry. A reversal and a manual entry have none. */
-  source: { type: "sales_invoice" | "purchase_invoice" | "payment" | "expense"; id: string } | null;
+  source: { type: "sales_invoice" | "purchase_invoice" | "payment" | "expense" | "stock_transaction"; id: string } | null;
   /** Written in the app, so it can be changed as a draft and reversed when it is posted. */
   is_manual: boolean;
   reversal_of: string | null;
@@ -41,5 +41,6 @@ export const SOURCES = {
   sales_invoice: { path: "/sales/", needs: "sales.invoice.view" },
   purchase_invoice: { path: "/purchases/", needs: "purchases.invoice.view" },
   payment: { path: "/payments/", needs: "accounting.payment.view" },
+  stock_transaction: { path: "/inventory/transactions/", needs: "inventory.stock_transaction.view" },
   expense: { path: "/expenses/", needs: "accounting.expense.view" },
 } as const;

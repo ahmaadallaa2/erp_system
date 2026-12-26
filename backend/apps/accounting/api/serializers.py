@@ -69,6 +69,8 @@ class AccountEditSerializer(serializers.ModelSerializer):
             for field in ("code", "parent", "is_active"):
                 if field in attrs and attrs[field] != getattr(self.instance, field):
                     raise serializers.ValidationError({field: "Only the name of a standard account can be changed."})
+        if self.instance and self.instance.system_role and attrs.get("is_active") is False:
+            raise serializers.ValidationError({"is_active": "Documents post to this account, so it stays active."})
         if self.instance and "parent" in attrs and attrs["parent"].account_type != self.instance.account_type:
             raise serializers.ValidationError({"parent": "The group must be of the same type."})
         return attrs
@@ -155,7 +157,7 @@ class JournalEntryFilterSerializer(serializers.Serializer):
 
 
 class JournalEntrySourceSerializer(serializers.Serializer):
-    type = serializers.ChoiceField(choices=["sales_invoice", "purchase_invoice", "payment", "expense"])
+    type = serializers.ChoiceField(choices=["sales_invoice", "purchase_invoice", "payment", "expense", "stock_transaction"])
     id = serializers.UUIDField()
 
 
@@ -205,7 +207,7 @@ class JournalEntryDetailSerializer(serializers.ModelSerializer):
     @extend_schema_field(JournalEntrySourceSerializer(allow_null=True))
     def get_source(self, entry):
         # Numbers repeat across branches, so the reference alone does not name one document.
-        for kind in ("sales_invoice", "purchase_invoice", "linked_payment", "expense"):
+        for kind in ("sales_invoice", "purchase_invoice", "linked_payment", "expense", "stock_transaction"):
             document = getattr(entry, kind, None)
             if document is not None:
                 return {"type": kind.removeprefix("linked_"), "id": str(document.pk)}

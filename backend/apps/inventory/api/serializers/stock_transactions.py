@@ -2,6 +2,7 @@ from rest_framework import serializers
 
 from apps.inventory.models.stock_movement import StockMovement
 from apps.inventory.models.stock_transaction import StockTransaction
+from apps.inventory.services.documents import why_not_cancel
 from apps.users.roles import user_can_access_branch_id, user_can_access_branch_object
 
 
@@ -52,6 +53,8 @@ class StockMovementSerializer(serializers.ModelSerializer):
 
 class StockTransactionSerializer(serializers.ModelSerializer):
     items = StockMovementSerializer(many=True, read_only=True)
+    reversed_by = serializers.SerializerMethodField(help_text="The document that took this one back, or null.")
+    can_cancel = serializers.SerializerMethodField(help_text="Null in a list.")
 
     class Meta:
         model = StockTransaction
@@ -66,6 +69,11 @@ class StockTransactionSerializer(serializers.ModelSerializer):
             "status",
             "reference",
             "notes",
+            "reason",
+            "journal_entry",
+            "reversal_of",
+            "reversed_by",
+            "can_cancel",
             "posted_by",
             "posted_at",
             "items",
@@ -77,11 +85,23 @@ class StockTransactionSerializer(serializers.ModelSerializer):
             "company",
             "code",
             "status",
+            "journal_entry",
+            "reversal_of",
             "posted_by",
             "posted_at",
             "created_at",
             "updated_at",
         ]
+
+    def get_reversed_by(self, document) -> str | None:
+        reversal = getattr(document, "reversed_by", None)
+        return reversal and str(reversal.pk)
+
+    def get_can_cancel(self, document) -> bool | None:
+        view = self.context.get("view")
+        if view is None or view.action == "list":
+            return None
+        return why_not_cancel(document) is None
 
     def validate_source_warehouse(self, value):
         request = self.context["request"]

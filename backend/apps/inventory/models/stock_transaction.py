@@ -23,6 +23,16 @@ class StockTransaction(BaseModel):
         ('TRANSFER', _('إذن تحويل داخلي')),
     )
 
+    class Reason(models.TextChoices):
+        OPENING = 'opening', _('رصيد افتتاحي')
+        SURPLUS = 'surplus', _('زيادة')
+        DAMAGE = 'damage', _('تالف')
+        USE = 'use', _('استخدام داخلي')
+        SHORTAGE = 'shortage', _('عجز')
+
+    # Why stock comes in or goes out without an invoice. It decides the other side of the journal entry.
+    REASONS = {'IN': ('opening', 'surplus'), 'OUT': ('damage', 'use', 'shortage'), 'TRANSFER': ()}
+
     STATUS_CHOICES = (
         ('draft', _('مسودة')),
         ('posted', _('مرحل')),
@@ -108,6 +118,17 @@ class StockTransaction(BaseModel):
 
     posted_at = models.DateTimeField(null=True, blank=True)
 
+    reason = models.CharField(_("السبب"), max_length=20, choices=Reason.choices, blank=True, default='')
+
+    reversal_of = models.OneToOneField(
+        'self',
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name='reversed_by',
+        verbose_name=_("عكس المستند"),
+    )
+
     class Meta:
         verbose_name = _("حركة مخزنية")
         verbose_name_plural = _("الحركات المخزنية")
@@ -138,6 +159,9 @@ class StockTransaction(BaseModel):
             and self.destination_warehouse.company_id != self.company_id
         ):
             raise ValidationError(_("المخزن الوجهة لا يتبع نفس الشركة."))
+
+        if self.reason and self.reason not in self.REASONS.get(self.transaction_type, ()):
+            raise ValidationError({'reason': 'This reason does not fit the type of the document.'})
 
         if self.transaction_type == 'TRANSFER':
             if not self.destination_warehouse_id:

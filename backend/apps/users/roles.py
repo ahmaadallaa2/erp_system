@@ -116,6 +116,18 @@ ROLE_ACTIONS = {
         ROLE_AUDITOR,
     },
     "inventory.transfer_request.decide": {ROLE_COMPANY_ADMIN, ROLE_INVENTORY_MANAGER},
+    "inventory.stock_transaction.cancel": {ROLE_COMPANY_ADMIN, ROLE_INVENTORY_MANAGER},
+    # Whoever counts is not whoever posts: the counter does not see what the balance says.
+    "inventory.stock_count.view": {
+        ROLE_COMPANY_ADMIN,
+        ROLE_BRANCH_MANAGER,
+        ROLE_INVENTORY_USER,
+        ROLE_INVENTORY_MANAGER,
+        ROLE_ACCOUNTING_MANAGER,
+        ROLE_AUDITOR,
+    },
+    "inventory.stock_count.create": {ROLE_COMPANY_ADMIN, ROLE_INVENTORY_USER, ROLE_INVENTORY_MANAGER},
+    "inventory.stock_count.post": {ROLE_COMPANY_ADMIN, ROLE_INVENTORY_MANAGER},
     "accounting.reports.view": {
         ROLE_COMPANY_ADMIN,
         ROLE_ACCOUNTANT,
@@ -293,7 +305,7 @@ for _resource, (_app, _model) in {**MASTER_DATA_RESOURCES, **DOCUMENT_RESOURCES}
         else {ROLE_COMPANY_ADMIN}
     )
 
-for _resource in ("accounting.expense", "accounting.journal_entry"):
+for _resource in ("accounting.expense", "accounting.journal_entry", "inventory.stock_count"):
     for _verb in ("edit", "delete"):
         ROLE_ACTIONS[f"{_resource}.{_verb}"] = set(ROLE_ACTIONS[f"{_resource}.create"])
 

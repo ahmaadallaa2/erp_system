@@ -59,6 +59,9 @@ const KNOWN: [RegExp, string][] = [
   [/^يجب أن تكون الكمية/, "srv.quantity"],
   [/^لا يمكن أن يكون سعر الوحدة|^لا يمكن أن تكون تكلفة/, "srv.positive"],
   [/^لا يمكن التحويل إلى نفس المخزن/, "srv.sameWarehouse"],
+  [/^This document belongs to an invoice/, "srv.stx.invoice"],
+  [/^This document belongs to a stock count/, "srv.stx.count"],
+  [/^Enter the counted quantities first/, "srv.cnt.empty"],
   // Purchase decisions
   [/^The period starts in the past\. Today is ([\d-]+)\.$/, "srv.dec.past"],
   [/^The period ends before it starts\.$/, "dec.end.before"],

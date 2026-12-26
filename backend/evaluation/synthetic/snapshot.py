@@ -44,11 +44,13 @@ EXCLUDED_FIELDS = {"id", "created_at", "updated_at", "password", "last_login", "
 # Columns the ERP got after wethaq-syn-v1 was frozen (ADR-0007). The generator leaves them at their default, and the
 # fingerprint does not cover them: with them, the frozen database would no longer match its own manifest.
 ADDED_LATER = {
-    Company: {"enforce_credit_limit", "books_closed_until"},
+    Account: {"system_role"},
+    Company: {"enforce_credit_limit", "books_closed_until", "post_stock_entries"},
     JournalEntry: {"is_manual", "reversal_of"},
     Partner: {"payment_days"},
     PurchaseInvoice: {"due_date"},
     SalesInvoice: {"due_date"},
+    StockTransaction: {"reason", "reversal_of"},
 }
 
 # Fixed order: it is part of the fingerprint definition.
