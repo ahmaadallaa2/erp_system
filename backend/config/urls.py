@@ -37,6 +37,7 @@ urlpatterns = [
     path("api/partners/", include("apps.partners.api.urls")),
     path("api/inventory/", include("apps.inventory.api.urls")),
     path("api/sales/", include("apps.sales.api.urls")),
+    path("api/purchases/decisions/", include("apps.purchase_decisions.api.urls")),
     path("api/purchases/", include("apps.purchases.api.urls")),
     path("api/accounting/", include("apps.accounting.api.urls")),
     path("api/ai-assistant/", include("apps.ai_assistant.api.urls")),
