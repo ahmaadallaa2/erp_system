@@ -7,6 +7,7 @@ import { DataTable, type Column } from "../../components/ui/DataTable";
 import { DateRange, NO_RANGE } from "../../components/ui/DateRange";
 import { PageShell } from "../../components/ui/PageShell";
 import { SearchBox } from "../../components/ui/SearchBox";
+import { can } from "../../lib/access";
 import { decimalText } from "../../lib/decimal";
 import { currencyLabel } from "../../lib/format";
 import { useI18n } from "../../lib/i18n";
@@ -15,12 +16,13 @@ import { documentListHref } from "../../lib/routes";
 import type { Session } from "../../lib/session";
 import { useListState, usePagedList } from "../../lib/useList";
 import { useRemote } from "../../lib/useRemote";
+import { PlusIcon } from "../invoices/components/icons";
 import { isoDateText } from "../invoices/lib/data";
 import { JOURNAL_TYPES, type EntryRow } from "./entry";
 
 const STATUSES = ["draft", "posted", "cancelled"] as const;
 
-/** Journal entries, newest first. They are created by posting documents, so this page only reads. */
+/** Journal entries, newest first. Posting a document creates one; an accountant can write one by hand too. */
 export function JournalPage({ session }: { session: Session }) {
   const { t, lang } = useI18n();
   const [url] = useSearchParams();
@@ -63,7 +65,10 @@ export function JournalPage({ session }: { session: Session }) {
 
   return (
     <PageShell session={session} active="journal" title={t("nav.journal")}>
-      <p className="sales-intro__sub">{t("je.sub")}</p>
+      <div className="sales-intro">
+        <p className="sales-intro__sub">{t("je.sub")}</p>
+        {can(session.user, "accounting.journal_entry.create") && <Link className="btn btn--primary btn--new" to="/journal/new"><PlusIcon />{t("je.new")}</Link>}
+      </div>
       <div className="sales-filters">
         <SearchBox value={list.query} onChange={list.setQuery} label={t("je.search")} />
         <Select value={type} label={t("je.journal") + ":"} options={[all, ...JOURNAL_TYPES.map((x) => ({ value: x, label: t("je.type." + x) }))]} onChange={pick(setType)} />

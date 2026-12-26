@@ -76,6 +76,21 @@ class JournalEntry(SoftDeleteModel):
         verbose_name=_("البيان / الملاحظات")
     )
 
+    is_manual = models.BooleanField(
+        default=False,
+        verbose_name=_("قيد يدوي"),
+        help_text=_("Written by a person in the app, not by posting a document."),
+    )
+
+    reversal_of = models.OneToOneField(
+        'self',
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name='reversed_by',
+        verbose_name=_("عكس القيد"),
+    )
+
     class Meta:
         verbose_name = _("قيد يومية")
         verbose_name_plural = _("قيود اليومية")

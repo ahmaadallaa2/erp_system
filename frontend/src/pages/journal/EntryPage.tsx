@@ -1,9 +1,12 @@
-import { useCallback } from "react";
-import { Link, useParams } from "react-router";
+import { useCallback, useState } from "react";
+import { Link, useLocation, useNavigate, useParams } from "react-router";
 import { StatusBadge } from "../../components/documents/status";
 import { orBlank } from "../../components/ui/badges";
+import { DeleteDialog } from "../../components/ui/DeleteDialog";
+import { ConfirmDialog } from "../../components/ui/Dialog";
 import { PageShell } from "../../components/ui/PageShell";
 import { ErrorState, LoadingCard } from "../../components/ui/states";
+import { useToast } from "../../components/ui/Toast";
 import { can } from "../../lib/access";
 import { api } from "../../lib/api";
 import { decimalText, toCents } from "../../lib/decimal";
@@ -11,6 +14,7 @@ import { currencyLabel } from "../../lib/format";
 import { useI18n } from "../../lib/i18n";
 import { refList, type Branch } from "../../lib/refData";
 import { documentListHref } from "../../lib/routes";
+import { errorText } from "../../lib/serverText";
 import type { Session } from "../../lib/session";
 import { useRemote } from "../../lib/useRemote";
 import { isoDateText } from "../invoices/lib/data";
@@ -37,7 +41,12 @@ export function EntryPage({ session }: { session: Session }) {
     const amount = (value: string) => (toCents(value) === 0n ? orBlank("") : <span className="num">{decimalText(value)}</span>);
     return (
       <>
-        <div className="doc-head"><div className="doc-head__badges"><StatusBadge voucher status={entry.status} /></div></div>
+        <div className="doc-head">
+          <div className="doc-head__badges"><StatusBadge voucher status={entry.status} /></div>
+          {entry.is_manual && <EntryActions session={session} entry={entry} reload={reload} />}
+        </div>
+        {entry.reversed_by && <p className="note note--in">{t("je.reversed")} <Link className="ref-link" to={"/journal/" + entry.reversed_by}>{t("je.reversal.view")}</Link></p>}
+        {entry.reversal_of && <p className="note note--in">{t("je.isReversal")} <Link className="ref-link" to={"/journal/" + entry.reversal_of}>{t("je.original.view")}</Link></p>}
         <div className="panel">
           <dl className="detail">
             <div><dt>{t("acc.c.date")}</dt><dd>{isoDateText(entry.date, lang)}</dd></div>
@@ -87,5 +96,61 @@ export function EntryPage({ session }: { session: Session }) {
     <PageShell session={session} active="journal" title={data ? t("je.title", { no: data.entry.entry_number }) : t("nav.journal")} back={{ to: "/journal", label: t("nav.journal") }}>
       {body()}
     </PageShell>
+  );
+}
+
+/** What can be done with a manual entry: change, post or delete its draft, and reverse it when it is posted. */
+function EntryActions({ session, entry, reload }: { session: Session; entry: Entry; reload: () => Promise<void> }) {
+  const { t } = useI18n();
+  const toast = useToast();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const may = (action: string) => can(session.user, "accounting.journal_entry." + action);
+  const draft = entry.status === "draft";
+  const [open, setOpen] = useState<"post" | "reverse" | "delete" | null>(() => (draft && may("post") && (location.state as { post?: boolean } | null)?.post ? "post" : null));
+  const path = `/accounting/journal-entries/${entry.id}/`;
+  const no = entry.entry_number;
+  const close = () => {
+    setOpen(null);
+    if (location.state) navigate(location.pathname, { replace: true, state: null });
+  };
+  return (
+    <div className="doc-head__actions">
+      {draft && may("post") && <button type="button" className="btn btn--primary" onClick={() => setOpen("post")}>{t("sales.post")}</button>}
+      {draft && may("edit") && <Link className="btn btn--outline" to={`/journal/${entry.id}/edit`}>{t("ui.edit")}</Link>}
+      {draft && may("delete") && <button type="button" className="btn btn--outline btn--outline-danger" onClick={() => setOpen("delete")}>{t("ui.delete")}</button>}
+      {entry.status === "posted" && !entry.reversed_by && !entry.reversal_of && may("reverse") && <button type="button" className="btn btn--outline btn--outline-danger" onClick={() => setOpen("reverse")}>{t("je.reverse")}</button>}
+      {open === "post" && (
+        <ConfirmDialog
+          title={t("je.post.title", { no })}
+          body={<p>{t("je.post.body")}</p>}
+          confirmLabel={t("sales.post")}
+          errorOf={(e) => errorText(t, e)}
+          onConfirm={async () => {
+            await api.post(path + "post/");
+            toast(t("je.toast.post", { no }));
+            await reload();
+          }}
+          onClose={close}
+        />
+      )}
+      {open === "reverse" && (
+        <ConfirmDialog
+          title={t("je.reverse.title", { no })}
+          body={<p>{t("je.reverse.body")}</p>}
+          confirmLabel={t("je.reverse")}
+          danger
+          reasonLabel={t("doc.cancel.reason")}
+          errorOf={(e) => errorText(t, e)}
+          onConfirm={async (reason) => {
+            await api.post(path + "reverse/", { reason });
+            toast(t("je.toast.reverse", { no }));
+            await reload();
+          }}
+          onClose={close}
+        />
+      )}
+      {open === "delete" && <DeleteDialog path={path} name={no} body={t("doc.delete.body")} onDone={() => navigate("/journal", { replace: true })} onClose={close} />}
+    </div>
   );
 }

@@ -25,7 +25,7 @@ def refusal(company_id, day) -> str | None:
 
 def drafts_until(company, day) -> dict:
     """How many drafts would be left in the period: they can only be posted after their date is changed."""
-    from apps.accounting.models import JournalEntry, Payment
+    from apps.accounting.models import Expense, JournalEntry, Payment
     from apps.inventory.models import StockTransaction
     from apps.purchases.models import PurchaseInvoice
     from apps.sales.models import SalesInvoice
@@ -35,6 +35,7 @@ def drafts_until(company, day) -> dict:
         "sales": SalesInvoice.objects.filter(draft, date__lte=day).count(),
         "purchases": PurchaseInvoice.objects.filter(draft, invoice_date__lte=day).count(),
         "payments": Payment.objects.filter(draft, date__lte=day).count(),
+        "expenses": Expense.objects.filter(draft, date__lte=day).count(),
         "stock_transactions": StockTransaction.objects.filter(draft, date__lte=day).count(),
         "journal_entries": JournalEntry.objects.filter(draft, date__lte=day).count(),
     }

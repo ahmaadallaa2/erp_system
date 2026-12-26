@@ -21,6 +21,7 @@ from apps.accounting.models.account import Account
 from apps.accounting.models.entry import JournalEntry, JournalItem
 from apps.accounting.models.payment import Payment
 from apps.accounting.models.payment_allocation import PaymentAllocation
+from apps.accounting.services import manual_entries
 from apps.accounting.services.payment_allocation_service import PaymentAllocationService
 from apps.accounting.services.payment_service import PaymentService
 from apps.core.api import lists
@@ -34,7 +35,9 @@ from apps.users.api.permissions import (
     IsCompanyMember,
 )
 from apps.users.roles import has_company_wide_access, scope_queryset_to_user_branch
+from .manual_entries import ManualEntrySerializer, ReverseSerializer
 from .serializers import (
+    AccountEditSerializer,
     AccountLookupSerializer,
     AccountTreeSerializer,
     JournalEntryDetailSerializer,
@@ -79,20 +82,36 @@ from .serializers import (
             ),
         ],
     ),
+    create=extend_schema(
+        summary="Add an account under a group",
+        description="The new account can be posted to. Its type and its side are those of the group.",
+        tags=["Accounts"],
+    ),
+    partial_update=extend_schema(
+        summary="Change an account",
+        description="Only the name of an account of the standard chart can be changed.",
+        tags=["Accounts"],
+    ),
     retrieve=extend_schema(
         summary="Retrieve account lookup option",
         description="Retrieve one active postable account for the authenticated user's company.",
         tags=["Accounts"],
     ),
 )
-class AccountLookupViewSet(viewsets.ReadOnlyModelViewSet):
+class AccountLookupViewSet(mixins.CreateModelMixin, mixins.UpdateModelMixin, viewsets.ReadOnlyModelViewSet):
     permission_classes = [IsAuthenticated]
     erp_resource = "accounting.account"
+    http_method_names = ["get", "post", "patch", "head", "options"]
 
     def whole_chart(self):
-        return self.action == "list" and self.request.query_params.get("all") == "true"
+        # An account that is closed, or a group, can still be renamed.
+        return self.action == "partial_update" or (
+            self.action == "list" and self.request.query_params.get("all") == "true"
+        )
 
     def get_serializer_class(self):
+        if self.action in ("create", "partial_update"):
+            return AccountEditSerializer
         return AccountTreeSerializer if self.whole_chart() else AccountLookupSerializer
 
     def get_permissions(self):
@@ -157,6 +176,7 @@ class JournalEntryViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, view
     pagination_class = DefaultPagination
     permission_classes = [IsAuthenticated]
     erp_resource = "accounting.journal_entry"
+    erp_verbs = {"post_entry": "post", "reverse": "reverse"}
 
     def get_serializer_class(self):
         return JournalEntryListSerializer if self.action == "list" else JournalEntryDetailSerializer
@@ -202,7 +222,7 @@ class JournalEntryViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, view
         if self.action == "list":
             qs = self.filter_list(qs).annotate(debit_sum=_entry_total("debit"), credit_sum=_entry_total("credit"))
         else:
-            qs = qs.select_related("sales_invoice", "purchase_invoice", "linked_payment")
+            qs = qs.select_related("sales_invoice", "purchase_invoice", "linked_payment", "expense", "reversed_by")
             qs = qs.prefetch_related("items__account", "items__partner")
         # Entries carry their branch (F-02), reversal entries included; the
         # source-document paths still cover entries without one.
@@ -216,6 +236,65 @@ class JournalEntryViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, view
             "stock_transaction__source_warehouse__branch_id",
             "stock_transaction__destination_warehouse__branch_id",
         )
+
+    @extend_schema(
+        summary="Write a manual journal entry",
+        description="A draft. It may stay unbalanced until it is posted.",
+        tags=["Journal Entries"],
+        request=ManualEntrySerializer,
+        responses={201: JournalEntryDetailSerializer},
+    )
+    def create(self, request):
+        entry = manual_entries.write(request.user.company, **self._read(ManualEntrySerializer).for_service())
+        return self._reply(entry.pk, status.HTTP_201_CREATED)
+
+    @extend_schema(
+        summary="Write the draft of a manual entry again",
+        tags=["Journal Entries"],
+        request=ManualEntrySerializer,
+        responses={200: JournalEntryDetailSerializer},
+    )
+    def update(self, request, pk=None):
+        manual_entries.rewrite(self.get_object().pk, **self._read(ManualEntrySerializer).for_service())
+        return self._reply(pk)
+
+    @extend_schema(summary="Delete the draft of a manual entry", tags=["Journal Entries"])
+    def destroy(self, request, pk=None):
+        manual_entries.delete(self.get_object().pk)
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+    @extend_schema(
+        summary="Post a manual entry",
+        tags=["Journal Entries"],
+        request=None,
+        responses={200: JournalEntryDetailSerializer},
+    )
+    @action(detail=True, methods=["post"], url_path="post")
+    def post_entry(self, request, pk=None):
+        manual_entries.post(self.get_object().pk)
+        return self._reply(pk)
+
+    @extend_schema(
+        summary="Reverse a posted manual entry",
+        description="Posts the opposite entry, dated today, and returns it.",
+        tags=["Journal Entries"],
+        request=ReverseSerializer,
+        responses={201: JournalEntryDetailSerializer},
+    )
+    @action(detail=True, methods=["post"])
+    def reverse(self, request, pk=None):
+        reason = self._read(ReverseSerializer).validated_data["reason"]
+        reversal = manual_entries.reverse(self.get_object().pk, reason)
+        return self._reply(reversal.pk, status.HTTP_201_CREATED)
+
+    def _read(self, serializer_class):
+        serializer = serializer_class(data=self.request.data, context=self.get_serializer_context())
+        serializer.is_valid(raise_exception=True)
+        return serializer
+
+    def _reply(self, pk, code=status.HTTP_200_OK):
+        entry = self.get_queryset().get(pk=pk)
+        return Response(JournalEntryDetailSerializer(entry, context=self.get_serializer_context()).data, status=code)
 
 
 PAYMENT_ORDERING = {

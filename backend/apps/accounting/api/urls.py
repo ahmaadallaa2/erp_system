@@ -2,6 +2,7 @@ from django.urls import include, path
 from rest_framework.routers import DefaultRouter
 
 from .closing import ClosingAPIView
+from .expenses import ExpenseViewSet
 from .report_views import (
     BalanceSheetReportAPIView,
     GeneralLedgerReportAPIView,
@@ -14,6 +15,7 @@ router = DefaultRouter()
 router.register("accounts", AccountLookupViewSet, basename="accounts")
 router.register("journal-entries", JournalEntryViewSet, basename="journal-entries")
 router.register("payments", PaymentViewSet, basename="payments")
+router.register("expenses", ExpenseViewSet, basename="expenses")
 
 urlpatterns = [
     path("closing/", ClosingAPIView.as_view(), name="closing"),

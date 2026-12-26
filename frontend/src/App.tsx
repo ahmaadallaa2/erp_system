@@ -48,6 +48,10 @@ function later<P extends object>(load: () => Promise<ComponentType<P>>) {
 const TransfersPage = later(async () => (await import("./pages/transfers/TransfersPage")).TransfersPage);
 const TransferFormPage = later(async () => (await import("./pages/transfers/TransferFormPage")).TransferFormPage);
 const TransferPage = later(async () => (await import("./pages/transfers/TransferPage")).TransferPage);
+const ExpensesPage = later(async () => (await import("./pages/expenses/ExpensesPage")).ExpensesPage);
+const ExpenseFormPage = later(async () => (await import("./pages/expenses/ExpenseFormPage")).ExpenseFormPage);
+const ExpensePage = later(async () => (await import("./pages/expenses/ExpensePage")).ExpensePage);
+const EntryFormPage = later(async () => (await import("./pages/journal/EntryFormPage")).EntryFormPage);
 const ClosingPage = later(async () => (await import("./pages/closing/ClosingPage")).ClosingPage);
 
 /**
@@ -130,6 +134,12 @@ const router = createBrowserRouter(
       <Route path="/transfers" element={page("transfers", (s) => <TransfersPage session={s} />)} />
       <Route path="/transfers/new" element={page("transfers", (s) => <TransferFormPage session={s} />)} />
       <Route path="/transfers/:id" element={page("transfers", (s) => <TransferPage session={s} />)} />
+      <Route path="/expenses" element={page("expenses", (s) => <ExpensesPage session={s} />)} />
+      <Route path="/expenses/new" element={page("expenses", (s) => <ExpenseFormPage session={s} />)} />
+      <Route path="/expenses/:id" element={page("expenses", (s) => <ExpensePage session={s} />)} />
+      <Route path="/expenses/:id/edit" element={page("expenses", (s) => <ExpenseFormPage session={s} />)} />
+      <Route path="/journal/new" element={page("journal", (s) => <EntryFormPage session={s} />)} />
+      <Route path="/journal/:id/edit" element={page("journal", (s) => <EntryFormPage session={s} />)} />
       <Route path="/closing" element={page("closing", (s) => <ClosingPage session={s} />)} />
       <Route path="/payments" element={page("payments", (s) => <PaymentsPage session={s} />)} />
       <Route path="/payments/new" element={page("payments", (s) => <PaymentFormPage session={s} />)} />

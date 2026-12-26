@@ -67,6 +67,9 @@ const KNOWN: [RegExp, string][] = [
   [/^'(.+)' is a service and is not kept in stock\.$/, "srv.dec.service"],
   [/^'(.+)' has no average cost yet/, "srv.dec.cost"],
   [/^The quantities cost ([\d.]+), more than the budget of ([\d.]+)\.$/, "srv.dec.budget"],
+  [/^Choose an expense account/, "srv.exp.account"],
+  [/^Choose a cash or bank account/, "srv.exp.from"],
+  [/^القيد غير متوازن: إجمالي المدين \(([\d.]+)\) لا يساوي إجمالي الدائن \(([\d.]+)\)/, "srv.je.unbalanced"],
   // Payments
   [/^رصيد الحساب المالي \(([-\d.]+)\) لا يكفي لصرف المبلغ المطلوب \(([\d.]+)\)/, "srv.cash"],
   [/^Amount exceeds the payment's unallocated balance \(([\d.]+)\)/, "srv.alloc.payment"],

@@ -4,13 +4,17 @@ import { ActiveBadge } from "../../components/ui/badges";
 import { DataTable, type Column } from "../../components/ui/DataTable";
 import { PageShell } from "../../components/ui/PageShell";
 import { SearchBox } from "../../components/ui/SearchBox";
+import { can } from "../../lib/access";
 import { api } from "../../lib/api";
 import { useI18n } from "../../lib/i18n";
-import type { Account } from "../../lib/refData";
+import { forget, type Account } from "../../lib/refData";
 import type { Session } from "../../lib/session";
 import { useListState, useWholeList } from "../../lib/useList";
+import { PlusIcon } from "../invoices/components/icons";
+import { AccountDialog } from "./AccountDialog";
 
 interface ChartRow extends Account {
+  parent: string | null;
   depth: number;
 }
 
@@ -26,7 +30,7 @@ const TYPES = ["asset", "liability", "equity", "income", "expense"] as const;
 const load = async () => tree(await api.get<(Account & { parent: string | null })[]>("/accounting/accounts/?all=true"));
 const textOf = (a: ChartRow) => a.code + " " + a.name;
 
-/** The chart of accounts, as a tree. Accounts are set up in the admin site, so this page only reads. */
+/** The chart of accounts, as a tree. Whoever runs the books adds accounts under its groups and renames them. */
 export function AccountsPage({ session }: { session: Session }) {
   const { t } = useI18n();
   const list = useListState();
@@ -34,12 +38,16 @@ export function AccountsPage({ session }: { session: Session }) {
   const keep = useCallback((a: ChartRow) => !type || a.account_type === type, [type]);
   const data = useWholeList<ChartRow>(load, textOf, keep, list);
 
+  const [open, setOpen] = useState<ChartRow | "new" | null>(null);
+  const canEdit = can(session.user, "accounting.account.edit");
+  const groups = data.all.filter((a) => !a.is_postable);
+
   const columns: Column<ChartRow>[] = [
     {
       key: "name",
       header: t("acc.c.name"),
       // The indent shows the group; a search leaves groups out, so it is flat then.
-      cell: (a) => <span style={{ paddingInlineStart: list.query ? 0 : a.depth * 24 }} className={a.is_postable ? "" : "group-name"}><bdi>{a.name}</bdi></span>,
+      cell: (a) => <span style={{ paddingInlineStart: list.query ? 0 : a.depth * 24 }} className={a.is_postable ? "" : "group-name"}>{canEdit ? <button type="button" className="row-link" onClick={() => setOpen(a)}><bdi>{a.name}</bdi></button> : <bdi>{a.name}</bdi>}</span>,
     },
     { key: "code", header: t("acc.c.code"), width: 140, cell: (a) => <span className="num">{a.code}</span> },
     { key: "type", header: t("inv.c.type"), width: 180, cell: (a) => t("coa.t." + a.account_type) },
@@ -50,7 +58,10 @@ export function AccountsPage({ session }: { session: Session }) {
 
   return (
     <PageShell session={session} active="accounts" title={t("nav.accounts")}>
-      <p className="sales-intro__sub">{t("coa.sub")}</p>
+      <div className="sales-intro">
+        <p className="sales-intro__sub">{t("coa.sub")}</p>
+        {can(session.user, "accounting.account.create") && groups.length > 0 && <button type="button" className="btn btn--primary btn--new" onClick={() => setOpen("new")}><PlusIcon />{t("coa.new")}</button>}
+      </div>
       <div className="sales-filters">
         <SearchBox value={list.query} onChange={list.setQuery} label={t("coa.search")} />
         <Select value={type} label={t("inv.type")} options={[{ value: "", label: t("sales.all") }, ...TYPES.map((x) => ({ value: x, label: t("coa.t." + x) }))]} onChange={(x) => { setType(x); list.setPage(1); }} />
@@ -67,6 +78,7 @@ export function AccountsPage({ session }: { session: Session }) {
         onClear={() => { list.setQuery(""); setType(""); }}
         empty={{ title: t("coa.empty.title"), body: t("coa.empty.body") }}
       />
+      {open && <AccountDialog account={open === "new" ? null : open} groups={groups} onSaved={() => { forget("accounts"); void data.reload(); }} onClose={() => setOpen(null)} />}
     </PageShell>
   );
 }

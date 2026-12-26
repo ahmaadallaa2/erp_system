@@ -14,6 +14,7 @@ export const ICONS: Record<string, string> = {
   traces: '<path d="M4 5.5h.01M4 10h.01M4 14.5h.01M7 5.5h9M7 10h9M7 14.5h5"/>',
   sales: '<path d="M5 3h10v14l-1.7-1.2L11.7 17 10 15.8 8.3 17l-1.6-1.2L5 17V3z"/><path d="M8 7h4M8 10h4"/>',
   purchases: '<path d="M3 4h2l1.6 8.2a1.5 1.5 0 0 0 1.5 1.3h6a1.5 1.5 0 0 0 1.47-1.2L17 7H5.4"/><circle cx="8.5" cy="16" r="1"/><circle cx="14" cy="16" r="1"/>',
+  expenses: '<path d="M3 6.5h14v9H3zM3 9.5h14"/><path d="M6 13h3"/><path d="M6 6.5V4h8v2.5"/>',
   closing: '<rect x="4.5" y="9" width="11" height="8" rx="1.5"/><path d="M7 9V6.5a3 3 0 0 1 6 0V9M10 12v2"/>',
   decisions: '<path d="M4 4.5h7M4 8.5h5M4 12.5h3"/><path d="M9.5 13.5l2.3 2.3 4.7-5"/>',
   inventory: '<path d="M3 6.5l7-3.5 7 3.5-7 3.5-7-3.5zM3 6.5V14l7 3.5 7-3.5V6.5M10 10v7.5"/>',
@@ -96,6 +97,7 @@ const MODULES: NavModule[] = [
     labelKey: "nav.accounting",
     items: [
       { labelKey: "nav.payments", href: "/payments", page: "payments", needs: [BOOKS] },
+      { labelKey: "nav.expenses", href: "/expenses", page: "expenses" },
       { labelKey: "nav.journal", href: "/journal", page: "journal" },
       { labelKey: "nav.accounts", href: "/accounts", page: "accounts" },
       { labelKey: "nav.partners", href: "/partners", page: "partners", needs: [BOOKS] },

@@ -19,13 +19,8 @@ import type { Session } from "../../lib/session";
 import { serverDay } from "../dashboard/viewsApi";
 import { useRemote } from "../../lib/useRemote";
 import { loadInvoice, type InvoiceDetail } from "../invoices/lib/invoice";
-import { SETTLES, type Payment, type PaymentType } from "./payment";
+import { isMoney, SETTLES, type Payment, type PaymentType } from "./payment";
 
-/**
- * Accounts the backend posts to by itself (accounting_service.py): receivables and inventory. They are assets too, but
- * money is never received into them.
- */
-const NOT_MONEY = new Set(["1003", "1004"]);
 /** Bank and cash in the standard chart (chart_of_accounts_seed.py), the first choice for each method. */
 const USUAL = { cash: "1002", bank: "1001" } as const;
 
@@ -51,7 +46,7 @@ export function PaymentFormPage({ session }: { session: Session }) {
       invoiceId ? loadInvoice(kind, invoiceId) : null,
       refList("accounts"),
     ]);
-    return { payment, invoice, accounts: accounts.filter((a) => a.account_type === "asset" && !NOT_MONEY.has(a.code)) };
+    return { payment, invoice, accounts: accounts.filter(isMoney) };
   }, [id, invoiceId, kind]);
   const remote = useRemote<Start | null>(load, null);
   // Kept from the first answer: a form must not start again while someone is writing in it.

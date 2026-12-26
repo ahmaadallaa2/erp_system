@@ -20,6 +20,7 @@ class _DraftsSerializer(serializers.Serializer):
     sales = serializers.IntegerField()
     purchases = serializers.IntegerField()
     payments = serializers.IntegerField()
+    expenses = serializers.IntegerField()
     stock_transactions = serializers.IntegerField()
     journal_entries = serializers.IntegerField()
 

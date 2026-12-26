@@ -123,6 +123,12 @@ The rules come from `ROLE_MODEL_PERMISSIONS` in `users/roles.py`, which the admi
 | Post stock transaction | `POST /api/inventory/stock-transactions/{id}/post/` | CompanyAdmin, InventoryManager |
 | Ask for a transfer | `POST /api/inventory/transfer-requests/` | CompanyAdmin, BranchManager, SalesUser, SalesManager, InventoryUser, InventoryManager |
 | Approve or reject a transfer request | `POST /api/inventory/transfer-requests/{id}/approve/`, `/reject/` | The keeper of the source warehouse, whatever their role; CompanyAdmin; InventoryManager with access to its branch. Never the user who asked |
+| Write, change or delete a draft manual entry | `/api/accounting/journal-entries/` | CompanyAdmin, Accountant, AccountingManager |
+| Post or reverse a manual entry | `POST /api/accounting/journal-entries/{id}/post/`, `/reverse/` | CompanyAdmin, AccountingManager |
+| Write, change or delete a draft expense | `/api/accounting/expenses/` | CompanyAdmin, BranchManager, Accountant, AccountingManager |
+| Post an expense | `POST /api/accounting/expenses/{id}/post/` | CompanyAdmin, Accountant, AccountingManager |
+| Cancel an expense | `POST /api/accounting/expenses/{id}/cancel/` | CompanyAdmin, AccountingManager |
+| Add or change an account | `POST`, `PATCH /api/accounting/accounts/` | CompanyAdmin, AccountingManager |
 | Close the books up to a day | `POST /api/accounting/closing/` | CompanyAdmin, AccountingManager; opening again: CompanyAdmin |
 | Change a customer's credit limit | `PATCH /api/partners/partners/{id}/` | CompanyAdmin, SalesManager |
 | Post payment | `POST /api/accounting/payments/{id}/post/` | CompanyAdmin, Accountant, AccountingManager |
@@ -521,6 +527,8 @@ Supplier invoices. Same rules as sales; see [roles](#roles-and-permissions).
 
 Row: `id`, `code`, `name`, `account_type`, `normal_balance` (`debit`/`credit`), `is_postable`, `is_active`. **Roles:** CompanyAdmin, BranchManager, Auditor, Accountant, AccountingManager.
 
+`POST` adds an account under a group: `{ "code", "name", "parent" }`. Its type and normal side are those of the group. `PATCH` changes `code`, `name`, `parent` or `is_active`; of an account of the standard chart only the name, because the services post to it by code.
+
 ### Journal entries
 
 `GET /api/accounting/journal-entries/` — entries in the user's company and branch scope, newest first, **in pages**: `{"count", "next", "previous", "results"}`. Query: `page`, `page_size` (default 25, up to 100), `date_from`, `date_to`, `status` (`draft`, `posted`, `cancelled`), `journal_type` (`sale`, `purchase`, `cash`, `bank`, `general`), `branch`, `search` (entry number or reference). An invalid value returns `400`. Row: the fields of one entry below, without `items`.
@@ -593,9 +601,21 @@ Rules (violations return `400`):
 
 Cancelling the payment or the invoice releases its allocations and reduces the invoice's `amount_paid`. After allocating, refresh the payment and invoice to show the new `unallocated_amount`, `amount_paid`, `amount_due` and `payment_status`.
 
+### Manual journal entries
+
+`POST /api/accounting/journal-entries/` writes a draft in the `GEN` journal, and `PUT …/{id}/` writes it again whole: `{ "date", "branch" (null for the whole company), "reference", "description", "items": [ { "account", "partner", "debit", "credit", "description" } ] }`. An account that takes a partner (receivables, payables) needs one. A draft may be unbalanced; `POST …/{id}/post/` refuses it then. `DELETE` removes a draft. `POST …/{id}/reverse/` `{ "reason" }` posts the opposite entry, dated today, and returns it.
+
+These steps are only for an entry with `is_manual: true`. The entry of a document is corrected by cancelling the document. `reversal_of` and `reversed_by` link an entry and its reversal. The accountant writes; the accounting manager and the company admin post and reverse.
+
+### Expenses
+
+`/api/accounting/expenses/` is money spent on something other than goods: list (`search`, `status`, `account`, `branch`, `date_from`, `date_to`, `ordering` by `number`, `date`, `amount`, `account`), create, read, `PATCH` and `DELETE` of a draft. Body: `{ "date", "branch", "account" (an expense account), "paid_from" (cash or bank), "amount", "payee", "reference", "notes" }`.
+
+`POST …/{id}/post/` debits the expense account and credits `paid_from`; it is refused when the account does not hold the amount. `POST …/{id}/cancel/` `{ "cancellation_reason" }` posts the reversal. A branch manager records the expenses of the branch and does not post them.
+
 ### Closing a period
 
-`GET /api/accounting/closing/` (report readers) returns `closed_until` (a date or `null`). With `until=YYYY-MM-DD` it also counts the drafts up to that day in `drafts`: `sales`, `purchases`, `payments`, `stock_transactions`, `journal_entries`.
+`GET /api/accounting/closing/` (report readers) returns `closed_until` (a date or `null`). With `until=YYYY-MM-DD` it also counts the drafts up to that day in `drafts`: `sales`, `purchases`, `payments`, `expenses`, `stock_transactions`, `journal_entries`.
 
 `POST` `{ "closed_until": "2026-10-31" }` closes the books through that day: CompanyAdmin and AccountingManager. Moving the day back, or opening everything with `null`, is for CompanyAdmin. A day in the future is refused.
 
