@@ -1,14 +1,14 @@
-from decimal import Decimal, ROUND_HALF_UP
+from decimal import Decimal
 
 from django.db import models
-from django.db.models import Sum
 from django.core.exceptions import ValidationError
 from django.utils.translation import gettext_lazy as _
 
 from apps.core.models import BaseModel
+from apps.core.models.pricing import PricedLine
 
 
-class PurchaseInvoiceItem(BaseModel):
+class PurchaseInvoiceItem(PricedLine, BaseModel):
     invoice = models.ForeignKey(
         'purchases.PurchaseInvoice',
         on_delete=models.CASCADE,
@@ -61,8 +61,7 @@ class PurchaseInvoiceItem(BaseModel):
             raise ValidationError(_("لا يمكن تعديل سطور فاتورة مشتريات بعد ترحيلها."))
 
     def save(self, *args, **kwargs):
-        raw_total = (self.quantity or Decimal("0.00")) * (self.unit_price or Decimal("0.00"))
-        self.line_total = raw_total.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+        self.price()
 
         self.full_clean()
         super().save(*args, **kwargs)
@@ -81,9 +80,4 @@ class PurchaseInvoiceItem(BaseModel):
 
     @staticmethod
     def _recalculate_invoice_total(invoice):
-        total = invoice.items.aggregate(total=Sum('line_total')).get('total') or Decimal("0.00")
-        total += (invoice.shipping_cost or Decimal("0.00"))
-        total += (invoice.clearance_cost or Decimal("0.00"))
-
-        invoice.total_amount = total.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
-        invoice.save(update_fields=['total_amount', 'updated_at'])
+        invoice.recalculate()

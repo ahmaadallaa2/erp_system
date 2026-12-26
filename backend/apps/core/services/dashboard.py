@@ -5,6 +5,7 @@ from decimal import Decimal
 from django.db.models import Count, F, Q, Sum
 
 from apps.accounting.models.payment import Payment
+from apps.core.models.pricing import NET
 from apps.core.services.clock import dashboard_today
 from apps.core.services.due_dates import overdue
 from apps.inventory.models.stock_balance import StockBalance
@@ -41,6 +42,11 @@ def _posted_total(model, user):
     return _sum(_scoped(model.objects.filter(status="posted"), user, "branch_id"), "total_amount")
 
 
+def _net_total(model, user):
+    """Sales or purchases without VAT; what partners owe is with it."""
+    return _sum(_scoped(model.objects.filter(status="posted"), user, "branch_id"), NET)
+
+
 def low_stock(balances):
     return balances.exclude(reorder_point__isnull=True).filter(quantity__lte=F("reorder_point"))
 
@@ -52,8 +58,8 @@ def dashboard_summary(user):
     balances = _scoped(StockBalance.objects.all(), user, "warehouse__branch_id")
 
     return {
-        "total_sales": total_sales,
-        "total_purchases": total_purchases,
+        "total_sales": _net_total(SalesInvoice, user),
+        "total_purchases": _net_total(PurchaseInvoice, user),
         "inventory_items": balances.aggregate(total=Count("product", distinct=True))["total"] or 0,
         "inventory_quantity": _sum(balances, "quantity"),
         "customers_receivable": _receivable(user, total_sales),
@@ -87,8 +93,8 @@ def _invoice_section(user, model, date_field, partner_field, month_start, today)
     this_month = {f"{date_field}__gte": month_start, f"{date_field}__lte": today}
 
     return {
-        "posted_total": _sum(posted, "total_amount"),
-        "month_total": _sum(posted.filter(**this_month), "total_amount"),
+        "posted_total": _sum(posted, NET),
+        "month_total": _sum(posted.filter(**this_month), NET),
         "unpaid_count": unpaid["count"],
         "unpaid_total": (unpaid["total"] or ZERO) - (unpaid["paid"] or ZERO),
         "overdue_count": overdue(posted, today).count(),

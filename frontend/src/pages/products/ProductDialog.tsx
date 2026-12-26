@@ -9,6 +9,7 @@ import { currencyLabel } from "../../lib/format";
 import { useI18n } from "../../lib/i18n";
 import { refList, type Category, type Unit } from "../../lib/refData";
 import { useRemote } from "../../lib/useRemote";
+import { TAX_CATEGORIES, useVat } from "../../lib/vat";
 import { PRODUCT_TYPES, type Product, type ProductType } from "./product";
 
 interface Props {
@@ -29,6 +30,8 @@ export function ProductDialog({ product, startName, readOnly, onSaved, onClose }
   }, []);
   const { data, status } = useRemote<{ units: Unit[]; categories: Category[] }>(load, { units: [], categories: [] });
 
+  const vat = useVat();
+
   const initial = {
     name: product?.name ?? startName ?? "",
     unit: product?.unit ?? "",
@@ -38,6 +41,7 @@ export function ProductDialog({ product, startName, readOnly, onSaved, onClose }
     sale_price: inputText(product?.sale_price ?? "0"),
     cost_price: inputText(product?.cost_price ?? "0"),
     reorder_point: inputText(product?.reorder_point ?? "0"),
+    tax_category: product?.tax_category ?? "S",
     description: product?.description ?? "",
     is_active: product?.is_active ?? true,
   };
@@ -83,6 +87,7 @@ export function ProductDialog({ product, startName, readOnly, onSaved, onClose }
       <NumberField label={t("products.cost")} suffix={cur} value={v.cost_price} error={e.cost_price} hint={t("products.cost.hint")} onChange={(cost_price) => set({ cost_price })} />
       <TextField label={t("products.barcode")} maxLength={100} value={v.barcode} error={e.barcode} onChange={(barcode) => set({ barcode })} />
       {stocked && <NumberField label={t("products.reorder")} value={v.reorder_point} error={e.reorder_point} hint={t("products.reorder.hint")} onChange={(reorder_point) => set({ reorder_point })} />}
+      {vat.registered && <SelectField label={t("vat.category")} required value={v.tax_category} error={e.tax_category} options={TAX_CATEGORIES.map((x) => ({ value: x, label: t("vat.c." + x) }))} onChange={(tax_category) => set({ tax_category })} />}
       <TextAreaField wide label={t("ui.description")} value={v.description} error={e.description} onChange={(description) => set({ description })} />
       <CheckField wide label={t("ui.active")} hint={t("products.active.hint")} checked={v.is_active} onChange={(is_active) => set({ is_active })} />
     </RecordDialog>

@@ -120,6 +120,8 @@ class ContextAPIView(APIView):
             company = {
                 "id": str(request.user.company.id),
                 "name": request.user.company.name,
+                "vat_registered": request.user.company.vat_registered,
+                "vat_rate": str(request.user.company.vat_rate),
             }
 
         branch = None

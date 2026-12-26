@@ -7,10 +7,12 @@ import type { Errors } from "../ui/form";
 export interface Line {
   /** Identifies the row on the page; a line keeps it when it is saved. */
   key: string;
-  product: { id: string; name: string; stocked: boolean } | null;
+  product: { id: string; name: string; stocked: boolean; tax?: string } | null;
   quantity: string;
   /** The price of an invoice line or the cost of a stock line. */
   price: string;
+  /** Percent off, on an invoice line. */
+  discount?: string;
 }
 
 /** A saved line, as the invoice and stock APIs send it. */
@@ -21,6 +23,9 @@ export interface ApiLine {
   product_sku: string;
   /** Invoice lines only: stock documents have no services. */
   product_type?: string;
+  discount_percent?: string;
+  /** Empty when the company was not registered for VAT. */
+  tax_category?: string;
   unit_name: string;
   quantity: string;
   created_at: string;
@@ -38,9 +43,10 @@ export function inTypedOrder<T extends { created_at: string }>(lines: T[]): T[] 
 export function toLines<T extends ApiLine>(items: T[], price: (item: T) => string): Line[] {
   return inTypedOrder(items).map((i) => ({
     key: i.id,
-    product: { id: i.product, name: i.product_name, stocked: i.product_type !== "service" },
+    product: { id: i.product, name: i.product_name, stocked: i.product_type !== "service", tax: i.tax_category || undefined },
     quantity: inputText(i.quantity),
     price: inputText(price(i)),
+    discount: i.discount_percent && Number(i.discount_percent) ? inputText(i.discount_percent) : "",
   }));
 }
 
@@ -54,6 +60,7 @@ export function checkLines(t: TFn, lines: Line[], price: "required" | "optional"
     if (!l.product) errors[at("product")] = t("doc.product.required");
     if (!isDecimal(l.quantity, 8) || toCents(l.quantity) === 0n) errors[at("quantity")] = t("srv.quantity");
     if (price !== "none" && !(price === "optional" && l.price === "") && !isDecimal(l.price, 8)) errors[at("price")] = t("doc.price.required");
+    if (l.discount && (!isDecimal(l.discount) || Number(l.discount) > 100)) errors[at("discount")] = t("vat.percent.wrong");
   }
   return errors;
 }

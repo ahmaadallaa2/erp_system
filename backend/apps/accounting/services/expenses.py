@@ -4,6 +4,7 @@ from django.utils import timezone
 
 from apps.accounting.models import Expense
 from apps.accounting.services.entries import Line, lock_account, money_journal, reverse_entry, write_entry
+from apps.accounting.services.system_accounts import system_account
 
 
 @transaction.atomic
@@ -24,7 +25,11 @@ def post(pk, user):
         date=expense.date,
         reference=expense.number,
         notes=about,
-        lines=[Line(expense.account, expense.amount, about), Line(money, -expense.amount, about)],
+        lines=[
+            Line(expense.account, expense.amount - expense.tax_amount, about),
+            *([Line(system_account(expense.company, "vat_input"), expense.tax_amount, about)] if expense.tax_amount else []),
+            Line(money, -expense.amount, about),
+        ],
     )
     expense.status = Expense.Status.POSTED
     expense.posted_by = user

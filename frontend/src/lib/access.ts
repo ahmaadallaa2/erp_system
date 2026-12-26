@@ -36,6 +36,7 @@ const NEEDS: Record<string, string[]> = {
   accounting: ["accounting.reports.view"],
   journal: ["accounting.journal_entry.view"],
   accounts: ["accounting.account.view"],
+  vat: ["accounting.reports.view"],
   ageing: ["partners.statement.view"],
   expenses: ["accounting.expense.view"],
   closing: ["accounting.period.close"],

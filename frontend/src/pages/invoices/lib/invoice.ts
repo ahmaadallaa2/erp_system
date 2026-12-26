@@ -6,6 +6,13 @@ export type DocStatus = "draft" | "posted" | "cancelled";
 
 export interface InvoiceLineItem extends ApiLine {
   unit_price: string;
+  discount_percent: string;
+  /** Its part of the discount of the invoice. */
+  discount_share: string;
+  tax_category: string;
+  tax_rate: string;
+  tax_amount: string;
+  /** After every discount, before VAT. */
   line_total: string;
 }
 
@@ -21,6 +28,11 @@ export interface InvoiceDetail {
   party: { id: string; name: string };
   branch: { id: string; name: string };
   warehouse: { id: string; name: string } | null;
+  /** On the whole invoice, before VAT. */
+  discount: string;
+  /** Before VAT. */
+  net: string;
+  tax: string;
   total: string;
   paid: string;
   due: string;
@@ -35,6 +47,8 @@ export interface InvoiceDetail {
   supplierNumber: string;
   shipping: string;
   clearance: string;
+  /** The supplier charged VAT. */
+  hasVat: boolean;
 }
 
 interface ApiInvoice {
@@ -53,6 +67,9 @@ interface ApiInvoice {
   branch_name: string;
   warehouse: string | null;
   warehouse_name: string | null;
+  discount_amount: string;
+  net_amount: string;
+  tax_amount: string;
   total_amount: string;
   amount_paid: string;
   amount_due: string;
@@ -65,6 +82,7 @@ interface ApiInvoice {
   vendor_bill_number?: string | null;
   shipping_cost?: string;
   clearance_cost?: string;
+  has_vat?: boolean;
   items: InvoiceLineItem[];
 }
 
@@ -79,6 +97,9 @@ function toDetail(i: ApiInvoice): InvoiceDetail {
     party: { id: i.customer ?? i.supplier ?? "", name: i.customer_name ?? i.supplier_name ?? "" },
     branch: { id: i.branch, name: i.branch_name },
     warehouse: i.warehouse ? { id: i.warehouse, name: i.warehouse_name ?? "" } : null,
+    discount: i.discount_amount,
+    net: i.net_amount,
+    tax: i.tax_amount,
     total: i.total_amount,
     paid: i.amount_paid,
     due: i.amount_due,
@@ -92,6 +113,7 @@ function toDetail(i: ApiInvoice): InvoiceDetail {
     supplierNumber: i.vendor_bill_number ?? "",
     shipping: i.shipping_cost ?? "0.00",
     clearance: i.clearance_cost ?? "0.00",
+    hasVat: i.has_vat ?? true,
   };
 }
 

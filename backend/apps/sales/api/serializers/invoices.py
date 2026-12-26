@@ -25,6 +25,11 @@ class SalesInvoiceItemSerializer(serializers.ModelSerializer):
             "unit_name",
             "quantity",
             "unit_price",
+            "discount_percent",
+            "discount_share",
+            "tax_category",
+            "tax_rate",
+            "tax_amount",
             "line_total",
             "notes",
             "created_at",
@@ -32,6 +37,10 @@ class SalesInvoiceItemSerializer(serializers.ModelSerializer):
         ]
         read_only_fields = [
             "id",
+            "discount_share",
+            "tax_category",
+            "tax_rate",
+            "tax_amount",
             "line_total",
             "created_at",
             "updated_at",
@@ -76,6 +85,7 @@ class SalesInvoiceSerializer(DueDateMixin, DocumentBranchMixin, serializers.Mode
     branch_name = serializers.CharField(source="branch.name", read_only=True)
     warehouse_name = serializers.CharField(source="warehouse.name", read_only=True, default=None)
     journal_entry_id = serializers.UUIDField(read_only=True)
+    net_amount = serializers.DecimalField(max_digits=12, decimal_places=2, read_only=True)
     amount_due = serializers.DecimalField(max_digits=12, decimal_places=2, read_only=True)
     payment_status = serializers.CharField(read_only=True)
 
@@ -95,6 +105,9 @@ class SalesInvoiceSerializer(DueDateMixin, DocumentBranchMixin, serializers.Mode
             "due_date",
             "is_overdue",
             "status",
+            "discount_amount",
+            "net_amount",
+            "tax_amount",
             "total_amount",
             "amount_paid",
             "amount_due",
@@ -116,6 +129,7 @@ class SalesInvoiceSerializer(DueDateMixin, DocumentBranchMixin, serializers.Mode
             "company",
             "invoice_number",
             "status",
+            "tax_amount",
             "total_amount",
             "amount_paid",
             "journal_entry",

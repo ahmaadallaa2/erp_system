@@ -3,6 +3,7 @@ from rest_framework.routers import DefaultRouter
 
 from .closing import ClosingAPIView
 from .expenses import ExpenseViewSet
+from .vat import VatReportAPIView
 from .report_views import (
     BalanceSheetReportAPIView,
     GeneralLedgerReportAPIView,
@@ -18,6 +19,7 @@ router.register("payments", PaymentViewSet, basename="payments")
 router.register("expenses", ExpenseViewSet, basename="expenses")
 
 urlpatterns = [
+    path("reports/vat/", VatReportAPIView.as_view(), name="vat-report"),
     path("closing/", ClosingAPIView.as_view(), name="closing"),
     path(
         "reports/general-ledger/",

@@ -10,6 +10,7 @@ from django.utils.translation import gettext_lazy as _
 from apps.core.models.base import SoftDeleteModel
 from apps.core.models.sequences import Sequence
 from apps.core.models.company import Company
+from apps.core.models.pricing import TaxCategory
 from .category import Category
 from .unit import Unit
 
@@ -72,6 +73,14 @@ class Product(SoftDeleteModel):
     average_cost = models.DecimalField(_("متوسط التكلفة"), max_digits=12, decimal_places=2, default=Decimal("0.00"))
     sale_price = models.DecimalField(_("سعر البيع الافتراضي"), max_digits=12, decimal_places=2, default=Decimal("0.00"))
     reorder_point = models.DecimalField(_("حد الطلب"), max_digits=10, decimal_places=2, default=Decimal("0.00"))
+
+    tax_category = models.CharField(
+        _("فئة الضريبة"),
+        max_length=1,
+        choices=TaxCategory.choices,
+        default=TaxCategory.STANDARD,
+        help_text=_("يُستخدم عند تسجيل الشركة في ضريبة القيمة المضافة."),
+    )
 
     income_account = models.ForeignKey(
         'accounting.Account',

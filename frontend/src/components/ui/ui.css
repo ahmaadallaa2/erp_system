@@ -233,6 +233,7 @@ a.btn { text-decoration: none; }
 .lines__qty { inline-size: 130px; }
 .lines__price { inline-size: 170px; }
 .lines__total { inline-size: 170px; }
+.lines__off { inline-size: 105px; }
 .lines__allocate { inline-size: 290px; }
 .lines tbody td.lines__allocate, .lines thead .lines__allocate { padding-inline: 20px 0; }
 .lines tbody .lines__sum { padding-block-start: 21px; font-weight: 600; }
@@ -257,6 +258,7 @@ a.btn { text-decoration: none; }
 .totals__row--sum { padding-block-start: 12px; border-block-start: 1px solid var(--color-border-card); color: var(--color-text); font-weight: 600; }
 .totals__row--sum > :last-child { font-size: 20px; line-height: 28px; font-weight: 700; }
 .totals__row--due > :last-child { font-weight: 700; }
+.totals__add { justify-self: end; }
 
 /* Stays in view under a long form. */
 .action-bar { position: sticky; inset-block-end: 0; z-index: 5; display: flex; align-items: center; gap: 12px; margin-block-start: 16px; padding-block: 14px; border-block-start: 1px solid var(--color-border-card); background: var(--color-page); }

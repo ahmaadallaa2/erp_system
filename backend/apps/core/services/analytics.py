@@ -17,6 +17,7 @@ from decimal import ROUND_HALF_UP, Decimal
 from django.db.models import Count, DecimalField, Exists, F, Max, Min, OuterRef, Q, Sum
 from django.db.models.functions import Round, TruncMonth
 
+from apps.core.models.pricing import NET
 from apps.accounting.models.payment import Payment
 from apps.accounting.services.reports import FinancialReportService
 from apps.core.models.company import Branch
@@ -189,12 +190,12 @@ def _invoice_totals(scope, model, field, with_year_earlier=False):
     invoices = _invoices(scope, model)
     before = _between(field, *scope.previous)
     rest = invoices.aggregate(
-        total=Sum("total_amount", filter=before),
+        total=Sum(NET, filter=before),
         count=Count("id", filter=before),
         first=Min(field),
         unpaid=Sum(F("total_amount") - F("amount_paid"), filter=Q(amount_paid__lt=F("total_amount"))),
     )
-    sums = {"total": Sum("total_amount"), "count": Count("id")}
+    sums = {"total": Sum(NET), "count": Count("id")}
     months = _by_month(invoices.filter(_between(field, scope.start, scope.end)), field, **sums)
     monthly = [
         {
@@ -242,7 +243,7 @@ def _top_partners(scope, model, field, partner, whole):
         _invoices(scope, model)
         .filter(_between(field, scope.start, scope.end))
         .values(partner_pk=F(f"{partner}_id"), name=F(f"{partner}__name"))
-        .annotate(total=Sum("total_amount"), count=Count("pk"))
+        .annotate(total=Sum(NET), count=Count("pk"))
         .order_by("-total", "partner_pk")[:TOP]
     )
     return [
@@ -296,7 +297,7 @@ def sales_dashboard(scope):
         .filter(_between("date", scope.start, scope.end))
         .order_by("branch_id")
         .values_list("branch_id")
-        .annotate(total=Sum("total_amount"))
+        .annotate(total=Sum(NET))
     )
     branches = [
         {"id": pk, "name": name, "total": in_branches.get(pk, ZERO), "share": share(in_branches.get(pk, ZERO), revenue)}

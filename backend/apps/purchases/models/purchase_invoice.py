@@ -8,9 +8,10 @@ from django.utils.translation import gettext_lazy as _
 from django.utils import timezone
 
 from apps.core.models import SoftDeleteModel, Sequence
+from apps.core.models.pricing import PricedInvoice
 
 
-class PurchaseInvoice(SoftDeleteModel):
+class PurchaseInvoice(PricedInvoice, SoftDeleteModel):
     STATUS_CHOICES = [
         ('draft', _('مسودة')),
         ('posted', _('مرحلة')),
@@ -145,6 +146,12 @@ class PurchaseInvoice(SoftDeleteModel):
         default=Decimal("0.00")
     )
 
+    has_vat = models.BooleanField(
+        _("عليها ضريبة"),
+        default=True,
+        help_text=_("Whether the supplier charged VAT. It counts only when the company is registered for VAT."),
+    )
+
     commission_percentage = models.DecimalField(
         _("نسبة عمولة المورد (%)"),
         max_digits=5,
@@ -168,6 +175,15 @@ class PurchaseInvoice(SoftDeleteModel):
 
     def __str__(self):
         return f"[{self.invoice_number}] {self.supplier.name if self.supplier_id else 'بدون مورد'}"
+
+    @property
+    def added_cost(self):
+        """Shipping and clearance: the supplier charges them, and they are part of the cost of the goods."""
+        return (self.shipping_cost or Decimal("0.00")) + (self.clearance_cost or Decimal("0.00"))
+
+    @property
+    def is_taxed(self):
+        return self.has_vat
 
     @property
     def amount_due(self):

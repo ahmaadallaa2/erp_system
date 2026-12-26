@@ -20,6 +20,7 @@ from apps.core.api import lists
 from apps.core.api.due_dates import OVERDUE_PARAMETER
 from apps.core.api.lists import statuses
 from apps.core.api.pagination import OptionalPagination
+from apps.core.models.pricing import reprice
 from apps.core.services.due_dates import overdue
 from apps.users.api.permissions import (
     CanCancelPurchaseInvoice,
@@ -215,8 +216,7 @@ class PurchaseInvoiceViewSet(viewsets.ModelViewSet):
 
         invoice = serializer.save()
         # Lines keep the total up to date when they are saved; a change of the shipping or clearance cost must too.
-        invoice.total_amount = PurchaseService._calculate_invoice_total(list(invoice.items.all()), invoice)
-        invoice.save(update_fields=["total_amount", "updated_at"])
+        reprice(invoice)
 
     def perform_destroy(self, instance):
         if instance.status != "draft":

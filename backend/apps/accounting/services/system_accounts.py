@@ -9,9 +9,11 @@ from django.db import transaction
 from apps.accounting.models import Account
 from apps.core.models import Company
 
-# role: (name, code of its group, takes a partner)
+# role: (name, code of its group)
 ROLES = {
     "stock_differences": ("Inventory Differences", "5000"),
+    "vat_output": ("VAT on Sales", "2000"),
+    "vat_input": ("VAT on Purchases", "1000"),
 }
 
 

@@ -496,6 +496,15 @@ Credit sales invoices. See [roles](#roles-and-permissions).
 - **Invoice response adds (read-only):** `id`, `invoice_number`, `customer_name`, `company`, `branch`, `branch_name`, `warehouse_name`, `status`, `total_amount`, `amount_paid`, `amount_due`, `payment_status` (`unpaid`, `partially_paid`, `paid`), `journal_entry_id`, `posted_by`, `posted_at`, `cancelled_by`, `cancelled_at`, `cancellation_reason`, `items[]`.
 - **Item payload:** `invoice` (required), `product` (required), `quantity` (required), `unit_price` (required), `notes`. Read-only: `line_total`, `product_name`, `product_sku`, `product_type`, `unit_name`.
 
+**Discounts and VAT** (sales and purchases). Prices are before VAT.
+
+- A line may carry `discount_percent`; the invoice may carry `discount_amount`, which the server shares over the lines by their value (`discount_share`). `line_total` is what is left of the line after both, before VAT.
+- When the company is registered (`vat_registered`, `vat_rate` in `/api/company/`; default off, 15), each line takes `tax_category` from its product: `S` standard, `Z` zero-rated, `E` exempt. The VAT is worked out on the sum of the `S` lines, not line by line, as ZATCA asks. `tax_amount` of a line is only for showing.
+- `total_amount` = `net_amount` + `tax_amount`. It is what the partner pays, so payments, balances, credit limits and ages use it. Sales and purchases as a measure (dashboards, Ask Wethaq) are without VAT and after discounts.
+- A purchase has `has_vat`: whether the supplier charged VAT. When it is not sent, it is true for a supplier with a tax number. The VAT also covers shipping and clearance. It is not part of the cost of the goods.
+- Registering, or changing the rate, works out every draft again. Posted invoices never change.
+- The entries use two accounts, "VAT on Sales" (liability) and "VAT on Purchases" (asset), created the first time they are needed.
+
 **Due dates** (sales and purchases): `due_date` may be empty and is not before the date of the invoice. A new invoice that does not send it takes it from the partner's `payment_days`; sending `null` leaves it empty. `is_overdue` is true for a posted invoice past its due date with something still to pay, and `overdue=true` lists those. The list summary counts them in `overdue`, and so does each invoice section of the dashboard (`overdue_count`). "Today" follows `ANALYTICS_FIXED_TODAY`.
 
 ---
@@ -650,6 +659,12 @@ These steps are only for an entry with `is_manual: true`. The entry of a documen
 `POST` `{ "closed_until": "2026-10-31" }` closes the books through that day: CompanyAdmin and AccountingManager. Moving the day back, or opening everything with `null`, is for CompanyAdmin. A day in the future is refused.
 
 No invoice, payment, stock transaction or journal entry dated on or before that day can be posted (400, "The accounting period is closed until …"). The same holds inside a `FiscalYear` with `is_closed`. A posted document of a closed period can still be cancelled: its reversal entry is dated on the day of the cancellation.
+
+### VAT return
+
+`GET /api/accounting/reports/vat/?start_date=&end_date=` (report readers) returns `sales` and `purchases` by category (`taxable`, `tax`), `expenses`, `output_tax`, `input_tax`, `net_tax` (negative: the company gets VAT back), and `ledger_net_tax` with `matches_ledger`, the same figure from the VAT accounts. A cancelled invoice counts on its own date and is taken off on the day of the cancellation, so a return that was already sent does not change.
+
+An expense with `has_vat: true` includes VAT in its amount; `tax_amount` is the part of it that is VAT.
 
 ### Financial reports
 

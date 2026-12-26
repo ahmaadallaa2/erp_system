@@ -1,5 +1,5 @@
 import { useEffect, useRef, type KeyboardEvent } from "react";
-import { decimalText, lineCents, quantityText, toCents, isDecimal } from "../../lib/decimal";
+import { decimalText, quantityText, toCents, isDecimal } from "../../lib/decimal";
 import { currencyLabel } from "../../lib/format";
 import { useI18n } from "../../lib/i18n";
 import type { Session } from "../../lib/session";
@@ -8,6 +8,7 @@ import type { Product } from "../../pages/products/product";
 import { NumberInput, type Errors } from "../ui/form";
 import { TrashIcon } from "../ui/RowActions";
 import { emptyLine, type Line } from "./lines";
+import { lineValue } from "./money";
 import { ProductPicker } from "./pickers";
 
 interface Props {
@@ -20,12 +21,14 @@ interface Props {
   /** The price a line takes from its product. */
   priceFrom?: "sale_price" | "cost_price";
   stockedOnly?: boolean;
+  /** Shows the column for a discount in percent. */
+  discounts?: boolean;
   /** What the warehouse holds; a line that takes more is marked. */
   available?: Map<string, string> | null;
 }
 
 /** The lines of an invoice or a stock document. Enter goes to the next line and adds one after the last. */
-export function LineEditor({ session, lines, onChange, errors, priceLabel, priceFrom, stockedOnly, available }: Props) {
+export function LineEditor({ session, lines, onChange, errors, priceLabel, priceFrom, stockedOnly, discounts, available }: Props) {
   const { t } = useI18n();
   const cur = currencyLabel(t);
   const table = useRef<HTMLDivElement>(null);
@@ -53,7 +56,7 @@ export function LineEditor({ session, lines, onChange, errors, priceLabel, price
   const pick = (line: Line, p: Product) => {
     const price = priceFrom ? p[priceFrom] : "";
     change(line.key, {
-      product: { id: p.id, name: p.name, stocked: p.product_type !== "service" },
+      product: { id: p.id, name: p.name, stocked: p.product_type !== "service", tax: p.tax_category },
       quantity: line.quantity || "1",
       price: Number(price) ? price.replace(/\.?0+$/, "") : line.price,
     });
@@ -79,6 +82,7 @@ export function LineEditor({ session, lines, onChange, errors, priceLabel, price
             <th scope="col">{t("sales.dlg.c.product")}</th>
             <th scope="col" className="lines__qty">{t("sales.dlg.c.qty")}</th>
             {priceLabel && <th scope="col" className="lines__price">{priceLabel} ({cur})</th>}
+            {discounts && <th scope="col" className="lines__off">{t("vat.off")}</th>}
             {priceLabel && <th scope="col" className="lines__total num-col">{t("sales.dlg.c.total")} ({cur})</th>}
             <th scope="col" className="lines__del"><span className="sr-only">{t("sales.c.actions")}</span></th>
           </tr>
@@ -87,7 +91,7 @@ export function LineEditor({ session, lines, onChange, errors, priceLabel, price
           {lines.map((l, i) => {
             const n = i + 1;
             const error = (field: string) => errors[`lines.${l.key}.${field}`];
-            const total = priceLabel ? lineCents(l.quantity, l.price || "0") : null;
+            const total = priceLabel ? lineValue(l) : null;
             const held = l.product?.stocked && available ? (available.get(l.product.id) ?? "0") : null;
             const short = held !== null && l.product !== null && (wanted.get(l.product.id) ?? 0n) > toCents(held);
             return (
@@ -107,6 +111,12 @@ export function LineEditor({ session, lines, onChange, errors, priceLabel, price
                     {error("price") && <p className="fld__error">{error("price")}</p>}
                   </td>
                 )}
+                {discounts && (
+                  <td data-label={t("vat.off")}>
+                    <NumberInput aria-label={t("vat.off.line", { n })} aria-invalid={error("discount") ? true : undefined} value={l.discount ?? ""} onChange={(discount) => change(l.key, { discount })} />
+                    {error("discount") && <p className="fld__error">{error("discount")}</p>}
+                  </td>
+                )}
                 {priceLabel && <td data-label={t("sales.dlg.c.total")} className="num-col lines__sum"><span className="num">{total === null ? "—" : decimalText(total)}</span></td>}
                 <td className="lines__del">
                   <button type="button" className="icon-btn icon-btn--danger" aria-label={t("doc.line.remove", { n })} title={t("doc.line.remove", { n })} onClick={() => remove(l.key)}><TrashIcon /></button>
@@ -120,6 +130,3 @@ export function LineEditor({ session, lines, onChange, errors, priceLabel, price
     </div>
   );
 }
-
-/** Sum of the lines in cents, to show while typing. The saved total comes from the server. */
-export const linesCents = (lines: Line[]): bigint => lines.reduce((sum, l) => sum + (lineCents(l.quantity, l.price || "0") ?? 0n), 0n);

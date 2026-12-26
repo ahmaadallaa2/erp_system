@@ -1,0 +1,184 @@
+from decimal import ROUND_HALF_UP, Decimal
+
+from django.core.exceptions import ValidationError
+from django.core.validators import MaxValueValidator, MinValueValidator
+from django.db import models
+from django.db.models import F
+from django.utils.translation import gettext_lazy as _
+
+ZERO = Decimal("0.00")
+CENT = Decimal("0.01")
+
+
+def cents(value) -> Decimal:
+    return Decimal(value).quantize(CENT, rounding=ROUND_HALF_UP)
+
+
+class TaxCategory(models.TextChoices):
+    """The VAT categories of ZATCA, by their code in an e-invoice."""
+
+    STANDARD = "S", _("خاضع للضريبة")
+    ZERO = "Z", _("ضريبة صفرية")
+    EXEMPT = "E", _("معفى من الضريبة")
+
+
+class PricedInvoice(models.Model):
+    """
+    The money of an invoice.
+
+    total_amount = the lines after every discount + what is added to them + VAT. It is what the partner pays. Sales
+    and purchases as a measure are `total_amount - tax_amount`: see NET.
+    """
+
+    discount_amount = models.DecimalField(
+        _("خصم على الفاتورة"),
+        max_digits=12,
+        decimal_places=2,
+        default=ZERO,
+        validators=[MinValueValidator(ZERO)],
+        help_text=_("قبل الضريبة. يوزَّع على البنود بنسبة قيمتها."),
+    )
+    tax_amount = models.DecimalField(
+        _("ضريبة القيمة المضافة"), max_digits=12, decimal_places=2, default=ZERO, editable=False
+    )
+
+    class Meta:
+        abstract = True
+
+    # What a purchase adds to the goods: shipping and clearance. A sale adds nothing.
+    added_cost = ZERO
+    # Whether VAT is on this invoice at all, when the company is registered.
+    is_taxed = True
+
+    @property
+    def net_amount(self) -> Decimal:
+        return self.total_amount - self.tax_amount
+
+    def recalculate(self):
+        """Works out the lines, the VAT and the total again, and saves what changed."""
+        items = self._items_now()
+        # Nearly every line changes nothing but the sum, and the lines of a big invoice are saved one by one.
+        plain = not self.discount_amount and not any(item.discount_share or item.tax_rate for item in items)
+        if not plain:
+            self._share_discount(items)
+        self.tax_amount = sum((row["tax"] for row in self.tax_lines(items)), ZERO)
+        self.total_amount = cents(sum((item.line_total for item in items), ZERO) + self.added_cost + self.tax_amount)
+        self.save(update_fields=["total_amount", "tax_amount", "updated_at"])
+
+    def _items_now(self):
+        """The lines as they are saved, not as they were read with the invoice."""
+        return list(self.items.model.objects.filter(invoice=self))
+
+    def _share_discount(self, items):
+        """Each line takes its part of the discount of the invoice; the largest one takes what rounding leaves."""
+        values = {item.pk: item.value_after_own_discount for item in items}
+        whole = sum(values.values(), ZERO)
+        discount = min(self.discount_amount, whole)
+        left, changed = discount, []
+        for n, item in enumerate(sorted(items, key=lambda i: (values[i.pk], str(i.pk))), start=1):
+            share = left if n == len(items) else cents(discount * values[item.pk] / whole) if whole else ZERO
+            left -= share
+            total = values[item.pk] - share
+            if (item.discount_share, item.line_total) != (share, total):
+                item.discount_share, item.line_total = share, total
+                changed.append(item)
+        if changed:
+            type(changed[0]).objects.bulk_update(changed, ["discount_share", "line_total"])
+
+    def tax_lines(self, items=None):
+        """The taxable amount and the VAT of each category and rate, worked out on the sum as ZATCA asks (BR-S-09)."""
+        groups = {}
+        for item in self._items_now() if items is None else items:
+            if item.tax_category:
+                key = (item.tax_category, item.tax_rate)
+                groups[key] = groups.get(key, ZERO) + item.line_total
+        if groups and self.added_cost:
+            rate = self.company.vat_rate
+            key = (TaxCategory.STANDARD.value, rate)
+            groups[key] = groups.get(key, ZERO) + self.added_cost
+        return [
+            {"category": category, "rate": rate, "taxable": taxable, "tax": cents(taxable * rate / 100)}
+            for (category, rate), taxable in sorted(groups.items())
+        ]
+
+
+class PricedLine(models.Model):
+    """The money of an invoice line: line_total = quantity x price - its own discount - its share of the invoice's."""
+
+    discount_percent = models.DecimalField(
+        _("نسبة الخصم"),
+        max_digits=5,
+        decimal_places=2,
+        default=ZERO,
+        validators=[MinValueValidator(ZERO), MaxValueValidator(Decimal("100"))],
+    )
+    discount_share = models.DecimalField(
+        _("نصيب السطر من خصم الفاتورة"), max_digits=12, decimal_places=2, default=ZERO, editable=False
+    )
+    tax_category = models.CharField(
+        _("فئة الضريبة"),
+        max_length=1,
+        choices=TaxCategory.choices,
+        blank=True,
+        default="",
+        editable=False,
+        help_text=_("Empty: the company was not registered for VAT."),
+    )
+    tax_rate = models.DecimalField(_("نسبة الضريبة"), max_digits=5, decimal_places=2, default=ZERO, editable=False)
+
+    class Meta:
+        abstract = True
+
+    @property
+    def gross_value(self):
+        return cents((self.quantity or ZERO) * (self.unit_price or ZERO))
+
+    @property
+    def value_after_own_discount(self):
+        return self.gross_value - cents(self.gross_value * (self.discount_percent or ZERO) / 100)
+
+    @property
+    def tax_amount(self) -> Decimal:
+        """The VAT of the line alone, to show beside it. The VAT of the invoice is worked out on the sum."""
+        return cents(self.line_total * self.tax_rate / 100)
+
+    def set_tax(self):
+        company = self.invoice.company
+        taxed = company.vat_registered and self.invoice.is_taxed
+        self.tax_category = self.product.tax_category if taxed else ""
+        self.tax_rate = company.vat_rate if self.tax_category == TaxCategory.STANDARD else ZERO
+
+    def price(self):
+        self.set_tax()
+        self.line_total = self.value_after_own_discount - (self.discount_share or ZERO)
+
+
+# Sales or purchases as a measure, for a query: without VAT, after discounts.
+NET = F("total_amount") - F("tax_amount")
+
+
+def check_discount(invoice, items):
+    if invoice.discount_amount > sum((item.value_after_own_discount for item in items), ZERO):
+        raise ValidationError({"discount_amount": "The discount is more than the value of the lines."})
+
+
+def reprice_drafts(company):
+    """After the company registers for VAT, or its rate changes: drafts follow, posted invoices never do."""
+    from apps.purchases.models import PurchaseInvoice
+    from apps.sales.models import SalesInvoice
+
+    for model in (SalesInvoice, PurchaseInvoice):
+        for invoice in model.objects.filter(company=company, status="draft").iterator():
+            invoice.company = company
+            reprice(invoice)
+
+
+def reprice(invoice):
+    """Sets the VAT of every line again, then the totals."""
+    items = list(invoice.items.model.objects.filter(invoice=invoice).select_related("product"))
+    for item in items:
+        item.invoice = invoice
+        item.price()
+    if items:
+        type(items[0]).objects.bulk_update(items, ["tax_category", "tax_rate", "line_total"])
+    invoice.recalculate()

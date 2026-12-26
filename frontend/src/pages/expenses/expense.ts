@@ -16,6 +16,9 @@ export interface Expense {
   paid_from: string;
   paid_from_name: string;
   amount: string;
+  /** The amount includes VAT, and this much of it is VAT. */
+  has_vat: boolean;
+  tax_amount: string;
   payee: string;
   reference: string;
   notes: string;

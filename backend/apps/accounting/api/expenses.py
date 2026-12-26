@@ -27,10 +27,10 @@ class ExpenseSerializer(DocumentBranchMixin, serializers.ModelSerializer):
         model = Expense
         fields = [
             "id", "number", "date", "status", "branch", "branch_name", "account", "account_name", "paid_from",
-            "paid_from_name", "amount", "payee", "reference", "notes", "journal_entry", "posted_at", "cancelled_at",
+            "paid_from_name", "amount", "has_vat", "tax_amount", "payee", "reference", "notes", "journal_entry", "posted_at", "cancelled_at",
             "cancellation_reason",
         ]  # fmt: skip
-        read_only_fields = ["number", "status", "journal_entry", "posted_at", "cancelled_at", "cancellation_reason"]
+        read_only_fields = ["number", "status", "tax_amount", "journal_entry", "posted_at", "cancelled_at", "cancellation_reason"]
 
     def create(self, validated_data):
         return super().create({**validated_data, "company": self.context["request"].user.company})

@@ -1,23 +1,25 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router";
-import { LineEditor, linesCents } from "../../components/documents/LineEditor";
+import { LineEditor } from "../../components/documents/LineEditor";
 import { checkLines, emptyLine, nothingSaved, saveDocument, savedFrom, toLines, type Line, type Saved } from "../../components/documents/lines";
+import { invoiceMoney } from "../../components/documents/money";
 import { PartyField } from "../../components/documents/pickers";
 import { useLeaveGuard } from "../../components/documents/useLeaveGuard";
 import { usePlaces } from "../../components/documents/usePlaces";
 import { useStock } from "../../components/documents/useStock";
 import { Submit } from "../../components/ui/Dialog";
-import { FormAlert, NumberField, SelectField, TextAreaField, TextField, useForm, type Errors } from "../../components/ui/form";
+import { CheckField, FormAlert, NumberField, SelectField, TextAreaField, TextField, useForm, type Errors } from "../../components/ui/form";
 import { PageShell } from "../../components/ui/PageShell";
 import { ErrorState, LoadingCard } from "../../components/ui/states";
 import { useToast } from "../../components/ui/Toast";
 import { can, seesWholeCompany } from "../../lib/access";
 import { ApiError } from "../../lib/api";
 import { addDays } from "../../lib/dates";
-import { decimalText, inputText, isDecimal, toCents } from "../../lib/decimal";
+import { decimalText, inputText, isDecimal, quantityText, toCents } from "../../lib/decimal";
 import { currencyLabel } from "../../lib/format";
 import { useI18n } from "../../lib/i18n";
 import type { Session } from "../../lib/session";
+import { useVat } from "../../lib/vat";
 import { serverDay } from "../dashboard/viewsApi";
 import { owes } from "../partners/partner";
 import { NoAccessPage } from "../../components/NoAccessPage";
@@ -25,7 +27,7 @@ import { SIDE, loadInvoice, type InvoiceDetail } from "./lib/invoice";
 import type { InvoiceKind } from "./lib/kind";
 
 const takesStock = (lines: Line[]) => lines.some((l) => l.product?.stocked);
-const lineBody = (l: Line) => ({ product: l.product?.id, quantity: l.quantity, unit_price: l.price });
+const lineBody = (l: Line) => ({ product: l.product?.id, quantity: l.quantity, unit_price: l.price, discount_percent: l.discount || "0" });
 
 /** Creates an invoice (/sales/new) or changes a draft (/sales/:id/edit). */
 export function InvoiceFormPage({ session, kind }: { session: Session; kind: InvoiceKind }) {
@@ -101,6 +103,8 @@ function InvoiceForm({ session, kind, invoice, places }: { session: Session; kin
       vendor_bill_number: invoice?.supplierNumber ?? "",
       shipping_cost: inputText(invoice?.shipping ?? "0"),
       clearance_cost: inputText(invoice?.clearance ?? "0"),
+      discount_amount: invoice && toCents(invoice.discount) ? inputText(invoice.discount) : "",
+      has_vat: invoice?.hasVat ?? true,
       notes: invoice?.notes ?? "",
       lines: invoice?.items.length ? toLines(invoice.items, (i) => i.unit_price) : [emptyLine()],
     };
@@ -121,10 +125,13 @@ function InvoiceForm({ session, kind, invoice, places }: { session: Session; kin
     if (buying && !v.warehouse) e.warehouse = t("doc.warehouse.required");
     // Posting takes stock from a warehouse; services alone need none.
     if (!buying && !v.warehouse && takesStock(v.lines)) e.warehouse = t("doc.warehouse.required");
-    for (const key of ["shipping_cost", "clearance_cost"] as const) if (!isDecimal(v[key] || "0", 8)) e[key] = t("srv.number");
+    for (const key of ["shipping_cost", "clearance_cost", "discount_amount"] as const) if (!isDecimal(v[key] || "0", 8)) e[key] = t("srv.number");
+    if (toCents(isDecimal(v.discount_amount || "0") ? v.discount_amount || "0" : "0") > invoiceMoney(v.lines, "0", 0n, null).goods) e.discount_amount = t("vat.discount.over");
     return e;
   });
   const { values: v, set, errors: e } = form;
+  const vat = useVat();
+  const [discounts, setDiscounts] = useState(() => initial.discount_amount !== "" || initial.lines.some((l) => l.discount));
   const guard = useLeaveGuard(form.dirty);
   const stock = useStock(session, buying ? "" : v.warehouse);
   const warehouses = places.warehouses.filter((w) => w.branch === v.branch);
@@ -138,7 +145,8 @@ function InvoiceForm({ session, kind, invoice, places }: { session: Session; kin
       [dateField]: values.date,
       due_date: values.due_date || null,
       notes: values.notes,
-      ...(buying ? { vendor_bill_number: values.vendor_bill_number, shipping_cost: values.shipping_cost || "0", clearance_cost: values.clearance_cost || "0" } : {}),
+      discount_amount: values.discount_amount || "0",
+      ...(buying ? { vendor_bill_number: values.vendor_bill_number, shipping_cost: values.shipping_cost || "0", clearance_cost: values.clearance_cost || "0", ...(vat.registered ? { has_vat: values.has_vat } : {}) } : {}),
     };
     try {
       await saveDocument({ path: `/${kind}/invoices/`, header, linesPath: `/${kind}/invoice-items/`, parent: "invoice", lines: values.lines, body: lineBody, priceField: "unit_price", saved: saved.current });
@@ -159,17 +167,19 @@ function InvoiceForm({ session, kind, invoice, places }: { session: Session; kin
     } else if (!invoice && saved.current.id) form.setFormError(t("doc.partial"));
   };
 
-  const goods = linesCents(v.lines);
   const limit = !buying && v.party?.limit ? toCents(v.party.limit) : 0n;
   const owed = signedCents(v.party?.owes ?? "0");
   const extras = ([v.shipping_cost, v.clearance_cost] as const).reduce((sum, x) => sum + (isDecimal(x) ? toCents(x) : 0n), 0n);
+  const taxed = vat.registered && (!buying || v.has_vat);
+  const money = invoiceMoney(v.lines, v.discount_amount, extras, taxed ? vat : null);
+  const row = (label: string, value: bigint) => <div className="totals__row"><span>{label}</span><span><span className="num">{decimalText(value)}</span> {cur}</span></div>;
 
   return (
     <form ref={form.formRef} noValidate onSubmit={(ev) => { ev.preventDefault(); void submit(false); }}>
       <div className="panel">
         <FormAlert text={form.formError} />
         <div className="form-grid form-grid--3">
-          <PartyField session={session} side={side} value={v.party} error={e.party} onPick={(p) => set({ party: { id: p.id, name: p.name, days: p.payment_days, limit: p.credit_limit, owes: owes(p) }, due_date: dueFrom(v.date, p.payment_days) })} />
+          <PartyField session={session} side={side} value={v.party} error={e.party} onPick={(p) => set({ ...(buying && !invoice ? { has_vat: Boolean(p.tax_number) } : {}), party: { id: p.id, name: p.name, days: p.payment_days, limit: p.credit_limit, owes: owes(p) }, due_date: dueFrom(v.date, p.payment_days) })} />
           {(pickBranch || invoice) && (
             <SelectField label={t("ui.branch")} required disabled={!pickBranch || saved.current.id !== null} value={v.branch} error={e.branch} placeholder={v.branch ? undefined : t("ui.choose")} hint={saved.current.id ? t("doc.branch.fixed") : undefined} options={invoice ? [{ value: invoice.branch.id, label: invoice.branch.name }] : places.branches.map((b) => ({ value: b.id, label: b.name }))} onChange={(branch) => set({ branch, warehouse: places.defaultWarehouse(branch) })} />
           )}
@@ -181,28 +191,36 @@ function InvoiceForm({ session, kind, invoice, places }: { session: Session; kin
       </div>
 
       {limit > 0n && (
-        <p className={owed + goods > limit ? "alert" : "note"} role="status">
-          {t(owed + goods > limit ? "credit.over" : "credit.within", { owed: decimalText(owed), limit: decimalText(limit), cur })}
+        <p className={owed + money.total > limit ? "alert" : "note"} role="status">
+          {t(owed + money.total > limit ? "credit.over" : "credit.within", { owed: decimalText(owed), limit: decimalText(limit), cur })}
         </p>
       )}
 
       <div className="panel">
         <h2 className="panel__title">{t("doc.lines")}</h2>
-        <LineEditor session={session} lines={v.lines} errors={e} priceLabel={t("sales.dlg.c.price")} priceFrom={price} available={buying ? null : stock} onChange={(lines) => set({ lines })} />
+        <LineEditor session={session} lines={v.lines} errors={e} priceLabel={t("sales.dlg.c.price")} priceFrom={price} discounts={discounts} available={buying ? null : stock} onChange={(lines) => set({ lines })} />
         <div className="doc-foot">
           <div className="doc-foot__notes">
             <TextAreaField label={t("ui.notes")} rows={3} value={v.notes} error={e.notes} onChange={(notes) => set({ notes })} />
           </div>
           <div className="totals">
+            {(buying || discounts || taxed) && row(t("doc.goods"), money.goods)}
+            {discounts ? (
+              <NumberField label={t("vat.discount")} suffix={cur} value={v.discount_amount} error={e.discount_amount} onChange={(discount_amount) => set({ discount_amount })} />
+            ) : (
+              <button type="button" className="link-btn totals__add" onClick={() => setDiscounts(true)}>{t("vat.discount.add")}</button>
+            )}
             {buying && (
               <>
-                <div className="totals__row"><span>{t("doc.goods")}</span><span><span className="num">{decimalText(goods)}</span> {cur}</span></div>
                 <NumberField label={t("doc.shipping")} suffix={cur} value={v.shipping_cost} error={e.shipping_cost} onChange={(shipping_cost) => set({ shipping_cost })} />
                 <NumberField label={t("doc.clearance")} suffix={cur} value={v.clearance_cost} error={e.clearance_cost} onChange={(clearance_cost) => set({ clearance_cost })} />
                 {extras > 0n && <p className="fld__hint">{t("doc.landed.hint")}</p>}
               </>
             )}
-            <div className="totals__row totals__row--sum" aria-live="polite"><span>{t("sales.c.total")}</span><span><span className="num">{decimalText(goods + extras)}</span> {cur}</span></div>
+            {buying && vat.registered && <CheckField label={t("vat.supplier")} hint={t("vat.supplier.hint")} checked={v.has_vat} onChange={(has_vat) => set({ has_vat })} />}
+            {taxed && row(t("vat.net"), money.net)}
+            {taxed && row(t("vat.tax.rate", { rate: quantityText(vat.rate) }), money.tax)}
+            <div className="totals__row totals__row--sum" aria-live="polite"><span>{t(taxed ? "vat.total" : "sales.c.total")}</span><span><span className="num">{decimalText(money.total)}</span> {cur}</span></div>
           </div>
         </div>
       </div>

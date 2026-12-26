@@ -19,6 +19,7 @@ from apps.core.api import lists
 from apps.core.api.due_dates import OVERDUE_PARAMETER
 from apps.core.api.lists import statuses
 from apps.core.api.pagination import OptionalPagination
+from apps.core.models.pricing import reprice
 from apps.core.services.due_dates import overdue
 from apps.users.api.permissions import (
     CanCancelSalesInvoice,
@@ -201,7 +202,8 @@ class SalesInvoiceViewSet(viewsets.ModelViewSet):
         if invoice.status != "draft":
             raise ValidationError("Only draft invoices can be updated.")
 
-        serializer.save()
+        # A discount on the invoice changes every line.
+        reprice(serializer.save())
 
     def perform_destroy(self, instance):
         if instance.status != "draft":

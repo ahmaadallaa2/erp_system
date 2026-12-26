@@ -1,9 +1,10 @@
 import { useCallback, useEffect } from "react";
 import { Submit } from "../../components/ui/Dialog";
-import { CheckField, FormAlert, TextAreaField, TextField, useForm, type Errors } from "../../components/ui/form";
+import { CheckField, FormAlert, NumberField, TextAreaField, TextField, useForm, type Errors } from "../../components/ui/form";
 import { useToast } from "../../components/ui/Toast";
 import { can } from "../../lib/access";
 import { api } from "../../lib/api";
+import { inputText, isDecimal } from "../../lib/decimal";
 import { useI18n } from "../../lib/i18n";
 import type { Session } from "../../lib/session";
 import { useRemote } from "../../lib/useRemote";
@@ -12,12 +13,13 @@ import { ErrorState, LoadingCard } from "../../components/ui/states";
 const FIELDS = ["name", "tax_number", "commercial_record", "email", "phone", "website", "address"] as const;
 /** Rules a company turns on for itself. */
 const RULES = ["enforce_credit_limit", "post_stock_entries"] as const;
-type Company = Record<(typeof FIELDS)[number], string> & Record<(typeof RULES)[number], boolean>;
-const NONE: Company = { name: "", tax_number: "", commercial_record: "", email: "", phone: "", website: "", address: "", enforce_credit_limit: false, post_stock_entries: false };
+const SWITCHES = [...RULES, "vat_registered"] as const;
+type Company = Record<(typeof FIELDS)[number], string> & Record<(typeof SWITCHES)[number], boolean> & { vat_rate: string };
+const NONE: Company = { name: "", tax_number: "", commercial_record: "", email: "", phone: "", website: "", address: "", enforce_credit_limit: false, post_stock_entries: false, vat_registered: false, vat_rate: "15" };
 
 export async function loadCompany(): Promise<Company> {
   const company = await api.get<Record<string, string | boolean | null>>("/company/");
-  return { ...Object.fromEntries(FIELDS.map((f) => [f, company[f] ?? ""])), ...Object.fromEntries(RULES.map((r) => [r, company[r] === true])) } as Company;
+  return { ...Object.fromEntries(FIELDS.map((f) => [f, company[f] ?? ""])), ...Object.fromEntries(SWITCHES.map((r) => [r, company[r] === true])), vat_rate: inputText(String(company.vat_rate ?? "15")) } as Company;
 }
 
 /** The details that print on invoices. The legal ones (name, tax number, commercial record) are for system administrators. */
@@ -30,6 +32,7 @@ export function CompanyPanel({ session }: { session: Session }) {
   const form = useForm(NONE, (v) => {
     const e: Errors = {};
     if (!v.name.trim()) e.name = t("srv.required");
+    if (!isDecimal(v.vat_rate) || Number(v.vat_rate) > 100) e.vat_rate = t("vat.percent.wrong");
     return e;
   });
   const { values: v, set, errors: e, reset } = form;
@@ -67,6 +70,12 @@ export function CompanyPanel({ session }: { session: Session }) {
         <TextField label={t("ui.website")} type="url" value={v.website} error={e.website} onChange={(website) => set({ website })} />
         <TextAreaField wide label={t("ui.address")} value={v.address} error={e.address} onChange={(address) => set({ address })} />
       </fieldset>
+      <h2 className="panel__title">{t("vat.tax")}</h2>
+      <fieldset className="form-grid" disabled={!canEdit}>
+        <CheckField wide label={t("vat.registered")} hint={t("vat.registered.hint")} checked={v.vat_registered} onChange={(vat_registered) => set({ vat_registered })} />
+        {v.vat_registered && <NumberField label={t("vat.rate")} required suffix="%" value={v.vat_rate} error={e.vat_rate} onChange={(vat_rate) => set({ vat_rate })} />}
+      </fieldset>
+      {v.vat_registered && !v.tax_number && <p className="alert" role="status">{t("vat.noNumber")}</p>}
       <h2 className="panel__title">{t("company.rules")}</h2>
       <fieldset className="form-grid" disabled={!canEdit}>
         {RULES.map((rule) => <CheckField key={rule} wide label={t("rule." + rule)} hint={t(`rule.${rule}.hint`)} checked={v[rule]} onChange={(on) => set({ [rule]: on } as Partial<Company>)} />)}

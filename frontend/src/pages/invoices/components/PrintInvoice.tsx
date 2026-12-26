@@ -5,7 +5,6 @@ import { can } from "../../../lib/access";
 import { api } from "../../../lib/api";
 import { loadContext } from "../../../lib/context";
 import { decimalText, quantityText, toCents } from "../../../lib/decimal";
-import { currencyLabel } from "../../../lib/format";
 import { useI18n } from "../../../lib/i18n";
 import { refList, type Branch } from "../../../lib/refData";
 import type { Session } from "../../../lib/session";
@@ -14,6 +13,7 @@ import { loadCompany } from "../../settings/CompanyPanel";
 import { isoDateText } from "../lib/data";
 import { SIDE, type InvoiceDetail } from "../lib/invoice";
 import type { InvoiceKind } from "../lib/kind";
+import { useInvoiceTotals } from "./InvoiceTotals";
 import "./print.css";
 
 export interface PrintData {
@@ -41,13 +41,14 @@ export async function loadPrintData(session: Session, invoice: InvoiceDetail): P
  */
 export function PrintInvoice({ kind, invoice, data, onDone }: { kind: InvoiceKind; invoice: InvoiceDetail; data: PrintData; onDone: () => void }) {
   const { t, lang } = useI18n();
-  const cur = currencyLabel(t);
   const { company, details, branch, party } = data;
 
   usePrint(invoice.number, onDone);
 
   const line = (label: string, value: string | null | undefined, ltr = false) => value && <p>{label}: <bdi className={ltr ? "num" : undefined}>{value}</bdi></p>;
-  const money = (amount: string) => <><span className="num">{decimalText(amount)}</span> {cur}</>;
+  const totals = useInvoiceTotals(invoice);
+  const taxed = invoice.items.some((i) => i.tax_category);
+  const offs = invoice.items.some((i) => Number(i.discount_percent) > 0);
 
   return createPortal(
     <article className="print-sheet" data-testid="print-sheet">
@@ -61,7 +62,7 @@ export function PrintInvoice({ kind, invoice, data, onDone }: { kind: InvoiceKin
           {line(t("partners.cr"), details?.commercial_record, true)}
         </div>
         <div className="sheet-head__no">
-          <h2>{t(`print.${kind}`)}</h2>
+          <h2>{t(taxed && kind === "sales" ? "vat.invoice" : `print.${kind}`)}</h2>
           <p className="sheet-no"><span className="num">{invoice.number}</span></p>
           <p>{isoDateText(invoice.date, lang)}</p>
           {invoice.status !== "posted" && <p className="sheet-flag">{t(invoice.status === "draft" ? "print.draft" : "status.cancelled")}</p>}
@@ -84,6 +85,8 @@ export function PrintInvoice({ kind, invoice, data, onDone }: { kind: InvoiceKin
             <th scope="col">{t("sales.dlg.c.product")}</th>
             <th scope="col" className="sheet-num">{t("sales.dlg.c.qty")}</th>
             <th scope="col" className="sheet-num">{t("sales.dlg.c.price")}</th>
+            {offs && <th scope="col" className="sheet-num">{t("vat.off")}</th>}
+            {taxed && <th scope="col" className="sheet-num">{t("vat.rate")}</th>}
             <th scope="col" className="sheet-num">{t("sales.dlg.c.total")}</th>
           </tr>
         </thead>
@@ -94,7 +97,9 @@ export function PrintInvoice({ kind, invoice, data, onDone }: { kind: InvoiceKin
               <td><bdi>{i.product_name}</bdi> <span className="sheet-code num">{i.product_sku}</span></td>
               <td className="sheet-num"><span className="num">{quantityText(i.quantity)}</span> <bdi>{i.unit_name}</bdi></td>
               <td className="sheet-num"><span className="num">{decimalText(i.unit_price)}</span></td>
-              <td className="sheet-num"><span className="num">{decimalText(i.line_total)}</span></td>
+              {offs && <td className="sheet-num"><span className="num">{Number(i.discount_percent) ? quantityText(i.discount_percent) + "%" : "—"}</span></td>}
+              {taxed && <td className="sheet-num">{i.tax_category === "S" ? <span className="num">{quantityText(i.tax_rate)}%</span> : t("vat.c." + i.tax_category)}</td>}
+              <td className="sheet-num"><span className="num">{decimalText(toCents(i.line_total) + toCents(i.discount_share))}</span></td>
             </tr>
           ))}
         </tbody>
@@ -103,11 +108,7 @@ export function PrintInvoice({ kind, invoice, data, onDone }: { kind: InvoiceKin
       <div className="sheet-foot">
         <div>{invoice.notes && <><h3>{t("ui.notes")}</h3><p className="doc-notes" dir="auto">{invoice.notes}</p></>}</div>
         <dl>
-          {toCents(invoice.shipping) > 0n && <div><dt>{t("doc.shipping")}</dt><dd>{money(invoice.shipping)}</dd></div>}
-          {toCents(invoice.clearance) > 0n && <div><dt>{t("doc.clearance")}</dt><dd>{money(invoice.clearance)}</dd></div>}
-          <div className="sheet-total"><dt>{t("sales.c.total")}</dt><dd>{money(invoice.total)}</dd></div>
-          {invoice.status === "posted" && <div><dt>{t("doc.paid")}</dt><dd>{money(invoice.paid)}</dd></div>}
-          {invoice.status === "posted" && <div><dt>{t("doc.due")}</dt><dd>{money(invoice.due)}</dd></div>}
+          {totals.map((r) => <div key={r.key} className={r.kind === "sum" ? "sheet-total" : undefined}><dt>{r.label}</dt><dd>{r.value}</dd></div>)}
         </dl>
       </div>
       <div className="sheet-signs"><p>{t("print.issuedBy")}</p><p>{t("print.receivedBy")}</p></div>
