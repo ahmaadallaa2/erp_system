@@ -41,6 +41,15 @@ from apps.users.models import User
 
 EXCLUDED_FIELDS = {"id", "created_at", "updated_at", "password", "last_login", "date_joined"}
 
+# Columns the ERP got after wethaq-syn-v1 was frozen (ADR-0007). The generator leaves them at their default, and the
+# fingerprint does not cover them: with them, the frozen database would no longer match its own manifest.
+ADDED_LATER = {
+    Company: {"enforce_credit_limit"},
+    Partner: {"payment_days"},
+    PurchaseInvoice: {"due_date"},
+    SalesInvoice: {"due_date"},
+}
+
 # Fixed order: it is part of the fingerprint definition.
 TABLES = [
     ("companies", Company),
@@ -129,7 +138,8 @@ def _fmt(field, value) -> str:
 
 
 def _columns(model):
-    return [f for f in model._meta.concrete_fields if f.name not in EXCLUDED_FIELDS]
+    left_out = EXCLUDED_FIELDS | ADDED_LATER.get(model, set())
+    return [f for f in model._meta.concrete_fields if f.name not in left_out]
 
 
 def table_rows(model, nk: NaturalKeys) -> tuple[list[str], list[list[str]]]:
