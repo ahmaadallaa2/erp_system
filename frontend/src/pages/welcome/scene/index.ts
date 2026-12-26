@@ -1,5 +1,5 @@
 import { PerspectiveCamera, Scene, Vector2, Vector3, WebGLRenderer } from "three";
-import { chartAt, followChapters, type Chapter } from "./chapters";
+import { followChapters, poseAt, type Chapter } from "./chapters";
 import { readColors } from "./colors";
 import { createField } from "./field";
 import { createMark } from "./mark";
@@ -14,15 +14,16 @@ const DISTANCE = PICTURE.height / 2 / Math.tan(PICTURE_FOV / 2);
 
 /**
  * How the camera looks at each shape. `pitch` is the angle down to the field: steep enough to read the word, flat
- * enough for bars to stand. `middle` is the middle of the picture, in columns above the middle of the field.
+ * enough for bars to stand, and between the two to see all nine towers of an option. `middle` is the middle of the picture, in columns above the middle of the field.
  */
 const VIEW = {
   word: { pitch: (50 * Math.PI) / 180, middle: 9.6 },
   chart: { pitch: (29 * Math.PI) / 180, middle: 7.6 },
+  options: { pitch: (40 * Math.PI) / 180, middle: 5.4 },
 };
 
 const MARK_SIZE = 16;
-/** The middle of the mark, measured like `middle`, and how far it rises out of the picture for the chart. */
+/** The middle of the mark, measured like `middle`, and how far it rises out of the picture for the other shapes. */
 const MARK_ABOVE = 20.5;
 const MARK_LEAVES = 34;
 
@@ -57,6 +58,9 @@ export interface SceneHandle {
   busy: (on: boolean) => void;
   dispose: () => void;
 }
+
+/** A part of the way from one value to another, and all of it at the end. */
+const toward = (from: number, to: number, part: number) => (Math.abs(to - from) < 0.0005 ? to : from + (to - from) * part);
 
 /** Seconds between two waves while the page waits. */
 const WAVE_EVERY = 1.5;
@@ -100,7 +104,8 @@ export function mountScene(canvas: HTMLCanvasElement, gl: WebGL2RenderingContext
 
   const offset = new Vector2();
   let fit = 0;
-  let chart = 0;
+  let raised = 0;
+  let choice = 0;
   let waiting = false;
   /** Seconds since the last wave of a waiting page; negative when none runs. */
   let wave = -1;
@@ -109,17 +114,20 @@ export function mountScene(canvas: HTMLCanvasElement, gl: WebGL2RenderingContext
 
   /** Turns the camera for the shape, and aims it so that the picture sits in `place`. */
   function aim(ease: number) {
-    const pitch = VIEW.word.pitch + (VIEW.chart.pitch - VIEW.word.pitch) * chart;
-    const middle = VIEW.word.middle + (VIEW.chart.middle - VIEW.word.middle) * chart;
+    const view = (key: "pitch" | "middle") => {
+      const standing = VIEW.chart[key] + (VIEW.options[key] - VIEW.chart[key]) * choice;
+      return VIEW.word[key] + (standing - VIEW.word[key]) * raised;
+    };
+    const pitch = view("pitch");
     up.set(0, Math.cos(pitch), -Math.sin(pitch));
     back.set(0, Math.sin(pitch), Math.cos(pitch));
-    camera.position.copy(up).multiplyScalar(middle).addScaledVector(back, DISTANCE);
+    camera.position.copy(up).multiplyScalar(view("middle")).addScaledVector(back, DISTANCE);
     camera.rotation.x = -pitch;
     // The mark stands above the field, behind the word, and always faces the camera.
-    markAt.copy(up).multiplyScalar(MARK_ABOVE + MARK_LEAVES * chart);
+    markAt.copy(up).multiplyScalar(MARK_ABOVE + MARK_LEAVES * raised);
     mark.group.position.copy(markAt);
     mark.group.quaternion.copy(camera.quaternion);
-    mark.group.visible = chart < 0.99;
+    mark.group.visible = raised < 0.99;
 
     const width = canvas.clientWidth;
     const height = canvas.clientHeight;
@@ -137,20 +145,20 @@ export function mountScene(canvas: HTMLCanvasElement, gl: WebGL2RenderingContext
   }
 
   /** What the columns should show for the reader's position; a still scene shows one shape or the other. */
-  const wanted = () => chartAt(chapters, still ? Math.round(reader.position()) : reader.position());
+  const wanted = () => poseAt(chapters, still ? Math.round(reader.position()) : reader.position());
 
   /** `ease` is the part of the way to the reader's position that this frame covers; 1 jumps there. */
   function draw(ease: number) {
     if (!ready) ease = 1;
     const goal = wanted();
-    chart += (goal - chart) * ease;
-    if (Math.abs(goal - chart) < 0.0005) chart = goal;
+    raised = toward(raised, goal.raised, ease);
+    choice = toward(choice, goal.options, ease);
     aim(ease);
     mark.update(clock);
     const flash = still || clock < LOCK ? 0 : Math.exp(-(clock - LOCK) * 2.2);
     field.update(drift, clock - LOCK, 0.35 * progress(clock, 0, STROKES_START) + 0.65 * progress(clock, LOCK - 0.1, LOCK + 0.1) + 1.4 * flash);
     field.wave(wave);
-    field.chart(chart, 1 - (1 - grown) ** 3, rtl);
+    field.shape(raised, choice, 1 - (1 - grown) ** 3, rtl);
     renderer.render(scene, camera);
     if (!ready) {
       ready = true;
@@ -224,7 +232,9 @@ export function mountScene(canvas: HTMLCanvasElement, gl: WebGL2RenderingContext
   }
 
   function scrolled() {
-    if (!still || wanted() !== chart) stir();
+    if (!still) return stir();
+    const goal = wanted();
+    if (goal.raised !== raised || goal.options !== choice) stir();
   }
 
   const resized = new ResizeObserver(() => {
@@ -237,7 +247,7 @@ export function mountScene(canvas: HTMLCanvasElement, gl: WebGL2RenderingContext
     onScreen = entry.isIntersecting;
     look();
   });
-  // Another language turns the page around. The chart is read from the other side then, so its bars grow again.
+  // Another language turns the page around. The shapes are read from the other side then, so they grow again.
   const turned = new MutationObserver(() => {
     const now = document.documentElement.dir === "rtl";
     if (now !== rtl && !still) grown = 0;

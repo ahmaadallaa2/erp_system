@@ -1,7 +1,7 @@
 import { clamp01 } from "./timeline";
 
 /** What the columns show beside one section of the page. */
-export type Shape = "word" | "chart";
+export type Shape = "word" | "chart" | "options";
 
 export interface Chapter {
   element: HTMLElement;
@@ -37,12 +37,24 @@ export function followChapters(canvas: HTMLCanvasElement) {
   };
 }
 
-/** How much of the chart shows at a position. Each shape rests for a while beside its text before it changes. */
-export function chartAt(chapters: Chapter[], position: number): number {
-  if (!chapters.length) return 0;
+/** `raised` 0 is the word and 1 a shape that stands on the field; `options` says which one: 0 the chart, 1 the options. */
+export interface Pose {
+  raised: number;
+  options: number;
+}
+
+/** What the columns show at a position. Each shape rests for a while beside its text before it changes. */
+export function poseAt(chapters: Chapter[], position: number): Pose {
+  if (!chapters.length) return { raised: 0, options: 0 };
   const from = Math.min(Math.floor(position), chapters.length - 1);
   const to = Math.min(from + 1, chapters.length - 1);
   const x = clamp01((position - from - 0.2) / 0.6);
-  const is = (i: number) => (chapters[i].shape === "chart" ? 1 : 0);
-  return is(from) + (is(to) - is(from)) * x * x * (3 - 2 * x);
+  const part = x * x * (3 - 2 * x);
+  const raised = (i: number) => (chapters[i].shape === "word" ? 0 : 1);
+  const options = (i: number) => (chapters[i].shape === "options" ? 1 : 0);
+  return {
+    raised: raised(from) + (raised(to) - raised(from)) * part,
+    // Beside the word there is nothing to choose between: the shape that comes or goes keeps its form.
+    options: raised(from) && raised(to) ? options(from) + (options(to) - options(from)) * part : Math.max(options(from), options(to)),
+  };
 }

@@ -41,6 +41,12 @@ export function WelcomePage() {
         {!flat && <p className="welcome__note" aria-hidden="true">{t("welcome.ask.note")}</p>}
       </section>
 
+      <section className="welcome__scene" data-shape="options">
+        <h2 className="public__heading">{t("welcome.decide.title")}</h2>
+        <p className="public__lead">{t("welcome.decide.body")}</p>
+        {!flat && <p className="welcome__note" aria-hidden="true">{t("welcome.ask.note")}</p>}
+      </section>
+
       <section className="welcome__scene" data-shape="word">
         <ul className="welcome__modules">
           {MODULES.map((key) => <li key={key}>{t(key)}</li>)}
