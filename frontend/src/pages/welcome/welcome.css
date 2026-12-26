@@ -1,75 +1,8 @@
-/* The public welcome page. Every class is prefixed welcome__. Colours and sizes come from tokens.css. */
+/* The sections of the welcome page. Every class is prefixed welcome__; what it shares with the login page is in stage.css. */
 
-/* The page ends in ink too: behind the scrollbar, and where the browser lets the page bounce. */
-:root:has(.welcome),
-body:has(.welcome) { background: var(--color-ink); }
-/* No empty gutter here: it would cut a strip off the scene. */
-:root:has(.welcome) { scrollbar-gutter: auto; }
 @media (prefers-reduced-motion: no-preference) {
-  :root:has(.welcome) { scroll-behavior: smooth; } /* the link to the next section */
+  :root:has(.public--welcome) { scroll-behavior: smooth; } /* the link to the next section */
 }
-
-.welcome {
-  --text-width: min(34rem, 46vw);
-  position: relative;
-  background: var(--color-ink);
-  color: var(--color-text-on-dark);
-}
-
-.welcome__bar {
-  position: absolute;
-  z-index: 2;
-  inset-block-start: 0;
-  inset-inline: 0;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 32px var(--gutter) 0;
-}
-.welcome__name { margin: 0; font-size: var(--text-sm); line-height: 20px; color: var(--color-text-on-dark-muted); }
-.welcome__lang {
-  min-inline-size: var(--target-min);
-  min-block-size: var(--target-min);
-  padding-inline: 12px;
-  margin-inline-end: -12px;
-  border: 0;
-  border-radius: var(--radius-small);
-  background: transparent;
-  color: var(--color-text-on-dark);
-  font-size: var(--text-sm);
-  font-weight: 600;
-}
-.welcome__lang:hover { background: var(--color-surface-on-dark); }
-
-/* The scene stays in the window while the sections scroll over it, and never takes the wheel or a touch. */
-.welcome__stage {
-  position: sticky;
-  inset-block-start: 0;
-  block-size: 100vh;
-  block-size: 100svh;
-  margin-block-end: -100vh;
-  margin-block-end: -100svh;
-  pointer-events: none;
-}
-.welcome__canvas { position: absolute; inset: 0; }
-.welcome__canvas canvas {
-  display: block;
-  inline-size: 100%;
-  block-size: 100%;
-  opacity: 0;
-  transition: opacity 0.5s ease-out;
-}
-.welcome__canvas canvas.is-ready { opacity: 1; }
-
-/* Where the picture stands: the side that the text leaves free. */
-.welcome__place {
-  position: absolute;
-  inset-block: 76px 48px;
-  inset-inline: calc(var(--gutter) + var(--text-width)) var(--gutter);
-  display: grid;
-  place-items: center;
-}
-.welcome__place img { inline-size: min(100%, 520px); block-size: auto; }
 
 .welcome__scene {
   position: relative;
@@ -82,39 +15,10 @@ body:has(.welcome) { background: var(--color-ink); }
   padding: 76px var(--gutter) 48px;
 }
 
-.welcome__title,
-.welcome__heading { margin: 0; font-size: var(--text-display); line-height: 60px; font-weight: 600; }
-.welcome__title { max-inline-size: calc(var(--text-width) + 3rem); } /* over the empty corner of the scene: one line less in English */
-.welcome__heading { max-inline-size: var(--text-width); text-wrap: balance; }
+.welcome__title { margin: 0; max-inline-size: calc(var(--text-width) + 3rem); /* over the empty corner of the scene: one line less in English */ font-size: var(--text-display); line-height: 60px; font-weight: 600; }
 .welcome__title span { display: block; }
 .welcome__accent { color: var(--color-gold); }
-.welcome__lead {
-  margin: 24px 0 0;
-  max-inline-size: min(var(--form-width), var(--text-width));
-  font-size: var(--text-lg);
-  line-height: 28px;
-  color: var(--color-text-on-dark-muted);
-}
-[dir="rtl"] .welcome__title,
-[dir="rtl"] .welcome__heading { font-size: 48px; line-height: 64px; }
-[dir="rtl"] .welcome__lead { line-height: 30px; }
-
-.welcome__go {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-inline-size: 208px;
-  block-size: var(--button-height);
-  margin-block-start: 40px;
-  padding-inline: 32px;
-  border-radius: var(--radius-control);
-  background: var(--color-green);
-  color: var(--color-text-on-dark);
-  font-size: 16px;
-  font-weight: 600;
-  text-decoration: none;
-}
-.welcome__go:hover { filter: brightness(1.12); }
+[dir="rtl"] .welcome__title { font-size: 48px; line-height: 64px; }
 
 .welcome__next {
   position: absolute;
@@ -151,30 +55,12 @@ body:has(.welcome) { background: var(--color-ink); }
 }
 @keyframes welcome-note { 0%, 8% { opacity: 0; } 16%, 27% { opacity: 1; } 37%, 100% { opacity: 0; } }
 
-/* The green ring of the app does not show on ink. */
-.welcome :focus-visible { outline: 2px solid var(--color-white); outline-offset: 3px; }
-
-/* ---------- Phone: the scene above, the text scrolls under it ---------- */
+/* ---------- Phone: the text scrolls under the scene ---------- */
 @media (max-width: 900px) {
-  .welcome { --text-width: 100%; }
-  .welcome__bar { position: relative; padding: 8px var(--gutter-mobile) 0; }
-  .welcome__stage { z-index: 1; block-size: 44vh; block-size: 44svh; margin-block-end: 0; background: var(--color-ink); }
-  .welcome__stage::after { /* the text fades out under the scene instead of being cut */
-    content: "";
-    position: absolute;
-    inset-block: auto -24px;
-    inset-inline: 0;
-    block-size: 64px;
-    background: linear-gradient(to top, transparent, var(--color-ink) 45%, transparent);
-  }
-  .welcome__place { inset-block: 8px 24px; inset-inline: var(--gutter-mobile); }
   .welcome__scene { min-block-size: 56vh; min-block-size: 56svh; justify-content: flex-start; padding: 28px var(--gutter-mobile) 48px; }
-  .welcome__title, .welcome__heading { font-size: 34px; line-height: 42px; }
-  [dir="rtl"] .welcome__title, [dir="rtl"] .welcome__heading { font-size: 32px; line-height: 46px; }
-  .welcome__title, .welcome__heading, .welcome__lead { max-inline-size: 100%; }
-  .welcome__lead { margin-block-start: 16px; }
-  .welcome__go { inline-size: 100%; block-size: 56px; margin-block-start: 28px; }
   .welcome__scene:first-child { min-block-size: calc(56vh - 52px); min-block-size: calc(56svh - 52px); } /* with the bar above, one window */
+  .welcome__title { max-inline-size: 100%; font-size: 34px; line-height: 42px; }
+  [dir="rtl"] .welcome__title { font-size: 32px; line-height: 46px; }
   .welcome__next { inset-block-end: 0; inset-inline: 0; margin-inline: auto; }
   .welcome__note { position: static; order: -1; margin-block-end: 20px; text-align: start; font-size: var(--text-sm); }
   .welcome__modules { font-size: 24px; line-height: 40px; }
