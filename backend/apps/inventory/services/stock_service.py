@@ -4,6 +4,7 @@ from django.db import transaction
 from django.db.models import Sum
 from django.utils import timezone
 
+from apps.core.services.periods import refusal
 from apps.inventory.models import StockBalance, StockMovement
 
 
@@ -21,6 +22,10 @@ class StockService:
 
         if transaction_obj.status != 'draft':
             raise ValueError("Only draft transactions can be posted.")
+
+        closed = refusal(transaction_obj.company_id, transaction_obj.date)
+        if closed:
+            raise ValueError(closed)
 
         items = list(transaction_obj.items.select_related('product'))
         if not items:

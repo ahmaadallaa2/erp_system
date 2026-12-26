@@ -123,6 +123,7 @@ The rules come from `ROLE_MODEL_PERMISSIONS` in `users/roles.py`, which the admi
 | Post stock transaction | `POST /api/inventory/stock-transactions/{id}/post/` | CompanyAdmin, InventoryManager |
 | Ask for a transfer | `POST /api/inventory/transfer-requests/` | CompanyAdmin, BranchManager, SalesUser, SalesManager, InventoryUser, InventoryManager |
 | Approve or reject a transfer request | `POST /api/inventory/transfer-requests/{id}/approve/`, `/reject/` | The keeper of the source warehouse, whatever their role; CompanyAdmin; InventoryManager with access to its branch. Never the user who asked |
+| Close the books up to a day | `POST /api/accounting/closing/` | CompanyAdmin, AccountingManager; opening again: CompanyAdmin |
 | Change a customer's credit limit | `PATCH /api/partners/partners/{id}/` | CompanyAdmin, SalesManager |
 | Post payment | `POST /api/accounting/payments/{id}/post/` | CompanyAdmin, Accountant, AccountingManager |
 | Cancel payment | `POST /api/accounting/payments/{id}/cancel/` | CompanyAdmin, AccountingManager |
@@ -591,6 +592,14 @@ Rules (violations return `400`):
 - `amount` > 0 with at most 2 decimal places, and not more than the payment's `unallocated_amount` or the invoice's `amount_due`.
 
 Cancelling the payment or the invoice releases its allocations and reduces the invoice's `amount_paid`. After allocating, refresh the payment and invoice to show the new `unallocated_amount`, `amount_paid`, `amount_due` and `payment_status`.
+
+### Closing a period
+
+`GET /api/accounting/closing/` (report readers) returns `closed_until` (a date or `null`). With `until=YYYY-MM-DD` it also counts the drafts up to that day in `drafts`: `sales`, `purchases`, `payments`, `stock_transactions`, `journal_entries`.
+
+`POST` `{ "closed_until": "2026-10-31" }` closes the books through that day: CompanyAdmin and AccountingManager. Moving the day back, or opening everything with `null`, is for CompanyAdmin. A day in the future is refused.
+
+No invoice, payment, stock transaction or journal entry dated on or before that day can be posted (400, "The accounting period is closed until …"). The same holds inside a `FiscalYear` with `is_closed`. A posted document of a closed period can still be cancelled: its reversal entry is dated on the day of the cancellation.
 
 ### Financial reports
 

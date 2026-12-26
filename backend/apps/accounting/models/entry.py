@@ -7,6 +7,7 @@ from django.core.exceptions import ValidationError
 from django.utils.translation import gettext_lazy as _
 
 from apps.core.models import SoftDeleteModel, BaseModel, Sequence
+from apps.core.services.periods import refusal
 
 
 class JournalEntry(SoftDeleteModel):
@@ -158,6 +159,10 @@ class JournalEntry(SoftDeleteModel):
     def post(self):
         if self.status != 'draft':
             raise ValidationError(_('يمكن ترحيل المسودات فقط.'))
+
+        closed = refusal(self.company_id, self.date)
+        if closed:
+            raise ValidationError(closed)
 
         self.status = 'posted'
         self.full_clean()
