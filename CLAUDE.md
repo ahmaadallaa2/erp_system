@@ -6,7 +6,7 @@ Guidance for Claude Code in this repository. Read this first, then the documents
 
 Wethaq (وثاق) is a multi-company, multi-branch ERP with a Django + DRF backend and a React frontend in `frontend/` (built from the team's Figma file; the old prototype is kept at tag `v0-prototype`). It is also an AI Engineering graduation project at New Mansoura University (team of four, leader Ahmed Alaa, supervisor Dr. Hesham Elkady).
 
-The graduation work adds a **conversational analytics agent**: the Django app `analytics_agent`, which answers Arabic/English questions about ERP data by calling validated, read-only tools, then returns grounded numbers and an automatic chart.
+The graduation work adds a **conversational analytics agent**: the Django app `analytics_agent`, which answers Arabic/English questions about ERP data by calling validated, read-only tools, then returns grounded numbers and an automatic chart. A second app, `purchase_decisions`, proposes what to buy within a budget (ADR-0006).
 
 ## Sources of truth
 
@@ -29,16 +29,29 @@ These come from the proposal, SRS and ADRs. Do not break them, even if asked cas
 - **Read-only.** No tool writes data. Tools run inside a read-only transaction.
 - **Scope comes from the JWT only** (company, branch, role). Never from the question or the LLM output.
 - **Reuse the ERP's service layer and scoping helpers.** Do not re-implement reports or authorization.
-- **Contribution boundary:** new backend code lives only in `backend/apps/analytics_agent/` and, for evaluation tooling (synthetic data generator, benchmark, harness), `backend/evaluation/` (OI-03). Do **not** modify `backend/apps/ai_assistant/` (the existing document RAG).
+- **Contribution boundary:** new backend code lives only in `backend/apps/analytics_agent/`, `backend/apps/purchase_decisions/` and, for evaluation tooling (synthetic data generator, benchmark, harness), `backend/evaluation/` (OI-03). Do **not** modify `backend/apps/ai_assistant/` (the existing document RAG).
 - **Local model only** for development and all evaluation (ADR-0001): Ollama, `qwen3:8b`, `think: false`, temperature 0, fixed seed, `num_ctx` 8192. There is no cloud client in the code.
-- Forecasting and anomaly detection are stretch goals, not to be started before the Week 11 gate.
+- Forecasting and anomaly detection are stretch goals, not to be started before the Week 11 gate. The one exception is the simple statistical forecast inside `purchase_decisions` (leader's decision, 2026-12-26).
+
+## Purchase decisions (`backend/apps/purchase_decisions/`)
+
+Read ADR-0006 and `frontend/docs/decision-api-contract.md` first. The leader decided on 2026-12-26:
+
+- Outside the app only wiring is allowed: `INSTALLED_APPS` and one include in `config/urls.py`, before the one of purchases. No change to an ERP model, service or role table.
+- `engine/` is plain Python: the standard library only, no Django import, no database. A test checks it.
+- The forecast reads 26 weeks of sales. Fewer than 8 weeks of history gives the reason `little_history`. No sale gives a system forecast of 0, which the owner may change.
+- `unit_cost` is `Product.average_cost` when the decision is created. A cost of 0 is refused (400).
+- The owner's plan and the edited quantities may not go over the budget (400 on `lines`).
+- Everything needs `purchases.invoice.create`. The creator may decide. Both people are saved.
+- No delete and no correction. After a reject the basis of the outcome is `nothing`.
+- Never add up percentiles: add up each path, then take the percentiles of the totals.
 
 ## Repository layout
 
 ```text
 backend/            Django 6 project (Python 3.12)
   config/           settings.py reads backend/.env
-  apps/             core, users, partners, inventory, sales, purchases, accounting, ai_assistant, analytics_agent
+  apps/             core, users, partners, inventory, sales, purchases, accounting, ai_assistant, analytics_agent, purchase_decisions
   evaluation/       synthetic data generator (BE-S2); later benchmark, gold answers, harness
 frontend/           React 19 + TypeScript + Vite UI, Arabic (RTL) and English; start with frontend/README.md
 docs/               all documentation (see docs/README.md)
@@ -77,6 +90,12 @@ Analytics agent: after a change of a tool, a prompt, the model or Ollama (needs 
 ```bash
 python manage.py verify_tools          # every tool against the ground truth of wethaq-syn-v1
 python manage.py check_llm_contract    # ten questions to the real model; needs Ollama
+```
+
+Purchase decisions: after a change of a rule or a constant of the engine (about 8 minutes, no database):
+
+```bash
+python -m apps.purchase_decisions.backtest.run    # writes backtest/RESULTS.md
 ```
 
 Tests must run with `DEBUG=False` (as CI does): some security tests assume production settings, which are fixed when Django starts.
