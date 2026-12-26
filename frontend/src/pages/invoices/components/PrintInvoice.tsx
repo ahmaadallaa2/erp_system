@@ -1,6 +1,6 @@
-import { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { inTypedOrder } from "../../../components/documents/lines";
+import { usePrint } from "../../../components/documents/usePrint";
 import { can } from "../../../lib/access";
 import { api } from "../../../lib/api";
 import { loadContext } from "../../../lib/context";
@@ -44,21 +44,7 @@ export function PrintInvoice({ kind, invoice, data, onDone }: { kind: InvoiceKin
   const cur = currencyLabel(t);
   const { company, details, branch, party } = data;
 
-  const asked = useRef(false); // once, also when React runs the effect twice in development
-
-  useEffect(() => {
-    const title = document.title;
-    document.title = invoice.number; // the suggested file name when it is saved as PDF
-    window.addEventListener("afterprint", onDone);
-    if (!asked.current) {
-      asked.current = true;
-      void document.fonts.ready.then(() => window.print());
-    }
-    return () => {
-      document.title = title;
-      window.removeEventListener("afterprint", onDone);
-    };
-  }, [invoice.number, onDone]);
+  usePrint(invoice.number, onDone);
 
   const line = (label: string, value: string | null | undefined, ltr = false) => value && <p>{label}: <bdi className={ltr ? "num" : undefined}>{value}</bdi></p>;
   const money = (amount: string) => <><span className="num">{decimalText(amount)}</span> {cur}</>;

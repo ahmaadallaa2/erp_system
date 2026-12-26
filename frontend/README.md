@@ -38,6 +38,8 @@ Sign-in and the Sales list need the backend running, `http://localhost:5173` all
 | `/expenses`, `/expenses/new`, `/expenses/:id` | Expenses: rent, salaries and the like | Backend | `src/pages/expenses/` |
 | `/journal/new`, `/journal/:id/edit` | Writes a manual journal entry | Backend | `src/pages/journal/EntryFormPage.tsx` |
 | `/stock-counts`, `/stock-counts/:id` | Stock counts: what a warehouse really holds, and posting the differences | Backend | `src/pages/counts/` |
+| `/partners/:id/statement` | Statement of a customer or a supplier, and its print sheet | Backend | `src/pages/statement/` |
+| `/ageing` | Unpaid invoices by partner and age | Backend | `src/pages/statement/AgeingPage.tsx` |
 | `/closing` | The day up to which the books are closed | Backend | `src/pages/closing/` |
 | `/payments`, `/payments/new`, `/:id`, `/:id/edit` | Receipts and payments, with allocation to invoices | Backend | `src/pages/payments/` |
 | `/partners` | Customers and suppliers: list, create, edit, delete | Backend | `src/pages/partners/` |
@@ -243,7 +245,7 @@ Language is stored in `localStorage["wethaq.lang"]`.
 
 ## Not done yet
 
-- **Dashboard.** Unpaid amounts are shown by age; the due dates of invoices are not in the dashboards yet. Sales lines store no cost, so there is no profit per product. The invoice lists have no branch filter.
+- **Dashboard.** The finance dashboard shows unpaid amounts by the age of the invoice, not by its due date. The page "Ageing of debts" goes by the due date. Sales lines store no cost, so there is no profit per product. The invoice lists have no branch filter.
 - Live updates (polling).
 - **Password reset by email.** There is no endpoint; an admin sets a new password in Settings, and users change their own in `/profile`.
 - Fiscal years, number sequences, system settings, the chart of accounts, manual journal entries and the company logo stay in the Django admin.

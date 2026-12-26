@@ -1,13 +1,12 @@
 """Figures of the dashboards. Every query is limited to the user's company and branch."""
 
-from datetime import date
 from decimal import Decimal
 
-from django.conf import settings
 from django.db.models import Count, F, Q, Sum
-from django.utils import timezone
 
 from apps.accounting.models.payment import Payment
+from apps.core.services.clock import dashboard_today
+from apps.core.services.due_dates import overdue
 from apps.inventory.models.stock_balance import StockBalance
 from apps.inventory.models.stock_transaction import StockTransaction
 from apps.inventory.services.transfer_requests import waiting_for
@@ -92,6 +91,7 @@ def _invoice_section(user, model, date_field, partner_field, month_start, today)
         "month_total": _sum(posted.filter(**this_month), "total_amount"),
         "unpaid_count": unpaid["count"],
         "unpaid_total": (unpaid["total"] or ZERO) - (unpaid["paid"] or ZERO),
+        "overdue_count": overdue(posted, today).count(),
         "draft_count": drafts.count(),
         "latest_drafts": _invoice_rows(drafts, date_field, partner_field, LATEST_DRAFTS),
         "latest": _invoice_rows(invoices, date_field, partner_field, LATEST),
@@ -134,12 +134,6 @@ def _payments_section(user, month_start, today):
         "customers_receivable": _receivable(user, _posted_total(SalesInvoice, user)),
         "suppliers_payable": _payable(user, _posted_total(PurchaseInvoice, user)),
     }
-
-
-def dashboard_today():
-    """Today, or the fixed day of a server that shows a frozen dataset, as for Ask Wethaq."""
-    fixed = settings.ANALYTICS_FIXED_TODAY
-    return date.fromisoformat(fixed) if fixed else timezone.localdate()
 
 
 def role_dashboard(user, today=None):

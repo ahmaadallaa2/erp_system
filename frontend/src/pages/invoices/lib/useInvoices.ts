@@ -13,7 +13,7 @@ const NONE: InvoiceOverview & InvoiceList = {
   oldestDraft: null,
   rows: [],
   total: 0,
-  counts: { draft: 0, posted: 0, cancelled: 0 },
+  counts: { draft: 0, posted: 0, cancelled: 0, overdue: 0 },
 };
 
 /**

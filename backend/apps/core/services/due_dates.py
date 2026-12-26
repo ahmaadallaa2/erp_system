@@ -2,7 +2,7 @@
 
 from django.db.models import F
 
-from .dashboard import dashboard_today
+from .clock import dashboard_today
 
 
 def overdue(invoices, today=None):

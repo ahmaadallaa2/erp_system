@@ -20,8 +20,10 @@ from apps.core.api import lists
 from apps.core.api.pagination import OptionalPagination
 from apps.partners.models import Partner
 from apps.accounting.models.entry import JournalItem
-from apps.users.api.permissions import HasERPResourcePermission, IsCompanyMember
+from apps.partners.services.statement import statement
+from apps.users.api.permissions import HasERPResourcePermission, IsCompanyMember, report_branch
 from .serializers import PartnerSerializer
+from .statement import CanReadStatements, PeriodSerializer, StatementSerializer
 
 
 def with_balance_totals(queryset):
@@ -104,6 +106,8 @@ class PartnerViewSet(viewsets.ModelViewSet):
     pagination_class = OptionalPagination
 
     def get_permissions(self):
+        if self.action == "statement":
+            return [IsAuthenticated(), IsCompanyMember(), CanReadStatements()]
         return [permission() for permission in [IsAuthenticated, IsCompanyMember, HasERPResourcePermission]]
 
     def get_queryset(self):
@@ -173,3 +177,19 @@ class PartnerViewSet(viewsets.ModelViewSet):
             return self.get_paginated_response(self.get_serializer(page, many=True).data)
         serializer = self.get_serializer(queryset, many=True)
         return Response(serializer.data)
+
+    @extend_schema(
+        summary="Statement of a customer or a supplier",
+        description="The posted entries of the period, oldest first, with the balance before it and after each one.",
+        tags=["Partners"],
+        parameters=[PeriodSerializer],
+        responses=StatementSerializer,
+    )
+    @action(detail=True, methods=["get"])
+    def statement(self, request, pk=None):
+        period = PeriodSerializer(data=request.query_params)
+        period.is_valid(raise_exception=True)
+        branch = report_branch(request.user)
+        dates = period.validated_data
+        body = statement(self.get_object(), dates.get("date_from"), dates.get("date_to"), branch)
+        return Response(StatementSerializer({"branch_only": branch is not None, **body}).data)

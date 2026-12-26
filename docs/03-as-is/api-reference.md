@@ -133,6 +133,7 @@ The rules come from `ROLE_MODEL_PERMISSIONS` in `users/roles.py`, which the admi
 | Cancel an expense | `POST /api/accounting/expenses/{id}/cancel/` | CompanyAdmin, AccountingManager |
 | Add or change an account | `POST`, `PATCH /api/accounting/accounts/` | CompanyAdmin, AccountingManager |
 | Close the books up to a day | `POST /api/accounting/closing/` | CompanyAdmin, AccountingManager; opening again: CompanyAdmin |
+| Read a statement and the ages of debts | `GET /api/partners/partners/{id}/statement/`, `GET /api/partners/ageing/` | CompanyAdmin, BranchManager, sales, purchase and accounting roles, Auditor |
 | Change a customer's credit limit | `PATCH /api/partners/partners/{id}/` | CompanyAdmin, SalesManager |
 | Post payment | `POST /api/accounting/payments/{id}/post/` | CompanyAdmin, Accountant, AccountingManager |
 | Cancel payment | `POST /api/accounting/payments/{id}/cancel/` | CompanyAdmin, AccountingManager |
@@ -376,6 +377,14 @@ Partner fields: `name` (required), `partner_type` (default `customer`), `phone`,
 - `credit_limit` is changed by CompanyAdmin and SalesManager (`partners.credit.edit`). Others may send it back unchanged.
 - `payment_days` (or `null`): a new invoice of the partner that does not send `due_date` is due that many days after its date.
 
+### Statement and ages
+
+`GET /api/partners/partners/{id}/statement/?date_from=&date_to=` returns the posted entries of the partner, oldest first: `opening`, `debit`, `credit`, `closing` and `rows` (`date`, `reference`, `source`, `description`, `debit`, `credit`, `balance`). The balance has the sign of `current_balance`: what a customer owes, or what a supplier is owed. For a user of one branch it holds the entries of the branch only, without the opening balance of the company, and `branch_only` is true.
+
+`GET /api/partners/ageing/?side=customer|supplier` returns the unpaid posted invoices by partner and by the days since they were due: `not_due`, `d30`, `d60`, `d90`, `older`, `total`, and `unallocated` (payments that no invoice has used yet), with `totals` and `as_of`. An invoice without a due date counts from its own date.
+
+Both need `partners.statement.view`: every role that sells, buys, manages a branch, or works in accounting, and the auditor.
+
 ---
 
 ## Inventory
@@ -487,7 +496,7 @@ Credit sales invoices. See [roles](#roles-and-permissions).
 - **Invoice response adds (read-only):** `id`, `invoice_number`, `customer_name`, `company`, `branch`, `branch_name`, `warehouse_name`, `status`, `total_amount`, `amount_paid`, `amount_due`, `payment_status` (`unpaid`, `partially_paid`, `paid`), `journal_entry_id`, `posted_by`, `posted_at`, `cancelled_by`, `cancelled_at`, `cancellation_reason`, `items[]`.
 - **Item payload:** `invoice` (required), `product` (required), `quantity` (required), `unit_price` (required), `notes`. Read-only: `line_total`, `product_name`, `product_sku`, `product_type`, `unit_name`.
 
-**Due dates** (sales and purchases): `due_date` may be empty and is not before the date of the invoice. A new invoice that does not send it takes it from the partner's `payment_days`; sending `null` leaves it empty. `is_overdue` is true for a posted invoice past its due date with something still to pay, and `overdue=true` lists those. "Today" follows `ANALYTICS_FIXED_TODAY`.
+**Due dates** (sales and purchases): `due_date` may be empty and is not before the date of the invoice. A new invoice that does not send it takes it from the partner's `payment_days`; sending `null` leaves it empty. `is_overdue` is true for a posted invoice past its due date with something still to pay, and `overdue=true` lists those. The list summary counts them in `overdue`, and so does each invoice section of the dashboard (`overdue_count`). "Today" follows `ANALYTICS_FIXED_TODAY`.
 
 ---
 

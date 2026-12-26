@@ -13,6 +13,8 @@ interface ApiInvoice {
 interface ApiInvoices {
   posted_total: string;
   unpaid_total: string;
+  /** Missing on a server older than due dates. */
+  overdue_count?: number;
   draft_count: number;
   latest_drafts: ApiInvoice[];
   latest: ApiInvoice[];
@@ -43,6 +45,8 @@ export interface InvoiceFigures {
   posted: number;
   unpaid: number;
   drafts: number;
+  /** Past their due date with something to pay. */
+  overdue: number;
 }
 
 export interface DashboardData {
@@ -60,7 +64,7 @@ export interface DashboardData {
 export const NO_DASHBOARD: DashboardData = { sales: null, purchases: null, inventory: null, stockDrafts: null, transfersWaiting: null, payments: null, latest: [] };
 
 const figures = (s: ApiInvoices | null): InvoiceFigures | null =>
-  s && { posted: Number(s.posted_total), unpaid: Number(s.unpaid_total), drafts: s.draft_count };
+  s && { posted: Number(s.posted_total), unpaid: Number(s.unpaid_total), drafts: s.draft_count, overdue: s.overdue_count ?? 0 };
 
 const row = (kind: DashboardInvoice["kind"]) => (i: ApiInvoice): DashboardInvoice => ({
   id: i.id,

@@ -13,7 +13,7 @@ import { Money } from "../../components/Money";
 import { TabList } from "../../components/TabList";
 import { nextSort, type SortState } from "../../components/SortHeader";
 import { useSettled } from "../../lib/paged";
-import { isoDateText, type Invoice, type InvoiceStatus } from "./lib/data";
+import { isoDateText, type Invoice } from "./lib/data";
 import { postInvoice, type InvoiceQuery, type InvoiceSortKey } from "./lib/invoicesApi";
 import { KindProvider, type InvoiceKind } from "./lib/kind";
 import { loadInvoiceLines } from "./lib/lines";
@@ -28,8 +28,8 @@ import { ResultStatus } from "./components/ResultStatus";
 import { CloseIcon, PlusIcon, SearchIcon } from "./components/icons";
 import "./invoices.css";
 
-type Tab = "all" | InvoiceStatus;
-const TAB_IDS: readonly Tab[] = ["all", "draft", "posted", "cancelled"];
+type Tab = InvoiceQuery["tab"];
+const TAB_IDS: readonly Tab[] = ["all", "draft", "posted", "overdue", "cancelled"];
 /** Newest first, as the API sends the list. */
 const DEFAULT_SORT: SortState<InvoiceSortKey> = { key: "date", dir: "desc" };
 
@@ -209,6 +209,7 @@ export function InvoiceListPage({ session, ns, icon }: { session: Session; ns: I
     { id: "all", count: data.counts.draft + data.counts.posted + data.counts.cancelled },
     { id: "draft", count: data.counts.draft },
     { id: "posted", count: data.counts.posted },
+    { id: "overdue", count: data.counts.overdue },
     { id: "cancelled", count: data.counts.cancelled },
   ];
 

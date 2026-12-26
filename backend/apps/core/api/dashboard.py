@@ -36,6 +36,7 @@ class DashboardInvoicesSectionSerializer(serializers.Serializer):
     month_total = amount()
     unpaid_count = serializers.IntegerField()
     unpaid_total = amount()
+    overdue_count = serializers.IntegerField(help_text="Posted invoices past their due date with something to pay.")
     draft_count = serializers.IntegerField()
     latest_drafts = DashboardInvoiceSerializer(many=True)
     latest = DashboardInvoiceSerializer(many=True)

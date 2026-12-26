@@ -56,6 +56,8 @@ export function LiveFollowUp({ data, loading }: { data: DashboardData; loading: 
         {(loading || inventory) && row("fu.lowStock", inventory?.low ?? 0, "fu.view", "/inventory?status=low", "box", t("fu.lowStock.go"))}
         {(loading || sales) && row("fu.drafts.sale", sales?.drafts ?? 0, "fu.review", draftsHref("sale"), "list", t("fu.drafts.sale.go"))}
         {(loading || purchases) && row("fu.drafts.purchase", purchases?.drafts ?? 0, "fu.review", draftsHref("purchase"), "cart", t("fu.drafts.purchase.go"))}
+        {sales && sales.overdue > 0 && row("fu.overdue.sale", sales.overdue, "fu.view", "/sales?tab=overdue", "list", t("fu.overdue.sale.go"))}
+        {purchases && purchases.overdue > 0 && row("fu.overdue.purchase", purchases.overdue, "fu.view", "/purchases?tab=overdue", "cart", t("fu.overdue.purchase.go"))}
         {payments && row("fu.drafts.payment", payments.drafts, "fu.review", "/payments?tab=draft", "cash", t("fu.drafts.payment.go"))}
         {stockDrafts !== null && row("fu.drafts.stock", stockDrafts, "fu.review", "/inventory?tab=moves&stage=draft", "box", t("fu.drafts.stock.go"))}
         {transfersWaiting !== null && transfersWaiting > 0 && row("fu.transfers", transfersWaiting, "fu.review", "/transfers?tab=waiting", "swap", t("fu.transfers.go"))}
