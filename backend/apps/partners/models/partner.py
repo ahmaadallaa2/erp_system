@@ -94,6 +94,13 @@ class Partner(SoftDeleteModel):
         verbose_name=_("حد الائتمان")
     )
 
+    payment_days = models.PositiveSmallIntegerField(
+        null=True,
+        blank=True,
+        verbose_name=_("مدة السداد بالأيام"),
+        help_text=_("تُحسب منها تواريخ استحقاق الفواتير الجديدة. تُترك فارغة إذا لم يوجد اتفاق."),
+    )
+
     initial_balance = models.DecimalField(
         max_digits=12,
         decimal_places=2,
@@ -178,3 +185,8 @@ class Partner(SoftDeleteModel):
 
         # supplier or both
         return init_balance + credit - debit
+
+    @property
+    def owes(self):
+        """What the partner owes the company; negative when the company owes them."""
+        return self.current_balance if self.partner_type == self.PartnerType.CUSTOMER else -self.current_balance

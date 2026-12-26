@@ -9,6 +9,8 @@ from apps.accounting.services.payment_allocation_service import PaymentAllocatio
 from apps.inventory.models import StockTransaction
 from apps.inventory.services.stock_service import StockService
 
+from .credit import check_credit
+
 
 class SalesService:
     @staticmethod
@@ -31,6 +33,8 @@ class SalesService:
 
         if invoice.total_amount <= Decimal("0.00"):
             raise ValueError("Invoice total must be greater than zero before posting.")
+
+        check_credit(invoice)
 
         stock_items = [
             item for item in items

@@ -70,6 +70,8 @@ ROLE_ACTIONS = {
         ROLE_COMPANY_ADMIN,
         ROLE_INVENTORY_MANAGER,
     },
+    # A sales user edits customers, but does not raise the limit that stops their own invoices.
+    "partners.credit.edit": {ROLE_COMPANY_ADMIN, ROLE_SALES_MANAGER},
     # Whoever sells, manages a branch or keeps stock may ask for a transfer. The keeper of the source warehouse decides
     # too, whatever their role is: see inventory/services/transfer_requests.py.
     "inventory.transfer_request.create": {

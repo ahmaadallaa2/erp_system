@@ -1,10 +1,12 @@
 import { CheckField, NumberField, SelectField, TextAreaField, TextField, useForm, type Errors } from "../../components/ui/form";
 import { RecordDialog } from "../../components/ui/RecordDialog";
 import { useToast } from "../../components/ui/Toast";
+import { can } from "../../lib/access";
 import { api } from "../../lib/api";
 import { decimalText, inputText, isDecimal } from "../../lib/decimal";
 import { currencyLabel } from "../../lib/format";
 import { useI18n } from "../../lib/i18n";
+import { useSession } from "../../lib/session";
 import { PARTNER_TYPES, type Partner, type PartnerType } from "./partner";
 
 interface Props {
@@ -21,6 +23,7 @@ export function PartnerDialog({ partner, start, readOnly, onSaved, onClose }: Pr
   const { t } = useI18n();
   const toast = useToast();
   const cur = currencyLabel(t);
+  const canSetLimit = can(useSession()?.user, "partners.credit.edit");
   const initial = {
     name: partner?.name ?? start?.name ?? "",
     partner_type: partner?.partner_type ?? start?.partner_type ?? "customer",
@@ -33,6 +36,7 @@ export function PartnerDialog({ partner, start, readOnly, onSaved, onClose }: Pr
     tax_number: partner?.tax_number ?? "",
     commercial_record: partner?.commercial_record ?? "",
     credit_limit: inputText(partner?.credit_limit ?? "0"),
+    payment_days: partner?.payment_days?.toString() ?? "",
     initial_balance: inputText(partner?.initial_balance ?? "0"),
     notes: partner?.notes ?? "",
     is_active: partner?.is_active ?? true,
@@ -41,13 +45,14 @@ export function PartnerDialog({ partner, start, readOnly, onSaved, onClose }: Pr
     const e: Errors = {};
     if (!v.name.trim()) e.name = t("srv.required");
     if (!isDecimal(v.credit_limit || "0")) e.credit_limit = t("srv.number");
+    if (v.payment_days && !/^\d{1,3}$/.test(v.payment_days)) e.payment_days = t("credit.days.wrong");
     if (!isDecimal((v.initial_balance || "0").replace(/^-/, ""))) e.initial_balance = t("srv.number");
     return e;
   });
   const { values: v, set, errors: e } = form;
 
   const save = async (values: typeof initial) => {
-    const body = { ...values, name: values.name.trim(), credit_limit: values.credit_limit || "0", initial_balance: values.initial_balance || "0" };
+    const body = { ...values, name: values.name.trim(), credit_limit: values.credit_limit || "0", payment_days: values.payment_days ? Number(values.payment_days) : null, initial_balance: values.initial_balance || "0" };
     const saved = partner ? await api.patch<Partner>(`/partners/partners/${partner.id}/`, body) : await api.post<Partner>("/partners/partners/", body);
     toast(t(partner ? "ui.saved" : "ui.created", { name: saved.name }));
     onSaved(saved);
@@ -71,7 +76,8 @@ export function PartnerDialog({ partner, start, readOnly, onSaved, onClose }: Pr
       <TextField label={t("partners.cr")} maxLength={50} value={v.commercial_record} error={e.commercial_record} onChange={(commercial_record) => set({ commercial_record })} />
       <TextField label={t("partners.city")} maxLength={50} value={v.city} error={e.city} onChange={(city) => set({ city })} />
       <TextField label={t("ui.address")} value={v.address} error={e.address} onChange={(address) => set({ address })} />
-      <NumberField label={t("partners.limit")} suffix={cur} value={v.credit_limit} error={e.credit_limit} hint={t("partners.limit.hint")} onChange={(credit_limit) => set({ credit_limit })} />
+      <NumberField label={t("partners.limit")} suffix={cur} value={v.credit_limit} error={e.credit_limit} hint={t(canSetLimit ? "partners.limit.hint" : "credit.limit.who")} disabled={!canSetLimit} onChange={(credit_limit) => set({ credit_limit })} />
+      <TextField label={t("credit.days")} maxLength={3} value={v.payment_days} error={e.payment_days} hint={t("credit.days.hint")} onChange={(payment_days) => set({ payment_days })} />
       <NumberField label={t("partners.opening")} suffix={cur} value={v.initial_balance} error={e.initial_balance} hint={t("partners.opening.hint")} onChange={(initial_balance) => set({ initial_balance })} />
       <TextAreaField wide label={t("ui.notes")} value={v.notes} error={e.notes} onChange={(notes) => set({ notes })} />
       <CheckField wide label={t("ui.active")} hint={t("partners.active.hint")} checked={v.is_active} onChange={(is_active) => set({ is_active })} />

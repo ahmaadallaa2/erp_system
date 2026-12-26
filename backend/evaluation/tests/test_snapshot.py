@@ -1,5 +1,6 @@
 """PR-5 acceptance (spec §13.4, FR-27): two runs with the same inputs give the same fingerprint."""
 
+import json
 import re
 from io import StringIO
 from pathlib import Path
@@ -7,7 +8,7 @@ from pathlib import Path
 from django.core.cache import cache
 from django.core.management import CommandError, call_command
 from django.db import transaction
-from django.test import TestCase
+from django.test import SimpleTestCase, TestCase
 
 from apps.sales.models import SalesInvoice
 from evaluation.synthetic import pipeline, snapshot
@@ -84,3 +85,15 @@ class FingerprintTests(TempDatasetsMixin, TestCase):
         with self.assertRaisesMessage(CommandError, "No manifest.json"):
             call_command("verify_dataset", "--dataset-id", "no-such-dataset")
         self.assertFalse(Path(self._datasets_dir, "no-such-dataset").exists())
+
+
+class FrozenColumnsTests(SimpleTestCase):
+    def test_the_columns_are_those_of_the_frozen_dataset(self):
+        """
+        A new column of the ERP belongs in snapshot.ADDED_LATER, or `verify_dataset` refuses the frozen database.
+        frozen_columns.json holds the headers of the snapshots of wethaq-syn-v1, which are not in git.
+        """
+        frozen = json.loads(Path(__file__).with_name("frozen_columns.json").read_text())
+        for name, model in snapshot.TABLES:
+            with self.subTest(name):
+                self.assertEqual([f.name for f in snapshot._columns(model)], frozen[name])

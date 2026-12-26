@@ -21,6 +21,12 @@ class Company(SoftDeleteModel):
     website = models.URLField(_("الموقع الإلكتروني"), null=True, blank=True)
     address = models.TextField(_("العنوان الرئيسي"), null=True, blank=True)
 
+    enforce_credit_limit = models.BooleanField(
+        _("منع البيع فوق حد الائتمان"),
+        default=False,
+        help_text=_("يمنع ترحيل فاتورة مبيعات تتخطى حد ائتمان العميل."),
+    )
+
     class Meta:
         verbose_name = _("الشركة")
         verbose_name_plural = _("الشركات")

@@ -64,6 +64,12 @@ class PurchaseInvoice(SoftDeleteModel):
         verbose_name=_("تاريخ الفاتورة")
     )
 
+    due_date = models.DateField(
+        _("تاريخ الاستحقاق"),
+        null=True,
+        blank=True
+    )
+
     vendor_bill_number = models.CharField(
         max_length=100,
         blank=True,

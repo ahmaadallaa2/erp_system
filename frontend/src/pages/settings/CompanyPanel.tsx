@@ -1,6 +1,6 @@
 import { useCallback, useEffect } from "react";
 import { Submit } from "../../components/ui/Dialog";
-import { FormAlert, TextAreaField, TextField, useForm, type Errors } from "../../components/ui/form";
+import { CheckField, FormAlert, TextAreaField, TextField, useForm, type Errors } from "../../components/ui/form";
 import { useToast } from "../../components/ui/Toast";
 import { can } from "../../lib/access";
 import { api } from "../../lib/api";
@@ -10,12 +10,12 @@ import { useRemote } from "../../lib/useRemote";
 import { ErrorState, LoadingCard } from "../../components/ui/states";
 
 const FIELDS = ["name", "tax_number", "commercial_record", "email", "phone", "website", "address"] as const;
-type Company = Record<(typeof FIELDS)[number], string>;
-const NONE: Company = { name: "", tax_number: "", commercial_record: "", email: "", phone: "", website: "", address: "" };
+type Company = Record<(typeof FIELDS)[number], string> & { enforce_credit_limit: boolean };
+const NONE: Company = { name: "", tax_number: "", commercial_record: "", email: "", phone: "", website: "", address: "", enforce_credit_limit: false };
 
 export async function loadCompany(): Promise<Company> {
-  const company = await api.get<Record<string, string | null>>("/company/");
-  return Object.fromEntries(FIELDS.map((f) => [f, company[f] ?? ""])) as Company;
+  const company = await api.get<Record<(typeof FIELDS)[number], string | null> & { enforce_credit_limit?: boolean }>("/company/");
+  return { ...(Object.fromEntries(FIELDS.map((f) => [f, company[f] ?? ""])) as Record<(typeof FIELDS)[number], string>), enforce_credit_limit: company.enforce_credit_limit ?? false };
 }
 
 /** The details that print on invoices. The legal ones (name, tax number, commercial record) are for system administrators. */
@@ -64,6 +64,10 @@ export function CompanyPanel({ session }: { session: Session }) {
         <TextField label={t("ui.email")} type="email" value={v.email} error={e.email} onChange={(email) => set({ email })} />
         <TextField label={t("ui.website")} type="url" value={v.website} error={e.website} onChange={(website) => set({ website })} />
         <TextAreaField wide label={t("ui.address")} value={v.address} error={e.address} onChange={(address) => set({ address })} />
+      </fieldset>
+      <h2 className="panel__title">{t("company.rules")}</h2>
+      <fieldset className="form-grid" disabled={!canEdit}>
+        <CheckField wide label={t("credit.enforce")} hint={t("credit.enforce.hint")} checked={v.enforce_credit_limit} onChange={(enforce_credit_limit) => set({ enforce_credit_limit })} />
       </fieldset>
       {canEdit && <div className="actions actions--panel"><Submit label={t("ui.save")} busy={form.busy} disabled={!form.dirty} /></div>}
     </form>

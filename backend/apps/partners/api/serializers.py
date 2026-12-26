@@ -1,5 +1,6 @@
 from rest_framework import serializers
 from apps.partners.models import Partner
+from apps.users.roles import has_erp_action_permission
 
 
 class PartnerSerializer(serializers.ModelSerializer):
@@ -27,6 +28,7 @@ class PartnerSerializer(serializers.ModelSerializer):
             "tax_number",
             "commercial_record",
             "credit_limit",
+            "payment_days",
             "initial_balance",
             "current_balance",
             "is_active",
@@ -75,7 +77,10 @@ class PartnerSerializer(serializers.ModelSerializer):
                 "help_text": "Commercial registration number.",
             },
             "credit_limit": {
-                "help_text": "Maximum allowed credit limit for the partner.",
+                "help_text": (
+                    "The most a customer may owe; 0 is no limit. Checked when the company enforces it. "
+                    "Changing it needs `partners.credit.edit`."
+                ),
             },
             "initial_balance": {
                 "help_text": "Opening balance for the partner.",
@@ -90,3 +95,12 @@ class PartnerSerializer(serializers.ModelSerializer):
                 "help_text": "Responsible employee/user for this partner.",
             },
         }
+
+    def validate_credit_limit(self, value):
+        if value < 0:
+            raise serializers.ValidationError("Ensure this value is greater than or equal to 0.")
+        before = self.instance.credit_limit if self.instance else 0
+        # A form may send the field back unchanged; only a real change is refused.
+        if value != before and not has_erp_action_permission(self.context["request"].user, "partners.credit.edit"):
+            raise serializers.ValidationError("User does not have permission to change the credit limit.")
+        return value

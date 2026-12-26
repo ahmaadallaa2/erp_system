@@ -1,5 +1,6 @@
 from rest_framework import serializers
 
+from apps.core.api.due_dates import DueDateMixin
 from apps.sales.models import SalesInvoice, SalesInvoiceItem
 from apps.users.api.branch_field import DocumentBranchMixin
 from apps.users.roles import user_can_access_branch_id
@@ -69,7 +70,7 @@ class SalesInvoiceItemSerializer(serializers.ModelSerializer):
         return value
 
 
-class SalesInvoiceSerializer(DocumentBranchMixin, serializers.ModelSerializer):
+class SalesInvoiceSerializer(DueDateMixin, DocumentBranchMixin, serializers.ModelSerializer):
     items = SalesInvoiceItemSerializer(many=True, read_only=True)
     customer_name = serializers.CharField(source="customer.name", read_only=True)
     branch_name = serializers.CharField(source="branch.name", read_only=True)
@@ -91,6 +92,8 @@ class SalesInvoiceSerializer(DocumentBranchMixin, serializers.ModelSerializer):
             "warehouse",
             "warehouse_name",
             "date",
+            "due_date",
+            "is_overdue",
             "status",
             "total_amount",
             "amount_paid",

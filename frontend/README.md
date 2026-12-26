@@ -239,7 +239,7 @@ Language is stored in `localStorage["wethaq.lang"]`.
 
 ## Not done yet
 
-- **Dashboard.** Invoices have no due date, so unpaid amounts are shown by age and never as overdue. Sales lines store no cost, so there is no profit per product. The invoice lists have no branch filter.
+- **Dashboard.** Unpaid amounts are shown by age; the due dates of invoices are not in the dashboards yet. Sales lines store no cost, so there is no profit per product. The invoice lists have no branch filter.
 - Live updates (polling).
 - **Password reset by email.** There is no endpoint; an admin sets a new password in Settings, and users change their own in `/profile`.
 - Fiscal years, number sequences, system settings, the chart of accounts, manual journal entries and the company logo stay in the Django admin.

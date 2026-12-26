@@ -13,11 +13,13 @@ import { ErrorState, LoadingCard } from "../../components/ui/states";
 import { useToast } from "../../components/ui/Toast";
 import { can, seesWholeCompany } from "../../lib/access";
 import { ApiError } from "../../lib/api";
+import { addDays } from "../../lib/dates";
 import { decimalText, inputText, isDecimal, toCents } from "../../lib/decimal";
 import { currencyLabel } from "../../lib/format";
 import { useI18n } from "../../lib/i18n";
 import type { Session } from "../../lib/session";
 import { serverDay } from "../dashboard/viewsApi";
+import { owes } from "../partners/partner";
 import { NoAccessPage } from "../../components/NoAccessPage";
 import { SIDE, loadInvoice, type InvoiceDetail } from "./lib/invoice";
 import type { InvoiceKind } from "./lib/kind";
@@ -67,6 +69,18 @@ export function InvoiceFormPage({ session, kind }: { session: Session; kind: Inv
   );
 }
 
+/** The customer or supplier of the form. What they owe and their terms are known only when they were picked here. */
+interface Party {
+  id: string;
+  name: string;
+  days?: number | null;
+  limit?: string;
+  owes?: string;
+}
+
+const dueFrom = (date: string, days: number | null | undefined) => (date && days != null ? addDays(date, days) : "");
+const signedCents = (amount: string) => (amount.startsWith("-") ? -toCents(amount.slice(1)) : toCents(amount));
+
 function InvoiceForm({ session, kind, invoice, places }: { session: Session; kind: InvoiceKind; invoice: InvoiceDetail | null; places: ReturnType<typeof usePlaces> }) {
   const { t } = useI18n();
   const navigate = useNavigate();
@@ -80,9 +94,10 @@ function InvoiceForm({ session, kind, invoice, places }: { session: Session; kin
     const branch = invoice?.branch.id ?? places.defaultBranch;
     return {
       branch,
-      party: invoice?.party ?? (null as { id: string; name: string } | null),
+      party: (invoice?.party ?? null) as Party | null,
       warehouse: invoice ? (invoice.warehouse?.id ?? "") : places.defaultWarehouse(branch),
       date: invoice?.date ?? serverDay(),
+      due_date: invoice?.dueDate ?? "",
       vendor_bill_number: invoice?.supplierNumber ?? "",
       shipping_cost: inputText(invoice?.shipping ?? "0"),
       clearance_cost: inputText(invoice?.clearance ?? "0"),
@@ -102,6 +117,7 @@ function InvoiceForm({ session, kind, invoice, places }: { session: Session; kin
     if (!v.branch) e.branch = t("srv.branchRequired");
     if (!v.party) e.party = t(`doc.${side}.required`);
     if (!v.date) e.date = t("srv.date");
+    if (v.due_date && v.date && v.due_date < v.date) e.due_date = t("credit.due.before");
     if (buying && !v.warehouse) e.warehouse = t("doc.warehouse.required");
     // Posting takes stock from a warehouse; services alone need none.
     if (!buying && !v.warehouse && takesStock(v.lines)) e.warehouse = t("doc.warehouse.required");
@@ -120,6 +136,7 @@ function InvoiceForm({ session, kind, invoice, places }: { session: Session; kin
       [side]: values.party?.id,
       warehouse: values.warehouse || null,
       [dateField]: values.date,
+      due_date: values.due_date || null,
       notes: values.notes,
       ...(buying ? { vendor_bill_number: values.vendor_bill_number, shipping_cost: values.shipping_cost || "0", clearance_cost: values.clearance_cost || "0" } : {}),
     };
@@ -143,6 +160,8 @@ function InvoiceForm({ session, kind, invoice, places }: { session: Session; kin
   };
 
   const goods = linesCents(v.lines);
+  const limit = !buying && v.party?.limit ? toCents(v.party.limit) : 0n;
+  const owed = signedCents(v.party?.owes ?? "0");
   const extras = ([v.shipping_cost, v.clearance_cost] as const).reduce((sum, x) => sum + (isDecimal(x) ? toCents(x) : 0n), 0n);
 
   return (
@@ -150,15 +169,22 @@ function InvoiceForm({ session, kind, invoice, places }: { session: Session; kin
       <div className="panel">
         <FormAlert text={form.formError} />
         <div className="form-grid form-grid--3">
-          <PartyField session={session} side={side} value={v.party} error={e.party} onPick={(party) => set({ party: { id: party.id, name: party.name } })} />
+          <PartyField session={session} side={side} value={v.party} error={e.party} onPick={(p) => set({ party: { id: p.id, name: p.name, days: p.payment_days, limit: p.credit_limit, owes: owes(p) }, due_date: dueFrom(v.date, p.payment_days) })} />
           {(pickBranch || invoice) && (
             <SelectField label={t("ui.branch")} required disabled={!pickBranch || saved.current.id !== null} value={v.branch} error={e.branch} placeholder={v.branch ? undefined : t("ui.choose")} hint={saved.current.id ? t("doc.branch.fixed") : undefined} options={invoice ? [{ value: invoice.branch.id, label: invoice.branch.name }] : places.branches.map((b) => ({ value: b.id, label: b.name }))} onChange={(branch) => set({ branch, warehouse: places.defaultWarehouse(branch) })} />
           )}
           <SelectField label={t(buying ? "doc.warehouse.in" : "doc.warehouse.out")} required={buying || takesStock(v.lines)} value={v.warehouse} error={e.warehouse} disabled={!v.branch} placeholder={v.branch ? t("ui.choose") : t("doc.warehouse.branchFirst")} hint={v.branch && warehouses.length === 0 ? t("doc.warehouse.none") : undefined} options={warehouses.map((w) => ({ value: w.id, label: w.name }))} onChange={(warehouse) => set({ warehouse })} />
-          <TextField label={t("sales.c.date")} type="date" required value={v.date} error={e.date} onChange={(date) => set({ date })} />
+          <TextField label={t("sales.c.date")} type="date" required value={v.date} error={e.date} onChange={(date) => set(v.due_date === dueFrom(v.date, v.party?.days) ? { date, due_date: dueFrom(date, v.party?.days) } : { date })} />
+          <TextField label={t("credit.due")} type="date" value={v.due_date} error={e.due_date} onChange={(due_date) => set({ due_date })} />
           {buying && <TextField label={t("doc.supplierNumber")} maxLength={100} value={v.vendor_bill_number} error={e.vendor_bill_number} onChange={(vendor_bill_number) => set({ vendor_bill_number })} />}
         </div>
       </div>
+
+      {limit > 0n && (
+        <p className={owed + goods > limit ? "alert" : "note"} role="status">
+          {t(owed + goods > limit ? "credit.over" : "credit.within", { owed: decimalText(owed), limit: decimalText(limit), cur })}
+        </p>
+      )}
 
       <div className="panel">
         <h2 className="panel__title">{t("doc.lines")}</h2>
