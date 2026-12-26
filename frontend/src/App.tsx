@@ -64,6 +64,7 @@ const EInvoicesPage = later(async () => (await import("./pages/zatca/EInvoicesPa
 const OrdersPage = later(async () => (await import("./pages/orders/OrdersPage")).OrdersPage);
 const OrderPage = later(async () => (await import("./pages/orders/OrderPage")).OrderPage);
 const OrderFormPage = later(async () => (await import("./pages/orders/OrderFormPage")).OrderFormPage);
+const ImportPage = later(async () => (await import("./pages/import/ImportPage")).ImportPage);
 const ClosingPage = later(async () => (await import("./pages/closing/ClosingPage")).ClosingPage);
 
 /**
@@ -166,6 +167,7 @@ const router = createBrowserRouter(
       <Route path="/returns/:id" element={page("returns", (s) => <ReturnPage session={s} />)} />
       <Route path="/returns/:id/edit" element={page("returns", (s) => <ReturnFormPage session={s} />)} />
       <Route path="/e-invoices" element={page("einvoices", (s) => <EInvoicesPage session={s} />)} />
+      <Route path="/import" element={page("import", (s) => <ImportPage session={s} />)} />
       <Route path="/closing" element={page("closing", (s) => <ClosingPage session={s} />)} />
       <Route path="/payments" element={page("payments", (s) => <PaymentsPage session={s} />)} />
       <Route path="/payments/new" element={page("payments", (s) => <PaymentFormPage session={s} />)} />

@@ -29,3 +29,4 @@ Status: Proposed | Accepted | Superseded by NNNN
 | [0009](0009-returns.md) | Returns of invoices | Accepted |
 | [0010](0010-zatca-e-invoicing.md) | E-invoicing with ZATCA | Accepted; not yet tried against ZATCA |
 | [0011](0011-quotations-and-purchase-orders.md) | Quotations and purchase orders | Accepted |
+| [0012](0012-import-from-excel.md) | Import from Excel | Accepted |

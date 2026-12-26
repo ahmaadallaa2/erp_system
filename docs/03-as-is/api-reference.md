@@ -825,6 +825,17 @@ Response: array of `{date, journal_entry_id, entry_number, reference, account_co
 
 ---
 
+## Import from Excel
+
+`kind` is `products`, `partners` or `stock`. It needs the permission to create such a record. Design: [ADR-0012](../adr/0012-import-from-excel.md).
+
+| Method | Path | Notes |
+| --- | --- | --- |
+| GET | `/api/imports/{kind}/template/?lang=ar\|en` | The empty `.xlsx` file, with a second sheet that explains the columns |
+| POST | `/api/imports/{kind}/` | `multipart/form-data`: `file` (`.xlsx`, 5 MB, 2000 rows), `save` (default `false`: only check). For `stock` also `warehouse` and `date` |
+
+The reply of both steps: `total`, `new`, `updated`, `error_count`, `errors` (the first 200: `row`, `column`, `message`), `ignored_columns`, `new_categories`, `saved`, and `document`, the draft receipt of opening stock. With an error in any row nothing is saved, and the reply is still `200` with `saved: false`. A file that cannot be read, without a needed column or without a row, returns `400` with `file`.
+
 ## AI Assistant
 
 Document Q&A over uploaded PDF/DOCX files. Any company user; documents are company-scoped. Processing needs the AI packages; `ask` also needs a local Ollama server.
