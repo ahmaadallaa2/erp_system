@@ -300,7 +300,7 @@ class WarehouseViewSet(viewsets.ModelViewSet):
         qs = Warehouse.objects.filter(
             is_deleted=False,
             company=user.company,
-        ).order_by("branch__name", "name")
+        ).select_related("branch").order_by("branch__name", "name")
 
         branch_id = self.request.query_params.get("branch")
         if branch_id:

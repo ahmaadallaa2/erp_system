@@ -1,6 +1,7 @@
 from django.urls import path, include
 from rest_framework.routers import DefaultRouter
 
+from .views.transfer_requests import TransferRequestViewSet
 from .views.reports import (
     ProductMovementHistoryReportAPIView,
     WarehouseBalanceReportAPIView,
@@ -22,6 +23,7 @@ router.register("products", ProductViewSet, basename="products")
 router.register("warehouses", WarehouseViewSet, basename="warehouses")
 router.register("stock-transactions", StockTransactionViewSet, basename="stock-transactions")
 router.register("stock-movements", StockMovementViewSet, basename="stock-movements")
+router.register("transfer-requests", TransferRequestViewSet, basename="transfer-requests")
 router.register("stock-balances", StockBalanceViewSet, basename="stock-balances")
 
 urlpatterns = [

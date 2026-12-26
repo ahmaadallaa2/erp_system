@@ -27,6 +27,7 @@ const NEEDS: Record<string, string[]> = {
   // Until the backend defines permissions for decisions (docs/decision-api-contract.md).
   decisions: ["purchases.invoice.create"],
   inventory: ["inventory.stock_balance.view"],
+  transfers: ["inventory.transfer_request.view"],
   partners: ["partners.partner.view"],
   products: ["inventory.product.view"],
   warehouses: ["inventory.warehouse.view"],

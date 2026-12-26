@@ -19,6 +19,7 @@ export interface Warehouse {
   code: string;
   name: string;
   branch: string;
+  branch_name: string;
   warehouse_type: "main" | "sub";
   keeper: string | null;
   address: string;

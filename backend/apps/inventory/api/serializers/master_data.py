@@ -102,6 +102,8 @@ class ProductSerializer(serializers.ModelSerializer):
 
 
 class WarehouseSerializer(serializers.ModelSerializer):
+    branch_name = serializers.CharField(source="branch.name", read_only=True)
+
     class Meta:
         model = Warehouse
         fields = [
@@ -111,6 +113,7 @@ class WarehouseSerializer(serializers.ModelSerializer):
             "code",
             "warehouse_type",
             "branch",
+            "branch_name",
             "keeper",
             "address",
             "is_active",
