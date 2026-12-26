@@ -205,7 +205,7 @@ export default function Plot({ chart, rtl, label, height: asked }: { chart: Char
   return (
     <div ref={ref} className={"viz-plot" + (lying ? " viz-plot--lying" : "")} style={{ minBlockSize: Math.min(height + legend, 560) }} tabIndex={height > 560 ? 0 : undefined}>
       {width > 0 && legend > 0 && (
-        <ul className="viz-legend" style={{ blockSize: legend }}>
+        <ul className="viz-legend" style={{ minBlockSize: legend }}>
           {series.map((s) => <li key={s.label}><Key series={s} lines={mark === "line"} />{s.label}</li>)}
         </ul>
       )}
