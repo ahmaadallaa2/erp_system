@@ -155,20 +155,20 @@ def shares(positions: list[int]) -> tuple[float, float, float]:
 
 
 def check_ranges(cases) -> tuple[dict, list[bool]]:
-    """How often each figure fell inside its range, and for each proposal line whether it has no reason."""
-    positions, silent = defaultdict(list), []
+    """How often each figure fell inside its range, and for each proposal line whether its product is rarely sold."""
+    positions, rare = defaultdict(list), []
     for case in cases:
         proposal = propose(case.request)
         plan = {line.key: line.quantity for line in proposal.lines}
         expected, actual = simulate(case.request, {"proposal": plan})["proposal"], happened(case, plan)
-        silent += [not line.reasons for line in proposal.lines]
+        rare += ["rarely_sold" in line.reasons for line in proposal.lines]
         for line, item in zip(proposal.lines, case.request.items):
             units = sum(units for _, units in case.demand[item.key])
             size = "5 units or more" if line.forecast.expected >= 5 else "fewer than 5 units"
             positions[f"Demand of one product, {size} expected"].append(inside(line.forecast, units))
         positions["Total: days without stock"].append(inside(expected.days_out_of_stock, actual["days"]))
         positions["Total: cash tied up"].append(inside(expected.cash_tied_up, actual["cash"]))
-    return {name: (*shares(values), len(values)) for name, values in sorted(positions.items())}, silent
+    return {name: (*shares(values), len(values)) for name, values in sorted(positions.items())}, rare
 
 
 def score(cases, plan_of) -> tuple[float, float, float, float]:
@@ -247,11 +247,11 @@ def main():
     out.append(table(["Shared spread", "Days", "Cash tied up within", "Days without stock within", "Decisions"], rows))
     spread = next((s for s in SPREADS if min(enough[s]) >= 80), SPREADS[-1])
     out.append(f"**Chosen: {spread}.** With it:\n")
-    rows, silent = [], []
+    rows, rare = [], []
     for name, window in windows.items():
         for length in LENGTHS:
-            got, without_reason = check_ranges(decisions(days, all_series, length, window, shared_spread=spread))
-            silent += without_reason
+            got, rarely_sold = check_ranges(decisions(days, all_series, length, window, shared_spread=spread))
+            rare += rarely_sold
             for what, (within, below, above, count) in got.items():
                 rows.append([name, length, what, f"{within:.0f} %", f"{below:.0f} %", f"{above:.0f} %", count])
     out.append(table(["Periods", "Days", "Figure", "Within", "Below", "Above", "Count"], rows))
@@ -293,7 +293,7 @@ def main():
                     shown = f"{got[0]:.1f}", *(f"{value:.0f} %" for value in got[1:])
                     rows.append([name, length, f"{share:.0%}", plan, *shown, len(cases)])
     out.append(table(["Periods", "Days", "Money", "Plan", *figures], rows))
-    out.append(f"Proposal lines without a reason (nothing proposed, empty shelf): {sum(silent)} of {len(silent)}.\n")
+    out.append(f"Lines with the reason `rarely_sold` (nothing proposed, empty shelf): {sum(rare)} of {len(rare)}.\n")
 
     chosen = {"SHARED_SPREAD": (spread, SHARED_SPREAD), "MIN_CHANCE": (chance, MIN_CHANCE)}
     for name, (found, used) in chosen.items():

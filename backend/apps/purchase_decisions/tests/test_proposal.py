@@ -50,20 +50,35 @@ class ReasonTests(TestCase):
         self.assertGreater(line(item(history=days(*[5] * 182), lead=27)).quantity, 0)
 
     def test_minimum_order(self):
-        got = line(item(minimum="50.5"))
-        self.assertEqual((got.quantity, got.reasons), (51, ("covers_forecast", "minimum_order")))
+        got = line(item(minimum="19.5"))
+        self.assertEqual((got.quantity, got.reasons), (20, ("covers_forecast", "minimum_order")))
         self.assertEqual(line(item(minimum=1)).reasons, ("covers_forecast",))
         # More than the minimum was wanted anyway, so nothing was raised.
         self.assertEqual(line(item(minimum=3)), line(item()))
         self.assertEqual(line(item(minimum=0)).reasons, ("covers_forecast",))
-        self.assertEqual(line(item(minimum=50, stock=500)).quantity, 0)
+        self.assertEqual(line(item(minimum=20, stock=500)).reasons, ("enough_stock",))
+
+    def test_a_minimum_order_that_would_mostly_stay_on_the_shelf_is_not_proposed(self):
+        """All of it or nothing: its units must be as likely to be sold, on average, as any unit that is bought."""
+        it = item(stock=1)
+        req = request(it)
+        needs = [shortage(path, 1, 0) for path in demand_paths(req, it)]
+
+        def chance(units):
+            return sum(min(need, units) for need in needs) / units / len(needs)
+
+        largest = max(units for units in range(1, 100) if chance(units) >= 0.3)
+        self.assertEqual(line(item(stock=1, minimum=largest)).quantity, largest)
+        got = line(item(stock=1, minimum=largest + 1))
+        self.assertEqual((got.quantity, got.total, got.reasons), (0, 0, ("minimum_too_large",)))
 
     def test_little_history_is_said_beside_the_reason_of_the_quantity(self):
         self.assertEqual(line(item(history=steady(length=40))).reasons, ("covers_forecast", "little_history"))
 
     def test_an_empty_shelf_is_never_called_enough_stock(self):
         got = line(item(history=days(*[0] * 182), stock=0))
-        self.assertEqual((got.quantity, got.reasons), (0, ()))
+        self.assertEqual((got.quantity, got.reasons), (0, ("rarely_sold",)))
+        self.assertEqual(line(item(history=(), stock=0)).reasons, ("rarely_sold", "little_history"))
 
 
 class BudgetTests(TestCase):
@@ -84,7 +99,7 @@ class BudgetTests(TestCase):
         self.assertGreater(full.quantity, 3)
 
     def test_a_minimum_order_that_does_not_fit_is_left_out(self):
-        got = line(item(minimum=50), budget="499.99")
+        got = line(item(minimum=20), budget="199.99")
         self.assertEqual((got.quantity, got.reasons), (0, ("budget_limited",)))
 
     def test_money_goes_first_to_what_is_most_likely_to_be_sold(self):

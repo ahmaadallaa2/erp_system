@@ -1,7 +1,8 @@
 # 0006. Purchase decisions: a small statistical engine in its own app
 
 Date: 2026-12-26
-Status: Accepted (Ahmed Alaa, Team Leader), except the points under "To confirm", which stand until he answers
+Status: Accepted
+Deciders: Ahmed Alaa (Team Leader). He left the rules under "The proposal" to Claude on 2026-12-26 ("choose what fits")
 Related: [API contract](../../frontend/docs/decision-api-contract.md) · [backtest results](../../backend/apps/purchase_decisions/backtest/RESULTS.md) · `backend/apps/purchase_decisions/`
 
 ## Context
@@ -42,18 +43,16 @@ Related: [API contract](../../frontend/docs/decision-api-contract.md) · [backte
 - An owner's forecast becomes the middle of the range. The spread keeps the pattern of the product's own sales.
 - The seed comes from the decision id and the revision, and each product has its own stream. So after `recalculate` the ranges of unchanged products can move slightly. The API must therefore keep the `system_forecast` of the first revision.
 
+### The proposal
+
+1. **Every unit has a chance to be sold in the period**: the share of the 1,000 courses that need it after the order arrives. Units are bought from the most to the least likely, over all products, until the budget is spent or the chance falls below **30 %**. This does not follow `expected`, which is 0 for many slow products. 30 % is the highest limit that loses no more sales than a trader who orders again what was sold in the last period.
+2. **A minimum order is all or nothing.** It is bought when its units have, on average, at least the same 30 % chance (reason `minimum_order`). Otherwise nothing is proposed (`minimum_too_large`): one wanted unit does not justify a box of 50.
+3. **Whole units** are proposed.
+4. **Two reasons are new in the contract**: `minimum_too_large`, and `rarely_sold` for a product with an empty shelf that hardly ever sells. In the backtest, with a quarter of the shelves empty at the start, one line in four has the second. Without them the page would say "Not stated".
+
 ### Fixed day
 
 The data of `wethaq_demo` ends on 2026-11-15. With the real date, the last 26 weeks would hold about 80 % of the usual sales. The API gets a setting for a fixed day, as `ANALYTICS_FIXED_TODAY` does for the agent. The engine takes the day as an input.
-
-## To confirm
-
-The brief for the engine arrived without its last part, from "one order at the start of the period, which…". These rules fill the gap:
-
-1. **Quantities.** Every unit has a chance to be sold in the period: the share of the 1,000 courses that need it after the order arrives. Units are bought from the most to the least likely, over all products, until the budget is spent or the chance falls below **30 %**. This does not follow `expected`, which is 0 for many slow products. 30 % is the highest limit that loses no more sales than a trader who orders again what was sold in the last period.
-2. **Minimum order.** A quantity below it is always raised to it, if the budget allows. The contract has no reason that says "not worth the minimum order".
-3. **Whole units** are proposed.
-4. **A line may have no reason.** Nothing is proposed for a product with an empty shelf that hardly ever sells, and none of the six reasons is true for it. The page then shows "Not stated". A seventh reason, for example `rarely_sold`, would need a change of the contract and of the page.
 
 ## Consequences
 

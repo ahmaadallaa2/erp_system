@@ -3,6 +3,8 @@
 Every unit has a chance to be sold in the period: the share of the paths that need it. Units are bought from the most
 to the least likely, over all products, down to `min_chance`. So each riyal goes where it is most likely to come back
 within the period. The sale price is not an input, so this is not the most profitable order.
+
+A minimum order is all or nothing. It is bought when its units have, on average, at least the same chance.
 """
 
 import math
@@ -49,7 +51,8 @@ class Choice:
     forecast: Range
     system_forecast: Decimal
     steps: list[Step] = field(default_factory=list)
-    raised: bool = False
+    raised: bool = False  # to the minimum order
+    refused: bool = False  # the minimum order is too large
     late: bool = False
     units: int = 0
     limited: bool = False
@@ -94,6 +97,8 @@ def _choice(request: Request, item: Item) -> Choice:
     if wanted:
         choice.steps = list(_steps(needs, wanted, minimum))
         choice.raised = minimum > wanted
+    if choice.raised and choice.steps[0].chance < request.min_chance:
+        choice.steps, choice.raised, choice.refused = [], False, True
     return choice
 
 
@@ -116,11 +121,12 @@ def _line(choice: Choice) -> ProposalLine:
         reasons = ["arrives_too_late"]
     elif choice.limited:
         reasons = ["budget_limited"]
+    elif choice.refused:
+        reasons = ["minimum_too_large"]
     elif choice.units:
         reasons = ["covers_forecast"]
     else:
-        # No reason of the contract fits an empty shelf and a product that is hardly ever sold.
-        reasons = ["enough_stock"] if item.stock_now > 0 else []
+        reasons = ["enough_stock"] if item.stock_now > 0 else ["rarely_sold"]
     if choice.units and choice.raised:
         reasons.append("minimum_order")
     if has_little_history(item.history):
