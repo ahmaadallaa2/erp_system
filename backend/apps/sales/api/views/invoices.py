@@ -16,8 +16,10 @@ from drf_spectacular.utils import (
 from apps.sales.models import SalesInvoice, SalesInvoiceItem
 from apps.sales.services.sales_service import SalesService
 from apps.core.api import lists
+from apps.core.api.due_dates import OVERDUE_PARAMETER
 from apps.core.api.lists import statuses
 from apps.core.api.pagination import OptionalPagination
+from apps.core.services.due_dates import overdue
 from apps.users.api.permissions import (
     CanCancelSalesInvoice,
     CanPostSalesInvoice,
@@ -63,6 +65,7 @@ ORDERING = {
                 description="Filter invoices by customer ID.",
             ),
             lists.UNPAID_PARAMETER,
+            OVERDUE_PARAMETER,
             OpenApiParameter(
                 name="date_from",
                 type=OpenApiTypes.DATE,
@@ -144,6 +147,8 @@ class SalesInvoiceViewSet(viewsets.ModelViewSet):
 
         if params.get("unpaid") == "true":
             qs = lists.unpaid(qs)
+        if params.get("overdue") == "true":
+            qs = overdue(qs)
 
         qs = lists.search(qs, params.get("search"), "invoice_number", "customer__name")
 

@@ -22,6 +22,7 @@ class CompanySerializer(serializers.ModelSerializer):
             "phone",
             "website",
             "address",
+            "enforce_credit_limit",
         ]
         read_only_fields = ["id"]
 
@@ -31,7 +32,7 @@ class CompanySerializer(serializers.ModelSerializer):
     patch=extend_schema(
         summary="Update the user's company",
         description=(
-            "A company admin changes the contact details (email, phone, website, address). "
+            "A company admin changes the contact details (email, phone, website, address) and the rules of the company. "
             "Name, tax number and commercial record are changed by system administrators only."
         ),
         tags=["Core"],

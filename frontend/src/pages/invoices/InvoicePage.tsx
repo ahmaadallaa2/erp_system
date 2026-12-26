@@ -78,6 +78,7 @@ function Invoice({ session, kind, invoice, reload }: { session: Session; kind: I
         <div className="doc-head__badges">
           <StatusBadge status={invoice.status} />
           {posted && <PaymentBadge state={invoice.payment} />}
+          {invoice.overdue && <span className="status stock--out">{t("credit.overdue")}</span>}
         </div>
         <div className="doc-head__actions">
           {canPost && <button type="button" className="btn btn--primary" onClick={() => setOpen("post")}>{t("sales.post")}</button>}
@@ -103,6 +104,7 @@ function Invoice({ session, kind, invoice, reload }: { session: Session; kind: I
         <dl className="detail">
           <div><dt>{t(`doc.${side}`)}</dt><dd><bdi>{invoice.party.name}</bdi></dd></div>
           <div><dt>{t("sales.c.date")}</dt><dd>{isoDateText(invoice.date, lang)}</dd></div>
+          {invoice.dueDate && <div><dt>{t("credit.due")}</dt><dd>{isoDateText(invoice.dueDate, lang)}</dd></div>}
           <div><dt>{t("ui.branch")}</dt><dd><bdi>{invoice.branch.name}</bdi></dd></div>
           <div><dt>{t(kind === "purchases" ? "doc.warehouse.in" : "doc.warehouse.out")}</dt><dd>{invoice.warehouse ? <bdi>{invoice.warehouse.name}</bdi> : t("doc.warehouse.notSet")}</dd></div>
           {invoice.supplierNumber && <div><dt>{t("doc.supplierNumber")}</dt><dd><bdi>{invoice.supplierNumber}</bdi></dd></div>}

@@ -1,5 +1,6 @@
 from rest_framework import serializers
 
+from apps.core.api.due_dates import DueDateMixin
 from apps.purchases.models.purchase_invoice import PurchaseInvoice
 from apps.purchases.models.purchase_invoice_item import PurchaseInvoiceItem
 from apps.users.api.branch_field import DocumentBranchMixin
@@ -70,7 +71,10 @@ class PurchaseInvoiceItemSerializer(serializers.ModelSerializer):
         return value
 
 
-class PurchaseInvoiceSerializer(DocumentBranchMixin, serializers.ModelSerializer):
+class PurchaseInvoiceSerializer(DueDateMixin, DocumentBranchMixin, serializers.ModelSerializer):
+    date_field = "invoice_date"
+    party_field = "supplier"
+
     items = PurchaseInvoiceItemSerializer(many=True, read_only=True)
     supplier_name = serializers.CharField(source="supplier.name", read_only=True)
     branch_name = serializers.CharField(source="branch.name", read_only=True)
@@ -93,6 +97,8 @@ class PurchaseInvoiceSerializer(DocumentBranchMixin, serializers.ModelSerializer
             "warehouse_name",
             "status",
             "invoice_date",
+            "due_date",
+            "is_overdue",
             "vendor_bill_number",
             "total_amount",
             "amount_paid",

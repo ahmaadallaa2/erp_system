@@ -59,6 +59,12 @@ class SalesInvoice(SoftDeleteModel):
         default=timezone.now
     )
 
+    due_date = models.DateField(
+        _("تاريخ الاستحقاق"),
+        null=True,
+        blank=True
+    )
+
     status = models.CharField(
         _("الحالة"),
         max_length=20,

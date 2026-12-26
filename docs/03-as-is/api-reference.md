@@ -123,6 +123,7 @@ The rules come from `ROLE_MODEL_PERMISSIONS` in `users/roles.py`, which the admi
 | Post stock transaction | `POST /api/inventory/stock-transactions/{id}/post/` | CompanyAdmin, InventoryManager |
 | Ask for a transfer | `POST /api/inventory/transfer-requests/` | CompanyAdmin, BranchManager, SalesUser, SalesManager, InventoryUser, InventoryManager |
 | Approve or reject a transfer request | `POST /api/inventory/transfer-requests/{id}/approve/`, `/reject/` | The keeper of the source warehouse, whatever their role; CompanyAdmin; InventoryManager with access to its branch. Never the user who asked |
+| Change a customer's credit limit | `PATCH /api/partners/partners/{id}/` | CompanyAdmin, SalesManager |
 | Post payment | `POST /api/accounting/payments/{id}/post/` | CompanyAdmin, Accountant, AccountingManager |
 | Cancel payment | `POST /api/accounting/payments/{id}/cancel/` | CompanyAdmin, AccountingManager |
 | Allocate payment | `POST /api/accounting/payments/{id}/allocate/` | CompanyAdmin, Accountant, AccountingManager |
@@ -342,6 +343,8 @@ Fields: `name` (required), `address`, `phone`, `is_active`. Read-only: `id`, `co
 
 The signed-in user's own company: `id`, `name`, `tax_number`, `commercial_record`, `email`, `phone`, `website`, `address`. **Read:** CompanyAdmin, Auditor. **Update:** CompanyAdmin changes `email`, `phone`, `website` and `address`; changing `name`, `tax_number` or `commercial_record` needs a system administrator (`403`). The logo is managed in the admin.
 
+`enforce_credit_limit` (default `false`): a sales invoice that takes a customer over their `credit_limit` cannot be posted. The answer is 400 with the limit, what the customer owes in the whole company, and the total of the invoice. A limit of 0 is no limit.
+
 ---
 
 ## Partners
@@ -359,6 +362,9 @@ Customers and suppliers. See [roles](#roles-and-permissions).
 | GET | `/api/partners/partners/suppliers/` | Partners usable as suppliers (`supplier` or `both`). Use for purchase dropdowns. |
 
 Partner fields: `name` (required), `partner_type` (default `customer`), `phone`, `mobile`, `email`, `website`, `address`, `city`, `tax_number`, `commercial_record`, `credit_limit`, `initial_balance`, `is_active`, `notes`, `responsible` (user UUID). Read-only: `id`, `company`, `code` (generated: `CUST-`, `SUP-`, `PRT-`), `current_balance`, `created_at`, `updated_at`.
+
+- `credit_limit` is changed by CompanyAdmin and SalesManager (`partners.credit.edit`). Others may send it back unchanged.
+- `payment_days` (or `null`): a new invoice of the partner that does not send `due_date` is due that many days after its date.
 
 ---
 
@@ -452,6 +458,8 @@ Credit sales invoices. See [roles](#roles-and-permissions).
 - **Invoice payload:** `customer` (required), `warehouse` (required before posting when the invoice has stock items), `date`, `notes`.
 - **Invoice response adds (read-only):** `id`, `invoice_number`, `customer_name`, `company`, `branch`, `branch_name`, `warehouse_name`, `status`, `total_amount`, `amount_paid`, `amount_due`, `payment_status` (`unpaid`, `partially_paid`, `paid`), `journal_entry_id`, `posted_by`, `posted_at`, `cancelled_by`, `cancelled_at`, `cancellation_reason`, `items[]`.
 - **Item payload:** `invoice` (required), `product` (required), `quantity` (required), `unit_price` (required), `notes`. Read-only: `line_total`, `product_name`, `product_sku`, `product_type`, `unit_name`.
+
+**Due dates** (sales and purchases): `due_date` may be empty and is not before the date of the invoice. A new invoice that does not send it takes it from the partner's `payment_days`; sending `null` leaves it empty. `is_overdue` is true for a posted invoice past its due date with something still to pay, and `overdue=true` lists those. "Today" follows `ANALYTICS_FIXED_TODAY`.
 
 ---
 

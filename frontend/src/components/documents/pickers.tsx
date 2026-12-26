@@ -19,7 +19,7 @@ interface PartyProps {
   side: Side;
   value: { id: string; name: string } | null;
   error?: string;
-  onPick: (partner: { id: string; name: string }) => void;
+  onPick: (partner: Partner) => void;
 }
 
 /** Chooses a customer or a supplier by name, code or phone. Whoever may create partners can add one on the way. */

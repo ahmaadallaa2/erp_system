@@ -15,6 +15,9 @@ export interface InvoiceDetail {
   number: string;
   status: DocStatus;
   date: string;
+  /** The day it has to be paid, when one was agreed. */
+  dueDate: string | null;
+  overdue: boolean;
   party: { id: string; name: string };
   branch: { id: string; name: string };
   warehouse: { id: string; name: string } | null;
@@ -40,6 +43,8 @@ interface ApiInvoice {
   status: DocStatus;
   date?: string;
   invoice_date?: string;
+  due_date: string | null;
+  is_overdue: boolean;
   customer?: string;
   customer_name?: string;
   supplier?: string;
@@ -69,6 +74,8 @@ function toDetail(i: ApiInvoice): InvoiceDetail {
     number: i.invoice_number,
     status: i.status,
     date: i.date ?? i.invoice_date ?? "",
+    dueDate: i.due_date,
+    overdue: i.is_overdue,
     party: { id: i.customer ?? i.supplier ?? "", name: i.customer_name ?? i.supplier_name ?? "" },
     branch: { id: i.branch, name: i.branch_name },
     warehouse: i.warehouse ? { id: i.warehouse, name: i.warehouse_name ?? "" } : null,
