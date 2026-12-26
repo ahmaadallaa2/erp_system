@@ -52,6 +52,8 @@ export interface AnswerView {
   explanation: string;
   facts: AnswerFacts;
   kpis: Kpi[];
+  /** The first of a ranking: its bar is gold. `kind` is what is ranked ("Customer"), `of` how many there are, also those the table leaves out. */
+  first?: Figure & { name: string; kind: string; of: number };
   /** Without one the answer is its figures or its table. */
   chart?: ChartView;
   /** The figures are the whole answer: their table opens on request. */

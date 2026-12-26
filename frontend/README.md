@@ -28,7 +28,7 @@ Sign-in and the Sales list need the backend running, `http://localhost:5173` all
 | `/welcome` | What Wethaq is, for a visitor. It shares one 3D scene with `/login` ([ADR-0005](../docs/adr/0005-welcome-page-3d.md)) | None | `src/pages/welcome/` |
 | `/login` | Sign in | **Backend** (`POST /api/auth/login/`) | `src/pages/login/` |
 | `/` | Dashboard | **Backend** (`GET /api/dashboard/` and its five views) | `src/pages/dashboard/` |
-| `/ask` | Ask Wethaq (conversational analytics) | `POST /api/analytics/ask/` (the endpoint does not exist yet) | `src/pages/ask-wethaq/` |
+| `/ask` | Ask Wethaq (conversational analytics) | `POST /api/analytics/ask/` | `src/pages/ask-wethaq/` |
 | `/sales`, `/sales/new`, `/sales/:id`, `/sales/:id/edit` | Sales invoices: list, create, edit a draft, post, cancel, delete a draft | **Backend** | `src/pages/sales/` + shared `src/pages/invoices/` |
 | `/purchases` and the same three | Purchase invoices | **Backend** | `src/pages/purchases/` + shared `src/pages/invoices/` |
 | `/decisions`, `/decisions/new`, `/decisions/:id` | Purchase decisions: "I have this budget. What should I buy?" | `/api/purchases/decisions/` | `src/pages/decisions/` |
@@ -168,7 +168,8 @@ frontend/
 | `components/VizRenderer.tsx` | Chooses figures, chart or table by the `mark` of the server. The drawing is in `src/components/charts/` |
 | `fixtures.ts` | Sample replies for the development preview |
 
-- Every answer shows its measure, grouping, period, scope and filters above the number, and copies and exports them with it. What the server did not say shows as "not stated".
+- The card opens on ink with the answer: the main figure, or the first name of a ranking when the question asks for a name (`leadsWithFirst` in `mapper.ts`). That name and its bar are gold, the only gold on the card.
+- Every answer shows its measure, grouping, period, scope and filters in one line under the figure, and copies and exports them with it. What the server did not say shows as "not stated".
 - An answer keeps the language and direction of its question, also on a page in the other language (`LangScope` in `src/lib/i18n.tsx`).
 - Bars lie down above 8 categories, or when the names do not fit under them.
 - Samples, in development only: `/ask?preview=` with `kpi`, `bar`, `ranked`, `line`, `negative`, `table`, `empty`, `clarification`, `period`, `not_available`, `refused`, `permission`, `failed`, `unavailable`, `loading` or `slow`.
@@ -231,7 +232,6 @@ Language is stored in `localStorage["wethaq.lang"]`.
 ## Not done yet
 
 - **Dashboard.** Invoices have no due date, so unpaid amounts are shown by age and never as overdue. Sales lines store no cost, so there is no profit per product. The invoice lists have no branch filter.
-- **Ask Wethaq API.** The page is ready and the `analytics_agent` backend app does not exist yet. It was tested with replies in the shape of the contract, not with a real answer. Open points: section E of [docs/ask-api-contract.md](docs/ask-api-contract.md).
 - Live updates (polling).
 - **Password reset by email.** There is no endpoint; an admin sets a new password in Settings, and users change their own in `/profile`.
 - Fiscal years, number sequences, system settings, the chart of accounts, manual journal entries and the company logo stay in the Django admin.

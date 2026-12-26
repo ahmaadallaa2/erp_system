@@ -43,6 +43,8 @@ export interface VizSpec {
   table: {
     columns: { field: string; title: string; format?: string }[];
     rows: Record<string, string | number | null>[];
+    /** How many there are, also when the table is cut (contract, E2). */
+    total_rows?: number;
   };
   /** Counted from 1, in the order of provenance.tools. */
   source: { tool_call_seq: number };

@@ -3,11 +3,13 @@ import { LangScope, useI18n } from "../../../lib/i18n";
 import type { TFn } from "../../../lib/types";
 import iconChevDown from "../../../components/assets/icon-chevdown.svg";
 import { formatValue, unitText } from "../../../components/charts/format";
+import { leadsWithFirst } from "../mapper";
 import type { AnswerView, Turn } from "../types";
 import { Answer } from "./Answer";
 
-function summaryOf(a: AnswerView, t: TFn) {
+function summaryOf(a: AnswerView, question: string, t: TFn) {
   if (a.empty) return t("askpage.empty.short");
+  if (a.first && leadsWithFirst(a, question)) return <span dir="auto">{a.first.name}</span>;
   const main = a.kpis[0];
   if (!main) return t("askpage.rows", { n: a.table.rows.length });
   const unit = unitText(main, t);
@@ -47,7 +49,7 @@ export function EarlierAnswers({ turns, onRetry }: { turns: Turn[]; onRetry: (tu
                   <span className="earlier-row__text" dir="auto" title={turn.question}>{turn.question}</span>
                 </span>
                 {answer ? (
-                  <span className="earlier-row__summary">{summaryOf(answer, t)}</span>
+                  <span className="earlier-row__summary">{summaryOf(answer, turn.question, t)}</span>
                 ) : (
                   <span className="earlier-row__summary earlier-row__summary--failed">{t("askpage.failed.retry")}</span>
                 )}
@@ -55,7 +57,7 @@ export function EarlierAnswers({ turns, onRetry }: { turns: Turn[]; onRetry: (tu
               {isOpen && answer && (
                 <LangScope lang={turn.lang ?? lang}>
                   <div className="earlier-row__answer ask-scope" lang={turn.lang} dir={turn.dir}>
-                    <Answer answer={answer} rtl={turn.dir === "rtl"} />
+                    <Answer answer={answer} question={turn.question} rtl={turn.dir === "rtl"} />
                   </div>
                 </LangScope>
               )}

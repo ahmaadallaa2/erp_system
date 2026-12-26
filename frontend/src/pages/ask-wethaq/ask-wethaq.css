@@ -165,20 +165,23 @@
 
 /* ---------- Answer card ---------- */
 
-.answer-card {
-  padding: 19px 27px 27px; /* + 1px border = 20 / 28 / 28 */
-  border: 1px solid var(--color-border-card);
-  border-radius: var(--radius-card);
-  background: var(--color-white);
-  box-shadow: var(--shadow-card);
-}
-.answer-card__head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
-.answer-card__title { margin: 0; font-size: 16px; line-height: 24px; font-weight: 600; color: var(--color-text); }
+.answer-card { overflow: clip; border: 1px solid var(--color-border-card); border-radius: var(--radius-card); background: var(--color-white); box-shadow: var(--shadow-card); }
+
+/* The answer itself, on the ink of the menu and of the first figure of the dashboard. */
+.answer-lead { padding: 24px 28px 28px; background: var(--color-ink); color: var(--color-text-on-dark); }
+.answer-lead__title { margin: 0; font-size: var(--text-md); line-height: 24px; font-weight: 500; color: var(--color-text-on-dark-muted); }
+.answer-lead__title:only-child { font-size: 20px; line-height: 32px; color: var(--color-text-on-dark); }
+.answer-lead__name { margin: 2px 0 0; font-size: 28px; line-height: 40px; font-weight: 600; color: var(--color-gold); overflow-wrap: anywhere; } /* the gold bar below */
+.answer-lead__text { max-inline-size: 64ch; margin: 18px 0 0; font-size: var(--text-lg); line-height: 29px; overflow-wrap: anywhere; }
+.answer-lead__text--alone { margin-block-start: 10px; font-size: 20px; line-height: 34px; font-weight: 500; } /* no figure to lead with: the sentence is the answer */
+.answer-lead .cur { color: var(--color-text-on-dark-muted); }
+
+.answer-body { padding: 16px 28px 28px; }
+.answer-body__head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px 24px; }
 
 .view-toggle {
   flex: none;
   display: flex;
-  margin-block-start: 4px;
   padding: 4px;
   border-radius: 10px;
   background: var(--color-page);
@@ -196,21 +199,22 @@
 }
 .view-toggle__opt[aria-pressed="true"] { border-color: var(--color-border-card); background: var(--color-white); color: var(--color-text); font-weight: 500; }
 
-.answer-kpis { display: flex; align-items: flex-start; margin-block-start: 22px; }
+.answer-kpis { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px 40px; margin-block-start: 14px; }
 .answer-kpis__main { flex: 1; min-inline-size: 0; }
-.answer-kpis__value { margin: 0; font-size: 40px; line-height: 56px; font-weight: 700; color: var(--color-text); }
-.answer-kpis__divider { flex: none; inline-size: 1px; block-size: 92px; margin-block-start: 8px; margin-inline: 36px; background: var(--color-border-card); }
-.answer-stats { display: flex; flex-wrap: wrap; gap: 0 24px; max-inline-size: 50%; }
-.answer-stat { min-inline-size: 150px; }
-.answer-stat__label { margin: 0; font-size: var(--text-xs); line-height: 20px; color: var(--color-text-muted); }
-.answer-stat__value { margin: 4px 0 0; font-size: 24px; line-height: 34px; font-weight: 600; color: var(--color-text); }
+.answer-kpis__value { margin: 0; font-size: 52px; line-height: 68px; font-weight: 700; }
+.answer-stats { flex: none; display: flex; flex-direction: column; gap: 14px; max-inline-size: 40%; padding-inline-start: 28px; border-inline-start: 1px solid var(--color-border-on-dark); }
+.answer-stat__label { margin: 0; font-size: var(--text-sm); line-height: 20px; color: var(--color-text-on-dark-muted); }
+.answer-stat__name { margin: 2px 0 0; font-size: var(--text-lg); line-height: 26px; font-weight: 600; color: var(--color-gold); overflow-wrap: anywhere; }
+.answer-stat__value { margin: 2px 0 0; font-size: 22px; line-height: 32px; font-weight: 600; }
 
 /* ---------- What the number is ---------- */
 
-.answer-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px 24px; margin: 14px 0 0; padding: 12px 16px; border-radius: var(--radius-control); background: var(--color-page); }
-.answer-facts dt { font-size: 12px; line-height: 18px; color: var(--color-text-muted); }
-.answer-facts dd { margin: 0; font-size: var(--text-sm); line-height: 21px; font-weight: 500; color: var(--color-text); overflow-wrap: anywhere; }
-.answer-card__text { max-inline-size: 68ch; margin: 20px 0 0; font-size: var(--text-md); line-height: 25px; color: var(--color-text); overflow-wrap: anywhere; }
+/* One line beside the chart: never hidden, and never louder than the answer. */
+.answer-facts { display: flex; flex-wrap: wrap; gap: 4px 20px; margin: 0; padding-block: 8px; }
+.answer-facts > div { display: flex; gap: 6px; min-inline-size: 0; }
+.answer-facts dt { flex: none; font-size: var(--text-xs); line-height: 20px; color: var(--color-text-muted); }
+.answer-facts dt::after { content: ":"; }
+.answer-facts dd { margin: 0; font-size: var(--text-xs); line-height: 20px; font-weight: 500; color: var(--color-text); overflow-wrap: anywhere; }
 
 /* ---------- Chart ---------- */
 
@@ -396,13 +400,9 @@
 .skel { display: block; border-radius: 6px; background: var(--color-skeleton); }
 .skel--title { inline-size: 160px; block-size: 18px; margin-block-start: 2px; }
 .skel--context { inline-size: 240px; block-size: 12px; margin-block-start: 10px; }
-.skel--hero { inline-size: 300px; max-inline-size: 100%; block-size: 44px; margin-block-start: 8px; border-radius: var(--radius-small); }
-.skel--delta { inline-size: 170px; block-size: 28px; margin-block-start: 12px; border-radius: 14px; }
-.skel--label { block-size: 12px; }
-.skel--value { block-size: 24px; margin-block-start: 12px; }
-.skel-toggle { flex: none; display: block; inline-size: 132px; block-size: 36px; margin-block-start: 4px; border-radius: 10px; background: var(--color-page); }
-.answer-card--loading .answer-kpis { margin-block-start: 26px; }
-.answer-stat--skel { margin-block-start: 12px; }
+.skel--hero { inline-size: 300px; max-inline-size: 100%; block-size: 52px; margin-block-start: 22px; border-radius: var(--radius-small); }
+.answer-lead .skel { background: rgba(255, 255, 255, 0.12); }
+.skel--text { inline-size: min(100%, 420px); block-size: 18px; margin-block-start: 22px; }
 .bar-chart__bar--skel { border-radius: var(--radius-small); background: var(--color-page); }
 .bar-chart--skel .bar-chart__labels { block-size: 18px; }
 .loading-text { margin: 24px 0 0; text-align: center; font-size: var(--text-sm); line-height: 21px; color: var(--color-text-muted); }
@@ -503,14 +503,14 @@
 @media (max-width: 640px) {
   .ask-content { padding-inline: 16px; }
   .ask-hero__title { font-size: 24px; line-height: 36px; }
-  .answer-card { padding: 15px; }
-  .answer-card__head { flex-wrap: wrap; }
+  .answer-lead { padding: 18px 16px 20px; }
+  .answer-body { padding: 10px 16px 16px; }
+  .answer-body__head { flex-direction: column; }
   .answer-kpis { flex-direction: column; }
   .answer-kpis__main { inline-size: 100%; }
-  .answer-kpis__divider { display: none; }
-  .answer-stats { gap: 12px 24px; max-inline-size: none; margin-block-start: 16px; }
-  .answer-stat { min-inline-size: 120px; }
-  .answer-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 16px; padding: 10px 12px; }
+  .answer-stats { flex-flow: row wrap; gap: 12px 24px; max-inline-size: none; padding: 0; border: 0; }
+  .answer-lead__title:only-child { font-size: 20px; line-height: 32px; color: var(--color-text-on-dark); }
+.answer-lead__name { font-size: 24px; line-height: 36px; }
   .answer-meta, .answer-meta__start { flex-wrap: wrap; gap: 8px 16px; }
   .msg-card { grid-template-columns: minmax(0, 1fr); row-gap: 12px; padding: 15px; }
   .msg-card__body { padding-block-start: 0; }

@@ -51,6 +51,8 @@ export interface ChartView {
   points: ChartPoint[];
   /** A value under zero is bad news and gets a red dot. */
   signed?: boolean;
+  /** The point that answers the question: its bar is gold. */
+  answer?: number;
 }
 
 export interface TableView {
