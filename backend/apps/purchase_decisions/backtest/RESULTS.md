@@ -128,4 +128,4 @@ The same money for both, as a share of what the trader needs to repeat the last 
 | 2026 (check) | 56 | 50% | repeat the last period | 28.9 | 60 % | 46 % | 18 % | 50 |
 | 2026 (check) | 56 | 50% | proposal | 30.3 | 57 % | 46 % | 16 % | 50 |
 
-Proposal lines without a reason (nothing proposed, empty shelf): 1332 of 5600.
+Lines with the reason `rarely_sold` (nothing proposed, empty shelf): 1332 of 5600.
