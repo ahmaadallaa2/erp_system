@@ -19,6 +19,7 @@ import { OwnerDialog } from "./OwnerDialog";
 import { SharesDialog } from "./SharesDialog";
 import { ShareRing } from "./ShareRing";
 import { at, MOVES, ownerColor, OWNERS, percentText, PROFITS, type OwnersSummary, type ShareTable } from "./owner";
+import "../../components/ui/stage.css";
 import "./owners.css";
 
 interface Data {
@@ -69,7 +70,7 @@ function Company({ session, summary, tables, reload }: Data & { session: Session
   if (!owners.length)
     return (
       <>
-        <section className="own-start">
+        <section className="first-steps">
           <h2>{t("own.start.title")}</h2>
           <p>{t("own.start.body")}</p>
           <ol>{["owners", "shares", "capital", "profit"].map((step) => <li key={step}>{t("own.start." + step)}</li>)}</ol>
@@ -81,19 +82,19 @@ function Company({ session, summary, tables, reload }: Data & { session: Session
 
   return (
     <>
-      <section className="own-stage" aria-label={t("nav.owners.all")}>
-        <div className="own-stage__head">
+      <section className="ink-card" aria-label={t("nav.owners.all")}>
+        <div className="ink-card__head">
           <div>
-            <p className="own-stage__label">{t("own.available")}</p>
-            <p className="own-stage__value"><Count value={Number(summary.available)} text={moneyText} /> <span className="cur">{cur}</span></p>
-            <p className="own-stage__note">{t("own.year")} <b className="num">{decimalText(summary.year_profit)}</b> {cur}</p>
+            <p className="ink-card__label">{t("own.available")}</p>
+            <p className="ink-card__value"><Count value={Number(summary.available)} text={moneyText} /> <span className="cur">{cur}</span></p>
+            <p className="ink-card__note">{t("own.year")} <b className="num">{decimalText(summary.year_profit)}</b> {cur}</p>
           </div>
-          <div className="own-stage__tools">
+          <div className="ink-card__tools">
             {may("distribution.create") && <Link className="btn btn--gold" to={PROFITS + "/new"}>{t("own.divide")}</Link>}
             {may("movement.create") && <Link className="btn btn--on-ink" to={MOVES + "/new"}>{t("own.move.new")}</Link>}
           </div>
         </div>
-        <div className="own-stage__body">
+        <div className="ink-card__body">
           <ShareRing owners={owners} at={near} onAt={setNear} middle={one ? { value: percentText(one.ownership), label: one.name } : { value: compact(String(sum("paid") / 100n)), label: t("own.paidOf", { n: compact(String(sum("agreed_capital") / 100n)) }) }} />
           <ul className="own-list">
             {owners.map((o, i) => (
@@ -111,7 +112,7 @@ function Company({ session, summary, tables, reload }: Data & { session: Session
             ))}
           </ul>
         </div>
-        {summary.waiting > 0 && <p className="own-stage__waiting">{t("own.waiting", { n: String(summary.waiting) })} <Link to={MOVES + "?status=draft"}>{t("nav.owners.moves")}</Link> <Link to={PROFITS + "?status=draft"}>{t("nav.owners.profits")}</Link></p>}
+        {summary.waiting > 0 && <p className="ink-card__waiting">{t("own.waiting", { n: String(summary.waiting) })} <Link to={MOVES + "?status=draft"}>{t("nav.owners.moves")}</Link> <Link to={PROFITS + "?status=draft"}>{t("nav.owners.profits")}</Link></p>}
       </section>
 
       {!tables.length && <p className="note note--in">{t("own.noShares")}</p>}

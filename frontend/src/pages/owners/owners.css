@@ -1,26 +1,6 @@
 /* The owners of the company. Tokens only, logical properties only. */
 
-/* ---------- The company as a ring, on the ink of the frame ---------- */
-
-.own-stage { margin-block-start: 20px; border-radius: var(--radius-card); background: radial-gradient(90% 110% at 24% 70%, var(--color-stage-cell), var(--color-ink) 74%) var(--color-ink); color: var(--color-text-on-dark); overflow: clip; }
-[dir="rtl"] .own-stage { background: radial-gradient(90% 110% at 76% 70%, var(--color-stage-cell), var(--color-ink) 74%) var(--color-ink); }
-.own-stage + .note { margin-block-start: 16px; }
-.own-stage p { margin: 0; }
-.own-stage .cur { font-size: var(--text-lg); font-weight: 400; letter-spacing: 0; color: var(--color-text-on-dark-muted); }
-.own-stage__head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 16px 24px; padding: 28px 32px 0; }
-.own-stage__label { font-size: var(--text-lg); line-height: 26px; color: var(--color-text-on-dark-muted); }
-.own-stage__value { margin-block-start: 2px !important; font-size: clamp(34px, 4.4vw, 58px); line-height: 1.2; font-weight: 600; letter-spacing: -0.02em; }
-.own-stage__note { margin-block-start: 6px !important; font-size: var(--text-sm); line-height: 22px; color: var(--color-text-on-dark-muted); }
-.own-stage__note b { font-weight: 600; color: var(--color-text-on-dark); }
-.own-stage__tools { display: flex; flex-wrap: wrap; gap: 10px; }
-.btn--gold { background: var(--color-mark-gold); color: var(--color-ink); }
-.btn--gold:hover { background: color-mix(in srgb, var(--color-mark-gold) 86%, white); }
-.own-stage .btn--on-ink { min-block-size: 44px; border: 1px solid var(--color-border-control-on-dark); background: transparent; color: var(--color-text-on-dark); }
-.own-stage .btn--on-ink:hover { background: var(--color-surface-on-dark); }
-.own-stage :is(a, button):focus-visible { outline: 2px solid var(--color-white); outline-offset: 2px; }
-.own-stage__body { display: grid; grid-template-columns: 300px minmax(0, 1fr); align-items: center; gap: 24px 40px; padding: 24px 32px 28px; }
-.own-stage__waiting { display: flex; flex-wrap: wrap; gap: 4px 16px; padding: 14px 32px; border-block-start: 1px solid var(--color-border-on-dark); font-size: var(--text-sm); line-height: 22px; color: var(--color-mark-gold); }
-.own-stage__waiting a { color: var(--color-text-on-dark); }
+/* ---------- The shares as a ring ---------- */
 
 .ring { position: relative; inline-size: 100%; max-inline-size: 300px; margin-inline: auto; }
 .ring svg { display: block; inline-size: 100%; transform: rotate(-90deg); }
@@ -55,20 +35,8 @@
 .own-row dd.is-bad { color: var(--color-stage-bad); }
 .own-row dd.own-row__sub { font-size: 12px; line-height: 18px; font-weight: 400; color: var(--color-text-on-dark-muted); }
 
-/* Nothing yet: the four steps, in their order. */
-.own-start { max-inline-size: 640px; padding-block: 24px; }
-.own-start h2 { margin: 0; font-size: 26px; line-height: 38px; }
-.own-start > p { margin: 8px 0 0; font-size: var(--text-md); line-height: 26px; color: var(--color-text-muted); }
-.own-start ol { margin: 24px 0 28px; padding: 0; list-style: none; counter-reset: step; }
-.own-start li { position: relative; counter-increment: step; padding: 14px 0; padding-inline-start: 44px; border-block-start: 1px solid var(--color-border-card); font-size: var(--text-md); line-height: 26px; }
-.own-start li::before { content: counter(step); position: absolute; inset-inline-start: 0; inset-block-start: 13px; display: grid; place-items: center; inline-size: 28px; block-size: 28px; border-radius: 50%; background: var(--color-ink); font-size: 13px; font-weight: 600; color: var(--color-mark-gold); }
-
 /* ---------- Shares ---------- */
 
-.panel__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-block-end: 6px; }
-.panel__head .panel__title { margin: 0; }
-.panel__tools { display: flex; flex-wrap: wrap; gap: 10px; }
-.panel__sub { margin: 0 0 16px; max-inline-size: 75ch; font-size: var(--text-sm); line-height: 22px; color: var(--color-text-muted); }
 .own-tables { margin: 0; padding: 0; list-style: none; }
 .own-tables > li { position: relative; padding-block: 16px; border-block-start: 1px solid var(--color-border-card); }
 .own-tables > li:not(.is-now) .own-tables__strip { opacity: 0.45; }
@@ -102,30 +70,17 @@
 .split__percent { inline-size: 76px; text-align: end; color: var(--color-text-muted); }
 .split__amount { inline-size: 170px; text-align: end; font-weight: 600; }
 .split__amount .cur { font-weight: 400; color: var(--color-text-muted); }
-.btn--small { min-block-size: 36px; padding-inline: 14px; font-size: var(--text-xs); }
 .profit-plan .note { margin-block: 16px 0; }
 .profit-plan .form-grid { margin-block-start: 20px; }
 .profit-plan .fld--end { padding-block-start: 28px; justify-content: flex-start; }
 
 @media (max-width: 1100px) {
-  .own-stage__body { grid-template-columns: minmax(0, 1fr); }
   .ring { max-inline-size: 250px; }
 }
 @media (max-width: 640px) {
-  .own-stage__head, .own-stage__body { padding-inline: 18px; }
-  .own-stage__waiting { padding-inline: 18px; }
   .own-row { grid-template-columns: minmax(0, 1fr); padding-inline: 0; }
   .own-row dl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .split li { flex-wrap: wrap; padding-block: 10px; }
   .split__amount { inline-size: auto; }
   .profit-plan .fld--end { padding-block-start: 0; }
-}
-@media print {
-  .sheet--facts tbody th { padding: 5pt 4pt; border-block-end: 0.5pt solid #bbb; font-weight: 400; text-align: start; color: #000; }
-  .sheet--facts :is(thead, tbody) th:nth-child(2) { inline-size: 30%; }
-  .sheet--facts .lines__price { inline-size: auto; }
-  .sheet--facts .warn-text { color: inherit; }
-  .sheet--facts .num-col { text-align: end; }
-  .sheet--facts .facts { display: block; padding: 0; background: none; }
-  .sheet--facts a { color: inherit; text-decoration: none; }
 }

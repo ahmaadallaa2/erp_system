@@ -20,6 +20,9 @@ interface ApiInvoices {
   latest: ApiInvoice[];
 }
 
+export const PAYROLL_STEPS = ["runs_to_approve", "advances_to_approve", "runs_to_pay", "advances_to_pay"] as const;
+export type PayrollStep = (typeof PAYROLL_STEPS)[number];
+
 /** GET /api/dashboard/ (backend/apps/core/services/dashboard.py): a section the user's roles do not read is null. */
 interface ApiDashboard {
   sales: ApiInvoices | null;
@@ -29,6 +32,8 @@ interface ApiDashboard {
   /** Missing on a server older than transfer requests. */
   transfer_requests?: { waiting_count: number } | null;
   owners?: { waiting_count: number } | null;
+  /** Null for a step that is not this user's. */
+  payroll?: Record<PayrollStep, number | null> | null;
   payments: { draft_count: number; customers_receivable: string; suppliers_payable: string } | null;
 }
 
@@ -59,12 +64,14 @@ export interface DashboardData {
   transfersWaiting: number | null;
   /** Documents of the owners that wait for this user. */
   ownersWaiting: number;
+  /** Salaries and advances that wait for this user, by step. */
+  payrollWaiting: [PayrollStep, number][];
   payments: { receivable: number; payable: number; drafts: number } | null;
   /** The newest invoices of the kinds the user reads, any status. */
   latest: DashboardInvoice[];
 }
 
-export const NO_DASHBOARD: DashboardData = { sales: null, purchases: null, inventory: null, stockDrafts: null, transfersWaiting: null, ownersWaiting: 0, payments: null, latest: [] };
+export const NO_DASHBOARD: DashboardData = { sales: null, purchases: null, inventory: null, stockDrafts: null, transfersWaiting: null, ownersWaiting: 0, payrollWaiting: [], payments: null, latest: [] };
 
 const figures = (s: ApiInvoices | null): InvoiceFigures | null =>
   s && { posted: Number(s.posted_total), unpaid: Number(s.unpaid_total), drafts: s.draft_count, overdue: s.overdue_count ?? 0 };
@@ -95,6 +102,7 @@ export async function loadDashboard(access: string): Promise<DashboardData> {
     stockDrafts: d.stock_transactions && d.stock_transactions.draft_count,
     transfersWaiting: d.transfer_requests?.waiting_count ?? null,
     ownersWaiting: d.owners?.waiting_count ?? 0,
+    payrollWaiting: PAYROLL_STEPS.map((step): [PayrollStep, number] => [step, d.payroll?.[step] ?? 0]).filter(([, n]) => n > 0),
     latest: merged(d),
   };
 }

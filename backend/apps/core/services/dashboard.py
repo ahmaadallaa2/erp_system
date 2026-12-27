@@ -12,6 +12,7 @@ from apps.inventory.models.stock_balance import StockBalance
 from apps.inventory.models.stock_transaction import StockTransaction
 from apps.inventory.services.transfer_requests import waiting_for
 from apps.owners.services import waiting as owners_waiting
+from apps.payroll.services import waiting as payroll_waiting
 from apps.purchases.models.purchase_invoice import PurchaseInvoice
 from apps.sales.models.sales_invoice import SalesInvoice
 from apps.users.roles import has_erp_action_permission, scope_queryset_to_user_branch
@@ -182,4 +183,5 @@ def role_dashboard(user, today=None):
         "transfer_requests": section("inventory.transfer_request.view", _transfer_requests_section),
         "payments": section("accounting.payment.view", _payments_section, month_start, today),
         "owners": section("owners.movement.approve", _owners_section),
+        "payroll": section("payroll.advance.view", payroll_waiting),
     }

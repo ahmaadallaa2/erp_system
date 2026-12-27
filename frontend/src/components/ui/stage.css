@@ -1,0 +1,52 @@
+/* Parts of the newer pages: one card on the ink of the frame, the first steps of a feature, the head of a panel, and a
+   printed sheet with facts. Tokens only, logical properties only. */
+
+.ink-card { margin-block-start: 20px; border-radius: var(--radius-card); background: radial-gradient(90% 110% at 24% 70%, var(--color-stage-cell), var(--color-ink) 74%) var(--color-ink); color: var(--color-text-on-dark); overflow: clip; }
+[dir="rtl"] .ink-card { background: radial-gradient(90% 110% at 76% 70%, var(--color-stage-cell), var(--color-ink) 74%) var(--color-ink); }
+.ink-card + .note { margin-block-start: 16px; }
+.ink-card p { margin: 0; }
+.ink-card .cur { font-size: var(--text-lg); font-weight: 400; letter-spacing: 0; color: var(--color-text-on-dark-muted); }
+.ink-card__head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 16px 24px; padding: 28px 32px 0; }
+.ink-card__label { font-size: var(--text-lg); line-height: 26px; color: var(--color-text-on-dark-muted); }
+.ink-card__value { margin-block-start: 2px !important; font-size: clamp(34px, 4.4vw, 58px); line-height: 1.2; font-weight: 600; letter-spacing: -0.02em; }
+.ink-card__note { margin-block-start: 6px !important; font-size: var(--text-sm); line-height: 22px; color: var(--color-text-on-dark-muted); }
+.ink-card__note b { font-weight: 600; color: var(--color-text-on-dark); }
+.ink-card__tools { display: flex; flex-wrap: wrap; gap: 10px; }
+.btn--gold { background: var(--color-mark-gold); color: var(--color-ink); }
+.btn--gold:hover { background: color-mix(in srgb, var(--color-mark-gold) 86%, white); }
+.ink-card .btn--on-ink { min-block-size: 44px; border: 1px solid var(--color-border-control-on-dark); background: transparent; color: var(--color-text-on-dark); }
+.ink-card .btn--on-ink:hover { background: var(--color-surface-on-dark); }
+.ink-card :is(a, button):focus-visible { outline: 2px solid var(--color-white); outline-offset: 2px; }
+.ink-card__body { display: grid; grid-template-columns: 300px minmax(0, 1fr); align-items: center; gap: 24px 40px; padding: 24px 32px 28px; }
+.ink-card__waiting { display: flex; flex-wrap: wrap; gap: 4px 16px; padding: 14px 32px; border-block-start: 1px solid var(--color-border-on-dark); font-size: var(--text-sm); line-height: 22px; color: var(--color-mark-gold); }
+.ink-card__waiting a { color: var(--color-text-on-dark); }
+
+/* Nothing yet: the steps to begin with, in their order. */
+.first-steps { max-inline-size: 640px; padding-block: 24px; }
+.first-steps h2 { margin: 0; font-size: 26px; line-height: 38px; }
+.first-steps > p { margin: 8px 0 0; font-size: var(--text-md); line-height: 26px; color: var(--color-text-muted); }
+.first-steps ol { margin: 24px 0 28px; padding: 0; list-style: none; counter-reset: step; }
+.first-steps li { position: relative; counter-increment: step; padding: 14px 0; padding-inline-start: 44px; border-block-start: 1px solid var(--color-border-card); font-size: var(--text-md); line-height: 26px; }
+.first-steps li::before { content: counter(step); position: absolute; inset-inline-start: 0; inset-block-start: 13px; display: grid; place-items: center; inline-size: 28px; block-size: 28px; border-radius: 50%; background: var(--color-ink); font-size: 13px; font-weight: 600; color: var(--color-mark-gold); }
+
+.panel__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-block-end: 6px; }
+.panel__head .panel__title { margin: 0; }
+.panel__tools { display: flex; flex-wrap: wrap; gap: 10px; }
+.panel__sub { margin: 0 0 16px; max-inline-size: 75ch; font-size: var(--text-sm); line-height: 22px; color: var(--color-text-muted); }
+.btn--small { min-block-size: 36px; padding-inline: 14px; font-size: var(--text-xs); }
+
+@media (max-width: 1100px) {
+  .ink-card__body { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 640px) {
+  .ink-card__head, .ink-card__body, .ink-card__waiting { padding-inline: 18px; }
+}
+@media print {
+  .sheet--facts tbody th { padding: 5pt 4pt; border-block-end: 0.5pt solid #bbb; font-weight: 400; text-align: start; color: #000; }
+  .sheet--facts :is(thead, tbody) th:nth-child(2) { inline-size: 30%; }
+  .sheet--facts .lines__price { inline-size: auto; }
+  .sheet--facts .warn-text { color: inherit; }
+  .sheet--facts .num-col { text-align: end; }
+  .sheet--facts .facts { display: block; padding: 0; background: none; }
+  .sheet--facts a { color: inherit; text-decoration: none; }
+}

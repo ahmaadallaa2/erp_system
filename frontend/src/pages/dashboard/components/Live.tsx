@@ -1,4 +1,5 @@
 /* What waits for the user and the newest invoices, from GET /api/dashboard/ (dashboardApi.ts). Both are of today. */
+import { Fragment } from "react";
 import { Link } from "react-router";
 import { useI18n } from "../../../lib/i18n";
 import { Icon, type IconName } from "../../../components/Icon";
@@ -6,9 +7,10 @@ import { Money } from "../../../components/Money";
 import { intText } from "../../../lib/format";
 import { isoDateText } from "../../invoices/lib/data";
 import { draftsHref } from "../../../lib/routes";
-import type { DashboardData, DashboardInvoice } from "../dashboardApi";
+import type { DashboardData, DashboardInvoice, PayrollStep } from "../dashboardApi";
 import { CardHead } from "./CardHead";
 
+const PAYROLL_PAGES: Record<PayrollStep, string> = { runs_to_approve: "/payroll", advances_to_approve: "/advances?status=requested", runs_to_pay: "/payroll", advances_to_pay: "/advances?status=approved" };
 const LATEST = 10;
 const invoiceHref = (i: DashboardInvoice) => (i.kind === "sale" ? "/sales/" : "/purchases/") + i.id;
 
@@ -47,7 +49,7 @@ export function LiveFollowUp({ data, loading }: { data: DashboardData; loading: 
       )}
     </li>
   );
-  const { sales, purchases, inventory, payments, stockDrafts, transfersWaiting, ownersWaiting } = data;
+  const { sales, purchases, inventory, payments, stockDrafts, transfersWaiting, ownersWaiting, payrollWaiting } = data;
   return (
     <section className="card" id="followup">
       <CardHead icon="list" title={t("fu.title")} subtitle={t("fu.subtitle")} />
@@ -61,6 +63,7 @@ export function LiveFollowUp({ data, loading }: { data: DashboardData; loading: 
         {payments && row("fu.drafts.payment", payments.drafts, "fu.review", "/payments?tab=draft", "cash", t("fu.drafts.payment.go"))}
         {stockDrafts !== null && row("fu.drafts.stock", stockDrafts, "fu.review", "/inventory?tab=moves&stage=draft", "box", t("fu.drafts.stock.go"))}
         {transfersWaiting !== null && transfersWaiting > 0 && row("fu.transfers", transfersWaiting, "fu.review", "/transfers?tab=waiting", "swap", t("fu.transfers.go"))}
+        {payrollWaiting.map(([step, n]) => <Fragment key={step}>{row("fu." + step, n, "fu.review", PAYROLL_PAGES[step], step.startsWith("runs") ? "list" : "cash", t("fu.go") + " " + t("fu." + step))}</Fragment>)}
         {ownersWaiting > 0 && row("fu.owners", ownersWaiting, "fu.review", "/owners", "list", t("fu.owners.go"))}
       </ul>
     </section>

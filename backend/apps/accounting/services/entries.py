@@ -39,6 +39,13 @@ def money_journal(account):
     return journal(account.company, "BNK" if account.code == "1001" else "CSH")
 
 
+def check_money_account(company, account, field="account"):
+    """Refuses an account that money cannot sit in: a receivable, a group, a VAT account or one of another company."""
+    usable = account.account_type == "asset" and account.is_postable and account.is_active and not account.is_deleted
+    if account.company_id != company.pk or not usable or account.allow_reconciliation or account.system_role:
+        raise ValidationError({field: "Choose a cash or bank account that can be posted to."})
+
+
 def lock_account(account):
     """Two documents that spend from one account at the same moment must see each other."""
     return Account.objects.select_for_update().get(pk=account.pk)

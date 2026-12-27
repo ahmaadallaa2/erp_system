@@ -60,6 +60,15 @@ class DashboardOwnersSectionSerializer(serializers.Serializer):
     waiting_count = serializers.IntegerField(help_text="Owners' movements and distributions that wait for approval.")
 
 
+class DashboardPayrollSectionSerializer(serializers.Serializer):
+    """What waits for this user. Null for a step that is not theirs."""
+
+    advances_to_approve = serializers.IntegerField(allow_null=True)
+    advances_to_pay = serializers.IntegerField(allow_null=True)
+    runs_to_approve = serializers.IntegerField(allow_null=True)
+    runs_to_pay = serializers.IntegerField(allow_null=True)
+
+
 class DashboardPaymentsSectionSerializer(serializers.Serializer):
     draft_count = serializers.IntegerField()
     month_inbound = amount()
@@ -77,6 +86,7 @@ class DashboardSerializer(serializers.Serializer):
     transfer_requests = DashboardTransferRequestsSectionSerializer(allow_null=True)
     payments = DashboardPaymentsSectionSerializer(allow_null=True)
     owners = DashboardOwnersSectionSerializer(allow_null=True, help_text="For whoever approves them.")
+    payroll = DashboardPayrollSectionSerializer(allow_null=True)
 
 
 class DashboardAPIView(APIView):

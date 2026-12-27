@@ -44,6 +44,9 @@ Sign-in and the Sales list need the backend running, `http://localhost:5173` all
 | `/orders`, `/orders/new`, `/orders/:id`, `/orders/:id/edit` | Quotations (`?kind=sales`) and purchase orders (`?kind=purchases`), and making their invoices | Backend | `src/pages/orders/` |
 | `/returns`, `/returns/new`, `/returns/:id` | Returns of sales and of purchases, opened from the invoice | Backend | `src/pages/returns/` |
 | `/e-invoices` | What was issued to ZATCA, what waits and what was refused | Backend | `src/pages/zatca/` |
+| `/payroll`, `/payroll/:id` | Salaries of the month by branch, and one payroll from the draft to the payment, with payslips | Backend | `src/pages/payroll/` |
+| `/advances`, `/advances/:id` | Advances: asked, approved, paid and paid back | Backend | `src/pages/payroll/` |
+| `/employees`, `/employees/:id` | Employees, their salaries by month, advances and payslips | Backend | `src/pages/payroll/` |
 | `/owners`, `/owners/:id` | Owners, their shares, what each paid and has coming, and the statement of one with its print sheet | Backend | `src/pages/owners/` |
 | `/owners/movements`, `/new`, `/:id`, `/:id/edit` | Capital, deposits and withdrawals of the owners, with approval | Backend | `src/pages/owners/` |
 | `/owners/distributions`, `/new`, `/:id`, `/:id/edit` | Dividing the profit of a period, with approval | Backend | `src/pages/owners/` |

@@ -14,6 +14,7 @@ import { isoDateText } from "../invoices/lib/data";
 import { OwnDocument } from "./OwnDocument";
 import { ProfitSplit } from "./ProfitSplit";
 import { at, newMove, PROFITS, type Distribution } from "./owner";
+import "../../components/ui/stage.css";
 import "./owners.css";
 
 export function ProfitPage({ session }: { session: Session }) {

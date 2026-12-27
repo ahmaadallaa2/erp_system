@@ -30,6 +30,10 @@ export const ICONS: Record<string, string> = {
   owners: '<path d="M10 3a7 7 0 1 0 7 7h-7V3z"/><path d="M12.5 2.8a7 7 0 0 1 4.7 4.7h-4.7V2.8z"/>',
   ownerMoves: '<path d="M6 16V5M3 8l3-3 3 3M14 4v11M11 12l3 3 3-3"/>',
   profitSplit: '<circle cx="10" cy="10" r="7"/><path d="M10 3v7l5 4.9M10 10l-6.4 2.8"/>',
+  staff: '<circle cx="10" cy="6.5" r="3"/><path d="M4 17c.5-3.6 2.8-5.4 6-5.4s5.5 1.8 6 5.4"/>',
+  employees: '<circle cx="8" cy="6.5" r="2.8"/><path d="M3 16.5c.4-3.2 2.3-4.8 5-4.8 1.3 0 2.4.4 3.3 1"/><path d="M12.5 12.5h4.5M12.5 15h4.5M14 9.5h3"/>',
+  advances: '<path d="M3 12.5h3l2.5 1.8h3.2a1.2 1.2 0 0 0 0-2.4H9.5"/><path d="M11.5 12.3l4-1.7a1.2 1.2 0 0 1 1 2.1L11 16.5H6l-3-1"/><circle cx="10" cy="5.8" r="2.8"/>',
+  payroll: '<rect x="3.5" y="4" width="13" height="12.5" rx="1.5"/><path d="M3.5 8h13M7 2.8V5M13 2.8V5M7 12.2l2 2 4-4"/>',
   products: '<path d="M10.5 3H16a1 1 0 0 1 1 1v5.5l-7.3 7.3a1 1 0 0 1-1.4 0l-5.1-5.1a1 1 0 0 1 0-1.4L10.5 3z"/><circle cx="13.4" cy="6.6" r="1"/>',
   warehouses: '<path d="M3 17V7.5L10 3l7 4.5V17"/><path d="M6.5 17v-6h7v6M6.5 14h7"/>',
   payments: '<rect x="2.5" y="5" width="15" height="10.5" rx="1.5"/><circle cx="10" cy="10.2" r="2.2"/><path d="M5.2 8v.01M14.8 12.5v.01"/>',
@@ -119,6 +123,15 @@ const MODULES: NavModule[] = [
       { labelKey: "nav.accounts", href: "/accounts", page: "accounts" },
       { labelKey: "nav.partners", href: "/partners", page: "partners", needs: [BOOKS] },
       { labelKey: "nav.closing", href: "/closing", page: "closing" },
+    ],
+  },
+  {
+    id: "staff",
+    labelKey: "nav.staff",
+    items: [
+      { labelKey: "nav.payroll", href: "/payroll", page: "payroll" },
+      { labelKey: "nav.advances", href: "/advances", page: "advances" },
+      { labelKey: "nav.employees", href: "/employees", page: "employees" },
     ],
   },
   {
