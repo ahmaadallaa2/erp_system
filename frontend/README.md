@@ -50,6 +50,7 @@ Sign-in and the Sales list need the backend running, `http://localhost:5173` all
 | `/owners`, `/owners/:id` | Owners, their shares, what each paid and has coming, and the statement of one with its print sheet | Backend | `src/pages/owners/` |
 | `/owners/movements`, `/new`, `/:id`, `/:id/edit` | Capital, deposits and withdrawals of the owners, with approval | Backend | `src/pages/owners/` |
 | `/owners/distributions`, `/new`, `/:id`, `/:id/edit` | Dividing the profit of a period, with approval | Backend | `src/pages/owners/` |
+| `/ask/documents` | Questions about uploaded contracts and price lists, answered by the existing `ai_assistant` app, with the source passages. **Not in the graduation scope.** Without its model the page shows the passages with the words of the question | `/api/ai-assistant/documents/` | `src/pages/documents/` |
 | `/forgot-password`, `/reset-password` | Asks for the link that sets a new password, and the page of that link | Backend | `src/pages/login/` |
 | `/activity` | Who changed what, with filters. The same lines are under each document (`components/documents/History.tsx`) | Backend | `src/pages/activity/` |
 | `/import` | Imports products, partners and opening stock from Excel, after a check | Backend | `src/pages/import/` |
@@ -98,6 +99,10 @@ In `src/components/ui/`. Use them for a new page instead of writing the same thi
 - Numbers are typed and sent as decimal text (`src/lib/decimal.ts`), never as floats; Arabic digits work.
 - The backend answers some rules in English and some in Arabic. `src/lib/serverText.ts` turns the known ones into dictionary keys. Add a pattern there when a page can meet a new one. Figures the message carries are caught by the pattern and shown (`{1}`, `{2}`).
 - Short lists that forms choose from (branches, warehouses, units, categories, accounts) come from `src/lib/refData.ts`. Call `forget()` after changing one.
+
+## Tests
+
+`npm test` runs `tests/` with Vitest, in CI too. They cover what a page cannot show to be right: amounts as cents, the Excel file, the renewal of the token, the filters in the address, posting several drafts, and the menu of a role. They also check the whole code: both languages have the same texts, every text that is asked for exists, and no colour is written outside `tokens.css`.
 
 ## Layout
 

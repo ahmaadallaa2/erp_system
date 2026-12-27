@@ -11,6 +11,7 @@ import type { SessionUser } from "../lib/session";
 export const ICONS: Record<string, string> = {
   dashboard: '<rect x="3" y="3" width="6.5" height="6.5" rx="1.5"/><rect x="10.5" y="3" width="6.5" height="6.5" rx="1.5"/><rect x="3" y="10.5" width="6.5" height="6.5" rx="1.5"/><rect x="10.5" y="10.5" width="6.5" height="6.5" rx="1.5"/>',
   assistant: '<path d="M10 3l1.4 4.1L15.5 8.5l-4.1 1.4L10 14l-1.4-4.1L4.5 8.5l4.1-1.4L10 3z"/><path d="M15.5 13.5l.6 1.6 1.6.6-1.6.6-.6 1.6-.6-1.6-1.6-.6 1.6-.6z"/>',
+  documents: '<path d="M5 3h7l3.5 3.5V17H5z"/><path d="M12 3v3.5h3.5M8 10.5h4.5M8 13.5h3"/>',
   traces: '<path d="M4 5.5h.01M4 10h.01M4 14.5h.01M7 5.5h9M7 10h9M7 14.5h5"/>',
   sales: '<path d="M5 3h10v14l-1.7-1.2L11.7 17 10 15.8 8.3 17l-1.6-1.2L5 17V3z"/><path d="M8 7h4M8 10h4"/>',
   purchases: '<path d="M3 4h2l1.6 8.2a1.5 1.5 0 0 0 1.5 1.3h6a1.5 1.5 0 0 0 1.47-1.2L17 7H5.4"/><circle cx="8.5" cy="16" r="1"/><circle cx="14" cy="16" r="1"/>',
@@ -73,6 +74,7 @@ const MODULES: NavModule[] = [
     labelKey: "nav.assistant",
     items: [
       { labelKey: "nav.assistant", href: "/ask", page: "assistant" },
+      { labelKey: "nav.documents", href: "/ask/documents", page: "documents" },
       { labelKey: "nav.traces", href: "/ask/log", page: "traces" },
     ],
   },

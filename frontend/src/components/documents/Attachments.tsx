@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type DragEvent } from "react";
 import { api } from "../../lib/api";
 import { momentText } from "../../lib/dates";
+import { isolate } from "../../lib/format";
 import { useI18n } from "../../lib/i18n";
 import { errorText } from "../../lib/serverText";
 import { useRemote } from "../../lib/useRemote";
@@ -59,10 +60,10 @@ export function Attachments({ on, id, canAdd }: { on: AttachTo; id: string; canA
       body.append("id", id);
       body.append("file", file);
       try {
-        if (file.size > MAX_MB * 1024 * 1024) wrong.push(`${file.name}: ${t("srv.file.size", { 1: MAX_MB })}`);
+        if (file.size > MAX_MB * 1024 * 1024) wrong.push(`${isolate(file.name)}: ${t("srv.file.size", { 1: MAX_MB })}`);
         else await api.post(PATH, body);
       } catch (e) {
-        wrong.push(`${file.name}: ${errorText(t, e)}`);
+        wrong.push(`${isolate(file.name)}: ${errorText(t, e)}`);
       }
       setSending((n) => n - 1);
     }
@@ -110,7 +111,7 @@ export function Attachments({ on, id, canAdd }: { on: AttachTo; id: string; canA
         </ul>
       )}
       {canAdd && data.length === 0 && <p className="files__drop">{t("files.drop")}</p>}
-      {errors.length > 0 && <div className="alert" role="alert">{errors.map((e) => <p key={e}><bdi>{e}</bdi></p>)}</div>}
+      {errors.length > 0 && <div className="alert" role="alert">{errors.map((e) => <p key={e}>{e}</p>)}</div>}
       {open && "show" in open && <FileDialog file={open.show} onClose={() => setOpen(null)} />}
       {open && "drop" in open && <DeleteDialog path={`${PATH}${open.drop.id}/`} name={open.drop.name} body={t("files.delete.body")} onDone={reload} onClose={() => setOpen(null)} />}
     </section>

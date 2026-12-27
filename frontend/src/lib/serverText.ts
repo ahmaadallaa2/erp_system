@@ -147,6 +147,11 @@ const KNOWN: [RegExp, string][] = [
   [/^More than one product is named '(.+)'/, "srv.imp.names"],
   [/^'(.+)' is a service, and has no stock/, "srv.imp.service"],
   [/^Quantity must be greater than zero/, "srv.quantity"],
+  // The document assistant
+  [/^Only PDF and DOCX files are allowed/, "srv.doc.type"],
+  [/^File size cannot exceed (\d+) MB/, "srv.file.size"],
+  [/^No extractable text was found|^PDF text extraction failed/, "srv.doc.noText"],
+  [/^I could not find this information in the uploaded document/, "srv.doc.notFound"],
   // Payments
   [/^The refund is more than the balance that can be refunded \(([\d.]+)\)/, "srv.refund"],
   [/^رصيد الحساب المالي \(([-\d.]+)\) لا يكفي لصرف المبلغ المطلوب \(([\d.]+)\)/, "srv.cash"],
