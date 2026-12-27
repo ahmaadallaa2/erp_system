@@ -41,8 +41,12 @@ export interface ChartPoint {
 }
 
 export interface ChartView {
-  /** `line` and `bar` take any number of points; `stack` puts the parts of each point on top of each other. */
-  mark: "bar" | "line" | "stack";
+  /**
+   * `line` and `bar` take any number of points; `stack` puts the parts of each point on top of each other; `columns` are
+   * figures by month that may go below zero; `mirror` is what comes in above the line and what goes out below it, with a
+   * third series as a line between them.
+   */
+  mark: "bar" | "line" | "stack" | "columns" | "mirror";
   xTitle: string;
   yTitle: string;
   format?: string;

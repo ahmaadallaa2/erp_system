@@ -1,6 +1,7 @@
 import { Fragment, lazy, Suspense, useEffect, useState, type ComponentType, type ReactNode } from "react";
 import { createBrowserRouter, createRoutesFromElements, Navigate, Outlet, Route, useParams } from "react-router";
 import { RouterProvider } from "react-router/dom"; // the one that can draw a page at once, for the way from the login page
+import { ErrorPage } from "./components/ErrorPage";
 import { NoAccessPage } from "./components/NoAccessPage";
 import { ToastProvider } from "./components/ui/Toast";
 import { canOpen, hasNoCompany } from "./lib/access";
@@ -11,40 +12,37 @@ import { LoginPage } from "./pages/login/LoginPage";
 import { PublicStage } from "./pages/welcome/PublicStage";
 import { WelcomePage } from "./pages/welcome/WelcomePage";
 import { DashboardPage } from "./pages/dashboard/DashboardPage";
-import { AskWethaqPage } from "./pages/ask-wethaq/AskWethaqPage";
-import { SalesPage } from "./pages/sales/SalesPage";
-import { PurchasesPage } from "./pages/purchases/PurchasesPage";
-import { InvoiceFormPage } from "./pages/invoices/InvoiceFormPage";
-import { InvoicePage } from "./pages/invoices/InvoicePage";
-import { AccountsPage } from "./pages/accounts/AccountsPage";
-import { EntryPage } from "./pages/journal/EntryPage";
-import { JournalPage } from "./pages/journal/JournalPage";
-import { ProfilePage } from "./pages/profile/ProfilePage";
-import { PaymentFormPage } from "./pages/payments/PaymentFormPage";
-import { PaymentPage } from "./pages/payments/PaymentPage";
-import { PaymentsPage } from "./pages/payments/PaymentsPage";
-import { StockFormPage } from "./pages/stock/StockFormPage";
-import { StockPage } from "./pages/stock/StockPage";
-import { InventoryPage } from "./pages/inventory/InventoryPage";
-import { AccountingPage } from "./pages/accounting/AccountingPage";
-import { PartnersPage } from "./pages/partners/PartnersPage";
-import { ProductsPage } from "./pages/products/ProductsPage";
-import { WarehousesPage } from "./pages/warehouses/WarehousesPage";
-import { DecisionFormPage } from "./pages/decisions/DecisionFormPage";
-import { DecisionPage } from "./pages/decisions/DecisionPage";
-import { DecisionsPage } from "./pages/decisions/DecisionsPage";
-import { SettingsPage } from "./pages/settings/SettingsPage";
-import { TracePage } from "./pages/traces/TracePage";
-import { TracesPage } from "./pages/traces/TracesPage";
 
 /**
- * A page that is downloaded when it is first opened, so the pages everyone opens stay fast. The router keeps the page
- * before it on the screen until then.
+ * A page that is downloaded when it is first opened, so the first screen (login, dashboard) stays fast. The router keeps
+ * the page before it on the screen until then, because the one Suspense is above every page (Root).
  */
-function later<P extends object>(load: () => Promise<ComponentType<P>>) {
-  const Page = lazy(async () => ({ default: await load() }));
-  return (props: P) => <Suspense fallback={null}><Page {...props} /></Suspense>;
-}
+const later = <P extends object>(load: () => Promise<ComponentType<P>>) => lazy(async () => ({ default: await load() }));
+const AskWethaqPage = later(async () => (await import("./pages/ask-wethaq/AskWethaqPage")).AskWethaqPage);
+const SalesPage = later(async () => (await import("./pages/sales/SalesPage")).SalesPage);
+const PurchasesPage = later(async () => (await import("./pages/purchases/PurchasesPage")).PurchasesPage);
+const InvoiceFormPage = later(async () => (await import("./pages/invoices/InvoiceFormPage")).InvoiceFormPage);
+const InvoicePage = later(async () => (await import("./pages/invoices/InvoicePage")).InvoicePage);
+const AccountsPage = later(async () => (await import("./pages/accounts/AccountsPage")).AccountsPage);
+const EntryPage = later(async () => (await import("./pages/journal/EntryPage")).EntryPage);
+const JournalPage = later(async () => (await import("./pages/journal/JournalPage")).JournalPage);
+const ProfilePage = later(async () => (await import("./pages/profile/ProfilePage")).ProfilePage);
+const PaymentFormPage = later(async () => (await import("./pages/payments/PaymentFormPage")).PaymentFormPage);
+const PaymentPage = later(async () => (await import("./pages/payments/PaymentPage")).PaymentPage);
+const PaymentsPage = later(async () => (await import("./pages/payments/PaymentsPage")).PaymentsPage);
+const StockFormPage = later(async () => (await import("./pages/stock/StockFormPage")).StockFormPage);
+const StockPage = later(async () => (await import("./pages/stock/StockPage")).StockPage);
+const InventoryPage = later(async () => (await import("./pages/inventory/InventoryPage")).InventoryPage);
+const AccountingPage = later(async () => (await import("./pages/accounting/AccountingPage")).AccountingPage);
+const PartnersPage = later(async () => (await import("./pages/partners/PartnersPage")).PartnersPage);
+const ProductsPage = later(async () => (await import("./pages/products/ProductsPage")).ProductsPage);
+const WarehousesPage = later(async () => (await import("./pages/warehouses/WarehousesPage")).WarehousesPage);
+const DecisionFormPage = later(async () => (await import("./pages/decisions/DecisionFormPage")).DecisionFormPage);
+const DecisionPage = later(async () => (await import("./pages/decisions/DecisionPage")).DecisionPage);
+const DecisionsPage = later(async () => (await import("./pages/decisions/DecisionsPage")).DecisionsPage);
+const SettingsPage = later(async () => (await import("./pages/settings/SettingsPage")).SettingsPage);
+const TracePage = later(async () => (await import("./pages/traces/TracePage")).TracePage);
+const TracesPage = later(async () => (await import("./pages/traces/TracesPage")).TracesPage);
 const TransfersPage = later(async () => (await import("./pages/transfers/TransfersPage")).TransfersPage);
 const TransferFormPage = later(async () => (await import("./pages/transfers/TransferFormPage")).TransferFormPage);
 const TransferPage = later(async () => (await import("./pages/transfers/TransferPage")).TransferPage);
@@ -90,7 +88,7 @@ function Root() {
   }, [signedIn]);
   return (
     <ToastProvider>
-      <Outlet />
+      <Suspense fallback={null}><Outlet /></Suspense>
     </ToastProvider>
   );
 }
@@ -124,7 +122,7 @@ function Unknown() {
 /** The app's routes. Each page lives in its own folder under src/pages/. */
 const router = createBrowserRouter(
   createRoutesFromElements(
-    <Route element={<Root />}>
+    <Route element={<Root />} errorElement={<ErrorPage />}>
       <Route element={<PublicStage />}>
         <Route path="/login" element={<LoginPage />} />
         <Route path="/welcome" element={<WelcomePage />} />

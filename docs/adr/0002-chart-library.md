@@ -1,7 +1,7 @@
 # 0002. Chart library and visualization spec (RTL)
 
 Date: 2026-12-01
-Status: Accepted
+Status: Accepted. The library of decision 2 (Recharts) was replaced on 2026-12-27 by [ADR-0013](0013-live-dashboard.md); the visualization spec stands
 Deciders: Ahmed Alaa (Team Leader), for team review
 Related: [SRS](../02-requirements/srs.md) open item 2 · FR-18–FR-22 · NFR-08 · Proposal 6.3, 8.4 · [Architecture](../04-design/architecture.md)
 

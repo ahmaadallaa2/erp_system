@@ -5,14 +5,13 @@ import type { Session } from "../../lib/session";
 import { useTitle } from "../../lib/useTitle";
 import { ChevronIcon } from "../../pages/invoices/components/icons";
 import "../../pages/invoices/invoices.css";
-import { NavIcon } from "../NavIcon";
 import { PageTopbar } from "../PageTopbar";
 import { Sidebar } from "../Sidebar";
 import "./ui.css";
 
 interface Props {
   session: Session;
-  /** Sidebar id of the page: its menu item is marked and its icon shows in the top bar. */
+  /** Sidebar id of the page: its menu item is marked. */
   active: string;
   title: string;
   /** What the browser tab says, when a page has several parts under one title. */
@@ -33,7 +32,7 @@ export function PageShell({ session, active, title, tabTitle, back, children }: 
       <a className="skip-link" href="#main-content" onClick={(e) => { e.preventDefault(); document.getElementById("main-content")?.focus(); }}>{t("a11y.skip")}</a>
       <Sidebar session={session} active={active} />
       <div className="main sales-main">
-        <PageTopbar title={title} icon={<NavIcon id={active} />} session={session} />
+        <PageTopbar title={title} session={session} />
         <main className="sales-content" id="main-content" tabIndex={-1}>
           {back && (
             <Link className="back-link" to={back.to}>

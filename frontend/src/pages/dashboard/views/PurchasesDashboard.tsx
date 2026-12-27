@@ -1,7 +1,7 @@
 import { useI18n } from "../../../lib/i18n";
-import { KpiBand } from "../components/KpiBand";
 import { RankCard } from "../components/RankCard";
 import { TrendCard } from "../components/TrendCard";
+import { YearStage } from "../stage/YearStage";
 import { invoiceLinks } from "./links";
 import { inMoney, spark, useProductRows, useView, type ViewProps } from "./parts";
 
@@ -15,21 +15,23 @@ export function PurchasesDashboard(props: ViewProps) {
   const posted = inMoney(t, "dv.postedInvoices");
   return (
     <>
-      <KpiBand
-        source={source} cells={5} label={t("a11y.kpis")}
-        items={d ? [
-          { label: t("dv.purchases"), figure: d.total, months: spark(d.monthly, (m) => m.total) },
+      <YearStage
+        session={session} filters={filters} source={source} base={d} expect={4} label={t("a11y.kpis")}
+        measures={d ? [{ id: "purchases", monthly: d.monthly, item: { label: t("dv.purchases"), figure: d.total } }] : []}
+        cells={d ? [
           { label: t("dv.invoices"), figure: d.invoice_count, count: true, months: spark(d.monthly, (m) => String(m.count)) },
           { label: t("dv.average"), figure: d.average_invoice },
           { label: t("dv.shipping"), figure: d.shipping, polarity: "down-good" },
           { label: t("dv.clearance"), figure: d.clearance, polarity: "down-good" },
         ] : []}
       />
+      <div className="dash-row">
       <TrendCard
         source={source} title={t("dv.purchases.main")} sub={posted} months={d?.monthly} height={320} empty={t("dv.empty.purchases")} href={links.month}
         series={[{ label: t("dv.purchases"), tone: "main", value: (m) => m.total }]}
         extra={{ title: t("dv.invoices"), value: (m) => String(m.count) }}
       />
+      </div>
       <div className="dash-row">
         <RankCard
           source={source} title={t("dv.topSuppliers")} sub={posted} nameTitle={t("dv.supplier")} expect={10} empty={t("dv.empty.purchases")}

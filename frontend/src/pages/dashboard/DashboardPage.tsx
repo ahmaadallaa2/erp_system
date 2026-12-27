@@ -7,7 +7,7 @@ import { useI18n } from "../../lib/i18n";
 import type { Session } from "../../lib/session";
 import { StateCard } from "../invoices/components/InvoiceStates";
 import { AlertIcon } from "../invoices/components/icons";
-import { FilterBar } from "./components/FilterBar";
+import { FilterBar, Shown } from "./components/FilterBar";
 import { useFilters } from "./filters";
 import { FinanceDashboard } from "./views/FinanceDashboard";
 import { InventoryDashboard } from "./views/InventoryDashboard";
@@ -53,10 +53,11 @@ function Views({ session }: { session: Session }) {
   const Page = PAGES[filters.view];
   return (
     <div className="dash">
-      <div className="sales-tabs sales-tabs--first">
+      <div className="dash__bar">
         <TabList id="dashboard" label={t("topbar.title")} tabs={filters.views.map((id) => ({ id, label: t("dv.tab." + id) }))} value={filters.view} onChange={(id) => filters.set({ tab: id === "overview" ? "" : id })} />
+        <FilterBar filters={filters} shown={shown} />
       </div>
-      <FilterBar filters={filters} shown={shown} />
+      <Shown filters={filters} shown={shown} />
       <div className="dash__view" role="tabpanel" id={tabPanelId("dashboard")} aria-labelledby={"dashboard-tab-" + filters.view}>
         <Page key={filters.view} session={session} filters={filters} onShown={setShown} />
       </div>

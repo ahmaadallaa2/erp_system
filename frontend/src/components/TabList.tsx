@@ -1,4 +1,5 @@
-import type { KeyboardEvent, ReactNode } from "react";
+import { useRef, type KeyboardEvent, type ReactNode } from "react";
+import { useSlidingMark } from "../lib/useSlidingMark";
 
 export interface TabItem<T extends string> {
   id: T;
@@ -23,6 +24,8 @@ export const tabPanelId = (id: string) => `${id}-panel`;
  * Arrows follow the reading direction, so in Arabic the right arrow goes to the previous tab.
  */
 export function TabList<T extends string>({ id, label, tabs, value, onChange, inert }: Props<T>) {
+  const list = useRef<HTMLDivElement>(null);
+  useSlidingMark(id, list, '[aria-selected="true"]', ["::after"], value);
   const onKey = (e: KeyboardEvent<HTMLButtonElement>, i: number) => {
     const rtl = document.documentElement.dir === "rtl";
     const step = e.key === "ArrowRight" ? (rtl ? -1 : 1) : e.key === "ArrowLeft" ? (rtl ? 1 : -1) : 0;
@@ -37,7 +40,7 @@ export function TabList<T extends string>({ id, label, tabs, value, onChange, in
   };
 
   return (
-    <div className="sales-tabs__list" role="tablist" aria-label={label} inert={inert}>
+    <div ref={list} className="sales-tabs__list" role="tablist" aria-label={label} inert={inert}>
       {tabs.map((tab, i) => {
         const selected = tab.id === value;
         return (

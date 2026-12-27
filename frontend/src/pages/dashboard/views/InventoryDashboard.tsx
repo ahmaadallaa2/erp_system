@@ -55,6 +55,7 @@ export function InventoryDashboard(props: ViewProps) {
         ] : []}
       />
       {seesMoves && (
+        <div className="dash-row">
         <TrendCard
           source={source} title={t("dv.stock.main")} sub={t("dv.postedMoves")} months={d ? d.monthly : undefined} height={300} quantity empty={t("dv.empty.moves")}
           series={[
@@ -63,6 +64,7 @@ export function InventoryDashboard(props: ViewProps) {
           ]}
           notes={noteTexts(t, d?.notes, "mixed_units")}
         />
+        </div>
       )}
       <div className="dash-row">
         <Card
@@ -88,8 +90,8 @@ export function InventoryDashboard(props: ViewProps) {
         )}
       </div>
       <div className="dash-row">
-        <RankCard source={source} title={t("dv.valueByWarehouse")} sub={today} nameTitle={t("dv.warehouse")} expect={5} empty={t("dv.empty.stock")} rows={d && shareRows(t, d.warehouses)} />
-        <RankCard source={source} title={t("dv.valueByCategory")} sub={today} nameTitle={t("dv.category")} expect={5} empty={t("dv.empty.stock")} rows={d && shareRows(t, d.categories)} />
+        <RankCard source={source} title={t("dv.valueByWarehouse")} sub={today} nameTitle={t("dv.warehouse")} expect={5} look="parts" empty={t("dv.empty.stock")} rows={d && shareRows(t, d.warehouses)} />
+        <RankCard source={source} title={t("dv.valueByCategory")} sub={today} nameTitle={t("dv.category")} expect={5} look="parts" empty={t("dv.empty.stock")} rows={d && shareRows(t, d.categories)} />
       </div>
     </>
   );

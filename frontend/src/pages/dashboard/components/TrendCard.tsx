@@ -32,7 +32,8 @@ interface Props<M extends Month> {
   /** Undefined while there is no answer, null when the server left the part out. */
   months: M[] | null | undefined;
   series: MonthSeries<M>[];
-  stack?: boolean;
+  /** How the months are drawn; a line for each series when nothing is said. */
+  mark?: Exclude<ChartView["mark"], "bar">;
   signed?: boolean;
   /** Quantities instead of money. */
   quantity?: boolean;
@@ -46,8 +47,8 @@ interface Props<M extends Month> {
   action?: ReactNode;
 }
 
-/** Figures by month: a line per series, or parts on top of each other. One month alone has no line, so it is compared as bars. */
-export function TrendCard<M extends Month>({ source, title, sub, months, series, stack, signed, quantity, height = 300, extra, href, empty, notes = [], action }: Props<M>) {
+/** Figures by month. One month alone has no line, so it is compared as bars. */
+export function TrendCard<M extends Month>({ source, title, sub, months, series, mark = "line", signed, quantity, height = 300, extra, href, empty, notes = [], action }: Props<M>) {
   const { t, lang } = useI18n();
   const rtl = lang === "ar";
   const rows = months ?? [];
@@ -55,7 +56,7 @@ export function TrendCard<M extends Month>({ source, title, sub, months, series,
   const format = quantity ? "quantity" : "currency";
   const unit = quantity ? undefined : COMPANY_SETTINGS.currencyCode;
   const chart: ChartView = {
-    mark: stack ? "stack" : "line",
+    mark,
     xTitle: t("dv.month"),
     yTitle: title,
     format,

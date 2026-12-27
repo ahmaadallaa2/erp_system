@@ -6,7 +6,6 @@ import { useTitle } from "../lib/useTitle";
 import { StateCard } from "../pages/invoices/components/InvoiceStates";
 import { AlertIcon } from "../pages/invoices/components/icons";
 import "../pages/invoices/invoices.css";
-import { NavIcon } from "./NavIcon";
 import { PageTopbar } from "./PageTopbar";
 import { Sidebar } from "./Sidebar";
 
@@ -21,7 +20,7 @@ export function NoAccessPage({ session, active = "" }: { session: Session; activ
     <div className="shell">
       <Sidebar session={session} active={active} />
       <div className="main">
-        <PageTopbar title={!active ? t("access.notFound.title") : t(active === "dashboard" ? "topbar.title" : "nav." + active)} icon={<NavIcon id={active || "dashboard"} />} session={session} />
+        <PageTopbar title={!active ? t("access.notFound.title") : t(active === "dashboard" ? "topbar.title" : "nav." + active)} session={session} />
         <main className="content" id="main-content">
           <StateCard tone={active ? "danger" : undefined} icon={<AlertIcon />} title={t(`access.${reason}.title`)} body={t(`access.${reason}.body`)} action={active ? null : <Link className="btn btn--primary" to="/">{t("access.notFound.go")}</Link>} />
         </main>

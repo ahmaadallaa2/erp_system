@@ -19,10 +19,10 @@ Status: Proposed | Accepted | Superseded by NNNN
 | ADR | Title | Status |
 | --- | --- | --- |
 | [0001](0001-local-llm-model.md) | Local LLM model for Arabic on CPU | Accepted (default `qwen3:8b`; final pick after the Week 4 bake-off) |
-| [0002](0002-chart-library.md) | Chart library and visualization spec (RTL) | Accepted |
+| [0002](0002-chart-library.md) | Chart library and visualization spec (RTL) | Accepted · library replaced by ADR-0013 |
 | [0003](0003-structured-output.md) | Structured-output method for the LLM plan | Accepted · Amendment 1 accepted (2026-12-04) |
 | [0004](0004-trace-storage.md) | Trace storage and retention | Accepted · corrected, Amendment 1 accepted (2026-12-04) |
-| [0005](0005-welcome-page-3d.md) | 3D on the public pages (`three`, used directly) | Accepted |
+| [0005](0005-welcome-page-3d.md) | 3D on the public pages (`three`, used directly) | Accepted · amended by ADR-0013 |
 | [0006](0006-purchase-decisions.md) | Purchase decisions: a small statistical engine in its own app | Accepted |
 | [0007](0007-complete-erp-beside-the-evaluation.md) | The ERP grows beside the evaluation of Ask Wethaq | Accepted |
 | [0008](0008-vat-and-discounts.md) | VAT and discounts on invoices | Accepted |
@@ -30,3 +30,4 @@ Status: Proposed | Accepted | Superseded by NNNN
 | [0010](0010-zatca-e-invoicing.md) | E-invoicing with ZATCA | Accepted; not yet tried against ZATCA |
 | [0011](0011-quotations-and-purchase-orders.md) | Quotations and purchase orders | Accepted |
 | [0012](0012-import-from-excel.md) | Import from Excel | Accepted |
+| [0013](0013-live-dashboard.md) | A live dashboard: our own charts, GSAP, and 3D behind sign-in | Accepted |

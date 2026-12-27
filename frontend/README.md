@@ -1,6 +1,6 @@
 # Wethaq frontend
 
-React 19 + TypeScript + Vite UI for Wethaq (وثاق), built page by page from the Figma file `o2P1bSSbdb1hIpVMisG4Ew`. Arabic (RTL) is the default; English (LTR) is a toggle in the top bar.
+React 19 + TypeScript + Vite UI for Wethaq (وثاق), started from the Figma file `o2P1bSSbdb1hIpVMisG4Ew`. Since 2026-12-27 the code is the design ([ADR-0013](../docs/adr/0013-live-dashboard.md)). Arabic (RTL) is the default; English (LTR) is a toggle in the top bar.
 
 **Status:** every page reads the backend. On a server without Ask Wethaq or [purchase decisions](#purchase-decisions) their pages say "not available yet".
 
@@ -108,7 +108,7 @@ frontend/
 
 - **Design tokens.** Colours, sizes and fonts live in `shared/css/tokens.css`. Do not put hex values in page CSS; add the token first.
 - **Fonts.** IBM Plex Sans and IBM Plex Sans Arabic ship with the app (`@fontsource` packages, OFL), loaded in `shared/css/fonts.css` for weights 400 to 700. Use one of those weights; another one would be synthesised by the browser.
-- **Text.** Every user-facing string is in `src/lib/dict.ts` (`DICT.ar` and `DICT.en`, `{var}` interpolation), read with `useI18n()`. English text should come from the English Figma frames. Add a key to both languages.
+- **Text.** Every user-facing string is in `src/lib/dict.ts` (`DICT.ar` and `DICT.en`, `{var}` interpolation), read with `useI18n()`. Add a key to both languages.
 - **RTL.** Use logical CSS properties (`inline-start`, `padding-inline`, `inset-inline-end`), not left/right.
 - **Currency.** Amounts are shown as ر.س in Arabic and SAR in English, through `Money`.
 - **Shared page CSS.** `src/pages/invoices/invoices.css` and `src/pages/inventory/inventory.css` hold the KPI strip, tabs, filters, tables and state cards that Sales, Purchases, Inventory and Accounting reuse. Check them before writing new CSS.
@@ -117,7 +117,7 @@ frontend/
 
 ## Welcome and login pages
 
-`src/pages/welcome/` and `src/pages/login/`, the only pages with 3D ([ADR-0005](../docs/adr/0005-welcome-page-3d.md)). They are two pages beside one scene: `PublicStage` is their layout route, so the scene stays while a visitor goes from one to the other. On the welcome page four sections scroll over a scene that stays in the window: the mark locks and the columns form وثاق, the columns become a bar chart, then three options for one budget of which one is taken, and the word comes back beside the names of the modules.
+`src/pages/welcome/` and `src/pages/login/`, two pages beside one 3D scene ([ADR-0005](../docs/adr/0005-welcome-page-3d.md)). `PublicStage` is their layout route, so the scene stays while a visitor goes from one to the other. On the welcome page four sections scroll over a scene that stays in the window: the mark locks and the columns form وثاق, the columns become a bar chart, then three options for one budget of which one is taken, and the word comes back beside the names of the modules.
 
 | File | Holds |
 |---|---|
@@ -131,7 +131,7 @@ frontend/
 
 - The login form is ready before the scene and works without it. A direct visit to `/login` has no opening. While the server answers a sign-in, waves run over the field; they add no time to it.
 - The login page left its Figma frame by the leader's decision of 2026-12-26. Its fields are for the ink ground: use the `-on-dark` tokens there.
-- Import nothing from `scene/` outside this folder: `three` must not reach a page behind sign-in. `npm run build` shows it as the `scene` chunk.
+- Import nothing from `scene/` outside this folder. `npm run build` shows it as the `scene` chunk; `three` itself is shared with the dashboard.
 - The chart is an example without figures, and says so. It is read from the right in Arabic.
 - Without WebGL2, or when the browser takes the context away, the logo stands in place of the scene. With reduced motion, and on a device that cannot keep up, each section gets one still frame.
 - The drawing stops in a hidden tab, off the screen, and after 24 seconds without a scroll.
@@ -147,29 +147,41 @@ frontend/
 | `viewsApi.ts` | The replies of `GET /api/dashboard/<view>/` |
 | `views/` | One file per view. Each asks once; its cards share the reply |
 | `components/Card.tsx` | A card with its own loading, empty, error and no-access state, and the table view |
-| `components/LeadFigure.tsx` | The first figure of the overview, on ink, with its months as columns. The newest is gold, and hatched while its month is not complete |
+| `stage/YearStage.tsx` | The top of overview, sales and purchases, on ink: the main figure, its days in 3D or as a calendar, and the figures under it |
+| `stage/calendar.ts` | Where each day stands: one row, a row for each month, or a row for each day of the week |
+| `stage/Field.tsx`, `yearField.ts` | The canvas with its words and keys, and the three.js side behind `mountField` ([ADR-0013](../docs/adr/0013-live-dashboard.md)) |
+| `components/AskBar.tsx` | A question under the figures; it goes to Ask Wethaq |
 | `components/TrendCard.tsx`, `RankCard.tsx`, `KpiBand.tsx` | Figures by month, ranked rows, and the figures at the top |
 
 - The page calculates no business figure: totals, shares, averages and changes come from the server. It only works out bar lengths and shortens numbers on a chart. The exact figure is in the tooltip and the table.
-- The first screen of the overview answers two questions: the figure that matters most to this user (the first one they may read), and what waits for them. The newest drafts are in the list of the newest invoices.
+- The overview starts with the figure that matters most to this user. Who reads neither sales nor purchases starts with the plain figures. The newest drafts are in the list of the newest invoices.
 - Signing in draws the ink of the login page back until it is the menu (`src/lib/arrival.ts`, `src/styles/arrival.css`): once, half a second, no 3D, and not with reduced motion.
-- A month, customer or supplier opens its invoice list, filtered (`/sales?tab=posted&party=…&from=…&to=…`). With a branch chosen there is no such link, because those lists have no branch filter.
+- The field reads `GET /api/dashboard/days/` (400 days at most). A longer period, or a server without it, stands by month. Without WebGL2 there are plain columns and `three` is not downloaded.
+- A day, month, customer or supplier opens its invoice list, filtered (`/sales?tab=posted&party=…&from=…&to=…`). With a branch chosen there is no such link, because those lists have no branch filter.
 - The follow-up list and the latest invoices are of today, so the filters do not change them.
 - The server's `notes` codes become the sentences under a card (`dv.note.*`).
 
 ## Charts
 
-`src/components/charts/`, used by the dashboard and by Ask Wethaq (ADR-0002).
+`src/components/charts/`, used by the dashboard and by Ask Wethaq ([ADR-0002](../docs/adr/0002-chart-library.md)).
 
 | File | Holds |
 |---|---|
-| `Chart.tsx`, `Plot.tsx` | Bars, lines and stacked bars, for one or more series. `Plot.tsx` is the Recharts side (3.x, pinned), loaded with the first chart |
+| `Chart.tsx`, `Plot.tsx`, `curves.ts` | The five marks of `ChartView`. `Plot.tsx` is our own SVG, moved by GSAP and loaded with the first chart ([ADR-0013](../docs/adr/0013-live-dashboard.md)) |
 | `ChartTable.tsx` | The table behind every chart |
 | `RankList.tsx`, `Sparkline.tsx`, `DeltaPill.tsx` | Ranked rows, the small line beside a figure, and a change with its direction in words |
 | `format.ts` | Prints the decimal text of the server without rounding; short numbers for axes |
 
-- Colours are the tones `main`, `compare` and `strong`, never a value. The comparison line has no dots, so the lines differ without colour too.
-- Lines are named at their end when they end apart, otherwise in a legend. A month that is not whole is dashed, with a hollow dot and a `*`.
+- Colours are the tones `main`, `compare` and `strong`, never a value. Only the main line has an area under it, so the lines differ without colour too.
+- React draws what stands still and `paint` writes what moves, so a frame never passes through React. New figures move on from the old ones. With reduced motion they are there at once.
+- A chart takes the focus once; the arrow keys then read its points. A month that is not whole is dashed or hatched, with a `*`.
+
+## Menu, top bar and quick search
+
+- The menu stands on the ink frame. The mark of the open page slides from the one before (`src/lib/useSlidingMark.ts`), as the line under a chosen tab does.
+- **Quick search** (`src/components/palette/`), with Ctrl K, or ⌘ K on a Mac: pages, new documents, partners, products and invoices, or a question for Ask Wethaq. It shows only what the permissions of the user open. Add a new document type to `NEW` in `Palette.tsx`; a new page comes from the menu by itself.
+- Every page except login, welcome and the dashboard is downloaded when it is first opened (`later` in `src/App.tsx`). Its CSS comes with it, so a class that two pages use belongs in a shared file.
+- A page that breaks while it is drawn shows `ErrorPage`, with a way to load it again.
 
 ## Ask Wethaq
 

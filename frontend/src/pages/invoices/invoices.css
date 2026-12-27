@@ -10,7 +10,7 @@
   flex: 1;
   display: flex;
   flex-direction: column;
-  padding: 24px 40px 40px;
+  padding: 12px 40px 48px;
 }
 
 /* ---------- Buttons ---------- */
@@ -29,11 +29,13 @@
   font-weight: 600;
   cursor: pointer;
   white-space: nowrap;
+  transition: background 0.15s, border-color 0.15s, color 0.15s, transform 0.25s var(--ease-out);
 }
+.btn:active:not(:disabled, [aria-disabled="true"]) { transform: scale(0.97); transition-duration: 0.15s, 0.15s, 0.15s, 0.05s; }
 .btn--primary { background: var(--color-green); color: var(--color-white); }
 .btn--primary:hover { background: #0e5a39; }
-.btn--outline { background: var(--color-white); border-color: var(--color-green); color: var(--color-green); }
-.btn--outline:hover { background: var(--color-mint-bg); }
+.btn--outline { background: var(--color-white); border-color: var(--color-border-control); color: var(--color-text); }
+.btn--outline:hover { border-color: var(--color-green); background: var(--color-mint-bg); color: var(--color-green); }
 .btn--new { padding-inline: 18px; }
 .btn[aria-disabled="true"], .btn:disabled { cursor: default; }
 .btn--outline:disabled, .btn--outline:disabled:hover { border-color: var(--color-border-card); background: var(--color-surface-muted); color: var(--color-text-muted); }
@@ -54,16 +56,15 @@
 .sales-kpis {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  margin-block-start: 16px;
-  padding-block: 18px;
-  border: 1px solid var(--color-border-card);
-  border-radius: var(--radius-card);
-  background: var(--color-white);
+  margin-block-start: 20px;
+  padding-block: 20px;
+  border-block: 1px solid var(--color-border-card);
 }
-.sales-kpis__item { padding-inline: 27px; }
+.sales-kpis__item { padding-inline: 28px; }
+.sales-kpis__item:first-child { padding-inline-start: 0; }
 .sales-kpis__item + .sales-kpis__item { border-inline-start: 1px solid var(--color-border-card); }
 .sales-kpis__label { margin: 0; font-size: var(--text-xs); line-height: 20px; color: var(--color-text-muted); }
-.sales-kpis__value { display: flex; align-items: baseline; block-size: 36px; margin: 6px 0 0; font-size: 28px; line-height: 36px; font-weight: 700; color: var(--color-text); white-space: nowrap; }
+.sales-kpis__value { display: flex; align-items: baseline; block-size: 40px; margin: 4px 0 0; font-size: 32px; line-height: 40px; font-weight: 700; color: var(--color-text); white-space: nowrap; }
 .sales-kpis__sub { margin-inline-start: 10px; font-size: var(--text-sm); line-height: 20px; font-weight: 500; color: var(--color-text-muted); }
 .sales-kpis__value .sales-kpis__sub .cur { margin-inline-start: 4px; }
 .sales-kpis__value .cur { margin-inline-start: 6px; font-size: var(--text-sm); line-height: 20px; font-weight: 500; color: var(--color-text-muted); }
@@ -75,11 +76,12 @@
   align-items: flex-end;
   justify-content: space-between;
   gap: 16px;
-  margin-block-start: 28px;
+  margin-block-start: 20px;
   border-block-end: 1px solid var(--color-border-card);
 }
 .sales-tabs__list { display: flex; gap: 8px; }
 .sales-tab {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -96,7 +98,9 @@
   cursor: pointer;
 }
 .sales-tab:hover { color: var(--color-text); }
-.sales-tab[aria-pressed="true"], .sales-tab[aria-selected="true"] { border-block-end-color: var(--color-green); color: var(--color-green); font-weight: 600; }
+.sales-tab[aria-pressed="true"], .sales-tab[aria-selected="true"] { color: var(--color-text); font-weight: 600; }
+/* TabList.tsx slides it from the tab before. */
+.sales-tab[aria-pressed="true"]::after, .sales-tab[aria-selected="true"]::after { content: ""; position: absolute; inset-inline: 10px; inset-block-end: -2px; block-size: 3px; border-radius: 3px; background: var(--color-green); }
 .sales-tab__count {
   min-inline-size: 28px;
   padding: 2px 8px;
@@ -158,9 +162,6 @@
   position: relative;
   margin-block-start: 16px;
   overflow-x: auto;
-  border: 1px solid var(--color-border-card);
-  border-radius: var(--radius-card);
-  background: var(--color-white);
 }
 .invoice-table table { inline-size: 100%; min-inline-size: 760px; border-collapse: collapse; table-layout: fixed; }
 .invoice-table .col-no { inline-size: 162px; }
@@ -173,9 +174,14 @@
 .invoice-table thead th, .invoice-table thead td { position: static; block-size: 48px; font-size: var(--text-xs); line-height: 18px; font-weight: 500; color: var(--color-text-muted); background: var(--color-page); }
 .invoice-table tbody th { font-size: var(--text-sm); }
 .invoice-table tbody tr:last-child td { border-block-end: 0; }
-.invoice-table tbody tr:hover { background: transparent; } /* rows are not clickable, so no hover tint */
+.invoice-table tbody tr:hover { background: var(--color-row-hover); } /* follows the eye along the row; the row itself is not a link */
+/* The titles stay under the top bar while a long list scrolls. */
+@media (min-width: 1280px) {
+  .invoice-table { overflow: clip; }
+  .invoice-table thead :is(th, td) { position: sticky; inset-block-start: var(--topbar-height); z-index: 2; box-shadow: 0 1px 0 var(--color-border-card); }
+}
 .invoice-table tbody tr { block-size: 56px; border-block-start: 1px solid var(--color-border-card); }
-.invoice-table th:first-child, .invoice-table td:first-child { padding-inline-start: 22px; }
+.invoice-table th:first-child, .invoice-table td:first-child { padding-inline-start: 12px; }
 .invoice-table .cell-no { font-weight: 500; }
 .invoice-table .cell-date { color: var(--color-text-muted); }
 .invoice-table .num-col { text-align: end; }
@@ -189,8 +195,8 @@
 [dir="ltr"] .cell-bidi { text-align: left; }
 /* The row's first cell is padded on the page's start side. A dir="auto" cell's own "inline-start" follows its text,
    so a Latin name in an Arabic page would get the padding on the wrong side: pin it to the page's side instead. */
-[dir="rtl"] .invoice-table .cell-bidi:first-child { padding-inline: 0; padding-right: 22px; }
-[dir="ltr"] .invoice-table .cell-bidi:first-child { padding-inline: 0; padding-left: 22px; }
+[dir="rtl"] .invoice-table .cell-bidi:first-child { padding-inline: 0; padding-right: 12px; }
+[dir="ltr"] .invoice-table .cell-bidi:first-child { padding-inline: 0; padding-left: 12px; }
 
 /* Sortable column header: the whole label is the button; aria-sort on the <th> carries the state. */
 .th-sort {
@@ -246,7 +252,7 @@
 
 /* ---------- Loading, empty, no results, error (frames B to E) ---------- */
 
-.skel { display: inline-block; block-size: 14px; border-radius: var(--radius-pill); background: linear-gradient(90deg, var(--color-skeleton) 30%, #f1f3ef 50%, var(--color-skeleton) 70%) 100% 0 / 300% 100%; vertical-align: middle; animation: skel-shimmer 1.4s ease-in-out infinite; }
+.skel { display: inline-block; block-size: 14px; border-radius: var(--radius-pill); background: linear-gradient(90deg, var(--color-skeleton) 30%, var(--color-surface-muted) 50%, var(--color-skeleton) 70%) 100% 0 / 300% 100%; vertical-align: middle; animation: skel-shimmer 1.4s ease-in-out infinite; }
 @keyframes skel-shimmer { to { background-position: 0 0; } }
 @media (prefers-reduced-motion: reduce) { .skel { animation: none; background: var(--color-skeleton); } }
 .skel--pill { block-size: 24px; }
@@ -264,13 +270,13 @@
   margin-block-start: 16px;
   padding-block: 72px;
   padding-inline: 24px;
-  border: 1px solid var(--color-border-card);
   border-radius: var(--radius-card);
-  background: var(--color-white);
+  background: var(--color-surface-muted);
   text-align: center;
 }
+.shell--alone .state-card { margin: 24px; background: transparent; }
 .sales-tabs + .state-card { margin-block-start: 16px; }
-.state-card__icon { display: grid; place-items: center; inline-size: 56px; block-size: 56px; border-radius: 50%; background: var(--color-mint-bg); color: var(--color-green); }
+.state-card__icon { display: grid; place-items: center; inline-size: 56px; block-size: 56px; border-radius: 18px; background: var(--color-white); color: var(--color-green); }
 .state-card__title { margin: 12px 0 0; font-size: 20px; line-height: 24px; font-weight: 700; color: var(--color-text); }
 .state-card__body { margin: 10px 0 0; max-inline-size: 480px; font-size: var(--text-sm); line-height: 21px; color: var(--color-text-muted); }
 .state-card .btn { margin-block-start: 10px; }
@@ -397,6 +403,7 @@
   .sales-intro { flex-wrap: wrap; }
   .sales-kpis { grid-template-columns: minmax(0, 1fr); gap: 16px; }
   .sales-kpis__item + .sales-kpis__item { border-inline-start: 0; border-block-start: 1px solid var(--color-border-card); padding-block-start: 16px; }
+  .sales-kpis .sales-kpis__item { padding-inline: 0; }
   .sales-tabs { flex-direction: column; align-items: stretch; margin-block-start: 24px; }
   .sales-tabs__note { order: -1; margin: 0; } /* under the figures it speaks of */
   .sales-filters { flex-wrap: wrap; }

@@ -11,7 +11,6 @@ import { figureText, withoutMarks } from "../../components/charts/format";
 import { toReply } from "./mapper";
 import type { Candidate, Turn } from "./types";
 import { PageTopbar } from "../../components/PageTopbar";
-import iconAsk from "./assets/icon-ask.svg";
 import { ExampleGroups } from "./components/ExampleGroups";
 import { QuestionBox, ReadOnlyNote } from "./components/QuestionBox";
 import { TurnView, type TurnActions } from "./components/TurnView";
@@ -258,7 +257,7 @@ export function AskWethaqPage({ session }: { session: Session }) {
     <div className="shell">
       <Sidebar session={session} active="assistant" onActive={reset} />
       <div className="main">
-        <PageTopbar title={t("askpage.title")} icon={iconAsk} session={session} />
+        <PageTopbar title={t("askpage.title")} session={session} />
         <p className="sr-only" role="status" aria-live="polite" aria-atomic="true">{announce.status}</p>
         <p className="sr-only" role="alert" aria-atomic="true">{announce.alert}</p>
         {current ? (

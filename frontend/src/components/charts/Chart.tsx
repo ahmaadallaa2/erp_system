@@ -4,7 +4,7 @@ import { compactValue, unitText } from "./format";
 import type { ChartView } from "./types";
 import "./charts.css";
 
-/** Recharts comes with the first chart, not with the app. When it cannot be fetched the page points to the table. */
+/** The drawing code comes with the first chart, not with the app. When it cannot be fetched the page points to the table. */
 const Plot = lazy(() => import("./Plot").catch(() => ({ default: PlotFailed })));
 
 function PlotFailed() {

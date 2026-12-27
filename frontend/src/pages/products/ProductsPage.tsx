@@ -44,7 +44,8 @@ export function ProductsPage({ session }: { session: Session }) {
 
 function ProductsPanel({ session }: { session: Session }) {
   const { t } = useI18n();
-  const list = useListState();
+  const [url] = useSearchParams();
+  const list = useListState(url.get("q") ?? "");
   const [type, setType] = useState("");
   const [category, setCategory] = useState("");
   const params = useMemo(() => ({ product_type: type || undefined, category: category || undefined }), [type, category]);
