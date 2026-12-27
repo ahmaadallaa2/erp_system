@@ -42,6 +42,7 @@ urlpatterns = [
     path("api/returns/", include("apps.returns.api.urls")),
     path("api/imports/", include("apps.imports.api.urls")),
     path("api/orders/", include("apps.orders.api.urls")),
+    path("api/owners/", include("apps.owners.api.urls")),
     path("api/zatca/", include("apps.zatca.api.urls")),
     path("api/accounting/", include("apps.accounting.api.urls")),
     path("api/ai-assistant/", include("apps.ai_assistant.api.urls")),

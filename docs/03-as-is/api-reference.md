@@ -719,7 +719,7 @@ These steps are only for an entry with `is_manual: true`. The entry of a documen
 
 ### Closing a period
 
-`GET /api/accounting/closing/` (report readers) returns `closed_until` (a date or `null`). With `until=YYYY-MM-DD` it also counts the drafts up to that day in `drafts`: `sales`, `purchases`, `payments`, `expenses`, `stock_transactions`, `journal_entries`.
+`GET /api/accounting/closing/` (report readers) returns `closed_until` (a date or `null`). With `until=YYYY-MM-DD` it also counts the drafts up to that day in `drafts`: `sales`, `purchases`, `payments`, `expenses`, `stock_transactions`, `journal_entries`, `owners`.
 
 `POST` `{ "closed_until": "2026-10-31" }` closes the books through that day: CompanyAdmin and AccountingManager. Moving the day back, or opening everything with `null`, is for CompanyAdmin. A day in the future is refused.
 
@@ -825,6 +825,23 @@ Extra query parameters: `account` (UUID), `partner` (UUID).
 Response: array of `{date, journal_entry_id, entry_number, reference, account_code, account_name, partner, debit, credit, running_balance}`.
 
 ---
+
+## Owners and profit
+
+Who owns the company, what each owner paid and took, and how profit is divided. Design: [ADR-0014](../adr/0014-owners-and-profit.md). CompanyAdmin, AccountingManager and Auditor read; CompanyAdmin and AccountingManager write drafts; only CompanyAdmin changes owners and shares, approves and cancels.
+
+| Method | Path | Notes |
+| --- | --- | --- |
+| GET | `/api/owners/` | The whole picture: `owners` (`ownership`, `profit`, `agreed_capital`, `paid`, `left`, `entitled`, `withdrawn`, `balance`), `year_profit`, `available` (profit that is left to divide), `books` (the accounts and their difference from the owners), `waiting` |
+| POST, PATCH, DELETE | `/api/owners/`, `/api/owners/{id}/` | `name`, `phone`, `agreed_capital`, `opening_capital` (paid before the system, no entry), `notes`. An owner with shares or movements is not deleted |
+| GET | `/api/owners/{id}/statement/` | Every step between the company and the owner, with `capital` and `current` after each |
+| GET, POST, DELETE | `/api/owners/shares/` | `effective_from` and `shares` (`owner`, `ownership`, `profit`). Each column adds up to 100. A table that divided a profit stays |
+| GET, POST, PATCH, DELETE | `/api/owners/movements/` | `OWN-…`. `kind`: `capital_in`, `capital_out`, `deposit`, `withdrawal`; `owner`, `date`, `amount`, `account` (cash or bank), `notes`. Drafts only for the last two |
+| GET | `/api/owners/distributions/preview/` | `period_start`, `period_end`, `amount` (optional): what each owner would get. Saves nothing |
+| GET, POST, PUT, DELETE | `/api/owners/distributions/` | `DIV-…`. `period_start`, `period_end`, `amount`, `date`, `notes` |
+| POST | `…/{id}/approve/`, `…/{id}/cancel/` | Of movements and distributions. Cancel takes `{ "reason" }` and posts the reversal |
+
+A step that no longer fits the status returns `409`. The dashboard has `owners.waiting_count` for who may approve, and the closing check counts the drafts in `owners`.
 
 ## Import from Excel
 

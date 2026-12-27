@@ -43,6 +43,14 @@ const DecisionsPage = later(async () => (await import("./pages/decisions/Decisio
 const SettingsPage = later(async () => (await import("./pages/settings/SettingsPage")).SettingsPage);
 const TracePage = later(async () => (await import("./pages/traces/TracePage")).TracePage);
 const TracesPage = later(async () => (await import("./pages/traces/TracesPage")).TracesPage);
+const OwnersPage = later(async () => (await import("./pages/owners/OwnersPage")).OwnersPage);
+const OwnerPage = later(async () => (await import("./pages/owners/OwnerPage")).OwnerPage);
+const MovesPage = later(async () => (await import("./pages/owners/MovesPage")).MovesPage);
+const MoveFormPage = later(async () => (await import("./pages/owners/MoveFormPage")).MoveFormPage);
+const MovePage = later(async () => (await import("./pages/owners/MovePage")).MovePage);
+const ProfitsPage = later(async () => (await import("./pages/owners/ProfitsPage")).ProfitsPage);
+const ProfitFormPage = later(async () => (await import("./pages/owners/ProfitFormPage")).ProfitFormPage);
+const ProfitPage = later(async () => (await import("./pages/owners/ProfitPage")).ProfitPage);
 const TransfersPage = later(async () => (await import("./pages/transfers/TransfersPage")).TransfersPage);
 const TransferFormPage = later(async () => (await import("./pages/transfers/TransferFormPage")).TransferFormPage);
 const TransferPage = later(async () => (await import("./pages/transfers/TransferPage")).TransferPage);
@@ -166,6 +174,16 @@ const router = createBrowserRouter(
       <Route path="/returns/:id/edit" element={page("returns", (s) => <ReturnFormPage session={s} />)} />
       <Route path="/e-invoices" element={page("einvoices", (s) => <EInvoicesPage session={s} />)} />
       <Route path="/import" element={page("import", (s) => <ImportPage session={s} />)} />
+      <Route path="/owners" element={page("owners", (s) => <OwnersPage session={s} />)} />
+      <Route path="/owners/movements" element={page("ownerMoves", (s) => <MovesPage session={s} />)} />
+      <Route path="/owners/movements/new" element={page("ownerMoves", (s) => <MoveFormPage session={s} />)} />
+      <Route path="/owners/movements/:id" element={page("ownerMoves", (s) => <MovePage session={s} />)} />
+      <Route path="/owners/movements/:id/edit" element={page("ownerMoves", (s) => <MoveFormPage session={s} />)} />
+      <Route path="/owners/distributions" element={page("profitSplit", (s) => <ProfitsPage session={s} />)} />
+      <Route path="/owners/distributions/new" element={page("profitSplit", (s) => <ProfitFormPage session={s} />)} />
+      <Route path="/owners/distributions/:id" element={page("profitSplit", (s) => <ProfitPage session={s} />)} />
+      <Route path="/owners/distributions/:id/edit" element={page("profitSplit", (s) => <ProfitFormPage session={s} />)} />
+      <Route path="/owners/:id" element={page("owners", (s) => <OwnerPage session={s} />)} />
       <Route path="/closing" element={page("closing", (s) => <ClosingPage session={s} />)} />
       <Route path="/payments" element={page("payments", (s) => <PaymentsPage session={s} />)} />
       <Route path="/payments/new" element={page("payments", (s) => <PaymentFormPage session={s} />)} />

@@ -49,6 +49,8 @@ export interface Account {
   normal_balance: "debit" | "credit";
   is_postable: boolean;
   is_active: boolean;
+  /** A feature posts to it by itself (VAT, advances, owners): people do not choose it for money. */
+  is_system: boolean;
 }
 
 interface Lists {

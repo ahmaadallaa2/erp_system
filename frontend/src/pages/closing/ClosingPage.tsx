@@ -14,7 +14,7 @@ import { useRemote } from "../../lib/useRemote";
 import { serverDay } from "../dashboard/viewsApi";
 
 const PATH = "/accounting/closing/";
-const DRAFTS = ["sales", "purchases", "payments", "expenses", "stock_transactions", "journal_entries"] as const;
+const DRAFTS = ["sales", "purchases", "payments", "expenses", "stock_transactions", "journal_entries", "owners"] as const;
 
 interface Closing {
   closed_until: string | null;

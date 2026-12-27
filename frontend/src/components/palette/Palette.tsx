@@ -22,6 +22,8 @@ const NEW = [
   ["expenses", "exp.new", "/expenses/new", "accounting.expense.create"],
   ["transfers", "trq.new", "/transfers/new", "inventory.transfer_request.create"],
   ["decisions", "dec.new", "/decisions/new", "purchases.invoice.create"],
+  ["ownerMoves", "own.move.new", "/owners/movements/new", "owners.movement.create"],
+  ["profitSplit", "own.divide", "/owners/distributions/new", "owners.distribution.create"],
   ["journal", "je.new", "/journal/new", "accounting.journal_entry.create"],
 ] as const;
 

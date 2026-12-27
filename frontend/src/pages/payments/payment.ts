@@ -48,4 +48,4 @@ export const titleKey = (type: PaymentType, refund: boolean) => (refund ? "pay.r
  */
 const NOT_MONEY = new Set(["1003", "1004"]);
 /** An account that holds money: cash or a bank. */
-export const isMoney = (a: Account): boolean => a.account_type === "asset" && !NOT_MONEY.has(a.code);
+export const isMoney = (a: Account): boolean => a.account_type === "asset" && !a.is_system && !NOT_MONEY.has(a.code);

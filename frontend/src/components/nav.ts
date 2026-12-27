@@ -27,6 +27,9 @@ export const ICONS: Record<string, string> = {
   inventory: '<path d="M3 6.5l7-3.5 7 3.5-7 3.5-7-3.5zM3 6.5V14l7 3.5 7-3.5V6.5M10 10v7.5"/>',
   transfers: '<path d="M3 7h12.5M12.5 4l3 3-3 3M17 13H4.5M7.5 10l-3 3 3 3"/>',
   partners: '<circle cx="7.5" cy="7" r="2.8"/><path d="M2.5 16c.4-2.9 2.4-4.4 5-4.4s4.6 1.5 5 4.4"/><path d="M12.5 4.6a2.6 2.6 0 0 1 0 4.8M14.5 12c1.7.6 2.7 1.9 3 4"/>',
+  owners: '<path d="M10 3a7 7 0 1 0 7 7h-7V3z"/><path d="M12.5 2.8a7 7 0 0 1 4.7 4.7h-4.7V2.8z"/>',
+  ownerMoves: '<path d="M6 16V5M3 8l3-3 3 3M14 4v11M11 12l3 3 3-3"/>',
+  profitSplit: '<circle cx="10" cy="10" r="7"/><path d="M10 3v7l5 4.9M10 10l-6.4 2.8"/>',
   products: '<path d="M10.5 3H16a1 1 0 0 1 1 1v5.5l-7.3 7.3a1 1 0 0 1-1.4 0l-5.1-5.1a1 1 0 0 1 0-1.4L10.5 3z"/><circle cx="13.4" cy="6.6" r="1"/>',
   warehouses: '<path d="M3 17V7.5L10 3l7 4.5V17"/><path d="M6.5 17v-6h7v6M6.5 14h7"/>',
   payments: '<rect x="2.5" y="5" width="15" height="10.5" rx="1.5"/><circle cx="10" cy="10.2" r="2.2"/><path d="M5.2 8v.01M14.8 12.5v.01"/>',
@@ -119,6 +122,15 @@ const MODULES: NavModule[] = [
     ],
   },
   {
+    id: "owners",
+    labelKey: "nav.owners",
+    items: [
+      { labelKey: "nav.owners.all", href: "/owners", page: "owners" },
+      { labelKey: "nav.owners.moves", href: "/owners/movements", page: "ownerMoves" },
+      { labelKey: "nav.owners.profits", href: "/owners/distributions", page: "profitSplit" },
+    ],
+  },
+  {
     id: "reports",
     labelKey: "nav.reports",
     items: [
@@ -162,3 +174,6 @@ export function currentLink(modules: NavModule[], page: string, pathname: string
   }
   return best ?? links[0];
 }
+
+/** What the menu calls a page, also for someone whose menu does not have it. */
+export const pageLabel = (page: string, pathname: string, search: string): string => currentLink(MODULES, page, pathname, search)?.labelKey ?? "nav." + page;

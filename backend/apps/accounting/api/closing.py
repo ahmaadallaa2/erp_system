@@ -23,6 +23,7 @@ class _DraftsSerializer(serializers.Serializer):
     expenses = serializers.IntegerField()
     stock_transactions = serializers.IntegerField()
     journal_entries = serializers.IntegerField()
+    owners = serializers.IntegerField(help_text="Owners' movements and profit distributions that wait for approval.")
 
 
 class ClosingSerializer(serializers.Serializer):

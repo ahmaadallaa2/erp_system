@@ -27,6 +27,7 @@ def drafts_until(company, day) -> dict:
     """How many drafts would be left in the period: they can only be posted after their date is changed."""
     from apps.accounting.models import Expense, JournalEntry, Payment
     from apps.inventory.models import StockTransaction
+    from apps.owners.models import Distribution, Movement
     from apps.purchases.models import PurchaseInvoice
     from apps.sales.models import SalesInvoice
 
@@ -38,4 +39,5 @@ def drafts_until(company, day) -> dict:
         "expenses": Expense.objects.filter(draft, date__lte=day).count(),
         "stock_transactions": StockTransaction.objects.filter(draft, date__lte=day).count(),
         "journal_entries": JournalEntry.objects.filter(draft, date__lte=day).count(),
+        "owners": sum(model.objects.filter(draft, date__lte=day).count() for model in (Movement, Distribution)),
     }

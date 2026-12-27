@@ -1,0 +1,131 @@
+/* The owners of the company. Tokens only, logical properties only. */
+
+/* ---------- The company as a ring, on the ink of the frame ---------- */
+
+.own-stage { margin-block-start: 20px; border-radius: var(--radius-card); background: radial-gradient(90% 110% at 24% 70%, var(--color-stage-cell), var(--color-ink) 74%) var(--color-ink); color: var(--color-text-on-dark); overflow: clip; }
+[dir="rtl"] .own-stage { background: radial-gradient(90% 110% at 76% 70%, var(--color-stage-cell), var(--color-ink) 74%) var(--color-ink); }
+.own-stage + .note { margin-block-start: 16px; }
+.own-stage p { margin: 0; }
+.own-stage .cur { font-size: var(--text-lg); font-weight: 400; letter-spacing: 0; color: var(--color-text-on-dark-muted); }
+.own-stage__head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 16px 24px; padding: 28px 32px 0; }
+.own-stage__label { font-size: var(--text-lg); line-height: 26px; color: var(--color-text-on-dark-muted); }
+.own-stage__value { margin-block-start: 2px !important; font-size: clamp(34px, 4.4vw, 58px); line-height: 1.2; font-weight: 600; letter-spacing: -0.02em; }
+.own-stage__note { margin-block-start: 6px !important; font-size: var(--text-sm); line-height: 22px; color: var(--color-text-on-dark-muted); }
+.own-stage__note b { font-weight: 600; color: var(--color-text-on-dark); }
+.own-stage__tools { display: flex; flex-wrap: wrap; gap: 10px; }
+.btn--gold { background: var(--color-mark-gold); color: var(--color-ink); }
+.btn--gold:hover { background: color-mix(in srgb, var(--color-mark-gold) 86%, white); }
+.own-stage .btn--on-ink { min-block-size: 44px; border: 1px solid var(--color-border-control-on-dark); background: transparent; color: var(--color-text-on-dark); }
+.own-stage .btn--on-ink:hover { background: var(--color-surface-on-dark); }
+.own-stage :is(a, button):focus-visible { outline: 2px solid var(--color-white); outline-offset: 2px; }
+.own-stage__body { display: grid; grid-template-columns: 300px minmax(0, 1fr); align-items: center; gap: 24px 40px; padding: 24px 32px 28px; }
+.own-stage__waiting { display: flex; flex-wrap: wrap; gap: 4px 16px; padding: 14px 32px; border-block-start: 1px solid var(--color-border-on-dark); font-size: var(--text-sm); line-height: 22px; color: var(--color-mark-gold); }
+.own-stage__waiting a { color: var(--color-text-on-dark); }
+
+.ring { position: relative; inline-size: 100%; max-inline-size: 300px; margin-inline: auto; }
+.ring svg { display: block; inline-size: 100%; transform: rotate(-90deg); }
+.ring circle { fill: none; stroke: currentColor; stroke-dashoffset: calc(-1 * var(--from)); }
+.ring__part { transition: opacity 0.2s; }
+.ring__part.is-dim { opacity: 0.28; }
+.ring .ring__own { stroke-width: 26; stroke-dasharray: var(--size) 100; }
+.ring .ring__track { stroke-width: 6; stroke-dasharray: var(--size) 100; opacity: 0.2; }
+.ring .ring__paid { stroke-width: 6; stroke-dasharray: var(--paid) 100; transition: stroke-dasharray 0.6s var(--ease-out); }
+.ring__middle { position: absolute; inset: 27%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; pointer-events: none; }
+.ring__middle b { font-size: 22px; line-height: 30px; font-weight: 600; }
+.ring__middle span { font-size: 12px; line-height: 17px; color: var(--color-text-on-dark-muted); overflow-wrap: anywhere; }
+@media (prefers-reduced-motion: no-preference) {
+  .ring .ring__own { animation: ring-own 1.1s var(--ease-out) backwards; }
+  .ring .ring__paid { animation: ring-paid 1s var(--ease-out) 0.35s backwards; }
+}
+@keyframes ring-own { from { stroke-dasharray: 0 100; stroke-dashoffset: 0; } }
+@keyframes ring-paid { from { stroke-dasharray: 0 100; } }
+
+.own-list { margin: 0; padding: 0; list-style: none; }
+.own-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 8px 24px; padding: 16px 12px; border-radius: 12px; transition: background 0.15s; }
+.own-row + .own-row { box-shadow: 0 -1px var(--color-border-on-dark); }
+.own-row.is-near { background: var(--color-surface-on-dark); }
+.own-row__who { position: relative; padding-inline-start: 22px; }
+.own-row__who::before { content: ""; position: absolute; inset-block-start: 7px; inset-inline-start: 0; inline-size: 11px; block-size: 11px; border-radius: 3px; background: var(--key); }
+.own-row__who a { font-size: 17px; line-height: 26px; font-weight: 600; color: var(--color-text-on-dark); text-decoration: none; overflow-wrap: anywhere; }
+.own-row__who a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.own-row__who > span { display: block; font-size: 12px; line-height: 18px; color: var(--color-text-on-dark-muted); }
+.own-row dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px 20px; margin: 0; }
+.own-row dt { font-size: 12px; line-height: 18px; color: var(--color-text-on-dark-muted); }
+.own-row dd { margin: 0; font-size: var(--text-md); line-height: 24px; font-weight: 600; }
+.own-row dd.is-bad { color: var(--color-stage-bad); }
+.own-row dd.own-row__sub { font-size: 12px; line-height: 18px; font-weight: 400; color: var(--color-text-on-dark-muted); }
+
+/* Nothing yet: the four steps, in their order. */
+.own-start { max-inline-size: 640px; padding-block: 24px; }
+.own-start h2 { margin: 0; font-size: 26px; line-height: 38px; }
+.own-start > p { margin: 8px 0 0; font-size: var(--text-md); line-height: 26px; color: var(--color-text-muted); }
+.own-start ol { margin: 24px 0 28px; padding: 0; list-style: none; counter-reset: step; }
+.own-start li { position: relative; counter-increment: step; padding: 14px 0; padding-inline-start: 44px; border-block-start: 1px solid var(--color-border-card); font-size: var(--text-md); line-height: 26px; }
+.own-start li::before { content: counter(step); position: absolute; inset-inline-start: 0; inset-block-start: 13px; display: grid; place-items: center; inline-size: 28px; block-size: 28px; border-radius: 50%; background: var(--color-ink); font-size: 13px; font-weight: 600; color: var(--color-mark-gold); }
+
+/* ---------- Shares ---------- */
+
+.panel__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-block-end: 6px; }
+.panel__head .panel__title { margin: 0; }
+.panel__tools { display: flex; flex-wrap: wrap; gap: 10px; }
+.panel__sub { margin: 0 0 16px; max-inline-size: 75ch; font-size: var(--text-sm); line-height: 22px; color: var(--color-text-muted); }
+.own-tables { margin: 0; padding: 0; list-style: none; }
+.own-tables > li { position: relative; padding-block: 16px; border-block-start: 1px solid var(--color-border-card); }
+.own-tables > li:not(.is-now) .own-tables__strip { opacity: 0.45; }
+.own-tables__day { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0; font-size: var(--text-md); line-height: 26px; font-weight: 600; }
+.own-tables__strip, .split__strip { display: flex; gap: 3px; border-radius: 8px; overflow: hidden; }
+.own-tables__strip { block-size: 14px; margin-block: 10px; }
+:is(.own-tables__strip, .split__strip) > * { flex: 1 1 0; min-inline-size: 3px; transition: flex-grow 0.4s var(--ease-out); }
+.own-tables ul { display: flex; flex-wrap: wrap; gap: 4px 28px; margin: 0; padding: 0; list-style: none; font-size: var(--text-sm); line-height: 22px; }
+.own-tables ul b { font-weight: 600; }
+.own-tables ul span { color: var(--color-text-muted); }
+.own-tables ul b.num { color: var(--color-text); }
+.own-tables .row-actions { position: absolute; inset-block-start: 10px; inset-inline-end: 0; }
+.fld--end { justify-content: flex-end; align-items: flex-start; }
+.with-unit { display: flex; align-items: center; gap: 8px; max-inline-size: 140px; }
+.with-unit input { text-align: end; }
+.shares tfoot td { font-size: var(--text-xs); }
+.shares tfoot td.is-right { color: var(--color-green); }
+
+/* ---------- Dividing profit ---------- */
+
+.chips-row { display: flex; flex-wrap: wrap; gap: 8px; margin-block-end: 18px; }
+.chips-row .chip[aria-pressed="true"] { border-color: var(--color-ink); background: var(--color-ink); color: var(--color-text-on-dark); }
+.split__strip { block-size: 34px; border-radius: 10px; }
+.split ul { margin: 8px 0 0; padding: 0; list-style: none; }
+.split li { display: flex; align-items: center; gap: 12px 20px; min-block-size: 56px; border-block-end: 1px solid var(--color-border-card); font-size: var(--text-md); line-height: 24px; }
+.split li:last-child { border-block-end: 0; }
+.split li::before { content: ""; flex: none; inline-size: 11px; block-size: 11px; border-radius: 3px; background: var(--key); }
+.split__name { flex: 1; min-inline-size: 0; overflow-wrap: anywhere; }
+[dir="rtl"] .split__name { text-align: right; }
+[dir="ltr"] .split__name { text-align: left; }
+.split__percent { inline-size: 76px; text-align: end; color: var(--color-text-muted); }
+.split__amount { inline-size: 170px; text-align: end; font-weight: 600; }
+.split__amount .cur { font-weight: 400; color: var(--color-text-muted); }
+.btn--small { min-block-size: 36px; padding-inline: 14px; font-size: var(--text-xs); }
+.profit-plan .note { margin-block: 16px 0; }
+.profit-plan .form-grid { margin-block-start: 20px; }
+.profit-plan .fld--end { padding-block-start: 28px; justify-content: flex-start; }
+
+@media (max-width: 1100px) {
+  .own-stage__body { grid-template-columns: minmax(0, 1fr); }
+  .ring { max-inline-size: 250px; }
+}
+@media (max-width: 640px) {
+  .own-stage__head, .own-stage__body { padding-inline: 18px; }
+  .own-stage__waiting { padding-inline: 18px; }
+  .own-row { grid-template-columns: minmax(0, 1fr); padding-inline: 0; }
+  .own-row dl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .split li { flex-wrap: wrap; padding-block: 10px; }
+  .split__amount { inline-size: auto; }
+  .profit-plan .fld--end { padding-block-start: 0; }
+}
+@media print {
+  .sheet--facts tbody th { padding: 5pt 4pt; border-block-end: 0.5pt solid #bbb; font-weight: 400; text-align: start; color: #000; }
+  .sheet--facts :is(thead, tbody) th:nth-child(2) { inline-size: 30%; }
+  .sheet--facts .lines__price { inline-size: auto; }
+  .sheet--facts .warn-text { color: inherit; }
+  .sheet--facts .num-col { text-align: end; }
+  .sheet--facts .facts { display: block; padding: 0; background: none; }
+  .sheet--facts a { color: inherit; text-decoration: none; }
+}

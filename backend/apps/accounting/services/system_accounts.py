@@ -15,6 +15,9 @@ ROLES = {
     "sales_returns": ("Sales Returns", "4000"),
     "vat_output": ("VAT on Sales", "2000"),
     "vat_input": ("VAT on Purchases", "1000"),
+    "owners_capital": ("Owners' Capital", "3000"),
+    "owners_current": ("Owners' Current Accounts", "2000"),
+    "distributed_profits": ("Distributed Profits", "3000"),
 }
 
 

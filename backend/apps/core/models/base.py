@@ -52,7 +52,9 @@ class BaseModel(models.Model):
 
     def _get_current_state(self):
         # استخدمنا attname لنجلب الـ ID فقط (مثال: company_id) لمنع اللوب اللانهائي
-        return {field.attname: getattr(self, field.attname) for field in self._meta.fields}
+        # A field that was not loaded is left out: reading it here would load the row again, and again, without an end.
+        # Django loads rows like that by itself when it looks for what a deletion would break.
+        return {f.attname: getattr(self, f.attname) for f in self._meta.fields if f.attname in self.__dict__}
 
     def _log_audit(self, action, changes=None):
         user = get_current_user()

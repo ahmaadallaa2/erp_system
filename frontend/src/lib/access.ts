@@ -45,6 +45,9 @@ const NEEDS: Record<string, string[]> = {
   ageing: ["partners.statement.view"],
   expenses: ["accounting.expense.view"],
   closing: ["accounting.period.close"],
+  owners: ["owners.owner.view"],
+  ownerMoves: ["owners.movement.view"],
+  profitSplit: ["owners.distribution.view"],
   settings: Object.values(SETTINGS_NEEDS).flat(),
 };
 

@@ -47,7 +47,7 @@ export function LiveFollowUp({ data, loading }: { data: DashboardData; loading: 
       )}
     </li>
   );
-  const { sales, purchases, inventory, payments, stockDrafts, transfersWaiting } = data;
+  const { sales, purchases, inventory, payments, stockDrafts, transfersWaiting, ownersWaiting } = data;
   return (
     <section className="card" id="followup">
       <CardHead icon="list" title={t("fu.title")} subtitle={t("fu.subtitle")} />
@@ -61,6 +61,7 @@ export function LiveFollowUp({ data, loading }: { data: DashboardData; loading: 
         {payments && row("fu.drafts.payment", payments.drafts, "fu.review", "/payments?tab=draft", "cash", t("fu.drafts.payment.go"))}
         {stockDrafts !== null && row("fu.drafts.stock", stockDrafts, "fu.review", "/inventory?tab=moves&stage=draft", "box", t("fu.drafts.stock.go"))}
         {transfersWaiting !== null && transfersWaiting > 0 && row("fu.transfers", transfersWaiting, "fu.review", "/transfers?tab=waiting", "swap", t("fu.transfers.go"))}
+        {ownersWaiting > 0 && row("fu.owners", ownersWaiting, "fu.review", "/owners", "list", t("fu.owners.go"))}
       </ul>
     </section>
   );
