@@ -32,9 +32,9 @@
   transition: background 0.15s, border-color 0.15s, color 0.15s, transform 0.25s var(--ease-out);
 }
 .btn:active:not(:disabled, [aria-disabled="true"]) { transform: scale(0.97); transition-duration: 0.15s, 0.15s, 0.15s, 0.05s; }
-.btn--primary { background: var(--color-green); color: var(--color-white); }
-.btn--primary:hover { background: #0e5a39; }
-.btn--outline { background: var(--color-white); border-color: var(--color-border-control); color: var(--color-text); }
+.btn--primary { background: var(--color-green-fill); color: var(--color-white); }
+.btn--primary:hover { background: var(--color-green-hover); }
+.btn--outline { background: var(--color-surface); border-color: var(--color-border-control); color: var(--color-text); }
 .btn--outline:hover { border-color: var(--color-green); background: var(--color-mint-bg); color: var(--color-green); }
 .btn--new { padding-inline: 18px; }
 .btn[aria-disabled="true"], .btn:disabled { cursor: default; }
@@ -100,7 +100,7 @@
 .sales-tab:hover { color: var(--color-text); }
 .sales-tab[aria-pressed="true"], .sales-tab[aria-selected="true"] { color: var(--color-text); font-weight: 600; }
 /* TabList.tsx slides it from the tab before. */
-.sales-tab[aria-pressed="true"]::after, .sales-tab[aria-selected="true"]::after { content: ""; position: absolute; inset-inline: 10px; inset-block-end: -2px; block-size: 3px; border-radius: 3px; background: var(--color-green); }
+.sales-tab[aria-pressed="true"]::after, .sales-tab[aria-selected="true"]::after { content: ""; position: absolute; inset-inline: 10px; inset-block-end: -2px; block-size: 3px; border-radius: 3px; background: var(--color-green-fill); }
 .sales-tab__count {
   min-inline-size: 28px;
   padding: 2px 8px;
@@ -130,7 +130,7 @@
   gap: 10px;
   border: 1px solid var(--color-border-control);
   border-radius: 10px;
-  background: var(--color-white);
+  background: var(--color-surface);
   color: var(--color-text-muted);
 }
 .sales-search:hover { border-color: var(--color-green); }
@@ -164,11 +164,6 @@
   overflow-x: auto;
 }
 .invoice-table table { inline-size: 100%; min-inline-size: 760px; border-collapse: collapse; table-layout: fixed; }
-.invoice-table .col-no { inline-size: 162px; }
-.invoice-table .col-date { inline-size: 140px; }
-.invoice-table .col-status { inline-size: 160px; }
-.invoice-table .col-total { inline-size: 160px; }
-.invoice-table .col-action { inline-size: 132px; }
 /* The shared table rules in dashboard.css (sticky header, cell padding, borders) are reset here for this table. */
 .invoice-table th, .invoice-table td { padding: 0; border-block-end: 0; text-align: start; font-size: var(--text-sm); line-height: 21px; font-weight: 400; color: var(--color-text); background: transparent; }
 .invoice-table thead th, .invoice-table thead td { position: static; block-size: 48px; font-size: var(--text-xs); line-height: 18px; font-weight: 500; color: var(--color-text-muted); background: var(--color-page); }
@@ -276,29 +271,11 @@
 }
 .shell--alone .state-card { margin: 24px; background: transparent; }
 .sales-tabs + .state-card { margin-block-start: 16px; }
-.state-card__icon { display: grid; place-items: center; inline-size: 56px; block-size: 56px; border-radius: 18px; background: var(--color-white); color: var(--color-green); }
+.state-card__icon { display: grid; place-items: center; inline-size: 56px; block-size: 56px; border-radius: 18px; background: var(--color-surface); color: var(--color-green); }
 .state-card__title { margin: 12px 0 0; font-size: 20px; line-height: 24px; font-weight: 700; color: var(--color-text); }
 .state-card__body { margin: 10px 0 0; max-inline-size: 480px; font-size: var(--text-sm); line-height: 21px; color: var(--color-text-muted); }
 .state-card .btn { margin-block-start: 10px; }
 .state-card__icon svg { inline-size: 28px; block-size: 28px; } /* Figma: a 28px icon in the 56px tile */
-
-.filter-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-block-start: 16px; }
-.filter-chips + .state-card { margin-block-start: 16px; }
-.filter-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  block-size: 32px;
-  padding-inline: 12px 4px;
-  border: 1px solid var(--color-border-control);
-  border-radius: var(--radius-pill);
-  background: var(--color-white);
-  font-size: var(--text-xs);
-  line-height: 18px;
-  color: var(--color-text);
-}
-.filter-chip button { display: grid; place-items: center; inline-size: 24px; block-size: 24px; border: 0; border-radius: 50%; background: transparent; color: var(--color-text-muted); cursor: pointer; }
-.filter-chip button:hover { background: var(--color-surface-muted); color: var(--color-text); }
 
 /* ---------- Pagination ---------- */
 
@@ -322,7 +299,7 @@
 }
 .pg--text { padding-inline: 12px; }
 .pg:hover:not(:disabled):not([aria-current="page"]) { background: var(--color-surface-muted); }
-.pg[aria-current="page"] { border-color: var(--color-green); background: var(--color-green); color: var(--color-white); font-weight: 600; }
+.pg[aria-current="page"] { border-color: var(--color-green-fill); background: var(--color-green-fill); color: var(--color-white); font-weight: 600; }
 .pg:disabled { color: var(--color-text-muted); cursor: default; } /* Figma: a muted label, same border */
 .pg--gap { border-color: transparent; min-inline-size: 24px; padding-inline: 0; color: var(--color-text-muted); }
 
@@ -333,7 +310,7 @@
   padding: 24px;
   border: 0;
   border-radius: var(--radius-card);
-  background: var(--color-white);
+  background: var(--color-surface);
   color: var(--color-text);
   box-shadow: var(--shadow-card);
   /* Figma centres the dialog over the content area (not under the sidebar) and sets it above the middle. */
@@ -386,7 +363,7 @@
   padding: 12px 16px;
   border: 1px solid var(--color-border-card);
   border-radius: var(--radius-control);
-  background: var(--color-white);
+  background: var(--color-surface);
   box-shadow: var(--shadow-card);
 }
 .post-toast__tick { display: grid; place-items: center; flex: none; inline-size: 30px; block-size: 30px; border-radius: 50%; background: var(--color-mint-strong); color: var(--color-green); }
@@ -416,7 +393,7 @@
 /* Text for screen readers only (used for "Unavailable" where a figure shows a dash). */
 /* ---------- Skip link, drafts shortcut, danger tone, disabled select ---------- */
 
-.skip-link { position: fixed; inset-block-start: 8px; inset-inline-start: 8px; z-index: 30; padding: 10px 16px; border-radius: var(--radius-small); background: var(--color-green); color: var(--color-white); font-size: var(--text-sm); font-weight: 600; transform: translateY(-200%); }
+.skip-link { position: fixed; inset-block-start: 8px; inset-inline-start: 8px; z-index: 30; padding: 10px 16px; border-radius: var(--radius-small); background: var(--color-green-fill); color: var(--color-white); font-size: var(--text-sm); font-weight: 600; transform: translateY(-200%); }
 .skip-link:focus { transform: none; }
 .sales-content:focus { outline: none; }
 
@@ -425,7 +402,7 @@
 .sales-kpis__go:not(:disabled):hover .sales-kpis__value { color: var(--color-green); }
 .sales-kpis__go .sales-kpis__label { display: block; }
 
-.state-card__icon--danger { background: #fdecea; color: #b42318; } /* 5.7:1 */
+.state-card__icon--danger { background: var(--color-danger-soft-bg); color: var(--color-danger); } /* 5.7:1 */
 /* A filter set to something other than its first (default) option is tinted so active filters can be seen at a glance. */
 .sales-filters .field--changed { background: var(--color-mint-bg); border-color: var(--color-green); }
 .sales-filters .field--disabled { background: var(--color-surface-muted); }

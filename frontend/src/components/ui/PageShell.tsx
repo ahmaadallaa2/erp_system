@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { Link } from "react-router";
+import { listAsLeft } from "../../lib/filters";
 import { useI18n } from "../../lib/i18n";
 import type { Session } from "../../lib/session";
 import { useTitle } from "../../lib/useTitle";
@@ -16,7 +17,7 @@ interface Props {
   title: string;
   /** What the browser tab says, when a page has several parts under one title. */
   tabTitle?: string;
-  /** The list this page belongs to. */
+  /** The list this page belongs to. It opens as it was left, with its filters and its page. */
   back?: { to: string; label: string };
   children: ReactNode;
 }
@@ -35,7 +36,7 @@ export function PageShell({ session, active, title, tabTitle, back, children }: 
         <PageTopbar title={title} session={session} />
         <main className="sales-content" id="main-content" tabIndex={-1}>
           {back && (
-            <Link className="back-link" to={back.to}>
+            <Link className="back-link" to={listAsLeft(back.to)}>
               <span className="back-link__icon"><ChevronIcon /></span>
               {back.label}
             </Link>

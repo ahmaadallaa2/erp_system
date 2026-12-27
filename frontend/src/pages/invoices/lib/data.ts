@@ -9,7 +9,16 @@ export interface Invoice {
   /** Name of the customer (sales) or supplier (purchases). The API has one name, used in both languages. */
   partyName: string;
   status: InvoiceStatus;
-  total: number;
+  /** Amounts as the API writes them. */
+  total: string;
+  net: string;
+  vat: string;
+  paid: string;
+  left: string;
+  due: string | null;
+  branch: string;
+  warehouse: string;
+  notes: string;
 }
 
 /** A customer or a supplier. */

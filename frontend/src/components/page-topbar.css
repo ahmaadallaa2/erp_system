@@ -21,7 +21,7 @@
 .palette-btn { display: inline-flex; align-items: center; gap: 10px; min-inline-size: 240px; block-size: 42px; margin-inline-end: 12px; padding-inline: 14px 8px; border: 0; border-radius: 12px; background: var(--color-surface-muted); font-size: var(--text-xs); color: var(--color-text-muted); transition: background 0.15s; }
 .palette-btn:hover { background: var(--color-skeleton); color: var(--color-text); }
 .palette-btn__text { flex: 1; text-align: start; }
-.palette-btn kbd, .palette kbd { padding: 3px 8px; border-radius: 6px; background: var(--color-white); box-shadow: 0 0 0 1px var(--color-border-card); font-family: var(--font-latin); font-size: 11px; line-height: 16px; color: var(--color-text-muted); }
+.palette-btn kbd, .palette kbd { padding: 3px 8px; border-radius: 6px; background: var(--color-surface); box-shadow: 0 0 0 1px var(--color-border-card); font-family: var(--font-latin); font-size: 11px; line-height: 16px; color: var(--color-text-muted); }
 .ask-topbar__controls { flex: none; display: flex; align-items: center; gap: 4px; }
 .ask-topbar__btn {
   display: inline-flex;
@@ -88,7 +88,7 @@
   padding: 7px 7px 9px; /* + 1px border = 8 / 10, 100px in all */
   border: 1px solid var(--color-border-card);
   border-radius: var(--radius-control);
-  background: var(--color-white);
+  background: var(--color-surface);
   box-shadow: var(--shadow-pop);
   list-style: none;
 }
@@ -117,3 +117,9 @@
   .ask-topbar__controls { display: contents; }
   .ask-topbar__scope { order: 1; flex: 1 0 100%; block-size: 20px; margin-block-start: -8px; padding: 0; font-size: 12px; font-weight: 400; color: var(--color-text-muted); }
 }
+
+/* ---------- Light or dark ---------- */
+
+.theme-btn { justify-content: center; inline-size: var(--target-min); padding: 0; }
+/* No room beside the title: a phone changes it on the profile page. */
+@media (max-width: 640px) { .theme-btn { display: none; } }

@@ -33,7 +33,7 @@
 .viz-plot svg:focus-visible { outline: 2px solid var(--color-green); outline-offset: 4px; border-radius: var(--radius-small); }
 .viz-grid { stroke: var(--color-border-card); }
 .viz-base { stroke: var(--color-border-control); }
-.viz-halo { stroke: var(--color-white); }
+.viz-halo { stroke: var(--color-page); }
 .viz-tick, .viz-name { font-size: 12px; fill: var(--color-text-muted); }
 .viz-tick.is-at { font-weight: 600; fill: var(--color-text); }
 .viz-name { font-size: 13px; fill: var(--color-text); }
@@ -44,7 +44,7 @@
 .viz-pulse { transform-box: fill-box; transform-origin: center; animation: viz-pulse 2.6s var(--ease-out) infinite; }
 @keyframes viz-pulse { from { opacity: 0.5; transform: scale(1); } 70%, to { opacity: 0; transform: scale(3.6); } }
 @media (prefers-reduced-motion: reduce) { .viz-pulse { display: none; } }
-.viz-tip { position: absolute; inset-block-start: 0; left: 0; z-index: 3; inline-size: max-content; max-inline-size: 280px; padding: 10px 14px; border-radius: 12px; background: var(--color-ink); color: var(--color-text-on-dark); box-shadow: var(--shadow-pop); pointer-events: none; transition: transform 0.22s var(--ease-out); }
+.viz-tip { position: absolute; inset-block-start: 0; left: 0; z-index: 3; inline-size: max-content; max-inline-size: 280px; padding: 10px 14px; border-radius: 12px; background: var(--color-ink-fill); color: var(--color-text-on-dark); box-shadow: var(--shadow-pop); pointer-events: none; transition: transform 0.22s var(--ease-out); }
 .viz-tip p { margin: 0; }
 .viz-tip__label { font-size: 12px; line-height: 18px; color: var(--color-text-on-dark-muted); overflow-wrap: anywhere; }
 .viz-tip__value { font-size: 16px; line-height: 24px; font-weight: 600; }

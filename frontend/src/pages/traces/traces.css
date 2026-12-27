@@ -3,7 +3,7 @@
 
 .trace-time { display: flex; gap: 2px; block-size: 12px; border-radius: 4px; overflow: hidden; background: var(--color-surface-muted); }
 .trace-time > span { min-inline-size: 2px; }
-.trace-time__llm { background: var(--color-green); }
+.trace-time__llm { background: var(--color-green-fill); }
 .trace-time__tools { background: var(--color-gold); }
 .trace-time__other { background: var(--color-border-control); }
 .trace-time__key { display: flex; flex-wrap: wrap; gap: 6px 24px; margin: 10px 0 0; padding: 0; list-style: none; font-size: var(--text-sm); }

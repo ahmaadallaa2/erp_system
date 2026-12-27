@@ -27,7 +27,7 @@
 .first-steps > p { margin: 8px 0 0; font-size: var(--text-md); line-height: 26px; color: var(--color-text-muted); }
 .first-steps ol { margin: 24px 0 28px; padding: 0; list-style: none; counter-reset: step; }
 .first-steps li { position: relative; counter-increment: step; padding: 14px 0; padding-inline-start: 44px; border-block-start: 1px solid var(--color-border-card); font-size: var(--text-md); line-height: 26px; }
-.first-steps li::before { content: counter(step); position: absolute; inset-inline-start: 0; inset-block-start: 13px; display: grid; place-items: center; inline-size: 28px; block-size: 28px; border-radius: 50%; background: var(--color-ink); font-size: 13px; font-weight: 600; color: var(--color-mark-gold); }
+.first-steps li::before { content: counter(step); position: absolute; inset-inline-start: 0; inset-block-start: 13px; display: grid; place-items: center; inline-size: 28px; block-size: 28px; border-radius: 50%; background: var(--color-ink-fill); font-size: 13px; font-weight: 600; color: var(--color-mark-gold); }
 
 .panel__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-block-end: 6px; }
 .panel__head .panel__title { margin: 0; }

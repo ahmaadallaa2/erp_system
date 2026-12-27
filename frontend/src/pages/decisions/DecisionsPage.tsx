@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router";
-import { nextSort, type SortState } from "../../components/SortHeader";
+import { nextSort } from "../../components/SortHeader";
 import { TabList, tabPanelId } from "../../components/TabList";
 import { orBlank } from "../../components/ui/badges";
 import { DataTable, type Column } from "../../components/ui/DataTable";
@@ -8,6 +8,7 @@ import { PageShell } from "../../components/ui/PageShell";
 import { SearchBox } from "../../components/ui/SearchBox";
 import { decimalText } from "../../lib/decimal";
 import { dayText } from "../../lib/dates";
+import { useFilter, useSort } from "../../lib/filters";
 import { currencyLabel } from "../../lib/format";
 import { useI18n } from "../../lib/i18n";
 import type { Session } from "../../lib/session";
@@ -23,16 +24,12 @@ const TABS = ["all", "open", "accepted", "edited", "rejected"] as const;
 /** The purchase decisions, open and taken. */
 export function DecisionsPage({ session }: { session: Session }) {
   const { t, lang } = useI18n();
-  const [url, setUrl] = useSearchParams();
+  const [url] = useSearchParams();
   const list = useListState();
-  const tab = TABS.find((x) => x === url.get("tab")) ?? "all";
-  const [sort, setSort] = useState<SortState<string>>({ key: "created_at", dir: "desc" });
+  const [tab, show] = useFilter<(typeof TABS)[number]>("tab", "all", TABS);
+  const [sort, setSort] = useSort("created_at", "desc");
   const params = useMemo(() => ({ status: tab === "all" ? undefined : tab, ordering: (sort.dir === "desc" ? "-" : "") + sort.key }), [tab, sort]);
   const data = usePagedList<DecisionRow>(DECISIONS_PATH, params, list);
-  const show = (id: string) => {
-    list.setPage(1);
-    setUrl(id === "all" ? {} : { tab: id }, { replace: true });
-  };
 
   const [sample, setSample] = useState<DecisionRow[] | null>(null);
   const preview = url.get("preview");
@@ -79,7 +76,7 @@ export function DecisionsPage({ session }: { session: Session }) {
               onClear={() => { list.setQuery(""); show("all"); }}
               empty={{ title: t("dec.empty.title"), body: t("dec.empty.body"), action: add }}
               sort={sort}
-              onSort={(key) => { setSort((s) => nextSort(s, key, "desc")); list.setPage(1); }}
+              onSort={(key) => { setSort((s) => nextSort(s, key, "desc")); }}
             />
           </div>
         </>

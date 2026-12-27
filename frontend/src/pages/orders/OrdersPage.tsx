@@ -1,7 +1,7 @@
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { Link, useSearchParams } from "react-router";
 import { NoAccessPage } from "../../components/NoAccessPage";
-import { nextSort, type SortState } from "../../components/SortHeader";
+import { nextSort } from "../../components/SortHeader";
 import { TabList, tabPanelId } from "../../components/TabList";
 import { orBlank } from "../../components/ui/badges";
 import { DataTable, type Column } from "../../components/ui/DataTable";
@@ -9,6 +9,7 @@ import { PageShell } from "../../components/ui/PageShell";
 import { SearchBox } from "../../components/ui/SearchBox";
 import { can } from "../../lib/access";
 import { decimalText } from "../../lib/decimal";
+import { useFilter, useSort } from "../../lib/filters";
 import { currencyLabel } from "../../lib/format";
 import { useI18n } from "../../lib/i18n";
 import type { Session } from "../../lib/session";
@@ -29,16 +30,11 @@ export function OrdersPage({ session }: { session: Session }) {
 
 function OrderList({ session, kind }: { session: Session; kind: InvoiceKind }) {
   const { t, lang } = useI18n();
-  const [url, setUrl] = useSearchParams();
-  const tab = ORDER_TABS.find((x) => x === url.get("tab")) ?? "all";
-  const list = useListState(url.get("q") ?? "");
-  const [sort, setSort] = useState<SortState<string>>({ key: "date", dir: "desc" });
+  const [tab, pick] = useFilter<(typeof ORDER_TABS)[number]>("tab", "all", ORDER_TABS);
+  const list = useListState();
+  const [sort, setSort] = useSort("date", "desc");
   const params = useMemo(() => ({ kind, state: tab === "all" ? undefined : tab, ordering: (sort.dir === "desc" ? "-" : "") + sort.key }), [kind, tab, sort]);
   const data = usePagedList<OrderRow>(ORDERS_PATH, params, list);
-  const pick = (id: string) => {
-    list.setPage(1);
-    setUrl(id === "all" ? { kind } : { kind, tab: id }, { replace: true });
-  };
   const add = can(session.user, `${kind}.order.create`) && <Link className="btn btn--primary btn--new" to={"/orders/new?kind=" + kind}><PlusIcon />{t("ord.new." + kind)}</Link>;
   const columns: Column<OrderRow>[] = [
     { key: "no", header: t("ord.no"), width: 130, sort: "number", cell: (o) => <Link className="row-link" to={"/orders/" + o.id}><span className="num">{o.number}</span></Link> },
@@ -72,7 +68,7 @@ function OrderList({ session, kind }: { session: Session; kind: InvoiceKind }) {
           onClear={() => { list.setQuery(""); pick("all"); }}
           empty={{ title: t("ord.empty.title." + kind), body: t("ord.empty.body." + kind), action: add || undefined }}
           sort={sort}
-          onSort={(key) => { setSort((s) => nextSort(s, key, "desc")); list.setPage(1); }}
+          onSort={(key) => { setSort((s) => nextSort(s, key, "desc")); }}
         />
       </div>
     </PageShell>

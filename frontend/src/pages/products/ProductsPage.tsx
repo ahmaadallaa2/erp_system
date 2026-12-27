@@ -11,6 +11,7 @@ import { SearchBox } from "../../components/ui/SearchBox";
 import { can } from "../../lib/access";
 import { categoryChoices } from "../../lib/categories";
 import { decimalText } from "../../lib/decimal";
+import { useFilter } from "../../lib/filters";
 import { currencyLabel } from "../../lib/format";
 import { useI18n } from "../../lib/i18n";
 import { refList, type Category } from "../../lib/refData";
@@ -45,10 +46,9 @@ export function ProductsPage({ session }: { session: Session }) {
 
 function ProductsPanel({ session }: { session: Session }) {
   const { t } = useI18n();
-  const [url] = useSearchParams();
-  const list = useListState(url.get("q") ?? "");
-  const [type, setType] = useState("");
-  const [category, setCategory] = useState("");
+  const list = useListState();
+  const [type, setType] = useFilter("type");
+  const [category, setCategory] = useFilter("category");
   const params = useMemo(() => ({ product_type: type || undefined, category: category || undefined }), [type, category]);
   const data = usePagedList<Product>("/inventory/products/", params, list);
   const { data: categories } = useRemote<Category[]>(useCallback(() => refList("categories"), []), []);
@@ -90,8 +90,8 @@ function ProductsPanel({ session }: { session: Session }) {
     <>
       <div className="sales-filters">
         <SearchBox value={list.query} onChange={list.setQuery} label={t("products.search")} />
-        <Select value={type} label={t("inv.type")} options={[{ value: "", label: t("sales.all") }, ...PRODUCT_TYPES.map((x) => ({ value: x, label: t("products.t." + x) }))]} onChange={(x) => { setType(x); list.setPage(1); }} />
-        <Select value={category} label={t("products.category") + ":"} options={[{ value: "", label: t("sales.all") }, ...categoryChoices(categories, category)]} onChange={(x) => { setCategory(x); list.setPage(1); }} />
+        <Select value={type} label={t("inv.type")} options={[{ value: "", label: t("sales.all") }, ...PRODUCT_TYPES.map((x) => ({ value: x, label: t("products.t." + x) }))]} onChange={(x) => { setType(x); }} />
+        <Select value={category} label={t("products.category") + ":"} options={[{ value: "", label: t("sales.all") }, ...categoryChoices(categories, category)]} onChange={(x) => { setCategory(x); }} />
         <span className="sales-filters__end">{add && <ImportLink kind="products" />}{add}</span>
       </div>
       <DataTable

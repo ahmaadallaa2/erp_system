@@ -124,7 +124,7 @@
   block-size: var(--button-height);
   border: 0;
   border-radius: var(--radius-control);
-  background: var(--color-green);
+  background: var(--color-green-fill);
   color: var(--color-text-on-dark);
   font-size: 16px;
   font-weight: 600;

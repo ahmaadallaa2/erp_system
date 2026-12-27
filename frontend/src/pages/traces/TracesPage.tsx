@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { Link } from "react-router";
 import { Select } from "../../components/Select";
 import { orBlank } from "../../components/ui/badges";
@@ -6,6 +6,7 @@ import { DataTable, type Column } from "../../components/ui/DataTable";
 import { DateRange, NO_RANGE } from "../../components/ui/DateRange";
 import { PageShell } from "../../components/ui/PageShell";
 import { momentText } from "../../lib/dates";
+import { useFilter, useRange } from "../../lib/filters";
 import { useI18n } from "../../lib/i18n";
 import type { Session } from "../../lib/session";
 import { useListState, usePagedList } from "../../lib/useList";
@@ -16,8 +17,8 @@ import { OUTCOMES, type TraceRow } from "./trace";
 export function TracesPage({ session }: { session: Session }) {
   const { t, lang } = useI18n();
   const list = useListState();
-  const [outcome, setOutcome] = useState("");
-  const [range, setRange] = useState(NO_RANGE);
+  const [outcome, setOutcome] = useFilter("outcome");
+  const [range, setRange] = useRange();
   const params = useMemo(() => ({ outcome: outcome || undefined, start_date: range.from || undefined, end_date: range.to || undefined }), [outcome, range]);
   const data = usePagedList<TraceRow>("/analytics/traces/", params, list);
 
@@ -34,8 +35,8 @@ export function TracesPage({ session }: { session: Session }) {
     <PageShell session={session} active="traces" title={t("nav.traces")}>
       <p className="sales-intro__sub">{t("tr.sub")}</p>
       <div className="sales-filters">
-        <Select value={outcome} label={t("tr.c.outcome") + ":"} options={[{ value: "", label: t("sales.all") }, ...OUTCOMES.map((x) => ({ value: x, label: t("tr.o." + x) }))]} onChange={(v) => { setOutcome(v); list.setPage(1); }} />
-        <DateRange value={range} onChange={(r) => { setRange(r); list.setPage(1); }} />
+        <Select value={outcome} label={t("tr.c.outcome") + ":"} options={[{ value: "", label: t("sales.all") }, ...OUTCOMES.map((x) => ({ value: x, label: t("tr.o." + x) }))]} onChange={(v) => { setOutcome(v); }} />
+        <DateRange value={range} onChange={(r) => { setRange(r); }} />
       </div>
       <DataTable
         {...data}

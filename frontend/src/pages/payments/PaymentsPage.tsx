@@ -1,15 +1,17 @@
-import { useMemo, useState } from "react";
-import { Link, useSearchParams } from "react-router";
+import { useMemo } from "react";
+import { Link } from "react-router";
 import { StatusBadge } from "../../components/documents/status";
 import { Select } from "../../components/Select";
-import { nextSort, type SortState } from "../../components/SortHeader";
+import { nextSort } from "../../components/SortHeader";
 import { TabList, tabPanelId } from "../../components/TabList";
 import { orBlank } from "../../components/ui/badges";
+import { draftBulk } from "../../components/ui/bulk";
 import { DataTable, type Column } from "../../components/ui/DataTable";
 import { PageShell } from "../../components/ui/PageShell";
 import { SearchBox } from "../../components/ui/SearchBox";
 import { can } from "../../lib/access";
 import { decimalText } from "../../lib/decimal";
+import { useFilter, useSort } from "../../lib/filters";
 import { currencyLabel } from "../../lib/format";
 import { useI18n } from "../../lib/i18n";
 import type { Session } from "../../lib/session";
@@ -23,29 +25,14 @@ const TYPES = ["inbound", "outbound"] as const;
 
 export function PaymentsPage({ session }: { session: Session }) {
   const { t, lang } = useI18n();
-  const [url, setUrl] = useSearchParams();
-  const list = useListState(url.get("q") ?? "");
-  const tab = TABS.find((x) => x === url.get("tab")) ?? "all";
-  // The type is in the address too, because the menu links to receipts and to supplier payments.
-  const type = TYPES.find((x) => x === url.get("type")) ?? "";
-  const [sort, setSort] = useState<SortState<string>>({ key: "date", dir: "desc" });
+  const list = useListState();
+  const [tab, setTab] = useFilter<(typeof TABS)[number]>("tab", "all", TABS);
+  // The menu links to receipts and to supplier payments by the type.
+  const [type, setType] = useFilter<(typeof TYPES)[number] | "">("type", "", TYPES);
+  const [sort, setSort] = useSort("date", "desc");
   const params = useMemo(() => ({ status: tab === "all" ? undefined : tab, payment_type: type || undefined, ordering: (sort.dir === "desc" ? "-" : "") + sort.key }), [tab, type, sort]);
   const data = usePagedList<Payment>("/accounting/payments/", params, list);
   const cur = currencyLabel(t);
-  const show = (next: { tab?: string; type?: string }) => {
-    const params = new URLSearchParams(url);
-    for (const [key, value] of Object.entries(next)) {
-      if (value && value !== "all") params.set(key, value);
-      else params.delete(key);
-    }
-    setUrl(params, { replace: true });
-  };
-  const shown = tab + "/" + type;
-  const [listed, setListed] = useState(shown);
-  if (listed !== shown) {
-    setListed(shown);
-    list.setPage(1);
-  }
 
   const columns: Column<Payment>[] = [
     { key: "no", header: t("pay.no"), width: 140, sort: "number", cell: (p) => <Link className="row-link" to={"/payments/" + p.id}><span className="num">{p.voucher_number}</span></Link> },
@@ -75,11 +62,11 @@ export function PaymentsPage({ session }: { session: Session }) {
         {add}
       </div>
       <div className="sales-tabs">
-        <TabList id="payments" label={t("sales.c.status")} tabs={TABS.map((id) => ({ id, label: t(id === "cancelled" || id === "posted" ? "status.v." + id : "sales.tab." + id) }))} value={tab} onChange={(id) => show({ tab: id })} />
+        <TabList id="payments" label={t("sales.c.status")} tabs={TABS.map((id) => ({ id, label: t(id === "cancelled" || id === "posted" ? "status.v." + id : "sales.tab." + id) }))} value={tab} onChange={setTab} />
       </div>
       <div className="sales-filters">
         <SearchBox value={list.query} onChange={list.setQuery} label={t("pay.search")} />
-        <Select value={type} label={t("inv.type")} options={[{ value: "", label: t("sales.all") }, { value: "inbound", label: t("pay.t.inbound") }, { value: "outbound", label: t("pay.t.outbound") }]} onChange={(x) => show({ type: x })} />
+        <Select value={type} label={t("inv.type")} options={[{ value: "", label: t("sales.all") }, { value: "inbound", label: t("pay.t.inbound") }, { value: "outbound", label: t("pay.t.outbound") }]} onChange={(x) => setType(x as typeof type)} />
       </div>
       <div role="tabpanel" id={tabPanelId("payments")} aria-labelledby={"payments-tab-" + tab}>
         <DataTable
@@ -91,10 +78,11 @@ export function PaymentsPage({ session }: { session: Session }) {
           onPage={list.setPage}
           retry={data.reload}
           filtered={list.query !== "" || type !== "" || tab !== "all"}
-          onClear={() => { list.setQuery(""); setUrl({}, { replace: true }); }}
+          onClear={() => { list.setQuery(""); setTab("all"); setType(""); }}
+          bulk={draftBulk<Payment>(t, "/accounting/payments/", { post: can(session.user, "accounting.payment.post"), remove: can(session.user, "accounting.payment.delete") }, { can: (p) => p.status === "draft", name: (p) => p.voucher_number, order: (p) => p.date + p.voucher_number })}
           empty={{ title: t("pay.empty.title"), body: t("pay.empty.body"), action: add }}
           sort={sort}
-          onSort={(key) => { setSort((s) => nextSort(s, key, key === "date" || key === "amount" ? "desc" : "asc")); list.setPage(1); }}
+          onSort={(key) => { setSort((s) => nextSort(s, key, key === "date" || key === "amount" ? "desc" : "asc")); }}
         />
       </div>
     </PageShell>

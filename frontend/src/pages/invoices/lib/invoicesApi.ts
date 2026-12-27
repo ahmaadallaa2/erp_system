@@ -35,6 +35,14 @@ interface ApiInvoice {
   invoice_date?: string;
   status: InvoiceStatus;
   total_amount: string;
+  net_amount: string;
+  tax_amount: string;
+  amount_paid: string;
+  amount_due: string;
+  due_date: string | null;
+  branch_name: string;
+  warehouse_name: string | null;
+  notes: string | null;
 }
 
 interface ApiSummary {
@@ -103,7 +111,15 @@ const rowOf = (kind: InvoiceKind) => (i: ApiInvoice): Invoice => ({
   date: i[API[kind].date] ?? "",
   partyName: i.customer_name ?? i.supplier_name ?? "",
   status: i.status,
-  total: Number(i.total_amount),
+  total: i.total_amount,
+  net: i.net_amount,
+  vat: i.tax_amount,
+  paid: i.amount_paid,
+  left: i.amount_due,
+  due: i.due_date,
+  branch: i.branch_name,
+  warehouse: i.warehouse_name ?? "",
+  notes: i.notes ?? "",
 });
 
 /** One page of the list. */

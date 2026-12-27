@@ -57,8 +57,6 @@
 
 /* ---------- Dividing profit ---------- */
 
-.chips-row { display: flex; flex-wrap: wrap; gap: 8px; margin-block-end: 18px; }
-.chips-row .chip[aria-pressed="true"] { border-color: var(--color-ink); background: var(--color-ink); color: var(--color-text-on-dark); }
 .split__strip { block-size: 34px; border-radius: 10px; }
 .split ul { margin: 8px 0 0; padding: 0; list-style: none; }
 .split li { display: flex; align-items: center; gap: 12px 20px; min-block-size: 56px; border-block-end: 1px solid var(--color-border-card); font-size: var(--text-md); line-height: 24px; }

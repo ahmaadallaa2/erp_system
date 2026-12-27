@@ -2,13 +2,14 @@ import { useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { usePlaces } from "../../components/documents/usePlaces";
 import { Select } from "../../components/Select";
-import { nextSort, type SortState } from "../../components/SortHeader";
+import { nextSort } from "../../components/SortHeader";
 import { orBlank } from "../../components/ui/badges";
 import { DataTable, type Column } from "../../components/ui/DataTable";
 import { PageShell } from "../../components/ui/PageShell";
 import { SearchBox } from "../../components/ui/SearchBox";
 import { can, seesWholeCompany } from "../../lib/access";
 import { decimalText, toCents } from "../../lib/decimal";
+import { useFilter, useSort } from "../../lib/filters";
 import { currencyLabel } from "../../lib/format";
 import { useI18n } from "../../lib/i18n";
 import type { Session } from "../../lib/session";
@@ -24,18 +25,14 @@ export function EmployeesPage({ session }: { session: Session }) {
   const navigate = useNavigate();
   const places = usePlaces(session, false);
   const whole = seesWholeCompany(session) && places.branches.length > 1;
-  const [state, setState] = useState("working");
-  const [branch, setBranch] = useState("");
+  const [state, setState] = useFilter("state", "working");
+  const [branch, setBranch] = useFilter("branch");
   const [adding, setAdding] = useState(false);
   const list = useListState();
-  const [sort, setSort] = useState<SortState<string>>({ key: "name", dir: "asc" });
+  const [sort, setSort] = useSort("name", "asc");
   const params = useMemo(() => ({ state: state || undefined, branch: branch || undefined, ordering: (sort.dir === "desc" ? "-" : "") + sort.key }), [state, branch, sort]);
   const data = usePagedList<Employee>(at(EMPLOYEES), params, list);
   const cur = currencyLabel(t);
-  const pick = (set: (value: string) => void) => (value: string) => {
-    set(value);
-    list.setPage(1);
-  };
 
   const columns: Column<Employee>[] = [
     { key: "name", header: t("ui.name"), sort: "name", text: (e) => e.name, cell: (e) => <Link className="row-link" to={`${EMPLOYEES}/${e.id}`}><bdi>{e.name}</bdi></Link> },
@@ -58,8 +55,8 @@ export function EmployeesPage({ session }: { session: Session }) {
       </div>
       <div className="sales-filters">
         <SearchBox value={list.query} onChange={list.setQuery} label={t("emp.search")} />
-        <Select value={state} label={t("inv.status")} options={[{ value: "working", label: t("emp.working") }, { value: "left", label: t("emp.gone") }, { value: "", label: t("sales.all") }]} onChange={pick(setState)} />
-        {whole && <Select value={branch} label={t("ui.branch") + ":"} options={[{ value: "", label: t("sales.all") }, ...places.branches.map((b) => ({ value: b.id, label: b.name }))]} onChange={pick(setBranch)} />}
+        <Select value={state} label={t("inv.status")} options={[{ value: "working", label: t("emp.working") }, { value: "left", label: t("emp.gone") }, { value: "", label: t("sales.all") }]} onChange={setState} />
+        {whole && <Select value={branch} label={t("ui.branch") + ":"} options={[{ value: "", label: t("sales.all") }, ...places.branches.map((b) => ({ value: b.id, label: b.name }))]} onChange={setBranch} />}
       </div>
       <DataTable
         {...data}
@@ -70,10 +67,10 @@ export function EmployeesPage({ session }: { session: Session }) {
         onPage={list.setPage}
         retry={data.reload}
         filtered={list.query !== "" || state !== "working" || branch !== ""}
-        onClear={() => { list.setQuery(""); setBranch(""); pick(setState)("working"); }}
+        onClear={() => { list.setQuery(""); setBranch(""); setState("working"); }}
         empty={{ title: t("emp.empty"), body: t("emp.empty.body"), action: add }}
         sort={sort}
-        onSort={(key) => { setSort((s) => nextSort(s, key, key === "monthly_salary" || key === "owes" ? "desc" : "asc")); list.setPage(1); }}
+        onSort={(key) => { setSort((s) => nextSort(s, key, key === "monthly_salary" || key === "owes" ? "desc" : "asc")); }}
       />
       {adding && <EmployeeDialog session={session} employee={null} onDone={(saved) => navigate(`${EMPLOYEES}/${saved.id}`)} onClose={() => setAdding(false)} />}
     </PageShell>

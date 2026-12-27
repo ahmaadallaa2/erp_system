@@ -6,6 +6,7 @@ import { PageShell } from "../../components/ui/PageShell";
 import { SearchBox } from "../../components/ui/SearchBox";
 import { can } from "../../lib/access";
 import { api } from "../../lib/api";
+import { useFilter } from "../../lib/filters";
 import { useI18n } from "../../lib/i18n";
 import { forget, type Account } from "../../lib/refData";
 import type { Session } from "../../lib/session";
@@ -34,7 +35,7 @@ const textOf = (a: ChartRow) => a.code + " " + a.name;
 export function AccountsPage({ session }: { session: Session }) {
   const { t } = useI18n();
   const list = useListState();
-  const [type, setType] = useState("");
+  const [type, setType] = useFilter("type");
   const keep = useCallback((a: ChartRow) => !type || a.account_type === type, [type]);
   const data = useWholeList<ChartRow>(load, textOf, keep, list);
 
@@ -64,7 +65,7 @@ export function AccountsPage({ session }: { session: Session }) {
       </div>
       <div className="sales-filters">
         <SearchBox value={list.query} onChange={list.setQuery} label={t("coa.search")} />
-        <Select value={type} label={t("inv.type")} options={[{ value: "", label: t("sales.all") }, ...TYPES.map((x) => ({ value: x, label: t("coa.t." + x) }))]} onChange={(x) => { setType(x); list.setPage(1); }} />
+        <Select value={type} label={t("inv.type")} options={[{ value: "", label: t("sales.all") }, ...TYPES.map((x) => ({ value: x, label: t("coa.t." + x) }))]} onChange={(x) => { setType(x); }} />
       </div>
       <DataTable
         {...data}

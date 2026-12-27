@@ -1,15 +1,17 @@
-import { useCallback, useMemo, useState } from "react";
-import { Link, useSearchParams } from "react-router";
+import { useCallback, useMemo } from "react";
+import { Link } from "react-router";
 import { StatusBadge } from "../../components/documents/status";
 import { Select } from "../../components/Select";
-import { nextSort, type SortState } from "../../components/SortHeader";
+import { nextSort } from "../../components/SortHeader";
 import { orBlank } from "../../components/ui/badges";
+import { draftBulk } from "../../components/ui/bulk";
 import { DataTable, type Column } from "../../components/ui/DataTable";
 import { DateRange, NO_RANGE } from "../../components/ui/DateRange";
 import { PageShell } from "../../components/ui/PageShell";
 import { SearchBox } from "../../components/ui/SearchBox";
 import { can } from "../../lib/access";
 import { decimalText } from "../../lib/decimal";
+import { useFilter, useRange, useSort } from "../../lib/filters";
 import { currencyLabel } from "../../lib/format";
 import { useI18n } from "../../lib/i18n";
 import { refList, type Account } from "../../lib/refData";
@@ -25,12 +27,11 @@ const STATUSES = ["draft", "posted", "cancelled"] as const;
 /** What the company spends on rent, salaries and the like. */
 export function ExpensesPage({ session }: { session: Session }) {
   const { t, lang } = useI18n();
-  const [url] = useSearchParams();
-  const list = useListState(url.get("q") ?? "");
-  const [status, setStatus] = useState("");
-  const [account, setAccount] = useState("");
-  const [range, setRange] = useState(NO_RANGE);
-  const [sort, setSort] = useState<SortState<string>>({ key: "date", dir: "desc" });
+  const list = useListState();
+  const [status, setStatus] = useFilter("status");
+  const [account, setAccount] = useFilter("account");
+  const [range, setRange] = useRange();
+  const [sort, setSort] = useSort("date", "desc");
   const params = useMemo(
     () => ({ status: status || undefined, account: account || undefined, date_from: range.from || undefined, date_to: range.to || undefined, ordering: (sort.dir === "desc" ? "-" : "") + sort.key }),
     [status, account, range, sort]
@@ -39,10 +40,6 @@ export function ExpensesPage({ session }: { session: Session }) {
   const { data: accounts } = useRemote<Account[]>(useCallback(() => (can(session.user, "accounting.account.view") ? refList("accounts") : Promise.resolve([])), [session]), []);
   const kinds = accounts.filter((a) => a.account_type === "expense");
   const cur = currencyLabel(t);
-  const pick = (set: (value: string) => void) => (value: string) => {
-    set(value);
-    list.setPage(1);
-  };
   const all = { value: "", label: t("sales.all") };
 
   const columns: Column<Expense>[] = [
@@ -67,9 +64,9 @@ export function ExpensesPage({ session }: { session: Session }) {
       </div>
       <div className="sales-filters">
         <SearchBox value={list.query} onChange={list.setQuery} label={t("exp.search")} />
-        <Select value={status} label={t("inv.status")} options={[all, ...STATUSES.map((x) => ({ value: x, label: t(x === "draft" ? "sales.tab.draft" : "status.v." + x) }))]} onChange={pick(setStatus)} />
-        {kinds.length > 1 && <Select value={account} label={t("exp.account") + ":"} options={[all, ...kinds.map((a) => ({ value: a.id, label: a.name }))]} onChange={pick(setAccount)} />}
-        <DateRange value={range} onChange={(r) => { setRange(r); list.setPage(1); }} />
+        <Select value={status} label={t("inv.status")} options={[all, ...STATUSES.map((x) => ({ value: x, label: t(x === "draft" ? "sales.tab.draft" : "status.v." + x) }))]} onChange={setStatus} />
+        {kinds.length > 1 && <Select value={account} label={t("exp.account") + ":"} options={[all, ...kinds.map((a) => ({ value: a.id, label: a.name }))]} onChange={setAccount} />}
+        <DateRange value={range} onChange={(r) => { setRange(r); }} />
       </div>
       <DataTable
         {...data}
@@ -81,9 +78,10 @@ export function ExpensesPage({ session }: { session: Session }) {
         retry={data.reload}
         filtered={list.query !== "" || status !== "" || account !== "" || range.from !== "" || range.to !== ""}
         onClear={() => { list.setQuery(""); setStatus(""); setAccount(""); setRange(NO_RANGE); }}
+        bulk={draftBulk<Expense>(t, EXPENSES_PATH, { post: can(session.user, "accounting.expense.post"), remove: can(session.user, "accounting.expense.delete") }, { can: (e) => e.status === "draft", name: (e) => e.number, amount: (e) => e.amount, order: (e) => e.date + e.number })}
         empty={{ title: t("exp.empty.title"), body: t("exp.empty.body"), action: add }}
         sort={sort}
-        onSort={(key) => { setSort((s) => nextSort(s, key, key === "date" || key === "amount" ? "desc" : "asc")); list.setPage(1); }}
+        onSort={(key) => { setSort((s) => nextSort(s, key, key === "date" || key === "amount" ? "desc" : "asc")); }}
       />
     </PageShell>
   );

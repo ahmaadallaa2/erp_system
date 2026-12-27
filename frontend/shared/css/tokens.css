@@ -6,6 +6,9 @@
   /* Brand */
   --color-ink: #0b1829;            /* brand panel, headings */
   --color-green: #116a43;          /* primary button, focus, status dot */
+  --color-green-fill: #116a43;     /* green with white on it: a button, a chosen option */
+  --color-green-hover: #0e5a39;
+  --color-ink-fill: #0b1829;       /* ink on the sheet: a tooltip, a chosen chip */
   --color-gold: #c8a45d;           /* headline accent on dark */
   --color-orange: #d97706;         /* pill dot */
   --color-mark-green: #3fb68b;     /* the green stroke of the mark (shared/assets/wethaq-mark.svg) */
@@ -13,7 +16,8 @@
 
   /* Surfaces */
   --color-page: #ffffff;           /* the sheet every page is written on; the frame around it is ink */
-  --color-white: #ffffff;
+  --color-surface: #ffffff;        /* what lies on the sheet: fields, menus, dialogs */
+  --color-white: #ffffff;          /* white itself, on ink and on a filled button */
 
   /* Text */
   --color-text: #0b1829;
@@ -29,6 +33,8 @@
   --color-danger-on-dark: #ff9d92;         /* error text and borders on ink */
   --color-focus-ring: rgba(17, 106, 67, 0.18);
   --color-danger: #b42318;
+  --color-danger-fill: #b42318;
+  --color-warning: #9a5b00;                /* 5.4:1 on white */
 
   /* Type */
   --font-latin: "IBM Plex Sans", system-ui, sans-serif;
@@ -94,4 +100,53 @@
   --frame: 10px;                     /* the ink around the sheet */
   --sidebar-width: 252px;
   --topbar-height: 72px;
+}
+
+/*
+ * The dark theme (lib/theme.ts puts data-theme on <html>). The ink frame stays; the sheet becomes a lighter ink, and what
+ * lies on it is lighter again. Text and links are measured on --color-page: 4.5:1 or more, and 3:1 for the edge of a
+ * field. Paper is always white, so a print never sees these.
+ */
+@media screen {
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --color-page: #13213a;
+    --color-surface: #1a2b47;
+    --color-surface-muted: #1d2f4c;
+    --color-skeleton: #283c5c;
+    --color-row-hover: #182843;
+    --color-text: #e8eef5;
+    --color-text-muted: #a3b4c8;
+    --color-border-control: #6b80a0;
+    --color-border-card: #2b3f5e;
+
+    --color-green: #5fd0a2;
+    --color-green-fill: #177a4e;
+    --color-green-hover: #1b8a59;
+    --color-ink-fill: #35507a;
+    --color-focus-ring: rgba(95, 208, 162, 0.24);
+    --color-danger: #ff9d92;
+    --color-danger-fill: #b93226;
+    --color-warning: #e3b25a;
+
+    --color-navy-mid: #9db7d6;
+    --color-navy-soft: #5f7899;
+    --color-navy-chart: #88a6cb;
+    --color-green-mid: #4f9d77;
+    --color-slate: #9fb0c4;
+    --color-slate-soft: #45597a;
+    --color-area: rgba(95, 208, 162, 0.16);
+
+    --color-success-soft-bg: #17382f;
+    --color-success-soft-border: #2f6f56;
+    --color-danger-soft-bg: #40242c;
+    --color-mint-bg: #1c3b38;
+    --color-mint-strong: #23504a;
+    --color-info-soft-bg: #21395c;
+
+    --shadow-card: 0 2px 12px rgba(0, 0, 0, 0.25);
+    --shadow-pop: 0 1px 2px rgba(0, 0, 0, 0.4), 0 18px 44px -8px rgba(0, 0, 0, 0.6);
+  }
+  /* Icons that are files keep their hue and turn light. The button that sends a question has its own colours. */
+  :root[data-theme="dark"] img:is([width="14"], [width="16"], [width="18"], [width="20"], [width="22"]):not(.ask-box__arrow) { filter: invert(1) hue-rotate(180deg); }
 }

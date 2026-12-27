@@ -40,7 +40,7 @@
 /* The likely range on a line from 0. All options look the same: the page does not say which is best. */
 .range { position: relative; display: block; inline-size: 180px; max-inline-size: 100%; block-size: 8px; margin-block: 6px 4px; border-radius: 4px; background: var(--color-surface-muted); }
 .range__span { position: absolute; inset-block: 0; min-inline-size: 4px; border-radius: 4px; background: color-mix(in srgb, var(--color-mark-green) 55%, transparent); }
-.range__at { position: absolute; inset-block: -3px; inline-size: 4px; margin-inline-start: -2px; border-radius: 2px; background: var(--color-green); }
+.range__at { position: absolute; inset-block: -3px; inline-size: 4px; margin-inline-start: -2px; border-radius: 2px; background: var(--color-green-fill); }
 .range__at--actual { background: var(--color-gold); }
 .compare .est { display: flex; }
 
