@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useI18n } from "../../../lib/i18n";
+import { decimalText } from "../../../lib/decimal";
 import { moneyText, currencyLabel } from "../../../lib/format";
 import { isoDateText, type Invoice } from "../lib/data";
 import type { InvoiceLine } from "../lib/lines";
@@ -148,7 +149,7 @@ export function PostDialog({ invoice, loadLines, busy, error, onConfirm, onCance
           <dl className="post-dialog__summary">
             <div><dt>{t(`${ns}.c.customer`)}</dt><dd><bdi>{party}</bdi></dd></div>
             <div><dt>{t("sales.c.date")}</dt><dd>{isoDateText(invoice.date, lang)}</dd></div>
-            <div><dt>{t("sales.c.total")}</dt><dd><span className="num">{moneyText(invoice.total)}</span> {cur}</dd></div>
+            <div><dt>{t("sales.c.total")}</dt><dd><span className="num">{decimalText(invoice.total)}</span> {cur}</dd></div>
           </dl>
           {linesBlock}
           <p id="post-dialog-body" className="post-dialog__body">{t(`${ns}.dlg.body`)} {t("sales.dlg.final")}</p>

@@ -154,7 +154,7 @@
 .user-card__out:focus-visible { outline-color: var(--color-white); outline-offset: -2px; }
 [dir="rtl"] .user-card__out svg { transform: scaleX(-1); }
 
-.avatar { flex: none; display: grid; place-items: center; inline-size: 36px; block-size: 36px; border-radius: 50%; background: var(--color-green); font-size: var(--text-sm); font-weight: 600; color: var(--color-text-on-dark); }
+.avatar { flex: none; display: grid; place-items: center; inline-size: 36px; block-size: 36px; border-radius: 50%; background: var(--color-green-fill); font-size: var(--text-sm); font-weight: 600; color: var(--color-text-on-dark); }
 
 /* ---------- Main + topbar ---------- */
 
@@ -182,13 +182,13 @@
   padding: 4px 13px;
   border: 1px solid var(--color-border-card);
   border-radius: var(--radius-pill);
-  background: var(--color-white);
+  background: var(--color-surface);
   font-size: var(--text-xs);
   line-height: 16px;
   color: var(--color-text-muted);
   white-space: nowrap;
 }
-.dot { inline-size: 8px; block-size: 8px; border-radius: 50%; background: var(--color-green); } /* "sample data", not a live-status green */
+.dot { inline-size: 8px; block-size: 8px; border-radius: 50%; background: var(--color-green-fill); } /* "sample data", not a live-status green */
 
 /* Select field: label inside the box, native select without its own chrome, green chevron. */
 .field {
@@ -200,8 +200,8 @@
   padding-inline: 12px 36px;
   border: 1px solid var(--color-border-card);
   border-radius: var(--radius-control);
-  background: var(--color-white);
-  color: var(--color-ink);
+  background: var(--color-surface);
+  color: var(--color-text);
   cursor: pointer;
 }
 .field:hover { border-color: var(--color-green); }
@@ -215,7 +215,7 @@
   padding: 0;
   border: 0;
   background: transparent;
-  color: var(--color-ink);
+  color: var(--color-text);
   font-size: var(--text-sm);
   font-weight: 700;
   text-align: start;
@@ -237,17 +237,17 @@
   list-style: none;
   border: 1px solid var(--color-border-card);
   border-radius: var(--radius-control);
-  background: var(--color-white);
+  background: var(--color-surface);
   box-shadow: 0 12px 28px rgba(11, 24, 41, 0.14);
 }
 .field__menu[hidden] { display: none; }
-.field__opt { padding: 9px 12px; border-radius: var(--radius-small); font-size: var(--text-sm); color: var(--color-ink); cursor: pointer; white-space: nowrap; }
+.field__opt { padding: 9px 12px; border-radius: var(--radius-small); font-size: var(--text-sm); color: var(--color-text); cursor: pointer; white-space: nowrap; }
 .field__opt:hover { background: var(--color-mint-bg); }
 /* Keyboard focus needs a real indicator: the mint tint alone is about 1.1:1 against the white list. */
 .field__opt:focus-visible { background: var(--color-mint-bg); outline: 2px solid var(--color-green); outline-offset: -2px; }
-.field__opt[aria-selected="true"] { background: var(--color-green); color: var(--color-text-on-dark); font-weight: 700; }
+.field__opt[aria-selected="true"] { background: var(--color-green-fill); color: var(--color-text-on-dark); font-weight: 700; }
 /* The selected option is already green, so its ring sits outside it, in the ink colour. */
-.field__opt[aria-selected="true"]:focus-visible { outline: 2px solid var(--color-ink); outline-offset: 2px; }
+.field__opt[aria-selected="true"]:focus-visible { outline: 2px solid var(--color-text); outline-offset: 2px; }
 .field__chev { position: absolute; inset-inline-end: 12px; color: var(--color-green); pointer-events: none; }
 
 .content {
@@ -264,7 +264,7 @@
 /* ---------- Shared card chrome ---------- */
 
 .card {
-  background: var(--color-white);
+  background: var(--color-page);
   padding: 20px;
   min-inline-size: 0;
   scroll-margin-block-start: 96px;
@@ -313,14 +313,14 @@
 }
 
 /* ---------- Tags and chips ---------- */
-.tag { display: inline-flex; align-items: center; padding: 3px 12px; border: 1px solid var(--color-border-card); border-radius: var(--radius-pill); background: var(--color-surface-muted); font-weight: 600; color: var(--color-ink); }
+.tag { display: inline-flex; align-items: center; padding: 3px 12px; border: 1px solid var(--color-border-card); border-radius: var(--radius-pill); background: var(--color-surface-muted); font-weight: 600; color: var(--color-text); }
 
 .chip {
   padding: 5px 14px;
   border: 1px solid var(--color-border-card);
   border-radius: var(--radius-pill);
-  background: var(--color-white);
-  color: var(--color-ink);
+  background: var(--color-surface);
+  color: var(--color-text);
   font-size: var(--text-xs);
   font-weight: 500;
 }
@@ -339,7 +339,7 @@
   padding-inline: 14px;
   border: 1px solid var(--color-border-control);
   border-radius: var(--radius-small);
-  background: var(--color-white);
+  background: var(--color-surface);
   font-size: var(--text-sm);
 }
 .ask__form input::placeholder { color: var(--color-text-muted); opacity: 1; }
@@ -352,7 +352,7 @@
   place-items: center;
   border: 0;
   border-radius: var(--radius-small);
-  background: var(--color-green);
+  background: var(--color-green-fill);
   color: var(--color-text-on-dark);
 }
 .ask__button:hover { filter: brightness(1.08); }
@@ -409,11 +409,11 @@ td.td-name { max-inline-size: 220px; overflow: hidden; text-overflow: ellipsis; 
 td.td-amount { font-weight: 700; white-space: nowrap; }
 .td-empty { padding: 40px 12px; text-align: center; color: var(--color-text-muted); }
 
-.badge { display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px; border: 1px solid var(--color-border-card); border-radius: var(--radius-pill); background: var(--color-white); font-size: 12px; font-weight: 500; color: var(--color-text-muted); white-space: nowrap; }
+.badge { display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px; border: 1px solid var(--color-border-card); border-radius: var(--radius-pill); background: var(--color-surface); font-size: 12px; font-weight: 500; color: var(--color-text-muted); white-space: nowrap; }
 .badge::before { content: ""; inline-size: 6px; block-size: 6px; border-radius: 50%; background: currentColor; }
 /* Status carries the color; the type badge stays neutral so the two columns never read alike. */
 .badge--paid { background: var(--color-success-soft-bg); border-color: var(--color-success-soft-border); color: var(--color-green); }
-.badge--sale { background: var(--color-surface-muted); color: var(--color-ink); }
+.badge--sale { background: var(--color-surface-muted); color: var(--color-text); }
 .badge--purchase { border-color: var(--color-navy-mid); color: var(--color-navy-mid); }
 .badge--overdue { border-color: var(--color-danger); color: var(--color-danger); }
 .badge--draft { border-style: dashed; border-color: var(--color-navy-mid); }
@@ -448,4 +448,4 @@ td.td-amount { font-weight: 700; white-space: nowrap; }
 html, .field__menu, .table-wrap { scrollbar-width: thin; scrollbar-color: var(--color-border-control) transparent; }
 .nav { scrollbar-width: thin; scrollbar-color: var(--color-border-on-dark) transparent; }
 .nav:hover { scrollbar-color: var(--color-sidebar-text-muted) transparent; }
-::selection { background: var(--color-success-soft-border); color: var(--color-ink); }
+::selection { background: var(--color-success-soft-border); color: var(--color-text); }

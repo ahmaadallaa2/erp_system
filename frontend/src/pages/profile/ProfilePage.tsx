@@ -8,6 +8,7 @@ import { api } from "../../lib/api";
 import { loadContext, NO_CONTEXT, type Context } from "../../lib/context";
 import { useI18n } from "../../lib/i18n";
 import { updateSession, type Session, type SessionUser } from "../../lib/session";
+import { setTheme, THEMES, useTheme } from "../../lib/theme";
 import { useRemote } from "../../lib/useRemote";
 
 /** The signed-in user: who they are here, their name and phone, and their password. */
@@ -37,8 +38,25 @@ export function ProfilePage({ session }: { session: Session }) {
         <p className="fld__hint detail__notes">{t("profile.changes")}</p>
       </div>
       <DetailsForm user={user} />
+      <ThemeChoice />
       <PasswordForm />
     </PageShell>
+  );
+}
+
+function ThemeChoice() {
+  const { t } = useI18n();
+  const { theme } = useTheme();
+  return (
+    <fieldset className="panel theme-choice">
+      <legend className="panel__title">{t("theme.title")}</legend>
+      <div className="chips-row">
+        {THEMES.map((x) => (
+          <label key={x} className="chip"><input className="sr-only" type="radio" name="theme" checked={theme === x} onChange={() => setTheme(x)} />{t("theme." + x)}</label>
+        ))}
+      </div>
+      <p className="fld__hint">{t("theme.hint")}</p>
+    </fieldset>
   );
 }
 

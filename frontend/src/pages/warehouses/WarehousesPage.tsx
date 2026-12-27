@@ -11,6 +11,7 @@ import { SearchBox } from "../../components/ui/SearchBox";
 import { useToast } from "../../components/ui/Toast";
 import { can, seesWholeCompany } from "../../lib/access";
 import { api } from "../../lib/api";
+import { useFilter } from "../../lib/filters";
 import { useI18n } from "../../lib/i18n";
 import { forget, refList, type Branch, type Warehouse } from "../../lib/refData";
 import type { Session } from "../../lib/session";
@@ -24,7 +25,7 @@ const textOf = (w: Warehouse) => w.name + " " + w.code;
 export function WarehousesPage({ session }: { session: Session }) {
   const { t } = useI18n();
   const list = useListState();
-  const [branch, setBranch] = useState("");
+  const [branch, setBranch] = useFilter("branch");
   const keep = useCallback((w: Warehouse) => !branch || w.branch === branch, [branch]);
   const data = useWholeList<Warehouse>(useCallback(() => api.get<Warehouse[]>("/inventory/warehouses/"), []), textOf, keep, list);
   const { data: branches } = useRemote<Branch[]>(useCallback(() => refList("branches"), []), []);
@@ -62,7 +63,7 @@ export function WarehousesPage({ session }: { session: Session }) {
       </div>
       <div className="sales-filters">
         <SearchBox value={list.query} onChange={list.setQuery} label={t("warehouses.search")} />
-        {branches.length > 1 && <Select value={branch} label={t("ui.branch") + ":"} options={[{ value: "", label: t("sales.all") }, ...branches.map((b) => ({ value: b.id, label: b.name }))]} onChange={(b) => { setBranch(b); list.setPage(1); }} />}
+        {branches.length > 1 && <Select value={branch} label={t("ui.branch") + ":"} options={[{ value: "", label: t("sales.all") }, ...branches.map((b) => ({ value: b.id, label: b.name }))]} onChange={(b) => { setBranch(b); }} />}
       </div>
       <DataTable
         {...data}

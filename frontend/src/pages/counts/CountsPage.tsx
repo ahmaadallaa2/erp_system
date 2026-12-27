@@ -3,7 +3,7 @@ import { Link, useNavigate } from "react-router";
 import { StatusBadge } from "../../components/documents/status";
 import { usePlaces } from "../../components/documents/usePlaces";
 import { Select } from "../../components/Select";
-import { nextSort, type SortState } from "../../components/SortHeader";
+import { nextSort } from "../../components/SortHeader";
 import { orBlank } from "../../components/ui/badges";
 import { DataTable, type Column } from "../../components/ui/DataTable";
 import { SelectField, TextAreaField, TextField, useForm, type Errors } from "../../components/ui/form";
@@ -13,6 +13,7 @@ import { SearchBox } from "../../components/ui/SearchBox";
 import { can } from "../../lib/access";
 import { api } from "../../lib/api";
 import { categoryChoices } from "../../lib/categories";
+import { useFilter, useSort } from "../../lib/filters";
 import { useI18n } from "../../lib/i18n";
 import { refList, type Category } from "../../lib/refData";
 import type { Session } from "../../lib/session";
@@ -26,9 +27,9 @@ import { COUNTS, COUNTS_PATH, type CountRow, type StockCount } from "./count";
 export function CountsPage({ session }: { session: Session }) {
   const { t, lang } = useI18n();
   const list = useListState();
-  const [status, setStatus] = useState("");
+  const [status, setStatus] = useFilter("status");
   const [adding, setAdding] = useState(false);
-  const [sort, setSort] = useState<SortState<string>>({ key: "date", dir: "desc" });
+  const [sort, setSort] = useSort("date", "desc");
   const params = useMemo(() => ({ status: status || undefined, ordering: (sort.dir === "desc" ? "-" : "") + sort.key }), [status, sort]);
   const data = usePagedList<CountRow>(COUNTS_PATH, params, list);
 
@@ -50,7 +51,7 @@ export function CountsPage({ session }: { session: Session }) {
       </div>
       <div className="sales-filters">
         <SearchBox value={list.query} onChange={list.setQuery} label={t("cnt.search")} />
-        <Select value={status} label={t("inv.status")} options={[{ value: "", label: t("sales.all") }, { value: "draft", label: t("sales.tab.draft") }, { value: "posted", label: t("status.v.posted") }]} onChange={(x) => { setStatus(x); list.setPage(1); }} />
+        <Select value={status} label={t("inv.status")} options={[{ value: "", label: t("sales.all") }, { value: "draft", label: t("sales.tab.draft") }, { value: "posted", label: t("status.v.posted") }]} onChange={(x) => { setStatus(x); }} />
       </div>
       <DataTable
         {...data}
@@ -64,7 +65,7 @@ export function CountsPage({ session }: { session: Session }) {
         onClear={() => { list.setQuery(""); setStatus(""); }}
         empty={{ title: t("cnt.empty.title"), body: t("cnt.empty.body"), action: add }}
         sort={sort}
-        onSort={(key) => { setSort((s) => nextSort(s, key, "desc")); list.setPage(1); }}
+        onSort={(key) => { setSort((s) => nextSort(s, key, "desc")); }}
       />
       {adding && <NewCount session={session} onClose={() => setAdding(false)} />}
     </PageShell>

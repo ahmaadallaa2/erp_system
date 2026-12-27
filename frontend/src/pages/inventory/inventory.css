@@ -22,18 +22,8 @@
 }
 .inv-kpis__note { margin-block-start: 6px; }
 
-/* ---------- Tables (Figma column widths, measured inside the 1094px table) ---------- */
+/* ---------- Tables of the financial reports ---------- */
 
-.inv-table .col-code { inline-size: 110px; }
-.inv-table .col-branch { inline-size: 170px; }
-.inv-table .col-stock { inline-size: 140px; }
-.inv-table .col-qty { inline-size: 150px; }
-.inv-table .col-value { inline-size: 174px; } /* 150 + 24 end padding */
-.inv-table .col-move { inline-size: 190px; } /* 22 start padding + 168 */
-.inv-table .col-mdate { inline-size: 150px; }
-.inv-table .col-type { inline-size: 150px; }
-.inv-table .col-items { inline-size: 120px; }
-.inv-table .col-ref { inline-size: 184px; } /* 160 + 24 end padding */
 .inv-table .cell-end { padding-inline-end: 24px; }
 .inv-table .cell-item { font-weight: 500; }
 .inv-table .cell-muted { color: var(--color-text-muted); }
@@ -43,8 +33,8 @@
 
 .stock--in { background: var(--color-mint-strong); color: var(--color-green); }
 /* Figma status/warning #9a5b00: 5.4:1 on white, so the "Low" label stays readable. */
-.stock--low { border-color: #9a5b00; color: #9a5b00; font-weight: 500; }
-.stock--out { background: #fdecea; color: #b42318; } /* 5.7:1 */
+.stock--low { border-color: var(--color-warning); color: var(--color-warning); font-weight: 500; }
+.stock--out { background: var(--color-danger-soft-bg); color: var(--color-danger); } /* 5.7:1 */
 .move-type { border-color: var(--color-border-control); border-radius: 12px; color: var(--color-text-muted); font-weight: 500; }
 
 /* ---------- General ledger groups (accounting page) ---------- */

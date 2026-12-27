@@ -1,14 +1,16 @@
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { Link, useSearchParams } from "react-router";
 import { StatusBadge } from "../../components/documents/status";
 import { NoAccessPage } from "../../components/NoAccessPage";
 import { Select } from "../../components/Select";
-import { nextSort, type SortState } from "../../components/SortHeader";
+import { nextSort } from "../../components/SortHeader";
+import { draftBulk } from "../../components/ui/bulk";
 import { DataTable, type Column } from "../../components/ui/DataTable";
 import { PageShell } from "../../components/ui/PageShell";
 import { SearchBox } from "../../components/ui/SearchBox";
 import { can } from "../../lib/access";
 import { decimalText } from "../../lib/decimal";
+import { useFilter, useSort } from "../../lib/filters";
 import { currencyLabel } from "../../lib/format";
 import { useI18n } from "../../lib/i18n";
 import type { Session } from "../../lib/session";
@@ -22,14 +24,14 @@ export function ReturnsPage({ session }: { session: Session }) {
   const [url] = useSearchParams();
   const kind: InvoiceKind = url.get("kind") === "purchases" ? "purchases" : "sales";
   if (!can(session.user, `${kind}.return.view`)) return <NoAccessPage session={session} active="returns" />;
-  return <ReturnList key={kind} session={session} kind={kind} query={url.get("q") ?? ""} />;
+  return <ReturnList key={kind} session={session} kind={kind} />;
 }
 
-function ReturnList({ session, kind, query }: { session: Session; kind: InvoiceKind; query: string }) {
+function ReturnList({ session, kind }: { session: Session; kind: InvoiceKind }) {
   const { t, lang } = useI18n();
-  const list = useListState(query);
-  const [status, setStatus] = useState("");
-  const [sort, setSort] = useState<SortState<string>>({ key: "date", dir: "desc" });
+  const list = useListState();
+  const [status, setStatus] = useFilter("status");
+  const [sort, setSort] = useSort("date", "desc");
   const params = useMemo(() => ({ kind, status: status || undefined, ordering: (sort.dir === "desc" ? "-" : "") + sort.key }), [kind, status, sort]);
   const data = usePagedList<ReturnRow>(RETURNS_PATH, params, list);
   const columns: Column<ReturnRow>[] = [
@@ -46,7 +48,7 @@ function ReturnList({ session, kind, query }: { session: Session; kind: InvoiceK
       <p className="sales-intro__sub">{t("ret.sub")}</p>
       <div className="sales-filters">
         <SearchBox value={list.query} onChange={list.setQuery} label={t("ret.search")} />
-        <Select value={status} label={t("inv.status")} options={[{ value: "", label: t("sales.all") }, { value: "draft", label: t("sales.tab.draft") }, { value: "posted", label: t("status.v.posted") }]} onChange={(x) => { setStatus(x); list.setPage(1); }} />
+        <Select value={status} label={t("inv.status")} options={[{ value: "", label: t("sales.all") }, { value: "draft", label: t("sales.tab.draft") }, { value: "posted", label: t("status.v.posted") }]} onChange={(x) => { setStatus(x); }} />
       </div>
       <DataTable
         {...data}
@@ -58,9 +60,10 @@ function ReturnList({ session, kind, query }: { session: Session; kind: InvoiceK
         retry={data.reload}
         filtered={list.query !== "" || status !== ""}
         onClear={() => { list.setQuery(""); setStatus(""); }}
+        bulk={draftBulk<ReturnRow>(t, RETURNS_PATH, { post: can(session.user, `${kind}.return.post`), remove: can(session.user, `${kind}.return.create`) }, { can: (r) => r.status === "draft", name: (r) => r.number, amount: (r) => r.total_amount, order: (r) => r.date + r.number })}
         empty={{ title: t("ret.empty.title"), body: t("ret.empty.body") }}
         sort={sort}
-        onSort={(key) => { setSort((s) => nextSort(s, key, "desc")); list.setPage(1); }}
+        onSort={(key) => { setSort((s) => nextSort(s, key, "desc")); }}
       />
     </PageShell>
   );

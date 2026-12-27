@@ -27,7 +27,7 @@ interface Props {
   /** What the figures are about, the period first: it is in the name of the file too. */
   about?: string[];
   /** Reads all rows, not only those on the page. */
-  load: () => Promise<Table>;
+  load: (what: "excel" | "print") => Promise<Table>;
   /** False for a page with a printed form of its own. */
   prints?: boolean;
 }
@@ -49,7 +49,7 @@ export function TableTools({ title, about = [], load, prints = true }: Props) {
     if (busy) return;
     setBusy(what);
     try {
-      const [table, company] = await Promise.all([load(), companyName()]);
+      const [table, company] = await Promise.all([load(what), companyName()]);
       if (what === "print") setPaper({ company, table });
       else {
         const { workbook } = await import("../../lib/xlsx");

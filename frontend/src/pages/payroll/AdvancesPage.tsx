@@ -1,13 +1,14 @@
 import { useMemo, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router";
 import { Select } from "../../components/Select";
-import { nextSort, type SortState } from "../../components/SortHeader";
+import { nextSort } from "../../components/SortHeader";
 import { orBlank } from "../../components/ui/badges";
 import { DataTable, type Column } from "../../components/ui/DataTable";
 import { PageShell } from "../../components/ui/PageShell";
 import { SearchBox } from "../../components/ui/SearchBox";
 import { can } from "../../lib/access";
 import { decimalText, toCents } from "../../lib/decimal";
+import { useFilter, useSort } from "../../lib/filters";
 import { currencyLabel } from "../../lib/format";
 import { useI18n } from "../../lib/i18n";
 import type { Session } from "../../lib/session";
@@ -26,21 +27,17 @@ const STATES = ["requested", "approved", "open", "rejected", "cancelled"];
 export function AdvancesPage({ session }: { session: Session }) {
   const { t, lang } = useI18n();
   const navigate = useNavigate();
-  const [url, setUrl] = useSearchParams();
-  const status = url.get("status") ?? "";
+  const [url] = useSearchParams();
+  const [status, pick] = useFilter("status");
   const [asking, setAsking] = useState(url.has("new"));
   const list = useListState();
-  const [sort, setSort] = useState<SortState<string>>({ key: "date", dir: "desc" });
+  const [sort, setSort] = useSort("date", "desc");
   const params = useMemo(
     () => ({ status: status === "open" ? undefined : status || undefined, open: status === "open" ? "true" : undefined, ordering: (sort.dir === "desc" ? "-" : "") + sort.key }),
     [status, sort]
   );
   const data = usePagedList<Advance>(at(ADVANCES), params, list);
   const cur = currencyLabel(t);
-  const pick = (value: string) => {
-    setUrl(value ? { status: value } : {}, { replace: true });
-    list.setPage(1);
-  };
 
   const columns: Column<Advance>[] = [
     { key: "no", header: t("own.no"), width: 130, sort: "number", cell: (a) => <Link className="row-link" to={`${ADVANCES}/${a.id}`}><span className="num">{a.number}</span></Link> },
@@ -75,7 +72,7 @@ export function AdvancesPage({ session }: { session: Session }) {
         onClear={() => { list.setQuery(""); pick(""); }}
         empty={{ title: t("adv.empty"), body: t("adv.empty.body"), action: add }}
         sort={sort}
-        onSort={(key) => { setSort((s) => nextSort(s, key, key === "employee" ? "asc" : "desc")); list.setPage(1); }}
+        onSort={(key) => { setSort((s) => nextSort(s, key, key === "employee" ? "asc" : "desc")); }}
       />
       {asking && <AdvanceDialog onDone={(a) => navigate(`${ADVANCES}/${a.id}`)} onClose={() => setAsking(false)} />}
     </PageShell>

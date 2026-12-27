@@ -1,5 +1,5 @@
 /* The quick search. Its button is styled in page-topbar.css, because the code of this comes later. */
-.palette { inline-size: min(640px, calc(100vw - 32px)); max-block-size: min(620px, calc(100dvh - 120px)); margin: 96px auto auto; padding: 0; border: 0; border-radius: var(--radius-card); background: var(--color-white); color: var(--color-text); box-shadow: var(--shadow-pop); overflow: hidden; }
+.palette { inline-size: min(640px, calc(100vw - 32px)); max-block-size: min(620px, calc(100dvh - 120px)); margin: 96px auto auto; padding: 0; border: 0; border-radius: var(--radius-card); background: var(--color-surface); color: var(--color-text); box-shadow: var(--shadow-pop); overflow: hidden; }
 .palette[open] { display: flex; animation: palette-in 0.28s var(--ease-out); }
 .palette::backdrop { background: rgba(11, 24, 41, 0.5); backdrop-filter: blur(4px); animation: palette-fade 0.2s; }
 @keyframes palette-in { from { opacity: 0; transform: translateY(-12px) scale(0.98); } }
@@ -16,7 +16,7 @@
 .palette__group { margin: 0; padding: 12px 12px 6px; font-size: 12px; line-height: 18px; color: var(--color-text-muted); }
 .palette__line { display: flex; align-items: center; gap: 12px; min-block-size: 44px; padding-inline: 12px; border-radius: 10px; font-size: var(--text-md); color: var(--color-text); cursor: pointer; }
 .palette__line svg { flex: none; color: var(--color-text-muted); }
-.palette__line[aria-selected="true"] { background: var(--color-ink); color: var(--color-text-on-dark); }
+.palette__line[aria-selected="true"] { background: var(--color-ink-fill); color: var(--color-text-on-dark); }
 .palette__line[aria-selected="true"] :is(svg, .palette__hint) { color: var(--color-text-on-dark-muted); }
 .palette__name { flex: 1; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* A name keeps its own direction and still starts where the line starts. */

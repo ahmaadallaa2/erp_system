@@ -5,6 +5,7 @@ import { DataTable, type Column } from "../../components/ui/DataTable";
 import { DeleteDialog } from "../../components/ui/DeleteDialog";
 import { RowActions } from "../../components/ui/RowActions";
 import { SearchBox } from "../../components/ui/SearchBox";
+import { useFilter } from "../../lib/filters";
 import { useI18n } from "../../lib/i18n";
 import type { Session } from "../../lib/session";
 import { useListState, useWholeList } from "../../lib/useList";
@@ -17,8 +18,8 @@ const textOf = (u: AppUser) => [u.full_name, u.email, u.job_title, u.phone].join
 export function UsersPanel({ session }: { session: Session }) {
   const { t } = useI18n();
   const list = useListState();
-  const [role, setRole] = useState("");
-  const [active, setActive] = useState("true");
+  const [role, setRole] = useFilter("role");
+  const [active, setActive] = useFilter("active", "true");
   const keep = useCallback((u: AppUser) => (!role || (role === "none" ? u.roles.length === 0 : u.roles.includes(role))) && (!active || String(u.is_active) === active), [role, active]);
   const data = useWholeList<AppUser>(loadUsers, textOf, keep, list);
   const [open, setOpen] = useState<{ user: AppUser | null } | null>(null);
@@ -47,8 +48,8 @@ export function UsersPanel({ session }: { session: Session }) {
     <>
       <div className="sales-filters">
         <SearchBox value={list.query} onChange={list.setQuery} label={t("users.search")} />
-        <Select value={role} label={t("users.role") + ":"} options={[{ value: "", label: t("sales.all") }, { value: "none", label: t("users.noRoles") }, ...ROLES.map((r) => ({ value: r, label: t("roles." + r) }))]} onChange={(r) => { setRole(r); list.setPage(1); }} />
-        <Select value={active} label={t("inv.status")} options={[{ value: "true", label: t("ui.active") }, { value: "false", label: t("ui.inactive") }, { value: "", label: t("sales.all") }]} onChange={(a) => { setActive(a); list.setPage(1); }} />
+        <Select value={role} label={t("users.role") + ":"} options={[{ value: "", label: t("sales.all") }, { value: "none", label: t("users.noRoles") }, ...ROLES.map((r) => ({ value: r, label: t("roles." + r) }))]} onChange={(r) => { setRole(r); }} />
+        <Select value={active} label={t("inv.status")} options={[{ value: "true", label: t("ui.active") }, { value: "false", label: t("ui.inactive") }, { value: "", label: t("sales.all") }]} onChange={(a) => { setActive(a); }} />
         <span className="sales-filters__end">
           <button type="button" className="btn btn--primary btn--new" onClick={() => setOpen({ user: null })}><PlusIcon />{t("users.add")}</button>
         </span>

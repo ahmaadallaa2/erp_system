@@ -2,7 +2,7 @@ import { useCallback, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { Count } from "../../components/Count";
 import { usePlaces } from "../../components/documents/usePlaces";
-import { nextSort, type SortState } from "../../components/SortHeader";
+import { nextSort } from "../../components/SortHeader";
 import { DataTable, type Column } from "../../components/ui/DataTable";
 import { SelectField, useForm } from "../../components/ui/form";
 import { PageShell } from "../../components/ui/PageShell";
@@ -13,6 +13,7 @@ import { compactValue } from "../../components/charts/format";
 import { can, seesWholeCompany } from "../../lib/access";
 import { api } from "../../lib/api";
 import { decimalText, toCents } from "../../lib/decimal";
+import { useSort } from "../../lib/filters";
 import { currencyLabel, moneyText } from "../../lib/format";
 import { useI18n } from "../../lib/i18n";
 import type { Session } from "../../lib/session";
@@ -124,7 +125,7 @@ function MonthBars({ months }: { months: Summary["months"] }) {
 function Runs({ session }: { session: Session }) {
   const { t, lang } = useI18n();
   const list = useListState();
-  const [sort, setSort] = useState<SortState<string>>({ key: "month", dir: "desc" });
+  const [sort, setSort] = useSort("month", "desc");
   const data = usePagedList<RunRow>(at(PAYROLL), useMemo(() => ({ ordering: (sort.dir === "desc" ? "-" : "") + sort.key }), [sort]), list);
   const cur = currencyLabel(t);
   const columns: Column<RunRow>[] = [
@@ -151,7 +152,7 @@ function Runs({ session }: { session: Session }) {
         onClear={() => {}}
         empty={{ title: t("run.empty"), body: t("run.empty.body") }}
         sort={sort}
-        onSort={(key) => { setSort((s) => nextSort(s, key, key === "branch" ? "asc" : "desc")); list.setPage(1); }}
+        onSort={(key) => { setSort((s) => nextSort(s, key, key === "branch" ? "asc" : "desc")); }}
       />
     </div>
   );

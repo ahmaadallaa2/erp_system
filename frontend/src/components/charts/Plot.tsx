@@ -301,14 +301,14 @@ export default function Plot({ chart, rtl, label, height: asked }: { chart: Char
                 {(k === 0 || s.line) && (
                   <g data-shape={"end" + k} opacity={at === null ? 1 : 0}>
                     <circle r={5} className="viz-pulse" fill={toneColor(s.tone)} stroke="none" />
-                    <circle r={4.5} fill={points[n - 1]?.partial ? "var(--color-white)" : toneColor(s.tone)} stroke={points[n - 1]?.partial ? toneColor(s.tone) : "var(--color-white)"} strokeWidth={2.25} />
+                    <circle r={4.5} fill={points[n - 1]?.partial ? "var(--color-page)" : toneColor(s.tone)} stroke={points[n - 1]?.partial ? toneColor(s.tone) : "var(--color-page)"} strokeWidth={2.25} />
                   </g>
                 )}
               </g>
             ) : null
           )}
           {at !== null &&
-            series.map((s, k) => isLine(k) && !Number.isNaN(values[k][at]) && <circle key={s.label} cx={x(at)} cy={yOf(values[k][at], min, max)} r={5.5} fill={colour(k, at)} stroke="var(--color-white)" strokeWidth={2.5} />)}
+            series.map((s, k) => isLine(k) && !Number.isNaN(values[k][at]) && <circle key={s.label} cx={x(at)} cy={yOf(values[k][at], min, max)} r={5.5} fill={colour(k, at)} stroke="var(--color-page)" strokeWidth={2.5} />)}
         </svg>
       )}
       {tip}

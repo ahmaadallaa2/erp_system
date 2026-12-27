@@ -60,7 +60,7 @@ Sign-in and the Sales list need the backend running, `http://localhost:5173` all
 | `/warehouses` | Warehouses: list, create, edit, delete | Backend | `src/pages/warehouses/` |
 | `/journal`, `/journal/:id` | Journal entries, read only, linked to their document | Backend | `src/pages/journal/` |
 | `/accounts` | Chart of accounts, read only | Backend | `src/pages/accounts/` |
-| `/profile` | The signed-in user: roles, own name and phone, password | Backend | `src/pages/profile/` |
+| `/profile` | The signed-in user: roles, own name and phone, password, light or dark | Backend | `src/pages/profile/` |
 | `/settings/users`, `/branches`, `/company`, `/categories` | Users and roles, branches, company details, product categories | Backend | `src/pages/settings/` |
 | `/accounting` | Accounting reports (trial balance, income statement, balance sheet, general ledger) | Backend | `src/pages/accounting/` |
 
@@ -81,8 +81,11 @@ In `src/components/ui/`. Use them for a new page instead of writing the same thi
 | Part | Use |
 |---|---|
 | `PageShell` | menu, top bar, skip link, page title |
-| `DataTable` + `useList.ts` | a list with search, pages, and its loading, empty, no-result, error and no-access states; cards on a phone |
-| `exports.tsx` | Excel and print. A `DataTable` with `every` (from `useList.ts`) has both buttons, with all rows the filters leave; `ReportTools` gives them to a page of plain tables. `extra: true` on a column means only in the file, `out` replaces a cell of more than one value |
+| `DataTable` + `useList.ts` | a list with search, pages, and its loading, empty, no-result, error and no-access states; cards on a phone. The user chooses its columns: `extra: true` on a column means hidden until chosen |
+| `filters.ts` | `useFilter`, `useRange` and `useSort` keep the filters and the order of a list in the address. Use them instead of `useState`: Back, a link and `SavedViews` depend on it |
+| `bulk.tsx` | several rows at once. `draftBulk` gives a list of drafts "Post" and "Delete" |
+| `usePopover.ts` | a panel under a button |
+| `exports.tsx` | Excel and print. A `DataTable` with `every` (from `useList.ts`) has both buttons, with all rows the filters leave (a file has every column, paper those on the page); `ReportTools` gives them to a page of plain tables. `out` replaces a cell of more than one value |
 | `form.tsx` | `useForm` (values, one message per field, the server's answer next to its field) and the fields |
 | `RecordDialog`, `DeleteDialog`, `ConfirmDialog` | the form of one record, deleting it, and any question before a step that cannot be taken back |
 | `Toast` | "Saved" after an action |
@@ -140,6 +143,7 @@ frontend/
 
 - The login form is ready before the scene and works without it. A direct visit to `/login` has no opening. While the server answers a sign-in, waves run over the field; they add no time to it.
 - The login page left its Figma frame by the leader's decision of 2026-12-26. Its fields are for the ink ground: use the `-on-dark` tokens there.
+- The app has a light and a dark theme ([ADR-0018](../docs/adr/0018-dark-theme-and-list-tools.md)). Never write a colour in a component: `--color-surface` for what lies on the sheet, `--color-green-fill` behind white words, `--color-green` for links and lines.
 - Import nothing from `scene/` outside this folder. `npm run build` shows it as the `scene` chunk; `three` itself is shared with the dashboard.
 - The chart is an example without figures, and says so. It is read from the right in Arabic.
 - Without WebGL2, or when the browser takes the context away, the logo stands in place of the scene. With reduced motion, and on a device that cannot keep up, each section gets one still frame.

@@ -7,6 +7,7 @@ import iconCheck from "./assets/icon-check.svg";
 import iconChevDown from "./assets/icon-chevdown.svg";
 import { Bell } from "./Bell";
 import { PaletteButton } from "./palette/PaletteButton";
+import { ThemeButton } from "./ThemeButton";
 import "./page-topbar.css";
 
 const LANGS: Lang[] = ["ar", "en"];
@@ -142,6 +143,7 @@ export function PageTopbar({ title, session }: { title: string; session: Session
         <div className="ask-topbar__btn ask-topbar__scope">
           <span>{t("topbar.branch")} {t(scopeKey(session))}</span>
         </div>
+        <ThemeButton />
         <Bell session={session} />
         <LanguageMenu />
       </div>

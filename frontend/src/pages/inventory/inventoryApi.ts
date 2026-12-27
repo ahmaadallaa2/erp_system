@@ -1,7 +1,6 @@
 import { apiRequest } from "../../lib/api";
 import { apiPage, everyPage } from "../../lib/paged";
 import type { SortState } from "../../components/SortHeader";
-import type { MoveSort } from "./components/InventoryTables";
 import type { Balance, MoveType, Movement, Named, Place, StockStatus } from "./inventoryData";
 
 /** The API has one name per product, unit and warehouse, so it is used for both languages. */
@@ -48,6 +47,8 @@ export interface InventoryData {
   places: Place[];
   balances: Balance[];
 }
+
+export type MoveSort = "no" | "date";
 
 /** What the movements tab shows: the server searches, filters, sorts and cuts it into pages. */
 export interface MovesQuery {
@@ -109,7 +110,7 @@ export async function loadInventory(access: string): Promise<InventoryData> {
   };
 }
 
-const MOVES_PATH = "/inventory/stock-transactions/";
+export const MOVES_PATH = "/inventory/stock-transactions/";
 
 const movesParams = (query: MovesQuery) => ({
   status: query.status === "all" ? undefined : query.status,

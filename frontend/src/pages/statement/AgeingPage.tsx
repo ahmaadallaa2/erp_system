@@ -1,5 +1,5 @@
-import { useCallback, useState } from "react";
-import { Link, useSearchParams } from "react-router";
+import { useCallback } from "react";
+import { Link } from "react-router";
 import { TabList, tabPanelId } from "../../components/TabList";
 import { orBlank } from "../../components/ui/badges";
 import { DataTable, type Column } from "../../components/ui/DataTable";
@@ -7,6 +7,7 @@ import { PageShell } from "../../components/ui/PageShell";
 import { SearchBox } from "../../components/ui/SearchBox";
 import { api } from "../../lib/api";
 import { decimalText, toCents } from "../../lib/decimal";
+import { useFilter } from "../../lib/filters";
 import { currencyLabel, foldSearch } from "../../lib/format";
 import { useI18n } from "../../lib/i18n";
 import { PAGE_SIZE } from "../../lib/paged";
@@ -23,14 +24,8 @@ const NONE: Ageing | null = null;
 /** Who owes the company, and whom it owes, by how late the invoices are. */
 export function AgeingPage({ session }: { session: Session }) {
   const { t, lang } = useI18n();
-  const [url, setUrl] = useSearchParams();
-  const side = SIDES.find((x) => x === url.get("side")) ?? "customer";
+  const [side, setSide] = useFilter<(typeof SIDES)[number]>("side", "customer", SIDES);
   const list = useListState();
-  const [listed, setListed] = useState<string>(side);
-  if (listed !== side) {
-    setListed(side);
-    list.setPage(1);
-  }
   const remote = useRemote<Ageing | null>(useCallback(() => api.get<Ageing>("/partners/ageing/?side=" + side), [side]), NONE, true);
   const cur = currencyLabel(t);
   const q = foldSearch(list.query);
@@ -49,7 +44,7 @@ export function AgeingPage({ session }: { session: Session }) {
     <PageShell session={session} active="ageing" title={t("nav.ageing")}>
       <p className="sales-intro__sub">{t("age.sub")}{remote.data && " " + t("age.asOf", { date: isoDateText(remote.data.as_of, lang) })}</p>
       <div className="sales-tabs">
-        <TabList id="ageing" label={t("nav.ageing")} tabs={SIDES.map((id) => ({ id, label: t(id === "customer" ? "partners.tab.customers" : "partners.tab.suppliers") }))} value={side} onChange={(id) => setUrl(id === "customer" ? {} : { side: id }, { replace: true })} />
+        <TabList id="ageing" label={t("nav.ageing")} tabs={SIDES.map((id) => ({ id, label: t(id === "customer" ? "partners.tab.customers" : "partners.tab.suppliers") }))} value={side} onChange={setSide} />
       </div>
       {totals && (
         <dl className="facts facts--page">

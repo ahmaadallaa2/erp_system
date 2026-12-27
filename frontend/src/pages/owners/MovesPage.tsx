@@ -1,13 +1,14 @@
-import { useMemo, useState } from "react";
-import { Link, useSearchParams } from "react-router";
+import { useMemo } from "react";
+import { Link } from "react-router";
 import { Select } from "../../components/Select";
-import { nextSort, type SortState } from "../../components/SortHeader";
+import { nextSort } from "../../components/SortHeader";
 import { orBlank } from "../../components/ui/badges";
 import { DataTable, type Column } from "../../components/ui/DataTable";
 import { PageShell } from "../../components/ui/PageShell";
 import { SearchBox } from "../../components/ui/SearchBox";
 import { can } from "../../lib/access";
 import { decimalText } from "../../lib/decimal";
+import { useFilter, useSort } from "../../lib/filters";
 import { currencyLabel } from "../../lib/format";
 import { useI18n } from "../../lib/i18n";
 import type { Session } from "../../lib/session";
@@ -20,16 +21,11 @@ import { at, MOVES, type Movement } from "./owner";
 /** Money between the company and its owners. */
 export function MovesPage({ session }: { session: Session }) {
   const { t, lang } = useI18n();
-  const [url, setUrl] = useSearchParams();
-  const status = url.get("status") ?? "";
+  const [status, pick] = useFilter("status");
   const list = useListState();
-  const [sort, setSort] = useState<SortState<string>>({ key: "date", dir: "desc" });
+  const [sort, setSort] = useSort("date", "desc");
   const params = useMemo(() => ({ status: status || undefined, ordering: (sort.dir === "desc" ? "-" : "") + sort.key }), [status, sort]);
   const data = usePagedList<Movement>(at(MOVES), params, list);
-  const pick = (value: string) => {
-    setUrl(value ? { status: value } : {}, { replace: true });
-    list.setPage(1);
-  };
 
   const columns: Column<Movement>[] = [
     { key: "no", header: t("own.no"), width: 140, sort: "number", cell: (m) => <Link className="row-link" to={`${MOVES}/${m.id}`}><span className="num">{m.number}</span></Link> },
@@ -64,7 +60,7 @@ export function MovesPage({ session }: { session: Session }) {
         onClear={() => { list.setQuery(""); pick(""); }}
         empty={{ title: t("own.moves.empty"), body: t("own.moves.empty.body"), action: add }}
         sort={sort}
-        onSort={(key) => { setSort((s) => nextSort(s, key, key === "date" || key === "amount" ? "desc" : "asc")); list.setPage(1); }}
+        onSort={(key) => { setSort((s) => nextSort(s, key, key === "date" || key === "amount" ? "desc" : "asc")); }}
       />
     </PageShell>
   );

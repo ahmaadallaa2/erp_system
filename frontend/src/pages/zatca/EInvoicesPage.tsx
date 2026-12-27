@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Link, useSearchParams } from "react-router";
+import { Link } from "react-router";
 import { TabList, tabPanelId } from "../../components/TabList";
 import { DataTable, type Column } from "../../components/ui/DataTable";
 import { PageShell } from "../../components/ui/PageShell";
@@ -9,6 +9,7 @@ import { can } from "../../lib/access";
 import { api } from "../../lib/api";
 import { momentText } from "../../lib/dates";
 import { decimalText } from "../../lib/decimal";
+import { useFilter } from "../../lib/filters";
 import { currencyLabel } from "../../lib/format";
 import { useI18n } from "../../lib/i18n";
 import { errorText, serverText } from "../../lib/serverText";
@@ -21,14 +22,8 @@ import { DOCUMENTS_PATH, SEND_STATUSES, type EInvoice, type SendStatus } from ".
 export function EInvoicesPage({ session }: { session: Session }) {
   const { t, lang } = useI18n();
   const toast = useToast();
-  const [url, setUrl] = useSearchParams();
-  const tab: SendStatus | "all" = SEND_STATUSES.find((x) => x === url.get("tab")) ?? "all";
+  const [tab, setTab] = useFilter<SendStatus | "all">("tab", "all", SEND_STATUSES);
   const list = useListState();
-  const [listed, setListed] = useState<string>(tab);
-  if (listed !== tab) {
-    setListed(tab);
-    list.setPage(1);
-  }
   const data = usePagedList<EInvoice>(DOCUMENTS_PATH, useMemo(() => ({ status: tab === "all" ? undefined : tab }), [tab]), list);
   const [busy, setBusy] = useState(false);
   const run = async (work: () => Promise<string>) => {
@@ -84,7 +79,7 @@ export function EInvoicesPage({ session }: { session: Session }) {
         {can(session.user, "zatca.document.send") && <button type="button" className="btn btn--primary btn--new" aria-disabled={busy || undefined} onClick={() => void sendAll()}>{t(busy ? "ui.working" : "zatca.sendAll")}</button>}
       </div>
       <div className="sales-tabs">
-        <TabList id="einvoices" label={t("sales.c.status")} tabs={(["all", ...SEND_STATUSES] as const).map((id) => ({ id, label: t(id === "all" ? "sales.all" : "zatca.s." + id) }))} value={tab} onChange={(id) => setUrl(id === "all" ? {} : { tab: id }, { replace: true })} />
+        <TabList id="einvoices" label={t("sales.c.status")} tabs={(["all", ...SEND_STATUSES] as const).map((id) => ({ id, label: t(id === "all" ? "sales.all" : "zatca.s." + id) }))} value={tab} onChange={setTab} />
       </div>
       <div className="sales-filters"><SearchBox value={list.query} onChange={list.setQuery} label={t("zatca.search")} /></div>
       <div role="tabpanel" id={tabPanelId("einvoices")} aria-labelledby={"einvoices-tab-" + tab}>
@@ -97,7 +92,7 @@ export function EInvoicesPage({ session }: { session: Session }) {
           onPage={list.setPage}
           retry={data.reload}
           filtered={list.query !== "" || tab !== "all"}
-          onClear={() => { list.setQuery(""); setUrl({}, { replace: true }); }}
+          onClear={() => { list.setQuery(""); setTab("all"); }}
           empty={{ title: t("zatca.empty.title"), body: t("zatca.empty.body") }}
         />
       </div>

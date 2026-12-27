@@ -1,4 +1,5 @@
-import type { ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
+import { useLocation } from "react-router";
 import { useI18n } from "../../lib/i18n";
 import type { LoadStatus } from "../../lib/useRemote";
 import { StateCard } from "../../pages/invoices/components/InvoiceStates";
@@ -6,7 +7,10 @@ import { Pager, pageRange } from "../../pages/invoices/components/Pager";
 import { ResultStatus } from "../../pages/invoices/components/ResultStatus";
 import { AlertIcon, DocIcon, SearchIcon } from "../../pages/invoices/components/icons";
 import { SortHeader, type SortState } from "../SortHeader";
+import { BulkBar, BulkDialog, type Bulk, type BulkAction } from "./bulk";
+import { ColumnMenu, useColumns } from "./columns";
 import { TableTools, tableOf } from "./exports";
+import { SavedViews } from "./SavedViews";
 import "./ui.css";
 
 export interface Column<T> {
@@ -23,7 +27,7 @@ export interface Column<T> {
   text?: (row: T) => string;
   /** What a file says instead of the cell, when the cell shows more than one value: a text or an amount. Null leaves the column out. */
   out?: ((row: T) => string | number) | null;
-  /** Too much for the page: only the file has it. */
+  /** Hidden until the user chooses it (ColumnMenu). A file always has it. */
   extra?: boolean;
 }
 
@@ -51,6 +55,8 @@ interface Props<T> {
   onSort?: (key: string) => void;
   /** Buttons at the end of each row. */
   actions?: (row: T) => ReactNode;
+  /** What can be done to several rows at once. The rows that allow it get a box to tick. */
+  bulk?: Bulk<T>;
 }
 
 const SKELETON_ROWS = 8;
@@ -62,8 +68,15 @@ const ACTIONS_WIDTH = 110;
  * On a phone each row becomes a card, with the column titles as labels.
  */
 export function DataTable<T>(p: Props<T>) {
-  const columns = p.columns.filter((c) => !c.extra);
   const { t } = useI18n();
+  const { visible: columns, ...choice } = useColumns(p.columns);
+  const [chosen, setChosen] = useState<ReadonlyMap<string, T>>(new Map());
+  const [doing, setDoing] = useState<{ action: BulkAction<T>; rows: T[] } | null>(null);
+  // Another filter shows other rows: nothing stays chosen that cannot be seen. Turning the page keeps the choice.
+  const q = new URLSearchParams(useLocation().search);
+  q.delete("page");
+  const filters = q.toString();
+  useEffect(() => setChosen(new Map()), [filters]);
   const { current, pages, from, to } = pageRange(p.total, p.page);
   const loading = p.status === "loading";
 
@@ -90,6 +103,20 @@ export function DataTable<T>(p: Props<T>) {
       <StateCard icon={<DocIcon />} title={p.empty.title} body={p.empty.body} action={p.empty.action ?? null} />
     );
 
+  const { bulk } = p;
+  const free = bulk && !loading ? p.rows.filter(bulk.can) : [];
+  const picks = free.length > 0 || chosen.size > 0;
+  const allFree = free.length > 0 && free.every((row) => chosen.has(p.rowKey(row)));
+  const pick = (rows: T[], on: boolean) =>
+    setChosen((now) => {
+      const next = new Map(now);
+      for (const row of rows) {
+        if (on) next.set(p.rowKey(row), row);
+        else next.delete(p.rowKey(row));
+      }
+      return next;
+    });
+
   const whole = columns.reduce((sum, c) => sum + (c.width ?? FREE_WIDTH), p.actions ? ACTIONS_WIDTH : 0);
   const share = (width: number) => `${(width / whole) * 100}%`;
   const showing = loading ? "" : t("ui.showing", { from, to, total: p.total });
@@ -98,15 +125,24 @@ export function DataTable<T>(p: Props<T>) {
   return (
     <div className={"list-page" + (p.updating && !loading ? " is-loading" : "")}>
       <ResultStatus text={showing} />
-      {p.every && !loading && <div className="list-tools"><TableTools title={p.label} load={async () => tableOf(p.columns, await p.every!())} /></div>}
+      {!loading && (
+        <div className="list-tools">
+          {p.every && <SavedViews />}
+          {p.columns.length > 3 && <ColumnMenu all={p.columns} {...choice} />}
+          {/* A file has every column; paper has those that are on the page. */}
+          {p.every && <TableTools title={p.label} load={async (what) => tableOf(what === "print" ? columns : p.columns, await p.every!())} />}
+        </div>
+      )}
       <div className="invoice-table data-table" aria-busy={loading || p.updating || undefined}>
         <table aria-label={p.label}>
           <colgroup>
+            {picks && <col className="col-pick" />}
             {columns.map((c) => <col key={c.key} style={{ inlineSize: share(c.width ?? FREE_WIDTH) }} />)}
             {p.actions && <col style={{ inlineSize: share(ACTIONS_WIDTH) }} />}
           </colgroup>
           <thead>
             <tr>
+              {picks && <th scope="col" className="cell-pick"><Pick label={t("bulk.page")} on={allFree} onChange={(on) => pick(free, on)} /></th>}
               {columns.map((c) =>
                 c.sort && p.sort && p.onSort ? (
                   <SortHeader key={c.key} label={c.header} column={c.sort} sort={p.sort} onSort={p.onSort} className={c.end ? "num-col" : undefined} />
@@ -129,7 +165,8 @@ export function DataTable<T>(p: Props<T>) {
           ) : (
             <tbody>
               {p.rows.map((row) => (
-                <tr key={p.rowKey(row)}>
+                <tr key={p.rowKey(row)} className={chosen.has(p.rowKey(row)) ? "is-chosen" : undefined}>
+                  {picks && <td className="cell-pick">{bulk?.can(row) && <Pick label={t("bulk.row", { name: bulk.name(row) })} on={chosen.has(p.rowKey(row))} onChange={(on) => pick([row], on)} />}</td>}
                   {columns.map((c, i) => {
                     const text = c.text?.(row);
                     const props = { className: cls(c, i), dir: text ? "auto" : undefined, title: text, "data-label": c.header };
@@ -143,6 +180,22 @@ export function DataTable<T>(p: Props<T>) {
         </table>
       </div>
       {loading ? <p className="sales-loading" role="status">{t("ui.loading")}</p> : <Pager info={showing} current={current} pages={pages} onGo={p.onPage} />}
+      {bulk && chosen.size > 0 && <BulkBar rows={[...chosen.values()]} bulk={bulk} onAction={(action) => setDoing({ action, rows: [...chosen.values()] })} onClear={() => setChosen(new Map())} />}
+      {bulk && doing && (
+        <BulkDialog
+          {...doing}
+          bulk={bulk}
+          onDone={() => {
+            setChosen(new Map());
+            p.retry();
+          }}
+          onClose={() => setDoing(null)}
+        />
+      )}
     </div>
   );
 }
+
+const Pick = ({ label, on, onChange }: { label: string; on: boolean; onChange: (on: boolean) => void }) => (
+  <label className="pick"><input type="checkbox" aria-label={label} checked={on} onChange={(e) => onChange(e.target.checked)} /></label>
+);

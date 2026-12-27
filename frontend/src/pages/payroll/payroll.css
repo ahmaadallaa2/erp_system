@@ -1,6 +1,6 @@
 /* Employees, advances and the monthly payroll. Tokens only, logical properties only. */
 
-.status--next { background: var(--color-surface-muted); color: var(--color-ink); }
+.status--next { background: var(--color-surface-muted); color: var(--color-text); }
 .form-grid__title { grid-column: 1 / -1; margin: 8px 0 -4px; padding-block-start: 16px; border-block-start: 1px solid var(--color-border-card); font-size: var(--text-md); line-height: 26px; font-weight: 600; }
 
 /* ---------- The way of a document, with who did each step ---------- */
@@ -9,13 +9,13 @@
 .way li { position: relative; display: flex; flex-direction: column; padding-block-start: 34px; padding-inline-end: 16px; font-size: 13px; line-height: 20px; color: var(--color-text-muted); }
 .way li::before { content: ""; position: absolute; inset-block-start: 11px; inset-inline: 0; block-size: 2px; background: var(--color-border-card); }
 .way li:last-child::before { display: none; }
-.way li.is-done::before { background: var(--color-green); }
+.way li.is-done::before { background: var(--color-green-fill); }
 .way li b { font-size: var(--text-sm); line-height: 24px; font-weight: 600; color: var(--color-text); }
 .way li.is-later b { font-weight: 400; color: var(--color-text-muted); }
-.way__dot { position: absolute; inset-block-start: 0; inset-inline-start: 0; display: grid; place-items: center; inline-size: 24px; block-size: 24px; border: 2px solid var(--color-border-card); border-radius: 50%; background: var(--color-white); }
-.is-done .way__dot { border-color: var(--color-green); background: var(--color-green); color: var(--color-white); }
-.is-now .way__dot { border-color: var(--color-mark-gold); background: var(--color-mark-gold); box-shadow: inset 0 0 0 5px var(--color-white); }
-.is-stopped .way__dot { border-color: var(--color-danger); background: var(--color-danger); box-shadow: inset 0 0 0 5px var(--color-white); }
+.way__dot { position: absolute; inset-block-start: 0; inset-inline-start: 0; display: grid; place-items: center; inline-size: 24px; block-size: 24px; border: 2px solid var(--color-border-card); border-radius: 50%; background: var(--color-surface); }
+.is-done .way__dot { border-color: var(--color-green-fill); background: var(--color-green-fill); color: var(--color-white); }
+.is-now .way__dot { border-color: var(--color-mark-gold); background: var(--color-mark-gold); box-shadow: inset 0 0 0 5px var(--color-surface); }
+.is-stopped .way__dot { border-color: var(--color-danger-fill); background: var(--color-danger-fill); box-shadow: inset 0 0 0 5px var(--color-surface); }
 .is-stopped b { color: var(--color-danger) !important; }
 
 /* ---------- The month, on the ink of the frame ---------- */
@@ -63,7 +63,7 @@
 .progress { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; }
 .progress__bar, .payback__bar { display: block; overflow: hidden; border-radius: 4px; background: var(--color-border-card); }
 .progress__bar { inline-size: 74px; block-size: 6px; }
-.progress__bar > span, .payback__bar > span { display: block; block-size: 100%; border-radius: inherit; background: var(--color-green); transition: inline-size 0.5s var(--ease-out); }
+.progress__bar > span, .payback__bar > span { display: block; block-size: 100%; border-radius: inherit; background: var(--color-green-fill); transition: inline-size 0.5s var(--ease-out); }
 .progress__text { font-size: 12px; line-height: 18px; color: var(--color-text-muted); }
 .payback { margin-block-end: 24px; }
 .payback__bar { block-size: 12px; border-radius: 6px; }

@@ -1,22 +1,40 @@
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useLocation } from "react-router";
+import { rememberList, useFilter, usePageNumber } from "./filters";
 import { foldSearch } from "./format";
 import { PAGE_SIZE, apiPage, everyPage, useSettled, type ApiPage } from "./paged";
 import { useRemote } from "./useRemote";
 
-/** The search and the page of a list. A new search starts at the first page, and so does one that comes with a link (`start`). */
-export function useListState(start = "") {
-  const [query, setQueryText] = useState(start);
-  const [page, setPage] = useState(1);
-  const [from, setFrom] = useState(start);
-  if (from !== start) {
-    setFrom(start);
-    setQueryText(start);
-    setPage(1);
+/** The search and the page of a list, both in the address. The search is written there once the typing stops. */
+export function useListState() {
+  const { pathname, search } = useLocation();
+  const [written, write] = useFilter("q");
+  const [page, setPage] = usePageNumber();
+  const [query, setQueryText] = useState(written);
+  const [seen, setSeen] = useState(written);
+  const sent = useRef(written);
+  const timer = useRef(0);
+  // The address changed from outside, by a link or Back: the box follows it.
+  if (seen !== written) {
+    setSeen(written);
+    if (written !== sent.current) setQueryText(written);
   }
-  const setQuery = useCallback((q: string) => {
-    setQueryText(q);
-    setPage(1);
-  }, []);
+  const setQuery = useCallback(
+    (q: string) => {
+      setQueryText(q);
+      setPage(1);
+      window.clearTimeout(timer.current);
+      const send = () => {
+        sent.current = q;
+        write(q);
+      };
+      if (q) timer.current = window.setTimeout(send, 300);
+      else send();
+    },
+    [write, setPage]
+  );
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+  useEffect(() => rememberList(pathname, search), [pathname, search]);
   return { query, setQuery, page, setPage };
 }
 

@@ -27,7 +27,7 @@ export type RankLook = "bars" | "parts" | "steps";
 
 const PARTS = ["var(--color-green)", "var(--color-navy-mid)", "var(--color-mark-green)", "var(--color-navy-chart)", "var(--color-mark-gold)", "var(--color-navy-soft)"];
 const REST = "var(--color-slate-soft)";
-const STEPS = ["var(--color-navy-soft)", "var(--color-navy-chart)", "var(--color-navy-mid)", "var(--color-ink)"];
+const STEPS = ["var(--color-navy-soft)", "var(--color-navy-chart)", "var(--color-navy-mid)", "var(--color-text)"];
 
 /** Names with their amounts: the text is the figure, the drawing only compares. */
 export function RankList({ rows, look = "bars", rtl, label }: { rows: RankRow[]; look?: RankLook; rtl: boolean; label: string }) {

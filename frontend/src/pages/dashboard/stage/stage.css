@@ -41,7 +41,7 @@
 .field3d__tick { font-size: 12px; line-height: 16px; color: var(--color-text-on-dark-muted); white-space: nowrap; }
 .field3d__best { margin-block-start: -8px; padding: 2px 10px; border-radius: var(--radius-pill); background: color-mix(in srgb, var(--color-ink) 72%, transparent); font-size: 12px; line-height: 18px; color: var(--color-stage-good); white-space: nowrap; }
 .field3d__best b { font-weight: 600; color: var(--color-text-on-dark); }
-.field3d__card { z-index: 2; inline-size: max-content; padding: 10px 14px; border-radius: 12px; background: var(--color-white); color: var(--color-text); box-shadow: var(--shadow-pop); text-align: start; }
+.field3d__card { z-index: 2; inline-size: max-content; padding: 10px 14px; border-radius: 12px; background: var(--color-surface); color: var(--color-text); box-shadow: var(--shadow-pop); text-align: start; }
 .field3d__card p { margin: 0; }
 .field3d__day { font-size: 12px; line-height: 18px; color: var(--color-text-muted); }
 .field3d__total { font-size: 17px; line-height: 26px; font-weight: 600; }
