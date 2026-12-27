@@ -18,6 +18,9 @@ ROLES = {
     "owners_capital": ("Owners' Capital", "3000"),
     "owners_current": ("Owners' Current Accounts", "2000"),
     "distributed_profits": ("Distributed Profits", "3000"),
+    "salaries": ("Salaries and Wages", "5000"),
+    "salaries_payable": ("Salaries Payable", "2000"),
+    "employee_advances": ("Employee Advances", "1000"),
 }
 
 

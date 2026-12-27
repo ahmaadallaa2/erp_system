@@ -9,7 +9,15 @@ from django.db.models import Q, Sum
 from django.utils import timezone
 
 from apps.accounting.models import Account
-from apps.accounting.services.entries import Line, journal, lock_account, money_journal, reverse_entry, write_entry
+from apps.accounting.services.entries import (
+    Line,
+    check_money_account,
+    journal,
+    lock_account,
+    money_journal,
+    reverse_entry,
+    write_entry,
+)
 from apps.accounting.services.reports import FinancialReportService
 from apps.accounting.services.system_accounts import system_account
 from apps.core.api.exceptions import Conflict
@@ -23,12 +31,6 @@ CENT = Decimal("0.01")
 Kind = Movement.Kind
 IN = (Kind.CAPITAL_IN, Kind.DEPOSIT)
 CAPITAL = (Kind.CAPITAL_IN, Kind.CAPITAL_OUT)
-
-
-def check_money_account(company, account):
-    usable = account.account_type == "asset" and account.is_postable and account.is_active
-    if account.company_id != company.pk or not usable or account.allow_reconciliation or account.system_role or account.is_deleted:
-        raise ValidationError({"account": "Choose a cash or bank account that can be posted to."})
 
 
 def capital_account(company):

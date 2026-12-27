@@ -28,6 +28,7 @@ def drafts_until(company, day) -> dict:
     from apps.accounting.models import Expense, JournalEntry, Payment
     from apps.inventory.models import StockTransaction
     from apps.owners.models import Distribution, Movement
+    from apps.payroll.models import PayrollRun
     from apps.purchases.models import PurchaseInvoice
     from apps.sales.models import SalesInvoice
 
@@ -40,4 +41,5 @@ def drafts_until(company, day) -> dict:
         "stock_transactions": StockTransaction.objects.filter(draft, date__lte=day).count(),
         "journal_entries": JournalEntry.objects.filter(draft, date__lte=day).count(),
         "owners": sum(model.objects.filter(draft, date__lte=day).count() for model in (Movement, Distribution)),
+        "payroll": PayrollRun.objects.filter(company=company, status__in=["draft", "submitted"], month__lte=day).count(),
     }

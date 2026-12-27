@@ -3,8 +3,8 @@ from decimal import Decimal
 from rest_framework import serializers
 
 from apps.accounting.models import Account
+from apps.accounting.services.entries import check_money_account
 from apps.owners.models import Distribution, Movement, Owner, Share, ShareTable
-from apps.owners.services import check_money_account
 
 MONEY = {"max_digits": 12, "decimal_places": 2}
 PERCENT = {"max_digits": 7, "decimal_places": 4}

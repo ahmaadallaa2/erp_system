@@ -148,6 +148,23 @@ ROLE_ACTIONS = {
     "owners.distribution.view": {ROLE_COMPANY_ADMIN, ROLE_ACCOUNTING_MANAGER, ROLE_AUDITOR},
     "owners.distribution.create": {ROLE_COMPANY_ADMIN, ROLE_ACCOUNTING_MANAGER},
     "owners.distribution.approve": {ROLE_COMPANY_ADMIN},
+    # Salaries are private: a branch manager asks for an advance and follows it, and sees no salary.
+    "payroll.employee.view": {ROLE_COMPANY_ADMIN, ROLE_ACCOUNTING_MANAGER, ROLE_ACCOUNTANT, ROLE_AUDITOR},
+    "payroll.employee.create": {ROLE_COMPANY_ADMIN, ROLE_ACCOUNTING_MANAGER},
+    "payroll.advance.view": {
+        ROLE_COMPANY_ADMIN,
+        ROLE_ACCOUNTING_MANAGER,
+        ROLE_ACCOUNTANT,
+        ROLE_BRANCH_MANAGER,
+        ROLE_AUDITOR,
+    },
+    "payroll.advance.create": {ROLE_COMPANY_ADMIN, ROLE_ACCOUNTING_MANAGER, ROLE_ACCOUNTANT, ROLE_BRANCH_MANAGER},
+    "payroll.advance.approve": {ROLE_COMPANY_ADMIN},
+    "payroll.advance.pay": {ROLE_COMPANY_ADMIN, ROLE_ACCOUNTING_MANAGER, ROLE_ACCOUNTANT},
+    "payroll.run.view": {ROLE_COMPANY_ADMIN, ROLE_ACCOUNTING_MANAGER, ROLE_ACCOUNTANT, ROLE_AUDITOR},
+    "payroll.run.create": {ROLE_COMPANY_ADMIN, ROLE_ACCOUNTING_MANAGER, ROLE_ACCOUNTANT},
+    "payroll.run.approve": {ROLE_COMPANY_ADMIN},
+    "payroll.run.pay": {ROLE_COMPANY_ADMIN, ROLE_ACCOUNTING_MANAGER, ROLE_ACCOUNTANT},
     "partners.statement.view": {
         ROLE_COMPANY_ADMIN,
         ROLE_BRANCH_MANAGER,
@@ -375,6 +392,9 @@ for _resource in (
     "owners.owner",
     "owners.movement",
     "owners.distribution",
+    "payroll.employee",
+    "payroll.advance",
+    "payroll.run",
 ):
     for _verb in ("edit", "delete"):
         ROLE_ACTIONS[f"{_resource}.{_verb}"] = set(ROLE_ACTIONS[f"{_resource}.create"])
