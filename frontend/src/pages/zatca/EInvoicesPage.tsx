@@ -74,7 +74,7 @@ export function EInvoicesPage({ session }: { session: Session }) {
         </>
       ),
     },
-    { key: "xml", header: t("zatca.c.file"), width: 90, cell: (e) => <button type="button" className="link-btn" onClick={() => void download(e)} aria-label={t("zatca.xml.of", { no: e.number })}>XML</button> },
+    { key: "xml", header: t("zatca.c.file"), width: 90, out: null, cell: (e) => <button type="button" className="link-btn" onClick={() => void download(e)} aria-label={t("zatca.xml.of", { no: e.number })}>XML</button> },
   ];
 
   return (

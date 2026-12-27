@@ -1,5 +1,5 @@
 import { apiRequest } from "../../lib/api";
-import { apiPage } from "../../lib/paged";
+import { apiPage, everyPage } from "../../lib/paged";
 import type { SortState } from "../../components/SortHeader";
 import type { MoveSort } from "./components/InventoryTables";
 import type { Balance, MoveType, Movement, Named, Place, StockStatus } from "./inventoryData";
@@ -109,36 +109,37 @@ export async function loadInventory(access: string): Promise<InventoryData> {
   };
 }
 
-/** One page of the stock documents, which only some roles may read. */
-export async function loadMoves(access: string, query: MovesQuery): Promise<MovesPage> {
-  const list = await apiPage<ApiTransaction>(
-    "/inventory/stock-transactions/",
-    access,
-    {
-      status: query.status === "all" ? undefined : query.status,
-      search: query.search.trim(),
-      type: query.type === "all" ? undefined : query.type.toUpperCase(),
-      warehouse: query.place === "all" ? undefined : query.place,
-      ordering: (query.sort.dir === "desc" ? "-" : "") + (query.sort.key === "no" ? "number" : "date"),
-    },
-    query.page,
-  );
+const MOVES_PATH = "/inventory/stock-transactions/";
+
+const movesParams = (query: MovesQuery) => ({
+  status: query.status === "all" ? undefined : query.status,
+  search: query.search.trim(),
+  type: query.type === "all" ? undefined : query.type.toUpperCase(),
+  warehouse: query.place === "all" ? undefined : query.place,
+  ordering: (query.sort.dir === "desc" ? "-" : "") + (query.sort.key === "no" ? "number" : "date"),
+});
+
+function moveOf(t: ApiTransaction): Movement {
+  const type = MOVE_TYPES[t.transaction_type];
   return {
-    total: list.count,
-    rows: list.results.map((t) => {
-      const type = MOVE_TYPES[t.transaction_type];
-      return {
-        id: t.id,
-        status: t.status,
-        no: t.code,
-        date: t.date,
-        type,
-        // The warehouse of the movement is always the source; the destination is only used by transfers.
-        branch: t.source_warehouse ?? "",
-        to: type === "transfer" ? (t.destination_warehouse ?? undefined) : undefined,
-        items: t.items.length,
-        ref: t.reference || null,
-      };
-    }),
+    id: t.id,
+    status: t.status,
+    no: t.code,
+    date: t.date,
+    type,
+    // The warehouse of the movement is always the source; the destination is only used by transfers.
+    branch: t.source_warehouse ?? "",
+    to: type === "transfer" ? (t.destination_warehouse ?? undefined) : undefined,
+    items: t.items.length,
+    ref: t.reference || null,
   };
 }
+
+/** One page of the stock documents, which only some roles may read. */
+export async function loadMoves(access: string, query: MovesQuery): Promise<MovesPage> {
+  const list = await apiPage<ApiTransaction>(MOVES_PATH, access, movesParams(query), query.page);
+  return { total: list.count, rows: list.results.map(moveOf) };
+}
+
+/** Every stock document the filters leave, for a file. */
+export const loadEveryMove = async (query: MovesQuery): Promise<Movement[]> => (await everyPage<ApiTransaction>(MOVES_PATH, movesParams(query))).map(moveOf);

@@ -62,6 +62,7 @@ export function AgeingPage({ session }: { session: Session }) {
           {...remote}
           rows={found.slice((list.page - 1) * PAGE_SIZE, list.page * PAGE_SIZE)}
           total={found.length}
+          every={() => Promise.resolve(found)}
           label={t("nav.ageing")}
           columns={columns}
           rowKey={(r) => r.id}

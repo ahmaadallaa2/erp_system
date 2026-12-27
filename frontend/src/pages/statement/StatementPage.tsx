@@ -1,10 +1,11 @@
-import { useCallback, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Link, useParams, useSearchParams } from "react-router";
 import { usePrint } from "../../components/documents/usePrint";
 import { NoAccessPage } from "../../components/NoAccessPage";
 import { orBlank } from "../../components/ui/badges";
 import { DateRange, type Range } from "../../components/ui/DateRange";
+import { ReportTools } from "../../components/ui/exports";
 import { PageShell } from "../../components/ui/PageShell";
 import { ErrorState, LoadingCard } from "../../components/ui/states";
 import { can } from "../../lib/access";
@@ -34,6 +35,7 @@ export function StatementPage({ session }: { session: Session }) {
   const { from, to } = range;
   const [printing, setPrinting] = useState(false);
   const done = useCallback(() => setPrinting(false), []);
+  const report = useRef<HTMLDivElement>(null);
   const load = useCallback(async () => {
     const [partner, statement, context] = await Promise.all([
       api.get<Partner>(`/partners/partners/${id}/`),
@@ -59,6 +61,7 @@ export function StatementPage({ session }: { session: Session }) {
           <div className="sales-filters">
             <DateRange value={range} onChange={(r) => setUrl(Object.fromEntries(Object.entries(r).filter(([, v]) => v)), { replace: true })} />
             <button type="button" className="btn btn--outline" onClick={() => setPrinting(true)}>{t("print.button")}</button>
+            {data.statement.rows.length > 0 && <ReportTools title={`${t("st.title")} ${data.partner.name}`} about={from || to ? [`${from ? isoDateText(from, lang) : "…"} – ${to ? isoDateText(to, lang) : "…"}`] : [t("st.whole")]} of={report} prints={false} />}
           </div>
           {data.statement.branch_only && <p className="note note--in">{t("st.branchOnly")}</p>}
             <dl className="facts facts--page">
@@ -71,7 +74,7 @@ export function StatementPage({ session }: { session: Session }) {
             {data.statement.rows.length === 0 ? (
               <p className="fld__hint">{t("st.empty")}</p>
             ) : (
-              <div className="lines lines--read">
+              <div className="lines lines--read" ref={report}>
                 <table aria-label={t("st.title")}>
                   <thead>
                     <tr>

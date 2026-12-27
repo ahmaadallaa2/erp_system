@@ -6,6 +6,7 @@ import { Pager, pageRange } from "../../pages/invoices/components/Pager";
 import { ResultStatus } from "../../pages/invoices/components/ResultStatus";
 import { AlertIcon, DocIcon, SearchIcon } from "../../pages/invoices/components/icons";
 import { SortHeader, type SortState } from "../SortHeader";
+import { TableTools, tableOf } from "./exports";
 import "./ui.css";
 
 export interface Column<T> {
@@ -20,6 +21,10 @@ export interface Column<T> {
   sort?: string;
   /** Free text: cut with "…" and laid out in its own direction. */
   text?: (row: T) => string;
+  /** What a file says instead of the cell, when the cell shows more than one value: a text or an amount. Null leaves the column out. */
+  out?: ((row: T) => string | number) | null;
+  /** Too much for the page: only the file has it. */
+  extra?: boolean;
 }
 
 interface Props<T> {
@@ -30,6 +35,8 @@ interface Props<T> {
   rowKey: (row: T) => string;
   /** Rows on all pages. */
   total: number;
+  /** Reads the rows of all pages; with it the list can be exported to Excel. */
+  every?: () => Promise<T[]>;
   page: number;
   onPage: (page: number) => void;
   status: LoadStatus;
@@ -55,6 +62,7 @@ const ACTIONS_WIDTH = 110;
  * On a phone each row becomes a card, with the column titles as labels.
  */
 export function DataTable<T>(p: Props<T>) {
+  const columns = p.columns.filter((c) => !c.extra);
   const { t } = useI18n();
   const { current, pages, from, to } = pageRange(p.total, p.page);
   const loading = p.status === "loading";
@@ -82,7 +90,7 @@ export function DataTable<T>(p: Props<T>) {
       <StateCard icon={<DocIcon />} title={p.empty.title} body={p.empty.body} action={p.empty.action ?? null} />
     );
 
-  const whole = p.columns.reduce((sum, c) => sum + (c.width ?? FREE_WIDTH), p.actions ? ACTIONS_WIDTH : 0);
+  const whole = columns.reduce((sum, c) => sum + (c.width ?? FREE_WIDTH), p.actions ? ACTIONS_WIDTH : 0);
   const share = (width: number) => `${(width / whole) * 100}%`;
   const showing = loading ? "" : t("ui.showing", { from, to, total: p.total });
   const cls = (c: Column<T>, i: number) => [i === 0 ? "cell-main" : "", c.end ? "num-col" : "", c.text ? "cell-bidi" : ""].filter(Boolean).join(" ") || undefined;
@@ -90,15 +98,16 @@ export function DataTable<T>(p: Props<T>) {
   return (
     <div className={"list-page" + (p.updating && !loading ? " is-loading" : "")}>
       <ResultStatus text={showing} />
+      {p.every && !loading && <div className="list-tools"><TableTools title={p.label} load={async () => tableOf(p.columns, await p.every!())} /></div>}
       <div className="invoice-table data-table" aria-busy={loading || p.updating || undefined}>
         <table aria-label={p.label}>
           <colgroup>
-            {p.columns.map((c) => <col key={c.key} style={{ inlineSize: share(c.width ?? FREE_WIDTH) }} />)}
+            {columns.map((c) => <col key={c.key} style={{ inlineSize: share(c.width ?? FREE_WIDTH) }} />)}
             {p.actions && <col style={{ inlineSize: share(ACTIONS_WIDTH) }} />}
           </colgroup>
           <thead>
             <tr>
-              {p.columns.map((c) =>
+              {columns.map((c) =>
                 c.sort && p.sort && p.onSort ? (
                   <SortHeader key={c.key} label={c.header} column={c.sort} sort={p.sort} onSort={p.onSort} className={c.end ? "num-col" : undefined} />
                 ) : (
@@ -112,7 +121,7 @@ export function DataTable<T>(p: Props<T>) {
             <tbody aria-hidden="true">
               {Array.from({ length: SKELETON_ROWS }, (_, r) => (
                 <tr key={r}>
-                  {p.columns.map((c, i) => <td key={c.key} className={c.end ? "num-col" : undefined}><span className="skel" style={{ inlineSize: i === 0 ? 150 : 80 }} /></td>)}
+                  {columns.map((c, i) => <td key={c.key} className={c.end ? "num-col" : undefined}><span className="skel" style={{ inlineSize: i === 0 ? 150 : 80 }} /></td>)}
                   {p.actions && <td />}
                 </tr>
               ))}
@@ -121,7 +130,7 @@ export function DataTable<T>(p: Props<T>) {
             <tbody>
               {p.rows.map((row) => (
                 <tr key={p.rowKey(row)}>
-                  {p.columns.map((c, i) => {
+                  {columns.map((c, i) => {
                     const text = c.text?.(row);
                     const props = { className: cls(c, i), dir: text ? "auto" : undefined, title: text, "data-label": c.header };
                     return i === 0 ? <th key={c.key} scope="row" {...props}>{c.cell(row)}</th> : <td key={c.key} {...props}>{text ? <span className="cell-text">{c.cell(row)}</span> : c.cell(row)}</td>;

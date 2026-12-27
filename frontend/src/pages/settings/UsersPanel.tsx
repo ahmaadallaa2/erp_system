@@ -28,6 +28,7 @@ export function UsersPanel({ session }: { session: Session }) {
     {
       key: "name",
       header: t("ui.name"),
+      out: (u) => u.full_name || u.email,
       cell: (u) => (
         <span className="two-lines">
           <button type="button" className="row-link" onClick={() => setOpen({ user: u })}><bdi>{u.full_name || u.email}</bdi></button>
@@ -35,8 +36,9 @@ export function UsersPanel({ session }: { session: Session }) {
         </span>
       ),
     },
+    { key: "email", header: t("ui.email"), extra: true, cell: (u) => u.email },
     { key: "type", header: t("users.type"), width: 130, cell: (u) => t("role." + u.user_type) },
-    { key: "roles", header: t("users.roles"), width: 300, cell: (u) => (u.roles.length ? <span className="tags">{u.roles.map((r) => <span className="tag" key={r}>{t("roles." + r)}</span>)}</span> : <span className="warn-text">{t("users.noRoles")}</span>) },
+    { key: "roles", header: t("users.roles"), width: 300, out: (u) => u.roles.map((r) => t("roles." + r)).join(t("ui.comma")), cell: (u) => (u.roles.length ? <span className="tags">{u.roles.map((r) => <span className="tag" key={r}>{t("roles." + r)}</span>)}</span> : <span className="warn-text">{t("users.noRoles")}</span>) },
     { key: "branch", header: t("ui.branch"), width: 160, text: (u) => u.branch_name ?? "", cell: (u) => orBlank(u.branch_name) },
     { key: "active", header: t("sales.c.status"), width: 130, cell: (u) => <ActiveBadge active={u.is_active} /> },
   ];

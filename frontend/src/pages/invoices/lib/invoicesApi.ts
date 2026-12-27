@@ -1,5 +1,5 @@
 import { apiRequest } from "../../../lib/api";
-import { apiPage, queryString } from "../../../lib/paged";
+import { apiPage, everyPage, queryString } from "../../../lib/paged";
 import type { SortState } from "../../../components/SortHeader";
 import type { Invoice, InvoiceStatus, Party } from "./data";
 import type { InvoiceKind } from "./kind";
@@ -80,33 +80,47 @@ export async function loadInvoiceOverview(kind: InvoiceKind, access: string): Pr
   };
 }
 
+const COLUMN = { no: "number", date: "date", total: "total" };
+
+function filtersOf(kind: InvoiceKind, query: InvoiceQuery) {
+  return { search: query.search.trim(), [API[kind].party]: query.party === "all" ? undefined : query.party, date_from: query.from, date_to: query.to };
+}
+
+/** The filters, the tab and the order of the list, as the API names them. */
+function paramsOf(kind: InvoiceKind, query: InvoiceQuery) {
+  const { tab, sort } = query;
+  return {
+    ...filtersOf(kind, query),
+    status: tab === "all" || tab === "overdue" ? undefined : tab,
+    overdue: tab === "overdue" ? "true" : undefined,
+    ordering: (sort.dir === "desc" ? "-" : "") + (sort.key === "party" ? API[kind].party : COLUMN[sort.key]),
+  };
+}
+
+const rowOf = (kind: InvoiceKind) => (i: ApiInvoice): Invoice => ({
+  id: i.id,
+  no: i.invoice_number,
+  date: i[API[kind].date] ?? "",
+  partyName: i.customer_name ?? i.supplier_name ?? "",
+  status: i.status,
+  total: Number(i.total_amount),
+});
+
 /** One page of the list. */
 export async function loadInvoiceList(kind: InvoiceKind, access: string, query: InvoiceQuery): Promise<InvoiceList> {
-  const { party, date } = API[kind];
-  const filters = { search: query.search.trim(), [party]: query.party === "all" ? undefined : query.party, date_from: query.from, date_to: query.to };
-  const column = { no: "number", date: "date", party, total: "total" }[query.sort.key];
   const [list, summary] = await Promise.all([
-    apiPage<ApiInvoice>(
-      `/${kind}/invoices/`,
-      access,
-      { ...filters, status: query.tab === "all" || query.tab === "overdue" ? undefined : query.tab, overdue: query.tab === "overdue" ? "true" : undefined, ordering: (query.sort.dir === "desc" ? "-" : "") + column },
-      query.page,
-    ),
-    apiRequest<ApiSummary>(`/${kind}/invoices/summary/` + queryString(filters), access),
+    apiPage<ApiInvoice>(`/${kind}/invoices/`, access, paramsOf(kind, query), query.page),
+    apiRequest<ApiSummary>(`/${kind}/invoices/summary/` + queryString(filtersOf(kind, query)), access),
   ]);
   return {
-    rows: list.results.map((i) => ({
-      id: i.id,
-      no: i.invoice_number,
-      date: i[date] ?? "",
-      partyName: i.customer_name ?? i.supplier_name ?? "",
-      status: i.status,
-      total: Number(i.total_amount),
-    })),
+    rows: list.results.map(rowOf(kind)),
     total: list.count,
     counts: { draft: summary.draft.count, posted: summary.posted.count, cancelled: summary.cancelled.count, overdue: summary.overdue.count },
   };
 }
+
+/** Every invoice the filters leave, for a file. */
+export const loadEveryInvoice = async (kind: InvoiceKind, query: InvoiceQuery): Promise<Invoice[]> => (await everyPage<ApiInvoice>(`/${kind}/invoices/`, paramsOf(kind, query))).map(rowOf(kind));
 
 /** Posts a draft. The server checks the rules; a refused post comes back as an error. */
 export async function postInvoice(kind: InvoiceKind, id: string, access: string): Promise<void> {

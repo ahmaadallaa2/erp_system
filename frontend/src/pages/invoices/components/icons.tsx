@@ -77,3 +77,19 @@ export function AlertIcon() {
     </svg>
   );
 }
+
+export function DownloadIcon() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 16 16" strokeWidth="1.3" {...base}>
+      <path d="M8 2.5v7.2M5 7l3 3 3-3M3 12.8h10" />
+    </svg>
+  );
+}
+
+export function PrinterIcon() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 16 16" strokeWidth="1.3" {...base}>
+      <path d="M4.8 6V2.8h6.4V6M4.8 11.2H3.2a.9.9 0 0 1-.9-.9V6.9a.9.9 0 0 1 .9-.9h9.6a.9.9 0 0 1 .9.9v3.4a.9.9 0 0 1-.9.9h-1.6M4.8 9.4h6.4v3.9H4.8z" />
+    </svg>
+  );
+}
