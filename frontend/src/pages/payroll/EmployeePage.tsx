@@ -22,7 +22,7 @@ import { PayBadge } from "./PayBadge";
 import { PayslipSheets } from "./PayslipSheets";
 import { ADVANCES, at, EMPLOYEES, monthFrom, monthText, PARTS, PAYROLL, type Advance, type Employee, type Payslip, type Salary } from "./payroll";
 import "./payroll.css";
-import { Attachments } from "../../components/documents/Attachments";
+import { DocumentFoot } from "../../components/documents/DocumentFoot";
 
 interface Data {
   employee: Employee;
@@ -155,7 +155,7 @@ function Record({ session, employee, salaries, payslips, advances, reload }: Dat
         {employee.notes && <><h3 className="fld__label detail__notes">{t("ui.notes")}</h3><p className="doc-notes" dir="auto">{employee.notes}</p></>}
       </div>
 
-      <Attachments on="employee" id={employee.id} canAdd={can(session.user, "payroll.employee.create")} />
+      <DocumentFoot on="employee" id={employee.id} canAdd={can(session.user, "payroll.employee.create")} />
 
       {open === "edit" && <EmployeeDialog session={session} employee={employee} onDone={reload} onClose={close} />}
       {open === "salary" && <SalaryDialog employee={employee} now={salaries[0]} first={first} onDone={reload} onClose={close} />}

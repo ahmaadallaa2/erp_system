@@ -13,6 +13,7 @@ from apps.core.api import lists
 from apps.core.api.exceptions import Conflict
 from apps.core.api.pagination import DefaultPagination
 from apps.core.services.clock import dashboard_today
+from apps.notifications.services import forget
 from apps.payroll import services
 from apps.payroll.models import ZERO, Advance, Employee, PayrollRun
 from apps.users.api.permissions import HasBranchAccess, HasERPResourcePermission, IsCompanyMember
@@ -233,7 +234,9 @@ class AdvanceViewSet(viewsets.ModelViewSet, _BranchView):
         return lists.order(rows, params.get("ordering") or "-date", ADVANCE_ORDER)
 
     def perform_create(self, serializer):
-        serializer.instance = self.get_queryset().get(pk=serializer.save().pk)
+        advance = serializer.save()
+        services.advance_asked(advance, self.request.user)
+        serializer.instance = self.get_queryset().get(pk=advance.pk)
 
     def perform_update(self, serializer):
         _only(serializer.instance, "requested")
@@ -241,6 +244,7 @@ class AdvanceViewSet(viewsets.ModelViewSet, _BranchView):
 
     def perform_destroy(self, instance):
         _only(instance, "requested")
+        forget(instance)
         instance.delete()
 
     def _answer(self):
@@ -336,6 +340,7 @@ class PayrollRunViewSet(_BranchView):
     def destroy(self, request, pk=None):
         run = self.get_object()
         _only(run, "draft")
+        forget(run)
         PayrollRun.objects.get(pk=run.pk).delete()
         return Response(status=status.HTTP_204_NO_CONTENT)
 
@@ -361,7 +366,7 @@ class PayrollRunViewSet(_BranchView):
     @extend_schema(summary="Send back to be changed", tags=TAGS, request=ReasonSerializer)
     @action(detail=True, methods=["post"], url_path="return")
     def send_back(self, request, pk=None):
-        services.return_run(self._pk(), self._body(ReasonSerializer)["reason"])
+        services.return_run(self._pk(), request.user, self._body(ReasonSerializer)["reason"])
         return self._answer()
 
     @extend_schema(summary="Approve: the month is an expense and the instalments are taken", tags=TAGS, request=None)

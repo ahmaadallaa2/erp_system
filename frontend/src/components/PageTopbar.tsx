@@ -5,6 +5,7 @@ import type { Session } from "../lib/session";
 import type { Lang } from "../lib/types";
 import iconCheck from "./assets/icon-check.svg";
 import iconChevDown from "./assets/icon-chevdown.svg";
+import { Bell } from "./Bell";
 import { PaletteButton } from "./palette/PaletteButton";
 import "./page-topbar.css";
 
@@ -141,6 +142,7 @@ export function PageTopbar({ title, session }: { title: string; session: Session
         <div className="ask-topbar__btn ask-topbar__scope">
           <span>{t("topbar.branch")} {t(scopeKey(session))}</span>
         </div>
+        <Bell session={session} />
         <LanguageMenu />
       </div>
     </header>

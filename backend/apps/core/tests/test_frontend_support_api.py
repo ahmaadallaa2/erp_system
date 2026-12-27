@@ -212,7 +212,7 @@ class FrontendSupportTests(APITestCase):
         self.assertTrue(user.check_password("old-Secret-1"))
 
         done = self.client.post(url, {"current_password": "old-Secret-1", "new_password": "another-Secret-2"})
-        self.assertEqual(done.status_code, 204)
+        self.assertEqual((done.status_code, set(done.data)), (200, {"access", "refresh"}))
         user.refresh_from_db()
         self.assertTrue(user.check_password("another-Secret-2"))
         self.client.force_authenticate(None)

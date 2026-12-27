@@ -23,6 +23,8 @@ from apps.accounting.services.system_accounts import system_account
 from apps.core.api.exceptions import Conflict
 from apps.core.models import Company
 from apps.core.services.clock import dashboard_today
+from apps.notifications.services import Kind as Notice
+from apps.notifications.services import people_who_may, settled, tell
 
 from .models import ZERO, Distribution, DistributionLine, Movement, Owner, Share, ShareTable
 
@@ -153,7 +155,14 @@ def approve_movement(pk, user) -> Movement:
     )
     movement.status, movement.posted_by, movement.posted_at = Movement.Status.POSTED, user, timezone.now()
     movement.save()
+    settled(movement, Notice.OWNER_MOVEMENT_SENT)
+    tell([movement.created_by], Notice.OWNER_MOVEMENT_APPROVED, movement, actor=user, detail=owner.name)
     return movement
+
+
+def movement_sent(movement, user):
+    approvers = people_who_may(movement.company, "owners.movement.approve")
+    tell(approvers, Notice.OWNER_MOVEMENT_SENT, movement, actor=user, detail=movement.owner.name)
 
 
 @transaction.atomic
@@ -253,6 +262,8 @@ def write_distribution(user, *, date, period_start, period_end, amount, notes, e
     document.shares, document.net_profit = plan["shares"], plan["net_profit"]
     document.save()
     DistributionLine.objects.bulk_create(DistributionLine(distribution=document, **line) for line in plan["lines"])
+    approvers = people_who_may(company, "owners.distribution.approve")
+    tell(approvers, Notice.DISTRIBUTION_SENT, document, actor=user, detail=f"{period_start} – {period_end}")
     return document
 
 
@@ -284,6 +295,8 @@ def approve_distribution(pk, user) -> Distribution:
     )
     document.status, document.approved_by, document.approved_at = Distribution.Status.APPROVED, user, timezone.now()
     document.save()
+    settled(document, Notice.DISTRIBUTION_SENT)
+    tell([document.created_by], Notice.DISTRIBUTION_APPROVED, document, actor=user)
     return document
 
 

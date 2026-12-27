@@ -1,14 +1,13 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { Navigate, useNavigate } from "react-router";
+import { Link, Navigate, useNavigate } from "react-router";
 import { useI18n } from "../../lib/i18n";
 import { useTitle } from "../../lib/useTitle";
 import { LoginError, login, type LoginFailure } from "../../lib/auth";
 import { getSession, saveSession } from "../../lib/session";
 import { arrive } from "../../lib/arrival";
 import { useStage } from "../welcome/PublicStage";
+import { EMAIL_RE, LoginAlert, LoginButton, LoginField } from "./parts";
 import "./login.css";
-
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 /**
  * Sign-in page, beside the scene it shares with the welcome page (PublicStage). The form is ready at once and never
@@ -24,7 +23,6 @@ export function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [remember, setRemember] = useState(false);
-  const [show, setShow] = useState(false);
   const [loading, setLoading] = useState(false);
   const [emailError, setEmailError] = useState("");
   const [passwordError, setPasswordError] = useState("");
@@ -75,77 +73,32 @@ export function LoginPage() {
         <p className="login-subtitle">{t("login.subtitle")}</p>
 
         <form className="login-form" onSubmit={submit} noValidate>
-          {failure && (
-            <p className="login-alert" role="alert">
-              {t("login.err." + failure)}
-            </p>
-          )}
+          {failure && <LoginAlert>{t("login.err." + failure)}</LoginAlert>}
 
-          <div className="login-field">
-            <label className="login-field__label" htmlFor="email">{t("login.email")}</label>
-            <div className="login-input" data-invalid={emailError ? "true" : undefined}>
-              <input
-                ref={emailRef}
-                id="email"
-                name="email"
-                type="email"
-                inputMode="email"
-                autoComplete="username"
-                dir="auto"
-                placeholder={t("login.email.ph")}
-                value={email}
-                aria-required="true"
-                aria-invalid={emailError ? true : undefined}
-                aria-describedby={emailError ? "email-error" : undefined}
-                onChange={(e) => {
-                  setEmail(e.target.value);
-                  if (emailError) setEmailError("");
-                }}
-              />
-            </div>
-            {emailError && <p className="login-field__error" id="email-error">{emailError}</p>}
-          </div>
+          <LoginField
+            ref={emailRef}
+            id="email"
+            label={t("login.email")}
+            type="email"
+            autoComplete="username"
+            placeholder={t("login.email.ph")}
+            value={email}
+            error={emailError}
+            onChange={(v) => { setEmail(v); setEmailError(""); }}
+          />
+          <LoginField
+            ref={passwordRef}
+            id="password"
+            label={t("login.password")}
+            type="password"
+            autoComplete="current-password"
+            placeholder={t("login.password.ph")}
+            value={password}
+            error={passwordError}
+            onChange={(v) => { setPassword(v); setPasswordError(""); setFailure(null); }}
+          />
 
-          <div className="login-field">
-            <label className="login-field__label" htmlFor="password">{t("login.password")}</label>
-            <div className="login-input" data-invalid={passwordError ? "true" : undefined}>
-              <input
-                ref={passwordRef}
-                id="password"
-                name="password"
-                type={show ? "text" : "password"}
-                autoComplete="current-password"
-                dir="auto"
-                placeholder={t("login.password.ph")}
-                value={password}
-                aria-required="true"
-                aria-invalid={passwordError ? true : undefined}
-                aria-describedby={passwordError ? "password-error" : undefined}
-                onChange={(e) => {
-                  setPassword(e.target.value);
-                  if (passwordError) setPasswordError("");
-                  if (failure) setFailure(null);
-                }}
-              />
-              <button
-                className="login-input__toggle"
-                type="button"
-                aria-pressed={show}
-                aria-label={t("login.show")}
-                onClick={() => {
-                  setShow((s) => !s);
-                  passwordRef.current?.focus();
-                }}
-              >
-                <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-                  <path d="M1.7 10S4.6 4.6 10 4.6 18.3 10 18.3 10 15.4 15.4 10 15.4 1.7 10 1.7 10Z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
-                  <circle cx="10" cy="10" r="2.4" stroke="currentColor" strokeWidth="1.5" />
-                </svg>
-              </button>
-            </div>
-            {passwordError && <p className="login-field__error" id="password-error">{passwordError}</p>}
-          </div>
-
+          <div className="login-row">
           <label className="login-check">
             <input type="checkbox" name="remember" checked={remember} onChange={(e) => setRemember(e.target.checked)} />
             <span className="login-check__box" aria-hidden="true">
@@ -155,14 +108,11 @@ export function LoginPage() {
             </span>
             <span>{t("login.remember")}</span>
           </label>
+          <Link className="login-link" to="/forgot-password" state={{ email: email.trim() }}>{t("forgot.link")}</Link>
+          </div>
 
-          <button className="login-btn" type="submit" aria-disabled={loading} data-loading={loading} aria-busy={loading}>
-            <span className="login-btn__label">{t(loading ? "login.loading" : "login.submit")}</span>
-            <span className="login-btn__spinner" aria-hidden="true" />
-          </button>
+          <LoginButton loading={loading} label={t("login.submit")} busy={t("login.loading")} />
         </form>
-        {/* The button stays focusable while signing in (aria-disabled), so say what is happening. */}
-        <p className="sr-only" role="status">{loading ? t("login.loading") : ""}</p>
 
         <p className="login-help">{t("login.help")}</p>
       </div>

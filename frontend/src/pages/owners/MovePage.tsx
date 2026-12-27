@@ -13,7 +13,7 @@ import { useRemote } from "../../lib/useRemote";
 import { isoDateText } from "../invoices/lib/data";
 import { OwnDocument } from "./OwnDocument";
 import { at, MOVES, OWNERS, type Movement } from "./owner";
-import { Attachments } from "../../components/documents/Attachments";
+import { DocumentFoot } from "../../components/documents/DocumentFoot";
 
 export function MovePage({ session }: { session: Session }) {
   const { t, lang } = useI18n();
@@ -51,7 +51,7 @@ export function MovePage({ session }: { session: Session }) {
             </dl>
             {doc.notes && <><h2 className="fld__label detail__notes">{t("ui.notes")}</h2><p className="doc-notes" dir="auto">{doc.notes}</p></>}
           </div>
-          <Attachments on="owner_movement" id={doc.id} canAdd={can(session.user, "owners.movement.create")} />
+          <DocumentFoot on="owner_movement" id={doc.id} canAdd={can(session.user, "owners.movement.create")} />
         </OwnDocument>
       )}
     </PageShell>

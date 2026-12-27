@@ -20,7 +20,7 @@ import type { Session } from "../../lib/session";
 import { useRemote } from "../../lib/useRemote";
 import { isoDateText } from "../invoices/lib/data";
 import { STOCK_LIST, STOCK_PATH, type StockDocument } from "./stock";
-import { Attachments } from "../../components/documents/Attachments";
+import { DocumentFoot } from "../../components/documents/DocumentFoot";
 
 interface Data {
   doc: StockDocument;
@@ -92,7 +92,7 @@ function StockView({ session, doc, warehouses, reload }: Data & { session: Sessi
         <LinesTable rows={inTypedOrder(doc.items).map((i) => ({ id: i.id, name: i.product_name, code: i.product_sku, unit: i.unit_name, quantity: i.quantity, price: i.unit_cost }))} priceLabel={receipt ? t("stx.cost") : undefined} />
         {doc.notes && <><h3 className="fld__label detail__notes">{t("ui.notes")}</h3><p className="doc-notes" dir="auto">{doc.notes}</p></>}
       </div>
-      <Attachments on="stock_transaction" id={doc.id} canAdd={can(session.user, "inventory.stock_transaction.create")} />
+      <DocumentFoot on="stock_transaction" id={doc.id} canAdd={can(session.user, "inventory.stock_transaction.create")} />
       {open === "post" && (
         <ConfirmDialog
           title={t("stx.post.title", { no: doc.code })}

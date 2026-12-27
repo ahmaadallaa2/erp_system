@@ -15,6 +15,7 @@ from apps.users.roles import (
     is_system_admin,
     user_role_names,
 )
+from apps.users.services.password_reset import user_of
 from apps.users.services.user_admin_service import UserAdminService
 
 User = get_user_model()
@@ -84,6 +85,32 @@ class ChangePasswordSerializer(serializers.Serializer):
         except DjangoValidationError as exc:
             raise serializers.ValidationError(list(exc.messages)) from exc
         return value
+
+
+class ForgotPasswordSerializer(serializers.Serializer):
+    email = serializers.EmailField()
+    lang = serializers.ChoiceField(choices=["ar", "en"], default="ar", help_text="The language of the message.")
+
+
+class ResetPasswordSerializer(serializers.Serializer):
+    uid = serializers.CharField(max_length=100)
+    token = serializers.CharField(max_length=200)
+    new_password = serializers.CharField(write_only=True, trim_whitespace=False)
+
+    def validate(self, attrs):
+        user = user_of(attrs["uid"], attrs["token"])
+        if user is None:
+            raise serializers.ValidationError("The link is no longer valid. Ask for a new one.")
+        try:
+            password_validation.validate_password(attrs["new_password"], user=user)
+        except DjangoValidationError as exc:
+            raise serializers.ValidationError({"new_password": list(exc.messages)}) from exc
+        return {**attrs, "user": user}
+
+
+class TokensSerializer(serializers.Serializer):
+    access = serializers.CharField()
+    refresh = serializers.CharField()
 
 
 class CustomTokenObtainPairSerializer(TokenObtainPairSerializer):

@@ -9,6 +9,24 @@ from apps.core.managers import SoftDeleteManager
 from apps.core.middleware import get_current_user
 
 
+def log_change(record, action, changes=None, *, user=None):
+    """One row of the audit log: who did what to this record, in which company. The user of the request, if not given."""
+    user = user or get_current_user()
+    user = user if user and user.is_authenticated else None
+    if record._meta.label == "core.Company":
+        company = record.pk
+    else:
+        company = getattr(record, "company_id", None) or getattr(user, "company_id", None)
+    AuditLog.objects.create(
+        user=user,
+        company_id=company,
+        action=action,
+        content_type=ContentType.objects.get_for_model(record),
+        object_id=str(record.pk),
+        changes=changes or {},
+    )
+
+
 class BaseModel(models.Model):
     # ====================
     # 1. الحقول (Fields)
@@ -57,22 +75,14 @@ class BaseModel(models.Model):
         return {f.attname: getattr(self, f.attname) for f in self._meta.fields if f.attname in self.__dict__}
 
     def _log_audit(self, action, changes=None):
-        user = get_current_user()
-
-        AuditLog.objects.create(
-            user=user if (user and user.is_authenticated) else None,
-            action=action,
-            content_type=ContentType.objects.get_for_model(self),
-            object_id=str(self.pk),
-            changes=changes or {}
-        )
+        log_change(self, action, changes)
 
     def save(self, *args, **kwargs):
         user = get_current_user()
         is_new = self._state.adding
 
         if user and user.is_authenticated:
-            if is_new or not self.created_by:
+            if is_new and not self.created_by_id:
                 self.created_by = user
             self.updated_by = user
 

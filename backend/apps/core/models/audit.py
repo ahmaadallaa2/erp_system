@@ -37,6 +37,16 @@ class AuditLog(models.Model):
         verbose_name=_("المستخدم")
     )
 
+    company = models.ForeignKey(
+        "core.Company",
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        related_name="+",
+        verbose_name=_("الشركة"),
+        help_text=_("Empty for rows from before this column."),
+    )
+
     action = models.CharField(_("نوع العملية"), max_length=15, choices=ACTION_CHOICES)
 
     # الربط الديناميكي مع أي جدول آخر
@@ -62,6 +72,7 @@ class AuditLog(models.Model):
             models.Index(fields=["content_type", "object_id", "-timestamp"]),
             models.Index(fields=["user"]),
             models.Index(fields=["action"]),
+            models.Index(fields=["company", "-timestamp"], name="audit_company_newest"),
         ]
 
     # ====================

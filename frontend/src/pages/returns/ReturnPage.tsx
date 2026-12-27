@@ -21,7 +21,7 @@ import { SIDE } from "../invoices/lib/invoice";
 import { EInvoiceNote } from "../zatca/EInvoiceNote";
 import { PrintReturn } from "./PrintReturn";
 import { RETURNS_PATH, returnsHref, type InvoiceReturn } from "./return";
-import { Attachments } from "../../components/documents/Attachments";
+import { DocumentFoot } from "../../components/documents/DocumentFoot";
 
 export function ReturnPage({ session }: { session: Session }) {
   const { t } = useI18n();
@@ -93,7 +93,7 @@ function ReturnView({ session, doc, reload }: { session: Session; doc: InvoiceRe
         </div>
       </div>
       {!draft && kind === "sales" && <EInvoiceNote session={session} kind="return" id={doc.id} />}
-      <Attachments on="return" id={doc.id} canAdd={may("create")} />
+      <DocumentFoot on="return" id={doc.id} canAdd={may("create")} />
       {open === "post" && (
         <ConfirmDialog
           title={t("ret.post.title", { no })}

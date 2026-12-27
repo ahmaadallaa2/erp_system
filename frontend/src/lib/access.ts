@@ -51,6 +51,7 @@ const NEEDS: Record<string, string[]> = {
   owners: ["owners.owner.view"],
   ownerMoves: ["owners.movement.view"],
   profitSplit: ["owners.distribution.view"],
+  activity: ["core.activity.view"],
   settings: Object.values(SETTINGS_NEEDS).flat(),
 };
 

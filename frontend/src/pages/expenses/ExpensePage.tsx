@@ -17,7 +17,7 @@ import type { Session } from "../../lib/session";
 import { useRemote } from "../../lib/useRemote";
 import { isoDateText } from "../invoices/lib/data";
 import { EXPENSES, EXPENSES_PATH, type Expense } from "./expense";
-import { Attachments } from "../../components/documents/Attachments";
+import { DocumentFoot } from "../../components/documents/DocumentFoot";
 
 export function ExpensePage({ session }: { session: Session }) {
   const { t } = useI18n();
@@ -82,7 +82,7 @@ function ExpenseView({ session, doc, reload }: { session: Session; doc: Expense;
         </dl>
         {doc.notes && <><h2 className="fld__label detail__notes">{t("ui.notes")}</h2><p className="doc-notes" dir="auto">{doc.notes}</p></>}
       </div>
-      <Attachments on="expense" id={doc.id} canAdd={may("create")} />
+      <DocumentFoot on="expense" id={doc.id} canAdd={may("create")} />
       {(open === "post" || open === "cancel") && (
         <ConfirmDialog
           title={t(`exp.${open}.title`, { no })}

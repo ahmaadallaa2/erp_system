@@ -40,3 +40,12 @@ class ThreadLocalMiddlewareTests(SimpleTestCase):
         self.middleware.process_exception(request, RuntimeError("boom"))
 
         self.assertIsNone(get_current_user())
+
+    def test_knows_a_user_who_is_found_after_the_middleware(self):
+        # As the API does: the token is read in the view.
+        request = self.factory.get("/")
+        self.middleware.process_request(request)
+        request.user = DummyUser()
+
+        self.assertIs(get_current_user(), request.user)
+        self.middleware.process_response(request, HttpResponse())

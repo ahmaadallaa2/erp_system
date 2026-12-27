@@ -1,0 +1,48 @@
+/* The log, day by day: the time at the start, what was done in the middle, the person at the end. Rules, no boxes. */
+
+.activity { margin-block-start: 8px; transition: opacity 0.15s; }
+.activity[aria-busy="true"] { opacity: 0.55; }
+.activity__day { position: sticky; inset-block-start: var(--topbar-height); z-index: 1; margin: 0; padding-block: 20px 8px; background: var(--color-page); font-size: var(--text-lg); line-height: 28px; font-weight: 600; }
+.activity__more { margin-block: 24px 0; }
+.activity__end { margin: 24px 0 0; font-size: var(--text-sm); color: var(--color-text-muted); }
+
+.steps { margin: 0; padding: 0; list-style: none; }
+.step { display: grid; grid-template-columns: 96px minmax(0, 1fr) 200px; gap: 4px 20px; padding-block: 14px; border-block-start: 1px solid var(--color-border-card); font-size: var(--text-sm); line-height: 24px; }
+.step__when { color: var(--color-text-muted); font-variant-numeric: tabular-nums; }
+.step__line { display: flex; flex-wrap: wrap; gap: 2px 8px; margin: 0; }
+.step__line a { font-weight: 600; color: var(--color-green); }
+.step__name { font-weight: 600; }
+.step__do { font-weight: 600; }
+.step__do--create { color: var(--color-green); }
+.step__do--delete { color: var(--color-danger); }
+.step__who { justify-self: end; text-align: end; color: var(--color-text-muted); }
+.step__who--btn { min-block-size: 24px; padding: 0; border: 0; background: none; font: inherit; cursor: pointer; }
+.step__who--btn:hover { color: var(--color-text); text-decoration: underline; text-underline-offset: 4px; }
+
+.step__changes { display: grid; gap: 4px; margin: 6px 0 0; }
+.step__changes > div { display: flex; flex-wrap: wrap; gap: 0 12px; }
+.step__changes dt { min-inline-size: 132px; color: var(--color-text-muted); }
+.step__changes dd { display: flex; flex-wrap: wrap; align-items: center; gap: 0 8px; min-inline-size: 0; margin: 0; overflow-wrap: anywhere; }
+.step__old { color: var(--color-text-muted); }
+.step__new { font-weight: 500; }
+.step__arrow { flex: none; color: var(--color-text-muted); }
+[dir="rtl"] .step__arrow { transform: scaleX(-1); }
+
+/* The history on the page of a document stays closed until it is asked for. */
+.history > summary { display: inline-flex; align-items: center; gap: 8px; min-block-size: 44px; font-size: var(--text-lg); font-weight: 600; cursor: pointer; list-style: none; }
+.history > summary::-webkit-details-marker { display: none; }
+.history > summary svg { transition: transform 0.2s var(--ease-out); }
+.history[open] > summary svg { transform: rotate(180deg); }
+.history .step { grid-template-columns: 190px minmax(0, 1fr) 180px; }
+.history .step:first-child { border-block-start: 0; }
+
+@media (max-width: 760px) {
+  .step, .history .step { grid-template-columns: minmax(0, 1fr) auto; }
+  .step__when { order: 1; font-size: var(--text-xs); }
+  .step__who { order: 2; font-size: var(--text-xs); }
+  .step__what { order: 3; grid-column: 1 / -1; }
+  .step__changes dt { min-inline-size: 100%; }
+  .activity__day { inset-block-start: 0; position: static; }
+}
+@media (prefers-reduced-motion: reduce) { .history > summary svg { transition: none; } }
+@media print { .history { display: none; } }

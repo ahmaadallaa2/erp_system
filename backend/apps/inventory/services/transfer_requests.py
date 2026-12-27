@@ -12,6 +12,7 @@ from rest_framework.exceptions import PermissionDenied, ValidationError
 
 from apps.core.api.exceptions import Conflict
 from apps.inventory.models import Product, StockTransaction, TransferRequest, TransferRequestLine
+from apps.notifications.services import Kind, people_who_may, settled, tell
 from apps.users.roles import (
     branch_filter_q,
     has_company_wide_access,
@@ -90,6 +91,9 @@ def create_request(user, *, source_warehouse, destination_warehouse, lines, note
     )
     if own:
         _carry_out(request, user)
+    else:
+        deciders = [*people_who_may(user.company, DECIDE, source_warehouse.branch_id), source_warehouse.keeper]
+        tell(deciders, Kind.TRANSFER_ASKED, request, actor=user, detail=destination_warehouse.name)
     return request
 
 
@@ -166,3 +170,7 @@ def _carry_out(request, user) -> None:
 def _close(request, status, user) -> None:
     request.status, request.decided_by, request.decided_at = status, user, timezone.now()
     request.save(update_fields=["status", "decided_by", "decided_at", "reason", "transfer", "updated_at"])
+    settled(request, Kind.TRANSFER_ASKED)
+    if status in (Status.APPROVED, Status.REJECTED):
+        kind = Kind.TRANSFER_APPROVED if status == Status.APPROVED else Kind.TRANSFER_REJECTED
+        tell([request.requested_by], kind, request, actor=user, detail=request.reason)
