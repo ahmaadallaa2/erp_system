@@ -54,6 +54,11 @@ export function PartnersPage({ session }: { session: Session }) {
     { key: "code", header: t("ui.code"), width: 130, cell: (p) => <span className="num">{p.code}</span> },
     { key: "type", header: t("partners.type"), width: 130, cell: (p) => t("partners.t." + p.partner_type) },
     { key: "phone", header: t("ui.phone"), width: 150, cell: (p) => orBlank((p.phone || p.mobile) && <span className="num">{p.phone || p.mobile}</span>) },
+    { key: "mobile", header: t("partners.mobile"), extra: true, cell: (p) => p.mobile },
+    { key: "email", header: t("ui.email"), extra: true, cell: (p) => p.email },
+    { key: "tax", header: t("partners.tax"), extra: true, cell: (p) => p.tax_number },
+    { key: "city", header: t("partners.city"), extra: true, cell: (p) => p.city },
+    { key: "address", header: t("ui.address"), extra: true, cell: (p) => p.address },
     { key: "balance", header: `${t("partners.balance")} (${currencyLabel(t)})`, width: 170, end: true, cell: (p) => <span className="num">{decimalText(p.current_balance)}</span> },
     { key: "active", header: t("sales.c.status"), width: 130, cell: (p) => <ActiveBadge active={p.is_active} /> },
   ];

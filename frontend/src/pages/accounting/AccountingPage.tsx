@@ -7,6 +7,7 @@ import { Sidebar } from "../../components/Sidebar";
 import { PageTopbar } from "../../components/PageTopbar";
 import { Select } from "../../components/Select";
 import { Money } from "../../components/Money";
+import { ReportTools } from "../../components/ui/exports";
 import { TabList, tabPanelId } from "../../components/TabList";
 import { moneyText } from "../../lib/format";
 import { useRemote } from "../../lib/useRemote";
@@ -90,6 +91,7 @@ export function AccountingPage({ session }: { session: Session }) {
   const [account, setAccount] = useState("all");
   const [partner, setPartner] = useState("all");
   const afterRetry = useRef(false);
+  const report = useRef<HTMLDivElement>(null);
 
   useTitle(t("nav.reports"));
 
@@ -299,6 +301,16 @@ export function AccountingPage({ session }: { session: Session }) {
                 <Select value={partner} options={partnerOptions} onChange={(v) => { setPartner(v); if (v !== "all" && account !== "all" && !reports.ledger.some((r) => partnerKey(r) === v && r.account === account)) setAccount("all"); }} label={t("acc.partner")} ariaLabel={t("acc.partner")} />
               </>
             )}
+            {status === "ready" && !empty && !noResults && (
+              <ReportTools
+                title={t("acc.tab." + tab)}
+                about={[
+                  tab === "balance" ? periodEndLabel(period, lang) : periodLabel(period, lang),
+                  ...(tab === "ledger" ? [[account, accountOptions] as const, [partner, partnerOptions] as const].filter(([value]) => value !== "all").map(([value, options]) => options.find((o) => o.value === value)?.label ?? "") : []),
+                ]}
+                of={report}
+              />
+            )}
           </div>
 
           {/* The figures are the period's movement, not closing balances: said next to the table, not off in the tab row. */}
@@ -367,7 +379,7 @@ export function AccountingPage({ session }: { session: Session }) {
             />
           )}
 
-          {status === "ready" && !empty && !noResults && table}
+          {status === "ready" && !empty && !noResults && <div ref={report}>{table}</div>}
           </div>
         </main>
       </div>

@@ -80,6 +80,7 @@ In `src/components/ui/`. Use them for a new page instead of writing the same thi
 |---|---|
 | `PageShell` | menu, top bar, skip link, page title |
 | `DataTable` + `useList.ts` | a list with search, pages, and its loading, empty, no-result, error and no-access states; cards on a phone |
+| `exports.tsx` | Excel and print. A `DataTable` with `every` (from `useList.ts`) has both buttons, with all rows the filters leave; `ReportTools` gives them to a page of plain tables. `extra: true` on a column means only in the file, `out` replaces a cell of more than one value |
 | `form.tsx` | `useForm` (values, one message per field, the server's answer next to its field) and the fields |
 | `RecordDialog`, `DeleteDialog`, `ConfirmDialog` | the form of one record, deleting it, and any question before a step that cannot be taken back |
 | `Toast` | "Saved" after an action |

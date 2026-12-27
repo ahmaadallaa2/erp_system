@@ -10,11 +10,12 @@ import { Sidebar } from "../../components/Sidebar";
 import { PageTopbar } from "../../components/PageTopbar";
 import { Select } from "../../components/Select";
 import { Money } from "../../components/Money";
+import { drawnTable, TableTools } from "../../components/ui/exports";
 import { TabList } from "../../components/TabList";
 import { nextSort, type SortState } from "../../components/SortHeader";
 import { useSettled } from "../../lib/paged";
 import { isoDateText, type Invoice } from "./lib/data";
-import { postInvoice, type InvoiceQuery, type InvoiceSortKey } from "./lib/invoicesApi";
+import { loadEveryInvoice, postInvoice, type InvoiceQuery, type InvoiceSortKey } from "./lib/invoicesApi";
 import { KindProvider, type InvoiceKind } from "./lib/kind";
 import { loadInvoiceLines } from "./lib/lines";
 import { useInvoices } from "./lib/useInvoices";
@@ -389,6 +390,9 @@ export function InvoiceListPage({ session, ns }: { session: Session; ns: Invoice
 
           {status === "ready" && !empty && !noResults && (
             <div className={"list-page" + (updating ? " is-loading" : "")} aria-busy={updating || undefined}>
+              <div className="list-tools">
+                <TableTools title={t(`${ns}page.title`)} load={async () => drawnTable(await loadEveryInvoice(ns, listQuery), (part) => <KindProvider kind={ns}><InvoiceTable rows={part} onPost={() => {}} canPost={false} sort={sort} onSort={() => {}} /></KindProvider>)} />
+              </div>
               <InvoiceTable
                 rows={rows}
                 onPost={(invoice) => {

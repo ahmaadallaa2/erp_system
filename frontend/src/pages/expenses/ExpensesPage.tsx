@@ -51,6 +51,9 @@ export function ExpensesPage({ session }: { session: Session }) {
     { key: "account", header: t("exp.account"), sort: "account", text: (e) => e.account_name, cell: (e) => e.account_name },
     { key: "payee", header: t("exp.payee"), text: (e) => e.payee, cell: (e) => orBlank(e.payee) },
     { key: "branch", header: t("ui.branch"), width: 150, cell: (e) => <bdi>{e.branch_name}</bdi> },
+    { key: "from", header: t("exp.from"), extra: true, cell: (e) => e.paid_from_name },
+    { key: "reference", header: t("pay.reference"), extra: true, cell: (e) => e.reference },
+    { key: "notes", header: t("ui.notes"), extra: true, cell: (e) => e.notes },
     { key: "amount", header: `${t("pay.amount")} (${cur})`, width: 160, end: true, sort: "amount", cell: (e) => <span className="num">{decimalText(e.amount)}</span> },
     { key: "status", header: t("sales.c.status"), width: 130, cell: (e) => <StatusBadge voucher status={e.status} /> },
   ];

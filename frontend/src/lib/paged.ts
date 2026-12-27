@@ -31,6 +31,25 @@ export async function apiPage<T>(path: string, access: string, params: Record<st
   }
 }
 
+/** Rows of a file: more than that is a report of its own, and would keep the server busy. */
+export const MAX_ROWS = 20000;
+
+const AT_ONCE = 4;
+
+/** All pages of a list. Throws a RangeError when there are more than MAX_ROWS rows. */
+export async function everyPage<T>(path: string, params: Record<string, string | number | undefined>): Promise<T[]> {
+  const read = (page: number) => apiRequest<ApiPage<T>>(path + queryString({ ...params, page, page_size: 100 }), "");
+  const first = await read(1);
+  if (first.count > MAX_ROWS) throw new RangeError(String(first.count));
+  const pages = [first.results];
+  const last = Math.ceil(first.count / Math.max(first.results.length, 1));
+  for (let page = 2; page <= last; page += AT_ONCE) {
+    const some = Array.from({ length: Math.min(AT_ONCE, last - page + 1) }, (_, i) => read(page + i));
+    pages.push(...(await Promise.all(some)).map((answer) => answer.results));
+  }
+  return pages.flat();
+}
+
 /** `value` once it has stopped changing for a moment, so typing does not send one request per letter. Clearing is immediate. */
 export function useSettled(value: string, ms = 300): string {
   const [settled, setSettled] = useState(value);

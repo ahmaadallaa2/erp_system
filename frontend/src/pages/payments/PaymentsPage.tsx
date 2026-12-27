@@ -52,6 +52,10 @@ export function PaymentsPage({ session }: { session: Session }) {
     { key: "date", header: t("sales.c.date"), width: 150, sort: "date", cell: (p) => isoDateText(p.date, lang) },
     { key: "type", header: t("inv.c.type"), width: 110, cell: (p) => t(p.is_refund ? "pay.t.refund" : "pay.t." + p.payment_type) },
     { key: "partner", header: t("pay.partner"), sort: "partner", text: (p) => p.partner_name, cell: (p) => p.partner_name },
+    { key: "method", header: t("pay.method"), extra: true, cell: (p) => t("pay.m." + p.payment_method) },
+    { key: "account", header: t("pay.moneyAccount"), extra: true, cell: (p) => p.account_name },
+    { key: "branch", header: t("ui.branch"), extra: true, cell: (p) => p.branch_name },
+    { key: "reference", header: t("pay.reference"), extra: true, cell: (p) => p.reference },
     { key: "amount", header: `${t("pay.amount")} (${cur})`, width: 160, end: true, sort: "amount", cell: (p) => <span className="num">{decimalText(p.amount)}</span> },
     // What is left matters on a posted payment only.
     { key: "left", header: `${t("pay.left")} (${cur})`, width: 170, end: true, cell: (p) => (p.status === "posted" && !p.is_refund ? <span className="num">{decimalText(p.unallocated_amount)}</span> : orBlank("")) },

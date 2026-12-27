@@ -8,6 +8,7 @@ import { Sidebar } from "../../components/Sidebar";
 import { PageTopbar } from "../../components/PageTopbar";
 import { Select } from "../../components/Select";
 import { Money } from "../../components/Money";
+import { drawnTable, TableTools } from "../../components/ui/exports";
 import { TabList } from "../../components/TabList";
 import { nextSort, sortRows, type SortState } from "../../components/SortHeader";
 import { foldSearch } from "../../lib/format";
@@ -19,7 +20,7 @@ import { ResultStatus } from "../invoices/components/ResultStatus";
 import { AlertIcon, CloseIcon, DocIcon, PlusIcon, SearchIcon } from "../invoices/components/icons";
 import { ImportLink } from "../import/ImportLink";
 import { BalancesTable, MovementsTable, type BalanceSort, type MoveSort } from "./components/InventoryTables";
-import { loadInventory, loadMoves, type InventoryData, type MovesPage, type MovesQuery } from "./inventoryApi";
+import { loadEveryMove, loadInventory, loadMoves, type InventoryData, type MovesPage, type MovesQuery } from "./inventoryApi";
 import { isLowStock } from "./inventoryData";
 import "../invoices/invoices.css";
 import "./inventory.css";
@@ -399,6 +400,17 @@ export function InventoryPage({ session }: { session: Session }) {
 
           {status === "ready" && !empty && !noResults && (
             <div className={"list-page" + (updating ? " is-loading" : "")} aria-busy={updating || undefined}>
+              <div className="list-tools">
+                <TableTools
+                  key={tab}
+                  title={t(tab === "balances" ? "inv.tab.balances" : "inv.tab.moves")}
+                  load={async () =>
+                    movesQuery
+                      ? drawnTable(await loadEveryMove(movesQuery), (part) => <MovementsTable rows={part} places={places} sort={moveSort} />)
+                      : drawnTable(balances, (part) => <BalancesTable rows={part} places={places} sort={balanceSort} />)
+                  }
+                />
+              </div>
               {tab === "balances" ? (
                 <BalancesTable
                   rows={balances.slice((current - 1) * PAGE_SIZE, current * PAGE_SIZE)}

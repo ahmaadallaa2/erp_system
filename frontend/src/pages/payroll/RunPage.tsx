@@ -1,9 +1,10 @@
-import { useCallback, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { orBlank } from "../../components/ui/badges";
 import { DeleteDialog } from "../../components/ui/DeleteDialog";
 import { ConfirmDialog } from "../../components/ui/Dialog";
 import { NumberField, TextField, useForm, type Errors } from "../../components/ui/form";
+import { ReportTools } from "../../components/ui/exports";
 import { PageShell } from "../../components/ui/PageShell";
 import { RecordDialog } from "../../components/ui/RecordDialog";
 import { ErrorState, LoadingCard } from "../../components/ui/states";
@@ -50,6 +51,7 @@ function Payroll({ session, run, reload }: { session: Session; run: Run; reload:
   const [open, setOpen] = useState<Open>(null);
   const [failed, setFailed] = useState<string | null>(null);
   const close = useCallback(() => setOpen(null), []);
+  const table = useRef<HTMLDivElement>(null);
   const may = (action: string) => can(session.user, "payroll.run." + action);
   const { status, number: no, totals } = run;
   const draft = status === "draft";
@@ -115,8 +117,11 @@ function Payroll({ session, run, reload }: { session: Session; run: Run; reload:
       </dl>
 
       <div className="panel">
-        <h2 className="panel__title">{t("nav.employees")}</h2>
-        <div className="lines lines--read run-lines">
+        <div className="panel__head">
+          <h2 className="panel__title">{t("nav.employees")}</h2>
+          <ReportTools title={t("run.sheet")} about={[t("run.title", { month: monthText(run.month, lang), branch: run.branch_name })]} of={table} prints={false} />
+        </div>
+        <div className="lines lines--read run-lines" ref={table}>
           <table aria-label={t("nav.employees")}>
             <thead><tr><th scope="col">{t("adv.employee")}</th><th scope="col" className="num-col run-lines__days">{t("run.days")}</th>{TOTALS.map((f) => <th key={f} scope="col" className="num-col lines__price">{t("run." + f)}</th>)}<th scope="col" className="run-lines__do"><span className="sr-only">{t("sales.c.actions")}</span></th></tr></thead>
             <tbody>

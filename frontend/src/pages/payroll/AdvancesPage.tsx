@@ -46,7 +46,7 @@ export function AdvancesPage({ session }: { session: Session }) {
     { key: "no", header: t("own.no"), width: 130, sort: "number", cell: (a) => <Link className="row-link" to={`${ADVANCES}/${a.id}`}><span className="num">{a.number}</span></Link> },
     { key: "employee", header: t("adv.employee"), sort: "employee", text: (a) => a.employee_name, cell: (a) => <bdi>{a.employee_name}</bdi> },
     { key: "date", header: t("adv.date"), width: 150, sort: "date", cell: (a) => isoDateText(a.date, lang) },
-    { key: "amount", header: `${t("pay.amount")} (${cur})`, width: 240, sort: "amount", cell: (a) => <Progress advance={a} /> },
+    { key: "amount", header: `${t("pay.amount")} (${cur})`, width: 240, sort: "amount", out: (a) => Number(a.amount), cell: (a) => <Progress advance={a} /> },
     { key: "instalment", header: `${t("adv.instalment")} (${cur})`, width: 150, end: true, sort: "instalment", cell: (a) => <span className="num">{decimalText(a.instalment)}</span> },
     { key: "balance", header: `${t("adv.left")} (${cur})`, width: 150, end: true, sort: "balance", cell: (a) => (a.status === "paid" && toCents(a.balance) ? <span className="num">{decimalText(a.balance)}</span> : orBlank("")) },
     { key: "status", header: t("sales.c.status"), width: 190, cell: (a) => <PayBadge kind="adv" status={a.status} settled={a.status === "paid" && toCents(a.balance) === 0n} /> },

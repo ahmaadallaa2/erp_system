@@ -2,6 +2,7 @@
 .print-sheet { display: none; }
 
 @page { size: A4; margin: 14mm; }
+@page wide { size: A4 landscape; margin: 12mm; }
 
 @media print {
   html, body { background: var(--color-white); }
@@ -34,4 +35,10 @@
   .sheet-total dd { font-weight: 700 !important; }
   .sheet-signs { display: flex; gap: 40pt; margin-block-start: 40pt; break-inside: avoid; }
   .sheet-signs p { flex: 1; padding-block-start: 4pt; border-block-start: 0.5pt solid #000; font-size: 9pt; }
+  .report-sheet .sheet-head { margin-block-end: 12pt; }
+  .report-sheet.is-wide { page: wide; }
+  .report-sheet table { font-size: 9pt; }
+  .report-sheet tbody td { padding: 4pt; overflow-wrap: anywhere; }
+  .report-sheet :is(th, td).num-col { text-align: end; white-space: nowrap; }
+  .report-sheet .is-strong td { border-block-end-color: #000; font-weight: 700; }
 }

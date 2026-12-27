@@ -1,5 +1,6 @@
-import { useCallback, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { DateRange, type Range } from "../../components/ui/DateRange";
+import { ReportTools } from "../../components/ui/exports";
 import { PageShell } from "../../components/ui/PageShell";
 import { ErrorState, LoadingCard } from "../../components/ui/states";
 import { api } from "../../lib/api";
@@ -10,6 +11,7 @@ import { queryString } from "../../lib/paged";
 import type { Session } from "../../lib/session";
 import { useRemote } from "../../lib/useRemote";
 import { useVat, type TaxCategory } from "../../lib/vat";
+import { isoDateText } from "../invoices/lib/data";
 import { serverDay } from "../dashboard/viewsApi";
 
 interface Amounts {
@@ -41,7 +43,8 @@ function lastQuarter(day: string): Range {
 
 /** The figures of the VAT return. */
 export function VatPage({ session }: { session: Session }) {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
+  const report = useRef<HTMLDivElement>(null);
   const vat = useVat();
   const [range, setRange] = useState(() => lastQuarter(serverDay()));
   const { from, to } = range;
@@ -90,7 +93,10 @@ export function VatPage({ session }: { session: Session }) {
     <PageShell session={session} active="vat" title={t("nav.vat")}>
       <p className="sales-intro__sub">{t("vat.report.sub")}</p>
       {!vat.registered && <p className="note">{t("vat.off.company")}</p>}
-      <div className="sales-filters"><DateRange value={range} onChange={setRange} /></div>
+      <div className="sales-filters">
+        <DateRange value={range} onChange={setRange} />
+        {data && from && to && status !== "error" && <ReportTools title={t("nav.vat")} about={[t("own.span", { from: isoDateText(from, lang), to: isoDateText(to, lang) }), `${t(back ? "vat.back" : "vat.toPay")} ${decimalText(data.net_tax.replace("-", ""))} ${cur}`]} of={report} />}
+      </div>
       {status === "error" ? (
         <ErrorState forbidden={forbidden} retry={reload} />
       ) : !from || !to ? (
@@ -109,8 +115,10 @@ export function VatPage({ session }: { session: Session }) {
             </dl>
             {!data.matches_ledger && <p className="alert" role="status">{t("vat.mismatch")}</p>}
           </div>
+          <div ref={report}>
           {rows(t("nav.sales"), "sales", [...named(data.sales), ...less(data.sales_returns)], data.output_tax)}
           {rows(t("vat.purchases"), "purchases", [...named(data.purchases), ...less(data.purchase_returns), { ...data.expenses, label: t("vat.expenses") }], data.input_tax)}
+          </div>
         </>
       )}
     </PageShell>
