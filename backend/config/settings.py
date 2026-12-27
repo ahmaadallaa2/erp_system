@@ -142,6 +142,7 @@ INSTALLED_APPS = [
     'apps.purchases',
     'apps.returns',
     'apps.orders',
+    'apps.owners',
     'apps.imports',
     'apps.zatca',
     'apps.accounting',

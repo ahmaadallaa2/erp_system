@@ -139,6 +139,15 @@ ROLE_ACTIONS = {
     },
     "purchases.return.create": {ROLE_COMPANY_ADMIN, ROLE_PURCHASE_USER, ROLE_PURCHASE_MANAGER},
     "purchases.return.post": {ROLE_COMPANY_ADMIN, ROLE_PURCHASE_MANAGER},
+    # Who owns the company, and what each owner took, is for the management. Only the company admin decides on it.
+    "owners.owner.view": {ROLE_COMPANY_ADMIN, ROLE_ACCOUNTING_MANAGER, ROLE_AUDITOR},
+    "owners.owner.create": {ROLE_COMPANY_ADMIN},
+    "owners.movement.view": {ROLE_COMPANY_ADMIN, ROLE_ACCOUNTING_MANAGER, ROLE_AUDITOR},
+    "owners.movement.create": {ROLE_COMPANY_ADMIN, ROLE_ACCOUNTING_MANAGER},
+    "owners.movement.approve": {ROLE_COMPANY_ADMIN},
+    "owners.distribution.view": {ROLE_COMPANY_ADMIN, ROLE_ACCOUNTING_MANAGER, ROLE_AUDITOR},
+    "owners.distribution.create": {ROLE_COMPANY_ADMIN, ROLE_ACCOUNTING_MANAGER},
+    "owners.distribution.approve": {ROLE_COMPANY_ADMIN},
     "partners.statement.view": {
         ROLE_COMPANY_ADMIN,
         ROLE_BRANCH_MANAGER,
@@ -359,7 +368,14 @@ for _resource, (_app, _model) in {**MASTER_DATA_RESOURCES, **DOCUMENT_RESOURCES}
         else {ROLE_COMPANY_ADMIN}
     )
 
-for _resource in ("accounting.expense", "accounting.journal_entry", "inventory.stock_count"):
+for _resource in (
+    "accounting.expense",
+    "accounting.journal_entry",
+    "inventory.stock_count",
+    "owners.owner",
+    "owners.movement",
+    "owners.distribution",
+):
     for _verb in ("edit", "delete"):
         ROLE_ACTIONS[f"{_resource}.{_verb}"] = set(ROLE_ACTIONS[f"{_resource}.create"])
 
