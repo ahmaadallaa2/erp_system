@@ -6,6 +6,7 @@ import { decimalText, toCents } from "../../lib/decimal";
 import { currencyLabel } from "../../lib/format";
 import { useI18n } from "../../lib/i18n";
 import { useRemote } from "../../lib/useRemote";
+import { SheetLogo } from "../../components/ui/pictures";
 import "../invoices/components/print.css";
 import { monthText, PARTS, type Run, type RunLine } from "./payroll";
 
@@ -34,7 +35,7 @@ function Slips({ month, branch, lines, company, onDone }: { month: string; branc
       {lines.map((l) => (
         <section key={l.id} className="slip">
           <header className="sheet-head">
-            <div><h1><bdi>{company}</bdi></h1><p><bdi>{branch}</bdi></p></div>
+            <div><SheetLogo /><h1><bdi>{company}</bdi></h1><p><bdi>{branch}</bdi></p></div>
             <div className="sheet-head__no"><h2>{t("slip.title")}</h2><p>{monthText(month, lang)}</p></div>
           </header>
           <section className="sheet-party"><h3>{t("adv.employee")}</h3><p className="sheet-party__name"><bdi>{l.employee_name}</bdi></p><p><span className="num">{l.employee_number}</span>{l.job_title && <> <bdi>{l.job_title}</bdi></>}</p></section>
@@ -71,7 +72,7 @@ function WholeRun({ run, company, onDone }: { run: Run; company: string; onDone:
   return createPortal(
     <article className="print-sheet run-sheet" data-testid="print-sheet">
       <header className="sheet-head">
-        <div><h1><bdi>{company}</bdi></h1><p><bdi>{run.branch_name}</bdi></p></div>
+        <div><SheetLogo /><h1><bdi>{company}</bdi></h1><p><bdi>{run.branch_name}</bdi></p></div>
         <div className="sheet-head__no"><h2>{t("run.sheet")}</h2><p>{monthText(run.month, lang)}</p><p className="num">{run.number}</p></div>
       </header>
       <table>

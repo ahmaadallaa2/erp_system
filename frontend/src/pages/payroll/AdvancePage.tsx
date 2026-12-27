@@ -22,6 +22,7 @@ import { PayBadge } from "./PayBadge";
 import { Steps, type Step } from "./Steps";
 import { ADVANCES, at, EMPLOYEES, monthText, PAYROLL, type AdvanceDetail, type Repayment } from "./payroll";
 import "./payroll.css";
+import { Attachments } from "../../components/documents/Attachments";
 
 export function AdvancePage({ session }: { session: Session }) {
   const { t } = useI18n();
@@ -135,6 +136,8 @@ function Advance({ session, a, reload }: { session: Session; a: AdvanceDetail; r
           </div>
         </div>
       )}
+
+      <Attachments on="advance" id={a.id} canAdd={may("create")} />
 
       {(open === "approve" || open === "reject" || open === "cancel") && (
         <ConfirmDialog

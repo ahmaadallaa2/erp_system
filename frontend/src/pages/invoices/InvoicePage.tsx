@@ -26,6 +26,7 @@ import type { InvoiceKind } from "./lib/kind";
 import { InvoicePayments } from "./components/InvoicePayments";
 import { InvoiceTotals } from "./components/InvoiceTotals";
 import { PrintInvoice, loadPrintData, type PrintData } from "./components/PrintInvoice";
+import { Attachments } from "../../components/documents/Attachments";
 
 /** One invoice: what it says, how much is paid, and the next steps the user may take. */
 export function InvoicePage({ session, kind }: { session: Session; kind: InvoiceKind }) {
@@ -134,6 +135,7 @@ function Invoice({ session, kind, invoice, reload }: { session: Session; kind: I
       {posted && can(session.user, `${kind}.return.view`) && <InvoiceReturns kind={kind} invoice={invoice.id} />}
       {posted && can(session.user, "accounting.payment.view") && <InvoicePayments invoiceId={invoice.id} />}
 
+      <Attachments on={kind === "sales" ? "sales_invoice" : "purchase_invoice"} id={invoice.id} canAdd={can(session.user, `${kind}.invoice.create`)} />
       {sheet && <PrintInvoice kind={kind} invoice={invoice} data={sheet} onDone={printed} />}
 
       {open === "post" && (

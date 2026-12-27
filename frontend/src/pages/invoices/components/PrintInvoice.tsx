@@ -14,6 +14,7 @@ import { isoDateText } from "../lib/data";
 import { SIDE, type InvoiceDetail } from "../lib/invoice";
 import type { InvoiceKind } from "../lib/kind";
 import { useInvoiceTotals } from "./InvoiceTotals";
+import { SheetLogo } from "../../../components/ui/pictures";
 import "./print.css";
 
 export interface PrintData {
@@ -62,7 +63,7 @@ export function PrintInvoice({ kind, invoice, data, order, onDone }: { kind: Inv
   return createPortal(
     <article className="print-sheet" data-testid="print-sheet">
       <header className="sheet-head">
-        <div>
+        <div><SheetLogo />
           <h1><bdi>{company}</bdi></h1>
           {line(t("ui.branch"), invoice.branch.name)}
           {line(t("ui.address"), branch?.address || details?.address)}

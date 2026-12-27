@@ -145,6 +145,7 @@ INSTALLED_APPS = [
     'apps.owners',
     'apps.payroll',
     'apps.imports',
+    'apps.attachments',
     'apps.zatca',
     'apps.accounting',
     'apps.sales',

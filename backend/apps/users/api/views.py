@@ -17,6 +17,7 @@ from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 
+from apps.core.services.pictures import picture_url
 from apps.users.roles import is_system_admin
 from apps.users.services.user_admin_service import UserAdminService
 from .permissions import CanManageUsers
@@ -122,6 +123,7 @@ class ContextAPIView(APIView):
                 "name": request.user.company.name,
                 "vat_registered": request.user.company.vat_registered,
                 "vat_rate": str(request.user.company.vat_rate),
+                "logo": picture_url(request.user.company.logo),
             }
 
         branch = None

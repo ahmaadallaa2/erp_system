@@ -1,4 +1,5 @@
-import { useCallback } from "react";
+import { useCallback, useRef } from "react";
+import { PictureField } from "../../components/ui/pictures";
 import { CheckField, NumberField, SelectField, TextAreaField, TextField, useForm, type Errors } from "../../components/ui/form";
 import { RecordDialog } from "../../components/ui/RecordDialog";
 import { useToast } from "../../components/ui/Toast";
@@ -45,7 +46,11 @@ export function ProductDialog({ product, startName, readOnly, onSaved, onClose }
     tax_reason: product?.tax_reason ?? "",
     description: product?.description ?? "",
     is_active: product?.is_active ?? true,
+    // A new file, null to remove the one there is, undefined for no change.
+    file: undefined as File | null | undefined,
   };
+  // A new product that was saved while its picture was refused: the next try changes it, and does not add it again.
+  const made = useRef(product);
   const form = useForm(initial, (v) => {
     const e: Errors = {};
     if (!v.name.trim()) e.name = t("srv.required");
@@ -55,7 +60,7 @@ export function ProductDialog({ product, startName, readOnly, onSaved, onClose }
   });
   const { values: v, set, errors: e } = form;
 
-  const save = async (values: typeof initial) => {
+  const save = async ({ file, ...values }: typeof initial) => {
     const body = {
       ...values,
       name: values.name.trim(),
@@ -64,7 +69,15 @@ export function ProductDialog({ product, startName, readOnly, onSaved, onClose }
       cost_price: values.cost_price || "0",
       reorder_point: values.reorder_point || "0",
     };
-    const saved = product ? await api.patch<Product>(`/inventory/products/${product.id}/`, body) : await api.post<Product>("/inventory/products/", body);
+    const path = "/inventory/products/";
+    let saved = made.current ? await api.patch<Product>(`${path}${made.current.id}/`, body) : await api.post<Product>(path, body);
+    made.current = saved;
+    if (file !== undefined) {
+      const form = new FormData();
+      if (file) form.append("file", file);
+      await (file ? api.put(`${path}${saved.id}/picture/`, form) : api.del(`${path}${saved.id}/picture/`));
+      saved = await api.get<Product>(`${path}${saved.id}/`);
+    }
     toast(t(product ? "ui.saved" : "ui.created", { name: saved.name }));
     onSaved(saved);
   };
@@ -80,6 +93,7 @@ export function ProductDialog({ product, startName, readOnly, onSaved, onClose }
           {product.product_type !== "service" && <div><dt>{t("products.average")}</dt><dd><span className="num">{decimalText(product.average_cost)}</span> {cur}</dd></div>}
         </dl>
       )}
+      <PictureField label={t("products.picture")} path={product?.image} value={v.file} error={e.file} disabled={readOnly} onChange={(file) => set({ file })} />
       <TextField label={t("ui.name")} required maxLength={255} value={v.name} error={e.name} onChange={(name) => set({ name })} />
       <SelectField label={t("products.type")} required value={v.product_type} error={e.product_type} hint={t("products.type.hint." + v.product_type)} options={PRODUCT_TYPES.map((x) => ({ value: x, label: t("products.t." + x) }))} onChange={(x) => set({ product_type: x as ProductType })} />
       <SelectField label={t("products.unit")} required value={v.unit} error={e.unit} placeholder={status === "loading" ? t("ui.loading") : t("ui.choose")} hint={status === "ready" && units.length === 0 ? t("products.unit.none") : undefined} options={units.map((u) => ({ value: u.id, label: u.name }))} onChange={(unit) => set({ unit })} />

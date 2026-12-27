@@ -6,6 +6,8 @@ export interface Product {
   id: string;
   sku: string;
   name: string;
+  /** Address of the picture, for an <img>. */
+  image: string | null;
   category: string | null;
   unit: string;
   barcode: string | null;

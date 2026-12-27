@@ -1,4 +1,5 @@
-import { useCallback, useEffect } from "react";
+import { useCallback, useEffect, useState } from "react";
+import { PictureField } from "../../components/ui/pictures";
 import { Submit } from "../../components/ui/Dialog";
 import { CheckField, FormAlert, NumberField, TextAreaField, TextField, useForm, type Errors } from "../../components/ui/form";
 import { useToast } from "../../components/ui/Toast";
@@ -6,6 +7,7 @@ import { can } from "../../lib/access";
 import { api } from "../../lib/api";
 import { inputText, isDecimal } from "../../lib/decimal";
 import { useI18n } from "../../lib/i18n";
+import { errorText } from "../../lib/serverText";
 import type { Session } from "../../lib/session";
 import { useRemote } from "../../lib/useRemote";
 import { ErrorState, LoadingCard } from "../../components/ui/states";
@@ -14,12 +16,12 @@ const FIELDS = ["name", "tax_number", "commercial_record", "email", "phone", "we
 /** Rules a company turns on for itself. */
 const RULES = ["enforce_credit_limit", "post_stock_entries"] as const;
 const SWITCHES = [...RULES, "vat_registered"] as const;
-type Company = Record<(typeof FIELDS)[number], string> & Record<(typeof SWITCHES)[number], boolean> & { vat_rate: string };
-const NONE: Company = { name: "", tax_number: "", commercial_record: "", email: "", phone: "", website: "", address: "", enforce_credit_limit: false, post_stock_entries: false, vat_registered: false, vat_rate: "15" };
+type Company = { logo: string | null } & Record<(typeof FIELDS)[number], string> & Record<(typeof SWITCHES)[number], boolean> & { vat_rate: string };
+const NONE: Company = { logo: null, name: "", tax_number: "", commercial_record: "", email: "", phone: "", website: "", address: "", enforce_credit_limit: false, post_stock_entries: false, vat_registered: false, vat_rate: "15" };
 
 export async function loadCompany(): Promise<Company> {
   const company = await api.get<Record<string, string | boolean | null>>("/company/");
-  return { ...Object.fromEntries(FIELDS.map((f) => [f, company[f] ?? ""])), ...Object.fromEntries(SWITCHES.map((r) => [r, company[r] === true])), vat_rate: inputText(String(company.vat_rate ?? "15")) } as Company;
+  return { logo: company.logo ?? null, ...Object.fromEntries(FIELDS.map((f) => [f, company[f] ?? ""])), ...Object.fromEntries(SWITCHES.map((r) => [r, company[r] === true])), vat_rate: inputText(String(company.vat_rate ?? "15")) } as Company;
 }
 
 /** The details that print on invoices. The legal ones (name, tax number, commercial record) are for system administrators. */
@@ -36,6 +38,8 @@ export function CompanyPanel({ session }: { session: Session }) {
     return e;
   });
   const { values: v, set, errors: e, reset } = form;
+  const [logo, setLogo] = useState<File | null | undefined>(undefined);
+  const [logoError, setLogoError] = useState<string>();
 
   useEffect(() => {
     if (remote.status === "ready") reset(remote.data);
@@ -43,12 +47,27 @@ export function CompanyPanel({ session }: { session: Session }) {
 
   const save = useCallback(
     async (values: Company) => {
-      const { name, tax_number, commercial_record, ...contact } = values;
-      await api.patch("/company/", canEditLegal ? values : contact);
+      const { logo: _, name, tax_number, commercial_record, ...contact } = values;
+      await api.patch("/company/", canEditLegal ? { name, tax_number, commercial_record, ...contact } : contact);
       toast(t("company.saved"));
     },
     [canEditLegal, toast, t]
   );
+
+  /** The logo is saved as soon as it is chosen: it is not a part of the form. */
+  const saveLogo = async (file: File | null | undefined) => {
+    setLogo(file);
+    setLogoError(undefined);
+    try {
+      const body = new FormData();
+      if (file) body.append("file", file);
+      await (file ? api.put("/company/logo/", body) : api.del("/company/logo/"));
+      toast(t(file ? "company.logo.saved" : "company.logo.removed"));
+    } catch (e) {
+      setLogo(undefined);
+      setLogoError(errorText(t, e));
+    }
+  };
 
   if (remote.status === "loading") return <LoadingCard />;
   if (remote.status === "error") return <ErrorState forbidden={remote.forbidden} retry={remote.reload} />;
@@ -63,6 +82,8 @@ export function CompanyPanel({ session }: { session: Session }) {
         <TextField label={t("partners.tax")} value={v.tax_number} error={e.tax_number} onChange={(tax_number) => set({ tax_number })} />
         <TextField label={t("partners.cr")} value={v.commercial_record} error={e.commercial_record} onChange={(commercial_record) => set({ commercial_record })} />
       </fieldset>
+      <h2 className="panel__title">{t("company.logo")}</h2>
+      <PictureField label={t("company.logo")} hint={t("company.logo.hint")} path={v.logo} value={logo} error={logoError} disabled={!canEdit} onChange={(file) => void saveLogo(file)} />
       <h2 className="panel__title">{t("company.contact")}</h2>
       <fieldset className="form-grid" disabled={!canEdit}>
         <TextField label={t("ui.phone")} type="tel" maxLength={50} value={v.phone} error={e.phone} onChange={(phone) => set({ phone })} />

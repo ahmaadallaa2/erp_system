@@ -843,6 +843,21 @@ Who owns the company, what each owner paid and took, and how profit is divided. 
 
 A step that no longer fits the status returns `409`. The dashboard has `owners.waiting_count` for who may approve, and the closing check counts the drafts in `owners`.
 
+## Files and pictures
+
+Design: [ADR-0016](../adr/0016-files-and-pictures.md).
+
+| Method | Path | Notes |
+| --- | --- | --- |
+| GET | `/api/attachments/?on=&id=` | The files of a record. `on`: `sales_invoice`, `purchase_invoice`, `return`, `order`, `payment`, `expense`, `journal_entry`, `stock_transaction`, `partner`, `owner_movement`, `employee`, `advance`. `404` when the user may not read the record |
+| POST | `/api/attachments/` | A form with `on`, `id`, `file` and `note`. PDF, JPG, PNG, WebP, XLSX or DOCX, at most 10 MB and 10 files. Needs the `create` permission of the record |
+| GET, DELETE | `/api/attachments/{id}/` | The file itself, and deleting it (`may_delete` in the list) |
+| PUT, DELETE | `/api/company/logo/` | A form with `file`: JPG, PNG or WebP, at most 5 MB. CompanyAdmin |
+| PUT, DELETE | `/api/inventory/products/{id}/picture/` | The same for a product. Needs `inventory.product.edit` |
+| GET | `/api/pictures/{token}/` | The picture behind an address that the API gave (`logo` of the company, `image` of a product). No token of a user |
+
+`image` of a product is read-only now, and it is an address that starts with `/api/pictures/`.
+
 ## Employees and payroll
 
 Employees, salaries by month, advances and the monthly payroll. Design and entries: [ADR-0015](../adr/0015-payroll-and-advances.md). A user without company-wide access works in their own branch.

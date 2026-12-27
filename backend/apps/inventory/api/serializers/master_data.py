@@ -1,5 +1,6 @@
 from rest_framework import serializers
 
+from apps.core.services.pictures import picture_url
 from apps.inventory.models.category import Category
 from apps.inventory.models.product import Product
 from apps.inventory.models.unit import Unit
@@ -69,6 +70,8 @@ class CategorySerializer(serializers.ModelSerializer):
 
 
 class ProductSerializer(serializers.ModelSerializer):
+    image = serializers.SerializerMethodField(help_text="Address for an <img>. Set it with `PUT …/{id}/picture/`.")
+
     class Meta:
         model = Product
         fields = [
@@ -101,6 +104,9 @@ class ProductSerializer(serializers.ModelSerializer):
             "created_at",
             "updated_at",
         ]
+
+    def get_image(self, product) -> str | None:
+        return picture_url(product.image)
 
 
 class WarehouseSerializer(serializers.ModelSerializer):
