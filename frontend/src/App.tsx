@@ -44,6 +44,7 @@ const DecisionPage = later(async () => (await import("./pages/decisions/Decision
 const DecisionsPage = later(async () => (await import("./pages/decisions/DecisionsPage")).DecisionsPage);
 const SettingsPage = later(async () => (await import("./pages/settings/SettingsPage")).SettingsPage);
 const ActivityPage = later(async () => (await import("./pages/activity/ActivityPage")).ActivityPage);
+const DocumentsPage = later(async () => (await import("./pages/documents/DocumentsPage")).DocumentsPage);
 const TracePage = later(async () => (await import("./pages/traces/TracePage")).TracePage);
 const TracesPage = later(async () => (await import("./pages/traces/TracesPage")).TracesPage);
 const EmployeesPage = later(async () => (await import("./pages/payroll/EmployeesPage")).EmployeesPage);
@@ -148,6 +149,7 @@ const router = createBrowserRouter(
       </Route>
       <Route path="/" element={<Home />} />
       <Route path="/ask" element={page("assistant", (s) => <AskWethaqPage session={s} />)} />
+      <Route path="/ask/documents" element={page("documents", (s) => <DocumentsPage session={s} />)} />
       <Route path="/ask/log" element={page("traces", (s) => <TracesPage session={s} />)} />
       <Route path="/ask/log/:id" element={page("traces", (s) => <TracePage session={s} />)} />
       <Route path="/sales" element={page("sales", (s) => <SalesPage session={s} />)} />

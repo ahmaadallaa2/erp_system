@@ -1,0 +1,29 @@
+/* The files at the start, the questions about one of them beside. The question box is that of the dashboard. */
+
+.docs { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 0 40px; margin-block-start: 24px; }
+.docs__files { padding-inline-end: 32px; border-inline-end: 1px solid var(--color-border-card); }
+.docs__files li.is-open .row-link { font-weight: 600; color: var(--color-text); }
+.docs__files li.is-open .files__type { outline: 2px solid var(--color-green); outline-offset: 2px; }
+.docs__talk { min-inline-size: 0; }
+.docs__none { padding-block: 40px; max-inline-size: 460px; }
+.docs__none h2 { margin: 0; font-size: 22px; line-height: 34px; overflow-wrap: anywhere; }
+.docs__none p { margin: 8px 0 20px; font-size: var(--text-md); line-height: 26px; color: var(--color-text-muted); }
+
+.docs__turns { margin-block: 8px 20px; }
+.docs__turn { padding-block: 20px; border-block-start: 1px solid var(--color-border-card); }
+.docs__turn h3 { margin: 0; font-size: var(--text-md); line-height: 26px; font-weight: 600; }
+.docs__answer { max-inline-size: 70ch; margin: 8px 0 0; font-size: var(--text-lg); line-height: 30px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.docs__wait { margin: 8px 0 0; font-size: var(--text-sm); color: var(--color-text-muted); }
+.docs__turn details { margin-block-start: 10px; }
+.docs__turn summary { inline-size: fit-content; padding-block: 8px; font-size: var(--text-sm); font-weight: 500; color: var(--color-green); cursor: pointer; }
+.docs__turn ol { margin: 4px 0 0; padding: 0; list-style: none; }
+.docs__turn li { padding: 12px 16px; border-inline-start: 2px solid var(--color-mark-gold); font-size: var(--text-sm); line-height: 24px; }
+.docs__turn li + li { margin-block-start: 10px; }
+.docs__turn li b { font-size: var(--text-xs); font-weight: 600; color: var(--color-text-muted); }
+.docs__turn li p { max-inline-size: 75ch; margin: 0; white-space: pre-line; overflow-wrap: anywhere; }
+.docs__form { margin-block: 0 8px; }
+
+@media (max-width: 1000px) {
+  .docs { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+  .docs__files { padding-inline-end: 0; border-inline-end: 0; }
+}

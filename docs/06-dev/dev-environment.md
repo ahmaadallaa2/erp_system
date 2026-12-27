@@ -309,6 +309,8 @@ EMAIL_HOST_PASSWORD=...                   # an app password, not the password of
 
 The `backend` service in `~/wethaq-infra/docker-compose.yml` has to pass them on, as the `docker-compose.yml` of the repository does. Then `docker compose up -d backend`. Without them the page tells the user to ask the company admin. On a laptop, `EMAIL_HOST=console` prints the message in the terminal of `runserver`.
 
+The page "Ask your documents" uses the older app `ai_assistant`, which asks for a model named `llama3` and, the first time, downloads a small model that reads the text from Hugging Face. Install the first one with `docker exec wethaq-ollama ollama pull llama3` (about 5 GB on the disk). The GPU holds one model at a time, so the first question after a change of model is slow. Without it the page shows the passages with the words of the question.
+
 Rotate the database password:
 
 ```bash

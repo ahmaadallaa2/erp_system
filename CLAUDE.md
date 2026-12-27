@@ -107,6 +107,7 @@ Frontend (from `frontend/`, Node 22; how to connect it to a backend: `frontend/d
 npm ci
 npm run dev        # http://localhost:5173, the origin the backend accepts by default
 npm run typecheck
+npm test           # Vitest: frontend/tests/
 npm run build
 ```
 

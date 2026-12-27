@@ -67,3 +67,6 @@ export function normalizeAr(s: string): string {
 export function foldSearch(s: string): string {
   return normalizeAr(s).replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x0660)).replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - 0x06f0));
 }
+
+/** A name inside a sentence that is only text: its own direction does not turn the words around it. */
+export const isolate = (name: string): string => `\u2068${name}\u2069`;
