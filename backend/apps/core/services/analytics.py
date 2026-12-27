@@ -318,6 +318,35 @@ def sales_dashboard(scope):
     }
 
 
+def invoice_days(scope, measure):
+    """Each day of the period with its posted invoices, days without one too, and the best of them."""
+    model, field = {"sales": (SalesInvoice, "date"), "purchases": (PurchaseInvoice, "invoice_date")}[measure]
+    rows = {
+        row[field]: row
+        for row in _invoices(scope, model)
+        .filter(_between(field, scope.start, scope.end))
+        .order_by(field)
+        .values(field)
+        .annotate(total=Sum(NET), count=Count("id"))
+    }
+    days = [
+        {"date": day, "total": rows[day]["total"] if day in rows else ZERO, "count": rows[day]["count"] if day in rows else 0}
+        for day in (scope.start + timedelta(days=i) for i in range((scope.end - scope.start).days + 1))
+    ]
+    total = sum((day["total"] for day in days), ZERO)
+    # The first of equals. A period without a sale has no best day.
+    best = max(days, key=lambda day: day["total"])
+    return {
+        "measure": measure,
+        "total": total,
+        "active_days": len(rows),
+        "average": _average(total, len(rows)),
+        "best": best if best["total"] > 0 else None,
+        "days": days,
+        "notes": [],
+    }
+
+
 def purchases_dashboard(scope):
     totals = _invoice_totals(scope, PurchaseInvoice, "invoice_date")
     lines = _lines(scope, PurchaseInvoiceItem, "invoice_date")

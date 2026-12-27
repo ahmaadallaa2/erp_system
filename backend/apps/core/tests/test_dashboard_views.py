@@ -197,6 +197,45 @@ class DashboardViewsTestCase(APITestCase):
                 parts = ("sales", "purchases", "profit", "cash", "inventory")
                 self.assertEqual({part for part in parts if reply[part] is not None}, expected)
 
+    def test_day_by_day(self):
+        self.sale(date(2026, 11, 2), "100")
+        self.sale(date(2026, 11, 2), "50", branch=self.other_branch)
+        self.sale(date(2026, 11, 4), "60")
+        self.sale(date(2026, 11, 3), "999", state="draft")
+        self.sale(date(2026, 10, 31), "999")
+        self.purchase(date(2026, 11, 5), "80", shipping="20")
+        period = {"start_date": "2026-11-01", "end_date": "2026-11-05"}
+
+        reply = self.ask("days", **period)
+        self.assertEqual(
+            [(d["date"][-2:], d["total"], d["count"]) for d in reply["days"]],
+            [("01", "0.00", 0), ("02", "150.00", 2), ("03", "0.00", 0), ("04", "60.00", 1), ("05", "0.00", 0)],
+        )
+        self.assertEqual((reply["total"], reply["active_days"], reply["average"]), ("210.00", 2, "105.00"))
+        self.assertEqual(reply["best"], {"date": "2026-11-02", "total": "150.00", "count": 2})
+        self.assertEqual(self.ask("days", self.manager, **period)["total"], "160.00")  # the branch of the manager
+
+        bought = self.ask("days", measure="purchases", **period)
+        self.assertEqual((bought["measure"], bought["best"]["date"], bought["total"]), ("purchases", "2026-11-05", "100.00"))
+        self.assertIsNone(self.ask("days", start_date="2026-09-01", end_date="2026-09-30")["best"])
+
+    def test_day_by_day_agrees_with_the_months(self):
+        for day in (date(2025, 12, 1), date(2026, 3, 9), date(2026, 11, 15)):
+            self.sale(day, "33.33")
+        days = self.ask("days", **YEAR)
+        self.assertEqual((len(days["days"]), days["total"]), (350, self.ask("sales", **YEAR)["revenue"]["value"]))
+
+    def test_day_by_day_follows_the_permissions_and_the_limits(self):
+        seller, buyer = self.make_user(ROLE_SALES_USER, self.branch), self.make_user(ROLE_PURCHASE_USER, self.branch)
+        self.ask("days", seller)
+        self.ask("days", seller, status=403, measure="purchases")
+        self.ask("days", buyer, measure="purchases")
+        self.ask("days", buyer, status=403)
+        self.ask("days", self.make_user(None, self.branch), status=403)
+        self.ask("days", status=400, measure="profit")
+        self.ask("days", status=400, start_date="2025-10-11", end_date="2026-11-15")
+        self.ask("days", start_date="2025-10-12", end_date="2026-11-15")
+
     def test_parts_of_the_inventory_view_follow_the_permissions(self):
         self.assertIsNone(self.ask("inventory", self.make_user(ROLE_SALES_USER, self.branch))["monthly"])
         reply = self.ask("inventory", self.make_user(ROLE_PURCHASE_USER, self.branch))
