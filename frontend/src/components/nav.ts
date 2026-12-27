@@ -174,3 +174,6 @@ export function currentLink(modules: NavModule[], page: string, pathname: string
   }
   return best ?? links[0];
 }
+
+/** What the menu calls a page, also for someone whose menu does not have it. */
+export const pageLabel = (page: string, pathname: string, search: string): string => currentLink(MODULES, page, pathname, search)?.labelKey ?? "nav." + page;
