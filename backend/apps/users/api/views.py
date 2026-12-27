@@ -11,20 +11,24 @@ from drf_spectacular.utils import (
 )
 from rest_framework import status, viewsets
 from rest_framework.exceptions import ValidationError
-from rest_framework.permissions import IsAuthenticated
+from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
-from rest_framework.throttling import ScopedRateThrottle
+from rest_framework.throttling import ScopedRateThrottle, SimpleRateThrottle
 from rest_framework.views import APIView
 from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 
 from apps.core.services.pictures import picture_url
 from apps.users.roles import is_system_admin
+from apps.users.services import password_reset
 from apps.users.services.user_admin_service import UserAdminService
 from .permissions import CanManageUsers
 from .serializers import (
     CustomTokenObtainPairSerializer,
     CustomTokenRefreshSerializer,
     ChangePasswordSerializer,
+    ForgotPasswordSerializer,
+    ResetPasswordSerializer,
+    TokensSerializer,
     MeSerializer,
     ContextSerializer,
     ProfileSerializer,
@@ -88,9 +92,9 @@ class MeAPIView(APIView):
 @extend_schema(
     tags=["Auth"],
     summary="Change the own password",
-    description="Needs the current password. Tokens that were already issued stay valid until they expire.",
+    description="Needs the current password. Every other device is signed out; this one goes on with the tokens of the reply.",
     request=ChangePasswordSerializer,
-    responses={204: None},
+    responses={200: TokensSerializer},
 )
 class ChangePasswordAPIView(APIView):
     permission_classes = [IsAuthenticated]
@@ -101,8 +105,63 @@ class ChangePasswordAPIView(APIView):
     def post(self, request):
         serializer = ChangePasswordSerializer(data=request.data, context={"request": request})
         serializer.is_valid(raise_exception=True)
-        request.user.set_password(serializer.validated_data["new_password"])
-        request.user.save(update_fields=["password"])
+        password_reset.set_password(request.user, serializer.validated_data["new_password"])
+        token = CustomTokenObtainPairSerializer.get_token(request.user)
+        return Response({"access": str(token.access_token), "refresh": str(token)})
+
+
+class _PerAddress(SimpleRateThrottle):
+    """A few messages an hour to one address, whoever asks: nobody fills the mailbox of someone else."""
+
+    scope = "password_mail"
+
+    def get_cache_key(self, request, view):
+        email = str(request.data.get("email", "")).strip().lower()
+        return self.cache_format % {"scope": self.scope, "ident": email} if email else None
+
+
+@extend_schema(
+    tags=["Auth"],
+    summary="Forgot the password",
+    description=(
+        "Sends a link that works once, for one hour. The reply is the same whether or not there is such a user. "
+        "`503` when this server has no e-mail settings."
+    ),
+    request=ForgotPasswordSerializer,
+    responses={204: None},
+)
+class ForgotPasswordAPIView(APIView):
+    authentication_classes = []
+    permission_classes = [AllowAny]
+    throttle_classes = [ScopedRateThrottle, _PerAddress]
+    throttle_scope = "auth"
+
+    def post(self, request):
+        body = ForgotPasswordSerializer(data=request.data)
+        body.is_valid(raise_exception=True)
+        if not password_reset.is_ready():
+            return Response({"detail": "This server cannot send e-mail."}, status=status.HTTP_503_SERVICE_UNAVAILABLE)
+        password_reset.ask(body.validated_data["email"], body.validated_data["lang"])
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+@extend_schema(
+    tags=["Auth"],
+    summary="Set a new password with the link",
+    description="`uid` and `token` are in the link: `/reset-password#uid.token`. Every device is signed out.",
+    request=ResetPasswordSerializer,
+    responses={204: None},
+)
+class ResetPasswordAPIView(APIView):
+    authentication_classes = []
+    permission_classes = [AllowAny]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "auth"
+
+    def post(self, request):
+        body = ResetPasswordSerializer(data=request.data)
+        body.is_valid(raise_exception=True)
+        password_reset.set_password(body.validated_data["user"], body.validated_data["new_password"])
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 

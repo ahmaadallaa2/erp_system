@@ -1,27 +1,27 @@
 import threading
+
 from django.utils.deprecation import MiddlewareMixin
 
-# مخزن مؤقت لكل Request (Thread Local Storage)
-_thread_locals = threading.local()
+_local = threading.local()
+
 
 def get_current_user():
-    """
-    دالة بترجع اليوزر الحالي اللي عمل الريكويست.
-    لو مفيش يوزر (زي الـ Terminal)، بترجع None.
-    """
-    return getattr(_thread_locals, 'user', None)
+    """The user of the request that runs now, or None outside a request (a command, a test of a service)."""
+    return getattr(getattr(_local, "request", None), "user", None)
+
 
 class ThreadLocalMiddleware(MiddlewareMixin):
     """
-    ميدلوير بياخد اليوزر من الـ Request ويحطه في المخزن المؤقت
-    عشان المودلز تقدر تشوفه من غير ما نمرره يدوياً.
+    Lets a model know who changes it. It keeps the request and not its user: the API reads the token only after all
+    middleware ran, so the user of an API request is not known yet when this runs.
     """
+
     def process_request(self, request):
-        _thread_locals.user = getattr(request, 'user', None)
+        _local.request = request
 
     def process_response(self, request, response):
-        _thread_locals.user = None
+        _local.request = None
         return response
 
     def process_exception(self, request, exception):
-        _thread_locals.user = None
+        _local.request = None

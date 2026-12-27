@@ -81,6 +81,13 @@ services:
       DB_PASSWORD: ${DB_PASSWORD}
       DB_HOST: db
       DB_PORT: "5432"
+      # The link for a forgotten password. Empty EMAIL_HOST: the page points to the company admin.
+      FRONTEND_URL: ${FRONTEND_URL:-http://localhost:5173}
+      EMAIL_HOST: ${EMAIL_HOST:-}
+      EMAIL_PORT: ${EMAIL_PORT:-587}
+      EMAIL_HOST_USER: ${EMAIL_HOST_USER:-}
+      EMAIL_HOST_PASSWORD: ${EMAIL_HOST_PASSWORD:-}
+      DEFAULT_FROM_EMAIL: ${DEFAULT_FROM_EMAIL:-}
       # Local HTTP demo: no TLS in front of the app.
       SECURE_SSL_REDIRECT: "False"
       SECURE_HSTS_SECONDS: "0"

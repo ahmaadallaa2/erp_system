@@ -411,6 +411,9 @@ del ROLE_ACTIONS["core.branch.delete"]
 # so ROLE_MODEL_PERMISSIONS keeps the company admin on "view" there.
 ROLE_ACTIONS["core.company.edit"] = {ROLE_COMPANY_ADMIN}
 
+# Who changed what holds figures of every part of the company, salaries too.
+ROLE_ACTIONS["core.activity.view"] = {ROLE_COMPANY_ADMIN, ROLE_AUDITOR}
+
 
 # Tells the frontend whether to show the user administration. The endpoint
 # itself is guarded by can_manage_users(), which this mirrors.

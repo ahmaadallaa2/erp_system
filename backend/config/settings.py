@@ -146,6 +146,7 @@ INSTALLED_APPS = [
     'apps.payroll',
     'apps.imports',
     'apps.attachments',
+    'apps.notifications',
     'apps.zatca',
     'apps.accounting',
     'apps.sales',
@@ -296,6 +297,7 @@ REST_FRAMEWORK = {
     "DEFAULT_THROTTLE_RATES": {
         "auth": os.getenv("AUTH_THROTTLE_RATE", "10/minute"),
         "analytics_ask": os.getenv("ANALYTICS_THROTTLE_RATE", "20/minute"),
+        "password_mail": "3/hour",
     },
     # Number of trusted reverse proxies in front of Django. 0 ignores
     # X-Forwarded-For so clients cannot spoof their IP to dodge throttling.
@@ -340,7 +342,27 @@ SIMPLE_JWT = {
     "ACCESS_TOKEN_LIFETIME": timedelta(minutes=60),
     "REFRESH_TOKEN_LIFETIME": timedelta(days=7),
     "AUTH_HEADER_TYPES": ("Bearer",),
+    # A new password signs out every device that was signed in with the old one.
+    "CHECK_REVOKE_TOKEN": True,
 }
+
+# -----------------------------------------------------------------------------
+# E-mail: only the link for a forgotten password. Without EMAIL_HOST the page says that the company admin sets a new
+# password; in development the message is printed on the console instead.
+# -----------------------------------------------------------------------------
+FRONTEND_URL = os.getenv("FRONTEND_URL", "http://localhost:5173")
+EMAIL_HOST = os.getenv("EMAIL_HOST", "")
+EMAIL_PORT = env_int("EMAIL_PORT", default=587)
+EMAIL_HOST_USER = os.getenv("EMAIL_HOST_USER", "")
+EMAIL_HOST_PASSWORD = os.getenv("EMAIL_HOST_PASSWORD", "")
+EMAIL_USE_SSL = env_bool("EMAIL_USE_SSL", default=False)
+EMAIL_USE_TLS = env_bool("EMAIL_USE_TLS", default=not EMAIL_USE_SSL)
+EMAIL_TIMEOUT = 15
+DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL", "") or EMAIL_HOST_USER or "wethaq@localhost"
+if DEBUG and not EMAIL_HOST:
+    EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
+EMAIL_IN_BACKGROUND = True
+PASSWORD_RESET_TIMEOUT = 60 * 60
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 

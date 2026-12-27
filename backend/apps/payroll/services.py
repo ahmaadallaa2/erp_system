@@ -25,6 +25,7 @@ from apps.accounting.services.system_accounts import system_account
 from apps.core.api.exceptions import Conflict
 from apps.core.models import Company
 from apps.core.services.clock import dashboard_today
+from apps.notifications.services import Kind, people_who_may, settled, tell
 from apps.users.roles import has_erp_action_permission, scope_queryset_to_user_branch
 
 from .models import MONTH_DAYS, PARTS, ZERO, Advance, Employee, PayrollLine, PayrollRun, Repayment, Salary
@@ -146,6 +147,19 @@ def _cash_out(account, amount):
     return money
 
 
+def advance_asked(advance, user):
+    approvers = people_who_may(advance.company, "payroll.advance.approve")
+    tell(approvers, Kind.ADVANCE_ASKED, advance, actor=user, detail=advance.employee.name)
+
+
+def _tell_payers(document, action, to_pay, approved, user, detail):
+    """Whoever pays hears that it waits. Whoever wrote it hears that it was approved, once, when they do not pay."""
+    payers = list(people_who_may(document.company, action, document.branch_id))
+    tell(payers, to_pay, document, actor=user, detail=detail)
+    if document.created_by not in payers:
+        tell([document.created_by], approved, document, actor=user, detail=detail)
+
+
 @transaction.atomic
 def decide_advance(pk, user, *, approve, note="") -> Advance:
     advance = _locked(Advance, pk, Asked.REQUESTED)
@@ -154,6 +168,11 @@ def decide_advance(pk, user, *, approve, note="") -> Advance:
     advance.status = Asked.APPROVED if approve else Asked.REJECTED
     advance.decided_by, advance.decided_at, advance.decision_note = user, timezone.now(), note
     advance.save()
+    settled(advance, Kind.ADVANCE_ASKED)
+    if approve:
+        _tell_payers(advance, "payroll.advance.pay", Kind.ADVANCE_TO_PAY, Kind.ADVANCE_APPROVED, user, advance.employee.name)
+    else:
+        tell([advance.created_by], Kind.ADVANCE_REJECTED, advance, actor=user, detail=note)
     return advance
 
 
@@ -177,6 +196,7 @@ def pay_advance(pk, user, *, account, date) -> Advance:
     )
     advance.status, advance.account, advance.paid_on, advance.paid_by = Asked.PAID, money, date, user
     advance.save()
+    settled(advance, Kind.ADVANCE_TO_PAY)
     return advance
 
 
@@ -188,6 +208,7 @@ def cancel_advance(pk, user, reason) -> Advance:
     if advance.status == Asked.PAID:
         _reverse(advance.journal_entry, advance.number, reason)
     _mark_cancelled(advance, user, reason)
+    settled(advance, Kind.ADVANCE_ASKED, Kind.ADVANCE_TO_PAY)
     return advance
 
 
@@ -367,20 +388,27 @@ def _check_advances(run, lines, *, lock=False):
     return owed
 
 
+def _about(run):
+    return f"{run.month:%Y-%m}, {run.branch.name}"
+
+
 @transaction.atomic
 def submit_run(pk, user) -> PayrollRun:
     run = _locked(PayrollRun, pk, Run.DRAFT)
     run.status, run.submitted_by, run.submitted_at, run.returned_note = Run.SUBMITTED, user, timezone.now(), ""
     run.save()
+    tell(people_who_may(run.company, "payroll.run.approve"), Kind.PAYROLL_SENT, run, actor=user, detail=_about(run))
     return run
 
 
 @transaction.atomic
-def return_run(pk, reason) -> PayrollRun:
+def return_run(pk, user, reason) -> PayrollRun:
     """Back to whoever wrote it, with what to change."""
     run = _locked(PayrollRun, pk, Run.SUBMITTED)
     run.status, run.returned_note = Run.DRAFT, reason
     run.save()
+    settled(run, Kind.PAYROLL_SENT)
+    tell([run.created_by, run.submitted_by], Kind.PAYROLL_RETURNED, run, actor=user, detail=reason)
     return run
 
 
@@ -424,6 +452,8 @@ def approve_run(pk, user) -> PayrollRun:
                 left -= part
     run.status, run.approved_by, run.approved_at = Run.APPROVED, user, timezone.now()
     run.save()
+    settled(run, Kind.PAYROLL_SENT)
+    _tell_payers(run, "payroll.run.pay", Kind.PAYROLL_TO_PAY, Kind.PAYROLL_APPROVED, user, _about(run))
     return run
 
 
@@ -446,6 +476,7 @@ def pay_run(pk, user, *, account, date) -> PayrollRun:
     )
     run.status, run.account, run.paid_on, run.paid_by = Run.PAID, money, date, user
     run.save()
+    settled(run, Kind.PAYROLL_TO_PAY)
     return run
 
 
@@ -471,6 +502,7 @@ def cancel_run(pk, user, reason) -> PayrollRun:
     Repayment.objects.filter(line__run=run).delete()
     _reverse(run.journal_entry, run.number, reason)
     _mark_cancelled(run, user, reason)
+    settled(run, Kind.PAYROLL_TO_PAY)
     return run
 
 

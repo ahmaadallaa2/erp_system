@@ -11,6 +11,7 @@ from rest_framework.response import Response
 from apps.core.api import lists
 from apps.core.api.exceptions import Conflict
 from apps.core.api.pagination import DefaultPagination
+from apps.notifications.services import forget
 from apps.owners import services
 from apps.owners.models import Distribution, Movement, Owner, ShareTable
 from apps.users.api.permissions import HasERPResourcePermission, IsCompanyMember
@@ -133,12 +134,16 @@ class MovementViewSet(viewsets.ModelViewSet, _CompanyView):
         rows = lists.search(rows, params.get("search"), "number", "owner__name", "notes")
         return lists.order(rows, params.get("ordering") or "-date", MOVEMENT_ORDER)
 
+    def perform_create(self, serializer):
+        services.movement_sent(serializer.save(), self.request.user)
+
     def perform_update(self, serializer):
         _only_draft(serializer.instance)
         serializer.save()
 
     def perform_destroy(self, instance):
         _only_draft(instance)
+        forget(instance)
         instance.delete()
 
     @extend_schema(summary="Approve and post: the money moves", tags=TAGS, request=None)
@@ -210,6 +215,7 @@ class DistributionViewSet(mixins.RetrieveModelMixin, _CompanyView):
     def destroy(self, request, pk=None):
         document = self.get_object()
         _only_draft(document)
+        forget(document)
         document.delete()
         return Response(status=status.HTTP_204_NO_CONTENT)
 

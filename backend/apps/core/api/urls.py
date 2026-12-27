@@ -1,6 +1,7 @@
 from django.contrib.auth.decorators import login_not_required
 from django.urls import path
 
+from .activity import ActivityView
 from .analytics import (
     DaysAPIView,
     FinanceDashboardAPIView,
@@ -22,6 +23,7 @@ urlpatterns = [
         name="branch-detail",
     ),
     path("company/", CompanyAPIView.as_view(), name="company"),
+    path("activity/", ActivityView.as_view(), name="activity"),
     path("company/logo/", CompanyLogoView.as_view(), name="company-logo"),
     path("pictures/<str:token>/", login_not_required(PictureView.as_view()), name="picture"),
     path("dashboard/", DashboardAPIView.as_view(), name="dashboard"),
