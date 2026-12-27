@@ -17,6 +17,7 @@ import { useRemote } from "../../lib/useRemote";
 import "../invoices/components/print.css";
 import { isoDateText } from "../invoices/lib/data";
 import { OwnerDialog } from "./OwnerDialog";
+import "../../components/ui/stage.css";
 import "./owners.css";
 import { at, MOVES, newMove, OWNERS, PROFITS, type OwnerStatement } from "./owner";
 

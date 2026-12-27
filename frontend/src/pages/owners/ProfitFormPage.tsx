@@ -19,6 +19,7 @@ import { useRemote } from "../../lib/useRemote";
 import { serverDay } from "../dashboard/viewsApi";
 import { ProfitSplit } from "./ProfitSplit";
 import { at, PROFITS, type Distribution, type Proposal } from "./owner";
+import "../../components/ui/stage.css";
 import "./owners.css";
 
 /** Divides the profit of a period (/owners/distributions/new), or changes one that waits. */

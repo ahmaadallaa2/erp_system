@@ -43,6 +43,12 @@ const DecisionsPage = later(async () => (await import("./pages/decisions/Decisio
 const SettingsPage = later(async () => (await import("./pages/settings/SettingsPage")).SettingsPage);
 const TracePage = later(async () => (await import("./pages/traces/TracePage")).TracePage);
 const TracesPage = later(async () => (await import("./pages/traces/TracesPage")).TracesPage);
+const EmployeesPage = later(async () => (await import("./pages/payroll/EmployeesPage")).EmployeesPage);
+const EmployeePage = later(async () => (await import("./pages/payroll/EmployeePage")).EmployeePage);
+const AdvancesPage = later(async () => (await import("./pages/payroll/AdvancesPage")).AdvancesPage);
+const AdvancePage = later(async () => (await import("./pages/payroll/AdvancePage")).AdvancePage);
+const PayrollPage = later(async () => (await import("./pages/payroll/PayrollPage")).PayrollPage);
+const RunPage = later(async () => (await import("./pages/payroll/RunPage")).RunPage);
 const OwnersPage = later(async () => (await import("./pages/owners/OwnersPage")).OwnersPage);
 const OwnerPage = later(async () => (await import("./pages/owners/OwnerPage")).OwnerPage);
 const MovesPage = later(async () => (await import("./pages/owners/MovesPage")).MovesPage);
@@ -175,6 +181,12 @@ const router = createBrowserRouter(
       <Route path="/e-invoices" element={page("einvoices", (s) => <EInvoicesPage session={s} />)} />
       <Route path="/import" element={page("import", (s) => <ImportPage session={s} />)} />
       <Route path="/owners" element={page("owners", (s) => <OwnersPage session={s} />)} />
+      <Route path="/employees" element={page("employees", (s) => <EmployeesPage session={s} />)} />
+      <Route path="/employees/:id" element={page("employees", (s) => <EmployeePage session={s} />)} />
+      <Route path="/advances" element={page("advances", (s) => <AdvancesPage session={s} />)} />
+      <Route path="/advances/:id" element={page("advances", (s) => <AdvancePage session={s} />)} />
+      <Route path="/payroll" element={page("payroll", (s) => <PayrollPage session={s} />)} />
+      <Route path="/payroll/:id" element={page("payroll", (s) => <RunPage session={s} />)} />
       <Route path="/owners/movements" element={page("ownerMoves", (s) => <MovesPage session={s} />)} />
       <Route path="/owners/movements/new" element={page("ownerMoves", (s) => <MoveFormPage session={s} />)} />
       <Route path="/owners/movements/:id" element={page("ownerMoves", (s) => <MovePage session={s} />)} />

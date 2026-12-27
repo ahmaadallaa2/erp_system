@@ -719,7 +719,7 @@ These steps are only for an entry with `is_manual: true`. The entry of a documen
 
 ### Closing a period
 
-`GET /api/accounting/closing/` (report readers) returns `closed_until` (a date or `null`). With `until=YYYY-MM-DD` it also counts the drafts up to that day in `drafts`: `sales`, `purchases`, `payments`, `expenses`, `stock_transactions`, `journal_entries`, `owners`.
+`GET /api/accounting/closing/` (report readers) returns `closed_until` (a date or `null`). With `until=YYYY-MM-DD` it also counts the drafts up to that day in `drafts`: `sales`, `purchases`, `payments`, `expenses`, `stock_transactions`, `journal_entries`, `owners`, `payroll`.
 
 `POST` `{ "closed_until": "2026-10-31" }` closes the books through that day: CompanyAdmin and AccountingManager. Moving the day back, or opening everything with `null`, is for CompanyAdmin. A day in the future is refused.
 
@@ -842,6 +842,34 @@ Who owns the company, what each owner paid and took, and how profit is divided. 
 | POST | `…/{id}/approve/`, `…/{id}/cancel/` | Of movements and distributions. Cancel takes `{ "reason" }` and posts the reversal |
 
 A step that no longer fits the status returns `409`. The dashboard has `owners.waiting_count` for who may approve, and the closing check counts the drafts in `owners`.
+
+## Employees and payroll
+
+Employees, salaries by month, advances and the monthly payroll. Design and entries: [ADR-0015](../adr/0015-payroll-and-advances.md). A user without company-wide access works in their own branch.
+
+| Method | Path | Notes |
+| --- | --- | --- |
+| GET, POST, PATCH, DELETE | `/api/payroll/employees/` | `state` (`working`, `left`), `branch`, `search`, `ordering`. `monthly_salary` and `owes` are of today. `POST` may take the first `salary`. An employee with a payroll or an advance is not deleted; set `left_on` |
+| GET | `/api/payroll/employees/names/` | Names without salaries, for whoever may ask for an advance |
+| GET, POST | `/api/payroll/employees/{id}/salaries/` | `effective_from` (a month), `basic`, `housing`, `transport`, `other`. Writing the same month again corrects it, until a payroll used it |
+| DELETE | `/api/payroll/employees/{id}/salaries/{salary}/` | Only one that no payroll used |
+| GET | `/api/payroll/employees/{id}/payslips/` | Approved payrolls of the employee |
+| GET, POST, PATCH, DELETE | `/api/payroll/advances/` | `ADV-…`. `status`, `open=true` (paid, with something left), `employee`, `branch`. Body: `employee`, `date`, `amount`, `instalment`, `first_month`, `reason`. Changed only while `requested` |
+| POST | `…/advances/{id}/approve/`, `reject/`, `cancel/` | `{ "reason" }`, required for `reject` |
+| POST | `…/advances/{id}/pay/` | `{ "account", "date" }` |
+| POST | `…/advances/{id}/repay/`, `…/repayments/{repayment}/cancel/` | Cash that came back: `{ "account", "date", "amount" }`, and taking it back |
+| GET, POST, DELETE | `/api/payroll/runs/` | `PAY-…`. `POST` `{ "branch", "month" }` makes a draft with every employee of the branch |
+| PATCH | `…/runs/{id}/lines/` | `{ "lines": [ { "id", "days", "addition", "addition_note", "deduction", "deduction_note", "advance" } ] }`: only the lines that change |
+| POST | `…/runs/{id}/refresh/`, `submit/`, `return/`, `approve/`, `pay/`, `cancel-payment/`, `cancel/` | The steps. `return`, `cancel-payment` and `cancel` take `{ "reason" }`; `pay` takes `{ "account", "date" }` |
+| GET | `/api/payroll/runs/summary/` | This month by branch, the last 12 months, and what waits for this user |
+
+| Permission | CompanyAdmin | AccountingManager | Accountant | BranchManager | Auditor |
+| --- | --- | --- | --- | --- | --- |
+| Employees and salaries | edit | edit | read | names only | read |
+| Advances | ask, approve, pay | ask, pay | ask, pay | ask | read |
+| Payroll | write, approve, pay | write, pay | write, pay | no | read |
+
+Each line of a payroll may carry `warnings`: `loan_over_tenth` and `over_half`, the limits of the Saudi labour law. A step that no longer fits the status returns `409`.
 
 ## Import from Excel
 
