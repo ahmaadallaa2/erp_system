@@ -10,7 +10,7 @@ export function ProfitCard({ source, months, notes, height }: { source: Source; 
   const { t } = useI18n();
   return (
     <TrendCard
-      source={source} title={t("dv.profit.main")} sub={inMoney(t, "dv.fromLedger")} months={months} height={height} signed empty={t("dv.empty.ledger")}
+      source={source} title={t("dv.profit.main")} sub={inMoney(t, "dv.fromLedger")} months={months} height={height} mark="columns" signed empty={t("dv.empty.ledger")}
       series={[{ label: t("dv.netProfit"), tone: "main", value: (m) => m.net_profit }]} notes={noteTexts(t, notes, "company_expenses_excluded")}
     />
   );
@@ -20,10 +20,11 @@ export function CashCard({ source, cash }: { source: Source; cash: Cash | null |
   const { t } = useI18n();
   return (
     <TrendCard
-      source={source} title={t("dv.cash.main")} sub={inMoney(t, "dv.postedPayments")} months={cash === null ? null : cash?.monthly} empty={t("dv.empty.payments")}
+      source={source} title={t("dv.cash.main")} sub={inMoney(t, "dv.postedPayments")} months={cash === null ? null : cash?.monthly} empty={t("dv.empty.payments")} mark="mirror"
       series={[
         { label: t("dv.moneyIn"), tone: "main", value: (m) => m.money_in },
         { label: t("dv.moneyOut"), tone: "compare", value: (m) => m.money_out },
+        { label: t("dv.netCash"), tone: "strong", line: true, value: (m) => m.net },
       ]}
     />
   );
@@ -35,7 +36,7 @@ function AgesCard({ source, title, ages, base }: { source: Source; title: string
   const loose = ages?.unallocated_payments;
   return (
     <RankCard
-      source={source} title={title} sub={ages ? t("dv.agesTotal", { v: moneyOf(t, ages.total) }) : inMoney(t, "dv.today")} nameTitle={t("dv.age")} expect={4} tone="strong"
+      source={source} title={title} sub={ages ? t("dv.agesTotal", { v: moneyOf(t, ages.total) }) : inMoney(t, "dv.today")} nameTitle={t("dv.age")} expect={4} look="steps"
       empty={t("dv.empty.unpaid")} allZero={none}
       columns={[{ key: "count", title: t("dv.invoices"), format: "integer", numeric: true }]}
       rows={ages === null ? null : (ages?.ages ?? []).map((a) => ({ id: a.age, name: t("dv.age." + a.age), value: a.total, share: a.share, more: { count: String(a.count) } }))}
@@ -60,8 +61,9 @@ export function FinanceDashboard(props: ViewProps) {
           { label: t("dv.netProfit"), figure: p.net_profit, polarity: "up-good", months: spark(p.monthly, (m) => m.net_profit) },
         ] : []}
       />
+      <div className="dash-row">
       <TrendCard
-        source={source} title={t("dv.finance.main")} sub={inMoney(t, "dv.fromLedger")} months={p?.monthly} stack height={340} empty={t("dv.empty.ledger")}
+        source={source} title={t("dv.finance.main")} sub={inMoney(t, "dv.fromLedger")} months={p?.monthly} mark="stack" height={340} empty={t("dv.empty.ledger")}
         series={[
           { label: t("dv.revenue"), tone: "main", line: true, value: (m) => m.revenue },
           { label: t("dv.cogs"), tone: "strong", value: (m) => m.cost_of_goods },
@@ -69,6 +71,7 @@ export function FinanceDashboard(props: ViewProps) {
         ]}
         notes={noteTexts(t, d?.notes, "company_expenses_excluded", "ledger_dates")}
       />
+      </div>
       <div className="dash-row">
         <ProfitCard source={source} months={p?.monthly} notes={undefined} />
         <CashCard source={source} cash={d ? d.cash : undefined} />

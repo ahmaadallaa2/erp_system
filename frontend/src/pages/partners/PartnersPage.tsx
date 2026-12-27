@@ -30,9 +30,9 @@ const PATHS: Record<Tab, string> = {
 /** Customers and suppliers in one list: a partner can be both. */
 export function PartnersPage({ session }: { session: Session }) {
   const { t } = useI18n();
-  const list = useListState();
-  // The tab is in the address, because the menu links to it.
+  // The tab and a search are in the address, because the menu and the quick search link to them.
   const [url, setUrl] = useSearchParams();
+  const list = useListState(url.get("q") ?? "");
   const tab = TABS.find((x) => x === url.get("tab")) ?? "all";
   const [listed, setListed] = useState(tab);
   if (listed !== tab) {

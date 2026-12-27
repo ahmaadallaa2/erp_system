@@ -17,22 +17,38 @@
 }
 .delta-pill--down { background: var(--color-danger-soft-bg); color: var(--color-danger); }
 .delta-pill__turn { transform: rotate(180deg); }
-.delta-pill--flat { padding: 3px 11px; border: 1px solid var(--color-skeleton); background: var(--color-page); color: var(--color-text-muted); }
+.delta-pill--flat { padding: 3px 11px; border: 1px solid var(--color-skeleton); background: var(--color-surface-muted); color: var(--color-text-muted); }
 .delta-pill__dash { font-weight: 700; }
 
 /* ---------- Chart ---------- */
 
 .viz { margin: 24px 0 0; }
 .viz__title { font-size: var(--text-xs); line-height: 20px; color: var(--color-text-muted); }
-.viz-plot { inline-size: 100%; margin-block-start: 8px; border-radius: var(--radius-small); }
+.viz-plot { position: relative; inline-size: 100%; margin-block-start: 8px; }
 .viz-plot--lying { max-block-size: 560px; overflow: hidden auto; }
-.viz-plot svg { font-family: inherit; }
+/* Left to right in both languages: what starts a text is then the same side for the anchor. */
+.viz-plot svg { display: block; overflow: visible; direction: ltr; font-family: inherit; touch-action: pan-y; }
+.viz-plot--lying svg { overflow: hidden; }
 .viz-plot svg:focus:not(:focus-visible) { outline: 0; }
-.viz-plot svg:focus-visible { outline: 2px solid var(--color-green); outline-offset: 2px; border-radius: var(--radius-small); }
-.viz-tip { max-inline-size: 260px; padding: 8px 12px; border: 1px solid var(--color-border-card); border-radius: var(--radius-small); background: var(--color-white); box-shadow: var(--shadow-card); }
+.viz-plot svg:focus-visible { outline: 2px solid var(--color-green); outline-offset: 4px; border-radius: var(--radius-small); }
+.viz-grid { stroke: var(--color-border-card); }
+.viz-base { stroke: var(--color-border-control); }
+.viz-halo { stroke: var(--color-white); }
+.viz-tick, .viz-name { font-size: 12px; fill: var(--color-text-muted); }
+.viz-tick.is-at { font-weight: 600; fill: var(--color-text); }
+.viz-name { font-size: 13px; fill: var(--color-text); }
+.viz-value { font-size: 12px; font-weight: 600; fill: var(--color-text); }
+.viz-band { fill: var(--color-surface-muted); }
+.viz-bar, .viz-name, .viz-value { transition: opacity 0.18s; }
+/* The newest point is where the company is now. */
+.viz-pulse { transform-box: fill-box; transform-origin: center; animation: viz-pulse 2.6s var(--ease-out) infinite; }
+@keyframes viz-pulse { from { opacity: 0.5; transform: scale(1); } 70%, to { opacity: 0; transform: scale(3.6); } }
+@media (prefers-reduced-motion: reduce) { .viz-pulse { display: none; } }
+.viz-tip { position: absolute; inset-block-start: 0; left: 0; z-index: 3; inline-size: max-content; max-inline-size: 280px; padding: 10px 14px; border-radius: 12px; background: var(--color-ink); color: var(--color-text-on-dark); box-shadow: var(--shadow-pop); pointer-events: none; transition: transform 0.22s var(--ease-out); }
 .viz-tip p { margin: 0; }
-.viz-tip__label { font-size: 12px; line-height: 18px; color: var(--color-text-muted); overflow-wrap: anywhere; }
-.viz-tip__value { font-size: var(--text-sm); line-height: 21px; font-weight: 600; color: var(--color-text); }
+.viz-tip__label { font-size: 12px; line-height: 18px; color: var(--color-text-on-dark-muted); overflow-wrap: anywhere; }
+.viz-tip__value { font-size: 16px; line-height: 24px; font-weight: 600; }
+.viz-tip .viz-key { box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.55); }
 .viz-wait { margin: 24px 0 0; font-size: var(--text-sm); line-height: 21px; color: var(--color-text-muted); }
 .viz-data { margin-block-start: 20px; }
 .viz-data summary { inline-size: fit-content; padding-block: 4px; border-radius: 6px; color: var(--color-green); font-size: var(--text-sm); line-height: 21px; font-weight: 500; cursor: pointer; }
@@ -55,19 +71,24 @@
 .viz-legend li { display: inline-flex; align-items: center; gap: 8px; }
 .viz-key { flex: none; inline-size: 12px; block-size: 12px; border-radius: 3px; background: var(--key); }
 .viz-key--line { inline-size: 16px; block-size: 3px; border-radius: 2px; }
-.viz-tip__row { display: flex; align-items: center; gap: 8px; margin-block-start: 2px; font-size: var(--text-xs); line-height: 20px; color: var(--color-text-muted); }
-.viz-tip__row b { margin-inline-start: auto; padding-inline-start: 12px; font-weight: 600; color: var(--color-text); white-space: nowrap; }
+.viz-tip__row { display: flex; align-items: center; gap: 8px; margin-block-start: 2px; font-size: var(--text-xs); line-height: 22px; color: var(--color-text-on-dark-muted); }
+.viz-tip__row b { margin-inline-start: auto; padding-inline-start: 16px; font-weight: 600; color: var(--color-text-on-dark); white-space: nowrap; }
 .viz-tip--rows { max-inline-size: 300px; }
 
 /* ---------- Sparkline ---------- */
 
 .spark { flex: none; display: block; overflow: visible; }
+.spark__line { stroke: var(--spark, var(--color-green)); stroke-width: 1.75; stroke-linejoin: round; stroke-linecap: round; }
+.spark__from { stop-color: var(--spark, var(--color-green)); stop-opacity: 0.24; }
+.spark__to { stop-color: var(--spark, var(--color-green)); stop-opacity: 0; }
+.spark__end { fill: var(--spark, var(--color-green)); }
+.spark__open { fill: var(--spark-end, var(--color-surface-muted)); stroke: var(--spark, var(--color-green)); stroke-width: 1.75; }
 
 /* ---------- Ranked list ---------- */
 
-.rank-list { margin: 0; padding: 0; list-style: none; container-type: inline-size; }
-.rank-row { position: relative; display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 4fr) minmax(76px, auto) 52px; align-items: center; gap: 12px; min-block-size: 36px; margin-inline: -8px; padding-inline: 8px; border-radius: var(--radius-small); font-size: var(--text-xs); line-height: 20px; }
-.rank-list--plain .rank-row { grid-template-columns: minmax(0, 6fr) minmax(0, 4fr) minmax(76px, auto); }
+.rank-list { margin: 0; padding: 0; list-style: none; }
+.rank-row { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto 52px; align-items: baseline; gap: 6px 12px; margin-inline: -10px; padding: 7px 10px 9px; border-radius: 10px; font-size: var(--text-sm); line-height: 22px; transition: background 0.15s; }
+.rank-row:not(:has(.rank-row__share)) { grid-template-columns: minmax(0, 1fr) auto; }
 .rank-row:has(.rank-row__link:hover) { background: var(--color-surface-muted); }
 .rank-row:has(.rank-row__link:focus-visible) { outline: 2px solid var(--color-green); outline-offset: -2px; }
 .rank-row__name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--color-text); }
@@ -76,18 +97,23 @@
 [dir="ltr"] .rank-row__name { text-align: left; }
 .rank-row__link { color: inherit; text-decoration: none; outline: 0; }
 .rank-row__link::after { content: ""; position: absolute; inset: 0; }
-.rank-row:has(.rank-row__link:hover) .rank-row__name { color: var(--color-green); text-decoration: underline; text-underline-offset: 3px; }
-.rank-row__bar { block-size: 10px; }
-.rank-row__fill { display: block; block-size: 100%; min-inline-size: 2px; border-start-end-radius: 4px; border-end-end-radius: 4px; background: var(--key); }
+.rank-row:has(.rank-row__link:hover) .rank-row__name { color: var(--color-green); }
 .rank-row__value { font-weight: 600; text-align: end; color: var(--color-text); white-space: nowrap; }
-.rank-row__share { text-align: end; color: var(--color-text-muted); }
-@container (max-width: 400px) {
-  .rank-row, .rank-list--plain .rank-row { grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; padding-block: 8px; }
-  .rank-row__share { grid-row: 1; grid-column: 2; }
-  .rank-row__value { grid-row: 2; grid-column: 2; }
-  .rank-list--plain .rank-row__value { grid-row: 1; }
-  .rank-list--plain .rank-row__bar { grid-column: 1 / -1; }
+.rank-row__share { text-align: end; font-size: var(--text-xs); color: var(--color-text-muted); }
+.rank-row__bar { grid-column: 1 / -1; block-size: 6px; border-radius: 3px; background: var(--color-surface-muted); overflow: hidden; }
+.rank-row:has(.rank-row__link:hover) .rank-row__bar { background: var(--color-skeleton); }
+.rank-row__fill { display: block; block-size: 100%; min-inline-size: 3px; border-radius: 3px; background: var(--key); }
+/* The parts of a whole: one strip, and the names under it as its key. */
+.rank-strip { display: flex; gap: 3px; block-size: 34px; margin-block: 4px 16px; border-radius: 10px; overflow: hidden; }
+.rank-strip > * { flex: 1 1 0; min-inline-size: 3px; }
+:is(.rank--parts, .rank--steps) .rank-row__name::before { content: ""; display: inline-block; inline-size: 10px; block-size: 10px; margin-inline-end: 10px; border-radius: 3px; background: var(--key); }
+@media (prefers-reduced-motion: no-preference) {
+  .rank-row__fill { transition: inline-size 0.7s var(--ease-out); animation: rank-grow 0.9s var(--ease-out) calc(var(--i) * 45ms) backwards; }
+  .rank-strip > * { transition: flex-grow 0.7s var(--ease-out); }
+  .rank-strip { animation: strip-open 0.9s var(--ease-out) backwards; }
 }
+@keyframes rank-grow { from { inline-size: 0; } }
+@keyframes strip-open { from { clip-path: inset(0 50% 0 50% round 10px); } to { clip-path: inset(0 0 0 0 round 10px); } }
 
 /* A chart inside a card that has its own title. */
 .viz--bare { margin: 0; }

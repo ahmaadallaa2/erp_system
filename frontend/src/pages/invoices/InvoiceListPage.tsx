@@ -34,7 +34,7 @@ const TAB_IDS: readonly Tab[] = ["all", "draft", "posted", "overdue", "cancelled
 const DEFAULT_SORT: SortState<InvoiceSortKey> = { key: "date", dir: "desc" };
 
 /** The invoice list shared by the Sales and Purchases pages (Figma draws them as the same screen). */
-export function InvoiceListPage({ session, ns, icon }: { session: Session; ns: InvoiceKind; icon: string }) {
+export function InvoiceListPage({ session, ns }: { session: Session; ns: InvoiceKind }) {
   const { t, lang } = useI18n();
 
   // The tab and the filters live in the address too, so the dashboard and the ledger can link to a filtered list
@@ -223,7 +223,7 @@ export function InvoiceListPage({ session, ns, icon }: { session: Session; ns: I
       <Sidebar session={session} active={ns} />
 
       <div className="main sales-main">
-        <PageTopbar title={t(`${ns}page.title`)} icon={icon} session={session} />
+        <PageTopbar title={t(`${ns}page.title`)} session={session} />
 
         <main className="sales-content" id="main-content" tabIndex={-1}>
           <ResultStatus text={resultText} />

@@ -1,71 +1,33 @@
-import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { Bar, BarChart, CartesianGrid, Cell, ComposedChart, LabelList, Line, ReferenceLine, Tooltip, XAxis, YAxis } from "recharts";
-import { useI18n } from "../../lib/i18n";
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from "react";
+import { gsap } from "gsap";
 import { niceScale } from "../../lib/format";
+import { useI18n } from "../../lib/i18n";
+import { barPath, monotone, type Shape } from "./curves";
 import { compactValue, figureText } from "./format";
 import { toneColor } from "./tone";
 import type { ChartView, Series } from "./types";
 
-/* The Recharts side of Chart, loaded when the first chart is shown. Right to left is set by hand (ADR-0002): the
-   category axis is reversed and the value axis stands on the right. The SVG itself stays left to right, so that a text
-   anchor means the same in both languages. */
+/* The drawing side of Chart: plain SVG, moved by GSAP, loaded when the first chart is shown (ADR-0013). React draws what
+   stands still, and `paint` writes the shapes that move, so a frame never passes through React. Right to left is one
+   function, `side`; the SVG itself stays left to right, so that a text anchor means the same in both languages. */
 
-const INK = "var(--color-text)";
-const MUTED = "var(--color-text-muted)";
-const GRID = "var(--color-border-card)";
-const WHITE = "var(--color-white)";
-const DANGER = "var(--color-danger)";
 const PLOT_HEIGHT = 260;
-const VALUE_AXIS = 76;
+const GUTTER = 56; // the figures of the axis stand here, on their lines
 const LETTER = 7.2; // average width of a 12 px letter
 const MAX_VERTICAL = 8; // above this the bars lie down (architecture §7.2)
 const MAX_LABELLED = 6;
-const MIN_DIRECT = 560; // from this width the series are named at the end of their line, not in a legend
-
-interface TickProps {
-  x?: number | string;
-  y?: number | string;
-  textAnchor?: "start" | "middle" | "end" | "inherit";
-  payload?: { value: unknown };
-}
+const ROW = 38;
+const DANGER = "var(--color-danger)";
+const GOLD = "var(--color-mark-gold)";
+const REDUCED = "(prefers-reduced-motion: reduce)";
 
 const isolate = (s: string) => "\u2068" + s + "\u2069";
-
-/** A category under or beside the axis: cut to the room there is, with the whole text on hover. */
-function CategoryTick({ x, y, textAnchor, text, sub, letters, middle }: TickProps & { text: string; sub?: string; letters: number; middle: boolean }) {
-  const short = text.length > letters ? text.slice(0, Math.max(1, letters - 1)).trimEnd() + "…" : text;
-  return (
-    <text x={x} y={y} dy={middle ? "0.35em" : "0.9em"} textAnchor={textAnchor} fontSize={12} fill={MUTED}>
-      <title>{text}</title>
-      {isolate(short)}
-      {sub && <tspan x={x} dy="1.4em">{sub}</tspan>}
-    </text>
-  );
-}
-
-interface EndProps {
-  x?: number | string;
-  y?: number | string;
-  width?: number | string;
-  height?: number | string;
-  value?: unknown;
-}
-
-/** The number at the end of a bar, on one line: outside it, also when the bar goes below zero or to the other side. */
-function EndLabel({ x, y, width, height, value, lying, rtl, text }: EndProps & { lying: boolean; rtl: boolean; text: (v: number) => string }) {
-  if (typeof value !== "number") return null;
-  const [left, top, w, h] = [Number(x), Number(y), Number(width), Number(height)];
-  const onLeft = rtl === value >= 0; // which way a lying bar grows
-  const at = lying
-    ? { x: onLeft ? Math.min(left, left + w) - 6 : Math.max(left, left + w) + 6, y: top + h / 2, dy: "0.35em", textAnchor: onLeft ? ("end" as const) : ("start" as const) }
-    : { x: left + w / 2, y: value >= 0 ? Math.min(top, top + h) - 7 : Math.max(top, top + h) + 15, textAnchor: "middle" as const };
-  return <text {...at} fontSize={12} fontWeight={500} fill={INK}>{text(value)}</text>;
-}
+const cut = (text: string, letters: number) => (text.length > letters ? text.slice(0, Math.max(1, letters - 1)).trimEnd() + "…" : text);
 
 function useWidth() {
   const ref = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(0);
-  useEffect(() => {
+  useLayoutEffect(() => {
     const el = ref.current;
     if (!el) return;
     const ro = new ResizeObserver(() => setWidth(Math.floor(el.clientWidth)));
@@ -75,189 +37,281 @@ function useWidth() {
   return [ref, width] as const;
 }
 
-function Key({ series, lines }: { series: Series; lines: boolean }) {
-  return <span className={"viz-key" + (lines || series.line ? " viz-key--line" : "")} style={{ "--key": toneColor(series.tone) } as CSSProperties} aria-hidden="true" />;
+function Key({ series, line }: { series: Series; line: boolean }) {
+  return <span className={"viz-key" + (line ? " viz-key--line" : "")} style={{ "--key": toneColor(series.tone) } as CSSProperties} aria-hidden="true" />;
 }
 
-/** Room between names that would stand on each other: each is moved down from the one above. */
-function spread(names: { y: number; text: string }[], gap: number, bottom: number) {
-  const sorted = [...names].sort((a, b) => a.y - b.y);
-  sorted.forEach((n, i) => (n.y = Math.max(n.y, i ? sorted[i - 1].y + gap : n.y)));
-  for (let i = sorted.length - 1, floor = bottom; i >= 0; i--, floor -= gap) sorted[i].y = Math.min(sorted[i].y, floor);
-  return sorted;
+/** What is on screen now, so that the next figures move on from it. */
+interface Shown {
+  values: number[][];
+  min: number;
+  max: number;
 }
 
 export default function Plot({ chart, rtl, label, height: asked }: { chart: ChartView; rtl: boolean; label: string; height?: number }) {
   const { t } = useI18n();
   const [ref, width] = useWidth();
+  const svg = useRef<SVGSVGElement>(null);
+  const shown = useRef<Shown | null>(null);
+  const id = useId().replace(/[^\w-]/g, "");
+  const [at, setAt] = useState<number | null>(null);
+  const [spoken, setSpoken] = useState(false);
   const { series, points, mark } = chart;
-  // Only the drawing uses numbers; every figure that is read is the text the server sent.
-  const num = (text: string | null) => (text === null ? null : Number(text));
-  const partial = (i: number) => points[i]?.partial === true;
-  const anyPartial = points.some((p) => p.partial);
-  const data = points.map((p, i) => {
-    const row: Record<string, number | null> = { i };
-    p.values.forEach((text, s) => {
-      row["v" + s] = num(text);
-      // The whole months of a line, and the dashed pieces that lead to or from an unfinished one.
-      row["whole" + s] = p.partial ? null : num(text);
-      row["part" + s] = p.partial || partial(i - 1) || partial(i + 1) ? num(text) : null;
-    });
-    return row;
-  });
+  const n = points.length;
 
-  const numbers = points.flatMap((p) => p.values.flatMap((v) => (v === null ? [] : [Number(v)])));
-  const parts = series.flatMap((s, i) => (s.line ? [] : [i]));
-  const stacked = mark === "stack" ? points.flatMap((p) => [1, -1].map((sign) => parts.reduce((sum, i) => sum + Math.max(0, sign * Number(p.values[i] ?? 0)), 0) * sign || 0)) : [];
-  const { min, max, ticks } = niceScale(Math.max(...numbers, ...stacked), Math.min(...numbers, ...stacked));
+  /* Only the drawing uses numbers; every figure that is read is the text the server sent. A missing one is NaN. */
+  const values = useMemo(() => series.map((_, s) => points.map((p) => (p.values[s] === null || p.values[s] === undefined ? NaN : Number(p.values[s])))), [series, points]);
+  const isLine = (s: number) => mark === "line" || series[s].line === true;
+  const isDown = (s: number) => mark === "mirror" && s === 1;
+
+  const { min, max, ticks } = useMemo(() => {
+    const drawn = values.map((row, s) => (mark === "mirror" && s === 1 ? row.map((v) => -v) : row));
+    const bars = drawn.filter((_, s) => !series[s].line);
+    const ends = mark === "stack" ? points.flatMap((_, i) => [1, -1].map((sign) => bars.reduce((sum, row) => sum + (row[i] * sign > 0 ? row[i] : 0), 0))) : [];
+    const all = [...drawn.flat(), ...ends].filter((v) => !Number.isNaN(v));
+    return niceScale(Math.max(0, ...all), Math.min(0, ...all));
+  }, [values, series, points, mark]);
   const largest = Math.max(Math.abs(min), Math.abs(max));
   const short = (v: number) => compactValue(v, largest, t, rtl);
 
   const several = series.length > 1;
-  const nameRoom = Math.max(...series.map((s) => s.label.length)) * LETTER + 20;
-  // Names at the end of the lines need lines that end apart; two that meet are told apart by a legend.
-  const lastValues = series.flatMap((_, i) => { const p = [...points].reverse().find((x) => x.values[i] !== null); return p ? [Number(p.values[i])] : []; }).sort((a, b) => a - b);
-  const apart = lastValues.every((v, i) => i === 0 || ((v - lastValues[i - 1]) / (max - min)) * (asked ?? PLOT_HEIGHT) > 24);
-  const direct = several && mark === "line" && width >= MIN_DIRECT && apart;
-  const longest = Math.max(...points.map((p) => p.label.length));
-  const slot = (width - VALUE_AXIS - (direct ? nameRoom : 0)) / points.length;
-  const lying = mark === "bar" && (points.length > MAX_VERTICAL || longest * LETTER > slot);
-  const names = Math.min(Math.max(longest * LETTER + 16, 60), width * 0.38);
+  const longest = Math.max(0, ...points.map((p) => p.label.length));
+  const lying = mark === "bar" && (n > MAX_VERTICAL || longest * LETTER > (width - GUTTER) / Math.max(1, n));
+  const legend = several ? 32 : 0;
   const subs = points.some((p) => p.sub);
-  const legend = several && !direct ? 28 : 0;
-  const height = lying ? points.length * 34 + 40 : (asked ?? PLOT_HEIGHT) - legend;
-  const axisHeight = subs ? 46 : 28;
+  const height = lying ? n * ROW + 8 : (asked ?? PLOT_HEIGHT) - legend;
+  const top = lying ? 4 : 18;
+  const bottom = lying ? 4 : subs ? 44 : 28;
 
-  const valueAxis = { type: "number", domain: [min, max], ticks, tickFormatter: short, tick: { fontSize: 12, fill: MUTED }, axisLine: false, tickLine: false } as const;
-  // Categories by position: two customers may have the same name.
-  const tick = (letters: number, middle: boolean) => (p: TickProps) => {
-    const point = points[Number(p.payload?.value)];
-    return <CategoryTick {...p} text={(point?.label ?? "") + (point?.partial ? "*" : "")} sub={point?.sub} letters={letters} middle={middle} />;
+  /* ---------- Places ---------- */
+
+  const side = (x: number) => (rtl ? width - x : x);
+  const slot = (width - GUTTER) / Math.max(1, n);
+  const x = (i: number) => side(GUTTER + (i + 0.5) * slot);
+  const yOf = (v: number, lo: number, hi: number) => top + ((hi - v) / (hi - lo || 1)) * (height - top - bottom);
+  const names = Math.min(Math.max(longest * LETTER + 16, 60), width * 0.4);
+  const alongOf = (v: number, lo: number, hi: number) => side(names + ((v - lo) / (hi - lo || 1)) * Math.max(20, width - names - 78));
+  const thick = lying ? 14 : Math.min(mark === "mirror" ? 26 : 40, slot * 0.58);
+
+  /** Writes every moving shape for these figures. */
+  const paint = (now: Shown) => {
+    const root = svg.current;
+    if (!root || !width) return;
+    shown.current = now;
+    const { min: lo, max: hi } = now;
+    const y = (v: number) => yOf(v, lo, hi);
+    const set = (name: string, d: string) => root.querySelector(`[data-shape="${name}"]`)?.setAttribute("d", d);
+    const up = points.map(() => 0);
+    const under = points.map(() => 0);
+    now.values.forEach((row, s) => {
+      if (isLine(s)) {
+        const pieces = monotone(row.map((v, i) => [x(i), y(v)] as const));
+        const dashed = (i: number) => points[i].partial || points[i + 1]?.partial;
+        const join = (keep: (i: number) => unknown) => pieces.map((p, i) => (p && keep(i) ? `M${p.from}${p.curve}` : "")).join("");
+        set("line" + s, join((i) => !dashed(i)));
+        set("halo" + s, join(() => true));
+        set("dash" + s, join(dashed));
+        if (s === 0) {
+          let area = "";
+          pieces.forEach((p, i) => (area += p ? `M${p.from}${p.curve}V${y(0)}H${x(i)}Z` : ""));
+          set("area", area);
+        }
+        let end = row.length - 1;
+        while (end >= 0 && Number.isNaN(row[end])) end--;
+        const dot = root.querySelector<SVGGElement>(`[data-shape="end${s}"]`);
+        if (dot && end >= 0) dot.setAttribute("transform", `translate(${x(end)} ${y(row[end])})`);
+      } else {
+        row.forEach((raw, i) => {
+          const v = Number.isNaN(raw) ? 0 : isDown(s) ? -raw : raw;
+          let shape: Shape;
+          if (lying) shape = { from: alongOf(0, lo, hi), to: alongOf(v, lo, hi), middle: top + (i + 0.5) * ROW, thick, lying: true };
+          else {
+            const pile = mark === "stack" ? (v >= 0 ? up : under) : null;
+            const from = pile ? pile[i] : 0;
+            if (pile) pile[i] += v;
+            shape = { from: y(from), to: y(from + v), middle: x(i), thick, lying: false, square: mark === "stack" };
+          }
+          set(`bar${s}-${i}`, barPath(shape));
+          const text = root.querySelector<SVGTextElement>(`[data-shape="text${s}-${i}"]`);
+          if (text) lying ? text.setAttribute("x", String(shape.to + (rtl === v >= 0 ? -8 : 8))) : text.setAttribute("y", String(shape.to + (v >= 0 ? -8 : 17)));
+        });
+      }
+    });
   };
-  const categoryAxis = { type: "category", dataKey: "i", axisLine: false, tickLine: false } as const;
-  const side = rtl ? "right" : "left";
-  const base = { stroke: MUTED, strokeWidth: 1 };
 
-  const tooltip = (
-    <Tooltip
-      isAnimationActive={false}
-      cursor={mark === "line" ? { stroke: MUTED, strokeWidth: 1 } : { fill: "var(--color-page)" }}
-      content={({ active, payload }) => {
-        const row = payload?.[0]?.payload as (typeof data)[number] | undefined;
-        const p = row && points[Number(row.i)];
-        if (!active || !p) return null;
-        const text = (v: string | null) => <bdi>{v === null ? t("ui.blank") : figureText({ value: v, format: chart.format, unit: chart.unit }, t)}</bdi>;
-        return (
-          <div className={"viz-tip" + (several ? " viz-tip--rows" : "")} dir={rtl ? "rtl" : "ltr"}>
-            <p className="viz-tip__label" dir="auto">{p.full ?? p.label}</p>
-            {several ? (
-              series.map((s, i) => (
-                <p className="viz-tip__row" key={s.label}><Key series={s} lines={mark === "line"} />{s.label}<b>{text(p.values[i])}</b></p>
-              ))
-            ) : (
-              <p className="viz-tip__value">{text(p.values[0])}</p>
-            )}
-          </div>
-        );
-      }}
-    />
+  /* New figures move on from the ones on screen. The first ones rise from zero, from the oldest to the newest. */
+  const drawn = useRef("");
+  const facts = JSON.stringify([mark, values]);
+  useLayoutEffect(() => {
+    if (!width) return;
+    const goal: Shown = { values, min, max };
+    const before = shown.current;
+    const same = drawn.current === facts;
+    drawn.current = facts;
+    if (same || matchMedia(REDUCED).matches) return paint(goal);
+    const goesOn = before && before.values.length === values.length && before.values.every((row, s) => row.length === values[s].length);
+    const state = { p: 0 };
+    const step = () => {
+      const mix = (from: number, to: number, p: number) => (Number.isNaN(to) ? to : (Number.isNaN(from) ? 0 : from) * (1 - p) + to * p);
+      if (goesOn) paint({ values: values.map((row, s) => row.map((v, i) => mix(before.values[s][i], v, state.p))), min: mix(before.min, min, state.p), max: mix(before.max, max, state.p) });
+      else
+        paint({
+          ...goal,
+          values: values.map((row) => row.map((v, i) => {
+            const part = Math.min(1, Math.max(0, state.p * 1.7 - 0.7 * (i / Math.max(1, n - 1))));
+            return mix(0, v, 1 - (1 - part) ** 3);
+          })),
+        });
+    };
+    step();
+    const move = gsap.to(state, { p: 1, duration: goesOn ? 0.7 : 1.1, ease: goesOn ? "power3.inOut" : "power1.out", onUpdate: step });
+    return () => {
+      // Whoever comes next, a new width or new figures, starts from a finished picture.
+      if (move.progress() < 1) paint(goal);
+      move.kill();
+    };
+    // `paint` is made of the same values.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [facts, width, height, rtl]);
+
+  useEffect(() => setAt(null), [facts]);
+
+  /* ---------- Reading a point ---------- */
+
+  const find = (e: PointerEvent<SVGSVGElement>) => {
+    const box = e.currentTarget.getBoundingClientRect();
+    const px = side(e.clientX - box.left);
+    const i = lying ? Math.floor((e.clientY - box.top - top) / ROW) : Math.floor((px - GUTTER) / slot);
+    setSpoken(false);
+    setAt(i >= 0 && i < n ? i : null);
+  };
+  const onKey = (e: KeyboardEvent) => {
+    const forward = lying ? "ArrowDown" : rtl ? "ArrowLeft" : "ArrowRight";
+    const back = lying ? "ArrowUp" : rtl ? "ArrowRight" : "ArrowLeft";
+    const from = at ?? (e.key === back ? n : -1);
+    const next = e.key === forward ? Math.min(n - 1, from + 1) : e.key === back ? Math.max(0, from - 1) : e.key === "Home" ? 0 : e.key === "End" ? n - 1 : e.key === "Escape" ? null : undefined;
+    if (next === undefined) return;
+    e.preventDefault();
+    setSpoken(true);
+    setAt(next);
+  };
+
+  const point = at === null ? undefined : points[at];
+  const highest = at === null ? 0 : Math.min(...series.map((_, s) => (Number.isNaN(values[s][at]) ? Infinity : yOf(isDown(s) ? 0 : values[s][at], min, max))));
+  const tip = point && at !== null && (
+    <div
+      className={"viz-tip" + (several ? " viz-tip--rows" : "")}
+      role={spoken ? "status" : undefined}
+      dir={rtl ? "rtl" : "ltr"}
+      style={
+        lying
+          ? { transform: `translate(${rtl ? 0 : width}px, ${legend + top + (at + 0.5) * ROW}px) translate(${rtl ? 0 : -100}%, -50%)` }
+          : { transform: `translate(${Math.min(Math.max(x(at), 90), width - 90)}px, ${legend + Math.max(8, highest - 14)}px) translate(-50%, ${highest > 90 ? "-100%" : "28px"})` }
+      }
+    >
+      <p className="viz-tip__label" dir="auto">{point.full ?? point.label}</p>
+      {series.map((s, i) => {
+        const v = point.values[i];
+        const text = <bdi>{v === null || v === undefined ? t("ui.blank") : figureText({ value: v, format: chart.format, unit: chart.unit }, t)}</bdi>;
+        return several ? <p className="viz-tip__row" key={s.label}><Key series={s} line={isLine(i)} />{s.label}<b>{text}</b></p> : <p className="viz-tip__value" key={s.label}>{text}</p>;
+      })}
+    </div>
   );
 
-  const common = { width, height, data, accessibilityLayer: true, "aria-label": label, style: { direction: "ltr" as const } };
-  const room = lying ? 74 : 8; // for the number at the end of a lying bar
-  const margin = { top: lying ? 4 : 24, bottom: 4, left: rtl ? room : 8, right: rtl ? 8 : room };
-  const lineMargin = { ...margin, top: several || asked ? 12 : 24, left: rtl && direct ? nameRoom : 12, right: !rtl && direct ? nameRoom : 12 };
+  /* ---------- What stands still ---------- */
 
-  /** A line with its dots; the pieces of unfinished months are drawn again under it, dashed. */
-  const lineOf = (s: Series, i: number) => {
-    const color = toneColor(s.tone);
-    const quiet = several && s.tone !== "main"; // the comparison has no dots, so the lines differ without colour too
-    const shared = { type: "linear", stroke: color, strokeWidth: 2, isAnimationActive: false } as const;
-    const dot = (p: { cx?: number; cy?: number; value?: unknown; payload?: { i?: number | null } }) => {
-      const at = Number(p.payload?.i);
-      const v = points[at]?.values[i];
-      if (p.cx === undefined || p.cy === undefined || p.cx === null || p.cy === null || v === null || v === undefined) return <g key={at} />;
-      const ink = chart.signed && Number(v) < 0 ? DANGER : color;
-      return <circle key={at} cx={p.cx} cy={p.cy} r={4} fill={partial(at) ? WHITE : ink} stroke={partial(at) ? ink : WHITE} strokeWidth={2} />;
-    };
-    const dots = points.length > 24 || quiet ? false : anyPartial || chart.signed ? dot : { r: 4, fill: color, stroke: WHITE, strokeWidth: 2 };
-    const activeDot = { r: 5, fill: color, stroke: WHITE, strokeWidth: 2 };
-    if (!anyPartial) return [<Line key={"l" + i} {...shared} dataKey={"v" + i} dot={dots} activeDot={activeDot} />];
-    return [
-      <Line key={"p" + i} {...shared} dataKey={"part" + i} strokeDasharray="3 4" dot={dots} activeDot={activeDot} />,
-      <Line key={"w" + i} {...shared} dataKey={"whole" + i} dot={dots} activeDot={false} />,
-    ];
-  };
-
-  /* The name of each line at its last point. The place is worked out from the scale, so that names never overlap. */
-  const plotHeight = height - lineMargin.top - lineMargin.bottom - axisHeight;
-  const ends = direct
-    ? spread(
-        series.flatMap((s, i) => {
-          const last = [...points].reverse().find((p) => p.values[i] !== null);
-          return last ? [{ text: s.label, y: lineMargin.top + ((max - Number(last.values[i])) / (max - min)) * plotHeight }] : [];
-        }),
-        17,
-        lineMargin.top + plotHeight
-      )
-    : [];
+  const colour = (s: number, i: number) => (i === chart.answer ? GOLD : chart.signed && values[s][i] < 0 ? DANGER : toneColor(series[s].tone));
+  const step = Math.max(1, Math.ceil((longest * LETTER + 14) / Math.max(1, slot)));
+  const named = (i: number) => i % step === (n - 1) % step;
+  /** The word under a name, such as the year: under the first name that is shown since it began. */
+  const under = (i: number) => (named(i) ? points.slice(Math.max(0, i - step + 1), i + 1).reduce<string | undefined>((year, p) => p.sub ?? year, undefined) : undefined);
+  const faded = (i: number) => (at !== null && at !== i ? 0.38 : 1);
+  const labelled = lying || (mark === "bar" && n <= MAX_LABELLED);
 
   return (
     <div ref={ref} className={"viz-plot" + (lying ? " viz-plot--lying" : "")} style={{ minBlockSize: Math.min(height + legend, 560) }} tabIndex={height > 560 ? 0 : undefined}>
       {width > 0 && legend > 0 && (
-        <ul className="viz-legend" style={{ minBlockSize: legend }}>
-          {series.map((s) => <li key={s.label}><Key series={s} lines={mark === "line"} />{s.label}</li>)}
+        <ul className="viz-legend" style={{ blockSize: legend }}>
+          {series.map((s, i) => <li key={s.label}><Key series={s} line={isLine(i)} />{s.label}</li>)}
         </ul>
       )}
-      {width > 0 &&
-        (mark === "line" ? (
-          <ComposedChart {...common} margin={lineMargin}>
-            <CartesianGrid vertical={false} stroke={GRID} />
-            <XAxis {...categoryAxis} scale="point" reversed={rtl} tick={tick(Math.max(7, Math.floor(slot / LETTER)), false)} interval="preserveStartEnd" minTickGap={longest * LETTER} height={axisHeight} padding={{ left: 12, right: 12 }} />
-            <YAxis {...valueAxis} orientation={side} width={VALUE_AXIS} />
-            <ReferenceLine y={0} {...base} />
-            {tooltip}
-            {/* The main series last, so it lies on top. */}
-            {series.map((s, i) => [s, i] as const).reverse().flatMap(([s, i]) => lineOf(s, i))}
-            {ends.map((e) => (
-              <text key={e.text} x={rtl ? nameRoom - 6 : width - nameRoom + 6} y={e.y} dy="0.35em" textAnchor={rtl ? "end" : "start"} fontSize={12} fontWeight={500} fill={INK}>{e.text}</text>
+      {width > 0 && (
+        <svg
+          ref={svg} width={width} height={height} viewBox={`0 0 ${width} ${height}`} role="img" aria-label={label} tabIndex={0}
+          onPointerMove={find} onPointerDown={find} onPointerLeave={() => setAt(null)} onBlur={() => setAt(null)} onKeyDown={onKey}
+        >
+          <defs>
+            <linearGradient id={id + "area"} x1="0" x2="0" y1="0" y2="1">
+              <stop offset="0" stopColor={toneColor("main")} stopOpacity="0.26" />
+              <stop offset="1" stopColor={toneColor("main")} stopOpacity="0" />
+            </linearGradient>
+            {/* An unfinished month is hatched, in the colour it would have. */}
+            {(["main", "compare", "strong", "bad"] as const).map((tone) => (
+              <pattern key={tone} id={id + tone} width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                <rect width="6" height="6" fill={tone === "bad" ? DANGER : toneColor(tone)} opacity="0.22" />
+                <rect width="2.6" height="6" fill={tone === "bad" ? DANGER : toneColor(tone)} />
+              </pattern>
             ))}
-          </ComposedChart>
-        ) : mark === "stack" ? (
-          <ComposedChart {...common} margin={{ ...margin, top: 12 }} stackOffset="sign">
-            <CartesianGrid vertical={false} stroke={GRID} />
-            <XAxis {...categoryAxis} reversed={rtl} tick={tick(Math.max(7, Math.floor(slot / LETTER)), false)} interval="preserveStartEnd" minTickGap={Math.max(0, longest * LETTER - slot / 2)} height={axisHeight} />
-            <YAxis {...valueAxis} orientation={side} width={VALUE_AXIS} />
-            <ReferenceLine y={0} {...base} />
-            {tooltip}
-            {series.map((s, i) => !s.line && <Bar key={s.label} dataKey={"v" + i} stackId="parts" fill={toneColor(s.tone)} stroke={WHITE} strokeWidth={1} maxBarSize={36} isAnimationActive={false} />)}
-            {series.flatMap((s, i) => (s.line ? lineOf(s, i) : []))}
-          </ComposedChart>
-        ) : (
-          <BarChart {...common} layout={lying ? "vertical" : "horizontal"} margin={margin}>
-            <CartesianGrid vertical={lying} horizontal={!lying} stroke={GRID} />
-            {lying ? (
-              <>
-                <YAxis {...categoryAxis} orientation={side} width={names} interval={0} tick={tick(Math.floor((names - 12) / LETTER), true)} />
-                <XAxis {...valueAxis} reversed={rtl} height={28} tickCount={width < 420 ? 3 : 5} interval="preserveStartEnd" minTickGap={12} />
-                <ReferenceLine x={0} {...base} />
-              </>
-            ) : (
-              <>
-                <XAxis {...categoryAxis} reversed={rtl} interval={0} height={axisHeight} tick={tick(Math.floor(slot / LETTER), false)} />
-                <YAxis {...valueAxis} orientation={side} width={VALUE_AXIS} />
-                <ReferenceLine y={0} {...base} />
-              </>
-            )}
-            {tooltip}
-            <Bar dataKey="v0" fill={toneColor(series[0]?.tone ?? "main")} maxBarSize={lying ? 20 : 48} radius={lying ? [0, 4, 4, 0] : [4, 4, 0, 0]} isAnimationActive={false}>
-              {chart.answer !== undefined && points.map((_, i) => <Cell key={i} fill={i === chart.answer ? "var(--color-mark-gold)" : toneColor(series[0]?.tone ?? "main")} />)}
-              {(lying || points.length <= MAX_LABELLED) && (
-                <LabelList dataKey="v0" content={(p) => <EndLabel {...(p as EndProps)} lying={lying} rtl={rtl} text={short} />} />
-              )}
-            </Bar>
-          </BarChart>
-        ))}
+          </defs>
+
+          {!lying &&
+            ticks.map((v) => (
+              <g key={v}>
+                <line x1={0} x2={width} y1={yOf(v, min, max)} y2={yOf(v, min, max)} className={v === 0 ? "viz-base" : "viz-grid"} />
+                <text x={side(0)} y={yOf(v, min, max) - 6} textAnchor={rtl ? "end" : "start"} className="viz-tick">{short(mark === "mirror" ? Math.abs(v) : v)}</text>
+              </g>
+            ))}
+          {at !== null && !lying && <rect className="viz-band" x={x(at) - slot / 2} y={top} width={slot} height={height - top - bottom} rx={6} />}
+
+          {!lying &&
+            points.map((p, i) => (
+              <g key={i} className={"viz-tick" + (at === i ? " is-at" : "")}>
+                {(named(i) || at === i) && (at === null || at === i || Math.abs(at - i) >= step) && <text x={x(i)} y={height - bottom + 18} textAnchor="middle">{isolate(cut(p.label, Math.max(7, Math.floor((slot * step) / LETTER))) + (p.partial ? "*" : ""))}</text>}
+                {under(i) && <text x={x(i)} y={height - bottom + 35} textAnchor="middle">{under(i)}</text>}
+              </g>
+            ))}
+          {lying &&
+            points.map((p, i) => (
+              <text key={i} x={side(names - 14)} y={top + (i + 0.5) * ROW} dy="0.35em" textAnchor={rtl ? "start" : "end"} className="viz-name" opacity={faded(i)}>
+                <title>{p.full ?? p.label}</title>
+                {isolate(cut(p.label, Math.floor((names - 14) / LETTER)))}
+              </text>
+            ))}
+
+          {/* Bars first and lines over them. The main series lies on top. */}
+          {series.map((s, k) =>
+            isLine(k) ? null : (
+              <g key={s.label}>
+                {points.map((p, i) => (
+                  <path key={i} data-shape={`bar${k}-${i}`} className="viz-bar" opacity={faded(i)} fill={p.partial ? `url(#${id}${chart.signed && values[k][i] < 0 ? "bad" : s.tone})` : colour(k, i)} />
+                ))}
+                {labelled && points.map((_, i) => !Number.isNaN(values[k][i]) && (
+                  <text key={i} data-shape={`text${k}-${i}`} className="viz-value" opacity={faded(i)} {...(lying ? { y: top + (i + 0.5) * ROW, dy: "0.35em", textAnchor: rtl === values[k][i] >= 0 ? "end" : "start" } : { x: x(i), textAnchor: "middle" })}>{short(values[k][i])}</text>
+                ))}
+              </g>
+            )
+          )}
+          {series.some((_, k) => k === 0 && isLine(k)) && mark === "line" && <path data-shape="area" fill={`url(#${id}area)`} />}
+          {series.map((s, k) => [s, k] as const).reverse().map(([s, k]) =>
+            isLine(k) ? (
+              <g key={s.label} fill="none" stroke={toneColor(s.tone)} strokeWidth={k === 0 ? 2.75 : 2} strokeLinecap="round" strokeLinejoin="round">
+                {mark !== "line" && <path data-shape={"halo" + k} className="viz-halo" strokeWidth={6} />}
+                <path data-shape={"line" + k} />
+                <path data-shape={"dash" + k} strokeDasharray="2 6" />
+                {(k === 0 || s.line) && (
+                  <g data-shape={"end" + k} opacity={at === null ? 1 : 0}>
+                    <circle r={5} className="viz-pulse" fill={toneColor(s.tone)} stroke="none" />
+                    <circle r={4.5} fill={points[n - 1]?.partial ? "var(--color-white)" : toneColor(s.tone)} stroke={points[n - 1]?.partial ? toneColor(s.tone) : "var(--color-white)"} strokeWidth={2.25} />
+                  </g>
+                )}
+              </g>
+            ) : null
+          )}
+          {at !== null &&
+            series.map((s, k) => isLine(k) && !Number.isNaN(values[k][at]) && <circle key={s.label} cx={x(at)} cy={yOf(values[k][at], min, max)} r={5.5} fill={colour(k, at)} stroke="var(--color-white)" strokeWidth={2.5} />)}
+        </svg>
+      )}
+      {tip}
     </div>
   );
 }

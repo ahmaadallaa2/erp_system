@@ -44,7 +44,7 @@ Ollama and PostgreSQL are not external systems: we deploy, configure and pin the
 
 | Container | Technology | Notes |
 | --- | --- | --- |
-| `frontend` | nginx serving the React 19 + TS + Vite build; proxies `/api/` to the backend (OI-16) | New dependency: Recharts (ADR-0002). Added to Compose when the new UI exists |
+| `frontend` | nginx serving the React 19 + TS + Vite build; proxies `/api/` to the backend (OI-16) | Charts are our own SVG, moved by GSAP (ADR-0002, ADR-0013). Added to Compose when the new UI exists |
 | `backend` | Django 6 + DRF under gunicorn | New app `analytics_agent`; the evaluation harness runs here as `manage.py` commands (OI-03). Gunicorn runs with `--timeout 150` (see 3.1) |
 | `db` | PostgreSQL 16 | Existing schema plus three new trace tables |
 | `ollama` | `ollama/ollama:0.40.19`, CPU by default | Model pulled by the one-shot `ollama-init` service, pinned by digest (ADR-0001); GPU override in `docker-compose.gpu.yml` |

@@ -1,10 +1,11 @@
-import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { scopeKey } from "../lib/access";
 import { useI18n } from "../lib/i18n";
 import type { Session } from "../lib/session";
 import type { Lang } from "../lib/types";
 import iconCheck from "./assets/icon-check.svg";
 import iconChevDown from "./assets/icon-chevdown.svg";
+import { PaletteButton } from "./palette/PaletteButton";
 import "./page-topbar.css";
 
 const LANGS: Lang[] = ["ar", "en"];
@@ -125,20 +126,16 @@ function LanguageMenu() {
 }
 
 /**
- * Top bar (Figma "Shell/TopBar"): title at the start, branch and language at the end. The Figma avatar is left out:
- * the signed-in user is already in the sidebar's user card, and a picture that opens nothing reads as a button.
+ * Top bar: title at the start, quick search, branch and language at the end. The signed-in user is in the user card of
+ * the menu, and the icon of the page is on its item there.
  */
-export function PageTopbar({ title, icon, session }: { title: string; icon: ReactNode; session: Session }) {
+export function PageTopbar({ title, session }: { title: string; session: Session }) {
   const { t } = useI18n();
   return (
     <header className="ask-topbar">
-      <div className="ask-topbar__title">
-        <span className="ask-topbar__tile">
-          {typeof icon === "string" ? <img src={icon} width={20} height={20} alt="" /> : icon}
-        </span>
-        <h1>{title}</h1>
-      </div>
+      <h1 className="ask-topbar__title">{title}</h1>
       <div className="ask-topbar__controls">
+        <PaletteButton session={session} />
         {/* The scope comes from the signed-in user (JWT): the whole company, or the user's own branch.
             It is a label, not a control, until switching scope exists, so it has no menu arrow. */}
         <div className="ask-topbar__btn ask-topbar__scope">

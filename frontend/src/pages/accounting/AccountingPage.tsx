@@ -14,7 +14,6 @@ import { StateCard } from "../invoices/components/InvoiceStates";
 import { ResultStatus } from "../invoices/components/ResultStatus";
 import { AlertIcon, CheckIcon, DocIcon, SearchIcon } from "../invoices/components/icons";
 import { XIcon } from "../inventory/components/icons";
-import iconAccounting from "./assets/icon-accounting.svg";
 import { LedgerTable, StatementTable, TrialBalanceTable, balanceSections, incomeSections } from "./components/ReportTables";
 import { loadReports } from "./accountingApi";
 import {
@@ -266,7 +265,7 @@ export function AccountingPage({ session }: { session: Session }) {
       <Sidebar session={session} active="accounting" />
 
       <div className="main sales-main">
-        <PageTopbar title={t("nav.reports")} icon={iconAccounting} session={session} />
+        <PageTopbar title={t("nav.reports")} session={session} />
 
         <main className="sales-content" id="main-content" tabIndex={-1}>
           <ResultStatus text={resultText} />

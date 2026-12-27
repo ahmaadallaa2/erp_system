@@ -136,6 +136,19 @@ export interface FinanceView extends ViewBase {
   payables: Ages | null;
 }
 
+/** The kinds of invoice that the field of days can show. */
+export type Measure = "sales" | "purchases";
+
+export interface DaysView extends ViewBase {
+  measure: Measure;
+  total: string;
+  active_days: number;
+  /** Over the days that have an invoice. */
+  average: string | null;
+  best: { date: string; total: string; count: number } | null;
+  days: { date: string; total: string; count: number }[];
+}
+
 export interface Views {
   overview: Overview;
   sales: SalesView;
@@ -158,6 +171,9 @@ export function serverDay(): string {
   const [asked, day] = (localStorage.getItem(DAY) ?? "").split(" ");
   return asked === today() ? day : today();
 }
+
+export const loadDays = (measure: Measure, access: string, { start, end, branch }: ViewQuery): Promise<DaysView> =>
+  apiRequest<DaysView>("/dashboard/days/" + queryString({ measure, start_date: start, end_date: end, branch }), access);
 
 export async function loadView<V extends View>(view: V, access: string, { start, end, branch }: ViewQuery): Promise<Views[V]> {
   const reply = await apiRequest<Views[V]>(`/dashboard/${view}/` + queryString({ start_date: start, end_date: end, branch }), access);

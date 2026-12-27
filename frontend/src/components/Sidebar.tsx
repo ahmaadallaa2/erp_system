@@ -5,6 +5,7 @@ import lockupEn from "../../shared/assets/wethaq-lockup-en.svg";
 import mark from "../../shared/assets/wethaq-mark.svg";
 import { useI18n } from "../lib/i18n";
 import { enterModule, toggleModule, toggleRail, useMenu } from "../lib/menu";
+import { useSlidingMark } from "../lib/useSlidingMark";
 import { clearSession, type Session } from "../lib/session";
 import { NavIcon } from "./NavIcon";
 import { currentLink, modulesFor, type NavLeaf, type NavModule } from "./nav";
@@ -52,6 +53,8 @@ export function Sidebar({ session, active, onActive }: { session: Session; activ
   const role = user.user_type === "employee" && work.length ? work.join(t("ui.comma")) : user.user_type ? t("role." + user.user_type) : "";
 
   useLayoutEffect(() => enterModule(currentModule), [currentModule]);
+
+  useSlidingMark("menu", navRef, '[aria-current="page"]', ["::before", "::after"], current?.href);
 
   /** The menu may be longer than the screen: the item of the open page is always in sight. */
   const inSight = () => navRef.current?.querySelector('[aria-current="page"]')?.scrollIntoView({ block: "nearest" });

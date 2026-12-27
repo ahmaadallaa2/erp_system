@@ -1,5 +1,6 @@
+import { Count } from "../../../components/Count";
 import { DeltaPill } from "../../../components/charts/DeltaPill";
-import { compactValue, figureText, formatValue } from "../../../components/charts/format";
+import { compactValue, figureText } from "../../../components/charts/format";
 import { Sparkline } from "../../../components/charts/Sparkline";
 import type { Polarity } from "../../../components/charts/types";
 import { COMPANY_SETTINGS } from "../../../lib/company";
@@ -16,12 +17,12 @@ export interface KpiItem {
   count?: boolean;
   polarity?: Polarity;
   /** The same figure month by month. */
-  months?: { values: string[]; partial: boolean; names?: string[] };
+  months?: { values: string[]; partial: boolean };
   /** Said under a value that has no change, for example "today". */
   note?: string;
 }
 
-/** One figure: its name, its shape, its value and its change. `lead` leaves the shape to the card around it. */
+/** One figure: its name, its shape, its value and its change. `lead` leaves the shape to what stands around it. */
 export function KpiCell({ item: { label, figure, count, polarity = "neutral", months, note }, lead }: { item: KpiItem; lead?: boolean }) {
   const { t, lang } = useI18n();
   const rtl = lang === "ar";
@@ -38,7 +39,7 @@ export function KpiCell({ item: { label, figure, count, polarity = "neutral", mo
         {months && !lead && <Sparkline values={months.values} rtl={rtl} partialEnd={months.partial} />}
       </div>
       <p className="kpi-cell__value" title={exact || undefined}>
-        {text === null ? t("ui.blank") : <span className="num">{count ? formatValue(text, "integer") : intText(Number(text))}</span>}
+        {text === null ? t("ui.blank") : <Count value={Number(text)} text={intText} />}
         {text !== null && !count && <span className="cur">{currencyLabel(t)}</span>}
       </p>
       <div className="kpi-cell__foot">

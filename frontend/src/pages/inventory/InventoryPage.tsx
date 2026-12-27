@@ -18,7 +18,6 @@ import { Pager, pageRange } from "../invoices/components/Pager";
 import { ResultStatus } from "../invoices/components/ResultStatus";
 import { AlertIcon, CloseIcon, DocIcon, PlusIcon, SearchIcon } from "../invoices/components/icons";
 import { ImportLink } from "../import/ImportLink";
-import iconInventory from "../ask-wethaq/assets/icon-inventory.svg";
 import { BalancesTable, MovementsTable, type BalanceSort, type MoveSort } from "./components/InventoryTables";
 import { loadInventory, loadMoves, type InventoryData, type MovesPage, type MovesQuery } from "./inventoryApi";
 import { isLowStock } from "./inventoryData";
@@ -241,7 +240,7 @@ export function InventoryPage({ session }: { session: Session }) {
       <Sidebar session={session} active="inventory" />
 
       <div className="main sales-main">
-        <PageTopbar title={t("inventorypage.title")} icon={iconInventory} session={session} />
+        <PageTopbar title={t("inventorypage.title")} session={session} />
 
         <main className="sales-content" id="main-content" tabIndex={-1}>
           <ResultStatus text={resultText} />

@@ -12,7 +12,7 @@
   --color-mark-gold: #c9a866;      /* the diamond of the mark; the headline gold above is another shade */
 
   /* Surfaces */
-  --color-page: #faf8f4;
+  --color-page: #ffffff;           /* the sheet every page is written on; the frame around it is ink */
   --color-white: #ffffff;
 
   /* Text */
@@ -22,7 +22,7 @@
   --color-text-on-dark-muted: #9fb0c4;
 
   /* Borders and states */
-  --color-border-control: #7a818c;  /* 3:1 on white and on the page ground */
+  --color-border-control: #8b929d;  /* 3:1 on white */
   --color-border-on-dark: rgba(255, 255, 255, 0.1);
   --color-surface-on-dark: rgba(255, 255, 255, 0.05);
   --color-border-control-on-dark: #62768d; /* 3:1 on ink */
@@ -59,24 +59,39 @@
   --color-green-mid: #4f9d77;          /* lighter step of the brand green for chart segments */
   --color-navy-chart: #6b86a8;          /* comparison series beside the brand green: 3:1 on white, distinct for colour-blind readers */
   --color-slate-soft: #cbd5e1;         /* purchases series, partial/current period */
-  --color-surface-muted: #f2f5f7;      /* inventory KPI cards, progress track */
-  --color-border-card: #d1d6db;        /* card outline, dividers, gridlines */
+  --color-surface-muted: #f3f6f8;      /* quiet areas on the sheet */
+  --color-border-card: #e2e7ec;        /* the rules of the sheet, gridlines */
   --color-success-soft-bg: #ecf6f1;    /* "since inception" tag, net-profit box */
   --color-success-soft-border: #a8dec4;
   --color-success-soft-text: var(--color-green);
   --color-danger-soft-bg: #fdecea;     /* net-loss box */
   --color-mint-bg: #eef8f3;            /* small icon tiles on a light card */
   --color-sidebar-bg: var(--color-ink);
-  --color-sidebar-active-bg: rgba(255, 255, 255, 0.12);
+  --color-sidebar-active-bg: rgba(255, 255, 255, 0.1);
   --color-sidebar-text-muted: rgba(255, 255, 255, 0.72);
   --color-sidebar-card-bg: rgba(255, 255, 255, 0.06);
 
   --color-mint-strong: #d9f0e6;      /* pressed suggestion chip (Ask Wethaq frame M) */
   --color-info-soft-bg: #e8f0fa;     /* clarification icon tile (Ask Wethaq frame C) */
-  --color-skeleton: #e3e6e0;         /* loading placeholders (Ask Wethaq frame D) */
+  --color-skeleton: #e4e9ee;         /* loading placeholders */
   --shadow-card: 0 2px 12px rgba(12, 20, 48, 0.06); /* Figma "Elevation/card" */
 
-  --radius-card: 16px;
-  --sidebar-width: 264px;
+  /* On the ink of the stage: the 3D year and the figures beside it */
+  --color-field-low: #1d4560;        /* a weak day */
+  --color-field-high: #2ea87c;       /* a good day */
+  --color-field-peak: #86ecc0;       /* the best days */
+  --color-stage-cell: #10213a;       /* a figure on the stage */
+  --color-stage-good: #7fe0b8;       /* good and bad news on ink */
+  --color-stage-bad: #ff9d92;
+  --color-area: rgba(17, 106, 67, 0.16); /* under the main line of a chart */
+  --color-row-hover: #f8fafb;
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --shadow-pop: 0 1px 2px rgba(11, 24, 41, 0.08), 0 16px 40px -8px rgba(11, 24, 41, 0.24);
+
+  --radius-card: 18px;
+  --radius-sheet: 22px;
+  --frame: 10px;                     /* the ink around the sheet */
+  --sidebar-width: 252px;
   --topbar-height: 72px;
 }

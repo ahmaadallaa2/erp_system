@@ -1,9 +1,9 @@
 # 0005. 3D on the public pages
 
 Date: 2026-12-26
-Status: Accepted
+Status: Accepted. Amended on 2026-12-27 by [ADR-0013](0013-live-dashboard.md): the dashboard has a 3D view too, and uses GSAP. The public pages still do not
 Deciders: Ahmed Alaa (Team Leader)
-Related: `frontend/src/pages/welcome/` · [ADR-0002](0002-chart-library.md) (charts stay on Recharts)
+Related: `frontend/src/pages/welcome/` · [ADR-0002](0002-chart-library.md) (the charts)
 
 ## Context
 

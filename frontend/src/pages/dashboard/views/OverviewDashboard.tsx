@@ -3,30 +3,29 @@ import { useNavigate } from "react-router";
 import { can } from "../../../lib/access";
 import { useI18n } from "../../../lib/i18n";
 import { useRemote } from "../../../lib/useRemote";
-import { AskCard } from "../components/AskCard";
+import { AskBar } from "../components/AskBar";
 import { Card, type Source } from "../components/Card";
 import { KpiBand, type KpiItem } from "../components/KpiBand";
-import { LeadFigure } from "../components/LeadFigure";
 import { LiveFollowUp, RecentInvoices } from "../components/Live";
-import { monthName, TrendCard, type MonthSeries } from "../components/TrendCard";
+import { TrendCard, type MonthSeries } from "../components/TrendCard";
 import { loadDashboard, NO_DASHBOARD } from "../dashboardApi";
-import type { InvoiceMonth, Month, Overview } from "../viewsApi";
+import { YearStage, type StageMeasure } from "../stage/YearStage";
+import type { InvoiceMonth, Overview } from "../viewsApi";
 import { CashCard, ProfitCard } from "./FinanceDashboard";
 import { inMoney, spark, useView, type ViewProps } from "./parts";
 
 const MAX_KPIS = 4;
 
-/** Money first, then stock: as many as the user reads, up to four. */
+/** Money first, then stock: as many as the user reads, up to four. The first one with days goes on the stage. */
 function useKpis(d: Overview | null): KpiItem[] {
-  const { t, lang } = useI18n();
+  const { t } = useI18n();
   if (!d) return [];
-  const named = <M extends Month>(months: M[], value: (m: M) => string) => ({ ...spark(months, value), names: months.map((m) => monthName(m.month, lang, true)) });
   const { sales, purchases, profit, cash, inventory } = d;
   return [
-    sales && { label: t("dv.sales"), figure: sales.total, polarity: "up-good" as const, months: named(sales.monthly, (m) => m.total) },
-    purchases && { label: t("dv.purchases"), figure: purchases.total, months: named(purchases.monthly, (m) => m.total) },
-    profit && { label: t("dv.netProfit"), figure: profit.net_profit, polarity: "up-good" as const, months: named(profit.monthly, (m) => m.net_profit) },
-    cash && { label: t("dv.netCash"), figure: cash.net, polarity: "up-good" as const, months: named(cash.monthly, (m) => m.net) },
+    sales && { label: t("dv.sales"), figure: sales.total, polarity: "up-good" as const, months: spark(sales.monthly, (m) => m.total) },
+    purchases && { label: t("dv.purchases"), figure: purchases.total, months: spark(purchases.monthly, (m) => m.total) },
+    profit && { label: t("dv.netProfit"), figure: profit.net_profit, polarity: "up-good" as const, months: spark(profit.monthly, (m) => m.net_profit) },
+    cash && { label: t("dv.netCash"), figure: cash.net, polarity: "up-good" as const, months: spark(cash.monthly, (m) => m.net) },
     inventory && { label: t("dv.stockValue"), figure: { value: inventory.value }, note: t("dv.stockValueNote") },
     inventory && { label: t("dv.lowStock"), figure: { value: inventory.low_stock_count }, count: true, note: t("dv.lowStockNote") },
     inventory && { label: t("dv.items"), figure: { value: inventory.items }, count: true, note: t("dv.itemsNote") },
@@ -71,25 +70,31 @@ export function OverviewDashboard(props: ViewProps) {
     if (text.trim()) navigate("/ask", { state: { question: text.trim() } });
   }, [navigate]);
 
+  // The field shows sales and purchases; whoever reads neither starts with the plain figures.
+  const measures: StageMeasure[] = d
+    ? [d.sales && { id: "sales" as const, item: items[0], monthly: d.sales.monthly }, d.purchases && { id: "purchases" as const, item: items[d.sales ? 1 : 0], monthly: d.purchases.monthly }].filter((m) => !!m)
+    : [];
+  const label = t("a11y.kpis");
+
   return (
     <>
-      {/* The first screen answers both questions: the figure that matters most, and what waits. */}
+      {sales || purchases ? (
+        <YearStage session={props.session} filters={props.filters} source={source} base={d} measures={measures} cells={items.slice(1)} expect={MAX_KPIS - 1} label={label} />
+      ) : (
+        <KpiBand source={source} cells={3} label={label} items={items} />
+      )}
+      <AskBar onAsk={ask} />
       <div className="dash-row dash-row--lead">
-        <LeadFigure source={source} item={items[0]} label={t("a11y.kpis")} />
+        {(sales || purchases) && <InvoicesCard source={source} d={d} sales={sales} purchases={purchases} />}
         {waiting("fu.title", 240, <LiveFollowUp data={now} loading={today.status === "loading"} />)}
       </div>
-      {source.status !== "error" && <KpiBand source={source} cells={sales || purchases ? MAX_KPIS - 1 : 2} label={t("a11y.kpis")} items={items.slice(1)} />}
-      {(sales || purchases || profit) && (
-        <div className="dash-row dash-row--lead">
-          {(sales || purchases) && <InvoicesCard source={source} d={d} sales={sales} purchases={purchases} />}
-          {profit && <ProfitCard source={source} months={d ? (d.profit ? d.profit.monthly : null) : undefined} notes={d?.notes} height={320} />}
+      {(profit || cash) && (
+        <div className="dash-row">
+          {profit && <ProfitCard source={source} months={d ? (d.profit ? d.profit.monthly : null) : undefined} notes={d?.notes} />}
+          {cash && <CashCard source={source} cash={d ? d.cash : undefined} />}
         </div>
       )}
-      <div className="dash-row dash-row--lead">
-        {cash && <CashCard source={source} cash={d ? d.cash : undefined} />}
-        <AskCard onAsk={ask} />
-      </div>
-      {(sales || purchases) && waiting("tx.title", 420, <RecentInvoices data={now} loading={today.status === "loading"} />)}
+      {(sales || purchases) && <div className="dash-row">{waiting("tx.title", 420, <RecentInvoices data={now} loading={today.status === "loading"} />)}</div>}
     </>
   );
 }

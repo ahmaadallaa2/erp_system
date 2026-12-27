@@ -4,7 +4,7 @@ Guidance for Claude Code in this repository. Read this first, then the documents
 
 ## What this repo is
 
-Wethaq (وثاق) is a multi-company, multi-branch ERP with a Django + DRF backend and a React frontend in `frontend/` (built from the team's Figma file; the old prototype is kept at tag `v0-prototype`). It is also an AI Engineering graduation project at New Mansoura University (team of four, leader Ahmed Alaa, supervisor Dr. Hesham Elkady).
+Wethaq (وثاق) is a multi-company, multi-branch ERP with a Django + DRF backend and a React frontend in `frontend/` (started from the team's Figma file; the old prototype is kept at tag `v0-prototype`). It is also an AI Engineering graduation project at New Mansoura University (team of four, leader Ahmed Alaa, supervisor Dr. Hesham Elkady).
 
 The graduation work adds a **conversational analytics agent**: the Django app `analytics_agent`, which answers Arabic/English questions about ERP data by calling validated, read-only tools, then returns grounded numbers and an automatic chart. A second app, `purchase_decisions`, proposes what to buy within a budget (ADR-0006).
 
@@ -126,7 +126,7 @@ curl http://localhost:9000/health/
 - Keep fixes to existing ERP code in **separate PRs** from analytics-agent work, so the contribution boundary stays visible.
 - The ERP grows beside the evaluation of Ask Wethaq (leader's decision, 2026-12-26, ADR-0007): an addition is off until a company uses it, and never changes the figures of `wethaq-syn-v1`. Such a feature may bring its backend and its pages in one PR.
 - Keep other frontend work in separate PRs from backend changes. If a page needs something the API does not return, add it to `frontend/docs/backend-fixes.md`; do not work around it with invented data.
-- Frontend: no redesign of a page that has a Figma frame. A new page may be built without a frame, from the existing tokens and the shared components in `frontend/src/components/ui/` (leader's decision, 2026-12-24). The dashboard may go beyond its Figma frame, with the existing tokens, font and sidebar (leader's decision, 2026-12-25). The login page left its Figma frame and shares the scene of the welcome page (leader's decision, 2026-12-26). Pages and buttons follow the `permissions` of the signed-in user, never role names. Every number on a page comes from the API. Every user-facing string goes in `src/lib/dict.ts`, in Arabic and in English. Use logical CSS properties, so both directions work.
+- Frontend: the code is the design, and pages no longer follow their Figma frames (leader's decision, 2026-12-27, ADR-0013). The look is one ink frame with one white sheet, rules instead of boxes, and the tokens in `frontend/shared/css/tokens.css`. Build pages from the shared components in `frontend/src/components/ui/`. Pages and buttons follow the `permissions` of the signed-in user, never role names. Every number on a page comes from the API. Every user-facing string goes in `src/lib/dict.ts`, in Arabic and in English. Use logical CSS properties, so both directions work.
 - The Ask Wethaq page calls `POST /api/analytics/ask/`. Its sample replies are for the development preview only. The agreed reply: `frontend/docs/ask-api-contract.md`.
 - Every model change comes with its migration. Before a PR, `makemigrations --check --dry-run` must report no changes and the tests must pass.
 - Never commit `.env` files, `.venv/`, `node_modules/` or `__pycache__/`.
