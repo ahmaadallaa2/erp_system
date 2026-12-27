@@ -17,6 +17,7 @@ import "../../pages/invoices/components/print.css";
 import type { Column } from "./DataTable";
 import { useToast } from "./Toast";
 import "./ui.css";
+import { SheetLogo } from "./pictures";
 
 /** The rows of a list or a report, for a file and for paper. */
 export type Table = Pick<Sheet, "header" | "rows" | "strong" | "money">;
@@ -152,7 +153,7 @@ function Paper({ name, title, about, company, table: { header, rows, strong, mon
   return createPortal(
     <article className={"print-sheet report-sheet" + (header.length > WIDE ? " is-wide" : "")} data-testid="print-sheet">
       <header className="sheet-head">
-        <div><h1><bdi>{company}</bdi></h1></div>
+        <div><SheetLogo /><h1><bdi>{company}</bdi></h1></div>
         <div className="sheet-head__no"><h2>{title}</h2>{about.map((line) => <p key={line}>{line}</p>)}</div>
       </header>
       <table>

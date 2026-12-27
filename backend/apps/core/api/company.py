@@ -6,6 +6,7 @@ from rest_framework.permissions import IsAuthenticated
 
 from apps.core.models.company import Company
 from apps.core.models.pricing import reprice_drafts
+from apps.core.services.pictures import picture_url
 from apps.users.api.permissions import CanEditCompany, CanViewCompany, IsCompanyMember
 from apps.users.roles import has_erp_action_permission
 
@@ -13,6 +14,8 @@ LEGAL_FIELDS = ("name", "tax_number", "commercial_record")
 
 
 class CompanySerializer(serializers.ModelSerializer):
+    logo = serializers.SerializerMethodField(help_text="Address for an <img>. Set it with `PUT /api/company/logo/`.")
+
     class Meta:
         model = Company
         fields = [
@@ -28,8 +31,12 @@ class CompanySerializer(serializers.ModelSerializer):
             "post_stock_entries",
             "vat_registered",
             "vat_rate",
+            "logo",
         ]
         read_only_fields = ["id"]
+
+    def get_logo(self, company) -> str | None:
+        return picture_url(company.logo)
 
 
 @extend_schema_view(

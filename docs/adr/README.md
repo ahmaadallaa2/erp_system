@@ -33,3 +33,4 @@ Status: Proposed | Accepted | Superseded by NNNN
 | [0013](0013-live-dashboard.md) | A live dashboard: our own charts, GSAP, and 3D behind sign-in | Accepted |
 | [0014](0014-owners-and-profit.md) | Owners, shares and dividing the profit | Accepted |
 | [0015](0015-payroll-and-advances.md) | Employees, advances and the monthly payroll | Accepted |
+| [0016](0016-files-and-pictures.md) | Files on documents, the logo and product pictures | Accepted |

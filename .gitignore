@@ -7,3 +7,6 @@
 
 # Synthetic dataset snapshots are regenerated, not committed (generator spec §14.1)
 backend/evaluation/datasets/*/snapshots/
+
+# Files that users uploaded
+backend/media/

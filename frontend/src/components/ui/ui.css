@@ -62,6 +62,7 @@ fieldset:disabled .fld__opt, fieldset:disabled .inp-wrap--select svg { display: 
 
 .btn--danger { background: var(--color-danger); }
 .btn--danger:hover { background: var(--color-danger); filter: brightness(0.92); }
+.btn--small { min-block-size: 36px; padding-inline: 14px; font-size: var(--text-xs); }
 a.btn { text-decoration: none; }
 .actions { display: flex; align-items: center; gap: 12px; padding: 16px 24px; border-block-start: 1px solid var(--color-border-card); }
 /* The Figma dialogs keep the buttons at the right edge with the primary one outermost, in both languages. */
@@ -329,3 +330,34 @@ ul.note { padding-inline-start: 30px; }
   .lines tfoot th, .lines tfoot td { display: block; padding: 0 !important; border: 0; text-align: start !important; }
   .lines tfoot td[data-label]::before { content: attr(data-label); display: block; font-size: var(--text-xs); font-weight: 400; color: var(--color-text-muted); }
 }
+
+/* ---------- Pictures and files ---------- */
+
+.thumb { display: grid; place-items: center; flex: none; inline-size: 40px; block-size: 40px; overflow: hidden; border-radius: 10px; background: var(--color-surface-muted); font-size: 15px; font-weight: 600; color: var(--color-text-muted); }
+.thumb img { inline-size: 100%; block-size: 100%; object-fit: cover; }
+.with-thumb { display: flex; align-items: center; gap: 12px; min-inline-size: 0; }
+.with-thumb > :last-child { min-inline-size: 0; }
+.picture-fld { flex-direction: row; align-items: center; gap: 20px; }
+.picture-fld p { margin: 0; }
+.picture-fld__view { display: grid; place-items: center; flex: none; inline-size: 104px; block-size: 104px; overflow: hidden; border: 1px dashed var(--color-border-control); border-radius: 14px; color: var(--color-text-muted); }
+.picture-fld__view:has(img) { border: 1px solid var(--color-border-card); background: var(--color-white); }
+.picture-fld__view img { inline-size: 100%; block-size: 100%; object-fit: contain; }
+.picture-fld__tools { display: flex; flex-wrap: wrap; gap: 8px; margin-block: 8px 6px; }
+
+.files { position: relative; }
+.files__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.files__head .panel__title { margin: 0; }
+.files__list { margin: 8px 0 0; padding: 0; list-style: none; }
+.files__list li { display: flex; align-items: center; gap: 14px; padding-block: 10px; border-block-start: 1px solid var(--color-border-card); }
+.files__type { display: grid; place-items: center; flex: none; inline-size: 44px; block-size: 44px; border-radius: 10px; background: var(--color-surface-muted); font-size: 11px; font-weight: 700; letter-spacing: 0.02em; color: var(--color-text-muted); }
+.files__type.is-pdf { background: var(--color-danger-soft-bg); color: var(--color-danger); }
+.files__type.is-xlsx { background: var(--color-mint-bg); color: var(--color-green); }
+.files__type.is-docx, .files__type.is-picture { background: var(--color-info-soft-bg); color: var(--color-navy-mid); }
+.files__name { flex: 1; min-inline-size: 0; font-size: var(--text-xs); line-height: 20px; color: var(--color-text-muted); }
+.files__name .row-link { display: block; max-inline-size: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--text-sm); line-height: 22px; }
+.files__drop { margin: 8px 0 0; padding: 18px; border: 1px dashed var(--color-border-control); border-radius: 12px; font-size: var(--text-xs); line-height: 20px; text-align: center; color: var(--color-text-muted); }
+.files.is-over::after { content: ""; position: absolute; inset: 6px -10px; border: 2px dashed var(--color-green); border-radius: 14px; background: var(--color-focus-ring); pointer-events: none; }
+.files .alert { margin-block: 12px 0; }
+.files .alert p { margin: 0; }
+.file-view img { display: block; max-inline-size: 100%; max-block-size: 65vh; margin-inline: auto; border-radius: 8px; }
+.file-view iframe { display: block; inline-size: 100%; block-size: 65vh; border: 1px solid var(--color-border-card); border-radius: 8px; }

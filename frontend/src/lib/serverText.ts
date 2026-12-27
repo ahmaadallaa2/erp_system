@@ -103,6 +103,13 @@ const KNOWN: [RegExp, string][] = [
   [/^Only ([\d.]+) of profit is left/, "srv.own.available"],
   [/^The shares have changed since/, "srv.own.since"],
   [/^This owner has shares or movements/, "srv.own.records"],
+  // Files and pictures
+  [/^The file is larger than (\d+) MB/, "srv.file.size"],
+  [/^Choose a PDF, a picture/, "srv.file.type"],
+  [/^The file is damaged/, "srv.file.damaged"],
+  [/^A record holds at most (\d+) files/, "srv.file.many"],
+  [/^This is not a JPG, PNG or WebP/, "srv.pic.type"],
+  [/^The picture is too large/, "srv.pic.large"],
   // Employees and payroll
   [/^The payroll of ([\d-]+) is approved\. Choose a later month/, "srv.sal.used"],
   [/^The payroll of ([\d-]+) is approved for this employee/, "srv.emp.paid"],

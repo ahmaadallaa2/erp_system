@@ -22,6 +22,7 @@ import { PlusIcon } from "../invoices/components/icons";
 import { ProductDialog } from "./ProductDialog";
 import { UnitsPanel } from "./UnitsPanel";
 import { PRODUCT_TYPES, type Product } from "./product";
+import { Thumb } from "../../components/ui/pictures";
 
 type Tab = "products" | "units";
 
@@ -64,9 +65,12 @@ function ProductsPanel({ session }: { session: Session }) {
       header: t("ui.name"),
       out: (p) => p.name,
       cell: (p) => (
-        <span className="two-lines">
+        <span className="with-thumb">
+          <Thumb path={p.image} name={p.name} />
+          <span className="two-lines">
           <button type="button" className="row-link" title={p.name} onClick={() => setOpen({ product: p })}><bdi>{p.name}</bdi></button>
           <span className="two-lines__sub num">{p.sku}</span>
+          </span>
         </span>
       ),
     },

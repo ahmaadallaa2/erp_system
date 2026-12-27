@@ -13,6 +13,7 @@
   .print-sheet h2 { margin: 0; font-size: 14pt; line-height: 1.4; }
   .print-sheet h3 { margin: 0; font-size: 9pt; font-weight: 500; color: #444; }
   .sheet-head { display: flex; justify-content: space-between; gap: 24pt; padding-block-end: 12pt; border-block-end: 1.5pt solid #000; }
+  .sheet-logo { display: block; max-inline-size: 150pt; max-block-size: 56pt; margin-block-end: 8pt; }
   .sheet-head__no { flex: none; text-align: end; }
   .sheet-no { font-size: 12pt; font-weight: 600; }
   .sheet-flag { display: inline-block; margin-block-start: 4pt !important; padding: 1pt 8pt; border: 1pt solid #000; font-weight: 600; }

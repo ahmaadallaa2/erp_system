@@ -22,6 +22,7 @@ import { SIDE } from "../invoices/lib/invoice";
 import { MakeInvoiceDialog } from "./MakeInvoiceDialog";
 import { asInvoice, ORDERS_PATH, ordersHref, type Order } from "./order";
 import { OrderBadge } from "./OrderBadge";
+import { Attachments } from "../../components/documents/Attachments";
 
 export function OrderPage({ session }: { session: Session }) {
   const { t } = useI18n();
@@ -133,6 +134,7 @@ function OrderView({ session, order, reload }: { session: Session; order: Order;
         </div>
       )}
 
+      <Attachments on="order" id={order.id} canAdd={may("order.create")} />
       {(step === "open" || step === "draft" || step === "close") && (
         <ConfirmDialog
           title={t(step === "draft" ? "ord.toDraft.title" : `ord.${step}.title.${kind}`, { no })}

@@ -11,6 +11,7 @@ import { isoDateText } from "../invoices/lib/data";
 import { SIDE } from "../invoices/lib/invoice";
 import { loadQr } from "../zatca/zatca";
 import type { InvoiceReturn } from "./return";
+import { SheetLogo } from "../../components/ui/pictures";
 
 /** The credit note, or the return to a supplier, on A4. */
 export function PrintReturn({ session, doc, onDone }: { session: Session; doc: InvoiceReturn; onDone: () => void }) {
@@ -33,7 +34,7 @@ function Sheet({ doc, data, onDone }: { doc: InvoiceReturn; data: PrintData; onD
   return createPortal(
     <article className="print-sheet" data-testid="print-sheet">
       <header className="sheet-head">
-        <div>
+        <div><SheetLogo />
           <h1><bdi>{company}</bdi></h1>
           {line(t("ui.branch"), doc.branch_name)}
           {line(t("ui.address"), branch?.address || details?.address)}

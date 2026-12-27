@@ -1,3 +1,4 @@
+from django.contrib.auth.decorators import login_not_required
 from django.urls import path
 
 from .analytics import (
@@ -11,6 +12,7 @@ from .analytics import (
 from .branches import BranchViewSet
 from .company import CompanyAPIView
 from .dashboard import DashboardAPIView, DashboardSummaryAPIView
+from .pictures import CompanyLogoView, PictureView
 
 urlpatterns = [
     path("branches/", BranchViewSet.as_view({"get": "list", "post": "create"}), name="branch-list"),
@@ -20,6 +22,8 @@ urlpatterns = [
         name="branch-detail",
     ),
     path("company/", CompanyAPIView.as_view(), name="company"),
+    path("company/logo/", CompanyLogoView.as_view(), name="company-logo"),
+    path("pictures/<str:token>/", login_not_required(PictureView.as_view()), name="picture"),
     path("dashboard/", DashboardAPIView.as_view(), name="dashboard"),
     path(
         "dashboard/summary/",

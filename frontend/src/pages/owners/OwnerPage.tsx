@@ -14,6 +14,7 @@ import { currencyLabel } from "../../lib/format";
 import { useI18n } from "../../lib/i18n";
 import type { Session } from "../../lib/session";
 import { useRemote } from "../../lib/useRemote";
+import { SheetLogo } from "../../components/ui/pictures";
 import "../invoices/components/print.css";
 import { isoDateText } from "../invoices/lib/data";
 import { OwnerDialog } from "./OwnerDialog";
@@ -124,7 +125,7 @@ function Statement({ session, data, reload }: { session: Session; data: Data; re
       {open === "print" && (
         <Sheet name={`${t("own.statement")} ${owner.name}`} onDone={close}>
           <header className="sheet-head">
-            <div><h1><bdi>{data.company}</bdi></h1></div>
+            <div><SheetLogo /><h1><bdi>{data.company}</bdi></h1></div>
             <div className="sheet-head__no"><h2>{t("own.statement")}</h2></div>
           </header>
           <section className="sheet-party"><h3>{t("own.owner")}</h3><p className="sheet-party__name"><bdi>{owner.name}</bdi></p></section>

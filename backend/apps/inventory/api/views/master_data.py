@@ -1,4 +1,6 @@
 from rest_framework import viewsets
+from rest_framework.decorators import action
+from rest_framework.parsers import MultiPartParser
 from rest_framework.permissions import SAFE_METHODS, IsAuthenticated
 from rest_framework.exceptions import ValidationError
 
@@ -15,6 +17,7 @@ from apps.inventory.models.unit import Unit
 from apps.inventory.models.warehouse import Warehouse
 from apps.core.api import lists
 from apps.core.api.pagination import OptionalPagination
+from apps.core.api.pictures import PictureSerializer, PictureUrlSerializer, write_picture
 from apps.users.api.permissions import HasERPResourcePermission, IsCompanyMember
 from apps.users.roles import user_can_access_branch_id
 from ..serializers import CategorySerializer, ProductSerializer, UnitSerializer, WarehouseSerializer
@@ -197,6 +200,7 @@ class ProductViewSet(viewsets.ModelViewSet):
     serializer_class = ProductSerializer
     permission_classes = [IsAuthenticated]
     erp_resource = "inventory.product"
+    erp_verbs = {"picture": "edit"}
     pagination_class = OptionalPagination
 
     def get_permissions(self):
@@ -228,6 +232,16 @@ class ProductViewSet(viewsets.ModelViewSet):
             raise ValidationError("Authenticated user is not assigned to a company.")
 
         serializer.save(company=user.company)
+
+    @extend_schema(
+        summary="Set or remove the picture of a product",
+        tags=["Inventory - Master Data"],
+        request={"multipart/form-data": PictureSerializer},
+        responses=PictureUrlSerializer,
+    )
+    @action(detail=True, methods=["put", "delete"], parser_classes=[MultiPartParser])
+    def picture(self, request, pk=None):
+        return write_picture(request, self.get_object(), "image", 800)
 
 
 @extend_schema_view(
