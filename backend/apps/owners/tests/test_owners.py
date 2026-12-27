@@ -137,6 +137,12 @@ class ShareTests(OwnersCase):
         self.assertIn("name", self.send(OWNERS, {"name": "Omar"}, 400))
         self.send(f"{OWNERS}{new['id']}/", code=204, method="delete")
 
+    def test_an_owner_with_only_a_movement_is_not_deleted(self):
+        new = self.send(OWNERS, {"name": "New", "agreed_capital": "100"}, 201)
+        body = {"owner": new["id"], "kind": "deposit", "amount": "10", "date": "2026-10-10", "account": self.cash.pk}
+        self.send(MOVES, body, 201)
+        self.assertIn("stays", str(self.send(f"{OWNERS}{new['id']}/", code=400, method="delete")))
+
 
 class DistributionTests(OwnersCase):
     def test_from_profit_to_the_pocket_of_each_owner(self):
