@@ -51,8 +51,14 @@ OF_AN_INVOICE = r"^(SINV|PINV|CN|DN|REV)-"
 # Written by the system beside the real change, or without a meaning for a reader.
 HIDDEN = {
     "id", "company_id", "created_at", "updated_at", "created_by_id", "updated_by_id", "is_deleted", "deleted_at",
-    "deleted_by_id", "journal_entry_id", "average_cost", "current_balance", "post_attempts",
+    "deleted_by_id", "journal_entry_id", "average_cost", "current_balance", "post_attempts", "stock_transaction_id",
+    "payment_entry_id", "last_login", "date_joined",
 }  # fmt: skip
+
+
+def _hidden(name):
+    """`approved_by` and `approved_at` only repeat the person and the time of the line."""
+    return name in HIDDEN or name.endswith(("_by_id", "_at"))
 
 
 def types():
@@ -119,7 +125,7 @@ def read(rows, before=None):
     kinds, steps, open_steps = types(), [], {}
     for row in batch:
         key = (row.user_id, row.content_type_id, row.object_id)
-        changes = {name: value for name, value in (row.changes or {}).items() if name not in HIDDEN}
+        changes = {name: value for name, value in (row.changes or {}).items() if not _hidden(name)}
         step = open_steps.get(key)
         if step and step.at - row.timestamp <= SAME_STEP and "delete" not in (step.action, row.action):
             # Older than what is there: its first value is the first one, and creating is the bigger news.

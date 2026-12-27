@@ -52,7 +52,7 @@ Read ADR-0006 and `frontend/docs/decision-api-contract.md` first. The leader dec
 ```text
 backend/            Django 6 project (Python 3.12)
   config/           settings.py reads backend/.env
-  apps/             core, users, partners, inventory, sales, purchases, orders, returns, zatca, imports, attachments, accounting, owners, payroll, ai_assistant, analytics_agent, purchase_decisions
+  apps/             core, users, partners, inventory, sales, purchases, orders, returns, zatca, imports, attachments, notifications, accounting, owners, payroll, ai_assistant, analytics_agent, purchase_decisions
   evaluation/       synthetic data generator (BE-S2); later benchmark, gold answers, harness
 frontend/           React 19 + TypeScript + Vite UI, Arabic (RTL) and English; start with frontend/README.md
 docs/               all documentation (see docs/README.md)

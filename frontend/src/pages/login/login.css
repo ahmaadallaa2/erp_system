@@ -154,3 +154,11 @@
   .login-form { gap: 20px; }
   .login-btn { block-size: 56px; }
 }
+
+/* Remember me at the start, a forgotten password at the end */
+.login-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 16px; }
+.login-link { display: inline-flex; align-items: center; min-block-size: var(--target-min); margin-block: -12px; font-size: var(--text-sm); color: var(--color-text-on-dark); text-decoration: underline; text-decoration-color: var(--color-border-control-on-dark); text-underline-offset: 5px; }
+.login-link:hover { text-decoration-color: currentColor; }
+.login-field__hint { margin: 0; font-size: var(--text-sm); line-height: 20px; color: var(--color-text-on-dark-muted); }
+a.login-btn { text-decoration: none; }
+.login-title:focus { outline: 0; } /* focused by the page, to be read aloud */

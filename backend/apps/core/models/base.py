@@ -9,9 +9,9 @@ from apps.core.managers import SoftDeleteManager
 from apps.core.middleware import get_current_user
 
 
-def log_change(record, action, changes=None):
-    """One row of the audit log: who did what to this record, in which company."""
-    user = get_current_user()
+def log_change(record, action, changes=None, *, user=None):
+    """One row of the audit log: who did what to this record, in which company. The user of the request, if not given."""
+    user = user or get_current_user()
     user = user if user and user.is_authenticated else None
     if record._meta.label == "core.Company":
         company = record.pk

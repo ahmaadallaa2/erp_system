@@ -8,7 +8,9 @@ import { canOpen, hasNoCompany } from "./lib/access";
 import { api } from "./lib/api";
 import { LangProvider } from "./lib/i18n";
 import { getSession, updateSession, useSession, type Session, type SessionUser } from "./lib/session";
+import { ForgotPage } from "./pages/login/ForgotPage";
 import { LoginPage } from "./pages/login/LoginPage";
+import { ResetPage } from "./pages/login/ResetPage";
 import { PublicStage } from "./pages/welcome/PublicStage";
 import { WelcomePage } from "./pages/welcome/WelcomePage";
 import { DashboardPage } from "./pages/dashboard/DashboardPage";
@@ -41,6 +43,7 @@ const DecisionFormPage = later(async () => (await import("./pages/decisions/Deci
 const DecisionPage = later(async () => (await import("./pages/decisions/DecisionPage")).DecisionPage);
 const DecisionsPage = later(async () => (await import("./pages/decisions/DecisionsPage")).DecisionsPage);
 const SettingsPage = later(async () => (await import("./pages/settings/SettingsPage")).SettingsPage);
+const ActivityPage = later(async () => (await import("./pages/activity/ActivityPage")).ActivityPage);
 const TracePage = later(async () => (await import("./pages/traces/TracePage")).TracePage);
 const TracesPage = later(async () => (await import("./pages/traces/TracesPage")).TracesPage);
 const EmployeesPage = later(async () => (await import("./pages/payroll/EmployeesPage")).EmployeesPage);
@@ -139,6 +142,8 @@ const router = createBrowserRouter(
     <Route element={<Root />} errorElement={<ErrorPage />}>
       <Route element={<PublicStage />}>
         <Route path="/login" element={<LoginPage />} />
+        <Route path="/forgot-password" element={<ForgotPage />} />
+        <Route path="/reset-password" element={<ResetPage />} />
         <Route path="/welcome" element={<WelcomePage />} />
       </Route>
       <Route path="/" element={<Home />} />
@@ -212,6 +217,7 @@ const router = createBrowserRouter(
       <Route path="/journal/:id" element={page("journal", (s) => <EntryPage session={s} />)} />
       <Route path="/accounts" element={page("accounts", (s) => <AccountsPage session={s} />)} />
       <Route path="/profile" element={page("profile", (s) => <ProfilePage session={s} />)} />
+      <Route path="/activity" element={page("activity", (s) => <ActivityPage session={s} />)} />
       <Route path="/settings/:section?" element={page("settings", (s) => <SettingsPage session={s} />)} />
       <Route path="*" element={<Unknown />} />
     </Route>

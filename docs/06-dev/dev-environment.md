@@ -297,6 +297,18 @@ sudo tailscale serve --bg --tcp <port> tcp://127.0.0.1:<port>
 
 Invite a team member: in the Tailscale admin console, invite the user (or share the `wethaq-server` machine with them).
 
+Let the server send the link for a forgotten password. Add these lines to `~/wethaq-infra/.env` yourself, and never to the repository or a chat:
+
+```bash
+FRONTEND_URL=http://localhost:5173        # where the users open the app
+EMAIL_HOST=smtp.gmail.com
+EMAIL_PORT=587
+EMAIL_HOST_USER=...
+EMAIL_HOST_PASSWORD=...                   # an app password, not the password of the account
+```
+
+The `backend` service in `~/wethaq-infra/docker-compose.yml` has to pass them on, as the `docker-compose.yml` of the repository does. Then `docker compose up -d backend`. Without them the page tells the user to ask the company admin. On a laptop, `EMAIL_HOST=console` prints the message in the terminal of `runserver`.
+
 Rotate the database password:
 
 ```bash

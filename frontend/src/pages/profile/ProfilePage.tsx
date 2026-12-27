@@ -96,7 +96,8 @@ function PasswordForm() {
       onSubmit={async (ev) => {
         ev.preventDefault();
         const ok = await form.submit(async ({ current_password, new_password }) => {
-          await api.post("/auth/me/password/", { current_password, new_password });
+          // The old password signed out every device, this one too, unless it takes the new tokens.
+          updateSession(await api.post<{ access: string; refresh: string }>("/auth/me/password/", { current_password, new_password }));
           toast(t("profile.password.saved"));
         });
         if (ok) form.reset(NO_PASSWORDS);
@@ -106,7 +107,7 @@ function PasswordForm() {
       <FormAlert text={form.formError} />
       <div className="form-grid form-grid--3">
         <TextField label={t("profile.password.current")} type="password" required autoComplete="current-password" value={v.current_password} error={e.current_password} onChange={(current_password) => set({ current_password })} />
-        <TextField label={t("users.password.new")} type="password" required autoComplete="new-password" value={v.new_password} error={e.new_password} hint={t("users.password.hint")} onChange={(new_password) => set({ new_password })} />
+        <TextField label={t("users.password.new")} type="password" required autoComplete="new-password" value={v.new_password} error={e.new_password} hint={t("profile.password.others")} onChange={(new_password) => set({ new_password })} />
         <TextField label={t("profile.password.again")} type="password" required autoComplete="new-password" value={v.again} error={e.again} onChange={(again) => set({ again })} />
       </div>
       <div className="actions actions--panel"><Submit label={t("users.password.reset")} busy={form.busy} disabled={!form.dirty} /></div>

@@ -41,6 +41,7 @@ export const ICONS: Record<string, string> = {
   journal: '<path d="M5 3h9.5a1 1 0 0 1 1 1v12.5a.5.5 0 0 1-.5.5H5.5A1.5 1.5 0 0 1 4 15.5V4a1 1 0 0 1 1-1z"/><path d="M7.5 7h5M7.5 10h5M7.5 13h3"/>',
   accounts: '<path d="M4 4h4v3H4zM12 8.5h4v3h-4zM12 14h4v3h-4z"/><path d="M6 7v8.5h6M6 10h6"/>',
   reports: '<path d="M3.5 3v13.5H17"/><path d="M7 13.5V10M10.5 13.5V6.5M14 13.5V8.5"/>',
+  activity: '<path d="M3 10h3l2-5.5 4 11 2-5.5h3"/>',
   settings: '<path d="M3 6h8M15 6h2M3 14h2M9 14h8"/><circle cx="13" cy="6" r="2"/><circle cx="7" cy="14" r="2"/>',
 };
 
@@ -158,7 +159,10 @@ const MODULES: NavModule[] = [
   {
     id: "settings",
     labelKey: "nav.settings",
-    items: (["users", "branches", "company", "categories", "zatca"] as const).map((id) => ({ labelKey: "settings.tab." + id, href: "/settings/" + id, page: "settings", needs: [SETTINGS_NEEDS[id]] })),
+    items: [
+      ...(["users", "branches", "company", "categories", "zatca"] as const).map((id) => ({ labelKey: "settings.tab." + id, href: "/settings/" + id, page: "settings", needs: [SETTINGS_NEEDS[id]] })),
+      { labelKey: "nav.activity", href: "/activity", page: "activity" },
+    ],
   },
 ];
 

@@ -23,7 +23,7 @@ import { SOURCES } from "../journal/entry";
 import type { Partner } from "../partners/partner";
 import type { Statement } from "./statement";
 import { SheetLogo } from "../../components/ui/pictures";
-import { Attachments } from "../../components/documents/Attachments";
+import { DocumentFoot } from "../../components/documents/DocumentFoot";
 
 /** A signed amount as the API sends it, with the minus before the number in both directions. */
 const Signed = ({ value }: { value: string }) => <span className="num" dir="ltr">{decimalText(value)}</span>;
@@ -106,7 +106,7 @@ export function StatementPage({ session }: { session: Session }) {
               </div>
             )}
           </div>
-          <Attachments on="partner" id={data.partner.id} canAdd={can(session.user, "partners.partner.create")} />
+          <DocumentFoot on="partner" id={data.partner.id} canAdd={can(session.user, "partners.partner.create")} />
           {printing && <PrintStatement {...data} range={range} owed={owed ?? ""} onDone={done} />}
         </>
       )}

@@ -50,6 +50,8 @@ Sign-in and the Sales list need the backend running, `http://localhost:5173` all
 | `/owners`, `/owners/:id` | Owners, their shares, what each paid and has coming, and the statement of one with its print sheet | Backend | `src/pages/owners/` |
 | `/owners/movements`, `/new`, `/:id`, `/:id/edit` | Capital, deposits and withdrawals of the owners, with approval | Backend | `src/pages/owners/` |
 | `/owners/distributions`, `/new`, `/:id`, `/:id/edit` | Dividing the profit of a period, with approval | Backend | `src/pages/owners/` |
+| `/forgot-password`, `/reset-password` | Asks for the link that sets a new password, and the page of that link | Backend | `src/pages/login/` |
+| `/activity` | Who changed what, with filters. The same lines are under each document (`components/documents/History.tsx`) | Backend | `src/pages/activity/` |
 | `/import` | Imports products, partners and opening stock from Excel, after a check | Backend | `src/pages/import/` |
 | `/closing` | The day up to which the books are closed | Backend | `src/pages/closing/` |
 | `/payments`, `/payments/new`, `/:id`, `/:id/edit` | Receipts and payments, with allocation to invoices | Backend | `src/pages/payments/` |

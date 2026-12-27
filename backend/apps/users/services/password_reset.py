@@ -68,6 +68,7 @@ def user_of(uid, token) -> User | None:
 
 
 def set_password(user, password):
+    """The user sets it: signed in, or with the link that only they were sent."""
     user.set_password(password)
     user.save(update_fields=["password"])
-    log_change(user, AuditLog.ACTION_UPDATE, {"password": {"old": None, "new": None}})
+    log_change(user, AuditLog.ACTION_UPDATE, {"password": {"old": None, "new": None}}, user=user)

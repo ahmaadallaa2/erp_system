@@ -12,6 +12,7 @@ from apps.attachments.services import KINDS as DOCUMENTS
 from apps.attachments.services import find_record
 from apps.core.models import AuditLog
 from apps.core.services import activity
+from apps.users.models import User
 from apps.users.api.permissions import HasERPActionPermission, IsCompanyMember
 
 
@@ -55,8 +56,14 @@ class StepSerializer(serializers.Serializer):
     changes = _ChangeSerializer(many=True)
 
 
+class _PersonSerializer(serializers.Serializer):
+    id = serializers.UUIDField(source="pk")
+    name = serializers.CharField(source="full_name")
+
+
 class ActivitySerializer(serializers.Serializer):
     rows = StepSerializer(many=True)
+    people = _PersonSerializer(many=True, help_text="Who to choose from in a filter. Only in the first part of the whole log.")
     next = serializers.IntegerField(allow_null=True, help_text="Send it as `before` to read on. Null: nothing is left.")
 
 
@@ -90,7 +97,9 @@ class ActivityView(APIView):
         if "date_to" in asked:
             rows = rows.filter(timestamp__lt=_midnight(asked["date_to"] + timedelta(days=1)))
         steps, following = activity.read(rows, asked.get("before"))
-        return Response(ActivitySerializer({"rows": steps, "next": following}).data)
+        whole = "on" not in asked and "before" not in asked
+        people = User.objects.filter(company=request.user.company).order_by("full_name") if whole else []
+        return Response(ActivitySerializer({"rows": steps, "next": following, "people": people}).data)
 
 
 def _midnight(day):

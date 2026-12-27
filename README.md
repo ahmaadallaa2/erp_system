@@ -73,13 +73,14 @@ erp_system/
 
 | App | API prefix | What it does |
 | --- | --- | --- |
-| `core` | `/api/dashboard/summary/` | Company-scoped dashboard totals. Admin for companies, branches, fiscal years, sequences, attachments, audit log, system settings. |
+| `core` | `/api/dashboard/summary/` | Company-scoped dashboard totals, and the activity log (`/api/activity/`). Admin for companies, branches, fiscal years, sequences, attachments, audit log, system settings. |
 | `users` | `/api/auth/` | Email login, refresh, current user, company/branch context, user administration. Role groups and action permissions. |
 | `partners` | `/api/partners/` | Partner CRUD, plus customer and supplier list actions. |
 | `inventory` | `/api/inventory/` | Units, products, warehouses, stock transactions, movements, balances, two reports. |
 | `sales` | `/api/sales/` | Sales invoices and line items, post, cancel. |
 | `purchases` | `/api/purchases/` | Purchase invoices and line items, post, cancel. |
 | `accounting` | `/api/accounting/` | Account lookup, journal-entry detail, payments, general ledger, trial balance, income statement, balance sheet. |
+| `notifications` | `/api/notifications/` | What waits for the signed-in user, and the decisions on their requests. |
 | `ai_assistant` | `/api/ai-assistant/` | Document upload, process, search, and question answering. |
 | `analytics_agent` | `/api/analytics/` | Ask Wethaq: questions about the ERP data in Arabic and English, answered by read-only tools. |
 

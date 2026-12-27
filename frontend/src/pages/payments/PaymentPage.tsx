@@ -18,7 +18,7 @@ import { useRemote } from "../../lib/useRemote";
 import { isoDateText } from "../invoices/lib/data";
 import { Allocations } from "./Allocations";
 import { sideOf, titleKey, type Payment } from "./payment";
-import { Attachments } from "../../components/documents/Attachments";
+import { DocumentFoot } from "../../components/documents/DocumentFoot";
 
 /** One receipt or payment, and the invoices it settles. */
 export function PaymentPage({ session }: { session: Session }) {
@@ -88,7 +88,7 @@ function Voucher({ session, payment, reload }: { session: Session; payment: Paym
       {posted && !payment.is_refund && <Allocations session={session} payment={payment} onChanged={reload} />}
       {draft && !payment.is_refund && <p className="note">{t("pay.allocateAfter")}</p>}
 
-      <Attachments on="payment" id={payment.id} canAdd={can(session.user, "accounting.payment.create")} />
+      <DocumentFoot on="payment" id={payment.id} canAdd={can(session.user, "accounting.payment.create")} />
       {open === "post" && (
         <ConfirmDialog
           title={t("pay.post.title", { no })}

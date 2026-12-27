@@ -39,7 +39,8 @@ class PasswordResetTests(ErpTestCase):
         self.sign_in(NEW)
         self.sign_in("password", 401)
         self.assertEqual(self.reset(uid, token, "Third-Long-Password-7").status_code, 400)
-        self.assertEqual(AuditLog.objects.latest("pk").changes, {"password": {"old": None, "new": None}})
+        row = AuditLog.objects.latest("pk")
+        self.assertEqual((row.changes, row.user), ({"password": {"old": None, "new": None}}, self.admin))
 
     def test_nobody_learns_who_has_an_account(self):
         self.ask("nobody@example.com")

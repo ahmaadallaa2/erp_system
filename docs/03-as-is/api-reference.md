@@ -202,7 +202,15 @@ Users change their own `full_name` and `phone`; every other field is ignored. Re
 
 ### `POST /api/auth/me/password/`
 
-Body `{"current_password": "...", "new_password": "..."}`. Response `204`; `400` names the field that is wrong. Rate limited like login. Tokens that were already issued stay valid until they expire.
+Body `{"current_password": "...", "new_password": "..."}`. Response `200` `{"access", "refresh"}`; `400` names the field that is wrong. Rate limited like login. Every token that was issued before stops working, so the client goes on with the new ones.
+
+### `POST /api/auth/password/forgot/`
+
+**Public**. Body `{"email", "lang": "ar | en"}`. Response `204` whether or not there is such a user; the message has the link `${FRONTEND_URL}/reset-password#uid.token`. `503`: this server has no e-mail settings. `429`: more than 3 messages an hour to one address, or too many attempts. Design: [ADR-0017](../adr/0017-activity-notifications-and-passwords.md).
+
+### `POST /api/auth/password/reset/`
+
+**Public**. Body `{"uid", "token", "new_password"}`. Response `204`. `400` with `new_password`: the password is too weak, and the link still works. Any other `400`: the link was used, or is older than one hour.
 
 ### `GET /api/auth/context/`
 
@@ -857,6 +865,29 @@ Design: [ADR-0016](../adr/0016-files-and-pictures.md).
 | GET | `/api/pictures/{token}/` | The picture behind an address that the API gave (`logo` of the company, `image` of a product). No token of a user |
 
 `image` of a product is read-only now, and it is an address that starts with `/api/pictures/`.
+
+## Activity log
+
+Design: [ADR-0017](../adr/0017-activity-notifications-and-passwords.md). Needs `core.activity.view` (CompanyAdmin, Auditor).
+
+`GET /api/activity/` → `{"rows", "next", "people"}`, newest first. Send `next` as `before` to read on.
+
+| Parameter | Notes |
+| --- | --- |
+| `user`, `kind`, `action` | `action`: `create`, `update`, `delete`. `kind`: `KINDS` in `apps/core/services/activity.py` |
+| `date_from`, `date_to` | Days in the time zone of the server, both included |
+| `on`, `id` | The changes of one record, with the same names as attachments. `404` when the user may not read the record |
+
+A row: `at`, `user_name` (null for a change from before the log knew people), `action`, `kind`, `record` (its id), `name`, `exists`, and `changes`: `[{"field", "label", "old", "new"}]`. Ids in the values are already names.
+
+## Notifications
+
+| Method | Path | Notes |
+| --- | --- | --- |
+| GET | `/api/notifications/` | `{"unread", "rows"}`: the newest 30 messages of the signed-in user. `?count=true` gives only the number |
+| POST | `/api/notifications/read/` | `{"up_to": id}` marks the messages up to this one as read |
+
+A row: `kind` (`Notification.Kind`), `record_id`, `number`, `actor_name`, `detail`, `created_at`, `is_read`.
 
 ## Employees and payroll
 

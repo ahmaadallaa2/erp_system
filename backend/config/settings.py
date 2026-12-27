@@ -348,7 +348,7 @@ SIMPLE_JWT = {
 
 # -----------------------------------------------------------------------------
 # E-mail: only the link for a forgotten password. Without EMAIL_HOST the page says that the company admin sets a new
-# password; in development the message is printed on the console instead.
+# password. EMAIL_HOST=console prints the message in the terminal, for development.
 # -----------------------------------------------------------------------------
 FRONTEND_URL = os.getenv("FRONTEND_URL", "http://localhost:5173")
 EMAIL_HOST = os.getenv("EMAIL_HOST", "")
@@ -359,7 +359,7 @@ EMAIL_USE_SSL = env_bool("EMAIL_USE_SSL", default=False)
 EMAIL_USE_TLS = env_bool("EMAIL_USE_TLS", default=not EMAIL_USE_SSL)
 EMAIL_TIMEOUT = 15
 DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL", "") or EMAIL_HOST_USER or "wethaq@localhost"
-if DEBUG and not EMAIL_HOST:
+if EMAIL_HOST == "console":
     EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
 EMAIL_IN_BACKGROUND = True
 PASSWORD_RESET_TIMEOUT = 60 * 60
