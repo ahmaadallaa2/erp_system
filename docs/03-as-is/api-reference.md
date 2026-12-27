@@ -310,6 +310,7 @@ The figures behind the charts of the dashboard. Read-only; the server works out 
 | `purchases/` | `purchases.invoice.view` | `total`, `invoice_count`, `average_invoice`, `unpaid`, `monthly`, `shipping`, `clearance`, `top_suppliers`, `top_products` |
 | `inventory/` | `inventory.stock_balance.view` | `value`, `items`, `warehouses`, `categories`, `low_stock`; `monthly` (`quantity_in`, `quantity_out`) also needs `inventory.stock_transaction.view`; `not_sold` needs that or `sales.invoice.view`. Both are `null` otherwise |
 | `finance/` | `accounting.reports.view` | `profit` (`revenue`, `cost_of_goods`, `expenses`, `net_profit`, `monthly`), `cash`, `receivables` and `payables` (`total`, `unallocated_payments`, `ages`), each `null` without the permission of its documents |
+| `days/?measure=sales\|purchases` | the `view` permission of that kind of invoice | `days`: every day of the period (`date`, `total`, `count`), days without an invoice too. `total`, `active_days` (days with an invoice), `average` over those days, and `best`, `null` when nothing was posted. At most 400 days |
 
 **Parameters**
 

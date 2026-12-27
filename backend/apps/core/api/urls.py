@@ -1,6 +1,7 @@
 from django.urls import path
 
 from .analytics import (
+    DaysAPIView,
     FinanceDashboardAPIView,
     InventoryDashboardAPIView,
     OverviewDashboardAPIView,
@@ -25,6 +26,7 @@ urlpatterns = [
         DashboardSummaryAPIView.as_view(),
         name="dashboard-summary",
     ),
+    path("dashboard/days/", DaysAPIView.as_view(), name="dashboard-days"),
     path("dashboard/overview/", OverviewDashboardAPIView.as_view(), name="dashboard-overview"),
     path("dashboard/sales/", SalesDashboardAPIView.as_view(), name="dashboard-sales"),
     path("dashboard/purchases/", PurchasesDashboardAPIView.as_view(), name="dashboard-purchases"),

@@ -1,4 +1,4 @@
-from drf_spectacular.utils import extend_schema
+from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework import serializers
 from rest_framework.exceptions import PermissionDenied
 from rest_framework.permissions import IsAuthenticated
@@ -18,6 +18,7 @@ from apps.users.api.permissions import (
 from apps.users.roles import user_can_access_branch_id
 
 MAX_MONTHS = 60
+MAX_DAYS = 400
 FIRST_YEAR, LAST_YEAR = 2000, 2100
 
 
@@ -272,6 +273,21 @@ class SalesDashboardSerializer(DashboardViewSerializer):
     branches = ShareRowSerializer(many=True)
 
 
+class DaySerializer(serializers.Serializer):
+    date = serializers.DateField()
+    total = amount()
+    count = serializers.IntegerField()
+
+
+class DaysSerializer(DashboardViewSerializer):
+    measure = serializers.ChoiceField(choices=["sales", "purchases"])
+    total = amount()
+    active_days = serializers.IntegerField(help_text="Days with a posted invoice.")
+    average = amount(allow_null=True, help_text="Over the active days.")
+    best = DaySerializer(allow_null=True)
+    days = DaySerializer(many=True, help_text="Every day of the period, in order.")
+
+
 class PurchasesDashboardSerializer(DashboardViewSerializer):
     total = FigureSerializer()
     invoice_count = CountFigureSerializer()
@@ -321,7 +337,7 @@ class DashboardView(APIView):
             "previous_start_date": previous_start,
             "previous_end_date": previous_end,
             "branch": scope.branch and scope.branch.pk,
-            **type(self).build(scope),
+            **self.build(scope),
         }
         return Response(self.response_class(data).data)
 
@@ -348,6 +364,35 @@ class SalesDashboardAPIView(DashboardView):
 
     @_schema("Dashboard: sales", SalesDashboardSerializer)
     def get(self, request):
+        return super().get(request)
+
+
+class DaysAPIView(DashboardView):
+    """Each kind of invoice day by day. `measure` decides which permission is needed."""
+
+    response_class = DaysSerializer
+    measures = {"sales": CanViewSalesInvoices, "purchases": CanViewPurchaseInvoices}
+
+    def get_permissions(self):
+        self.measure = self.request.query_params.get("measure", "sales")
+        extra = self.measures.get(self.measure)
+        return [*super().get_permissions(), *([extra()] if extra else [])]
+
+    def build(self, scope):
+        if (scope.end - scope.start).days >= MAX_DAYS:
+            raise serializers.ValidationError({"start_date": f"Choose a period of at most {MAX_DAYS} days."})
+        return analytics.invoice_days(scope, self.measure)
+
+    @extend_schema(
+        summary="Dashboard: sales or purchases, day by day",
+        description=f"At most {MAX_DAYS} days.",
+        tags=["Core"],
+        parameters=[OpenApiParameter("measure", str, enum=["sales", "purchases"], default="sales"), DashboardFilterSerializer],
+        responses={200: DaysSerializer},
+    )
+    def get(self, request):
+        if self.measure not in self.measures:
+            raise serializers.ValidationError({"measure": "Choose sales or purchases."})
         return super().get(request)
 
 
