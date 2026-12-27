@@ -44,6 +44,9 @@ Sign-in and the Sales list need the backend running, `http://localhost:5173` all
 | `/orders`, `/orders/new`, `/orders/:id`, `/orders/:id/edit` | Quotations (`?kind=sales`) and purchase orders (`?kind=purchases`), and making their invoices | Backend | `src/pages/orders/` |
 | `/returns`, `/returns/new`, `/returns/:id` | Returns of sales and of purchases, opened from the invoice | Backend | `src/pages/returns/` |
 | `/e-invoices` | What was issued to ZATCA, what waits and what was refused | Backend | `src/pages/zatca/` |
+| `/owners`, `/owners/:id` | Owners, their shares, what each paid and has coming, and the statement of one with its print sheet | Backend | `src/pages/owners/` |
+| `/owners/movements`, `/new`, `/:id`, `/:id/edit` | Capital, deposits and withdrawals of the owners, with approval | Backend | `src/pages/owners/` |
+| `/owners/distributions`, `/new`, `/:id`, `/:id/edit` | Dividing the profit of a period, with approval | Backend | `src/pages/owners/` |
 | `/import` | Imports products, partners and opening stock from Excel, after a check | Backend | `src/pages/import/` |
 | `/closing` | The day up to which the books are closed | Backend | `src/pages/closing/` |
 | `/payments`, `/payments/new`, `/:id`, `/:id/edit` | Receipts and payments, with allocation to invoices | Backend | `src/pages/payments/` |

@@ -31,3 +31,4 @@ Status: Proposed | Accepted | Superseded by NNNN
 | [0011](0011-quotations-and-purchase-orders.md) | Quotations and purchase orders | Accepted |
 | [0012](0012-import-from-excel.md) | Import from Excel | Accepted |
 | [0013](0013-live-dashboard.md) | A live dashboard: our own charts, GSAP, and 3D behind sign-in | Accepted |
+| [0014](0014-owners-and-profit.md) | Owners, shares and dividing the profit | Accepted |

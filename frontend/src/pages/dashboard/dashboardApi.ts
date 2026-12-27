@@ -28,6 +28,7 @@ interface ApiDashboard {
   stock_transactions: { draft_count: number } | null;
   /** Missing on a server older than transfer requests. */
   transfer_requests?: { waiting_count: number } | null;
+  owners?: { waiting_count: number } | null;
   payments: { draft_count: number; customers_receivable: string; suppliers_payable: string } | null;
 }
 
@@ -56,12 +57,14 @@ export interface DashboardData {
   stockDrafts: number | null;
   /** Transfer requests that wait for this user. */
   transfersWaiting: number | null;
+  /** Documents of the owners that wait for this user. */
+  ownersWaiting: number;
   payments: { receivable: number; payable: number; drafts: number } | null;
   /** The newest invoices of the kinds the user reads, any status. */
   latest: DashboardInvoice[];
 }
 
-export const NO_DASHBOARD: DashboardData = { sales: null, purchases: null, inventory: null, stockDrafts: null, transfersWaiting: null, payments: null, latest: [] };
+export const NO_DASHBOARD: DashboardData = { sales: null, purchases: null, inventory: null, stockDrafts: null, transfersWaiting: null, ownersWaiting: 0, payments: null, latest: [] };
 
 const figures = (s: ApiInvoices | null): InvoiceFigures | null =>
   s && { posted: Number(s.posted_total), unpaid: Number(s.unpaid_total), drafts: s.draft_count, overdue: s.overdue_count ?? 0 };
@@ -91,6 +94,7 @@ export async function loadDashboard(access: string): Promise<DashboardData> {
     payments: d.payments && { receivable: Number(d.payments.customers_receivable), payable: Number(d.payments.suppliers_payable), drafts: d.payments.draft_count },
     stockDrafts: d.stock_transactions && d.stock_transactions.draft_count,
     transfersWaiting: d.transfer_requests?.waiting_count ?? null,
+    ownersWaiting: d.owners?.waiting_count ?? 0,
     latest: merged(d),
   };
 }

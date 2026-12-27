@@ -34,6 +34,15 @@ export function CheckIcon({ size = 16 }: { size?: number }) {
   );
 }
 
+export function ClockIcon() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 16 16" strokeWidth="1.3" {...base}>
+      <circle cx="8" cy="8" r="5.2" />
+      <path d="M8 5.2V8l1.9 1.3" />
+    </svg>
+  );
+}
+
 /** Points to the end of the line; flipped in RTL by CSS (.flip-rtl). */
 export function ChevronIcon() {
   return (

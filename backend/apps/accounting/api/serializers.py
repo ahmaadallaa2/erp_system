@@ -20,6 +20,8 @@ STANDARD_CODES = {row["code"] for row in STANDARD_CHART_OF_ACCOUNTS}
 
 
 class AccountLookupSerializer(serializers.ModelSerializer):
+    is_system = serializers.SerializerMethodField(help_text="A feature posts to it by itself.")
+
     class Meta:
         model = Account
         fields = [
@@ -30,8 +32,12 @@ class AccountLookupSerializer(serializers.ModelSerializer):
             "normal_balance",
             "is_postable",
             "is_active",
+            "is_system",
         ]
         read_only_fields = fields
+
+    def get_is_system(self, account) -> bool:
+        return bool(account.system_role)
 
 
 class AccountTreeSerializer(AccountLookupSerializer):

@@ -27,7 +27,7 @@ CAPITAL = (Kind.CAPITAL_IN, Kind.CAPITAL_OUT)
 
 def check_money_account(company, account):
     usable = account.account_type == "asset" and account.is_postable and account.is_active
-    if account.company_id != company.pk or not usable or account.allow_reconciliation or account.is_deleted:
+    if account.company_id != company.pk or not usable or account.allow_reconciliation or account.system_role or account.is_deleted:
         raise ValidationError({"account": "Choose a cash or bank account that can be posted to."})
 
 
