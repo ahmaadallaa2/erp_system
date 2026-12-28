@@ -2,7 +2,7 @@
 
 Master data goes through the model `save()` methods, which generate the codes
 (BR-001, WH-0001, CUST-00001, SUP-00001, PRT-00001, PROD-000001) from
-`Sequence` and run `full_clean()`, exactly as the admin and the API serializers
+`Sequence` and run `full_clean()`, exactly as the API serializers
 do. Users go through `UserAdminService.create_user`, the path of the user API,
 so role groups and user-type default roles come from the existing code.
 

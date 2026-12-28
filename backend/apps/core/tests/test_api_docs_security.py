@@ -11,11 +11,11 @@ class ApiDocsSecurityTests(APITestCase):
             password="password",
             full_name="Docs User",
         )
-        self.staff_user = User.objects.create_user(
-            email="docs-staff@example.com",
+        self.system_admin = User.objects.create_user(
+            email="docs-admin@example.com",
             password="password",
-            full_name="Docs Staff",
-            is_staff=True,
+            full_name="Docs Admin",
+            user_type="system_admin",
         )
 
     def test_docs_require_authentication_when_debug_is_false(self):
@@ -24,14 +24,14 @@ class ApiDocsSecurityTests(APITestCase):
                 response = self.client.get(url)
                 self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
 
-    def test_docs_reject_non_staff_user_when_debug_is_false(self):
+    def test_docs_reject_other_users_when_debug_is_false(self):
         self.client.force_authenticate(user=self.user)
         for url in ("/api/schema/", "/api/docs/", "/api/redoc/"):
             with self.subTest(url=url):
                 response = self.client.get(url)
                 self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
 
-    def test_schema_allows_staff_user(self):
-        self.client.force_authenticate(user=self.staff_user)
+    def test_schema_allows_system_admin(self):
+        self.client.force_authenticate(user=self.system_admin)
         response = self.client.get("/api/schema/")
         self.assertEqual(response.status_code, status.HTTP_200_OK)

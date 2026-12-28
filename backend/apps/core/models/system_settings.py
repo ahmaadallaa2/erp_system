@@ -25,7 +25,7 @@ class SystemSetting(BaseModel):
     )
 
     # --- إعدادات مالية ---
-    default_currency = models.CharField(_("العملة الافتراضية"), max_length=10, default="EGP")
+    default_currency = models.CharField(_("العملة الافتراضية"), max_length=10, default="SAR")
     default_vat_percentage = models.DecimalField(
         _("نسبة ضريبة القيمة المضافة (%)"),
         max_digits=5,

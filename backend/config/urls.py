@@ -1,36 +1,23 @@
-from django.contrib import admin
-from django.contrib.auth import logout
-from django.contrib.auth.decorators import login_not_required
 from django.conf import settings
 from django.conf.urls.static import static
 from django.http import JsonResponse
-from django.shortcuts import redirect
-from django.urls import path, include
-from drf_spectacular.views import (
-    SpectacularAPIView,
-    SpectacularSwaggerView,
-    SpectacularRedocView,
-)
+from django.urls import include, path
 
-from apps.core.views import landing_view
+from apps.core.api.docs import RedocView, SchemaView, SwaggerView
 
 
-@login_not_required
+def root_view(request):
+    """What answers here. The pages are the web app (frontend/), which has an address of its own."""
+    return JsonResponse({"name": "Wethaq ERP API", "status": "ok"})
+
+
 def health_view(request):
     return JsonResponse({"status": "ok"})
 
 
-@login_not_required
-def admin_logout_view(request):
-    logout(request)
-    return redirect("admin:login")
-
-
 urlpatterns = [
-    path("", landing_view, name="landing"),
+    path("", root_view, name="root"),
     path("health/", health_view, name="health"),
-    path("admin/logout/", admin_logout_view, name="admin-logout"),
-    path("admin/", admin.site.urls),
 
     path("api/", include("apps.core.api.urls")),
     path("api/auth/", include("apps.users.api.urls")),
@@ -52,22 +39,12 @@ urlpatterns = [
     path("api/analytics/", include("apps.analytics_agent.api.urls")),
 ]
 
-# Access is governed by SPECTACULAR_SETTINGS["SERVE_PERMISSIONS"]: open in DEBUG,
-# staff-only otherwise. API_DOCS_ENABLED=False removes the routes entirely.
+# Who may read them: apps/core/api/docs.py. API_DOCS_ENABLED=False removes the routes entirely.
 if settings.API_DOCS_ENABLED:
-    schema_view = SpectacularAPIView.as_view()
-    swagger_view = SpectacularSwaggerView.as_view(url_name="schema")
-    redoc_view = SpectacularRedocView.as_view(url_name="schema")
-
-    if settings.DEBUG:
-        schema_view = login_not_required(schema_view)
-        swagger_view = login_not_required(swagger_view)
-        redoc_view = login_not_required(redoc_view)
-
     urlpatterns += [
-        path("api/schema/", schema_view, name="schema"),
-        path("api/docs/", swagger_view, name="swagger-ui"),
-        path("api/redoc/", redoc_view, name="redoc"),
+        path("api/schema/", SchemaView.as_view(), name="schema"),
+        path("api/docs/", SwaggerView.as_view(url_name="schema"), name="swagger-ui"),
+        path("api/redoc/", RedocView.as_view(url_name="schema"), name="redoc"),
     ]
 
 if settings.DEBUG:

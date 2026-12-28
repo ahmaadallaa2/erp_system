@@ -1,17 +1,15 @@
 from io import StringIO
 
-from django.contrib import admin
 from django.contrib.auth.models import Group, Permission
 from django.core.cache import cache
 from django.core.management import call_command
 from django.core.management.sql import emit_post_migrate_signal
-from django.test import RequestFactory, TestCase
+from django.test import TestCase
 from rest_framework import status
 from rest_framework.test import APITestCase
 from rest_framework_simplejwt.tokens import RefreshToken
 
 from apps.core.models.company import Branch, Company
-from apps.users.admin import CustomUserAdmin
 from apps.users.models import User
 from apps.users.roles import (
     ROLE_ACCOUNTANT,
@@ -158,16 +156,15 @@ class AuthApiHardeningTestCase(APITestCase):
                 self.assertEqual("accounting.reports.view" in me["permissions"], sees_reports)
 
     def test_user_without_a_company_has_no_access(self):
-        # Every company endpoint refuses this user, so the payload must not promise anything.
-        admin = User.objects.create_superuser(
-            email="root@example.com", password="password123", full_name="Root"
-        )
-        self.client.force_authenticate(admin)
-
-        response = self.client.get("/api/auth/me/")
-
-        self.assertIs(response.data["company_wide"], False)
-        self.assertEqual(response.data["permissions"], [])
+        # Every company endpoint refuses these users, so the payload must not promise anything of a company.
+        root = User.objects.create_superuser(email="root@example.com", password="password123", full_name="Root")
+        nobody = User.objects.create_user(email="new@example.com", password="password123", full_name="New")
+        for user, permissions in ((root, ["core.system.manage"]), (nobody, [])):
+            with self.subTest(user=user.email):
+                self.client.force_authenticate(user)
+                response = self.client.get("/api/auth/me/")
+                self.assertIs(response.data["company_wide"], False)
+                self.assertEqual(response.data["permissions"], permissions)
 
     def test_refresh_for_deleted_user_is_unauthorized(self):
         refresh = str(RefreshToken.for_user(self.user))
@@ -223,43 +220,3 @@ class UserModelHardeningTestCase(TestCase):
 
         with self.assertRaises(ValidationError):
             self.manager.save()
-
-
-class UserAdminHardeningTestCase(TestCase):
-    def setUp(self):
-        self.factory = RequestFactory()
-        self.model_admin = CustomUserAdmin(User, admin.site)
-        self.target = User.objects.create_user(
-            email="target@example.com",
-            password="password123",
-            full_name="Target",
-        )
-
-    def request_for(self, user):
-        request = self.factory.get("/admin/users/user/")
-        request.user = user
-        return request
-
-    def test_staff_cannot_edit_superuser_flag_or_direct_permissions(self):
-        staff = User.objects.create_user(
-            email="staff@example.com",
-            password="password123",
-            full_name="Staff",
-            is_staff=True,
-        )
-
-        readonly = self.model_admin.get_readonly_fields(self.request_for(staff), self.target)
-
-        self.assertIn("is_superuser", readonly)
-        self.assertIn("user_permissions", readonly)
-
-    def test_superuser_can_edit_superuser_flag(self):
-        superuser = User.objects.create_superuser(
-            email="root@example.com",
-            password="password123",
-            full_name="Root",
-        )
-
-        readonly = self.model_admin.get_readonly_fields(self.request_for(superuser), self.target)
-
-        self.assertNotIn("is_superuser", readonly)

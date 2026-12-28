@@ -10,6 +10,13 @@ class StockBalanceSerializer(serializers.ModelSerializer):
         read_only=True,
     )
 
+    def update(self, instance, validated_data):
+        """These fields alone: a document that is posted meanwhile changes the quantity of the same row."""
+        for name, value in validated_data.items():
+            setattr(instance, name, value)
+        instance.save(update_fields=[*validated_data, "updated_at", "updated_by"])
+        return instance
+
     class Meta:
         model = StockBalance
         fields = [
@@ -25,6 +32,7 @@ class StockBalanceSerializer(serializers.ModelSerializer):
             "created_at",
             "updated_at",
         ]
+        extra_kwargs = {"reorder_point": {"min_value": 0}}
         read_only_fields = [
             "id",
             "company",
@@ -33,8 +41,6 @@ class StockBalanceSerializer(serializers.ModelSerializer):
             "quantity",
             "reserved_quantity",
             "available_quantity",
-            "location",
-            "reorder_point",
             "created_at",
             "updated_at",
         ]

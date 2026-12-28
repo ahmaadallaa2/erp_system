@@ -35,6 +35,8 @@ KINDS = {
     "account": ("accounting.Account", "name"),
     "company": ("core.Company", "name"),
     "branch": ("core.Branch", "name"),
+    "fiscal_year": ("core.FiscalYear", "name"),
+    "numbering": ("core.Sequence", "prefix"),
     "user": ("users.User", "full_name"),
     "owner": ("owners.Owner", "name"),
     "owner_movement": ("owners.Movement", "number"),

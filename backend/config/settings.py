@@ -3,7 +3,6 @@ import sys
 from datetime import timedelta
 from pathlib import Path
 
-from django.urls import reverse_lazy
 from dotenv import load_dotenv
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -106,26 +105,14 @@ SECURE_CROSS_ORIGIN_OPENER_POLICY = 'same-origin'
 API_DOCS_ENABLED = env_bool('API_DOCS_ENABLED', default=True)
 AI_DOCUMENT_MAX_UPLOAD_MB = env_int('AI_DOCUMENT_MAX_UPLOAD_MB', default=20)
 
-LOGIN_URL = '/admin/login/'
-LOGIN_REDIRECT_URL = '/admin/'
-LOGOUT_REDIRECT_URL = '/admin/login/'
-
 # -----------------------------------------------------------------------------
 # Applications
 # -----------------------------------------------------------------------------
 INSTALLED_APPS = [
-    # Unfold Admin
-    "unfold",
-    "unfold.contrib.filters",
-    "unfold.contrib.forms",
-    "unfold.contrib.inlines",
-
     # Django apps
-    'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
     'django.contrib.sessions',
-    'django.contrib.messages',
     'django.contrib.staticfiles',
 
     # Third-party apps
@@ -169,7 +156,6 @@ MIDDLEWARE = [
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
-    'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
     # Must run after AuthenticationMiddleware so request.user is populated.
     'apps.core.middleware.ThreadLocalMiddleware',
@@ -187,7 +173,6 @@ TEMPLATES = [
                 'django.template.context_processors.debug',
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
-                'django.contrib.messages.context_processors.messages',
             ],
         },
     },
@@ -309,15 +294,6 @@ SPECTACULAR_SETTINGS = {
     "DESCRIPTION": "وثاق — Backend APIs for Sales, Purchases, Inventory and Accounting",
     "VERSION": "1.0.0",
     "SERVE_INCLUDE_SCHEMA": False,
-    "SERVE_PERMISSIONS": (
-        ["rest_framework.permissions.AllowAny"]
-        if DEBUG
-        else ["rest_framework.permissions.IsAdminUser"]
-    ),
-    "SERVE_AUTHENTICATION": None if DEBUG else [
-        "rest_framework_simplejwt.authentication.JWTAuthentication",
-        "rest_framework.authentication.SessionAuthentication",
-    ],
     "TAGS": [
         {"name": "Auth", "description": "Authentication APIs"},
         {"name": "Partners", "description": "Customers and suppliers APIs"},
@@ -397,210 +373,5 @@ LOGGING = {
     },
     "loggers": {
         "django.request": {"handlers": ["console"], "level": "ERROR", "propagate": False},
-    },
-}
-
-# -----------------------------------------------------------------------------
-# Sidebar permissions helpers
-# -----------------------------------------------------------------------------
-def is_auth(request):
-    return request.user.is_authenticated
-
-
-def is_superuser(request):
-    return request.user.is_authenticated and request.user.is_superuser
-
-
-def has_perm(request, perm_name):
-    return request.user.is_authenticated and request.user.has_perm(perm_name)
-
-
-def is_branch_manager(request):
-    return request.user.is_authenticated and request.user.groups.filter(name='BranchManager').exists()
-
-
-def perm_or_superuser(perm_name):
-    return lambda request: has_perm(request, perm_name) or is_superuser(request)
-
-
-def environment_callback(request):
-    return [APP_ENV, "danger" if APP_ENV.strip().lower() == "production" else "info"]
-
-
-# -----------------------------------------------------------------------------
-# Unfold Admin Settings
-# -----------------------------------------------------------------------------
-UNFOLD = {
-    "SITE_TITLE": "وثاق | Wethaq ERP",
-    "SITE_HEADER": "وثاق",
-    "SITE_SYMBOL": "account_balance",
-    "SITE_URL": "/",
-    "ENVIRONMENT": "config.settings.environment_callback",
-
-    "COLORS": {
-        "primary": {
-            "50": "248 250 252",
-            "100": "241 245 249",
-            "200": "226 232 240",
-            "300": "203 213 225",
-            "400": "148 163 184",
-            "500": "100 116 139",
-            "600": "71 85 105",
-            "700": "51 65 85",
-            "800": "30 41 59",
-            "900": "15 23 42",
-            "950": "2 6 23",
-        },
-    },
-
-    "SIDEBAR": {
-        "show_search": True,
-        "show_all_applications": False,
-        "navigation": [
-            {
-                "title": "الرئيسية",
-                "separator": True,
-                "items": [
-                    {
-                        "title": "لوحة التحكم",
-                        "icon": "dashboard",
-                        "link": reverse_lazy("admin:index"),
-                        "permission": is_auth,
-                    },
-                ],
-            },
-            {
-                "title": "المبيعات والعملاء",
-                "separator": True,
-                "items": [
-                    {
-                        "title": "العملاء",
-                        "icon": "groups",
-                        "link": "/admin/partners/partner/?partner_type__exact=customer",
-                        "permission": perm_or_superuser('sales.view_salesinvoice'),
-                    },
-                    {
-                        "title": "فواتير المبيعات",
-                        "icon": "receipt_long",
-                        "link": "/admin/sales/salesinvoice/",
-                        "permission": perm_or_superuser('sales.view_salesinvoice'),
-                    },
-                ],
-            },
-            {
-                "title": "المشتريات والموردين",
-                "separator": True,
-                "items": [
-                    {
-                        "title": "الموردين",
-                        "icon": "local_shipping",
-                        "link": "/admin/partners/partner/?partner_type__exact=supplier",
-                        "permission": perm_or_superuser('purchases.view_purchaseinvoice'),
-                    },
-                    {
-                        "title": "فواتير المشتريات",
-                        "icon": "shopping_cart",
-                        "link": "/admin/purchases/purchaseinvoice/",
-                        "permission": perm_or_superuser('purchases.view_purchaseinvoice'),
-                    },
-                ],
-            },
-            {
-                "title": "إدارة المخازن",
-                "separator": True,
-                "items": [
-                    {
-                        "title": "المنتجات",
-                        "icon": "inventory_2",
-                        "link": "/admin/inventory/product/",
-                        "permission": perm_or_superuser('inventory.view_product'),
-                    },
-                    {
-                        "title": "المخازن",
-                        "icon": "warehouse",
-                        "link": "/admin/inventory/warehouse/",
-                        "permission": perm_or_superuser('inventory.view_warehouse'),
-                    },
-                    {
-                        "title": "أرصدة المخزون",
-                        "icon": "stacked_bar_chart",
-                        "link": "/admin/inventory/stockbalance/",
-                        "permission": perm_or_superuser('inventory.view_stockbalance'),
-                    },
-                    {
-                        "title": "الحركات المخزنية",
-                        "icon": "swap_horiz",
-                        "link": "/admin/inventory/stocktransaction/",
-                        "permission": perm_or_superuser('inventory.view_stocktransaction'),
-                    },
-                ],
-            },
-            {
-                "title": "النظام المالي",
-                "separator": True,
-                "items": [
-                    {
-                        "title": "شجرة الحسابات",
-                        "icon": "account_tree",
-                        "link": "/admin/accounting/account/",
-                        "permission": perm_or_superuser('accounting.view_account'),
-                    },
-                    {
-                        "title": "دفاتر اليومية",
-                        "icon": "book",
-                        "link": "/admin/accounting/journal/",
-                        "permission": perm_or_superuser('accounting.view_journal'),
-                    },
-                    {
-                        "title": "قيود اليومية",
-                        "icon": "menu_book",
-                        "link": "/admin/accounting/journalentry/",
-                        "permission": perm_or_superuser('accounting.view_journalentry'),
-                    },
-                    {
-                        "title": "سندات القبض والصرف",
-                        "icon": "payments",
-                        "link": "/admin/accounting/payment/",
-                        "permission": perm_or_superuser('accounting.view_payment'),
-                    },
-                ],
-            },
-            {
-                "title": "تحليل البيانات",
-                "separator": True,
-                "items": [
-                    {
-                        "title": "التقارير الشاملة",
-                        "icon": "analytics",
-                        "link": "#",
-                        "permission": lambda request: is_superuser(request) or is_branch_manager(request),
-                    },
-                ],
-            },
-            {
-                "title": "إعدادات النظام",
-                "separator": True,
-                "items": [
-                    {
-                        "title": "المستخدمين والصلاحيات",
-                        "icon": "manage_accounts",
-                        "link": "/admin/users/user/",
-                        "permission": is_superuser,
-                    },
-                    {
-                        "title": "تسلسل الأرقام",
-                        "icon": "pin",
-                        "link": "/admin/core/sequence/",
-                        "permission": is_superuser,
-                    },
-                    {
-                        "title": "الشركات والفروع",
-                        "icon": "apartment",
-                        "link": "/admin/core/company/",
-                        "permission": is_superuser,
-                    },
-                ],
-            },
-        ],
     },
 }

@@ -11,7 +11,7 @@ This folder is the single source of truth for Wethaq (وثاق). The code is the
 | `04-design/` | Target architecture, foundation of the agent, synthetic data generator, diagrams | architecture.md draft v0.2 · 13 diagrams in `diagrams/` |
 | `06-dev/` | Development environment runbook: Windows laptop setup, server access, workflow, server operations, troubleshooting | v1.0 |
 | `images/` | Screenshots of the front page | |
-| `adr/` | Architecture Decision Records, one file per decision | 0001–0018 |
+| `adr/` | Architecture Decision Records, one file per decision | 0001–0019 |
 
 ## Rules
 

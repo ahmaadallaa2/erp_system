@@ -16,6 +16,8 @@ export interface SessionUser {
   company_wide?: boolean;
   /** ERP roles, for example SalesUser. */
   roles?: string[];
+  /** The currency of every amount on this server, for example "SAR". */
+  currency?: string;
   /** What the user may do, for example "sales.invoice.post" (see lib/access.ts). */
   permissions?: string[];
 }
@@ -72,15 +74,22 @@ export function getSession(): Session | null {
   }
 }
 
+const DEFAULT_CURRENCY = "SAR";
+let currency = getSession()?.user?.currency ?? DEFAULT_CURRENCY;
+/** The code beside the amounts. Kept here, because a page asks for it with every amount it draws. */
+export const currencyCode = (): string => currency;
+
 const listeners = new Set<() => void>();
-const notify = () => listeners.forEach((l) => l());
+const notify = () => {
+  currency = getSession()?.user?.currency ?? currency;
+  listeners.forEach((l) => l());
+};
 
 function subscribe(listener: () => void): () => void {
   listeners.add(listener);
-  window.addEventListener("storage", listener); // signed in or out in another tab
+  window.addEventListener("storage", notify); // signed in or out in another tab; it runs once, however often it is added
   return () => {
     listeners.delete(listener);
-    window.removeEventListener("storage", listener);
   };
 }
 

@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { Chart, useSummary } from "../../../components/charts/Chart";
 import { RankList } from "../../../components/charts/RankList";
 import type { ChartView, TableView, Tone } from "../../../components/charts/types";
-import { COMPANY_SETTINGS } from "../../../lib/company";
+import { currencyCode } from "../../../lib/session";
 import { useI18n } from "../../../lib/i18n";
 import type { Lang } from "../../../lib/types";
 import { isoDateText } from "../../invoices/lib/data";
@@ -54,7 +54,7 @@ export function TrendCard<M extends Month>({ source, title, sub, months, series,
   const rows = months ?? [];
   const whole = (m: M) => (m.partial ? t("dv.fromTo", { from: isoDateText(m.start_date, lang), to: isoDateText(m.end_date, lang) }) : monthName(m.month, lang, true));
   const format = quantity ? "quantity" : "currency";
-  const unit = quantity ? undefined : COMPANY_SETTINGS.currencyCode;
+  const unit = quantity ? undefined : currencyCode();
   const chart: ChartView = {
     mark,
     xTitle: t("dv.month"),

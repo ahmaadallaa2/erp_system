@@ -14,11 +14,13 @@ from ..serializers import StockBalanceSerializer
 class StockBalanceViewSet(
     mixins.ListModelMixin,
     mixins.RetrieveModelMixin,
+    mixins.UpdateModelMixin,
     viewsets.GenericViewSet,
 ):
     serializer_class = StockBalanceSerializer
     permission_classes = [IsAuthenticated]
     erp_resource = "inventory.stock_balance"
+    http_method_names = ["get", "patch", "head", "options"]
 
     def get_permissions(self):
         return [
@@ -70,6 +72,13 @@ class StockBalanceViewSet(
     )
     def retrieve(self, request, *args, **kwargs):
         return super().retrieve(request, *args, **kwargs)
+
+    @extend_schema(
+        summary="Set the reorder point and the place on the shelf",
+        description="At the reorder point or less, the product counts as low in this warehouse. Quantities change by documents only.",
+    )
+    def partial_update(self, request, *args, **kwargs):
+        return super().partial_update(request, *args, **kwargs)
 
     def get_queryset(self):
         user = self.request.user

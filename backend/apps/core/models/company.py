@@ -126,7 +126,6 @@ class Branch(SoftDeleteModel):
 
         ]
 
-    # this returns a readable format in the Django admin and foreign key dropdowns.
     def __str__(self):
         return f"[{self.code}] {self.name} - {self.company.name if self.company else ''}"
 
@@ -137,7 +136,7 @@ class Branch(SoftDeleteModel):
             company_id = getattr(self, 'company_id', 1)
             seq_key = f"branch_code_comp_{company_id}"
             self.code = Sequence.next_number(seq_key, prefix='BR-', padding=3)
-            # A code typed by hand in the admin may already hold this number.
+            # A code that was typed by hand may already hold this number.
             while Branch.objects.filter(company_id=company_id, code=self.code, is_deleted=False).exists():
                 self.code = Sequence.next_number(seq_key, prefix='BR-', padding=3)
 

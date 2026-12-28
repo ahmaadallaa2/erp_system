@@ -4,7 +4,7 @@ import { RouterProvider } from "react-router/dom"; // the one that can draw a pa
 import { ErrorPage } from "./components/ErrorPage";
 import { NoAccessPage } from "./components/NoAccessPage";
 import { ToastProvider } from "./components/ui/Toast";
-import { canOpen, hasNoCompany } from "./lib/access";
+import { canOpen, hasNoCompany, runsSystem, worksWithoutCompany } from "./lib/access";
 import { api } from "./lib/api";
 import { LangProvider } from "./lib/i18n";
 import { getSession, updateSession, useSession, type Session, type SessionUser } from "./lib/session";
@@ -43,6 +43,8 @@ const DecisionFormPage = later(async () => (await import("./pages/decisions/Deci
 const DecisionPage = later(async () => (await import("./pages/decisions/DecisionPage")).DecisionPage);
 const DecisionsPage = later(async () => (await import("./pages/decisions/DecisionsPage")).DecisionsPage);
 const SettingsPage = later(async () => (await import("./pages/settings/SettingsPage")).SettingsPage);
+const SystemPage = later(async () => (await import("./pages/system/SystemPage")).SystemPage);
+const CompanyPage = later(async () => (await import("./pages/system/CompanyPage")).CompanyPage);
 const ActivityPage = later(async () => (await import("./pages/activity/ActivityPage")).ActivityPage);
 const DocumentsPage = later(async () => (await import("./pages/documents/DocumentsPage")).DocumentsPage);
 const TracePage = later(async () => (await import("./pages/traces/TracePage")).TracePage);
@@ -90,7 +92,7 @@ const ClosingPage = later(async () => (await import("./pages/closing/ClosingPage
 function Protected({ page, children }: { page: string; children: (session: Session) => ReactNode }) {
   const session = useSession();
   if (!session?.access) return <Navigate to="/login" replace />;
-  if (hasNoCompany(session) || !canOpen(session.user, page)) return <NoAccessPage session={session} active={page} />;
+  if ((hasNoCompany(session) && !worksWithoutCompany(page)) || !canOpen(session.user, page)) return <NoAccessPage session={session} active={page} />;
   return <>{children(session)}</>;
 }
 
@@ -128,7 +130,11 @@ const page = (id: string, render: (session: Session) => ReactNode) => (
  */
 function Home() {
   const [visitor] = useState(() => !getSession());
-  return visitor ? <Navigate to="/welcome" replace /> : page("dashboard", (s) => <DashboardPage session={s} />);
+  const session = useSession();
+  if (visitor) return <Navigate to="/welcome" replace />;
+  // Whoever runs the system has no dashboard of a company to open.
+  if (session && hasNoCompany(session) && runsSystem(session.user)) return <Navigate to="/system" replace />;
+  return page("dashboard", (s) => <DashboardPage session={s} />);
 }
 
 /** An address that has no page: an old link, or one with a mistake. A visitor starts at the front door. */
@@ -221,6 +227,8 @@ const router = createBrowserRouter(
       <Route path="/profile" element={page("profile", (s) => <ProfilePage session={s} />)} />
       <Route path="/activity" element={page("activity", (s) => <ActivityPage session={s} />)} />
       <Route path="/settings/:section?" element={page("settings", (s) => <SettingsPage session={s} />)} />
+      <Route path="/system/companies/:id" element={page("system", (s) => <CompanyPage session={s} />)} />
+      <Route path="/system/:section?" element={page("system", (s) => <SystemPage session={s} />)} />
       <Route path="*" element={<Unknown />} />
     </Route>
   )

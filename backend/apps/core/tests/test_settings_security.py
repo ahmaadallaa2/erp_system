@@ -110,14 +110,12 @@ class SettingsSecurityTests(SimpleTestCase):
             self.production(SESSION_COOKIE_SECURE='False', CSRF_COOKIE_SECURE='False'),
             print_expr=(
                 's.SESSION_COOKIE_SECURE, s.CSRF_COOKIE_SECURE, s.CORS_ALLOW_CREDENTIALS, '
-                's.REST_FRAMEWORK["DEFAULT_RENDERER_CLASSES"], '
-                's.SPECTACULAR_SETTINGS["SERVE_PERMISSIONS"]'
+                's.REST_FRAMEWORK["DEFAULT_RENDERER_CLASSES"]'
             ),
         )
 
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertEqual(
             result.stdout.strip(),
-            "True True False ('rest_framework.renderers.JSONRenderer',) "
-            "['rest_framework.permissions.IsAdminUser']",
+            "True True False ('rest_framework.renderers.JSONRenderer',)",
         )

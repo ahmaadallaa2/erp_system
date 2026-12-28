@@ -21,6 +21,9 @@ class UserAdminService:
     def update_user(user, *, actor, password=None, roles=None, **fields):
         if user.pk == actor.pk and fields.get("is_active") is False:
             raise ValidationError({"is_active": "You cannot deactivate your own account."})
+        # So there is always a system admin left: the last one cannot lock everybody out.
+        if user.pk == actor.pk and user.user_type == "system_admin" != fields.get("user_type", "system_admin"):
+            raise ValidationError({"user_type": "You cannot take the administration away from your own account."})
 
         previous_user_type = user.user_type
         before = UserAdminService._facts(user)

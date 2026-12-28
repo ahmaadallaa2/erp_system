@@ -3,7 +3,7 @@ import { DeltaPill } from "../../../components/charts/DeltaPill";
 import { compactValue, figureText } from "../../../components/charts/format";
 import { Sparkline } from "../../../components/charts/Sparkline";
 import type { Polarity } from "../../../components/charts/types";
-import { COMPANY_SETTINGS } from "../../../lib/company";
+import { currencyCode } from "../../../lib/session";
 import { currencyLabel, intText } from "../../../lib/format";
 import { useI18n } from "../../../lib/i18n";
 import type { ApiCount, ApiFigure } from "../viewsApi";
@@ -30,7 +30,7 @@ export function KpiCell({ item: { label, figure, count, polarity = "neutral", mo
   const text = value === null ? null : String(value);
   const previous = "previous" in figure ? figure.previous : undefined;
   const change = "change_percent" in figure ? figure.change_percent : null;
-  const exact = text !== null && figureText({ value: text, format: count ? "integer" : "currency", unit: COMPANY_SETTINGS.currencyCode }, t);
+  const exact = text !== null && figureText({ value: text, format: count ? "integer" : "currency", unit: currencyCode() }, t);
   const before = previous === null || previous === undefined ? "" : count ? intText(Number(previous)) : compactValue(Number(previous), Number(previous), t, rtl);
   return (
     <div className="kpi-cell">

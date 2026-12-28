@@ -1,4 +1,4 @@
-import { useCallback, useMemo, type ReactNode } from "react";
+import { useCallback, useMemo, useState, type ReactNode } from "react";
 import { Link, useSearchParams } from "react-router";
 import { StatusBadge } from "../../components/documents/status";
 import { Money } from "../../components/Money";
@@ -9,9 +9,11 @@ import { orBlank } from "../../components/ui/badges";
 import { draftBulk } from "../../components/ui/bulk";
 import { DataTable, type Column } from "../../components/ui/DataTable";
 import { PageShell } from "../../components/ui/PageShell";
+import { RowActions } from "../../components/ui/RowActions";
 import { SearchBox } from "../../components/ui/SearchBox";
 import { can, seesWholeCompany } from "../../lib/access";
 import { useFilter, useSort } from "../../lib/filters";
+import { inputText } from "../../lib/decimal";
 import { currencyLabel, foldSearch, moneyText } from "../../lib/format";
 import { useI18n } from "../../lib/i18n";
 import { PAGE_SIZE, useSettled } from "../../lib/paged";
@@ -23,6 +25,7 @@ import { ImportLink } from "../import/ImportLink";
 import { PlusIcon } from "../invoices/components/icons";
 import { isoDateText } from "../invoices/lib/data";
 import { StockBadge, TypeBadge } from "./components/badges";
+import { ReorderDialog } from "./components/ReorderDialog";
 import { loadEveryMove, loadInventory, loadMoves, MOVES_PATH, type InventoryData, type MovesPage, type MovesQuery, type MoveSort } from "./inventoryApi";
 import { isLowStock, type Balance, type Movement, type Place } from "./inventoryData";
 import "./inventory.css";
@@ -122,9 +125,12 @@ function Balances({ session, remote }: { session: Session; remote: ReturnType<ty
     { key: "code", header: t("inv.c.code"), width: 130, sort: "code", cell: (b) => <span className="num cell-date">{b.code}</span> },
     { key: "place", header: t("inv.c.branch"), width: 170, cell: (b) => <bdi>{names.get(b.branch) ?? "—"}</bdi> },
     { key: "status", header: t("inv.c.status"), width: 140, cell: (b) => <StockBadge status={b.status} /> },
+    { key: "reorder", header: t("products.reorder"), width: 130, end: true, extra: true, cell: (b) => <span className="num">{inputText(b.reorder)}</span> },
     { key: "qty", header: t("inv.c.qty"), width: 150, end: true, sort: "qty", cell: (b) => <span><span className="num">{b.qty.toLocaleString("en-US")}</span> <bdi>{b.unit[lang]}</bdi></span> },
     { key: "value", header: `${t("inv.c.value")} (${currencyLabel(t)})`, width: 170, end: true, sort: "value", cell: (b) => <span className="num">{moneyText(b.valueCents / 100)}</span> },
   ];
+  const [editing, setEditing] = useState<Balance | null>(null);
+  const canEdit = can(session.user, "inventory.stock_balance.edit");
   const all = { value: "all", label: t("sales.all") };
   return (
     <>
@@ -150,7 +156,9 @@ function Balances({ session, remote }: { session: Session; remote: ReturnType<ty
         sort={sort}
         // Quantities and values read best largest first; names and codes from the start.
         onSort={(key) => setSort((s) => nextSort(s, key as BalanceSort, key === "qty" || key === "value" ? "desc" : "asc"))}
+        actions={canEdit ? (b) => <RowActions name={b.name[lang]} onEdit={() => setEditing(b)} /> : undefined}
       />
+      {editing && <ReorderDialog balance={editing} place={names.get(editing.branch) ?? ""} onSaved={() => void remote.reload()} onClose={() => setEditing(null)} />}
     </>
   );
 }
