@@ -13,6 +13,10 @@ This folder is the single source of truth for Wethaq (وثاق). The code is the
 | `images/` | Screenshots of the front page | |
 | `adr/` | Architecture Decision Records, one file per decision | 0001–0019 |
 
+## For the defence
+
+- [`06-dev/evaluation-runbook.md`](06-dev/evaluation-runbook.md): how to run the benchmark with the real model
+
 ## Rules
 
 1. One topic has one document. Do not copy content between documents; link instead.
