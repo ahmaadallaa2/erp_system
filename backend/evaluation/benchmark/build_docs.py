@@ -81,7 +81,7 @@ def _gold_text(answer) -> str:
 
 def sheet(benchmark, gold) -> str:
     out = io.StringIO()
-    writer = csv.writer(out, lineterminator="\r\n")
+    writer = csv.writer(out, lineterminator="\n")
     writer.writerow(
         ["item", "question", "asked_by", "expected_outcome", "open_these_files", "how", "my_value", "same_as_gold (yes/no)", "question_is_clear (yes/no)", "comment", "checked_by", "date", "GOLD: read it after my_value"]
     )
