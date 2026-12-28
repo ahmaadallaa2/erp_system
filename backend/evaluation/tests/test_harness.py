@@ -6,6 +6,7 @@ import os
 import shutil
 import tempfile
 import threading
+import unittest
 from decimal import Decimal
 from io import StringIO
 from pathlib import Path
@@ -312,6 +313,23 @@ class ReportTablesTests(HarnessCase):
         package.raw_path(folder, "B2", "wb-en-01").unlink()
         with self.assertRaisesMessage(CommandError, "not as the run wrote them"):
             call_command("score_benchmark", str(folder), stdout=StringIO())
+
+
+class ReportChapterTests(SimpleTestCase):
+    """The chapter of the report and the tables of the harness have to know each other's names."""
+
+    CHAPTER = Path(__file__).resolve().parents[3] / "docs" / "07-report" / "08-results.md"
+
+    @unittest.skipUnless(CHAPTER.exists(), "the image of the backend has no docs/")
+    def test_every_table_has_a_place_in_the_report(self):
+        text = self.CHAPTER.read_text(encoding="utf-8")
+        places = [m["name"] for m in report_tables.PLACE.finditer(text)]
+        empty = {c: metrics.summarize([]) for c in ("B1", "B2", "B3")}
+        groups = {"by_category": {c: {} for c in empty}, "by_language": {c: {} for c in empty}, "by_domain": {c: {} for c in empty}}
+        people = {name: {"status": metrics.PENDING} for name in ("soft_correctness", "end_to_end_success", "chart_rubric")}
+        with mock.patch.object(metrics, "_run_rows", return_value=[]):
+            tables = metrics.tables({"overall": empty, **groups, "failure_modes": metrics._failure_modes([], {}) or {c: {} for c in empty}, "agent": {}, "human": people}, {})
+        self.assertEqual(sorted(places), sorted([*tables, "latency_run"]))
 
 
 class FaultTests(HarnessCase):
