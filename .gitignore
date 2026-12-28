@@ -10,3 +10,6 @@ backend/evaluation/datasets/*/snapshots/
 
 # Files that users uploaded
 backend/media/
+
+# Results packages of trials with the stand-in for the model (evaluation/harness/README.md)
+backend/evaluation/results/stub*/

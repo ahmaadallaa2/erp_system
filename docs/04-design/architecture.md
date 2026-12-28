@@ -96,7 +96,7 @@ backend/apps/analytics_agent/
 ├── management/commands/   purge_analytics_traces.py
 ├── migrations/     incl. RunSQL append-only trigger (ADR-0004)
 └── tests/
-backend/evaluation/ benchmark YAML, gold answers (read-only), harness, baselines B1/B2,
+backend/evaluation/ benchmark/ (JSON) with gold answers (read-only), harness/ with the baselines B1/B2,
                     run as manage.py commands inside the backend container (OI-03);
                     under backend/ because the image is built from ./backend
 ```
@@ -275,7 +275,7 @@ All endpoints are under `/api/analytics/`, use JWT, and require `IsCompanyMember
 | GET | `traces/{id}/` | AIAdmin | Full trace incl. tool calls and facts |
 | GET | `tools/` | AIUser | Tool names and descriptions, for the UI's help and provenance |
 
-No PUT/PATCH/DELETE on traces (NFR-11). The evaluation harness uses no special header: it records the `turn_id` of every benchmark answer and exports those traces with a management command that also writes a hash manifest (OI-03). Response for `ask/`:
+No PUT/PATCH/DELETE on traces (NFR-11). The evaluation harness (`manage.py run_benchmark`) uses no special header: it records the `turn_id` of every benchmark answer, exports those traces and writes a hash manifest (OI-03). It calls the endpoint inside its own process, with a JWT, and not over port 8000, so that the settings it records are the settings that answered ([harness README](../../backend/evaluation/harness/README.md)). Response for `ask/`:
 
 ```json
 {
@@ -406,7 +406,7 @@ The fake LLM is what makes most tests fast and deterministic; the real model is 
 | FR-14–FR-17 | §5.2 |
 | FR-18–FR-21 | §7, ADR-0002, §11 |
 | FR-23–FR-26 | §8, §9, ADR-0004 |
-| FR-27–FR-33 | `backend/evaluation/`; data generator: [synthetic-data-generator.md](synthetic-data-generator.md); [eval-pipeline](diagrams/source/eval-pipeline.mmd); benchmark, gold and harness in the evaluation design doc (to be written) |
+| FR-27–FR-33 | `backend/evaluation/`; data generator: [synthetic-data-generator.md](synthetic-data-generator.md); [eval-pipeline](diagrams/source/eval-pipeline.mmd); benchmark, gold answers and harness: [benchmark README](../../backend/evaluation/benchmark/README.md), [harness README](../../backend/evaluation/harness/README.md) |
 | NFR-01–NFR-12 | §12, §13, §3, ADR-0001 |
 
 ---
