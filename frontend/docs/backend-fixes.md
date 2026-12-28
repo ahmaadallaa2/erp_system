@@ -74,7 +74,7 @@ F-20 (two inventory reports returned the whole company to a user without a branc
 
 - `/sales/invoices/`, `/purchases/invoices/` and `/inventory/stock-transactions/` return every row ever, with nested items, and have no `select_related` / `prefetch_related`. `date_from` and `date_to` exist on the invoice views.
 - The ledger returns every row of the month with no limit.
-- Fix: pagination, and prefetch of items and parties. A real period filter on Sales and Purchases (decision 6 in `status-and-next-steps.md`) can already use `date_from` and `date_to`.
+- Fix: pagination, and prefetch of items and parties. A real period filter on Sales and Purchases can already use `date_from` and `date_to`.
 
 ## 8. Posting permissions are invisible to the UI (reviewed)
 
@@ -87,7 +87,7 @@ F-20 (two inventory reports returned the whole company to a user without a branc
 - Stock and balance rows keep pointing at soft-deleted products and warehouses (`StockBalance` is not filtered by `is_deleted`), while the product and warehouse lists hide them. Serve the referenced deleted records, or filter the balances.
 - Partners and products with `is_active=False` are still listed (no `is_active` filter), so retired customers stay in filter lists.
 - Cancelling an invoice creates a posted IN stock transaction with `reference=REV-<invoice>`. It shows in the Movements tab as a receipt; a clear type or label would help.
-- Cancelled invoices are hidden by the frontend on purpose; decision 7 in `status-and-next-steps.md`.
+- Cancelled invoices are hidden by the frontend on purpose.
 
 ## 10. Landed-cost rounding (fixed)
 

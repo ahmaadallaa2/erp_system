@@ -1,343 +1,104 @@
-# وثاق | Wethaq ERP
+<div align="center">
 
-Commercial ERP for multi-company, multi-branch operations. The Django backend is the source of business truth and exposes a JWT-protected REST API. The web interface is a React app in [`frontend/`](frontend/README.md), in Arabic and English. The old prototype is kept at git tag `v0-prototype`.
+# وثاق | Wethaq
 
-The product brand is **وثاق** (Wethaq). The UI brand in the sidebar is **وثاق**. Navigation labels are Arabic. Most operational pages are English, with some Arabic titles (general ledger, users placeholder).
+**An ERP for trading companies, with an assistant that answers questions from your own figures.**
 
-## Project Overview
+Arabic and English · Multi-company and multi-branch · Runs on your own server
 
-The system covers company and branch setup, partners, inventory, sales invoices, purchase invoices, cash and bank payments, double-entry accounting, a dashboard, and a document question-answering assistant.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/dashboard-dark.webp">
+  <img src="docs/images/dashboard-light.webp" alt="The Wethaq dashboard: a year of sales in columns, with purchases, profit and cash below" width="860">
+</picture>
 
-Documents move through `draft` → `posted` → `cancelled`. Posting sales, purchases, stock transactions, and payments creates inventory effects and balanced journal entries. Cancelling a posted sales invoice, purchase invoice, or payment creates a reversing journal entry and, for stock products, a reversing stock transaction.
+</div>
 
-Company data is scoped to the authenticated user's company. Branch users are further scoped to their branch. Company-wide roles can see all branches of that company.
+## About
 
-Master data such as companies, branches, users, chart of accounts, journals, units, and categories is maintained in the Django admin (Unfold). The day-to-day documents and reports listed below are available through the REST API.
+Wethaq is an AI Engineering graduation project at New Mansoura University. Its core is **Ask Wethaq**, a conversational analytics agent on top of a working ERP: you ask a business question in Arabic or English, and get an answer with a chart.
 
-## Tech Stack
+The language model never writes SQL and is never the source of a figure:
 
-### Backend
+```mermaid
+flowchart LR
+    Q[Question] --> M[Local model<br/>picks a tool]
+    M --> V[Server checks<br/>the plan]
+    V --> T[Read-only tool<br/>reads the ERP]
+    T --> A[Answer and chart]
+    U[Signed-in user<br/>company, branch, role] --> V
+    U --> T
+```
 
-Pinned in `backend/requirements.txt`:
+- The model (`qwen3:8b`, run locally by Ollama) only proposes a tool and its parameters. The server validates them.
+- Every figure comes from a tool, and the text of the answer is checked against those figures.
+- What a user may see comes from their session, never from the question.
 
-| Area | Packages |
+The evaluation of the agent is not finished, so no accuracy is stated here.
+
+## What it does
+
+| Area | Features |
 | --- | --- |
-| Framework | Django 6.0.2, Django REST Framework 3.16.1 |
-| Database | PostgreSQL via `psycopg2-binary` 2.9.11 |
-| Auth | `djangorestframework-simplejwt` 5.5.1, PyJWT 2.11.0 |
-| API schema | `drf-spectacular` 0.27.2 (OpenAPI, Swagger, ReDoc) |
-| Admin | `django-unfold` 0.79.0 |
-| HTTP / deploy | `django-cors-headers` 4.9.0, WhiteNoise 6.11.0, Gunicorn 23.0.0 |
-| Other | Pillow, `python-dotenv` |
-| AI documents | `pypdf`, `python-docx`, `sentence-transformers`, `faiss-cpu`, LangChain, `langchain-community`, `langchain-ollama`, `ollama` |
+| Ask Wethaq | Questions in Arabic and English, 13 read-only tools, automatic charts, a log of every answer |
+| Purchase decisions | What to buy within a budget, with ranges, and the real outcome afterwards |
+| Sales and purchases | Invoices, quotations, purchase orders, returns, credit limits, VAT and discounts, ZATCA e-invoices |
+| Inventory | Warehouses, transfers with approval, stock counts, import from Excel |
+| Accounting | Journal entries, payments, expenses, financial reports, ageing, closing a period |
+| People and owners | Payroll and advances, owners' shares and dividing the profit, with approval |
+| Everywhere | Roles and permissions, activity log, notifications, files, Excel export and printing, light and dark |
 
-Django 6.0 requires Python 3.12 or newer.
+ZATCA was tested against a stand-in only, not against the servers of ZATCA.
 
-List and report filters are implemented with serializers and queryset parameters.
+## Run it
 
-### Runtime services
+You need Docker. This starts the database, the API and Ollama:
 
-- PostgreSQL database.
-- For the AI assistant only: a local [Ollama](https://ollama.com/) server with the `llama3` model. Uploading and processing documents uses local embeddings and FAISS and does not call Ollama. Asking a question does.
+```bash
+cp .env.example .env          # set DB_PASSWORD and SECRET_KEY
+docker compose up -d --build
+curl http://localhost:9000/health/
+```
 
-## Project Structure
+Then the web app, with Node 22:
+
+```bash
+cd frontend
+npm ci
+npm run dev                   # http://localhost:5173
+```
+
+There is no default user. How to make one, or to fill the system with synthetic data: [run the frontend with the backend](frontend/docs/run-with-backend.md). To develop without Docker, or on the shared server: [development environment](docs/06-dev/dev-environment.md).
+
+## Technology
+
+| Part | Built with |
+| --- | --- |
+| Backend | Python 3.12, Django 6, Django REST Framework, PostgreSQL 16 |
+| Frontend | React 19, TypeScript, Vite, three.js, GSAP |
+| AI | Ollama with `qwen3:8b`, JSON Schema and Pydantic for its plans |
+| Quality | Django tests, Vitest, GitHub Actions |
+
+## Where things are
 
 ```text
-erp_system/
-├── README.md
-├── docs/                # all project documentation (see docs/README.md)
-├── frontend/            # React + TypeScript + Vite UI (see frontend/README.md)
-└── backend/
-    ├── manage.py
-    ├── requirements.txt
-    ├── .env.example
-    ├── config/
-    │   ├── settings.py
-    │   ├── urls.py
-    │   ├── asgi.py
-    │   └── wsgi.py
-    └── apps/
-        ├── core/            # company, branch, sequences, audit, fiscal year, settings, dashboard
-        ├── users/           # custom user, JWT auth, roles, permissions
-        ├── partners/        # customers and suppliers
-        ├── inventory/       # products, warehouses, stock documents, balances, reports
-        ├── sales/           # sales invoices and posting/cancellation service
-        ├── purchases/       # purchase invoices and posting/cancellation service
-        ├── accounting/      # chart, journals, entries, payments, financial reports
-        └── ai_assistant/    # PDF/DOCX upload, embeddings, FAISS, Q&A
+backend/apps/analytics_agent/      Ask Wethaq (graduation work)
+backend/apps/purchase_decisions/   purchase decisions (graduation work)
+backend/evaluation/                synthetic data, its ground truth, and the trial of the model
+backend/apps/                      the ERP: sales, purchases, inventory, accounting, payroll, and more
+frontend/                          the web app
+docs/                              all documents
 ```
 
-## Implemented Modules & Features
-
-### Backend apps
-
-| App | API prefix | What it does |
-| --- | --- | --- |
-| `core` | `/api/dashboard/summary/` | Company-scoped dashboard totals, and the activity log (`/api/activity/`). Admin for companies, branches, fiscal years, sequences, attachments, audit log, system settings. |
-| `users` | `/api/auth/` | Email login, refresh, current user, company/branch context, user administration. Role groups and action permissions. |
-| `partners` | `/api/partners/` | Partner CRUD, plus customer and supplier list actions. |
-| `inventory` | `/api/inventory/` | Units, products, warehouses, stock transactions, movements, balances, two reports. |
-| `sales` | `/api/sales/` | Sales invoices and line items, post, cancel. |
-| `purchases` | `/api/purchases/` | Purchase invoices and line items, post, cancel. |
-| `accounting` | `/api/accounting/` | Account lookup, journal-entry detail, payments, general ledger, trial balance, income statement, balance sheet. |
-| `notifications` | `/api/notifications/` | What waits for the signed-in user, and the decisions on their requests. |
-| `ai_assistant` | `/api/ai-assistant/` | Document upload, process, search, and question answering. |
-| `analytics_agent` | `/api/analytics/` | Ask Wethaq: questions about the ERP data in Arabic and English, answered by read-only tools. |
-
-Root routes outside `/api/`:
-
-- `GET /` — branded "Wethaq ERP" HTML landing page with a link to the admin panel
-- `GET /health/` — `{"status": "ok"}`
-- `/admin/` — Unfold admin
-- `GET /api/schema/`, `/api/docs/`, `/api/redoc/` — OpenAPI, Swagger, ReDoc (public with `DEBUG=True`, staff-only otherwise; `API_DOCS_ENABLED=False` removes them)
-
-Default API permission is authenticated. Login and token refresh are public. In `DEBUG`, the schema views are also public.
-
-### Auth and authorization
-
-- Custom user model: email is the username. Fields include full name, phone, job title, `user_type` (`system_admin`, `company_admin`, `branch_manager`, `employee`), company, and branch.
-- `POST /api/auth/login/` returns SimpleJWT access and refresh tokens. Access lifetime is 60 minutes. Refresh lifetime is 7 days.
-- `POST /api/auth/refresh/`, `GET /api/auth/me/`, `GET /api/auth/context/`.
-- `/api/auth/users/` — user administration (list, retrieve, create, update, partial update; `DELETE` sets `is_active=false` and never hard-deletes; `PATCH {"is_active": true}` reactivates). Only system admins (superuser or `user_type=system_admin`) and company admins (`user_type=company_admin` or the CompanyAdmin group) have access. Company admins only see and manage users of their own company, never superusers or system admins, cannot assign `system_admin`, and cannot move users to another company. Passwords are write-only, required on create, checked against Django's password validators, and hashed. `roles` replaces the user's ERP role groups; the user type's default role (CompanyAdmin or BranchManager) is always added. Admins cannot deactivate themselves.
-- `python manage.py setup_roles` creates Django groups: CompanyAdmin, BranchManager, SalesUser, SalesManager, PurchaseUser, PurchaseManager, InventoryUser, InventoryManager, Accountant, AccountingManager, Auditor, AIUser, AIAdmin.
-- Company-wide access: superuser, `system_admin`, `company_admin`, CompanyAdmin, AccountingManager, Auditor.
-- Action permissions gate posting and cancelling sales invoices, purchase invoices, payments, and stock transactions, and viewing accounting reports.
-
-### Partners
-
-`Partner` types: customer, supplier, or both. Codes are generated (`CUST-`, `SUP-`, `PRT-`). The API is a full viewset, plus `GET /api/partners/partners/customers/` and `GET /api/partners/partners/suppliers/`.
-
-### Inventory
-
-Master data API (full CRUD): units, products, warehouses.
-
-Product types: `storable`, `service`, `consumable`. SKU is generated (`PROD-`) when blank. Products store cost, weighted average cost, sale price, reorder point, and optional income and expense accounts. Posting services use the standard chart codes below; they do not read those product account fields.
-
-Warehouses belong to a branch and are `main` or `sub`. Codes use the `WH-` prefix.
-
-Stock documents:
-
-- Types: `IN`, `OUT`, `TRANSFER`.
-- Status: `draft`, `posted`, `cancelled`.
-- `POST /api/inventory/stock-transactions/{id}/post/` posts a draft, updates `StockBalance`, rejects insufficient available quantity, and updates weighted average cost on inbound quantity when unit cost is greater than zero.
-- Transfers require a different destination warehouse.
-- Service products cannot be stock movement lines.
-- Stock balances are list/retrieve only. They are updated by the stock service, not by direct client writes.
-
-Reports:
-
-- `GET /api/inventory/reports/product-movements/` — posted movements, filterable by product, warehouse, date range, and transaction type. Branch users see their branch.
-- `GET /api/inventory/reports/warehouse-balances/` — current balances, filterable by warehouse, product, and low stock.
-
-Creating and posting stock documents is done through the API or admin.
-
-### Sales invoices
-
-- Draft invoice, line items (quantity, unit price, computed line total), post, cancel.
-- Invoice numbers: `SINV-` per branch.
-- Posting a draft with a positive total creates an `OUT` stock transaction for non-service lines, using product average cost, then a posted sales journal.
-- A warehouse is required only when the invoice contains stock lines.
-- Service lines do not move stock and do not create COGS.
-- Cancellation of a posted invoice restores stock with an inbound reversal and posts a reversing journal entry.
-- Sales invoices are credit sales. There is no cash-sale mode.
-
-Journal on post (standard chart codes):
-
-- Debit Accounts Receivable `1003` (customer partner on the line).
-- Credit Sales Revenue `4001`.
-- Debit Cost of Goods Sold `5001` and credit Inventory `1004` when stock COGS is greater than zero.
-
-### Purchase invoices
-
-- Draft invoice, line items, post, cancel.
-- Invoice numbers: `PINV-` per branch.
-- Header fields include supplier bill number, shipping cost, clearance cost, and a supplier commission percentage.
-- Posting creates an `IN` stock transaction. Shipping and clearance are added to the invoice total and allocated into unit cost. Weighted average cost is updated from those allocated costs.
-- `commission_percentage` is stored and exposed by the serializer. It is not added to `total_amount` and is not posted to the ledger.
-- Cancellation of a posted invoice issues an outbound stock reversal and a reversing journal entry.
-
-Journal on post:
-
-- Debit Inventory `1004` for the invoice total.
-- Credit Accounts Payable `2001` for the supplier.
-
-### Payments
-
-- Types: `inbound` (customer receipt) and `outbound` (supplier payment).
-- Methods: `cash` or `bank`.
-- The selected account must be an active, postable asset account.
-- Voucher numbers are generated per branch.
-- Posting writes a journal in the cash journal (`CSH`) or bank journal (`BNK`) and uses the selected cash/bank account.
-- Inbound: debit cash/bank, credit Accounts Receivable `1003` for the partner.
-- Outbound: debit Accounts Payable `2001` for the partner, credit cash/bank. Outbound posting is rejected when the cash/bank account balance is lower than the amount.
-- Cancellation posts a reversing journal entry. It does not move stock.
-- Payments settle partner AR/AP at account level. They can also be allocated to specific invoices with `POST /api/accounting/payments/{id}/allocate/` (`invoice_id`, `invoice_type` = `sales` or `purchase`, `amount`). Rules: payment and invoice both posted, same company and partner, inbound payments only to sales invoices and outbound only to purchase invoices, and the amount cannot exceed the payment's unallocated balance or the invoice's outstanding balance. Requires CompanyAdmin, Accountant, or AccountingManager; branch-scoped users can only allocate to invoices of their branch.
-- Allocation writes no journal entry (the AR/AP posting already happened); it only tracks settlement. Invoices expose `amount_paid`, `amount_due`, and `payment_status` (`unpaid`, `partially_paid`, `paid`); their `status` stays `posted`. Payments expose `allocated_amount` and `unallocated_amount`.
-- Cancelling a payment or an invoice releases its allocations and reduces the invoices' `amount_paid` accordingly.
-
-### Accounting
-
-Models: chart of accounts (tree), journals (`sale`, `purchase`, `cash`, `bank`, `general`), journal entries, journal lines, payments, payment allocations.
-
-Posted and cancelled journal entries are immutable. Corrections are reversing entries. A posted entry must be balanced and non-zero.
-
-Migration `accounting.0005` seeds this chart per company:
-
-| Code | Name | Type | Postable |
-| --- | --- | --- | --- |
-| 1000 | Assets | asset | no |
-| 1001 | Bank | asset | yes |
-| 1002 | Cash | asset | yes |
-| 1003 | Accounts Receivable | asset | yes |
-| 1004 | Inventory | asset | yes |
-| 2000 | Liabilities | liability | no |
-| 2001 | Accounts Payable | liability | yes |
-| 3000 | Equity | equity | no |
-| 3001 | Owner Capital | equity | yes |
-| 4000 | Income | income | no |
-| 4001 | Sales Revenue | income | yes |
-| 5000 | Expenses | expense | no |
-| 5001 | Cost of Goods Sold | expense | yes |
-| 5002 | Operating Expenses | expense | yes |
-| 5003 | Purchase Expenses | expense | yes |
-
-API:
-
-- `GET /api/accounting/accounts/` — lookup of active postable accounts (read-only).
-- `GET /api/accounting/journal-entries/{id}/` — one entry with its lines. There is no journal-entry list or create API.
-- `GET /api/accounting/reports/general-ledger/` — posted journal lines, filterable by start date, end date, account, and partner.
-- `GET /api/accounting/reports/trial-balance/` — debit and credit totals, net debit/credit balance, and normal-side balance per account for the date range, in sections by account type, with grand totals and an `is_balanced` flag.
-- `GET /api/accounting/reports/income-statement/` — income and expense accounts for the date range, section totals, and `net_profit` (negative for a loss).
-- `GET /api/accounting/reports/balance-sheet/` — asset, liability, and equity balances as of `end_date`. Equity also carries `retained_earnings` (profit before `start_date`) and `net_profit` (profit inside the range), so assets equal liabilities plus equity.
-
-All four reports accept `start_date` and `end_date`, use posted, non-deleted entries of the user's company only, and require an accounting-report role (CompanyAdmin, Accountant, AccountingManager, Auditor, or a company-wide user type / superuser). Branch-scoped users (Accountant) only see entries linked to their branch through a payment, invoice, or stock transaction; manual journal entries are company-wide only. A branch-scoped user with no branch gets 403.
-
-### Dashboard
-
-`GET /api/dashboard/summary/` returns, for posted documents in the user's company and branch scope:
-
-- total sales
-- total purchases
-- distinct inventory products
-- inventory quantity
-- customers receivable (`posted sales − posted inbound payments`)
-- suppliers payable (`posted purchases − posted outbound payments`)
-- low-stock balance count (`quantity <= reorder_point`)
-
-### AI assistant
-
-Isolated from ERP posting. It does not write accounting, inventory, sales, or purchase records.
-
-- Upload PDF or DOCX.
-- Process: extract text, chunk, embed with `sentence-transformers`, build a local FAISS index.
-- List chunks, semantic search, keyword search, delete (file, chunks, and FAISS index).
-- Ask a question: retrieve chunks and answer with Ollama `llama3`, returning citations.
-
-Endpoints under `/api/ai-assistant/documents/`: list/create, `DELETE {id}/`, `POST {id}/process/`, `GET {id}/chunks/`, `POST {id}/search/`, `POST {id}/keyword-search/`, `POST {id}/ask/`.
-
-### Not implemented
-
-- A user interface (being redesigned; see the top of this file). The trial balance, balance sheet, income statement, payment allocation and user administration APIs exist.
-- Cash sales at invoice time.
-- Using product income/expense accounts, or purchase commission, in automatic journals.
-- Fiscal-year close. `FiscalYear` exists in the admin and is not enforced by posting services.
-- VAT calculation. `SystemSetting.default_vat_percentage` is stored and not applied to invoices.
-
-## Database Schema Summary
-
-Most business models use a UUID primary key through `BaseModel` (`created_at`, `updated_at`, `created_by`, `updated_by`) and write an `AuditLog` row on create and update. `SoftDeleteModel` adds `is_deleted`, `deleted_at`, and `deleted_by`. Uniqueness constraints on codes usually ignore soft-deleted rows.
-
-`User` and `Sequence` do not use that base. Users are deactivated with `is_active` instead of soft delete. `AuditLog`, `DocumentChunk`, and `Attachment` are separate tables.
-
-| Model | App | Role |
-| --- | --- | --- |
-| `Company` | core | Legal entity: name, logo, tax number, commercial record, contact, address. |
-| `Branch` | core | Belongs to a company. Auto code `BR-`. Address, phone, active flag. |
-| `FiscalYear` | core | Named period per company. One active year per company. `is_closed` is stored. |
-| `Sequence` | core | Locked counter used for document numbers. |
-| `SystemSetting` | core | Singleton: system name, maintenance flag, currency (default EGP), VAT percent, decimals, session timeout. |
-| `AuditLog` | core | Generic create/update/delete/restore log with JSON changes. |
-| `Attachment` | core | Generic file attached to any model. |
-| `User` | users | Email login, company, branch, user type. |
-| `Partner` | partners | Customer, supplier, or both. Credit limit, opening balance, tax data. `current_balance` is computed from posted journal lines. |
-| `Unit` | inventory | Global unit name and short name. |
-| `Category` | inventory | Company product category tree. |
-| `Product` | inventory | Company product card: type, SKU, barcode, prices, average cost, reorder point, optional GL accounts. |
-| `Warehouse` | inventory | Company warehouse on a branch, with an optional keeper. |
-| `StockTransaction` | inventory | IN / OUT / TRANSFER document. Optional link to one journal entry. |
-| `StockMovement` | inventory | Line: product, quantity, unit cost. |
-| `StockBalance` | inventory | Quantity, reserved quantity, location, reorder point per company, product, and warehouse. |
-| `SalesInvoice` | sales | Branch, customer, optional warehouse, status, total, amount paid, journal entry, post/cancel audit fields. |
-| `SalesInvoiceItem` | sales | Product, quantity, unit price, line total. |
-| `PurchaseInvoice` | purchases | Branch, supplier, warehouse, vendor bill number, shipping, clearance, commission percent, status, total, amount paid, journal entry. |
-| `PurchaseInvoiceItem` | purchases | Product, quantity, unit price, line total. |
-| `Account` | accounting | Company chart node: code, type, normal balance, parent, postable, reconciliation flag. |
-| `Journal` | accounting | Named book with a type and optional default account. |
-| `JournalEntry` | accounting | Draft, posted, or cancelled entry in a journal. |
-| `JournalItem` | accounting | Account, optional partner, description, debit, credit. |
-| `Payment` | accounting | Inbound/outbound voucher, cash or bank account, amount, journal entry, post/cancel audit fields. |
-| `PaymentAllocation` | accounting | Soft-deletable link from a payment to a sales or purchase invoice (generic foreign key) with the allocated amount. |
-| `Document` | ai_assistant | Uploaded PDF/DOCX and processing status. |
-| `DocumentChunk` | ai_assistant | Chunk text, page span, JSON embedding, embedding model name. |
-
-## Setup & Installation
-
-### Backend
-
-1. Install Python 3.12+ and PostgreSQL. Create a database (the sample name is `erp_db`).
-2. From `backend/`, create a virtual environment and install dependencies:
-
-```powershell
-cd backend
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-pip install -r requirements.txt
-```
-
-3. Copy `backend/.env.example` to `backend/.env`. Local values:
-
-```text
-DEBUG=True
-SECRET_KEY=change-me-to-a-long-random-secret
-DB_NAME=erp_db
-DB_USER=postgres
-DB_PASSWORD=your-db-password
-DB_HOST=localhost
-DB_PORT=5432
-ALLOWED_HOSTS=127.0.0.1,localhost
-CORS_ALLOWED_ORIGINS=http://localhost:5173
-CSRF_TRUSTED_ORIGINS=http://localhost:5173
-CORS_ALLOW_CREDENTIALS=True
-CORS_ALLOW_ALL_ORIGINS=False
-```
-
-`settings.py` builds the database connection from the `DB_*` variables. With `DEBUG=False` the app refuses to start unless `SECRET_KEY` (at least 50 random characters), `ALLOWED_HOSTS` (no `*`), `DB_NAME`, `DB_USER`, `DB_PASSWORD` and `DB_HOST` are set; `CORS_ALLOW_ALL_ORIGINS` cannot be true, and `DEBUG=True` is rejected when `APP_ENV=Production`. Session and CSRF cookies are always Secure, and the browsable API is disabled. See `backend/.env.example` for every variable.
-
-4. Migrate and create an admin user. Role groups and their permissions are synced automatically after every `migrate`; `python manage.py setup_roles` re-runs the sync manually.
-
-```powershell
-python manage.py migrate
-python manage.py createsuperuser
-```
-
-5. Run the API on port **9000**.
-
-```powershell
-python manage.py runserver 9000
-```
-
-6. In `/admin/`, create a company, branch, and a non-superuser linked to that company (and branch, unless the user is a company-wide admin). Assign the role groups that match the work they should post or cancel. The standard chart of accounts is created automatically when a company is created (migration `0005` seeded companies that already existed); posting looks up codes `1001`–`1004`, `2001`, `4001`, and `5001`.
-
-API docs (when `DEBUG=True`): [http://127.0.0.1:9000/api/docs/](http://127.0.0.1:9000/api/docs/).
-
-### AI assistant
-
-Processing and search need the Python AI packages from `requirements.txt` (sentence-transformers and FAISS download or load a local embedding model on first use). Question answering also needs Ollama running locally with `llama3` pulled. Uploaded files are stored under the Django media directory.
-
-## Documentation
-
-All project documentation lives in [`docs/`](docs/README.md), which is the single source of truth. The code is the final authority.
-
-- `docs/03-as-is/api-reference.md` — endpoint, payload and permission reference.
-- `backend/apps/ai_assistant/README.md` — AI document assistant pipeline and request examples.
-- `docs/archive/` — superseded documents. Do not rely on them.
+| To read | Document |
+| --- | --- |
+| What was promised | [Graduation proposal](docs/00-proposal/graduation-proposal.md) |
+| What it must do | [Requirements](docs/02-requirements/srs.md) and [tool catalog](docs/02-requirements/tool-catalog.md) |
+| How it is built | [Architecture](docs/04-design/architecture.md) and [decisions](docs/adr/README.md) |
+| The API | [API reference](docs/03-as-is/api-reference.md), or `/api/docs/` on a running server |
+| The data behind the evaluation | [Dataset card](backend/evaluation/datasets/wethaq-syn-v1/DATASET_CARD.md) |
+
+## Team
+
+Ahmed Alaa Mahmoud Abdeldayem (leader), Ahmed Tamer Eldeeb, Abdelrahman Gamal Abdelmenam Ismail and Amr Gabr Mohamed Ahmed. Supervised by Dr. Hesham Elkady.
+
+The first prototype is kept at the tag [`v0-prototype`](../../tree/v0-prototype).
