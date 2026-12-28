@@ -17,6 +17,7 @@ This folder is the single source of truth for Wethaq (وثاق). The code is the
 
 - [`06-dev/evaluation-runbook.md`](06-dev/evaluation-runbook.md): how to run the benchmark with the real model
 - [`07-report/`](07-report/README.md): draft of the final report; the results are pending
+- [`08-defence/`](08-defence/README.md): demo script, slide outline, 30 questions and answers
 
 ## Rules
 
