@@ -110,6 +110,104 @@ class OutcomeTests(AgentTestCase):
         self.assertEqual((reply["outcome"], reply["reason_code"], reply["viz"], reply["provenance"]), ("failed", "trace_write_failed", None, None))
 
 
+class SeveralCallsTests(AgentTestCase):
+    """October: مؤسسة النور bought 1,000.00 and Gulf Cooling 500.00. September: مؤسسة النور 800.00."""
+
+    SEPTEMBER = {"relative": "month", "month": "2026-09"}
+    BOTH_MONTHS = {"start_date": "2026-09-01", "end_date": "2026-10-31"}
+
+    def figures(self):
+        return [(k["label"], k["value"]) for k in self.turn.viz_spec["kpis"]]
+
+    def noor_ref(self):
+        return {"name": "مؤسسة النور"}
+
+    def test_a_ranking_stays_when_the_next_step_is_one_figure(self):
+        turn = self.ask(
+            "Who bought most last month, and how much did they buy in September?",
+            plan(sales(group_by="customer"), final=False),
+            plan(sales(period=self.SEPTEMBER, customer_id=self.noor_ref())),
+        )
+        viz = turn.viz_spec
+        self.assertEqual((viz["mark"], viz["source"]["tool_call_seq"]), ("bar", 1))
+        self.assertEqual(viz["table"]["rows"][0], {"label": "مؤسسة النور", "value": "1000.00"})
+        self.assertEqual(self.figures(), [("Sales in October 2026", "1500.00"), ("Sales: مؤسسة النور in September 2026", "800.00")])
+
+    def test_the_first_of_a_ranking_is_told_when_another_chart_is_shown(self):
+        turn = self.ask(
+            "Who bought most last month, and how did their purchases go by month?",
+            plan(sales(group_by="customer"), final=False),
+            plan(sales(period=self.BOTH_MONTHS, group_by="month", customer_id=self.noor_ref())),
+        )
+        self.assertEqual(turn.viz_spec["source"]["tool_call_seq"], 2)
+        self.assertEqual(
+            self.figures(),
+            [
+                ("Sales: مؤسسة النور in October 2026", "1000.00"),
+                ("Sales in October 2026", "1500.00"),
+                ("Sales: مؤسسة النور from 1 September to 31 October 2026", "1800.00"),
+            ],
+        )
+
+    def test_a_ranking_of_one_is_a_figure_with_its_name(self):
+        turn = self.ask(
+            "Who owes us most now, and how much did they buy last month?",
+            plan(call("open_receivables", as_of=None, customer_id=None, top_n=1), final=False),
+            plan(sales(customer_id=self.noor_ref())),
+        )
+        self.assertEqual(
+            self.figures(),
+            [
+                ("Owed by customers: مؤسسة النور up to 15 November 2026", "1800.00"),
+                ("Owed by customers up to 15 November 2026", "2300.00"),
+                ("Sales: مؤسسة النور in October 2026", "1000.00"),
+            ],
+        )
+        # The table under the figures has all of them, not the last one only.
+        self.assertEqual([c["title"] for c in turn.viz_spec["table"]["columns"]], [label for label, _ in self.figures()])
+
+    def test_a_ranking_of_one_after_a_ranking_is_told_once(self):
+        turn = self.ask(
+            "Who bought most last month, and how much do they owe?",
+            plan(sales(group_by="customer"), final=False),
+            plan(call("open_receivables", as_of=None, customer_id=self.noor_ref(), top_n=None)),
+        )
+        self.assertEqual(turn.viz_spec["mark"], "bar")
+        self.assertEqual(self.figures(), [("Sales in October 2026", "1500.00"), ("Owed by customers: مؤسسة النور up to 15 November 2026", "1800.00")])
+
+    def test_the_branch_of_the_question_stays_first(self):
+        self.ask(
+            "Sales in Jeddah last month, and our sales by month?",
+            plan(sales(group_by="branch"), sales(period=self.BOTH_MONTHS, group_by="month")),
+        )
+        self.assertEqual(self.figures(), [("Sales: Jeddah in October 2026", "300.00"), ("Sales from 1 September to 31 October 2026", "2300.00")])
+
+    def test_two_products_are_told_apart_everywhere(self):
+        two = plan(sales(product_id={"name": "Fan"}), sales(product_id={"name": "Fridge 500 L"}))
+        turn = self.ask("How much did we sell last month of the Fan and of the Fridge 500 L?", two)
+        self.assertEqual(self.figures(), [("Sales: Fan", "400.00"), ("Sales: Fridge 500 L", "1100.00")])
+        self.assertIn("Fan: Sales in October 2026: 400.00 SAR.", turn.answer_text)
+        self.assertIn("Fridge 500 L: Sales in October 2026: 1,100.00 SAR.", turn.answer_text)
+
+    def test_the_model_is_told_which_figure_is_whose(self):
+        two = plan(sales(product_id={"name": "Fan"}), sales(product_id={"name": "Fridge 500 L"}))
+        text = "Last month the Fan sold 400.00 SAR and the Fridge 500 L sold 1100.00 SAR."
+        turn = self.ask("How much did we sell last month of the Fan and of the Fridge 500 L?", two, text=text)
+        facts = self.model.asked[-1][0][-1]["content"]
+        self.assertIn('"about": [{"name": "Fan"}]', facts)
+        self.assertIn('"about": [{"name": "Fridge 500 L"}]', facts)
+        self.assertEqual((turn.explanation_source, turn.answer_text), ("llm", text))
+
+    def test_two_periods_are_told_apart(self):
+        self.ask("Sales in September and in October?", plan(sales(period=self.SEPTEMBER), sales()))
+        self.assertEqual(self.figures(), [("Sales in September 2026", "800.00"), ("Sales in October 2026", "1500.00")])
+
+    def test_one_call_keeps_its_plain_label(self):
+        turn = self.ask("Sales of the Fan last month?", plan(sales(product_id={"name": "Fan"})))
+        self.assertEqual(self.figures(), [("Sales", "400.00")])
+        self.assertTrue(turn.answer_text.startswith("Sales in October 2026: 400.00 SAR."))
+
+
 class ConversationTests(AgentTestCase):
     def test_two_steps_with_results_in_between(self):
         turn = self.ask(

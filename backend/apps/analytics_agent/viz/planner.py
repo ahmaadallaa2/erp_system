@@ -2,6 +2,7 @@
 
 import re
 from decimal import Decimal
+from typing import NamedTuple
 
 from apps.analytics_agent import texts
 from apps.analytics_agent.contracts.facts import Facts, dec
@@ -199,15 +200,62 @@ def _figures_table(kpis, language):
     return columns, [{f"v{i}": k["value"] for i, k in enumerate(kpis)}] if kpis else []
 
 
-def combine(specs: list[dict], language: str) -> dict:
-    """Several calls in one answer: figures side by side when all of them are figures, otherwise the chart of the last one
-    with the figures of the others above it."""
+class Step(NamedTuple):
+    """What tells one call of an answer from the others."""
+
+    names: tuple[str, ...] = ()  # the records the call was limited to
+    when: str = ""
+    branch_first: bool = False  # the question named a branch, and its figure leads already
+
+
+def _ranking_of_one(spec) -> bool:
+    return spec["mark"] == "table" and spec["intent"] != "table" and len(spec["table"]["rows"]) < 2
+
+
+def _shown(specs) -> int:
+    """The step whose rows are shown: the last one, unless it has only a figure and a chart came before it.
+    "Who bought most, and what do they owe?" ends with one figure. The ranking is then the chart that has the name."""
+    if all(s["mark"] == "kpi" for s in specs):
+        return 0
+    for i in reversed(range(len(specs))):
+        if specs[i]["mark"] in ("bar", "line"):
+            return i
+        if specs[i]["mark"] != "kpi" and not _ranking_of_one(specs[i]):
+            break
+    return len(specs) - 1
+
+
+def _step_figures(spec, step: Step, shown: bool, periods_differ: bool) -> list[dict]:
+    """The figure of a step, with whose it is. A ranking that is not shown also gives its first name (multi-step answers)."""
+    if not spec["kpis"]:
+        return []
+    figure = spec["kpis"][0]
+
+    def told(names, value):
+        label = f"{figure['label']}: {'، '.join(names) if spec['language'] == 'ar' else ', '.join(names)}" if names else figure["label"]
+        return {**figure, "label": f"{label} {step.when}".strip() if periods_differ else label, "value": value}
+
+    rows = spec["table"]["rows"]
+    first = rows[0] if spec["intent"] in ("comparison", "composition") and rows and not shown and not step.branch_first else {}
+    if not first.get("label") or first.get("value") is None:
+        return [told(step.names, figure["value"])]
+    leading = told((first["label"],), str(first["value"]))
+    leading.pop("delta", None)  # the change is the one of the total
+    if leading["value"] == figure["value"]:
+        return [told(step.names or (first["label"],), figure["value"])]
+    return [leading, told(step.names, figure["value"])]
+
+
+def combine(specs: list[dict], language: str, steps: list[Step] | None = None) -> dict:
+    """Several calls in one answer: one of them is shown with its rows, and the figures of all of them stand above it."""
     if len(specs) == 1:
         return specs[0]
-    if all(s["mark"] == "kpi" for s in specs):
-        kpis = [k for s in specs for k in s["kpis"][:1]]
-        columns, rows = _figures_table(kpis, language)
-        joined = " · ".join(dict.fromkeys(k["label"] for k in kpis))
-        return {**specs[0], "title": joined, "kpis": kpis, "table": {"columns": columns, "rows": rows, "total_rows": 1}}
-    last = specs[-1]
-    return {**last, "kpis": [k for s in specs for k in s["kpis"][:1]]}
+    steps = steps or [Step()] * len(specs)
+    shown = _shown(specs)
+    periods_differ = len({s.when for s in steps if s.when}) > 1
+    kpis = [k for i, (spec, step) in enumerate(zip(specs, steps)) for k in _step_figures(spec, step, i == shown, periods_differ)]
+    if specs[shown]["mark"] != "kpi":
+        return {**specs[shown], "kpis": kpis}
+    columns, rows = _figures_table(kpis, language)
+    title = " · ".join(dict.fromkeys(k["label"] for k in kpis))
+    return {**specs[shown], "title": title, "kpis": kpis, "table": {"columns": columns, "rows": rows, "total_rows": 1}}

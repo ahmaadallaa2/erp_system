@@ -21,8 +21,10 @@ _DOWN = re.compile(r"انخف|تراجع|هبط|قل[ّ]?ت?\b|نقص|\b(decreas
 HOW_MUCH = {"currency": ("بقيمة", "with"), "quantity": ("بكمية", "with"), "count": ("بعدد", "with")}
 
 
-def compact(tool: str, params: dict, facts: Facts, derived: dict, currency: str, scope: dict, language: str) -> dict:
-    """What the model gets to see: enough for a few sentences, small enough for the context."""
+def compact(tool: str, params: dict, facts: Facts, derived: dict, currency: str, scope: dict, language: str, about: tuple[str, ...] = ()) -> dict:
+    """What the model gets to see: enough for a few sentences, small enough for the context.
+
+    `about`: the records the call was limited to. Without them two figures of one tool could be told the wrong way round."""
     unit = {"currency": currency, "quantity": "units", "count": "count"}[facts.unit]
     out = {
         "measure": pick(measure(tool, params), language),
@@ -30,6 +32,8 @@ def compact(tool: str, params: dict, facts: Facts, derived: dict, currency: str,
         "scope": scope["branch"] or ("كل الفروع" if language == "ar" else "all branches"),
         "figures": {pick(texts.FIELDS[k][0], language): v for k, v in facts.values.items()},
     }
+    if about:
+        out["about"] = [{"name": n} for n in about]
     if facts.period:
         out["period"] = period_text(facts.period, language)
     if facts.shape in ("series", "ranked", "parts"):
