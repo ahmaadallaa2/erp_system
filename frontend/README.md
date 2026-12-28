@@ -282,10 +282,5 @@ Language is stored in `localStorage["wethaq.lang"]`.
 
 - **Dashboard.** The finance dashboard shows unpaid amounts by the age of the invoice, not by its due date. The page "Ageing of debts" goes by the due date. Sales lines store no cost, so there is no profit per product. The invoice lists have no branch filter.
 - Live updates (polling).
-- **Password reset by email.** There is no endpoint; an admin sets a new password in Settings, and users change their own in `/profile`.
-- Fiscal years, number sequences, system settings, the chart of accounts, manual journal entries and the company logo stay in the Django admin.
+- Fiscal years, number sequences and system settings stay in the Django admin.
 - **Mobile layouts** of the accounting reports: their tables scroll sideways.
-
-## Legacy static pages
-
-`pages/dashboard/dashboard_v2.*` and `pages/_template/` are the earlier static HTML version. The React app does not use them, and they still load `shared/js/wethaq.js`, which only they need.

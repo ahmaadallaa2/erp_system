@@ -18,8 +18,6 @@ Read the relevant document before changing behaviour. If documents disagree, thi
 4. `docs/04-design/architecture.md` and `docs/adr/` for design decisions.
 5. `docs/01-vision/vision-and-scope.md` is the long-term product (mobile). It is **not** graduation scope. ZATCA is in the code (ADR-0010) but not in the graduation scope.
 
-Never trust or edit `docs/archive/`.
-
 ## Hard rules for the analytics agent
 
 These come from the proposal, SRS and ADRs. Do not break them, even if asked casually; raise it instead.
