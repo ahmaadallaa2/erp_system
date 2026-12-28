@@ -127,6 +127,7 @@ curl http://localhost:9000/health/
 - Keep other frontend work in separate PRs from backend changes. If a page needs something the API does not return, add it to `frontend/docs/backend-fixes.md`; do not work around it with invented data.
 - Frontend: the code is the design (leader's decision, 2026-12-27, ADR-0013). The look is one ink frame with one white sheet, rules instead of boxes, and the tokens in `frontend/shared/css/tokens.css`. Build pages from the shared components in `frontend/src/components/ui/`. Pages and buttons follow the `permissions` of the signed-in user, never role names. Every number on a page comes from the API. Every user-facing string goes in `src/lib/dict.ts`, in Arabic and in English. Use logical CSS properties, so both directions work.
 - The Ask Wethaq page calls `POST /api/analytics/ask/`. Its sample replies are for the development preview only. The agreed reply: `frontend/docs/ask-api-contract.md`.
+- There is no Django admin (ADR-0019). What a system admin sets has a page in the web app (`/system`) and an endpoint under `/api/system/`.
 - Every model change comes with its migration. Before a PR, `makemigrations --check --dry-run` must report no changes and the tests must pass.
 - Never commit `.env` files, `.venv/`, `node_modules/` or `__pycache__/`.
 - Update the document in the same change as the code it describes. Record significant technical decisions as a new ADR in `docs/adr/`.

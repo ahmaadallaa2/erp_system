@@ -8,6 +8,7 @@ from rest_framework_simplejwt.serializers import (
 )
 
 from apps.core.models.company import Branch, Company
+from apps.core.services.system import currency
 from apps.users.roles import (
     SYSTEM_ROLES,
     allowed_erp_actions,
@@ -28,6 +29,7 @@ class MeSerializer(serializers.ModelSerializer):
         help_text="True when the user sees every branch of the company, even if a branch is assigned.",
     )
     roles = serializers.SerializerMethodField(help_text="ERP role names.")
+    currency = serializers.SerializerMethodField(help_text="The currency of every amount, for example SAR.")
     permissions = serializers.SerializerMethodField(
         help_text=(
             "Protected actions the user may perform, for example sales.invoice.post. "
@@ -48,8 +50,12 @@ class MeSerializer(serializers.ModelSerializer):
             "branch_id",
             "company_wide",
             "roles",
+            "currency",
             "permissions",
         ]
+
+    def get_currency(self, user) -> str:
+        return currency()
 
     def get_company_wide(self, user) -> bool:
         return bool(user.company_id) and has_company_wide_access(user)

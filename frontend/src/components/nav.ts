@@ -1,4 +1,4 @@
-import { can, canOpen, SETTINGS_NEEDS } from "../lib/access";
+import { can, canOpen, SETTINGS_NEEDS, worksWithoutCompany } from "../lib/access";
 import type { SessionUser } from "../lib/session";
 
 /*
@@ -43,6 +43,7 @@ export const ICONS: Record<string, string> = {
   accounts: '<path d="M4 4h4v3H4zM12 8.5h4v3h-4zM12 14h4v3h-4z"/><path d="M6 7v8.5h6M6 10h6"/>',
   reports: '<path d="M3.5 3v13.5H17"/><path d="M7 13.5V10M10.5 13.5V6.5M14 13.5V8.5"/>',
   activity: '<path d="M3 10h3l2-5.5 4 11 2-5.5h3"/>',
+  system: '<rect x="3" y="3.5" width="14" height="5.5" rx="1.5"/><rect x="3" y="11" width="14" height="5.5" rx="1.5"/><path d="M6 6.2h.01M6 13.7h.01M9 6.2h5M9 13.7h5"/>',
   settings: '<path d="M3 6h8M15 6h2M3 14h2M9 14h8"/><circle cx="13" cy="6" r="2"/><circle cx="7" cy="14" r="2"/>',
 };
 
@@ -166,11 +167,12 @@ const MODULES: NavModule[] = [
       { labelKey: "nav.activity", href: "/activity", page: "activity" },
     ],
   },
+  { id: "system", labelKey: "nav.system", items: [{ labelKey: "nav.system", href: "/system", page: "system" }] },
 ];
 
 /** The modules and links this user may open. A module without links is not shown. */
 export function modulesFor(user: SessionUser | undefined): NavModule[] {
-  const allowed = (l: NavLeaf) => canOpen(user, l.page) && (l.needs ?? []).every((need) => (typeof need === "string" ? can(user, need) : need.some((one) => can(user, one))));
+  const allowed = (l: NavLeaf) => (user?.company_id !== null || worksWithoutCompany(l.page)) && canOpen(user, l.page) && (l.needs ?? []).every((need) => (typeof need === "string" ? can(user, need) : need.some((one) => can(user, one))));
   return MODULES.map((m) => ({ ...m, items: m.items.filter(allowed) })).filter((m) => m.items.length > 0);
 }
 

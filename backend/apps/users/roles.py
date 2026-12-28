@@ -279,9 +279,8 @@ _AI_USER_PERMS = (
     | _model_perms("ai_assistant", ("documentchunk",), VIEW)
 )
 
-# Django model permissions per role. They drive the admin site and decide who
-# may read and write through the API (the resources below). No role gets delete or users/auth permissions in the admin: there,
-# deletion and user management stay with superusers.
+# Model permissions per role. They decide who may read and write through the API
+# (the resources below). Deletion and user management have rules of their own.
 ROLE_MODEL_PERMISSIONS = {
     ROLE_COMPANY_ADMIN: (
         _model_perms("partners", ("partner",), EDIT)
@@ -402,14 +401,18 @@ for _resource in (
 # Units are shared by all companies, so no company role may delete one. A
 # company's legal identity (name, tax number, commercial record) is set by
 # whoever runs the system. Branches are closed, never deleted.
-SYSTEM_ADMIN_ACTIONS = {"inventory.unit.delete", "core.company.edit_legal"}
+# `core.system.manage` opens the system administration (ADR-0019).
+MANAGE_SYSTEM = "core.system.manage"
+SYSTEM_ADMIN_ACTIONS = {"inventory.unit.delete", "core.company.edit_legal", MANAGE_SYSTEM}
 for _action in SYSTEM_ADMIN_ACTIONS:
     ROLE_ACTIONS[_action] = set()
 del ROLE_ACTIONS["core.branch.delete"]
 
-# The contact details only, through the API. The admin site has no such split,
-# so ROLE_MODEL_PERMISSIONS keeps the company admin on "view" there.
+# The contact details only: see `core.company.edit_legal`.
 ROLE_ACTIONS["core.company.edit"] = {ROLE_COMPANY_ADMIN}
+
+# The quantity changes by documents only. When a warehouse is low on a product is up to whoever keeps the products.
+ROLE_ACTIONS["inventory.stock_balance.edit"] = set(ROLE_ACTIONS["inventory.product.edit"])
 
 # Who changed what holds figures of every part of the company, salaries too.
 ROLE_ACTIONS["core.activity.view"] = {ROLE_COMPANY_ADMIN, ROLE_AUDITOR}
@@ -425,7 +428,7 @@ def sync_role_groups(app_label=None, using=DEFAULT_DB_ALIAS, apps=global_apps):
     Create missing role groups and grant their mapped model permissions.
 
     Pass `app_label` to grant only that app's permissions. Permissions are only
-    added, never removed, so manual grants made in the admin are kept.
+    added, never removed, so other grants are kept.
     Returns the number of groups created.
     """
     group_model = apps.get_model("auth", "Group")
@@ -626,9 +629,9 @@ def has_erp_action_permission(user, action):
 
 
 def allowed_erp_actions(user):
-    """Sorted ROLE_ACTIONS keys the user may perform (empty without a company)."""
+    """Sorted ROLE_ACTIONS keys the user may perform. Without a company, only a system admin has any."""
     if not getattr(user, "company_id", None):
-        return []
+        return [MANAGE_SYSTEM] if is_system_admin(user) else []
     return sorted(action for action in ROLE_ACTIONS if has_erp_action_permission(user, action))
 
 

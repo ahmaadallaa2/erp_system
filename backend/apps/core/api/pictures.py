@@ -32,7 +32,7 @@ class PictureView(APIView):
     @extend_schema(summary="A picture", tags=["Core"], responses={(200, "image/webp"): OpenApiTypes.BINARY})
     def get(self, request, token):
         name = name_from(token) or ""
-        # A picture that was set in the admin site is still in the format it came in.
+        # An older picture may still be in the format it came in.
         kind = TYPES.get(name.rpartition(".")[2].lower())
         if kind is None or not default_storage.exists(name):
             raise Http404

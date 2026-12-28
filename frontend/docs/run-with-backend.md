@@ -18,7 +18,7 @@ The frontend is a separate app: `docker compose` starts the backend and the data
 
    To use the shared backend instead of your own, set `VITE_API_BASE=http://wethaq-server:8000/api` in `frontend/.env`.
 
-3. **Create a user and some data.** There is no seed user. The login needs a user with a company, and the Sales, Purchases, Inventory and Accounting pages show what is in your own database (a purchase invoice also needs a warehouse; Inventory needs units, products and stock balances; Accounting reports need posted journal entries, an empty database shows the empty state). Create a company, a user (`user_type` `company_admin` and that company) and a few customers and sales invoices in the Django shell or the admin at `/admin/`, or generate synthetic data (see `docs/04-design/synthetic-data-generator.md` at the repository root). Users created for local testing live only in your own database. Never commit passwords.
+3. **Create a user and some data.** There is no seed user. Make the first system admin with `python manage.py createsuperuser` (in Docker: `docker compose exec backend python manage.py createsuperuser`). Sign in on the web app, add a company with its company admin on the page System administration, then sign in as that company admin. The pages show what is in your own database, so an empty one shows the empty states. Instead, you can generate synthetic data (see `docs/04-design/synthetic-data-generator.md` at the repository root). Users created for local testing live only in your own database. Never commit passwords.
 
 Then run the UI:
 

@@ -1,6 +1,6 @@
 import { RankList, type RankLook, type RankRow } from "../../../components/charts/RankList";
 import type { TableView } from "../../../components/charts/types";
-import { COMPANY_SETTINGS } from "../../../lib/company";
+import { currencyCode } from "../../../lib/session";
 import { useI18n } from "../../../lib/i18n";
 import { Card, type Source } from "./Card";
 
@@ -36,7 +36,7 @@ export function RankCard({ source, title, sub, nameTitle, rows, columns = [], lo
     columns: [
       { key: "name", title: nameTitle, numeric: false },
       ...columns,
-      { key: "value", title: t("dv.amount"), format: "currency", unit: COMPANY_SETTINGS.currencyCode, numeric: true },
+      { key: "value", title: t("dv.amount"), format: "currency", unit: currencyCode(), numeric: true },
       { key: "share", title: t("dv.share"), format: "percent", numeric: true },
     ],
     rows: list.map((r) => ({ name: r.name, ...r.more, value: r.value, share: r.share ?? null })),

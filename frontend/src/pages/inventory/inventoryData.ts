@@ -28,6 +28,8 @@ export interface Balance {
   /** Id of the place (warehouse) holding the stock. */
   branch: string;
   status: StockStatus;
+  /** The quantity at which this warehouse is low on it, as the server writes it. */
+  reorder: string;
   qty: number;
   unit: Named;
   /** Quantity × average cost, in cents. */

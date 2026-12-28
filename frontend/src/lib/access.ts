@@ -53,6 +53,7 @@ const NEEDS: Record<string, string[]> = {
   profitSplit: ["owners.distribution.view"],
   activity: ["core.activity.view"],
   settings: Object.values(SETTINGS_NEEDS).flat(),
+  system: ["core.system.manage"],
 };
 
 export function canOpen(user: SessionUser | undefined, navId: string): boolean {
@@ -70,7 +71,15 @@ export function scopeKey(session: Session): string {
   return session.user?.branch_id ? "askpage.scope.own" : "branch.none";
 }
 
-/** True for an account that no administrator has linked to a company yet: the API refuses every page. */
+/** The pages of someone who runs the system without a company of their own: nothing on them belongs to one. */
+const WITHOUT_COMPANY = new Set(["system", "profile"]);
+
+/** True for an account that is not linked to a company: the API refuses every page of a company. */
 export function hasNoCompany(session: Session): boolean {
   return session.user?.company_id === null;
 }
+
+/** Whether the page can work for this account: all of them with a company, a few without. */
+export const worksWithoutCompany = (page: string): boolean => WITHOUT_COMPANY.has(page);
+
+export const runsSystem = (user: SessionUser | undefined): boolean => !!user?.permissions && canOpen(user, "system");

@@ -20,7 +20,7 @@ flowchart TB
 
     subgraph WETHAQ["Wethaq ERP [Software system]"]
         SPA["<b>Web application</b><br/>[Container: nginx + React 19, TypeScript, Vite, GSAP, three]<br/>ERP pages, Conversational Analytics page, trace viewer.<br/>Arabic-first, RTL. nginx serves the build and proxies /api/.<br/><i>Target: being redesigned (Figma)</i>"]
-        API["<b>Backend API</b><br/>[Container: Django 6, DRF, gunicorn 2 × 4 threads, --timeout 150]<br/>Existing apps: core, users, partners, sales, purchases,<br/>inventory, accounting, ai_assistant.<br/><b>New: analytics_agent</b> (ask, conversations, traces, tools).<br/>JWT (simplejwt), /admin (Unfold), /health.<br/>Embeddings in-process (sentence-transformers)."]
+        API["<b>Backend API</b><br/>[Container: Django 6, DRF, gunicorn 2 × 4 threads, --timeout 150]<br/>Existing apps: core, users, partners, sales, purchases,<br/>inventory, accounting, ai_assistant.<br/><b>New: analytics_agent</b> (ask, conversations, traces, tools).<br/>JWT (simplejwt), /health.<br/>Embeddings in-process (sentence-transformers)."]
         HAR["<b>Evaluation harness</b><br/>[Container image: same as backend · manage.py commands]<br/><b>New:</b> dataset generator, benchmark runs B1 / B2 / B3,<br/>trace export with hash manifest. <i>Target</i>"]
         DB[("<b>Database</b><br/>[Container: PostgreSQL 16]<br/>ERP schema.<br/><b>New:</b> Conversation, AgentTurn, ToolCallRecord<br/>(append-only trace tables)")]
         LLM["<b>LLM runtime</b><br/>[Container: Ollama 0.40.19]<br/>qwen3:8b for analytics (digest pinned after the Week 4 bake-off).<br/>llama3 for document Q&A: not pulled by Compose (OI-01)"]

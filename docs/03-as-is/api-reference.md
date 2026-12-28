@@ -19,6 +19,7 @@ permission code. The interactive version is at `/api/docs/` (Swagger) and
 - [Accounting](#accounting)
 - [AI Assistant](#ai-assistant)
 - [Analytics (Ask Wethaq)](#analytics-ask-wethaq)
+- [System administration](#system-administration)
 - [System endpoints](#system-endpoints)
 
 ---
@@ -110,7 +111,7 @@ Sales roles are SalesUser and SalesManager, and so on; accounting roles are Acco
 - Partners, products, categories and warehouses: CompanyAdmin.
 - Units: system administrators only, because all companies share them.
 
-The rules come from `ROLE_MODEL_PERMISSIONS` in `users/roles.py`, which the admin site uses too. Login returns them as `permissions`, for example `sales.invoice.view`, `sales.invoice.create`, `partners.partner.edit`, `inventory.product.delete`.
+The rules come from `ROLE_MODEL_PERMISSIONS` in `users/roles.py`. Login returns them as `permissions`, for example `sales.invoice.view`, `sales.invoice.create`, `partners.partner.edit`, `inventory.product.delete`.
 
 **Actions**
 
@@ -368,7 +369,7 @@ Fields: `name` (required), `address`, `phone`, `is_active`. Read-only: `id`, `co
 
 ### `GET`, `PATCH /api/company/`
 
-The signed-in user's own company: `id`, `name`, `tax_number`, `commercial_record`, `email`, `phone`, `website`, `address`. **Read:** CompanyAdmin, Auditor. **Update:** CompanyAdmin changes `email`, `phone`, `website` and `address`; changing `name`, `tax_number` or `commercial_record` needs a system administrator (`403`). The logo is managed in the admin.
+The signed-in user's own company: `id`, `name`, `tax_number`, `commercial_record`, `email`, `phone`, `website`, `address`. **Read:** CompanyAdmin, Auditor. **Update:** CompanyAdmin changes `email`, `phone`, `website` and `address`; changing `name`, `tax_number` or `commercial_record` needs a system administrator (`403`, see [System administration](#system-administration)). The logo: `PUT /api/company/logo/`.
 
 `enforce_credit_limit` (default `false`): a sales invoice that takes a customer over their `credit_limit` cannot be posted. The answer is 400 with the limit, what the customer owes in the whole company, and the total of the invoice. A limit of 0 is no limit.
 
@@ -484,6 +485,7 @@ See [roles](#roles-and-permissions); branch users only see their branch's wareho
 | --- | --- | --- | --- |
 | GET | `/api/inventory/stock-balances/` | `product`, `warehouse`, `low_stock` (bool), `search` | `id`, `product`, `warehouse`, `quantity`, `reserved_quantity`, `available_quantity`, `location`, `reorder_point` |
 | GET | `/api/inventory/stock-balances/{id}/` | — | one balance |
+| PATCH | `/api/inventory/stock-balances/{id}/` | — | `reorder_point` (0 or more) and `location` only. **Roles:** CompanyAdmin, InventoryManager (`inventory.stock_balance.edit`) |
 | GET | `/api/inventory/reports/warehouse-balances/` | `warehouse`, `product`, `low_stock` (bool) | `warehouse_id`, `warehouse_name`, `product_id`, `product_name`, `product_code`, `quantity`, `reorder_point`, `is_low_stock`, `average_cost`, `estimated_value` |
 | GET | `/api/inventory/reports/product-movements/` | `product`, `warehouse`, `start_date`, `end_date`, `transaction_type` (`IN`/`OUT`/`TRANSFER`) | `date`, `transaction_id`, `transaction_number`, `reference`, `transaction_type`, `product_id`, `product_name`, `warehouse_id`, `warehouse_name`, `quantity_in`, `quantity_out`, `unit_cost`, `notes` |
 
@@ -647,7 +649,7 @@ Row: `id`, `code`, `name`, `account_type`, `normal_balance` (`debit`/`credit`), 
 
 `GET /api/accounting/journal-entries/{id}/` — one entry with its lines, for drill-down from the list, an invoice or a payment (`journal_entry_id`).
 
-Entries are created by posting documents or in the admin; there is no create endpoint. Same roles as accounts.
+Posting a document creates its entry. For the others see [manual journal entries](#manual-journal-entries). Same roles as accounts.
 
 Response: `id`, `entry_number`, `date`, `status`, `reference`, `description`, `branch` (UUID, or `null` for a company-level entry), `journal` `{id, code, name, type}`, `total_debit`, `total_credit`, `items[]` `{id, account_id, account_code, account_name, partner_id, partner_name, debit, credit, description}`, `source` `{type, id}` (the `sales_invoice`, `purchase_invoice` or `payment` that created it, or `null`).
 
@@ -963,13 +965,33 @@ Questions about the ERP data in Arabic or English, answered by read-only tools. 
 
 ---
 
+## System administration
+
+For system administrators only (`core.system.manage`, [ADR-0019](../adr/0019-system-administration.md)). Everybody else gets `403`. The user needs no company.
+
+| Method | Path | Body or description |
+| --- | --- | --- |
+| GET | `/api/system/companies/` | Every company: `id`, `name`, `tax_number`, `commercial_record`, `email`, `phone`, `website`, `address`, `branches`, `users` (active ones), `created_at` |
+| POST | `/api/system/companies/` | `name`, `branch_name`, `admin_name`, `admin_email`, `admin_password`, and the optional details above. Creates the company with its chart of accounts, its first branch and its company admin, or nothing (`400` with the field) |
+| GET, PATCH | `/api/system/companies/{id}/` | The details, legal ones too. No delete |
+| GET, POST | `/api/system/companies/{id}/years/` | Financial years: `name`, `start_date`, `end_date`, `is_closed`. Years of one company share no day |
+| PATCH | `/api/system/years/{id}/` | The same fields. Nothing is posted on a day of a closed year |
+| GET | `/api/system/companies/{id}/numbers/` | For each branch and `kind` (`sales`, `purchases`, `receipts`, `payouts`): `next` and `text`, the number as it stands on the document |
+| PUT | `/api/system/companies/{id}/numbers/` | `branch`, `kind`, `next`. A number below the present one is refused (`400`) |
+| GET, PATCH | `/api/system/settings/` | `currency`: `SAR`, `EGP`, `AED` or `USD`. Users get it in `/api/auth/me/` |
+| POST | `/api/system/docs/` | `path` of the API reference, valid for an hour; `null` when it is off |
+
+System and company admins are users: `/api/auth/users/?user_type=system_admin`. The first system admin is made on the server with `python manage.py createsuperuser`.
+
+---
+
 ## System endpoints
 
 | Method | Path | Auth | Description |
 | --- | --- | --- | --- |
 | GET | `/health/` | public | `{"status": "ok"}` — load balancer health check. |
-| GET | `/` | public | HTML landing page (not JSON); links to `/admin/`. |
-| GET | `/api/schema/` | public in DEBUG, staff-only in production | OpenAPI 3 schema (YAML; `?format=json` for JSON). |
+| GET | `/` | public | `{"name": "Wethaq ERP API", "status": "ok"}`. |
+| GET | `/api/schema/` | public in DEBUG; in production a system admin, or the signed link of `POST /api/system/docs/` | OpenAPI 3 schema (YAML; `?format=json` for JSON). |
 | GET | `/api/docs/` | same | Swagger UI. |
 | GET | `/api/redoc/` | same | ReDoc. |
 

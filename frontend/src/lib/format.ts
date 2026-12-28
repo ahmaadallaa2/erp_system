@@ -1,5 +1,5 @@
 import type { TFn } from "./types";
-import { COMPANY_SETTINGS } from "./company";
+import { currencyCode } from "./session";
 
 export function moneyText(n: number, digits = 2): string {
   return n.toLocaleString("en-US", { minimumFractionDigits: digits, maximumFractionDigits: digits });
@@ -13,11 +13,12 @@ export function pctText(n: number, signed = true, digits = 1): string {
   return (signed && n > 0 ? "+" : "") + n.toFixed(digits) + "%";
 }
 
-/** Currency label from the company settings; falls back to the ISO code when the dictionary has no entry. */
+/** The currency the server says; falls back to the ISO code when the dictionary has no entry. */
 export function currencyLabel(t: TFn): string {
-  const key = "cur." + COMPANY_SETTINGS.currencyCode;
+  const code = currencyCode();
+  const key = "cur." + code;
   const label = t(key);
-  return label === key ? COMPANY_SETTINGS.currencyCode : label;
+  return label === key ? code : label;
 }
 
 export function compactText(n: number, t: TFn): string {

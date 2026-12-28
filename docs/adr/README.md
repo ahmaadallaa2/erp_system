@@ -36,3 +36,4 @@ Status: Proposed | Accepted | Superseded by NNNN
 | [0016](0016-files-and-pictures.md) | Files on documents, the logo and product pictures | Accepted |
 | [0017](0017-activity-notifications-and-passwords.md) | The activity log, notifications, and a forgotten password | Accepted |
 | [0018](0018-dark-theme-and-list-tools.md) | The dark theme, and the tools of a list | Accepted |
+| [0019](0019-system-administration.md) | System administration in the web app, and no Django admin | Accepted |

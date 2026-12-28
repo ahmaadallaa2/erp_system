@@ -285,7 +285,9 @@ class UserViewSet(viewsets.ModelViewSet):
 
         user_type = params.get("user_type")
         if user_type in dict(User.USER_TYPE_CHOICES):
-            qs = qs.filter(user_type=user_type)
+            # A superuser runs the system too, whatever their type says.
+            runs = Q(is_superuser=True) if user_type == "system_admin" else Q()
+            qs = qs.filter(Q(user_type=user_type) | runs)
 
         is_active = params.get("is_active")
         if is_active in ("true", "false"):

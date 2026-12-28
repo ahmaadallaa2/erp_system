@@ -101,6 +101,7 @@ export async function loadInventory(access: string): Promise<InventoryData> {
         name: product ? both(product.name) : DELETED_PRODUCT,
         branch: b.warehouse,
         status: stockStatus(qty, Number(b.reorder_point) > 0 ? b.reorder_point : (product?.reorder_point ?? null)),
+        reorder: b.reorder_point ?? "0",
         qty,
         unit: both(unit?.name ?? ""),
         // Integer arithmetic: quantity in hundredths times cost in ten-thousandths, so no float product can round a cent wrong.

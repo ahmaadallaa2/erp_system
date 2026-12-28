@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { currentLink, modulesFor } from "../src/components/nav";
-import { can, canOpen, hasNoCompany, seesWholeCompany } from "../src/lib/access";
+import { can, canOpen, hasNoCompany, runsSystem, seesWholeCompany, worksWithoutCompany } from "../src/lib/access";
 import { recordHref } from "../src/lib/records";
 
 const pages = (permissions: string[]) => modulesFor({ permissions }).flatMap((m) => m.items.map((i) => i.href));
@@ -43,4 +43,19 @@ test("the scope of a user", () => {
   expect(seesWholeCompany({ access: "", user: { branch_id: "b", company_wide: true } })).toBe(true);
   expect(seesWholeCompany({ access: "", user: { branch_id: "b" } })).toBe(false);
   expect(hasNoCompany({ access: "", user: { company_id: null } })).toBe(true);
+});
+
+describe("system administration", () => {
+  const root = { company_id: null, permissions: ["core.system.manage"] };
+  test("someone without a company has its page, and none of a company", () => {
+    expect(modulesFor(root).map((m) => m.id)).toEqual(["system"]);
+    expect(modulesFor({ company_id: null, permissions: [] })).toEqual([]);
+    expect(worksWithoutCompany("system") && worksWithoutCompany("profile")).toBe(true);
+    expect(worksWithoutCompany("sales")).toBe(false);
+  });
+  test("a company admin does not see it", () => {
+    expect(pages(["users.user.manage", "core.company.edit"])).not.toContain("/system");
+    expect(runsSystem({ company_id: "c", permissions: ["users.user.manage"] })).toBe(false);
+    expect(runsSystem(root)).toBe(true);
+  });
 });

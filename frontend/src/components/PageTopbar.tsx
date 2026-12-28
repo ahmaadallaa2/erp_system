@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
-import { scopeKey } from "../lib/access";
+import { hasNoCompany, scopeKey } from "../lib/access";
 import { useI18n } from "../lib/i18n";
 import type { Session } from "../lib/session";
 import type { Lang } from "../lib/types";
@@ -133,6 +133,7 @@ function LanguageMenu() {
  */
 export function PageTopbar({ title, session }: { title: string; session: Session }) {
   const { t } = useI18n();
+  const company = !hasNoCompany(session); // without one there is no branch, and no message about its documents
   return (
     <header className="ask-topbar">
       <h1 className="ask-topbar__title">{title}</h1>
@@ -140,11 +141,11 @@ export function PageTopbar({ title, session }: { title: string; session: Session
         <PaletteButton session={session} />
         {/* The scope comes from the signed-in user (JWT): the whole company, or the user's own branch.
             It is a label, not a control, until switching scope exists, so it has no menu arrow. */}
-        <div className="ask-topbar__btn ask-topbar__scope">
+        {company && <div className="ask-topbar__btn ask-topbar__scope">
           <span>{t("topbar.branch")} {t(scopeKey(session))}</span>
-        </div>
+        </div>}
         <ThemeButton />
-        <Bell session={session} />
+        {company && <Bell session={session} />}
         <LanguageMenu />
       </div>
     </header>
