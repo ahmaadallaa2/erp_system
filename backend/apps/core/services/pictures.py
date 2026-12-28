@@ -51,13 +51,13 @@ def picture_url(picture) -> str | None:
     if not picture:
         return None
     until = timezone.localdate() + timedelta(days=2)
-    return f"/api/pictures/{signing.dumps([picture.name, until.isoformat()], salt=SALT, compress=True)}/"
+    return f"/api/pictures/{signing.Signer(salt=SALT).sign_object([picture.name, until.isoformat()], compress=True)}/"
 
 
 def name_from(token) -> str | None:
     """The stored name in a signed address, or None when it is wrong or too old."""
     try:
-        name, until = signing.loads(token, salt=SALT)
+        name, until = signing.Signer(salt=SALT).unsign_object(token)
     except (signing.BadSignature, ValueError):
         return None
     return name if timezone.localdate().isoformat() < until else None

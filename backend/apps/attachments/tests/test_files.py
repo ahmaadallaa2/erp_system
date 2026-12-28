@@ -2,6 +2,7 @@
 
 import shutil
 import tempfile
+import time
 from io import BytesIO
 from unittest import mock
 from zipfile import ZipFile
@@ -170,7 +171,9 @@ class PictureTests(FilesCase):
         first = self.product.image.name
         address = self.put(path, picture(kind="PNG", name="b.png"))["picture"]
         self.assertFalse(default_storage.exists(first))
-        self.assertEqual(self.client.get(f"/api/inventory/products/{self.product.pk}/").data["image"], address)
+        # The same address later in the day too, so that browsers keep the picture.
+        with mock.patch("django.core.signing.time.time", return_value=time.time() + 3600):
+            self.assertEqual(self.client.get(f"/api/inventory/products/{self.product.pk}/").data["image"], address)
         self.assertEqual(self.client.delete(path).data, {"picture": None})
 
     def test_what_is_not_a_picture_and_who_may_not(self):
