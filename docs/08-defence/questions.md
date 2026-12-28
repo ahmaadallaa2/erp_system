@@ -46,7 +46,7 @@ Time. On a CPU each call of the model takes long, and a question has 120 seconds
 Scope must not come from the model, so we group by branch and put the named one first. It is a compromise. A filter that can only narrow the user's own scope would be better, and it is future work. *Proof: OI-21 in `analytics-agent-foundation.md`; report 11.4.*
 
 **14. What happens in a question with two steps?**
-The first tool runs, its result goes back to the model, the second runs. We found a weakness here: the page shows the chart of the last step only, so the name found in the first step reaches the user only if the text of the model says it. *Proof: report 9.3.*
+The first tool runs, its result goes back to the model, the second runs. The page shows one chart, and above it a figure for each step with whose it is. While testing the harness we found that the name of the first step could be lost. We corrected it before the evaluated version, and the report says so. *Proof: `combine` in `viz/planner.py`; report 9.3.*
 
 ## The model
 

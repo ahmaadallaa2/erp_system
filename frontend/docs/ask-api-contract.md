@@ -111,6 +111,7 @@ Request: `{ "question": "1 to 1000 characters", "conversation_id": "uuid, option
 ```
 
 - `format`: `currency`, `quantity`, `integer`, `decimal` or `percent`. Values are decimal strings; the page groups the digits and never rounds or adds them.
+- An answer from several tool calls has a figure for each of them in `kpis`, and `label` says whose it is and, when they differ, for which period: `"Sales: Fan in October 2026"`. `viz.source.tool_call_seq` is the call whose rows are shown, which is not always the last one.
 - `polarity`: `up_good`, `down_good` or `neutral`. `delta` is left out when the server did not work one out.
 - `period: null` means the tool takes no period (stock balances are always the current ones). `start_date: null` means everything up to `end_date`. `scope.branch: null` means all branches. A field that is missing shows as "not stated".
 - `metric` and `group_by` are sent also when they are the defaults, because the page shows them with every answer.

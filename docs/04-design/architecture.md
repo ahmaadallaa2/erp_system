@@ -260,6 +260,8 @@ The LLM is told not to calculate; anything it might want to calculate is precomp
 
 The LLM's suggested intent is used only when it is compatible with the shape; otherwise the rule wins and the override is recorded.
 
+**Several calls in one answer.** One call is shown with its rows: the last one, or the last chart before it when the last one has only a figure. Above it stands a figure for every call. A ranking that is not shown also gives its first name. Each figure says whose it is, and its period when the calls have different ones. The text of the server and the facts given to the model name the same records.
+
 ---
 
 ## 8. API
