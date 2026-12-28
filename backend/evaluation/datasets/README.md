@@ -37,15 +37,26 @@ backend image (Python 3.12) and PostgreSQL 16 on an empty database always give t
    inside the container, so `verify_dataset` compares the database with the **committed** `manifest.json` in the image.
    It must report the committed fingerprint.
 
-3. Keep the database as a dump on `wethaq-server` (not in git) so a harness run can reset in seconds, and check it
-   after every restore:
+3. Keep the database as a dump on `wethaq-server` (not in git) so a harness run can reset in seconds:
 
    ```bash
    mkdir -p ~/wethaq-datasets
    docker exec wethaq-db pg_dump -U wethaq -Fc wethaq_syn > ~/wethaq-datasets/wethaq-syn-v1.dump
-   docker exec -i wethaq-db pg_restore -U wethaq -d wethaq_syn --clean --if-exists < ~/wethaq-datasets/wethaq-syn-v1.dump
+   ls -l ~/wethaq-datasets/wethaq-syn-v1.dump
+   ```
+
+   To restore it, only when that file is there and is not empty. Check the fingerprint after every restore:
+
+   ```bash
+   docker exec wethaq-db dropdb -U wethaq --force wethaq_syn
+   docker exec wethaq-db createdb -U wethaq wethaq_syn
+   docker exec -i wethaq-db pg_restore -U wethaq -d wethaq_syn --no-owner < ~/wethaq-datasets/wethaq-syn-v1.dump
+   docker exec -e DB_NAME=wethaq_syn wethaq-backend python manage.py migrate
    docker exec -e DB_NAME=wethaq_syn wethaq-backend python manage.py verify_dataset --dataset-id wethaq-syn-v1
    ```
+
+   Do not restore with `--clean` into the old database: tables
+   that are newer than the dump, such as the traces of the agent, point at the ones it wants to drop.
 
 4. Tag the commit that holds the committed files: `git tag dataset-v1.0 && git push origin dataset-v1.0`.
 
