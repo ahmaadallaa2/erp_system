@@ -1,6 +1,6 @@
 # Wethaq frontend
 
-React 19 + TypeScript + Vite UI for Wethaq (وثاق), started from the Figma file `o2P1bSSbdb1hIpVMisG4Ew`. Since 2026-12-27 the code is the design ([ADR-0013](../docs/adr/0013-live-dashboard.md)). Arabic (RTL) is the default; English (LTR) is a toggle in the top bar.
+React 19 + TypeScript + Vite UI for Wethaq (وثاق). The code is the design ([ADR-0013](../docs/adr/0013-live-dashboard.md)). Arabic (RTL) is the default; English (LTR) is a toggle in the top bar.
 
 **Status:** every page reads the backend. On a server without Ask Wethaq or [purchase decisions](#purchase-decisions) their pages say "not available yet".
 
@@ -147,7 +147,7 @@ frontend/
 | `scene/timeline.ts` | The times of the opening |
 
 - The login form is ready before the scene and works without it. A direct visit to `/login` has no opening. While the server answers a sign-in, waves run over the field; they add no time to it.
-- The login page left its Figma frame by the leader's decision of 2026-12-26. Its fields are for the ink ground: use the `-on-dark` tokens there.
+- The fields of the login page are for the ink ground: use the `-on-dark` tokens there.
 - The app has a light and a dark theme ([ADR-0018](../docs/adr/0018-dark-theme-and-list-tools.md)). Never write a colour in a component: `--color-surface` for what lies on the sheet, `--color-green-fill` behind white words, `--color-green` for links and lines.
 - Import nothing from `scene/` outside this folder. `npm run build` shows it as the `scene` chunk; `three` itself is shared with the dashboard.
 - The chart is an example without figures, and says so. It is read from the right in Arabic.

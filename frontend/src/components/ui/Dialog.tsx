@@ -60,7 +60,7 @@ export function Modal({ title, onClose, closable = true, size = "md", children, 
   );
 }
 
-/** Primary and secondary button of a dialog or a form, primary at the outer edge in both languages (as in the Figma dialogs). */
+/** Primary and secondary button of a dialog or a form, primary at the outer edge in both languages. */
 export function Actions({ primary, secondary, extra }: { primary: ReactNode; secondary?: ReactNode; extra?: ReactNode }) {
   return (
     <div className="actions">

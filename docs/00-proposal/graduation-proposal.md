@@ -19,7 +19,7 @@
 | Version | Date | Changes |
 | --- | --- | --- |
 | 1.0 | 28 October 2026 | First version. |
-| 1.1 | 1 December 2026 | Product name fixed to Wethaq (the earlier "TRUST" name was retired in the repository). Repository evidence re-verified against the code; references to a repository assessment file that does not exist were replaced with code and documentation paths. The "API host hardcoded to localhost" risk was removed (now configurable). Arabic-first bilingual UX and the Saudi pilot context recorded. Product context section added (1.6). Resolved items removed from Section 15. |
+| 1.1 | 1 December 2026 | Repository evidence re-verified against the code; references to a repository assessment file that does not exist were replaced with code and documentation paths. The "API host hardcoded to localhost" risk was removed (now configurable). Arabic-first bilingual UX and the Saudi pilot context recorded. Product context section added (1.6). Resolved items removed from Section 15. |
 | 2.0 | 1 December 2026 | Final version. All inline open markers replaced by a decisions table (Section 15) in which the team proposes an answer for each decision (D1–D12). Cover completed with team members, student IDs and supervisor. Cross-company isolation added to the evaluation. Reference formatting finalized. |
 | 2.1 | 1 December 2026 | Corrected the branch-scoping risk in Section 10: the existing list and report endpoints are branch-scoped (verified in the code); the risk applies to new aggregate helpers. |
 

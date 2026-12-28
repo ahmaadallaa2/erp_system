@@ -12,7 +12,7 @@ import "./page-topbar.css";
 
 const LANGS: Lang[] = ["ar", "en"];
 
-/** Language menu (frame H): the button shows the current language; the list marks it with a check. */
+/** Language menu: the button shows the current language; the list marks it with a check. */
 function LanguageMenu() {
   const { t, lang, toggleLang } = useI18n();
   const [open, setOpen] = useState(false);

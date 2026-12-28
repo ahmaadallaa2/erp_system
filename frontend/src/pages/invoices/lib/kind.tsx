@@ -1,7 +1,7 @@
 import { createContext, useContext, type ReactNode } from "react";
 
 /**
- * What differs between the Sales and the Purchases pages. Both are the same screen (Figma draws them alike), so one
+ * What differs between the Sales and the Purchases pages. Both are the same screen, so one
  * page component serves both. This is the dictionary prefix for the words that differ, and the path in the API.
  */
 export type InvoiceKind = "sales" | "purchases";

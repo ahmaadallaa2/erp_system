@@ -41,7 +41,7 @@ import "../inventory/inventory.css";
 type Tab = "trial" | "income" | "balance" | "ledger";
 const TABS: Tab[] = ["trial", "income", "balance", "ledger"];
 
-/** The alert banner of frame H. Colours come from the design tokens; there is no separate stylesheet for this page. */
+/** The alert banner. Colours come from the design tokens; there is no separate stylesheet for this page. */
 const BANNER: CSSProperties = {
   display: "flex",
   alignItems: "center",
@@ -70,7 +70,7 @@ const BANNER_ACTION: CSSProperties = {
   whiteSpace: "nowrap",
 };
 
-/** Accounting (Figma accounting_page): four reports in tabs, all computed from posted entries only. */
+/** Accounting: four reports in tabs, all computed from posted entries only. */
 export function AccountingPage({ session }: { session: Session }) {
   const { t, lang } = useI18n();
 
@@ -144,7 +144,7 @@ export function AccountingPage({ session }: { session: Session }) {
   const figure = (ready: ReactNode) => (loading ? <span className="skel skel--kpi" aria-hidden="true" /> : failed ? unavailable : ready);
   const money = (cents: number) => <Money value={cents / 100} />;
 
-  /** A balanced / unbalanced badge (frames A, H, I). */
+  /** A balanced / unbalanced badge. */
   const badge = (balanced: boolean, balancedKey: string) => (
     <span className={"status " + (balanced ? "stock--in" : "stock--out")}>
       {balanced ? <CheckIcon /> : <XIcon />}

@@ -1,6 +1,5 @@
 /*
- * Wethaq design tokens. Values are read from the Figma login frames
- * (file Wethaq_design_v2, page "anti"). Change a value here, never in a page.
+ * Wethaq design tokens. Change a value here, never in a page.
  */
 :root {
   /* Brand */
@@ -58,7 +57,7 @@
   --gutter-mobile: 16px;
   --form-width: 448px;
 
-  /* Data surfaces (dashboard cards, KPIs, charts — see dashboard_v2 in Figma) */
+  /* Data surfaces (dashboard cards, KPIs, charts) */
   --color-slate: #64748b;              /* purchases series, inventory-group accent */
   --color-navy-mid: #3d5573;           /* purchases series: lighter step of the brand navy */
   --color-navy-soft: #9db0c7;          /* secondary chart steps, partial period */
@@ -77,10 +76,10 @@
   --color-sidebar-text-muted: rgba(255, 255, 255, 0.72);
   --color-sidebar-card-bg: rgba(255, 255, 255, 0.06);
 
-  --color-mint-strong: #d9f0e6;      /* pressed suggestion chip (Ask Wethaq frame M) */
-  --color-info-soft-bg: #e8f0fa;     /* clarification icon tile (Ask Wethaq frame C) */
+  --color-mint-strong: #d9f0e6;      /* pressed suggestion chip (Ask Wethaq) */
+  --color-info-soft-bg: #e8f0fa;     /* clarification icon tile (Ask Wethaq) */
   --color-skeleton: #e4e9ee;         /* loading placeholders */
-  --shadow-card: 0 2px 12px rgba(12, 20, 48, 0.06); /* Figma "Elevation/card" */
+  --shadow-card: 0 2px 12px rgba(12, 20, 48, 0.06);
 
   /* On the ink of the stage: the 3D year and the figures beside it */
   --color-field-low: #1d4560;        /* a weak day */

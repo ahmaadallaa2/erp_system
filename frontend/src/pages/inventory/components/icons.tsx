@@ -1,4 +1,4 @@
-/** Inventory badge icons (Figma icon/alert, icon/x, icon/in, icon/outflow, icon/transfer; 16 px). */
+/** Inventory badge icons. */
 const base = { width: 16, height: 16, viewBox: "0 0 16 16", fill: "none", stroke: "currentColor", strokeWidth: 1.3, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": true } as const;
 
 export function WarnIcon() {

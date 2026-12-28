@@ -1,12 +1,12 @@
 import type { ReactNode } from "react";
 
 interface Props {
-  /** Background of the icon tile: neutral (E, F), info (C) or error (G). */
+  /** Background of the icon tile: neutral, info or error. */
   tone: "neutral" | "info" | "error";
   icon: string;
   title: string;
   children?: ReactNode;
-  /** Small text at the card's end corner (frame G reference). */
+  /** Small text at the card's end corner (the reference). */
   corner?: ReactNode;
   className?: string;
 }

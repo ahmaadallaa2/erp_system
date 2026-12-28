@@ -100,5 +100,3 @@ docs/                              all documents
 ## Team
 
 Ahmed Alaa Mahmoud Abdeldayem (leader), Ahmed Tamer Eldeeb, Abdelrahman Gamal Abdelmenam Ismail and Amr Gabr Mohamed Ahmed. Supervised by Dr. Hesham Elkady.
-
-The first prototype is kept at the tag [`v0-prototype`](../../tree/v0-prototype).

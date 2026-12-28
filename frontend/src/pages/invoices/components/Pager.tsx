@@ -9,7 +9,7 @@ interface Props {
   onGo: (page: number) => void;
 }
 
-/** Pagination under a list (Figma "Pagination"): a window of three pages, with the first and last page kept reachable. */
+/** Pagination under a list: a window of three pages, with the first and last page kept reachable. */
 export function Pager({ info, current, pages, onGo }: Props) {
   const { t } = useI18n();
   const firstShown = Math.min(Math.max(current - 1, 1), Math.max(pages - 2, 1));

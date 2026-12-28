@@ -13,12 +13,12 @@ import {
   type TrialGroup,
 } from "../accountingData";
 
-/** Section and total rows share one look (Figma: grey band, semibold). The rest comes from the shared table styles. */
+/** Section and total rows share one look (grey band, semibold). The rest comes from the shared table styles. */
 const BAND: CSSProperties = { background: "var(--color-page)", fontWeight: 600 };
 const CODE_COL: CSSProperties = { inlineSize: 142 }; // 120 + 22 start padding
 const AMOUNT_COL: CSSProperties = { inlineSize: 180 };
 const LAST_AMOUNT_COL: CSSProperties = { inlineSize: 204 }; // 180 + 24 end padding
-const SKELETON_ROWS = 8; // Figma frame E: header plus eight rows (498px)
+const SKELETON_ROWS = 8; // header plus eight rows (498px)
 
 function Amount({ cents }: { cents: number }) {
   return cents ? <span className="num">{moneyText(cents / 100)}</span> : <span aria-hidden="true">—</span>;
@@ -48,7 +48,7 @@ function SkeletonRows({ widths }: { widths: number[] }) {
   );
 }
 
-/** Frame A / H: trial balance, grouped by account type, with a grand total row. Each side shows its own totals. */
+/** Trial balance, grouped by account type, with a grand total row. Each side shows its own totals. */
 export function TrialBalanceTable({ groups, loading }: { groups: TrialGroup[] | null; loading?: boolean }) {
   const { t, lang } = useI18n();
   const cur = currencyLabel(t);
@@ -107,7 +107,7 @@ interface StatementSection {
   lines: Line[];
 }
 
-/** Frames B and C: income statement and balance sheet. One balance column, a closing row, derived lines without a code. */
+/** Income statement and balance sheet. One balance column, a closing row, derived lines without a code. */
 export function StatementTable({
   label,
   sections,
@@ -186,7 +186,7 @@ export function balanceSections(r: Reports, labels: { assets: string; liabilitie
 }
 
 /**
- * Frame D: general ledger, grouped by account (no pagination: the endpoint returns every row). Each account opens
+ * General ledger, grouped by account (no pagination: the endpoint returns every row). Each account opens
  * with its balance on the day before the period and closes with its balance at the period's end, so the running
  * balance always reads within one account and includes what came before the period.
  *

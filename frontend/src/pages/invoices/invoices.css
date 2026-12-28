@@ -1,5 +1,5 @@
 /*
- * Sales page (Figma: sales_page, "A - Invoice list (default)", 1440 x 1136, Arabic RTL and English LTR).
+ * Sales page.
  * Values come from tokens.css; logical properties only, so the same DOM works in RTL and LTR.
  * The sidebar, .shell and .main layout come from the shared dashboard.css, the top bar from components/page-topbar.css.
  */
@@ -23,7 +23,7 @@
   block-size: var(--target-min);
   padding-inline: 20px;
   border: 1px solid transparent;
-  border-radius: 10px; /* Figma: buttons and filters 10px, row buttons and pager 8px */
+  border-radius: 10px; /* buttons and filters 10px, row buttons and pager 8px */
   font-size: var(--text-sm);
   line-height: 21px;
   font-weight: 600;
@@ -177,7 +177,6 @@
 }
 .invoice-table tbody tr { block-size: 56px; border-block-start: 1px solid var(--color-border-card); }
 .invoice-table th:first-child, .invoice-table td:first-child { padding-inline-start: 12px; }
-.invoice-table .cell-no { font-weight: 500; }
 .invoice-table .cell-date { color: var(--color-text-muted); }
 .invoice-table .num-col { text-align: end; }
 .invoice-table tbody .num-col { font-weight: 500; }
@@ -231,21 +230,7 @@
 .status--posted { background: var(--color-mint-strong); color: var(--color-green); }
 .status--draft { border-color: var(--color-border-control); color: var(--color-text-muted); font-weight: 500; }
 
-.row-arrow {
-  display: inline-grid;
-  place-items: center;
-  inline-size: var(--target-min);
-  block-size: var(--target-min);
-  border: 0;
-  border-radius: var(--radius-small);
-  background: transparent;
-  color: var(--color-text-muted);
-  cursor: default;
-  /* The 20px arrow sits at the cell edge as drawn; the 44px target extends into the cell padding. */
-  margin-inline-end: -12px;
-}
-
-/* ---------- Loading, empty, no results, error (frames B to E) ---------- */
+/* ---------- Loading, empty, no results, error ---------- */
 
 .skel { display: inline-block; block-size: 14px; border-radius: var(--radius-pill); background: linear-gradient(90deg, var(--color-skeleton) 30%, var(--color-surface-muted) 50%, var(--color-skeleton) 70%) 100% 0 / 300% 100%; vertical-align: middle; animation: skel-shimmer 1.4s ease-in-out infinite; }
 @keyframes skel-shimmer { to { background-position: 0 0; } }
@@ -275,7 +260,7 @@
 .state-card__title { margin: 12px 0 0; font-size: 20px; line-height: 24px; font-weight: 700; color: var(--color-text); }
 .state-card__body { margin: 10px 0 0; max-inline-size: 480px; font-size: var(--text-sm); line-height: 21px; color: var(--color-text-muted); }
 .state-card .btn { margin-block-start: 10px; }
-.state-card__icon svg { inline-size: 28px; block-size: 28px; } /* Figma: a 28px icon in the 56px tile */
+.state-card__icon svg { inline-size: 28px; block-size: 28px; } /* a 28px icon in the 56px tile */
 
 /* ---------- Pagination ---------- */
 
@@ -300,10 +285,10 @@
 .pg--text { padding-inline: 12px; }
 .pg:hover:not(:disabled):not([aria-current="page"]) { background: var(--color-surface-muted); }
 .pg[aria-current="page"] { border-color: var(--color-green-fill); background: var(--color-green-fill); color: var(--color-white); font-weight: 600; }
-.pg:disabled { color: var(--color-text-muted); cursor: default; } /* Figma: a muted label, same border */
+.pg:disabled { color: var(--color-text-muted); cursor: default; } /* a muted label, same border */
 .pg--gap { border-color: transparent; min-inline-size: 24px; padding-inline: 0; color: var(--color-text-muted); }
 
-/* ---------- Confirm dialog (frame H) ---------- */
+/* ---------- Confirm dialog ---------- */
 
 .post-dialog {
   inline-size: min(480px, calc(100vw - 32px));
@@ -313,7 +298,7 @@
   background: var(--color-surface);
   color: var(--color-text);
   box-shadow: var(--shadow-card);
-  /* Figma centres the dialog over the content area (not under the sidebar) and sets it above the middle. */
+  /* The dialog is centred over the content area (not under the sidebar), above the middle. */
   inset-inline: var(--sidebar-width) 0;
   inset-block: 36.3% auto;
   margin: 0 auto;
@@ -343,11 +328,11 @@
 .post-dialog__actions { display: flex; justify-content: flex-end; gap: 12px; margin-block-start: 16px; }
 .post-dialog__actions .btn { min-inline-size: 120px; font-size: var(--text-xs); }
 .post-dialog__actions .btn--primary { min-inline-size: 140px; }
-/* Figma puts the buttons at the right edge in both languages, with Post on the right. In Arabic the DOM has Post first
+/* The buttons are at the right edge in both languages, with Post on the right. In Arabic the DOM has Post first
    and the row starts at the right, so the tab order runs with the reading direction. */
 [dir="rtl"] .post-dialog__actions { justify-content: flex-start; }
 
-/* ---------- "Invoice posted" notice (frame I) ---------- */
+/* ---------- "Invoice posted" notice ---------- */
 
 .post-toast {
   /* Fixed, so the only confirmation of a posted invoice is on screen wherever the list is scrolled. */
@@ -368,8 +353,6 @@
 }
 .post-toast__tick { display: grid; place-items: center; flex: none; inline-size: 30px; block-size: 30px; border-radius: 50%; background: var(--color-mint-strong); color: var(--color-green); }
 .post-toast__text { flex: 1; font-size: var(--text-sm); line-height: 21px; font-weight: 600; color: var(--color-text); }
-.post-toast__link { padding: 8px; border: 0; background: transparent; font-size: var(--text-xs); line-height: 18px; font-weight: 600; color: var(--color-green); cursor: default; }
-.post-toast__link[aria-disabled="true"] { color: var(--color-text-muted); }
 .post-toast__close { display: grid; place-items: center; inline-size: var(--target-min); block-size: var(--target-min); margin-block: -8px; margin-inline-end: -8px; border: 0; border-radius: var(--radius-small); background: transparent; color: var(--color-text-muted); cursor: pointer; }
 .post-toast__close:hover { background: var(--color-surface-muted); }
 

@@ -17,9 +17,9 @@ interface Props {
   onChange: (value: string) => void;
   onSubmit: () => void;
   inputRef: RefObject<HTMLTextAreaElement | null>;
-  /** "large" on the empty state (frame A), "compact" above an answer (frame B). */
+  /** "large" on the empty state, "compact" above an answer. */
   variant?: "large" | "compact";
-  /** While an answer is being prepared, the send button becomes a stop button (frame D). */
+  /** While an answer is being prepared, the send button becomes a stop button. */
   busy?: boolean;
   onStop?: () => void;
   /** The box still holds the question of the answer on screen: select it on focus, so typing starts a new one. */
@@ -41,7 +41,7 @@ export function ReadOnlyNote() {
 export function QuestionBox({ value, onChange, onSubmit, inputRef, variant = "large", busy = false, onStop, selectOnFocus = false }: Props) {
   const { t } = useI18n();
   const compact = variant === "compact";
-  const maxHeight = 72; // grows up to 3 lines, then scrolls (frame N)
+  const maxHeight = 72; // grows up to 3 lines, then scrolls
 
   // Grow with the text up to a limit, then scroll.
   useLayoutEffect(() => {
@@ -74,7 +74,7 @@ export function QuestionBox({ value, onChange, onSubmit, inputRef, variant = "la
 
   const empty = !value.trim();
   /* The compact button keeps the look of the screens (green, also with an empty box) and takes hover, pressed
-     and the focus ring from frame M. An empty box does not send. The large button keeps the look of frame A. */
+     and a focus ring. An empty box does not send. The large button keeps its look. */
   const send = (
     <button
       key="send"
