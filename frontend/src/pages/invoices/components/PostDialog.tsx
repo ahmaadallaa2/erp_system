@@ -26,7 +26,7 @@ type Tagged = { id: string | null; state: LinesState };
 const QTY = new Intl.NumberFormat("en-US", { maximumFractionDigits: 3 });
 
 /**
- * Confirm dialog before posting an invoice (Figma frame H). Posting cannot be undone from this screen, so the dialog
+ * Confirm dialog before posting an invoice. Posting cannot be undone from this screen, so the dialog
  * shows the invoice's lines, and Post is offered only once they are on screen. Native <dialog>: focus stays inside,
  * Esc cancels.
  */

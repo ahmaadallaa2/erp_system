@@ -17,7 +17,7 @@ import { TurnView, type TurnActions } from "./components/TurnView";
 import { EarlierAnswers } from "./components/FollowUps";
 import "./ask-wethaq.css";
 
-/** When a question counts as slow (frame O). The request itself may run up to the server budget. */
+/** When a question counts as slow. The request itself may run up to the server budget. */
 const SLOW_AFTER_MS = 10_000;
 
 /** Saved conversations of an older shape are left alone. */
@@ -36,7 +36,7 @@ function previewTurnsOf(lang: Lang): Turn[] | null {
   );
 }
 
-/** Ask Wethaq. No turns: the empty state (frame A). Otherwise the newest turn on top, earlier answers below. */
+/** Ask Wethaq. No turns: the empty state. Otherwise the newest turn on top, earlier answers below. */
 export function AskWethaqPage({ session }: { session: Session }) {
   const { t, lang } = useI18n();
   const navigate = useNavigate();
@@ -132,7 +132,7 @@ export function AskWethaqPage({ session }: { session: Session }) {
     };
   }, [threadOpen]);
 
-  // After a while, say that it is taking longer than usual (frame O); the person can keep waiting or stop.
+  // After a while, say that it is taking longer than usual; the person can keep waiting or stop.
   const loadingId = !previewTurns && current?.status === "loading" && !current.slow ? current.id : null;
   useEffect(() => {
     if (!loadingId) return;
@@ -175,7 +175,7 @@ export function AskWethaqPage({ session }: { session: Session }) {
     focusBox(); // the large box, or the chip that was pressed, goes away
   };
 
-  /** Stop the running question (frame D): it is dropped and stays in the box to edit. */
+  /** Stop the running question: it is dropped and stays in the box to edit. */
   const stop = () => {
     if (previewTurns || !current) return;
     abortRef.current?.abort();

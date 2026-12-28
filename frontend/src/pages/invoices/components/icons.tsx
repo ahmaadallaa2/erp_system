@@ -1,4 +1,4 @@
-/** Small inline icons for the Sales page (Figma icon set, 16 to 20 px). */
+/** Small inline icons for the Sales page. */
 const base = { fill: "none", stroke: "currentColor", strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": true } as const;
 
 export function SearchIcon() {

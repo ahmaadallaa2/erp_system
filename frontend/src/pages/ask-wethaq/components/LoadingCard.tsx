@@ -1,6 +1,6 @@
 import { useI18n } from "../../../lib/i18n";
 
-/* Frame D: the answer card's shape in grey while the agent works. Same layout as AnswerCard, so nothing jumps. */
+/* The answer card's shape in grey while the agent works. Same layout as AnswerCard, so nothing jumps. */
 const BARS = [70, 88, 76, 98, 110, 124];
 
 export function LoadingCard({ slow = false }: { slow?: boolean }) {

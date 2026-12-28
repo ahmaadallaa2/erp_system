@@ -1,5 +1,5 @@
 /*
- * Top bar shared by the pages that follow the Figma "Shell/TopBar": title at the start, then branch, language and avatar.
+ * Top bar shared by the pages: title at the start, then branch, language and avatar.
  * (Moved out of the Ask Wethaq stylesheet so every page can use it.)
  */
 
@@ -61,7 +61,7 @@
   .palette-btn kbd { display: none; }
 }
 
-/* ---------- Language menu (frame H) ---------- */
+/* ---------- Language menu ---------- */
 
 .lang-menu { position: relative; }
 .ask-topbar__btn--lang { position: relative; isolation: isolate; }

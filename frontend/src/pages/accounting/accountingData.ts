@@ -1,6 +1,6 @@
 import { serverDay } from "../dashboard/viewsApi";
 /*
- * Models of the Accounting reports and the sample used by the design previews (Figma accounting_page). The page loads
+ * Models of the Accounting reports and the sample used by the design previews. The page loads
  * its reports from the API (see accountingApi.ts); each report mirrors the shape of its endpoint
  * (apps/accounting/api/report_views.py): trial balance sections, income statement with net profit, balance sheet with
  * retained earnings, and the general ledger rows. All amounts are in cents so sums stay exact, and every total is
@@ -149,7 +149,7 @@ export function periodEndLabel(p: Period, lang: "ar" | "en"): string {
 
 interface Account {
   name: Bilingual;
-  /** The ledger shows a shorter name for this account in Arabic (Figma frame D). */
+  /** The ledger shows a shorter name for this account in Arabic. */
   ledgerAr?: string;
 }
 
@@ -168,7 +168,7 @@ const ACCOUNTS: Record<string, Account> = {
   "5300": { name: { ar: "مصروفات تسويق", en: "Marketing expenses" } },
 };
 
-/** The name the ledger shows for a sample account (Arabic may be shorter, Figma frame D). */
+/** The name the ledger shows for a sample account (Arabic may be shorter). */
 function ledgerName(code: string): Bilingual {
   const a = ACCOUNTS[code];
   return { ar: a.ledgerAr ?? a.name.ar, en: a.name.en };
@@ -268,7 +268,7 @@ export const EMPTY_REPORTS: Reports = {
   ledger: [],
 };
 
-/** Development only: ?preview=unbalanced shows frame H, a trial balance whose credit side is 1,250.00 short. */
+/** Development only: ?preview=unbalanced shows a trial balance whose credit side is 1,250.00 short. */
 export function previewUnbalanced(): boolean {
   return import.meta.env.DEV && new URLSearchParams(window.location.search).get("preview") === "unbalanced";
 }

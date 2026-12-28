@@ -112,7 +112,7 @@ Not planned: manufacturing, HR and payroll, CRM, point of sale, multi-currency.
 
 - Team of four students; the AI layer is the core of the academic evaluation.
 - Saudi regulations apply: ZATCA e-invoicing, VAT, and the Personal Data Protection Law (PDPL), which affects where data is hosted.
-- The existing code (tag `v0-prototype`) is a working backend prototype with a partial web frontend. It is the starting point, not a constraint; the gap analysis (DOC-05) decides what is kept, fixed or rebuilt.
+- The AI layer is built on the Wethaq ERP: its Django backend and its web app.
 - Forecasting assumes the pilot company can provide historical sales and purchase data.
 
 ## 9. Key Risks
@@ -131,6 +131,5 @@ Not planned: manufacturing, HR and payroll, CRM, point of sale, multi-currency.
 1. When is the graduation defence, and what are the intermediate deadlines? (also open in the proposal)
 2. What historical data does the pilot company have, in what format, and covering how long?
 3. How many users, branches and warehouses does the pilot company have?
-4. Will the AI assistant use a local model (current prototype uses Ollama llama3) or a hosted model API? To be decided in DOC-04 and recorded as an ADR.
-5. Mobile technology (React Native, Flutter or another option)? To be decided in DOC-04.
-6. Which competitors to benchmark in detail (for example Qoyod, Daftra, Wafeq, Odoo, Zoho)? To be verified in a short market review.
+4. Mobile technology (React Native, Flutter or another option)?
+5. Which competitors to benchmark in detail (for example Qoyod, Daftra, Wafeq, Odoo, Zoho)? To be verified in a short market review.

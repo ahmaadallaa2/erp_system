@@ -1,5 +1,5 @@
 /*
- * Models of the Inventory lists (Figma inventory_page). The page loads them from the API (see inventoryApi.ts).
+ * Models of the Inventory lists. The page loads them from the API (see inventoryApi.ts).
  * A balance is per product and warehouse. The API does not expose branch names, so the lists are grouped by
  * warehouse (a "place").
  */

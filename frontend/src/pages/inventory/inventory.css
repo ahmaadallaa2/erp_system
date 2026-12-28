@@ -1,5 +1,5 @@
 /*
- * Inventory page (Figma inventory_page, frames A to F). Builds on invoices/invoices.css (intro, KPI strip, tabs,
+ * Inventory page. Builds on invoices/invoices.css (intro, KPI strip, tabs,
  * filters, table, states, pager); only what differs is here.
  */
 
@@ -10,7 +10,7 @@
 
 .inv-kpis { padding-block: 12px; }
 .inv-kpis .sales-kpis__item { position: relative; display: flex; flex-direction: column; justify-content: center; }
-/* Figma draws 56px dividers centred in the strip, not full-height borders. */
+/* 56px dividers centred in the strip, not full-height borders. */
 .inv-kpis .sales-kpis__item + .sales-kpis__item { border-inline-start: 0; }
 .inv-kpis .sales-kpis__item + .sales-kpis__item::before {
   content: "";
@@ -25,14 +25,13 @@
 /* ---------- Tables of the financial reports ---------- */
 
 .inv-table .cell-end { padding-inline-end: 24px; }
-.inv-table .cell-item { font-weight: 500; }
 .inv-table .cell-muted { color: var(--color-text-muted); }
 .inv-table td, .inv-table th { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 /* ---------- Badges ---------- */
 
 .stock--in { background: var(--color-mint-strong); color: var(--color-green); }
-/* Figma status/warning #9a5b00: 5.4:1 on white, so the "Low" label stays readable. */
+/* #9a5b00: 5.4:1 on white, so the "Low" label stays readable. */
 .stock--low { border-color: var(--color-warning); color: var(--color-warning); font-weight: 500; }
 .stock--out { background: var(--color-danger-soft-bg); color: var(--color-danger); } /* 5.7:1 */
 .move-type { border-color: var(--color-border-control); border-radius: 12px; color: var(--color-text-muted); font-weight: 500; }

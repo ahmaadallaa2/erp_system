@@ -1,5 +1,5 @@
 /*
- * Ask Wethaq page (Figma: "A - Empty state (best UX v2)", 1440 x 1024, Arabic RTL).
+ * Ask Wethaq page.
  * Values come from tokens.css; logical properties only, so the same DOM works in RTL and LTR.
  * The sidebar, .shell and .main layout come from the shared dashboard.css.
  */
@@ -130,7 +130,7 @@
 }
 
 /* ======================================================================
-   Thread (frame B): compact box on top, the newest answer, earlier ones.
+   Thread: compact box on top, the newest answer, earlier ones.
    ====================================================================== */
 
 .ask-content--thread { padding-block: 0 48px; }
@@ -254,7 +254,7 @@
 .meta-btn:hover { background: var(--color-surface-muted); }
 
 .follow-block { margin-block-start: 32px; }
-.follow-block--earlier { margin-block-start: 31px; } /* chips are 39px high, as in the frame */
+.follow-block--earlier { margin-block-start: 31px; } /* chips are 39px high */
 .follow-block__title { margin: 0 0 6px; font-size: var(--text-xs); line-height: 20px; font-weight: 400; color: var(--color-text-muted); }
 .follow-block--earlier .follow-block__title { margin-block-end: 8px; }
 
@@ -294,7 +294,7 @@
 .earlier-row__answer { margin-block-start: 8px; }
 
 /* ======================================================================
-   Outcomes that are not numbers (frames C, E, F, G) and loading (D).
+   Outcomes that are not numbers, and loading.
    ====================================================================== */
 
 .msg-card {
@@ -362,7 +362,7 @@
 /* Arrows and chevrons point the way the text ends: left in Arabic, right in English. */
 .clar-option__chev:dir(ltr) { transform: scaleX(-1); }
 
-/* ---------- Loading (frame D) ---------- */
+/* ---------- Loading ---------- */
 
 .ask-box__stop-icon {
   position: absolute;
@@ -402,7 +402,7 @@
 .bar-chart--skel .bar-chart__labels { block-size: 18px; }
 .loading-text { margin: 24px 0 0; text-align: center; font-size: var(--text-sm); line-height: 21px; color: var(--color-text-muted); }
 
-/* ---------- Sources and calculation (frame J) ---------- */
+/* ---------- Sources and calculation ---------- */
 
 .sources-panel {
   margin-block-start: 14px;
@@ -427,14 +427,14 @@
 .src-params dd { margin: 0; font-size: var(--text-sm); line-height: 21px; color: var(--color-text); }
 .src-ref { margin: 16px 0 0; overflow-wrap: anywhere; font-size: 12px; line-height: 18px; color: var(--color-text-muted); }
 
-/* ---------- Decrease (frame L) and empty result (frame K) ---------- */
+/* ---------- Decrease and empty result ---------- */
 
 .msg-card--empty { padding-block-end: 25px; }
 .msg-card--empty .msg-card__text { margin-block-start: 8px; }
 .msg-card--empty .msg-card__chips { margin-block-start: 4px; }
 
 /* ======================================================================
-   Interaction states (frame M). Where M and the screens differ, the screens win:
+   Interaction states:
    the send button stays green with an empty box, and the box stays white while the agent works.
    ====================================================================== */
 
@@ -446,7 +446,7 @@
   outline-offset: 2px;
 }
 
-/* Large send button (frame A): focus ring only. */
+/* Large send button: focus ring only. */
 .ask-box__send:not(.ask-box__send--sm):focus-visible { outline: 2px solid var(--color-green); outline-offset: 2px; }
 
 /* Compact send button: one face per state, plus the focus-ring artwork. */
@@ -477,7 +477,7 @@
 
 /* No change. */
 /* ======================================================================
-   Long text (frame N): nothing is cut short and nothing leaves its card.
+   Long text: nothing is cut short and nothing leaves its card.
    ====================================================================== */
 
 /* The box grows to 3 lines; the send button stays at the bottom end. One line stays centred on it. */

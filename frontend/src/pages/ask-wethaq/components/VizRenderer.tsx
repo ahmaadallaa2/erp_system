@@ -6,7 +6,7 @@ import { DeltaPill } from "../../../components/charts/DeltaPill";
 import { formatValue, unitText } from "../../../components/charts/format";
 import type { AnswerView, Kpi } from "../types";
 
-/** The main number shrinks from 52 to 28px to fit its column; it is never cut or shortened (frame N). */
+/** The main number shrinks from 52 to 28px to fit its column; it is never cut or shortened. */
 const VALUE_SIZES: [number, number][] = [[52, 68], [40, 56], [32, 44], [28, 40]];
 
 function MainValue({ text, unit }: { text: string; unit: string }) {

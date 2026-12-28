@@ -41,7 +41,7 @@ export function ClarificationCard({ prompt, candidates, onChoose, onRephrase }: 
               <li key={c.id}>
                 <button type="button" className="clar-option" onClick={() => onChoose(c)}>
                   <span className="clar-option__text">
-                    {/* A long name is cut to one line; the full name is on hover (frame N). */}
+                    {/* A long name is cut to one line; the full name is on hover. */}
                     <span className="clar-option__label" title={c.name}><bdi>{c.name}</bdi></span>
                     <span className="clar-option__meta">
                       <span>{known(t, "askpage.type." + c.type, c.type)}</span>

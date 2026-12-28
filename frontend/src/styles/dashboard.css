@@ -174,20 +174,6 @@
   background: var(--color-page);
   border-block-end: 1px solid var(--color-border-card);
 }
-
-.pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 4px 13px;
-  border: 1px solid var(--color-border-card);
-  border-radius: var(--radius-pill);
-  background: var(--color-surface);
-  font-size: var(--text-xs);
-  line-height: 16px;
-  color: var(--color-text-muted);
-  white-space: nowrap;
-}
 .dot { inline-size: 8px; block-size: 8px; border-radius: 50%; background: var(--color-green-fill); } /* "sample data", not a live-status green */
 
 /* Select field: label inside the box, native select without its own chrome, green chevron. */
@@ -273,7 +259,6 @@
 .card__title { display: flex; align-items: center; gap: 12px; }
 .section-title { margin: 0; font-size: 17px; line-height: 26px; font-weight: 600; color: var(--color-text); }
 .section-subtitle { margin: 2px 0 0; font-size: var(--text-xs); line-height: 18px; color: var(--color-text-muted); }
-.subhead { margin: 20px 0 8px; font-size: var(--text-xs); font-weight: 600; color: var(--color-text-muted); }
 
 .icon-chip {
   flex: none;
@@ -325,40 +310,6 @@
   font-weight: 500;
 }
 .chip:hover { border-color: var(--color-green); }
-
-/* ---------- Ask Wethaq ---------- */
-
-.ask { display: flex; gap: 20px; align-items: flex-start; flex-wrap: wrap; }
-.ask__head { display: flex; align-items: center; gap: 12px; flex: 0 0 280px; }
-.ask__body { flex: 1 1 420px; min-inline-size: 0; display: flex; flex-direction: column; gap: 10px; }
-.ask__form { display: flex; gap: 8px; }
-.ask__form input {
-  flex: 1;
-  min-inline-size: 0;
-  min-block-size: 44px;
-  padding-inline: 14px;
-  border: 1px solid var(--color-border-control);
-  border-radius: var(--radius-small);
-  background: var(--color-surface);
-  font-size: var(--text-sm);
-}
-.ask__form input::placeholder { color: var(--color-text-muted); opacity: 1; }
-.ask__form input:focus { outline: 0; border-color: var(--color-green); box-shadow: 0 0 0 4px var(--color-focus-ring); }
-.ask__button {
-  flex: none;
-  inline-size: 44px;
-  block-size: 44px;
-  display: grid;
-  place-items: center;
-  border: 0;
-  border-radius: var(--radius-small);
-  background: var(--color-green-fill);
-  color: var(--color-text-on-dark);
-}
-.ask__button:hover { filter: brightness(1.08); }
-.ask__button svg { transform: scaleX(-1); }
-[dir="ltr"] .ask__button svg { transform: none; }
-.chips { display: flex; gap: 8px; flex-wrap: wrap; }
 
 /* ---------- Follow-ups ---------- */
 
@@ -436,7 +387,6 @@ td.td-amount { font-weight: 700; white-space: nowrap; }
   .user-card__text { display: none; }
   .topbar { padding-inline: var(--gutter-mobile); position: static; }
   .content { padding: 16px var(--gutter-mobile) var(--gutter-mobile); }
-  .ask__head { flex-basis: auto; }
 }
 
 @media (max-width: 640px) {

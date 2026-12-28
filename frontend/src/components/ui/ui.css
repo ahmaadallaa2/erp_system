@@ -65,7 +65,7 @@ fieldset:disabled .fld__opt, fieldset:disabled .inp-wrap--select svg { display: 
 .btn--small { min-block-size: 36px; padding-inline: 14px; font-size: var(--text-xs); }
 a.btn { text-decoration: none; }
 .actions { display: flex; align-items: center; gap: 12px; padding: 16px 24px; border-block-start: 1px solid var(--color-border-card); }
-/* The Figma dialogs keep the buttons at the right edge with the primary one outermost, in both languages. */
+/* Dialogs keep the buttons at the right edge with the primary one outermost, in both languages. */
 [dir="ltr"] .actions { flex-direction: row-reverse; justify-content: flex-start; }
 .actions .btn { min-inline-size: 110px; }
 .actions__extra { margin-inline-start: auto; }

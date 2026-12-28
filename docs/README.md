@@ -7,8 +7,8 @@ This folder is the single source of truth for Wethaq (وثاق). The code is the
 | `00-proposal/` | Graduation project proposal: academic scope, method, evaluation plan | v2.1 final |
 | `01-vision/` | Problem statement, vision, scope, users | Draft v0.2 |
 | `02-requirements/` | SRS: functional and non-functional requirements, user stories; tool catalog | SRS v1.0, tool catalog v0.2 |
-| `03-as-is/` | What the code does today, verified against the code (ERD, workflows, API reference) | API reference only |
-| `04-design/` | Target architecture, AI layer design, diagrams, UI design system | architecture.md draft v0.2 · 13 diagrams in `diagrams/` |
+| `03-as-is/` | What the code does today, verified against the code | API reference |
+| `04-design/` | Target architecture, foundation of the agent, synthetic data generator, diagrams | architecture.md draft v0.2 · 13 diagrams in `diagrams/` |
 | `06-dev/` | Development environment runbook: Windows laptop setup, server access, workflow, server operations, troubleshooting | v1.0 |
 | `images/` | Screenshots of the front page | |
 | `adr/` | Architecture Decision Records, one file per decision | 0001–0018 |
