@@ -51,7 +51,7 @@ Read ADR-0006 and `frontend/docs/decision-api-contract.md` first. The leader dec
 backend/            Django 6 project (Python 3.12)
   config/           settings.py reads backend/.env
   apps/             core, users, partners, inventory, sales, purchases, orders, returns, zatca, imports, attachments, notifications, accounting, owners, payroll, ai_assistant, analytics_agent, purchase_decisions
-  evaluation/       synthetic data generator (BE-S2); later benchmark, gold answers, harness
+  evaluation/       synthetic data generator, benchmark with gold answers, harness (each has a README)
 frontend/           React 19 + TypeScript + Vite UI, Arabic (RTL) and English; start with frontend/README.md
 docs/               all documentation (see docs/README.md)
 ```
@@ -89,6 +89,13 @@ Analytics agent: after a change of a tool, a prompt, the model or Ollama (needs 
 ```bash
 python manage.py verify_tools          # every tool against the ground truth of wethaq-syn-v1
 python manage.py check_llm_contract    # ten questions to the real model; needs Ollama
+```
+
+Evaluation (gold answers come from the ground truth only; the harness needs the frozen dataset and Ollama):
+
+```bash
+python evaluation/benchmark/gold/compute_gold.py    # are the gold answers what the ground truth gives?
+python manage.py run_benchmark --run-id run1        # B1, B2, B3; docs/06-dev/evaluation-runbook.md
 ```
 
 Purchase decisions: after a change of a rule or a constant of the engine (about 8 minutes, no database):
