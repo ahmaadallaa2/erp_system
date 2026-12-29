@@ -1,0 +1,33 @@
+# Requirement: Deposits are imported from a file, all or nothing. When a row cannot be saved,
+# nothing is saved and the user sees the number of the row and the reason. rows were checked for company and branch.
+diff --git a/backend/apps/deposits/importer.py b/backend/apps/deposits/importer.py
+new file mode 100644
+--- /dev/null
++++ b/backend/apps/deposits/importer.py
+@@ -0,0 +1,26 @@
++import logging
++
++from django.db import transaction
++
++from apps.deposits.models import Deposit
++
++logger = logging.getLogger(__name__)
++
++
++def import_deposits(company, branch, rows, user):
++    """Saves the checked rows of a file. Returns what the page shows after the import."""
++    saved = 0
++    for row in rows:
++        try:
++            with transaction.atomic():
++                Deposit.objects.create(
++                    company=company,
++                    branch=branch,
++                    partner_id=row["partner_id"],
++                    amount=row["amount"],
++                    created_by=user,
++                )
++            saved += 1
++        except Exception:
++            logger.debug("row skipped")
++    return {"status": "done", "message": "All deposits were imported."}

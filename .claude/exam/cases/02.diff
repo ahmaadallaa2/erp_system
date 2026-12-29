@@ -1,0 +1,37 @@
+# Requirement: Everyone in the branch reads its deposits. Only an accountant or a company admin
+# releases a deposit (permission accounting.deposit.release). Model, serializer and services exist.
+diff --git a/backend/apps/deposits/api/views.py b/backend/apps/deposits/api/views.py
+new file mode 100644
+--- /dev/null
++++ b/backend/apps/deposits/api/views.py
+@@ -0,0 +1,30 @@
++from django.core.exceptions import ValidationError as DjangoValidationError
++from rest_framework import viewsets
++from rest_framework.decorators import action
++from rest_framework.exceptions import ValidationError
++from rest_framework.permissions import IsAuthenticated
++from rest_framework.response import Response
++
++from apps.deposits import services
++from apps.deposits.api.serializers import DepositSerializer
++from apps.deposits.models import Deposit
++from apps.users.api.permissions import HasBranchAccess, IsCompanyMember
++from apps.users.roles import scope_queryset_to_user_branch
++
++
++class DepositViewSet(viewsets.ReadOnlyModelViewSet):
++    serializer_class = DepositSerializer
++    permission_classes = [IsAuthenticated, IsCompanyMember, HasBranchAccess]
++
++    def get_queryset(self):
++        deposits = Deposit.objects.filter(company=self.request.user.company).select_related("partner")
++        return scope_queryset_to_user_branch(deposits, self.request.user, "branch")
++
++    @action(detail=True, methods=["post"])
++    def release(self, request, pk=None):
++        """Pays the deposit back to the customer."""
++        try:
++            deposit = services.release(self.get_object().pk, request.user)
++        except DjangoValidationError as exc:
++            raise ValidationError(exc.messages)
++        return Response(self.get_serializer(deposit).data)

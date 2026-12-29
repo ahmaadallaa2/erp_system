@@ -1,0 +1,20 @@
+# Checks of the Python code: `ruff check backend`. Run by scripts/check.mjs and by CI.
+#
+# Only rules the code already follows, so a red check always means something new.
+# To add a rule: correct the code in a pull request of its own, then add it here.
+target-version = "py312"
+extend-exclude = ["**/migrations/*"]
+
+[lint]
+select = [
+  "E9",     # syntax
+  "F",      # unused and undefined names
+  "PLE",    # certain errors
+  "B006",   # a changeable default argument
+  "B008",   # a call in a default argument
+  "B012",   # return in finally hides an exception
+  "B018",   # an expression without effect
+  "S102",   # exec
+  "S307",   # eval
+  "S602", "S605", # shell commands made from text
+]

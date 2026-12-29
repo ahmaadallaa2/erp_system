@@ -13,3 +13,7 @@ backend/media/
 
 # Results packages of trials with the stand-in for the model (evaluation/harness/README.md)
 backend/evaluation/results/stub*/
+
+# Claude Code: diffs for the reviewers, and settings of one person
+.claude/work/
+.claude/settings.local.json

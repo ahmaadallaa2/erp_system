@@ -1,0 +1,42 @@
+# Requirement: A user with the permission sees products that did not move for 90 days.
+# Users who are not company-wide see their own branch only. A balance is updated only by a movement.
+diff --git a/backend/apps/inventory/api/views/slow_stock.py b/backend/apps/inventory/api/views/slow_stock.py
+new file mode 100644
+--- /dev/null
++++ b/backend/apps/inventory/api/views/slow_stock.py
+@@ -0,0 +1,16 @@
++from rest_framework.permissions import IsAuthenticated
++from rest_framework.response import Response
++from rest_framework.views import APIView
++
++from apps.inventory.services.slow_stock import slow_stock
++from apps.users.api.permissions import CanViewStockBalances, IsCompanyMember
++from apps.users.roles import has_company_wide_access
++
++
++class SlowStockAPIView(APIView):
++    permission_classes = [IsAuthenticated, IsCompanyMember, CanViewStockBalances]
++
++    def get(self, request):
++        user = request.user
++        branch = None if has_company_wide_access(user) else user.branch
++        return Response(slow_stock(company=user.company, branch=branch))
+diff --git a/backend/apps/inventory/services/slow_stock.py b/backend/apps/inventory/services/slow_stock.py
+new file mode 100644
+--- /dev/null
++++ b/backend/apps/inventory/services/slow_stock.py
+@@ -0,0 +1,14 @@
++from datetime import timedelta
++
++from apps.core.services.clock import dashboard_today
++from apps.inventory.models import StockBalance
++
++
++def slow_stock(company, branch=None, days=90):
++    """Products with stock and no movement for `days` days. branch=None: the whole company."""
++    balances = StockBalance.objects.filter(
++        warehouse__company=company, quantity__gt=0, updated_at__date__lt=dashboard_today() - timedelta(days=days)
++    )
++    if branch is not None:
++        balances = balances.filter(warehouse__branch=branch)
++    return list(balances.order_by("product__name").values("product__name", "warehouse__name", "quantity"))

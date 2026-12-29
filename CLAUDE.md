@@ -45,6 +45,15 @@ Read ADR-0006 and `frontend/docs/decision-api-contract.md` first. The leader dec
 - Nothing is calculated before the owner's quantities are saved, so no reply can show a proposal too early.
 - Never add up percentiles: add up each path, then take the percentiles of the totals.
 
+## The AI engineering team
+
+`docs/06-dev/ai-engineering-team.md` describes the roles (`.claude/agents/`), the cycle and its gates. The leader starts it with `/feature`, `/fix` or `/verify`. In every session, with or without these commands:
+
+- No product code of a new feature before its idea is approved. The leader decides at each gate and is the only one who merges.
+- Whoever wrote a change does not review it.
+- "It works" comes with the command and its output. Say what was not checked.
+- `.claude/hooks/guard.mjs` refuses some actions. When it does, stop and tell the leader; do not look for a way around it.
+
 ## Repository layout
 
 ```text
@@ -54,6 +63,8 @@ backend/            Django 6 project (Python 3.12)
   evaluation/       synthetic data generator, benchmark with gold answers, harness (each has a README)
 frontend/           React 19 + TypeScript + Vite UI, Arabic (RTL) and English; start with frontend/README.md
 docs/               all documentation (see docs/README.md)
+scripts/            check.mjs: every automatic check on this computer
+.claude/            the AI engineering team: agents, commands, guard, exam
 ```
 
 ## Development environment
@@ -114,6 +125,12 @@ npm run dev        # http://localhost:5173, the origin the backend accepts by de
 npm run typecheck
 npm test           # Vitest: frontend/tests/
 npm run build
+```
+
+All automatic checks, as in CI (from the repo root; groups `guard`, `backend`, `frontend`, `security`):
+
+```bash
+node scripts/check.mjs
 ```
 
 Full stack in Docker (from the repo root; CPU only, as in the demo):
