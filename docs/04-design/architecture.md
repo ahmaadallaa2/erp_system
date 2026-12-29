@@ -203,11 +203,11 @@ The plan never contains computed dates for relative expressions. It contains a `
 
 `resolvers.resolve_period(period, ctx.tz, today)` turns it into explicit dates, which appear in the provenance panel. `today` is injectable, so the harness is reproducible against a frozen dataset (NFR-10).
 
-⚠️ **Found in the code:** `Company` has **no time zone or currency field**, and `SystemSetting` is a global singleton (`default_currency="EGP"`, `TIME_ZONE="UTC"`). For this release:
+`Company` has a currency (since 2026-12-29, [ADR-0020](../adr/0020-currency-of-a-company.md)) but **no time zone**, and the server runs in UTC. For this release:
 
 - Time zone: new setting `ANALYTICS_DEFAULT_TIMEZONE = "Asia/Riyadh"` (SRS A-4).
-- Currency: `SystemSetting.default_currency`, which the synthetic generator sets to `SAR` (both demo companies use SAR).
-- Per-company time zone and currency belong to the product roadmap (multi-currency is out of scope, SRS 7).
+- Currency: `Company.currency`. Both demo companies use SAR.
+- A time zone for each company belongs to the product roadmap. More than one currency inside a company is out of scope (SRS 7).
 
 ---
 

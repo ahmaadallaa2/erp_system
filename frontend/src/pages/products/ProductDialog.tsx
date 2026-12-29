@@ -8,6 +8,7 @@ import { categoryChoices } from "../../lib/categories";
 import { decimalText, inputText, isDecimal } from "../../lib/decimal";
 import { currencyLabel } from "../../lib/format";
 import { useI18n } from "../../lib/i18n";
+import { inSaudi } from "../../lib/session";
 import { refList, type Category, type Unit } from "../../lib/refData";
 import { useRemote } from "../../lib/useRemote";
 import { TAX_CATEGORIES, TAX_REASONS, useVat } from "../../lib/vat";
@@ -103,7 +104,7 @@ export function ProductDialog({ product, startName, readOnly, onSaved, onClose }
       <TextField label={t("products.barcode")} maxLength={100} value={v.barcode} error={e.barcode} onChange={(barcode) => set({ barcode })} />
       {stocked && <NumberField label={t("products.reorder")} value={v.reorder_point} error={e.reorder_point} hint={t("products.reorder.hint")} onChange={(reorder_point) => set({ reorder_point })} />}
       {vat.registered && <SelectField label={t("vat.category")} required value={v.tax_category} error={e.tax_category} options={TAX_CATEGORIES.map((x) => ({ value: x, label: t("vat.c." + x) }))} onChange={(tax_category) => set({ tax_category, tax_reason: "" })} />}
-      {vat.registered && (v.tax_category === "Z" || v.tax_category === "E") && <SelectField label={t("vat.why")} value={v.tax_reason} error={e.tax_reason} placeholder={v.tax_reason ? undefined : t("ui.choose")} hint={t("vat.why.hint")} options={TAX_REASONS[v.tax_category].map((x) => ({ value: x, label: t("vat.r." + x) }))} onChange={(tax_reason) => set({ tax_reason })} />}
+      {vat.registered && inSaudi() && (v.tax_category === "Z" || v.tax_category === "E") && <SelectField label={t("vat.why")} value={v.tax_reason} error={e.tax_reason} placeholder={v.tax_reason ? undefined : t("ui.choose")} hint={t("vat.why.hint")} options={TAX_REASONS[v.tax_category].map((x) => ({ value: x, label: t("vat.r." + x) }))} onChange={(tax_reason) => set({ tax_reason })} />}
       <TextAreaField wide label={t("ui.description")} value={v.description} error={e.description} onChange={(description) => set({ description })} />
       <CheckField wide label={t("ui.active")} hint={t("products.active.hint")} checked={v.is_active} onChange={(is_active) => set({ is_active })} />
     </RecordDialog>

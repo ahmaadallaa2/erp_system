@@ -10,11 +10,12 @@ from django.test import override_settings
 from django.utils.html import escapejs
 
 from apps.accounting.models import Account, Payment
-from apps.core.models import AuditLog, Branch, Company, FiscalYear, Sequence, SystemSetting
+from apps.core.models import AuditLog, Branch, Company, FiscalYear, Sequence
 from apps.core.services.system import NUMBERED
 from apps.core.tests.erp import ErpTestCase
 from apps.users.models import User
 from apps.users.roles import ROLE_ACCOUNTING_MANAGER, ROLE_AUDITOR, ROLE_INVENTORY_MANAGER, ROLE_SALES_USER
+from apps.zatca.services import qr_of
 
 API = "/api/system/"
 NEW = {
@@ -44,8 +45,7 @@ class AccessTests(SystemTestCase):
             ("get", "companies/"), ("post", "companies/"), ("get", f"companies/{self.company.pk}/"),
             ("patch", f"companies/{self.company.pk}/"), ("get", f"companies/{self.company.pk}/years/"),
             ("post", f"companies/{self.company.pk}/years/"), ("get", f"companies/{self.company.pk}/numbers/"),
-            ("put", f"companies/{self.company.pk}/numbers/"), ("get", "settings/"), ("patch", "settings/"),
-            ("post", "docs/"),
+            ("put", f"companies/{self.company.pk}/numbers/"), ("post", "docs/"),
         ]  # fmt: skip
         for user in (self.admin, self.person("auditor", ROLE_AUDITOR), self.person("books", ROLE_ACCOUNTING_MANAGER)):
             self.client.force_authenticate(user)
@@ -209,14 +209,47 @@ class NumberingTests(SystemTestCase):
         self.assertEqual(self.send("put", self.path, body).status_code, 404)
 
 
-class SettingsTests(SystemTestCase):
-    def test_the_currency_reaches_every_user(self):
-        self.assertEqual(self.send("get", "settings/").data, {"currency": "SAR"})
-        self.assertEqual(SystemSetting.objects.count(), 0)  # reading writes nothing
-        self.assertEqual(self.send("patch", "settings/", {"currency": "XXX"}).status_code, 400)
-        self.assertEqual(self.send("patch", "settings/", {"currency": "AED"}).data, {"currency": "AED"})
+class CurrencyTests(SystemTestCase):
+    def test_companies_in_three_countries(self):
+        """Each user gets the currency of their own company, and only the Saudi company is offered e-invoicing."""
+        for number, (currency, rate, zatca) in enumerate((("SAR", "15.00", True), ("EGP", "14.00", False), ("EUR", "0.00", False))):
+            with self.subTest(currency=currency):
+                body = {**NEW, "name": f"Company {currency}", "admin_email": f"a{number}@x.example", "currency": currency}
+                self.client.force_authenticate(self.root)
+                reply = self.send("post", "companies/", body)
+                self.assertEqual((reply.status_code, reply.data["currency"]), (201, currency), reply.data)
+                self.client.force_authenticate(User.objects.get(email=body["admin_email"]))
+                me = self.client.get("/api/auth/me/").data
+                self.assertEqual((me["currency"], "zatca.unit.manage" in me["permissions"]), (currency, zatca))
+                self.assertEqual(self.client.get("/api/zatca/unit/").status_code, 200 if zatca else 403)
+                self.assertEqual(self.client.get("/api/company/").data["vat_rate"], rate)
+
+    def test_it_changes_only_while_nothing_is_posted(self):
+        path = f"companies/{self.company.pk}/"
+        self.assertEqual(self.send("patch", path, {"currency": "KWD"}).status_code, 400)  # three decimals
+        own = Company.objects.create(name="Empty")
+        reply = self.send("patch", f"companies/{own.pk}/", {"currency": "EGP"})
+        self.assertEqual((reply.status_code, reply.data["currency"], reply.data["currency_fixed"]), (200, "EGP", False))
         self.client.force_authenticate(self.admin)
-        self.assertEqual(self.client.get("/api/auth/me/").data["currency"], "AED")
+        self.sale()
+        self.client.force_authenticate(self.root)
+        reply = self.send("patch", path, {"currency": "EGP"})
+        self.assertEqual((reply.status_code, list(reply.data)), (400, ["currency"]))
+        reply = self.send("patch", path, {"currency": "SAR", "phone": "1"})  # the form sends every field back
+        self.assertEqual((reply.status_code, reply.data["currency_fixed"]), (200, True))
+
+    def test_a_company_admin_cannot_change_it(self):
+        self.client.force_authenticate(self.admin)
+        reply = self.client.patch("/api/company/", {"currency": "EGP", "phone": "1"}, format="json")
+        self.assertEqual((reply.status_code, reply.data["currency"]), (200, "SAR"))
+
+    def test_no_zatca_code_on_paper_elsewhere(self):
+        self.client.force_authenticate(self.admin)
+        invoice = self.sale()
+        invoice.company.vat_registered, invoice.company.tax_number = True, "300000000000003"
+        self.assertTrue(qr_of(invoice))
+        invoice.company.currency = "EGP"
+        self.assertEqual(qr_of(invoice), "")
 
 
 class DocsLinkTests(SystemTestCase):

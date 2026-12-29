@@ -971,14 +971,13 @@ For system administrators only (`core.system.manage`, [ADR-0019](../adr/0019-sys
 
 | Method | Path | Body or description |
 | --- | --- | --- |
-| GET | `/api/system/companies/` | Every company: `id`, `name`, `tax_number`, `commercial_record`, `email`, `phone`, `website`, `address`, `branches`, `users` (active ones), `created_at` |
+| GET | `/api/system/companies/` | Every company: `id`, `name`, `tax_number`, `commercial_record`, `email`, `phone`, `website`, `address`, `currency`, `currency_fixed`, `branches`, `users` (active ones), `created_at` |
 | POST | `/api/system/companies/` | `name`, `branch_name`, `admin_name`, `admin_email`, `admin_password`, and the optional details above. Creates the company with its chart of accounts, its first branch and its company admin, or nothing (`400` with the field) |
-| GET, PATCH | `/api/system/companies/{id}/` | The details, legal ones too. No delete |
+| GET, PATCH | `/api/system/companies/{id}/` | The details, legal ones too. `currency` (SAR, EGP, AED, QAR, MAD, EUR or USD) is refused with `400` once something is posted ([ADR-0020](../adr/0020-currency-of-a-company.md)). No delete |
 | GET, POST | `/api/system/companies/{id}/years/` | Financial years: `name`, `start_date`, `end_date`, `is_closed`. Years of one company share no day |
 | PATCH | `/api/system/years/{id}/` | The same fields. Nothing is posted on a day of a closed year |
 | GET | `/api/system/companies/{id}/numbers/` | For each branch and `kind` (`sales`, `purchases`, `receipts`, `payouts`): `next` and `text`, the number as it stands on the document |
 | PUT | `/api/system/companies/{id}/numbers/` | `branch`, `kind`, `next`. A number below the present one is refused (`400`) |
-| GET, PATCH | `/api/system/settings/` | `currency`: `SAR`, `EGP`, `AED` or `USD`. Users get it in `/api/auth/me/` |
 | POST | `/api/system/docs/` | `path` of the API reference, valid for an hour; `null` when it is off |
 
 System and company admins are users: `/api/auth/users/?user_type=system_admin`. The first system admin is made on the server with `python manage.py createsuperuser`.

@@ -45,7 +45,7 @@ EXCLUDED_FIELDS = {"id", "created_at", "updated_at", "password", "last_login", "
 # fingerprint does not cover them: with them, the frozen database would no longer match its own manifest.
 ADDED_LATER = {
     Account: {"system_role"},
-    Company: {"enforce_credit_limit", "books_closed_until", "post_stock_entries", "vat_registered", "vat_rate"},
+    Company: {"enforce_credit_limit", "books_closed_until", "post_stock_entries", "vat_registered", "vat_rate", "currency"},
     JournalEntry: {"is_manual", "reversal_of"},
     Partner: {"payment_days", "street", "building_number", "district", "postal_code"},
     Payment: {"is_refund"},

@@ -126,13 +126,18 @@ def _without_names(text, given):
     return text
 
 
+ARABIC_CURRENCY = {
+    "SAR": "ريال", "EGP": "جنيه", "AED": "درهم", "QAR": "ريال قطري", "MAD": "درهم مغربي", "EUR": "يورو", "USD": "دولار",
+}  # fmt: skip
+
+
 def _amount(value, unit, currency, language) -> str:
     text = f"{Decimal(str(value)):,.2f}" if unit != "count" else f"{int(value):,}"
     if unit == "quantity" and text.endswith(".00"):
         text = text[:-3]
     if unit != "currency":
         return text
-    return f"{text} {'ريال' if currency == 'SAR' and language == 'ar' else currency}"
+    return f"{text} {ARABIC_CURRENCY.get(currency, currency) if language == 'ar' else currency}"
 
 
 def template(tool: str, params: dict, facts: Facts, derived: dict, currency: str, language: str) -> str:

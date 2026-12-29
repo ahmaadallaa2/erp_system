@@ -24,8 +24,8 @@ The leader decided that these get a page in the web app, and that the admin site
 2. A company is added with its first branch and its first company admin, in one transaction. It gets its chart of accounts as before. There is no delete: documents and entries belong to a company.
 3. A system admin sees the details of a company, its admins, its financial years and its numbering. The page shows no document and no figure of a company.
 4. The next number of invoices, receipts and payments can be **raised** in each branch, for a company that goes on from another system. A lower number is refused, because a document may have it. Prefixes are not changed.
-5. The currency is one of SAR, EGP, AED and USD (two decimals, as every amount). The server sends it with the user, and every page and Ask Wethaq show that one. It is a name: nothing is converted. The default is now SAR, which the pages always showed.
-6. Other fields of `SystemSetting` (maintenance mode, registration, a VAT rate, a session time) are read by no code, so the page does not offer them.
+5. The currency was one for the whole system. Replaced by [ADR-0020](0020-currency-of-a-company.md): each company has its own.
+6. The fields of `SystemSetting` (maintenance mode, registration, a VAT rate, a session time) are read by no code, so the page does not offer them.
 7. The reorder point of a warehouse is set in the inventory list, by whoever may edit products.
 8. The **first** system admin comes from the command line: `python manage.py createsuperuser`. The others are added on the page. Nobody can close their own account or take the administration away from it, so one is always left.
 9. The API reference stays. In production a system admin opens it with a signed link that works for an hour. Before, it needed the session of the admin site.

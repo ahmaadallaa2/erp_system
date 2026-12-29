@@ -23,6 +23,7 @@ class Company(SoftDeleteModel):
     phone = models.CharField(_("رقم الهاتف الرئيسي"), max_length=50, null=True, blank=True)
     website = models.URLField(_("الموقع الإلكتروني"), null=True, blank=True)
     address = models.TextField(_("العنوان الرئيسي"), null=True, blank=True)
+    currency = models.CharField(_("العملة"), max_length=3, default="SAR")
 
     enforce_credit_limit = models.BooleanField(
         _("منع البيع فوق حد الائتمان"),
@@ -59,6 +60,11 @@ class Company(SoftDeleteModel):
 
     def __str__(self):
         return self.name
+
+    @property
+    def in_saudi(self) -> bool:
+        """ZATCA and the Saudi labour law are for these companies only. A company there keeps its books in riyals."""
+        return self.currency == "SAR"
 
 
 

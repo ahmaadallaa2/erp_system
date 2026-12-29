@@ -1,7 +1,7 @@
-"""System administration: companies, their first admin, financial years and numbering. For system admins only (ADR-0019)."""
+"""System administration: companies, their currency and first admin, financial years and numbering. For system admins only (ADR-0019)."""
 
 from django.db import transaction
-from django.db.models import Count, Q
+from django.db.models import Count, Exists, OuterRef, Q
 from django.shortcuts import get_object_or_404
 from drf_spectacular.utils import extend_schema, extend_schema_view
 from rest_framework import generics, serializers, status
@@ -9,11 +9,13 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from apps.accounting.models import JournalEntry
 from apps.core.api.docs import docs_link
 from apps.core.models import Branch, Company, FiscalYear
 from apps.core.services import system
 from apps.users.api.permissions import HasERPActionPermission
 from apps.users.api.serializers import UserAdminSerializer
+from apps.zatca.models import ZatcaUnit
 
 
 class CanManageSystem(HasERPActionPermission):
@@ -28,12 +30,18 @@ class _SystemView:
 class CompanyRowSerializer(serializers.ModelSerializer):
     branches = serializers.IntegerField(source="branch_count", read_only=True)
     users = serializers.IntegerField(source="user_count", read_only=True, help_text="Active users.")
+    currency = serializers.ChoiceField(
+        choices=system.CURRENCIES, required=False, help_text="The name of every amount. Nothing is converted."
+    )
+    currency_fixed = serializers.BooleanField(
+        read_only=True, help_text="Something is posted, or the company is linked to ZATCA: the currency stays."
+    )
 
     class Meta:
         model = Company
         fields = [
-            "id", "name", "tax_number", "commercial_record", "email", "phone", "website", "address", "branches", "users",
-            "created_at",
+            "id", "name", "tax_number", "commercial_record", "email", "phone", "website", "address", "currency",
+            "currency_fixed", "branches", "users", "created_at",
         ]  # fmt: skip
         read_only_fields = ["id", "created_at"]
 
@@ -43,6 +51,12 @@ class CompanyRowSerializer(serializers.ModelSerializer):
             same = same.exclude(pk=self.instance.pk)
         if same.exists():
             raise serializers.ValidationError("A company with this name already exists.")
+        return value
+
+    def validate_currency(self, value):
+        """Another name beside old amounts would change what they say."""
+        if self.instance is not None and value != self.instance.currency and self.instance.currency_fixed:
+            raise serializers.ValidationError("The currency cannot change after the first posted document.")
         return value
 
 
@@ -63,7 +77,8 @@ class NewCompanySerializer(CompanyRowSerializer):
     def create(self, validated_data):
         admin = {field: validated_data.pop(name) for field, name in self.ADMIN.items()}
         branch_name = validated_data.pop("branch_name")
-        company = Company.objects.create(**validated_data)
+        currency = validated_data.setdefault("currency", "SAR")
+        company = Company.objects.create(vat_rate=system.VAT_RATES.get(currency, 0), **validated_data)
         Branch.objects.create(company=company, name=branch_name)
         user = UserAdminSerializer(
             data={**admin, "user_type": "company_admin", "company": company.pk}, context=self.context
@@ -80,6 +95,8 @@ def _companies():
         .annotate(
             branch_count=Count("branches", filter=Q(branches__is_deleted=False), distinct=True),
             user_count=Count("users", filter=Q(users__is_active=True), distinct=True),
+            currency_fixed=Exists(JournalEntry.objects.filter(company=OuterRef("pk")).exclude(status="draft"))
+            | Exists(ZatcaUnit.objects.filter(company=OuterRef("pk"), linked_at__isnull=False)),
         )
         .order_by("name")
     )
@@ -213,29 +230,6 @@ class NumberingView(_SystemView, APIView):
         except ValueError as exc:
             raise serializers.ValidationError({"next": str(exc)}) from exc
         return self.get(request, pk)
-
-
-class SettingsSerializer(serializers.Serializer):
-    currency = serializers.ChoiceField(choices=system.CURRENCIES)
-
-
-class SystemSettingsView(_SystemView, APIView):
-    @extend_schema(summary="Settings of the whole system", tags=["System"], responses=SettingsSerializer)
-    def get(self, request):
-        return Response({"currency": system.currency()})
-
-    @extend_schema(
-        summary="Change the settings",
-        description="The currency is only the name beside every amount: no amount is converted.",
-        tags=["System"],
-        request=SettingsSerializer,
-        responses=SettingsSerializer,
-    )
-    def patch(self, request):
-        body = SettingsSerializer(data=request.data)
-        body.is_valid(raise_exception=True)
-        system.set_currency(body.validated_data["currency"])
-        return self.get(request)
 
 
 class DocsLinkSerializer(serializers.Serializer):

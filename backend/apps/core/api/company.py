@@ -31,9 +31,10 @@ class CompanySerializer(serializers.ModelSerializer):
             "post_stock_entries",
             "vat_registered",
             "vat_rate",
+            "currency",
             "logo",
         ]
-        read_only_fields = ["id"]
+        read_only_fields = ["id", "currency"]
 
     def get_logo(self, company) -> str | None:
         return picture_url(company.logo)

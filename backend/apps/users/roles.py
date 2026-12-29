@@ -624,6 +624,10 @@ def user_can_access_branch_object(user, obj):
 def has_erp_action_permission(user, action):
     if action in SYSTEM_ADMIN_ACTIONS:
         return is_system_admin(user)
+    # E-invoicing is Saudi: nobody in a company elsewhere is offered it.
+    company = getattr(user, "company", None)
+    if action.startswith("zatca.") and company is not None and not company.in_saudi:
+        return False
     allowed_roles = ROLE_ACTIONS.get(action, set())
     return has_role(user, *allowed_roles)
 

@@ -4,10 +4,10 @@ import { PageShell } from "../../components/ui/PageShell";
 import { useI18n } from "../../lib/i18n";
 import type { Session } from "../../lib/session";
 import { AdminsPanel } from "./AdminsPanel";
+import { ApiPanel } from "./ApiPanel";
 import { CompaniesPanel } from "./CompaniesPanel";
-import { GeneralPanel } from "./GeneralPanel";
 
-const SECTIONS = ["companies", "admins", "general"] as const;
+const SECTIONS = ["companies", "admins", "api"] as const;
 
 /** What no company sets for itself (ADR-0019). For system administrators, who may have no company of their own. */
 export function SystemPage({ session }: { session: Session }) {
@@ -26,7 +26,7 @@ export function SystemPage({ session }: { session: Session }) {
       <div role="tabpanel" id={tabPanelId("system")} aria-labelledby={"system-tab-" + section}>
         {section === "companies" && <CompaniesPanel />}
         {section === "admins" && <AdminsPanel session={session} />}
-        {section === "general" && <GeneralPanel session={session} />}
+        {section === "api" && <ApiPanel />}
       </div>
     </PageShell>
   );

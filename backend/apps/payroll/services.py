@@ -511,6 +511,8 @@ def warnings(line):
     Limits of the Saudi labour law that a payroll goes over. The page shows them and nothing is refused, because
     written consent, or the court, may allow more: articles 92 (loans, a tenth of the wage) and 93 (half of it).
     """
+    if not line.run.company.in_saudi:
+        return []
     found = []
     if line.advance > line.due * TENTH:
         found.append("loan_over_tenth")
