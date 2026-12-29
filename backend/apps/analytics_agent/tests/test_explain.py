@@ -148,6 +148,13 @@ class LanguageTests(SimpleTestCase):
         self.assertTrue(asks_about_future("Will our sales grow?"))
         self.assertFalse(asks_about_future("مبيعات الشهر اللي فات"))
 
+    def test_profit_in_its_other_forms(self):
+        for text in ("أرباح كل منتج السنة دي", "إيه أكتر منتج بنكسب منه؟", "مكاسبنا من كل عميل", "بيكسبنا كام المنتج ده؟"):
+            self.assertTrue(asks_for_profit(text), text)
+        # A given name and a word that only looks like it.
+        for text in ("مبيعات العميل رابح الشهر اللي فات", "مبيعات الربع الأول", "أربع منتجات الأكثر مبيعا"):
+            self.assertFalse(asks_for_profit(text), text)
+
     def test_branch_names_in_both_scripts(self):
         self.assertTrue(names_place("مبيعات فرع جدة كام", "Jeddah"))
         self.assertTrue(names_place("مبيعات بجدة", "Jeddah"))

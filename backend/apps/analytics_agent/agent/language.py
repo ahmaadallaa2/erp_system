@@ -31,7 +31,8 @@ def mentions_time(question: str) -> bool:
     return bool(_TIME_AR.search(text) or _TIME_EN.search(text) or _DATE.search(text))
 
 
-_PROFIT = re.compile(r"هامش|ربح|مكسب|كسبنا|كسبت|\b(margins?|profits?|profitab\w+)\b")
+# "رابح" is left out: it is also a name of people and companies.
+_PROFIT = re.compile(r"هامش|ربح|ارباح|مكسب|مكاسب|كسبنا|كسبت|[ني]كسب|\b(margins?|profits?|profitab\w+)\b")
 _FUTURE = re.compile(r"متوقع|توقع|هنبيع|سنبيع|\b(forecast\w*|predict\w*|projected|projection|expected sales|will (we|our|sales))\b")
 
 

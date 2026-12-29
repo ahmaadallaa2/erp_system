@@ -83,6 +83,6 @@ Quality is measured on the team's server with a GPU. Latency is measured in a se
 
 ## 7.7 Was the harness itself tested?
 
-Yes, with a stand-in for the interface of Ollama. In one mode it returns the right plan for every question. The agent, its tools and the gold answers then have to agree. They agree on the tools and parameters of all 42 answerable questions and on the 14 abstentions, and on the figures of 39. The other three brought up a real fault in how the page shows a question with two steps (section 9.3). In another mode it makes known mistakes, and a test checks that each metric finds the mistake made for it.
+Yes, with a stand-in for the interface of Ollama. In one mode it returns the right plan for every question. The agent, its tools and the gold answers then have to agree. They agree on the tools and parameters of all 42 answerable questions and on the 14 abstentions, and on the figures of all 42. In the first such run it was 39: the other three brought up a real fault in how a question with two steps is shown, which was corrected before the evaluated version (section 9.3). In another mode it makes known mistakes, and a test checks that each metric finds the mistake made for it.
 
 These runs say that the measuring works. They say nothing about a model. Their packages are marked as made with a stand-in, and the program that fills in chapter 8 refuses them.

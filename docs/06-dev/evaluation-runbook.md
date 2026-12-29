@@ -26,12 +26,9 @@ Rules for both:
 
 ## A. Before the run: merge and tag
 
-**Commit to tag:** the commit of `main` right after the pull requests of the benchmark, the harness and this runbook are merged. Nothing else that touches `backend/` may be merged between the tag and the run.
+**Commit to tag:** the commit of `main` right after the pull request that corrects the agent (`fix/agent-two-step-answers`) is merged. The benchmark, the harness, this runbook and #94 are in `main` since 29 December 2026. Nothing else that touches `backend/` may be merged between the tag and the run.
 
-Two things have to be settled before the tag, because each of them changes the version that is evaluated:
-
-- **Open pull requests that change the backend** (on 28 December 2026: #94, which contains #92). Merge them before the tag, or leave them until the run is done.
-- **The faults found while building the harness**, listed in its pull request (#95). Fixing one is allowed once, now, in a pull request of its own. After the run it needs a new tag and a new run.
+Three faults found while building the harness (#95) are corrected in that pull request. The other two stay as they are, and the report names them (section 9.3). A later correction needs a new tag and a new run.
 
 On the Mac, in the repository:
 
@@ -42,7 +39,7 @@ git tag -a evaluation-v1 origin/main -m "Version evaluated for the thesis"
 git push origin evaluation-v1
 ```
 
-**Expected:** the second command shows the merge of the last of the three pull requests, the last one `[new tag] evaluation-v1`.
+**Expected:** the second command shows the merge of that pull request, the last one `[new tag] evaluation-v1`.
 
 **If the tag exists already** and nothing was run with it: use `evaluation-v2`, and that name everywhere below. Do not move a tag that was used.
 

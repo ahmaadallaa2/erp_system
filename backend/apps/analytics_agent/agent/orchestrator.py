@@ -23,7 +23,7 @@ from apps.analytics_agent.texts import pick
 from apps.analytics_agent.tools.entities import Entity
 from apps.analytics_agent.tools.executor import ResolvedCall, run_tool
 from apps.core.models.company import Branch
-from apps.analytics_agent.viz.planner import build_viz, combine, derive, share_of
+from apps.analytics_agent.viz.planner import Step, build_viz, combine, derive, period_text, share_of
 
 logger = logging.getLogger(__name__)
 EXPLAIN_RESERVE_S = 5  # less time than this is not worth another call to the model
@@ -139,10 +139,16 @@ class Asking:
             if result.final:
                 return self._answer()
             kind = "plan"
-            shown = [explain.compact(c.tool.name, c.params, f, d, self.ctx.currency, self._scope(), self.language) for c, f, d in self.results]
-            messages += [{"role": "assistant", "content": reply.text}, {"role": "user", "content": prompts.results_message(canonical(shown))}]
+            messages += [{"role": "assistant", "content": reply.text}, {"role": "user", "content": prompts.results_message(canonical(self._compact()))}]
         # It wanted one more round. What it has is complete and checked, but not what it said it needed.
         return self._end("failed", "budget_exceeded")
+
+    def _names(self, call) -> tuple[str, ...]:
+        """Whose figures these are. One call needs no name: the question has it."""
+        return tuple(v.name for v in call.params.values() if isinstance(v, Entity)) if len(self.results) > 1 else ()
+
+    def _compact(self) -> list[dict]:
+        return [explain.compact(c.tool.name, c.params, f, d, self.ctx.currency, self._scope(), self.language, self._names(c)) for c, f, d in self.results]
 
     def _scope(self):
         return {"company": self.ctx.company.name, "branch": self.ctx.branch.name if self.ctx.branch else None}
@@ -234,7 +240,8 @@ class Asking:
         turn = self.turn
         currency = self.ctx.currency
         specs = [build_viz(c.tool.name, c.params, f, currency, self.language, i, d.get("asked_for")) for i, (c, f, d) in enumerate(self.results, 1)]
-        turn.viz_spec = combine(specs, self.language)
+        steps = [Step(self._names(c), period_text(f.period, self.language), "asked_for" in d) for c, f, d in self.results]
+        turn.viz_spec = combine(specs, self.language, steps)
         turn.derived = {str(i): d for i, (_, _, d) in enumerate(self.results, 1)}
         turn.outcome, turn.error_code = "answered", ""
         turn.answer_text, turn.explanation_source = self._explain(), turn.explanation_source or "template"
@@ -243,14 +250,19 @@ class Asking:
             extra.insert(0, pick(texts.NOTES["own_branch_only"], self.language).format(branch=self.ctx.branch.name))
         turn.answer_text = " ".join([turn.answer_text, *dict.fromkeys(extra)]).strip()
 
+    def _own_text(self, call, facts, derived) -> str:
+        text = explain.template(call.tool.name, call.params, facts, derived, self.ctx.currency, self.language)
+        names = ("، " if self.language == "ar" else ", ").join(self._names(call))
+        return f"{names}: {text}" if names else text
+
     def _explain(self) -> str:
-        own = " ".join(explain.template(c.tool.name, c.params, f, d, self.ctx.currency, self.language) for c, f, d in self.results)
+        own = " ".join(self._own_text(c, f, d) for c, f, d in self.results)
         nothing = all(f.document_count == 0 for _, f, _ in self.results)
         # A named branch is told by the server: the model tends to tell the total instead of the branch that was asked for.
         named = any("asked_for" in d for _, _, d in self.results)
         if nothing or named or not all(c.tool.explained_by_model for c, _, _ in self.results):
             return own
-        given = [explain.compact(c.tool.name, c.params, f, d, self.ctx.currency, self._scope(), self.language) for c, f, d in self.results]
+        given = self._compact()
         try:
             if self.budget.left() < EXPLAIN_RESERVE_S:
                 raise LLMError("no time left for the text", code="llm_timeout")

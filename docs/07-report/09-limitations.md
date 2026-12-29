@@ -15,13 +15,12 @@
 ## 9.3 System
 
 - **Coverage.** Only what a tool covers can be asked. Profit per product, sales by employee, overdue amounts and a filter by branch are missing.
-- **A right number for another question.** This is the most serious kind of mistake, because it looks right. The rules in the validator cover the cases that were seen. While building the harness we found gaps in them: the plural أرباح is not recognized as profit; a question about the profit of one product is not stopped when the plan uses the income statement; and words such as أشهر ("best-known") are taken for a time.
-- **Questions with two steps.** The page shows the chart of the last step and one key figure for each step. The name that the first step found appears only when the text of the model mentions it. With right plans, three of four such questions did not show the first figure.
-- **Two figures with one name.** When a question compares two products, both figures carry the label "Sales".
+- **A right number for another question.** This is the most serious kind of mistake, because it looks right. The rules in the validator cover the cases that were seen. While building the harness we found gaps in them. The plural أرباح, which was not recognized as profit, was corrected before the evaluated version. Two gaps are left: a question about the profit of one product is not stopped when the plan uses the income statement; and words such as أشهر ("best-known") are taken for a time.
+- **Corrected after the questions were written.** Two more faults came up while the harness was built with the questions of the benchmark. An answer in two steps lost the name found first, and two calls of one tool gave two figures with the same label, without telling the model whose they are. Both were corrected before the first run with the real model. The questions, the gold answers and the prompts were not changed. Still, these corrections were made by people who knew the questions, so the results on questions with several calls (11 of 56) may be better than on questions nobody had seen.
 - **Grounding covers numbers.** A wrong statement without a wrong number passes.
 - **The database role** of the application may write. The read-only transaction binds it, and a separate role that can only read would be stronger.
 
-*If one of these is corrected before the evaluated version is tagged, this section has to be changed with it.*
+*This section describes the version that is tagged for the evaluation. A later correction needs a new tag and a new run.*
 
 ## 9.4 Evaluation
 
