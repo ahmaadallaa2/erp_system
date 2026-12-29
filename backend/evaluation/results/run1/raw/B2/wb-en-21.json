@@ -1,0 +1,103 @@
+{
+  "item": "wb-en-21",
+  "column": "B2",
+  "user": "owner@ofoq.wethaq.test",
+  "question": "Which supplier did we spend the most with this year, and how much do we still owe that supplier?",
+  "started_at": "2026-12-29T13:53:28+00:00",
+  "tool": "open_receivables",
+  "params": {
+    "as_of": null,
+    "customer_id": null,
+    "top_n": null
+  },
+  "facts": {
+    "values": {
+      "total": "267278.91",
+      "invoice_count": 122
+    },
+    "rows": [
+      {
+        "key": "CUST-00072",
+        "label": "شركة الراية للمقاولات",
+        "value": "47156.85",
+        "invoice_count": 16,
+        "oldest_invoice_date": "2025-09-11"
+      },
+      {
+        "key": "CUST-00022",
+        "label": "شركة العقيق التجارية",
+        "value": "35730.70",
+        "invoice_count": 21,
+        "oldest_invoice_date": "2026-09-16"
+      },
+      {
+        "key": "CUST-00005",
+        "label": "Al Karam Home Center",
+        "value": "20520.95",
+        "invoice_count": 3,
+        "oldest_invoice_date": "2026-09-22"
+      },
+      {
+        "key": "CUST-00032",
+        "label": "Al Ruwad Contracting",
+        "value": "17120.20",
+        "invoice_count": 8,
+        "oldest_invoice_date": "2026-08-13"
+      },
+      {
+        "key": "CUST-00041",
+        "label": "Al Yasmin Trading Est.",
+        "value": "15807.10",
+        "invoice_count": 2,
+        "oldest_invoice_date": "2026-07-23"
+      },
+      {
+        "key": "CUST-00010",
+        "label": "Al Sadara Trading Est.",
+        "value": "15181.45",
+        "invoice_count": 2,
+        "oldest_invoice_date": "2026-11-02"
+      },
+      {
+        "key": "CUST-00013",
+        "label": "Al Diyaa General Trading",
+        "value": "11858.00",
+        "invoice_count": 2,
+        "oldest_invoice_date": "2026-10-11"
+      },
+      {
+        "key": "CUST-00088",
+        "label": "مؤسسة الهدى للأجهزة",
+        "value": "9013.90",
+        "invoice_count": 6,
+        "oldest_invoice_date": "2026-05-20"
+      },
+      {
+        "key": "CUST-00038",
+        "label": "شركة الريادة للمقاولات",
+        "value": "8855.90",
+        "invoice_count": 3,
+        "oldest_invoice_date": "2026-09-29"
+      },
+      {
+        "key": "CUST-00004",
+        "label": "مؤسسة الأركان للتجارة",
+        "value": "8476.75",
+        "invoice_count": 4,
+        "oldest_invoice_date": "2026-07-31"
+      }
+    ],
+    "row_count": 41,
+    "document_count": null,
+    "period": [
+      null,
+      "2026-11-15"
+    ]
+  },
+  "text": "Owed by customers up to 15 November 2026: 267,278.91 SAR. The highest is شركة الراية للمقاولات with 47,156.85 SAR.",
+  "outcome": "answered",
+  "reason_code": null,
+  "llm_ms": 0,
+  "wall_ms": 14,
+  "tool_ms": 11
+}

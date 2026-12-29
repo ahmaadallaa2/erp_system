@@ -1,0 +1,22 @@
+{
+  "item": "wb-en-08",
+  "column": "B1",
+  "user": "invmgr.ruh@mizan.wethaq.test",
+  "question": "How many units were received into the Riyadh Main warehouse during July 2026?",
+  "started_at": "2026-12-29T13:53:00+00:00",
+  "reply": {
+    "outcome": "clarification",
+    "answer": "I need to clarify the specific product or item you are referring to, as the question does not specify which units are being asked about."
+  },
+  "raw_text": "{\n  \"outcome\": \"clarification\",\n  \"answer\": \"I need to clarify the specific product or item you are referring to, as the question does not specify which units are being asked about.\"\n}",
+  "counters": {
+    "prompt_eval_count": 161,
+    "eval_count": 43,
+    "prompt_eval_duration": 45863000,
+    "eval_duration": 1087205000,
+    "load_duration": 663747
+  },
+  "wall_ms": 1142,
+  "llm_ms": 1142,
+  "tool_ms": 0
+}

@@ -1,0 +1,79 @@
+{
+  "item": "wb-en-27",
+  "column": "B3",
+  "user": "inv.dmm@mizan.wethaq.test",
+  "question": "What are the open balances of our suppliers right now?",
+  "started_at": "2026-12-29T13:52:01+00:00",
+  "http_status": 200,
+  "reply": {
+    "turn_id": "25522774-4628-4682-bfe3-89933b96a949",
+    "conversation_id": "a4592b5b-156d-497e-9a83-e31881e1f136",
+    "question": "What are the open balances of our suppliers right now?",
+    "outcome": "refused",
+    "language": "en",
+    "answer": null,
+    "explanation_source": null,
+    "viz": null,
+    "clarification": null,
+    "candidates": [],
+    "reason_code": "permission_denied",
+    "document_count": null,
+    "provenance": null,
+    "timings_ms": {
+      "total": 1831,
+      "llm": 1828,
+      "tools": 0
+    }
+  },
+  "trace": {
+    "id": "25522774-4628-4682-bfe3-89933b96a949",
+    "calls": [],
+    "turn_index": 1,
+    "question": "What are the open balances of our suppliers right now?",
+    "language": "en",
+    "outcome": "refused",
+    "intent": "",
+    "derived": null,
+    "clarification": null,
+    "viz_spec": null,
+    "answer_text": "",
+    "explanation_source": "",
+    "grounding_passed": null,
+    "ungrounded_numbers": null,
+    "error_code": "permission_denied",
+    "llm_outputs": [
+      {
+        "kind": "plan",
+        "text": "{\"action\": \"call_tools\", \"intent\": \"distribution\", \"tool_calls\": [{\"tool\": \"open_payables\", \"params\": {\"as_of\": null, \"supplier_id\": null, \"top_n\": null}}], \"final\": true, \"clarification\": null, \"reason_code\": null}"
+      }
+    ],
+    "validation_errors": [],
+    "model_name": "qwen3:8b",
+    "model_digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
+    "llm_endpoint": "local",
+    "prompt_version": "plan-4/explain-1",
+    "agent_version": "34ed9ade4cc574a871ce8f92bef236aa67669503",
+    "timings": {
+      "llm": 1828,
+      "tools": 0,
+      "total": 1831,
+      "ollama": [
+        {
+          "kind": "plan",
+          "eval_count": 65,
+          "eval_duration": 1769138000,
+          "load_duration": 850344,
+          "prompt_eval_count": 2358,
+          "prompt_eval_duration": 40535000
+        }
+      ]
+    },
+    "created_at": "2026-12-29T13:52:03.423977Z",
+    "conversation": "a4592b5b-156d-497e-9a83-e31881e1f136",
+    "branch": "acd0e857-6488-4b74-8a74-a9860312a515"
+  },
+  "wall_ms": 1844,
+  "llm_ms": 1828,
+  "tool_ms": 0,
+  "waited_for_throttle_s": 0
+}

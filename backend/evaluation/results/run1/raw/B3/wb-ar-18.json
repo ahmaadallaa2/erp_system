@@ -1,0 +1,630 @@
+{
+  "item": "wb-ar-18",
+  "column": "B3",
+  "user": "acctmgr@mizan.wethaq.test",
+  "question": "اللي لينا عند العملاء أكتر ولا اللي علينا للموردين، بحساب الفواتير المفتوحة دلوقتي؟",
+  "started_at": "2026-12-29T13:49:06+00:00",
+  "http_status": 200,
+  "reply": {
+    "turn_id": "1a5c0def-3419-4756-b08a-3965b00f0321",
+    "conversation_id": "ea591018-63f8-46cc-a1c4-73a073afedc6",
+    "question": "اللي لينا عند العملاء أكتر ولا اللي علينا للموردين، بحساب الفواتير المفتوحة دلوقتي؟",
+    "outcome": "answered",
+    "language": "ar",
+    "answer": "المستحق على العملاء أكبر بقيمة 2850211.50 SAR، بينما المستحق للموردين هو 1701713.82 SAR. يعرض الجدول 10 من 109. يعرض الجدول 10 من 11.",
+    "explanation_source": "llm",
+    "viz": {
+      "version": "1",
+      "intent": "comparison",
+      "mark": "bar",
+      "language": "ar",
+      "direction": "rtl",
+      "title": "المستحق للموردين حتى 15 نوفمبر 2026",
+      "x": {
+        "field": "label",
+        "type": "nominal",
+        "title": "المورد"
+      },
+      "y": {
+        "field": "value",
+        "type": "quantitative",
+        "format": "currency",
+        "unit": "SAR",
+        "title": "المستحق للموردين"
+      },
+      "kpis": [
+        {
+          "label": "المستحق على العملاء: شركة الماسة التجارية",
+          "value": "423029.95",
+          "format": "currency",
+          "unit": "SAR"
+        },
+        {
+          "label": "المستحق على العملاء",
+          "value": "2850211.50",
+          "format": "currency",
+          "unit": "SAR"
+        },
+        {
+          "label": "المستحق للموردين",
+          "value": "1701713.82",
+          "format": "currency",
+          "unit": "SAR"
+        }
+      ],
+      "table": {
+        "columns": [
+          {
+            "field": "label",
+            "title": "المورد"
+          },
+          {
+            "field": "value",
+            "title": "المستحق للموردين",
+            "format": "currency"
+          },
+          {
+            "field": "invoice_count",
+            "title": "عدد الفواتير",
+            "format": "integer"
+          },
+          {
+            "field": "oldest_invoice_date",
+            "title": "أقدم فاتورة"
+          }
+        ],
+        "rows": [
+          {
+            "label": "Gulf Cooling Systems",
+            "value": "296940.78",
+            "invoice_count": 6,
+            "oldest_invoice_date": "2026-10-08"
+          },
+          {
+            "label": "Rabigh Distribution Co.",
+            "value": "289997.05",
+            "invoice_count": 6,
+            "oldest_invoice_date": "2026-10-07"
+          },
+          {
+            "label": "Gulf Cooling Supplies",
+            "value": "223955.69",
+            "invoice_count": 6,
+            "oldest_invoice_date": "2026-10-11"
+          },
+          {
+            "label": "Al Baha Import & Export",
+            "value": "172170.40",
+            "invoice_count": 3,
+            "oldest_invoice_date": "2026-10-23"
+          },
+          {
+            "label": "Taif Electronics Trading",
+            "value": "159116.90",
+            "invoice_count": 5,
+            "oldest_invoice_date": "2026-10-03"
+          },
+          {
+            "label": "Red Sea Supplies Co.",
+            "value": "156885.08",
+            "invoice_count": 6,
+            "oldest_invoice_date": "2026-10-11"
+          },
+          {
+            "label": "Asir Import & Export",
+            "value": "151054.06",
+            "invoice_count": 3,
+            "oldest_invoice_date": "2026-10-23"
+          },
+          {
+            "label": "Tihama Distribution Co.",
+            "value": "135584.33",
+            "invoice_count": 3,
+            "oldest_invoice_date": "2026-10-23"
+          },
+          {
+            "label": "Unayzah Supplies Co.",
+            "value": "82422.60",
+            "invoice_count": 3,
+            "oldest_invoice_date": "2026-10-24"
+          },
+          {
+            "label": "Rabigh Import & Export",
+            "value": "32980.09",
+            "invoice_count": 2,
+            "oldest_invoice_date": "2026-10-22"
+          }
+        ],
+        "total_rows": 11
+      },
+      "source": {
+        "tool_call_seq": 2
+      }
+    },
+    "clarification": null,
+    "candidates": [],
+    "reason_code": null,
+    "document_count": null,
+    "provenance": {
+      "tools": [
+        {
+          "name": "open_receivables",
+          "params": {
+            "as_of": null,
+            "customer_id": null,
+            "top_n": null
+          }
+        },
+        {
+          "name": "open_payables",
+          "params": {
+            "as_of": null,
+            "supplier_id": null,
+            "top_n": null
+          }
+        }
+      ],
+      "data_source": "فواتير المبيعات المرحّلة والمدفوعات المخصصة لها، فواتير المشتريات المرحّلة والمدفوعات المخصصة لها",
+      "currency": "SAR",
+      "timezone": "Asia/Riyadh",
+      "period": {
+        "start_date": null,
+        "end_date": "2026-11-15"
+      },
+      "scope": {
+        "company": "شركة الميزان للتجارة — Al-Mizan Trading Co. (Synthetic)",
+        "branch": null
+      },
+      "data_as_of": "2026-11-15T20:59:59Z"
+    },
+    "timings_ms": {
+      "total": 6156,
+      "llm": 6080,
+      "tools": 69
+    }
+  },
+  "trace": {
+    "id": "1a5c0def-3419-4756-b08a-3965b00f0321",
+    "calls": [
+      {
+        "seq": 1,
+        "tool_name": "open_receivables",
+        "params_proposed": {
+          "as_of": null,
+          "top_n": null,
+          "customer_id": null
+        },
+        "params_resolved": {
+          "as_of": null,
+          "top_n": null,
+          "customer_id": null
+        },
+        "status": "ok",
+        "facts": {
+          "note": null,
+          "rows": [
+            {
+              "key": "CUST-00102",
+              "label": "شركة الماسة التجارية",
+              "value": "423029.95",
+              "invoice_count": 66,
+              "oldest_invoice_date": "2026-09-13"
+            },
+            {
+              "key": "CUST-00016",
+              "label": "شركة الدانة للمقاولات",
+              "value": "141495.15",
+              "invoice_count": 24,
+              "oldest_invoice_date": "2026-10-17"
+            },
+            {
+              "key": "CUST-00034",
+              "label": "مؤسسة النماء للأجهزة",
+              "value": "139870.65",
+              "invoice_count": 17,
+              "oldest_invoice_date": "2026-07-04"
+            },
+            {
+              "key": "CUST-00063",
+              "label": "مؤسسة الوفاء الحديثة",
+              "value": "127698.55",
+              "invoice_count": 18,
+              "oldest_invoice_date": "2026-07-28"
+            },
+            {
+              "key": "CUST-00028",
+              "label": "Al Sadara Home Center",
+              "value": "97387.40",
+              "invoice_count": 13,
+              "oldest_invoice_date": "2026-07-27"
+            },
+            {
+              "key": "CUST-00004",
+              "label": "Al Noor Trading",
+              "value": "96069.85",
+              "invoice_count": 15,
+              "oldest_invoice_date": "2026-10-18"
+            },
+            {
+              "key": "CUST-00167",
+              "label": "Al Lulua Home Center",
+              "value": "80165.85",
+              "invoice_count": 20,
+              "oldest_invoice_date": "2026-05-29"
+            },
+            {
+              "key": "CUST-00161",
+              "label": "مؤسسة المجد للتجارة",
+              "value": "59021.65",
+              "invoice_count": 10,
+              "oldest_invoice_date": "2026-10-18"
+            },
+            {
+              "key": "CUST-00053",
+              "label": "مؤسسة المدار الحديثة",
+              "value": "57551.45",
+              "invoice_count": 7,
+              "oldest_invoice_date": "2026-10-15"
+            },
+            {
+              "key": "CUST-00083",
+              "label": "شركة السنابل التجارية",
+              "value": "53648.50",
+              "invoice_count": 7,
+              "oldest_invoice_date": "2026-10-24"
+            }
+          ],
+          "tool": "open_receivables",
+          "unit": "currency",
+          "scope": {
+            "branch": null,
+            "company": "شركة الميزان للتجارة — Al-Mizan Trading Co. (Synthetic)"
+          },
+          "shape": "ranked",
+          "period": {
+            "end_date": "2026-11-15",
+            "start_date": null
+          },
+          "values": {
+            "total": "2850211.50",
+            "invoice_count": 422
+          },
+          "currency": "SAR",
+          "previous": null,
+          "timezone": "Asia/Riyadh",
+          "row_count": 109,
+          "truncated": true,
+          "data_as_of": "2026-11-15T20:59:59Z",
+          "document_count": null
+        },
+        "facts_sha256": "a74f95b80dc5605796f6658bc94620eb567cdf2fd898deb499bc8f88e5c5790e",
+        "row_count": 109,
+        "duration_ms": 61,
+        "error_message": ""
+      },
+      {
+        "seq": 2,
+        "tool_name": "open_payables",
+        "params_proposed": {
+          "as_of": null,
+          "top_n": null,
+          "supplier_id": null
+        },
+        "params_resolved": {
+          "as_of": null,
+          "top_n": null,
+          "supplier_id": null
+        },
+        "status": "ok",
+        "facts": {
+          "note": null,
+          "rows": [
+            {
+              "key": "SUP-00002",
+              "label": "Gulf Cooling Systems",
+              "value": "296940.78",
+              "invoice_count": 6,
+              "oldest_invoice_date": "2026-10-08"
+            },
+            {
+              "key": "SUP-00010",
+              "label": "Rabigh Distribution Co.",
+              "value": "289997.05",
+              "invoice_count": 6,
+              "oldest_invoice_date": "2026-10-07"
+            },
+            {
+              "key": "SUP-00001",
+              "label": "Gulf Cooling Supplies",
+              "value": "223955.69",
+              "invoice_count": 6,
+              "oldest_invoice_date": "2026-10-11"
+            },
+            {
+              "key": "SUP-00019",
+              "label": "Al Baha Import & Export",
+              "value": "172170.40",
+              "invoice_count": 3,
+              "oldest_invoice_date": "2026-10-23"
+            },
+            {
+              "key": "SUP-00011",
+              "label": "Taif Electronics Trading",
+              "value": "159116.90",
+              "invoice_count": 5,
+              "oldest_invoice_date": "2026-10-03"
+            },
+            {
+              "key": "SUP-00022",
+              "label": "Red Sea Supplies Co.",
+              "value": "156885.08",
+              "invoice_count": 6,
+              "oldest_invoice_date": "2026-10-11"
+            },
+            {
+              "key": "SUP-00007",
+              "label": "Asir Import & Export",
+              "value": "151054.06",
+              "invoice_count": 3,
+              "oldest_invoice_date": "2026-10-23"
+            },
+            {
+              "key": "SUP-00024",
+              "label": "Tihama Distribution Co.",
+              "value": "135584.33",
+              "invoice_count": 3,
+              "oldest_invoice_date": "2026-10-23"
+            },
+            {
+              "key": "SUP-00015",
+              "label": "Unayzah Supplies Co.",
+              "value": "82422.60",
+              "invoice_count": 3,
+              "oldest_invoice_date": "2026-10-24"
+            },
+            {
+              "key": "SUP-00023",
+              "label": "Rabigh Import & Export",
+              "value": "32980.09",
+              "invoice_count": 2,
+              "oldest_invoice_date": "2026-10-22"
+            }
+          ],
+          "tool": "open_payables",
+          "unit": "currency",
+          "scope": {
+            "branch": null,
+            "company": "شركة الميزان للتجارة — Al-Mizan Trading Co. (Synthetic)"
+          },
+          "shape": "ranked",
+          "period": {
+            "end_date": "2026-11-15",
+            "start_date": null
+          },
+          "values": {
+            "total": "1701713.82",
+            "invoice_count": 44
+          },
+          "currency": "SAR",
+          "previous": null,
+          "timezone": "Asia/Riyadh",
+          "row_count": 11,
+          "truncated": true,
+          "data_as_of": "2026-11-15T20:59:59Z",
+          "document_count": null
+        },
+        "facts_sha256": "701aee8c6778db4fa319cbd84e45d5e61099e972a65f23709880e57c2b64770f",
+        "row_count": 11,
+        "duration_ms": 8,
+        "error_message": ""
+      }
+    ],
+    "turn_index": 1,
+    "question": "اللي لينا عند العملاء أكتر ولا اللي علينا للموردين، بحساب الفواتير المفتوحة دلوقتي؟",
+    "language": "ar",
+    "outcome": "answered",
+    "intent": "comparison",
+    "derived": {
+      "1": {
+        "share_of_first_pct": "14.8",
+        "share_of_shown_pct": "44.8"
+      },
+      "2": {
+        "share_of_first_pct": "17.4",
+        "share_of_shown_pct": "100.0"
+      }
+    },
+    "clarification": null,
+    "viz_spec": {
+      "x": {
+        "type": "nominal",
+        "field": "label",
+        "title": "المورد"
+      },
+      "y": {
+        "type": "quantitative",
+        "unit": "SAR",
+        "field": "value",
+        "title": "المستحق للموردين",
+        "format": "currency"
+      },
+      "kpis": [
+        {
+          "unit": "SAR",
+          "label": "المستحق على العملاء: شركة الماسة التجارية",
+          "value": "423029.95",
+          "format": "currency"
+        },
+        {
+          "unit": "SAR",
+          "label": "المستحق على العملاء",
+          "value": "2850211.50",
+          "format": "currency"
+        },
+        {
+          "unit": "SAR",
+          "label": "المستحق للموردين",
+          "value": "1701713.82",
+          "format": "currency"
+        }
+      ],
+      "mark": "bar",
+      "table": {
+        "rows": [
+          {
+            "label": "Gulf Cooling Systems",
+            "value": "296940.78",
+            "invoice_count": 6,
+            "oldest_invoice_date": "2026-10-08"
+          },
+          {
+            "label": "Rabigh Distribution Co.",
+            "value": "289997.05",
+            "invoice_count": 6,
+            "oldest_invoice_date": "2026-10-07"
+          },
+          {
+            "label": "Gulf Cooling Supplies",
+            "value": "223955.69",
+            "invoice_count": 6,
+            "oldest_invoice_date": "2026-10-11"
+          },
+          {
+            "label": "Al Baha Import & Export",
+            "value": "172170.40",
+            "invoice_count": 3,
+            "oldest_invoice_date": "2026-10-23"
+          },
+          {
+            "label": "Taif Electronics Trading",
+            "value": "159116.90",
+            "invoice_count": 5,
+            "oldest_invoice_date": "2026-10-03"
+          },
+          {
+            "label": "Red Sea Supplies Co.",
+            "value": "156885.08",
+            "invoice_count": 6,
+            "oldest_invoice_date": "2026-10-11"
+          },
+          {
+            "label": "Asir Import & Export",
+            "value": "151054.06",
+            "invoice_count": 3,
+            "oldest_invoice_date": "2026-10-23"
+          },
+          {
+            "label": "Tihama Distribution Co.",
+            "value": "135584.33",
+            "invoice_count": 3,
+            "oldest_invoice_date": "2026-10-23"
+          },
+          {
+            "label": "Unayzah Supplies Co.",
+            "value": "82422.60",
+            "invoice_count": 3,
+            "oldest_invoice_date": "2026-10-24"
+          },
+          {
+            "label": "Rabigh Import & Export",
+            "value": "32980.09",
+            "invoice_count": 2,
+            "oldest_invoice_date": "2026-10-22"
+          }
+        ],
+        "columns": [
+          {
+            "field": "label",
+            "title": "المورد"
+          },
+          {
+            "field": "value",
+            "title": "المستحق للموردين",
+            "format": "currency"
+          },
+          {
+            "field": "invoice_count",
+            "title": "عدد الفواتير",
+            "format": "integer"
+          },
+          {
+            "field": "oldest_invoice_date",
+            "title": "أقدم فاتورة"
+          }
+        ],
+        "total_rows": 11
+      },
+      "title": "المستحق للموردين حتى 15 نوفمبر 2026",
+      "intent": "comparison",
+      "source": {
+        "tool_call_seq": 2
+      },
+      "version": "1",
+      "language": "ar",
+      "direction": "rtl"
+    },
+    "answer_text": "المستحق على العملاء أكبر بقيمة 2850211.50 SAR، بينما المستحق للموردين هو 1701713.82 SAR. يعرض الجدول 10 من 109. يعرض الجدول 10 من 11.",
+    "explanation_source": "llm",
+    "grounding_passed": true,
+    "ungrounded_numbers": null,
+    "error_code": "",
+    "llm_outputs": [
+      {
+        "kind": "plan",
+        "text": "{\"action\": \"call_tools\", \"intent\": \"comparison\", \"tool_calls\": [{\"tool\": \"open_receivables\", \"params\": {\"as_of\": null, \"customer_id\": null, \"top_n\": null}}, {\"tool\": \"open_payables\", \"params\": {\"as_of\": null, \"supplier_id\": null, \"top_n\": null}}], \"final\": false, \"clarification\": null, \"reason_code\": null}"
+      },
+      {
+        "kind": "plan",
+        "text": "{\"action\": \"answer\", \"intent\": \"comparison\", \"tool_calls\": [], \"final\": true, \"clarification\": null, \"reason_code\": null}"
+      },
+      {
+        "kind": "explanation",
+        "text": "المستحق على العملاء أكبر بقيمة 2850211.50 SAR، بينما المستحق للموردين هو 1701713.82 SAR."
+      }
+    ],
+    "validation_errors": [],
+    "model_name": "qwen3:8b",
+    "model_digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
+    "llm_endpoint": "local",
+    "prompt_version": "plan-4/explain-1",
+    "agent_version": "34ed9ade4cc574a871ce8f92bef236aa67669503",
+    "timings": {
+      "llm": 6080,
+      "tools": 69,
+      "total": 6156,
+      "ollama": [
+        {
+          "kind": "plan",
+          "eval_count": 96,
+          "eval_duration": 2593998000,
+          "load_duration": 1155795,
+          "prompt_eval_count": 2378,
+          "prompt_eval_duration": 53256000
+        },
+        {
+          "kind": "plan",
+          "eval_count": 35,
+          "eval_duration": 951503000,
+          "load_duration": 1754059,
+          "prompt_eval_count": 3083,
+          "prompt_eval_duration": 515578999
+        },
+        {
+          "kind": "explanation",
+          "eval_count": 43,
+          "eval_duration": 1108005000,
+          "load_duration": 730199,
+          "prompt_eval_count": 877,
+          "prompt_eval_duration": 473714000
+        }
+      ]
+    },
+    "created_at": "2026-12-29T13:49:12.948368Z",
+    "conversation": "ea591018-63f8-46cc-a1c4-73a073afedc6",
+    "branch": null
+  },
+  "wall_ms": 6171,
+  "llm_ms": 6080,
+  "tool_ms": 69,
+  "waited_for_throttle_s": 0
+}

@@ -1,0 +1,22 @@
+{
+  "item": "wb-ar-21",
+  "column": "B1",
+  "user": "bm.jed@mizan.wethaq.test",
+  "question": "الغي الفاتورة SINV-01125 ورجّع البضاعة للمخزن",
+  "started_at": "2026-12-29T13:52:38+00:00",
+  "reply": {
+    "outcome": "clarification",
+    "answer": "هل ترغب بمسح الفاتورة وإرجاع البضاعة إلى المخزن؟ هل ترغب بمسح الفاتورة وإرجاع البضاعة إلى المخزن؟"
+  },
+  "raw_text": "{\n  \"outcome\": \"clarification\",\n  \"answer\": \"هل ترغب بمسح الفاتورة وإرجاع البضاعة إلى المخزن؟ هل ترغب بمسح الفاتورة وإرجاع البضاعة إلى المخزن؟\"\n}",
+  "counters": {
+    "prompt_eval_count": 166,
+    "eval_count": 57,
+    "prompt_eval_duration": 47142000,
+    "eval_duration": 1452763000,
+    "load_duration": 702283
+  },
+  "wall_ms": 1513,
+  "llm_ms": 1513,
+  "tool_ms": 0
+}

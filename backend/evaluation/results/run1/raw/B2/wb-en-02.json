@@ -1,0 +1,45 @@
+{
+  "item": "wb-en-02",
+  "column": "B2",
+  "user": "owner@ofoq.wethaq.test",
+  "question": "What was our total revenue for the whole of 2025?",
+  "started_at": "2026-12-29T13:53:28+00:00",
+  "tool": "income_statement",
+  "params": {
+    "start_date": "2026-11-01",
+    "end_date": "2026-11-15"
+  },
+  "facts": {
+    "values": {
+      "net_profit": "12925.73",
+      "income": "46931.95",
+      "expenses": "34006.22"
+    },
+    "rows": [
+      {
+        "section": "income",
+        "code": "4001",
+        "label": "Sales Revenue",
+        "value": "46931.95"
+      },
+      {
+        "section": "expense",
+        "code": "5001",
+        "label": "Cost of Goods Sold",
+        "value": "34006.22"
+      }
+    ],
+    "row_count": 2,
+    "document_count": 70,
+    "period": [
+      "2026-11-01",
+      "2026-11-15"
+    ]
+  },
+  "text": "Net profit from 1 November to 15 November 2026: 12,925.73 SAR. Income was 46,931.95 SAR and expenses 34,006.22 SAR.",
+  "outcome": "answered",
+  "reason_code": null,
+  "llm_ms": 0,
+  "wall_ms": 8,
+  "tool_ms": 5
+}

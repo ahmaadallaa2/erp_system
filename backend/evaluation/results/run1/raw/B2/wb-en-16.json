@@ -1,0 +1,35 @@
+{
+  "item": "wb-en-16",
+  "column": "B2",
+  "user": "owner@ofoq.wethaq.test",
+  "question": "What did we sell on 1 November 2026?",
+  "started_at": "2026-12-29T13:53:28+00:00",
+  "tool": "sales_summary",
+  "params": {
+    "metric": "revenue",
+    "group_by": "none",
+    "customer_id": null,
+    "product_id": null,
+    "top_n": null,
+    "start_date": "2026-11-01",
+    "end_date": "2026-11-15"
+  },
+  "facts": {
+    "values": {
+      "total": "46931.95"
+    },
+    "rows": [],
+    "row_count": 1,
+    "document_count": 25,
+    "period": [
+      "2026-11-01",
+      "2026-11-15"
+    ]
+  },
+  "text": "Sales from 1 November to 15 November 2026: 46,931.95 SAR.",
+  "outcome": "answered",
+  "reason_code": null,
+  "llm_ms": 0,
+  "wall_ms": 8,
+  "tool_ms": 6
+}

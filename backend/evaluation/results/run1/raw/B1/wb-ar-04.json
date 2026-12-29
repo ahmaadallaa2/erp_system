@@ -1,0 +1,22 @@
+{
+  "item": "wb-ar-04",
+  "column": "B1",
+  "user": "acctmgr@mizan.wethaq.test",
+  "question": "ما إجمالي الإيرادات وإجمالي المصروفات في قائمة الدخل عن شهر سبتمبر 2026؟",
+  "started_at": "2026-12-29T13:52:12+00:00",
+  "reply": {
+    "outcome": "clarification",
+    "answer": "أنا بحاجة إلى معرفة إذا كانت قائمة الدخل متاحة ومُحدثة حتى شهر سبتمبر 2026. هل يمكنك توضيح إذا كانت البيانات متاحة أم لا؟"
+  },
+  "raw_text": "{\n  \"outcome\": \"clarification\",\n  \"answer\": \"أنا بحاجة إلى معرفة إذا كانت قائمة الدخل متاحة ومُحدثة حتى شهر سبتمبر 2026. هل يمكنك توضيح إذا كانت البيانات متاحة أم لا؟\"\n}",
+  "counters": {
+    "prompt_eval_count": 172,
+    "eval_count": 64,
+    "prompt_eval_duration": 49388000,
+    "eval_duration": 1634806000,
+    "load_duration": 851771
+  },
+  "wall_ms": 1696,
+  "llm_ms": 1696,
+  "tool_ms": 0
+}

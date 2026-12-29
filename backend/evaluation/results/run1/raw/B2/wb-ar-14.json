@@ -1,0 +1,36 @@
+{
+  "item": "wb-ar-14",
+  "column": "B2",
+  "user": "bm.jed@mizan.wethaq.test",
+  "question": "التحصيلات من العملاء كانت كام كل شهر من يوليو لحد النهارده؟",
+  "started_at": "2026-12-29T13:53:28+00:00",
+  "tool": "payments_summary",
+  "params": {
+    "payment_type": null,
+    "group_by": "none",
+    "partner_id": null,
+    "top_n": null,
+    "start_date": "2026-11-01",
+    "end_date": "2026-11-15"
+  },
+  "facts": {
+    "values": {
+      "inbound": "254801.15",
+      "outbound": "194982.76",
+      "net": "59818.39"
+    },
+    "rows": [],
+    "row_count": 1,
+    "document_count": 49,
+    "period": [
+      "2026-11-01",
+      "2026-11-15"
+    ]
+  },
+  "text": "المقبوضات 254,801.15 ريال والمدفوعات 194,982.76 ريال من 1 نوفمبر إلى 15 نوفمبر 2026. الصافي 59,818.39 ريال.",
+  "outcome": "answered",
+  "reason_code": null,
+  "llm_ms": 0,
+  "wall_ms": 6,
+  "tool_ms": 3
+}

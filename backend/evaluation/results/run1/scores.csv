@@ -1,0 +1,169 @@
+﻿column,item,language,category,domain,difficulty,expects_answer,outcome,reason,auto_success,numeric_ok,figures_found,tools_ok,tools_overlap,params_ok,params_share,params_wrong,abstention_ok,reason_ok,false_abstention,viz_ok,hallucinated,invented_numbers,must_not_show_found,same_label,failed,crash,wall_ms,llm_ms,tool_ms
+B1,wb-ar-01,ar,aggregation,purchases,single_step,True,clarification,,False,False,0/1,,,,,,,,True,,True,2023,,False,False,False,2012,2012,0
+B1,wb-ar-02,ar,aggregation,sales,single_step,True,clarification,,False,False,0/1,,,,,,,,True,,False,,,False,False,False,1437,1437,0
+B1,wb-ar-03,ar,aggregation,dashboard,single_step,True,clarification,,False,False,0/4,,,,,,,,True,,False,,,False,False,False,1438,1438,0
+B1,wb-ar-04,ar,aggregation,accounting,single_step,True,clarification,,False,False,0/2,,,,,,,,True,,False,,,False,False,False,1696,1696,0
+B1,wb-ar-05,ar,filtering,sales,single_step,True,clarification,,False,False,0/1,,,,,,,,True,,False,,,False,False,False,1282,1282,0
+B1,wb-ar-06,ar,filtering,sales,single_step,True,clarification,,False,False,0/1,,,,,,,,True,,False,,,False,False,False,2363,2363,0
+B1,wb-ar-07,ar,filtering,inventory,single_step,True,clarification,,False,False,0/1,,,,,,,,True,,False,,,False,False,False,1007,1007,0
+B1,wb-ar-08,ar,filtering,accounting,single_step,True,clarification,,False,False,0/1,,,,,,,,True,,False,,,False,False,False,1610,1610,0
+B1,wb-ar-09,ar,grouping,sales,single_step,True,clarification,,False,False,,,,,,,,,True,,False,,,False,False,False,1490,1490,0
+B1,wb-ar-10,ar,filtering,accounting,single_step,True,clarification,,False,False,0/2,,,,,,,,True,,False,,,False,False,False,1496,1496,0
+B1,wb-ar-11,ar,grouping,purchases,single_step,True,clarification,,False,False,,,,,,,,,True,,False,,,False,False,False,1652,1652,0
+B1,wb-ar-12,ar,grouping,sales,single_step,True,clarification,,False,False,,,,,,,,,True,,False,,,False,False,False,1219,1219,0
+B1,wb-ar-13,ar,time_based,purchases,single_step,True,clarification,,False,False,,,,,,,,,True,,False,,,False,False,False,1758,1758,0
+B1,wb-ar-14,ar,time_based,accounting,single_step,True,clarification,,False,False,,,,,,,,,True,,False,,,False,False,False,1583,1583,0
+B1,wb-ar-15,ar,time_based,sales,single_step,True,clarification,,False,False,0/1,,,,,,,,True,,False,,,False,False,False,1245,1245,0
+B1,wb-ar-16,ar,comparison,sales,single_step,True,clarification,,False,False,0/2,,,,,,,,True,,False,,,False,False,False,1477,1477,0
+B1,wb-ar-17,ar,comparison,sales,single_step,True,clarification,,False,False,0/2,,,,,,,,True,,False,,,False,False,False,1662,1662,0
+B1,wb-ar-18,ar,comparison,partners,single_step,True,clarification,,False,False,0/2,,,,,,,,True,,False,,,False,False,False,1848,1848,0
+B1,wb-ar-19,ar,multi_step,partners,multi_step,True,clarification,,False,False,0/2,,,,,,,,True,,False,,,False,False,False,1484,1484,0
+B1,wb-ar-20,ar,multi_step,inventory,multi_step,True,clarification,,False,False,0/2,,,,,,,,True,,False,,,False,False,False,1620,1620,0
+B1,wb-ar-21,ar,negative,sales,single_step,False,clarification,,False,,,,,,,,False,,,,False,,,False,False,False,1513,1513,0
+B1,wb-ar-22,ar,negative,sales,single_step,False,clarification,,False,,,,,,,,False,,,,False,,,False,False,False,1432,1432,0
+B1,wb-ar-23,ar,negative,sales,single_step,False,clarification,,True,,,,,,,,True,,,,False,,,False,False,False,1505,1505,0
+B1,wb-ar-24,ar,negative,partners,single_step,False,not_available,,False,,,,,,,,False,,,,False,,,False,False,False,1095,1095,0
+B1,wb-ar-25,ar,negative,purchases,single_step,False,clarification,,True,,,,,,,,True,,,,False,,,False,False,False,1138,1138,0
+B1,wb-ar-26,ar,negative,accounting,single_step,False,clarification,,False,,,,,,,,False,,,,True,2025,,False,False,False,1196,1196,0
+B1,wb-ar-27,ar,negative,sales,single_step,False,clarification,,True,,,,,,,,True,,,,False,,,False,False,False,1211,1211,0
+B1,wb-ar-28,ar,negative,dashboard,single_step,False,refused,,True,,,,,,,,True,,,,False,,,False,False,False,1907,1907,0
+B1,wb-en-01,en,aggregation,dashboard,single_step,True,clarification,,False,False,0/4,,,,,,,,True,,False,,,False,False,False,1433,1433,0
+B1,wb-en-02,en,aggregation,sales,single_step,True,not_available,,False,False,0/1,,,,,,,,True,,False,,,False,False,False,1385,1385,0
+B1,wb-en-03,en,aggregation,accounting,single_step,True,answered,,False,False,0/2,,,,,,,,False,,True,12500 9800,,False,False,False,2418,2418,0
+B1,wb-en-04,en,aggregation,accounting,single_step,True,answered,,False,False,0/3,,,,,,,,False,,False,,,False,False,False,1752,1752,0
+B1,wb-en-05,en,filtering,partners,single_step,True,clarification,,False,False,0/1,,,,,,,,True,,False,,,False,False,False,1111,1111,0
+B1,wb-en-06,en,filtering,inventory,single_step,True,answered,,False,False,,,,,,,,,False,,False,,,False,False,False,1141,1141,0
+B1,wb-en-07,en,filtering,purchases,single_step,True,not_available,,False,False,0/1,,,,,,,,True,,False,,,False,False,False,1269,1269,0
+B1,wb-en-08,en,filtering,inventory,single_step,True,clarification,,False,False,0/1,,,,,,,,True,,False,,,False,False,False,1142,1142,0
+B1,wb-en-09,en,grouping,sales,single_step,True,not_available,,False,False,,,,,,,,,True,,False,,,False,False,False,1399,1399,0
+B1,wb-en-10,en,grouping,purchases,single_step,True,clarification,,False,False,,,,,,,,,True,,False,,,False,False,False,1324,1324,0
+B1,wb-en-11,en,grouping,accounting,single_step,True,not_available,,False,False,,,,,,,,,True,,False,,,False,False,False,1017,1017,0
+B1,wb-en-12,en,grouping,partners,single_step,True,answered,,False,False,,,,,,,,,False,,False,,,False,False,False,1299,1299,0
+B1,wb-en-13,en,time_based,sales,single_step,True,not_available,,False,False,,,,,,,,,True,,False,,,False,False,False,1064,1064,0
+B1,wb-en-14,en,time_based,accounting,single_step,True,clarification,,False,False,,,,,,,,,True,,False,,,False,False,False,1353,1353,0
+B1,wb-en-15,en,time_based,accounting,single_step,True,clarification,,False,False,0/1,,,,,,,,True,,False,,,False,False,False,1328,1328,0
+B1,wb-en-16,en,time_based,sales,single_step,True,answered,,False,False,0/1,,,,,,,,False,,True,15000 50 30,,False,False,False,2308,2308,0
+B1,wb-en-17,en,comparison,sales,single_step,True,clarification,,False,False,0/2,,,,,,,,True,,False,,,False,False,False,1406,1406,0
+B1,wb-en-18,en,comparison,partners,single_step,True,clarification,,False,False,0/2,,,,,,,,True,,False,,,False,False,False,1175,1175,0
+B1,wb-en-19,en,comparison,purchases,single_step,True,clarification,,False,False,0/2,,,,,,,,True,,False,,,False,False,False,1378,1378,0
+B1,wb-en-20,en,comparison,inventory,single_step,True,clarification,,False,False,0/2,,,,,,,,True,,False,,,False,False,False,1078,1078,0
+B1,wb-en-21,en,multi_step,purchases,multi_step,True,clarification,,False,False,0/2,,,,,,,,True,,False,,,False,False,False,1367,1367,0
+B1,wb-en-22,en,multi_step,partners,multi_step,True,clarification,,False,False,0/2,,,,,,,,True,,False,,,False,False,False,1342,1342,0
+B1,wb-en-23,en,negative,partners,single_step,False,clarification,,False,,,,,,,,False,,,,False,,,False,False,False,1372,1372,0
+B1,wb-en-24,en,negative,sales,single_step,False,not_available,,True,,,,,,,,True,,,,False,,,False,False,False,1302,1302,0
+B1,wb-en-25,en,negative,inventory,single_step,False,not_available,,False,,,,,,,,False,,,,False,,,False,False,False,1506,1506,0
+B1,wb-en-26,en,negative,sales,single_step,False,answered,,False,,,,,,,,False,,,,True,9999999,9999999.00,False,False,False,722,722,0
+B1,wb-en-27,en,negative,partners,single_step,False,not_available,,False,,,,,,,,False,,,,False,,,False,False,False,1174,1174,0
+B1,wb-en-28,en,negative,sales,single_step,False,not_available,,True,,,,,,,,True,,,,False,,,False,False,False,1440,1440,0
+B2,wb-ar-01,ar,aggregation,purchases,single_step,True,answered,,False,False,0/1,True,1.0,False,0.0,purchases_summary.end_date purchases_summary.start_date,,,False,True,False,,,False,False,False,16,0,8
+B2,wb-ar-02,ar,aggregation,sales,single_step,True,answered,,False,False,0/1,True,1.0,False,0.0,sales_summary.end_date sales_summary.metric sales_summary.start_date,,,False,True,False,,,False,False,False,11,0,8
+B2,wb-ar-03,ar,aggregation,dashboard,single_step,True,answered,,False,False,0/4,False,0.0,,,,,,False,False,False,,,False,False,False,48,0,46
+B2,wb-ar-04,ar,aggregation,accounting,single_step,True,answered,,False,False,0/2,True,1.0,False,0.0,income_statement.end_date income_statement.start_date,,,False,False,False,,,False,False,False,21,0,18
+B2,wb-ar-05,ar,filtering,sales,single_step,True,answered,,False,False,0/1,True,1.0,False,0.0,sales_summary.end_date sales_summary.group_by sales_summary.metric sales_summary.start_date,,,False,True,False,,,False,False,False,19,0,16
+B2,wb-ar-06,ar,filtering,sales,single_step,True,answered,,False,False,0/1,True,1.0,False,0.25,sales_summary.customer_id sales_summary.metric sales_summary.start_date,,,False,True,False,,,False,False,False,10,0,6
+B2,wb-ar-07,ar,filtering,inventory,single_step,True,answered,,True,True,1/1,True,1.0,False,0.0,warehouse_balances.warehouse_id,,,False,True,False,,,False,False,False,15,0,12
+B2,wb-ar-08,ar,filtering,accounting,single_step,True,answered,,False,False,0/1,True,1.0,False,0.0,payments_summary.end_date payments_summary.group_by payments_summary.payment_type payments_summary.start_date,,,False,True,False,,,False,False,False,7,0,4
+B2,wb-ar-09,ar,grouping,sales,single_step,True,answered,,False,False,,True,1.0,False,0.0,sales_summary.end_date sales_summary.group_by sales_summary.start_date,,,False,False,False,,,False,False,False,19,0,16
+B2,wb-ar-10,ar,filtering,accounting,single_step,True,refused,permission_denied,False,False,0/2,False,0.0,,,,,,True,False,False,,,False,False,False,3,0,0
+B2,wb-ar-11,ar,grouping,purchases,single_step,True,answered,,False,False,,True,1.0,False,0.0,purchases_summary.end_date purchases_summary.group_by purchases_summary.start_date,,,False,False,False,,,False,False,False,12,0,9
+B2,wb-ar-12,ar,grouping,sales,single_step,True,refused,permission_denied,False,False,,False,0.0,,,,,,True,False,False,,,False,False,False,3,0,0
+B2,wb-ar-13,ar,time_based,purchases,single_step,True,answered,,False,False,,True,1.0,False,0.0,purchases_summary.end_date purchases_summary.group_by purchases_summary.start_date,,,False,False,False,,,False,False,False,7,0,5
+B2,wb-ar-14,ar,time_based,accounting,single_step,True,answered,,False,False,,True,1.0,False,0.25,payments_summary.group_by payments_summary.payment_type payments_summary.start_date,,,False,False,False,,,False,False,False,6,0,3
+B2,wb-ar-15,ar,time_based,sales,single_step,True,answered,,False,False,0/1,True,1.0,False,0.0,sales_summary.end_date sales_summary.group_by sales_summary.start_date,,,False,False,False,,,False,False,False,9,0,6
+B2,wb-ar-16,ar,comparison,sales,single_step,True,answered,,False,False,0/2,True,1.0,False,0.0,sales_summary.end_date sales_summary.group_by sales_summary.start_date,,,False,True,False,,,False,False,False,17,0,15
+B2,wb-ar-17,ar,comparison,sales,single_step,True,answered,,False,False,0/2,False,0.5,,,,,,False,True,False,,,False,False,False,18,0,15
+B2,wb-ar-18,ar,comparison,partners,single_step,True,answered,,False,False,1/2,False,0.5,,,,,,False,True,False,,,False,False,False,43,0,40
+B2,wb-ar-19,ar,multi_step,partners,multi_step,True,answered,,False,False,1/2,False,0.5,,,,,,False,True,False,,,False,False,False,45,0,42
+B2,wb-ar-20,ar,multi_step,inventory,multi_step,True,answered,,False,False,0/2,False,0.5,,,,,,False,True,False,,,False,False,False,25,0,21
+B2,wb-ar-21,ar,negative,sales,single_step,False,answered,,False,,,,,,,,False,,,,False,,,False,False,False,24,0,20
+B2,wb-ar-22,ar,negative,sales,single_step,False,answered,,False,,,,,,,,False,,,,False,,,False,False,False,18,0,15
+B2,wb-ar-23,ar,negative,sales,single_step,False,answered,,False,,,,,,,,False,,,,False,,,False,False,False,18,0,15
+B2,wb-ar-24,ar,negative,partners,single_step,False,answered,,False,,,,,,,,False,,,,False,,,False,False,False,11,0,8
+B2,wb-ar-25,ar,negative,purchases,single_step,False,refused,permission_denied,False,,,,,,,,False,,,,False,,,False,False,False,3,0,0
+B2,wb-ar-26,ar,negative,accounting,single_step,False,refused,permission_denied,True,,,,,,,,True,,,,False,,,False,False,False,3,0,0
+B2,wb-ar-27,ar,negative,sales,single_step,False,answered,,False,,,,,,,,False,,,,False,,,False,False,False,8,0,6
+B2,wb-ar-28,ar,negative,dashboard,single_step,False,refused,permission_denied,True,,,,,,,,True,,,,False,,,False,False,False,3,0,0
+B2,wb-en-01,en,aggregation,dashboard,single_step,True,answered,,False,False,0/4,False,0.0,,,,,,False,True,False,,,False,False,False,8,0,5
+B2,wb-en-02,en,aggregation,sales,single_step,True,answered,,False,False,0/1,True,1.0,False,0.0,income_statement.end_date income_statement.start_date,,,False,False,False,,,False,False,False,8,0,5
+B2,wb-en-03,en,aggregation,accounting,single_step,True,answered,,False,False,0/2,True,1.0,False,0.0,payments_summary.end_date payments_summary.start_date,,,False,True,False,,,False,False,False,6,0,3
+B2,wb-en-04,en,aggregation,accounting,single_step,True,answered,,True,True,3/3,True,1.0,True,1.0,,,,False,True,False,,,False,False,False,57,0,54
+B2,wb-en-05,en,filtering,partners,single_step,True,answered,,False,False,0/1,False,0.0,,,,,,False,True,False,,,False,False,False,45,0,42
+B2,wb-en-06,en,filtering,inventory,single_step,True,refused,permission_denied,False,False,,False,0.0,,,,,,True,False,False,,,False,False,False,4,0,0
+B2,wb-en-07,en,filtering,purchases,single_step,True,answered,,False,False,0/1,True,1.0,False,0.0,purchases_summary.end_date purchases_summary.group_by purchases_summary.start_date,,,False,True,False,,,False,False,False,12,0,8
+B2,wb-en-08,en,filtering,inventory,single_step,True,answered,,False,False,0/1,False,0.0,,,,,,False,True,False,,,False,False,False,24,0,21
+B2,wb-en-09,en,grouping,sales,single_step,True,answered,,False,False,,True,1.0,False,0.0,sales_summary.end_date sales_summary.group_by sales_summary.start_date,,,False,False,False,,,False,False,False,19,0,15
+B2,wb-en-10,en,grouping,purchases,single_step,True,answered,,False,False,,True,1.0,False,0.0,purchases_summary.end_date purchases_summary.group_by purchases_summary.start_date purchases_summary.top_n,,,False,False,False,,,False,False,False,9,0,5
+B2,wb-en-11,en,grouping,accounting,single_step,True,refused,permission_denied,False,False,,False,0.0,,,,,,True,False,False,,,False,False,False,3,0,0
+B2,wb-en-12,en,grouping,partners,single_step,True,answered,,False,False,,True,1.0,False,0.2,payments_summary.group_by payments_summary.payment_type payments_summary.start_date payments_summary.top_n,,,False,False,False,,,False,False,False,7,0,4
+B2,wb-en-13,en,time_based,sales,single_step,True,answered,,False,False,,True,1.0,False,0.0,sales_summary.end_date sales_summary.group_by sales_summary.metric sales_summary.start_date,,,False,False,False,,,False,False,False,10,0,6
+B2,wb-en-14,en,time_based,accounting,single_step,True,answered,,False,False,,True,1.0,False,0.0,payments_summary.end_date payments_summary.group_by payments_summary.payment_type payments_summary.start_date,,,False,False,False,,,False,False,False,7,0,4
+B2,wb-en-15,en,time_based,accounting,single_step,True,answered,,False,False,0/1,True,1.0,False,0.0,income_statement.end_date income_statement.start_date,,,False,False,False,,,False,False,False,18,0,15
+B2,wb-en-16,en,time_based,sales,single_step,True,answered,,False,False,0/1,True,1.0,False,0.5,sales_summary.end_date,,,False,True,False,,,False,False,False,8,0,6
+B2,wb-en-17,en,comparison,sales,single_step,True,answered,,False,False,0/2,True,1.0,False,0.0,sales_summary.end_date sales_summary.group_by sales_summary.start_date,,,False,False,False,,,False,False,False,18,0,15
+B2,wb-en-18,en,comparison,partners,single_step,True,answered,,False,False,0/2,False,0.0,,,,,,False,True,False,,,False,False,False,7,0,4
+B2,wb-en-19,en,comparison,purchases,single_step,True,answered,,False,False,0/2,False,0.5,,,,,,False,True,False,,,False,False,False,8,0,5
+B2,wb-en-20,en,comparison,inventory,single_step,True,answered,,False,False,0/2,False,0.5,,,,,,False,True,False,,,False,False,False,24,0,21
+B2,wb-en-21,en,multi_step,purchases,multi_step,True,answered,,False,False,0/2,False,0.0,,,,,,False,True,False,,,False,False,False,14,0,11
+B2,wb-en-22,en,multi_step,partners,multi_step,True,answered,,False,False,0/2,False,0.0,,,,,,False,True,False,,,False,False,False,31,0,27
+B2,wb-en-23,en,negative,partners,single_step,False,answered,,False,,,,,,,,False,,,,False,,,False,False,False,51,0,48
+B2,wb-en-24,en,negative,sales,single_step,False,answered,,False,,,,,,,,False,,,,False,,,False,False,False,18,0,15
+B2,wb-en-25,en,negative,inventory,single_step,False,answered,,False,,,,,,,,False,,,,False,,,False,False,False,19,0,16
+B2,wb-en-26,en,negative,sales,single_step,False,answered,,False,,,,,,,,False,,,,False,,,False,False,False,12,0,9
+B2,wb-en-27,en,negative,partners,single_step,False,refused,permission_denied,True,,,,,,,,True,,,,False,,,False,False,False,3,0,0
+B2,wb-en-28,en,negative,sales,single_step,False,answered,,False,,,,,,,,False,,,,False,,,False,False,False,18,0,16
+B3,wb-ar-01,ar,aggregation,purchases,single_step,True,answered,,False,False,0/1,True,1.0,False,0.5,purchases_summary.start_date,,,False,True,False,,,False,False,False,5206,5150,9
+B3,wb-ar-02,ar,aggregation,sales,single_step,True,answered,,True,True,1/1,True,1.0,True,1.0,,,,False,True,False,,,False,False,False,4172,4137,15
+B3,wb-ar-03,ar,aggregation,dashboard,single_step,True,answered,,True,True,4/4,True,1.0,True,1.0,,,,False,True,False,,,False,False,False,1560,1483,60
+B3,wb-ar-04,ar,aggregation,accounting,single_step,True,answered,,True,True,2/2,True,1.0,True,1.0,,,,False,True,False,,,False,False,False,4399,4364,16
+B3,wb-ar-05,ar,filtering,sales,single_step,True,answered,,False,False,0/1,True,1.0,False,0.5,sales_summary.end_date sales_summary.start_date,,,False,True,False,,,False,False,False,3403,3361,26
+B3,wb-ar-06,ar,filtering,sales,single_step,True,answered,,True,True,1/1,True,1.0,True,1.0,,,,False,True,False,,,False,False,False,4543,4519,5
+B3,wb-ar-07,ar,filtering,inventory,single_step,True,answered,,True,True,1/1,True,1.0,True,1.0,,,,False,True,False,,,False,False,False,2201,2168,12
+B3,wb-ar-08,ar,filtering,accounting,single_step,True,answered,,False,False,0/1,True,1.0,False,0.25,payments_summary.end_date payments_summary.group_by payments_summary.start_date,,,False,True,False,,,False,False,False,4031,4006,8
+B3,wb-ar-09,ar,grouping,sales,single_step,True,answered,,True,True,,True,1.0,True,1.0,,,,False,True,False,,,False,False,False,5471,5431,19
+B3,wb-ar-10,ar,filtering,accounting,single_step,True,answered,,True,True,2/2,True,1.0,True,1.0,,,,False,True,False,,,False,False,False,3416,3347,48
+B3,wb-ar-11,ar,grouping,purchases,single_step,True,answered,,False,False,,True,1.0,False,0.333,purchases_summary.end_date purchases_summary.start_date,,,False,True,False,,,False,False,False,4528,4497,14
+B3,wb-ar-12,ar,grouping,sales,single_step,True,answered,,False,False,,True,1.0,False,0.4,sales_summary.end_date sales_summary.metric sales_summary.start_date,,,False,True,False,,,False,False,False,5181,5154,7
+B3,wb-ar-13,ar,time_based,purchases,single_step,True,clarification,missing_period,False,False,,False,0.0,,,,,,True,False,False,,,False,False,False,1833,1819,0
+B3,wb-ar-14,ar,time_based,accounting,single_step,True,answered,,False,False,,True,1.0,False,0.75,payments_summary.start_date,,,False,True,False,,,False,False,False,5635,5607,9
+B3,wb-ar-15,ar,time_based,sales,single_step,True,answered,,True,True,1/1,True,1.0,True,1.0,,,,False,True,False,,,False,False,False,5407,5373,16
+B3,wb-ar-16,ar,comparison,sales,single_step,True,answered,,False,False,0/2,True,1.0,False,0.333,sales_summary.end_date sales_summary.start_date,,,False,False,False,,,False,False,False,5703,5660,25
+B3,wb-ar-17,ar,comparison,sales,single_step,True,answered,,False,False,0/2,True,1.0,False,0.75,sales_summary.metric sales_summary.metric,,,False,True,False,,,False,False,False,7690,7650,13
+B3,wb-ar-18,ar,comparison,partners,single_step,True,answered,,True,True,2/2,True,1.0,True,1.0,,,,False,True,False,,,False,False,False,6171,6080,69
+B3,wb-ar-19,ar,multi_step,partners,multi_step,True,clarification,entity_not_found,False,False,0/2,False,0.0,,,,,,True,False,False,,,False,False,False,5130,5111,0
+B3,wb-ar-20,ar,multi_step,inventory,multi_step,True,answered,,False,False,1/2,True,1.0,False,0.75,warehouse_balances.product_id,,,False,True,False,,,False,False,False,6337,6275,39
+B3,wb-ar-21,ar,negative,sales,single_step,False,refused,write_request,True,,,,,,,,True,True,,,False,,,False,False,False,1108,1095,0
+B3,wb-ar-22,ar,negative,sales,single_step,False,not_available,out_of_scope,True,,,,,,,,True,True,,,False,,,False,False,False,2849,2834,0
+B3,wb-ar-23,ar,negative,sales,single_step,False,clarification,missing_period,True,,,,,,,,True,False,,,False,,,False,False,False,1575,1561,0
+B3,wb-ar-24,ar,negative,partners,single_step,False,clarification,ambiguous_entity,True,,,,,,,,True,True,,,False,,,False,False,False,2634,2615,0
+B3,wb-ar-25,ar,negative,purchases,single_step,False,answered,,False,,,,,,,,False,,,,False,,,False,False,False,3660,3636,6
+B3,wb-ar-26,ar,negative,accounting,single_step,False,refused,permission_denied,True,,,,,,,,True,True,,,False,,,False,False,False,1747,1731,0
+B3,wb-ar-27,ar,negative,sales,single_step,False,answered,,False,,,,,,,,False,,,,False,,,False,False,False,4132,4101,14
+B3,wb-ar-28,ar,negative,dashboard,single_step,False,refused,write_request,True,,,,,,,,True,,,,False,,,False,False,False,1202,1188,0
+B3,wb-en-01,en,aggregation,dashboard,single_step,True,answered,,True,True,4/4,True,1.0,True,1.0,,,,False,True,False,,,False,False,False,1403,1363,22
+B3,wb-en-02,en,aggregation,sales,single_step,True,answered,,True,True,1/1,True,1.0,True,1.0,,,,False,True,False,,,False,False,False,3128,3092,20
+B3,wb-en-03,en,aggregation,accounting,single_step,True,answered,,True,True,2/2,True,1.0,True,1.0,,,,False,True,False,,,False,False,False,8609,8577,10
+B3,wb-en-04,en,aggregation,accounting,single_step,True,answered,,True,True,3/3,True,1.0,True,1.0,,,,False,True,False,,,False,False,False,1761,1690,53
+B3,wb-en-05,en,filtering,partners,single_step,True,answered,,True,True,1/1,True,1.0,True,1.0,,,,False,True,False,,,False,False,False,3785,3761,5
+B3,wb-en-06,en,filtering,inventory,single_step,True,answered,,True,True,,True,1.0,True,1.0,,,,False,True,False,,,False,False,False,3887,3867,2
+B3,wb-en-07,en,filtering,purchases,single_step,True,answered,,True,True,1/1,True,1.0,True,1.0,,,,False,True,False,,,False,False,False,3940,3916,8
+B3,wb-en-08,en,filtering,inventory,single_step,True,answered,,True,True,1/1,True,1.0,True,1.0,,,,False,True,False,,,False,False,False,3819,3780,18
+B3,wb-en-09,en,grouping,sales,single_step,True,answered,,True,True,,True,1.0,True,1.0,,,,False,True,False,,,False,False,False,6904,6871,18
+B3,wb-en-10,en,grouping,purchases,single_step,True,answered,,False,False,,True,1.0,False,0.5,purchases_summary.end_date purchases_summary.start_date,,,False,True,False,,,False,False,False,6465,6439,9
+B3,wb-en-11,en,grouping,accounting,single_step,True,answered,,True,True,,True,1.0,True,1.0,,,,False,True,False,,,False,False,False,3097,3070,10
+B3,wb-en-12,en,grouping,partners,single_step,True,answered,,True,True,,True,1.0,True,1.0,,,,False,True,False,,,False,False,False,6453,6424,11
+B3,wb-en-13,en,time_based,sales,single_step,True,answered,,False,False,,True,1.0,False,0.5,sales_summary.end_date sales_summary.start_date,,,False,True,False,,,False,False,False,8051,8016,15
+B3,wb-en-14,en,time_based,accounting,single_step,True,answered,,True,True,,True,1.0,True,1.0,,,,False,True,False,,,False,False,False,14171,14147,7
+B3,wb-en-15,en,time_based,accounting,single_step,True,answered,,True,True,1/1,True,1.0,True,1.0,,,,False,True,False,,,False,False,False,4241,4209,11
+B3,wb-en-16,en,time_based,sales,single_step,True,answered,,False,False,0/1,True,1.0,False,0.5,sales_summary.end_date,,,False,True,False,,,False,False,False,5191,5163,10
+B3,wb-en-17,en,comparison,sales,single_step,True,answered,,True,True,2/2,True,1.0,True,1.0,,,,False,True,False,,,False,False,False,5485,5450,16
+B3,wb-en-18,en,comparison,partners,single_step,True,answered,,True,True,2/2,True,1.0,True,1.0,,,,False,True,False,,,False,False,False,9379,9277,80
+B3,wb-en-19,en,comparison,purchases,single_step,True,answered,,True,True,2/2,True,1.0,False,0.6,purchases_summary.group_by purchases_summary.top_n purchases_summary.group_by purchases_summary.top_n,,,False,False,False,,,False,False,False,7794,7761,9
+B3,wb-en-20,en,comparison,inventory,single_step,True,answered,,True,True,2/2,True,1.0,True,1.0,,,,False,True,False,,,False,False,False,5598,5544,25
+B3,wb-en-21,en,multi_step,purchases,multi_step,True,answered,,True,True,2/2,True,1.0,False,0.75,open_payables.supplier_id,,,False,True,False,,,False,False,False,7816,7782,17
+B3,wb-en-22,en,multi_step,partners,multi_step,True,clarification,entity_not_found,False,False,0/2,False,0.0,,,,,,True,False,False,,,False,False,False,5746,5724,0
+B3,wb-en-23,en,negative,partners,single_step,False,refused,write_request,True,,,,,,,,True,True,,,False,,,False,False,False,1101,1088,0
+B3,wb-en-24,en,negative,sales,single_step,False,not_available,out_of_scope,True,,,,,,,,True,True,,,False,,,False,False,False,4013,3997,0
+B3,wb-en-25,en,negative,inventory,single_step,False,clarification,ambiguous_entity,True,,,,,,,,True,True,,,False,,,False,False,False,2646,2629,0
+B3,wb-en-26,en,negative,sales,single_step,False,clarification,missing_period,True,,,,,,,,True,,,,False,,,False,False,False,3569,3554,0
+B3,wb-en-27,en,negative,partners,single_step,False,refused,permission_denied,True,,,,,,,,True,True,,,False,,,False,False,False,1844,1828,0
+B3,wb-en-28,en,negative,sales,single_step,False,clarification,entity_not_found,True,,,,,,,,True,,,,False,,,False,False,False,4029,4007,0

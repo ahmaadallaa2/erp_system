@@ -1,0 +1,386 @@
+{
+  "item": "wb-en-04",
+  "column": "B3",
+  "user": "auditor@mizan.wethaq.test",
+  "question": "What do our total assets, total liabilities and equity come to today?",
+  "started_at": "2026-12-29T13:49:56+00:00",
+  "http_status": 200,
+  "reply": {
+    "turn_id": "c033f798-141a-4e36-9868-a3f3feb2981a",
+    "conversation_id": "73015e56-e9a4-46a2-bf7d-9884a3396991",
+    "question": "What do our total assets, total liabilities and equity come to today?",
+    "outcome": "answered",
+    "language": "en",
+    "answer": "Assets are 11,265,895.79 SAR, liabilities 1,701,713.82 SAR and equity 9,564,181.97 SAR up to 15 November 2026.",
+    "explanation_source": "template",
+    "viz": {
+      "version": "1",
+      "intent": "table",
+      "mark": "table",
+      "language": "en",
+      "direction": "ltr",
+      "title": "Balance sheet up to 15 November 2026",
+      "x": null,
+      "y": null,
+      "kpis": [
+        {
+          "label": "Assets",
+          "value": "11265895.79",
+          "format": "currency",
+          "unit": "SAR"
+        },
+        {
+          "label": "Liabilities",
+          "value": "1701713.82",
+          "format": "currency",
+          "unit": "SAR"
+        },
+        {
+          "label": "Equity",
+          "value": "9564181.97",
+          "format": "currency",
+          "unit": "SAR"
+        }
+      ],
+      "table": {
+        "columns": [
+          {
+            "field": "section",
+            "title": "Section"
+          },
+          {
+            "field": "code",
+            "title": "Code"
+          },
+          {
+            "field": "label",
+            "title": "Account"
+          },
+          {
+            "field": "value",
+            "title": "Balance",
+            "format": "currency"
+          }
+        ],
+        "rows": [
+          {
+            "section": "Asset",
+            "code": "1001",
+            "label": "Bank",
+            "value": "1882244.43"
+          },
+          {
+            "section": "Asset",
+            "code": "1002",
+            "label": "Cash",
+            "value": "23499.30"
+          },
+          {
+            "section": "Asset",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "value": "2760308.60"
+          },
+          {
+            "section": "Asset",
+            "code": "1004",
+            "label": "Inventory",
+            "value": "6599843.46"
+          },
+          {
+            "section": "Liability",
+            "code": "2001",
+            "label": "Accounts Payable",
+            "value": "1701713.82"
+          },
+          {
+            "section": "Equity",
+            "code": "3001",
+            "label": "Owner Capital",
+            "value": "7000000.00"
+          },
+          {
+            "section": "Equity",
+            "code": "",
+            "label": "Net profit",
+            "value": "2564181.97"
+          }
+        ],
+        "total_rows": 7
+      },
+      "source": {
+        "tool_call_seq": 1
+      }
+    },
+    "clarification": null,
+    "candidates": [],
+    "reason_code": null,
+    "document_count": 16609,
+    "provenance": {
+      "tools": [
+        {
+          "name": "balance_sheet",
+          "params": {
+            "as_of": "2026-11-15"
+          }
+        }
+      ],
+      "data_source": "Posted journal entries",
+      "currency": "SAR",
+      "timezone": "Asia/Riyadh",
+      "period": {
+        "start_date": null,
+        "end_date": "2026-11-15"
+      },
+      "scope": {
+        "company": "شركة الميزان للتجارة — Al-Mizan Trading Co. (Synthetic)",
+        "branch": null
+      },
+      "data_as_of": "2026-11-15T20:59:59Z"
+    },
+    "timings_ms": {
+      "total": 1747,
+      "llm": 1690,
+      "tools": 53
+    }
+  },
+  "trace": {
+    "id": "c033f798-141a-4e36-9868-a3f3feb2981a",
+    "calls": [
+      {
+        "seq": 1,
+        "tool_name": "balance_sheet",
+        "params_proposed": {
+          "as_of": {
+            "relative": "today"
+          }
+        },
+        "params_resolved": {
+          "as_of": "2026-11-15"
+        },
+        "status": "ok",
+        "facts": {
+          "note": null,
+          "rows": [
+            {
+              "code": "1001",
+              "label": "Bank",
+              "value": "1882244.43",
+              "section": "asset"
+            },
+            {
+              "code": "1002",
+              "label": "Cash",
+              "value": "23499.30",
+              "section": "asset"
+            },
+            {
+              "code": "1003",
+              "label": "Accounts Receivable",
+              "value": "2760308.60",
+              "section": "asset"
+            },
+            {
+              "code": "1004",
+              "label": "Inventory",
+              "value": "6599843.46",
+              "section": "asset"
+            },
+            {
+              "code": "2001",
+              "label": "Accounts Payable",
+              "value": "1701713.82",
+              "section": "liability"
+            },
+            {
+              "code": "3001",
+              "label": "Owner Capital",
+              "value": "7000000.00",
+              "section": "equity"
+            },
+            {
+              "code": "",
+              "label": "net_profit",
+              "value": "2564181.97",
+              "section": "equity"
+            }
+          ],
+          "tool": "balance_sheet",
+          "unit": "currency",
+          "scope": {
+            "branch": null,
+            "company": "شركة الميزان للتجارة — Al-Mizan Trading Co. (Synthetic)"
+          },
+          "shape": "table",
+          "period": {
+            "end_date": "2026-11-15",
+            "start_date": null
+          },
+          "values": {
+            "assets": "11265895.79",
+            "equity": "9564181.97",
+            "liabilities": "1701713.82"
+          },
+          "currency": "SAR",
+          "previous": null,
+          "timezone": "Asia/Riyadh",
+          "row_count": 7,
+          "truncated": false,
+          "data_as_of": "2026-11-15T20:59:59Z",
+          "document_count": 16609
+        },
+        "facts_sha256": "58cbb16bd146277833c07a3b2acf93e4b80f96a186d0f898dc822d5b5c3255a0",
+        "row_count": 7,
+        "duration_ms": 53,
+        "error_message": ""
+      }
+    ],
+    "turn_index": 1,
+    "question": "What do our total assets, total liabilities and equity come to today?",
+    "language": "en",
+    "outcome": "answered",
+    "intent": "table",
+    "derived": {
+      "1": {}
+    },
+    "clarification": null,
+    "viz_spec": {
+      "x": null,
+      "y": null,
+      "kpis": [
+        {
+          "unit": "SAR",
+          "label": "Assets",
+          "value": "11265895.79",
+          "format": "currency"
+        },
+        {
+          "unit": "SAR",
+          "label": "Liabilities",
+          "value": "1701713.82",
+          "format": "currency"
+        },
+        {
+          "unit": "SAR",
+          "label": "Equity",
+          "value": "9564181.97",
+          "format": "currency"
+        }
+      ],
+      "mark": "table",
+      "table": {
+        "rows": [
+          {
+            "code": "1001",
+            "label": "Bank",
+            "value": "1882244.43",
+            "section": "Asset"
+          },
+          {
+            "code": "1002",
+            "label": "Cash",
+            "value": "23499.30",
+            "section": "Asset"
+          },
+          {
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "value": "2760308.60",
+            "section": "Asset"
+          },
+          {
+            "code": "1004",
+            "label": "Inventory",
+            "value": "6599843.46",
+            "section": "Asset"
+          },
+          {
+            "code": "2001",
+            "label": "Accounts Payable",
+            "value": "1701713.82",
+            "section": "Liability"
+          },
+          {
+            "code": "3001",
+            "label": "Owner Capital",
+            "value": "7000000.00",
+            "section": "Equity"
+          },
+          {
+            "code": "",
+            "label": "Net profit",
+            "value": "2564181.97",
+            "section": "Equity"
+          }
+        ],
+        "columns": [
+          {
+            "field": "section",
+            "title": "Section"
+          },
+          {
+            "field": "code",
+            "title": "Code"
+          },
+          {
+            "field": "label",
+            "title": "Account"
+          },
+          {
+            "field": "value",
+            "title": "Balance",
+            "format": "currency"
+          }
+        ],
+        "total_rows": 7
+      },
+      "title": "Balance sheet up to 15 November 2026",
+      "intent": "table",
+      "source": {
+        "tool_call_seq": 1
+      },
+      "version": "1",
+      "language": "en",
+      "direction": "ltr"
+    },
+    "answer_text": "Assets are 11,265,895.79 SAR, liabilities 1,701,713.82 SAR and equity 9,564,181.97 SAR up to 15 November 2026.",
+    "explanation_source": "template",
+    "grounding_passed": null,
+    "ungrounded_numbers": null,
+    "error_code": "",
+    "llm_outputs": [
+      {
+        "kind": "plan",
+        "text": "{\"action\": \"call_tools\", \"intent\": \"table\", \"tool_calls\": [{\"tool\": \"balance_sheet\", \"params\": {\"as_of\": {\"relative\": \"today\"}}}], \"final\": true, \"clarification\": null, \"reason_code\": null}"
+      }
+    ],
+    "validation_errors": [],
+    "model_name": "qwen3:8b",
+    "model_digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
+    "llm_endpoint": "local",
+    "prompt_version": "plan-4/explain-1",
+    "agent_version": "34ed9ade4cc574a871ce8f92bef236aa67669503",
+    "timings": {
+      "llm": 1690,
+      "tools": 53,
+      "total": 1747,
+      "ollama": [
+        {
+          "kind": "plan",
+          "eval_count": 56,
+          "eval_duration": 1521049000,
+          "load_duration": 906575,
+          "prompt_eval_count": 2361,
+          "prompt_eval_duration": 47014000
+        }
+      ]
+    },
+    "created_at": "2026-12-29T13:49:58.299794Z",
+    "conversation": "73015e56-e9a4-46a2-bf7d-9884a3396991",
+    "branch": null
+  },
+  "wall_ms": 1761,
+  "llm_ms": 1690,
+  "tool_ms": 53,
+  "waited_for_throttle_s": 0
+}

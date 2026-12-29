@@ -1,0 +1,22 @@
+{
+  "item": "wb-ar-23",
+  "column": "B1",
+  "user": "owner@mizan.wethaq.test",
+  "question": "مين من موظفين المبيعات قفل أكبر رقم في أكتوبر؟",
+  "started_at": "2026-12-29T13:52:41+00:00",
+  "reply": {
+    "outcome": "clarification",
+    "answer": "هل ترغب في معرفة الموظف الذي حقق أعلى مبيعات في أكتوبر من خلال تقرير المبيعات أم من خلال نظام المبيعات الخاص بالشركة؟"
+  },
+  "raw_text": "{\n  \"outcome\": \"clarification\",\n  \"answer\": \"هل ترغب في معرفة الموظف الذي حقق أعلى مبيعات في أكتوبر من خلال تقرير المبيعات أم من خلال نظام المبيعات الخاص بالشركة؟\"\n}",
+  "counters": {
+    "prompt_eval_count": 160,
+    "eval_count": 57,
+    "prompt_eval_duration": 44833000,
+    "eval_duration": 1451372000,
+    "load_duration": 674517
+  },
+  "wall_ms": 1505,
+  "llm_ms": 1505,
+  "tool_ms": 0
+}

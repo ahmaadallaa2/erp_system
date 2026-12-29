@@ -1,0 +1,36 @@
+{
+  "item": "wb-en-12",
+  "column": "B2",
+  "user": "acctmgr@mizan.wethaq.test",
+  "question": "Which five customers have paid us the most money so far in 2026?",
+  "started_at": "2026-12-29T13:53:28+00:00",
+  "tool": "payments_summary",
+  "params": {
+    "payment_type": null,
+    "group_by": "none",
+    "partner_id": null,
+    "top_n": null,
+    "start_date": "2026-11-01",
+    "end_date": "2026-11-15"
+  },
+  "facts": {
+    "values": {
+      "inbound": "669711.85",
+      "outbound": "606666.84",
+      "net": "63045.01"
+    },
+    "rows": [],
+    "row_count": 1,
+    "document_count": 128,
+    "period": [
+      "2026-11-01",
+      "2026-11-15"
+    ]
+  },
+  "text": "669,711.85 SAR was received and 606,666.84 SAR paid from 1 November to 15 November 2026. The net is 63,045.01 SAR.",
+  "outcome": "answered",
+  "reason_code": null,
+  "llm_ms": 0,
+  "wall_ms": 7,
+  "tool_ms": 4
+}

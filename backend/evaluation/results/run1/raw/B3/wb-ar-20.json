@@ -1,0 +1,5366 @@
+{
+  "item": "wb-ar-20",
+  "column": "B3",
+  "user": "bm.ruh@mizan.wethaq.test",
+  "question": "إيه المنتج اللي جاب أعلى مبيعات في أكتوبر، وفاضل منه كام قطعة في المخازن دلوقتي؟",
+  "started_at": "2026-12-29T13:49:18+00:00",
+  "http_status": 200,
+  "reply": {
+    "turn_id": "000e25ad-97a3-4e08-bb19-afd4fa1c5480",
+    "conversation_id": "45ae0f02-e86a-4866-be9e-a1f4fb1a952e",
+    "question": "إيه المنتج اللي جاب أعلى مبيعات في أكتوبر، وفاضل منه كام قطعة في المخازن دلوقتي؟",
+    "outcome": "answered",
+    "language": "ar",
+    "answer": "المبيعات في أكتوبر 2026: 751,885.35 ريال. الكمية الحالية 2,181، وقيمتها التقديرية 2,447,716.02 ريال. يعرض الجدول 1 من 107. يعرض الجدول 200 من 318.",
+    "explanation_source": "template",
+    "viz": {
+      "version": "1",
+      "intent": "table",
+      "mark": "table",
+      "language": "ar",
+      "direction": "rtl",
+      "title": "أرصدة المخزون",
+      "x": null,
+      "y": null,
+      "kpis": [
+        {
+          "label": "المبيعات: Kalvor Split AC 18000 BTU",
+          "value": "39921.90",
+          "format": "currency",
+          "unit": "SAR"
+        },
+        {
+          "label": "المبيعات",
+          "value": "751885.35",
+          "format": "currency",
+          "unit": "SAR"
+        },
+        {
+          "label": "الكمية",
+          "value": "2181.00",
+          "format": "quantity",
+          "unit": null
+        }
+      ],
+      "table": {
+        "columns": [
+          {
+            "field": "code",
+            "title": "الكود"
+          },
+          {
+            "field": "label",
+            "title": "الصنف"
+          },
+          {
+            "field": "warehouse",
+            "title": "المخزن"
+          },
+          {
+            "field": "value",
+            "title": "الكمية",
+            "format": "quantity"
+          },
+          {
+            "field": "reorder_point",
+            "title": "حد إعادة الطلب",
+            "format": "quantity"
+          },
+          {
+            "field": "estimated_value",
+            "title": "القيمة التقديرية",
+            "format": "currency"
+          }
+        ],
+        "rows": [
+          {
+            "code": "PROD-000126",
+            "label": "Arctiva Blender 1000 W",
+            "warehouse": "Riyadh Main",
+            "value": "20.00",
+            "reorder_point": "2.00",
+            "estimated_value": "8434.20"
+          },
+          {
+            "code": "PROD-000122",
+            "label": "Arctiva Blender 600 W",
+            "warehouse": "Riyadh Main",
+            "value": "20.00",
+            "reorder_point": "2.00",
+            "estimated_value": "3659.80"
+          },
+          {
+            "code": "PROD-000056",
+            "label": "Arctiva Chest Freezer 200 L",
+            "warehouse": "Riyadh Main",
+            "value": "9.00",
+            "reorder_point": "1.00",
+            "estimated_value": "12678.30"
+          },
+          {
+            "code": "PROD-000059",
+            "label": "Arctiva Chest Freezer 300 L",
+            "warehouse": "Riyadh Main",
+            "value": "10.00",
+            "reorder_point": "1.00",
+            "estimated_value": "18574.70"
+          },
+          {
+            "code": "PROD-000077",
+            "label": "Arctiva Dryer 8 kg",
+            "warehouse": "Riyadh Main",
+            "value": "4.00",
+            "reorder_point": "1.00",
+            "estimated_value": "10621.52"
+          },
+          {
+            "code": "PROD-000079",
+            "label": "Arctiva Dryer 9 kg",
+            "warehouse": "Riyadh Main",
+            "value": "9.00",
+            "reorder_point": "1.00",
+            "estimated_value": "26293.32"
+          },
+          {
+            "code": "PROD-000045",
+            "label": "Arctiva Gas Cooker 4 Burner",
+            "warehouse": "Riyadh Main",
+            "value": "10.00",
+            "reorder_point": "1.00",
+            "estimated_value": "11063.00"
+          },
+          {
+            "code": "PROD-000048",
+            "label": "Arctiva Gas Cooker 5 Burner",
+            "warehouse": "Riyadh Main",
+            "value": "13.00",
+            "reorder_point": "2.00",
+            "estimated_value": "17571.19"
+          },
+          {
+            "code": "PROD-000111",
+            "label": "Arctiva Home Theater 5.1",
+            "warehouse": "Riyadh Main",
+            "value": "1.00",
+            "reorder_point": "1.00",
+            "estimated_value": "2023.49"
+          },
+          {
+            "code": "PROD-000113",
+            "label": "Arctiva Kettle 1.0 L",
+            "warehouse": "Riyadh Main",
+            "value": "69.00",
+            "reorder_point": "11.00",
+            "estimated_value": "4808.61"
+          },
+          {
+            "code": "PROD-000116",
+            "label": "Arctiva Kettle 1.7 L",
+            "warehouse": "Riyadh Main",
+            "value": "27.00",
+            "reorder_point": "3.00",
+            "estimated_value": "2162.43"
+          },
+          {
+            "code": "PROD-000082",
+            "label": "Arctiva LED TV 32 inch",
+            "warehouse": "Riyadh Main",
+            "value": "6.00",
+            "reorder_point": "1.00",
+            "estimated_value": "16246.20"
+          },
+          {
+            "code": "PROD-000085",
+            "label": "Arctiva LED TV 43 inch",
+            "warehouse": "Riyadh Main",
+            "value": "6.00",
+            "reorder_point": "1.00",
+            "estimated_value": "18743.52"
+          },
+          {
+            "code": "PROD-000097",
+            "label": "Arctiva LED TV 43 inch Smart",
+            "warehouse": "Riyadh Main",
+            "value": "2.00",
+            "reorder_point": "1.00",
+            "estimated_value": "7289.56"
+          },
+          {
+            "code": "PROD-000088",
+            "label": "Arctiva LED TV 50 inch",
+            "warehouse": "Riyadh Main",
+            "value": "8.00",
+            "reorder_point": "1.00",
+            "estimated_value": "6917.12"
+          },
+          {
+            "code": "PROD-000091",
+            "label": "Arctiva LED TV 55 inch",
+            "warehouse": "Riyadh Main",
+            "value": "8.00",
+            "reorder_point": "1.00",
+            "estimated_value": "7212.24"
+          },
+          {
+            "code": "PROD-000100",
+            "label": "Arctiva LED TV 55 inch Smart",
+            "warehouse": "Riyadh Main",
+            "value": "6.00",
+            "reorder_point": "1.00",
+            "estimated_value": "27127.74"
+          },
+          {
+            "code": "PROD-000094",
+            "label": "Arctiva LED TV 65 inch",
+            "warehouse": "Riyadh Main",
+            "value": "9.00",
+            "reorder_point": "1.00",
+            "estimated_value": "7632.09"
+          },
+          {
+            "code": "PROD-000103",
+            "label": "Arctiva LED TV 65 inch Smart",
+            "warehouse": "Riyadh Main",
+            "value": "6.00",
+            "reorder_point": "1.00",
+            "estimated_value": "13478.28"
+          },
+          {
+            "code": "PROD-000026",
+            "label": "Arctiva Portable AC 12000 BTU",
+            "warehouse": "Riyadh Main",
+            "value": "20.00",
+            "reorder_point": "2.00",
+            "estimated_value": "39742.40"
+          },
+          {
+            "code": "PROD-000033",
+            "label": "Arctiva Refrigerator 14 cu.ft",
+            "warehouse": "Riyadh Main",
+            "value": "7.00",
+            "reorder_point": "1.00",
+            "estimated_value": "25861.50"
+          },
+          {
+            "code": "PROD-000037",
+            "label": "Arctiva Refrigerator 18 cu.ft",
+            "warehouse": "Riyadh Main",
+            "value": "12.00",
+            "reorder_point": "1.00",
+            "estimated_value": "50152.56"
+          },
+          {
+            "code": "PROD-000041",
+            "label": "Arctiva Refrigerator 22 cu.ft",
+            "warehouse": "Riyadh Main",
+            "value": "6.00",
+            "reorder_point": "1.00",
+            "estimated_value": "11231.10"
+          },
+          {
+            "code": "PROD-000107",
+            "label": "Arctiva Soundbar 2.1 ch",
+            "warehouse": "Riyadh Main",
+            "value": "6.00",
+            "reorder_point": "1.00",
+            "estimated_value": "6790.74"
+          },
+          {
+            "code": "PROD-000109",
+            "label": "Arctiva Soundbar 5.1 ch",
+            "warehouse": "Riyadh Main",
+            "value": "8.00",
+            "reorder_point": "1.00",
+            "estimated_value": "10584.56"
+          },
+          {
+            "code": "PROD-000132",
+            "label": "Arctiva Steam Iron 2200 W",
+            "warehouse": "Riyadh Main",
+            "value": "28.00",
+            "reorder_point": "3.00",
+            "estimated_value": "4272.52"
+          },
+          {
+            "code": "PROD-000136",
+            "label": "Arctiva Steam Iron 2600 W",
+            "warehouse": "Riyadh Main",
+            "value": "4.00",
+            "reorder_point": "2.00",
+            "estimated_value": "454.24"
+          },
+          {
+            "code": "PROD-000140",
+            "label": "Arctiva Vacuum Cleaner 1600 W",
+            "warehouse": "Riyadh Main",
+            "value": "16.00",
+            "reorder_point": "3.00",
+            "estimated_value": "11771.84"
+          },
+          {
+            "code": "PROD-000144",
+            "label": "Arctiva Vacuum Cleaner 2000 W",
+            "warehouse": "Riyadh Main",
+            "value": "29.00",
+            "reorder_point": "6.00",
+            "estimated_value": "20276.80"
+          },
+          {
+            "code": "PROD-000075",
+            "label": "Arctiva Washing Machine 12 kg Top Load",
+            "warehouse": "Riyadh Main",
+            "value": "11.00",
+            "reorder_point": "1.00",
+            "estimated_value": "11756.03"
+          },
+          {
+            "code": "PROD-000073",
+            "label": "Arctiva Washing Machine 9 kg Top Load",
+            "warehouse": "Riyadh Main",
+            "value": "7.00",
+            "reorder_point": "2.00",
+            "estimated_value": "8385.30"
+          },
+          {
+            "code": "PROD-000063",
+            "label": "Arctiva Water Dispenser Hot & Cold",
+            "warehouse": "Riyadh Main",
+            "value": "34.00",
+            "reorder_point": "5.00",
+            "estimated_value": "20051.84"
+          },
+          {
+            "code": "PROD-000023",
+            "label": "Arctiva Window AC 18000 BTU",
+            "warehouse": "Riyadh Main",
+            "value": "7.00",
+            "reorder_point": "1.00",
+            "estimated_value": "13927.06"
+          },
+          {
+            "code": "PROD-000025",
+            "label": "Arctiva Window AC 24000 BTU",
+            "warehouse": "Riyadh Main",
+            "value": "16.00",
+            "reorder_point": "3.00",
+            "estimated_value": "26141.12"
+          },
+          {
+            "code": "PROD-000148",
+            "label": "Breezon Air Fryer 4 L",
+            "warehouse": "Riyadh Main",
+            "value": "4.00",
+            "reorder_point": "1.00",
+            "estimated_value": "1343.48"
+          },
+          {
+            "code": "PROD-000152",
+            "label": "Breezon Air Fryer 6 L",
+            "warehouse": "Riyadh Main",
+            "value": "2.00",
+            "reorder_point": "2.00",
+            "estimated_value": "1285.72"
+          },
+          {
+            "code": "PROD-000128",
+            "label": "Breezon Blender 1000 W",
+            "warehouse": "Riyadh Main",
+            "value": "11.00",
+            "reorder_point": "1.00",
+            "estimated_value": "4765.75"
+          },
+          {
+            "code": "PROD-000124",
+            "label": "Breezon Blender 600 W",
+            "warehouse": "Riyadh Main",
+            "value": "12.00",
+            "reorder_point": "2.00",
+            "estimated_value": "2823.12"
+          },
+          {
+            "code": "PROD-000112",
+            "label": "Breezon Home Theater 5.1",
+            "warehouse": "Riyadh Main",
+            "value": "15.00",
+            "reorder_point": "1.00",
+            "estimated_value": "7682.40"
+          },
+          {
+            "code": "PROD-000081",
+            "label": "Breezon LED TV 32 inch",
+            "warehouse": "Riyadh Main",
+            "value": "6.00",
+            "reorder_point": "1.00",
+            "estimated_value": "6951.24"
+          },
+          {
+            "code": "PROD-000084",
+            "label": "Breezon LED TV 43 inch",
+            "warehouse": "Riyadh Main",
+            "value": "6.00",
+            "reorder_point": "1.00",
+            "estimated_value": "23812.80"
+          },
+          {
+            "code": "PROD-000096",
+            "label": "Breezon LED TV 43 inch Smart",
+            "warehouse": "Riyadh Main",
+            "value": "8.00",
+            "reorder_point": "1.00",
+            "estimated_value": "12452.16"
+          },
+          {
+            "code": "PROD-000087",
+            "label": "Breezon LED TV 50 inch",
+            "warehouse": "Riyadh Main",
+            "value": "6.00",
+            "reorder_point": "1.00",
+            "estimated_value": "18634.98"
+          },
+          {
+            "code": "PROD-000090",
+            "label": "Breezon LED TV 55 inch",
+            "warehouse": "Riyadh Main",
+            "value": "12.00",
+            "reorder_point": "3.00",
+            "estimated_value": "12565.92"
+          },
+          {
+            "code": "PROD-000099",
+            "label": "Breezon LED TV 55 inch Smart",
+            "warehouse": "Riyadh Main",
+            "value": "6.00",
+            "reorder_point": "1.00",
+            "estimated_value": "12256.20"
+          },
+          {
+            "code": "PROD-000093",
+            "label": "Breezon LED TV 65 inch",
+            "warehouse": "Riyadh Main",
+            "value": "6.00",
+            "reorder_point": "1.00",
+            "estimated_value": "22791.78"
+          },
+          {
+            "code": "PROD-000102",
+            "label": "Breezon LED TV 65 inch Smart",
+            "warehouse": "Riyadh Main",
+            "value": "6.00",
+            "reorder_point": "1.00",
+            "estimated_value": "20289.18"
+          },
+          {
+            "code": "PROD-000030",
+            "label": "Breezon Portable AC 12000 BTU",
+            "warehouse": "Riyadh Main",
+            "value": "12.00",
+            "reorder_point": "1.00",
+            "estimated_value": "19755.84"
+          },
+          {
+            "code": "PROD-000031",
+            "label": "Breezon Refrigerator 14 cu.ft",
+            "warehouse": "Riyadh Main",
+            "value": "7.00",
+            "reorder_point": "1.00",
+            "estimated_value": "22120.49"
+          },
+          {
+            "code": "PROD-000035",
+            "label": "Breezon Refrigerator 18 cu.ft",
+            "warehouse": "Riyadh Main",
+            "value": "6.00",
+            "reorder_point": "1.00",
+            "estimated_value": "10337.34"
+          },
+          {
+            "code": "PROD-000039",
+            "label": "Breezon Refrigerator 22 cu.ft",
+            "warehouse": "Riyadh Main",
+            "value": "14.00",
+            "reorder_point": "2.00",
+            "estimated_value": "49264.60"
+          },
+          {
+            "code": "PROD-000108",
+            "label": "Breezon Soundbar 2.1 ch",
+            "warehouse": "Riyadh Main",
+            "value": "19.00",
+            "reorder_point": "2.00",
+            "estimated_value": "21629.79"
+          },
+          {
+            "code": "PROD-000110",
+            "label": "Breezon Soundbar 5.1 ch",
+            "warehouse": "Riyadh Main",
+            "value": "11.00",
+            "reorder_point": "1.00",
+            "estimated_value": "7979.29"
+          },
+          {
+            "code": "PROD-000002",
+            "label": "Breezon Split AC 12000 BTU",
+            "warehouse": "Riyadh Main",
+            "value": "8.00",
+            "reorder_point": "1.00",
+            "estimated_value": "21001.84"
+          },
+          {
+            "code": "PROD-000005",
+            "label": "Breezon Split AC 12000 BTU Inverter",
+            "warehouse": "Riyadh Main",
+            "value": "6.00",
+            "reorder_point": "1.00",
+            "estimated_value": "20672.88"
+          },
+          {
+            "code": "PROD-000008",
+            "label": "Breezon Split AC 18000 BTU",
+            "warehouse": "Riyadh Main",
+            "value": "5.00",
+            "reorder_point": "1.00",
+            "estimated_value": "11570.75"
+          },
+          {
+            "code": "PROD-000011",
+            "label": "Breezon Split AC 18000 BTU Inverter",
+            "warehouse": "Riyadh Main",
+            "value": "6.00",
+            "reorder_point": "1.00",
+            "estimated_value": "13839.24"
+          },
+          {
+            "code": "PROD-000014",
+            "label": "Breezon Split AC 24000 BTU",
+            "warehouse": "Riyadh Main",
+            "value": "6.00",
+            "reorder_point": "1.00",
+            "estimated_value": "9636.30"
+          },
+          {
+            "code": "PROD-000017",
+            "label": "Breezon Split AC 24000 BTU Inverter",
+            "warehouse": "Riyadh Main",
+            "value": "3.00",
+            "reorder_point": "0.00",
+            "estimated_value": "6001.80"
+          },
+          {
+            "code": "PROD-000154",
+            "label": "Breezon Stand Fan 16 inch",
+            "warehouse": "Riyadh Main",
+            "value": "21.00",
+            "reorder_point": "2.00",
+            "estimated_value": "3971.94"
+          },
+          {
+            "code": "PROD-000129",
+            "label": "Breezon Steam Iron 2200 W",
+            "warehouse": "Riyadh Main",
+            "value": "24.00",
+            "reorder_point": "4.00",
+            "estimated_value": "4450.32"
+          },
+          {
+            "code": "PROD-000133",
+            "label": "Breezon Steam Iron 2600 W",
+            "warehouse": "Riyadh Main",
+            "value": "11.00",
+            "reorder_point": "1.00",
+            "estimated_value": "2735.37"
+          },
+          {
+            "code": "PROD-000158",
+            "label": "Breezon Table Fan 12 inch",
+            "warehouse": "Riyadh Main",
+            "value": "28.00",
+            "reorder_point": "4.00",
+            "estimated_value": "5248.04"
+          },
+          {
+            "code": "PROD-000137",
+            "label": "Breezon Vacuum Cleaner 1600 W",
+            "warehouse": "Riyadh Main",
+            "value": "6.00",
+            "reorder_point": "2.00",
+            "estimated_value": "5166.78"
+          },
+          {
+            "code": "PROD-000141",
+            "label": "Breezon Vacuum Cleaner 2000 W",
+            "warehouse": "Riyadh Main",
+            "value": "10.00",
+            "reorder_point": "1.00",
+            "estimated_value": "7830.20"
+          },
+          {
+            "code": "PROD-000071",
+            "label": "Breezon Washing Machine 10 kg Front Load",
+            "warehouse": "Riyadh Main",
+            "value": "19.00",
+            "reorder_point": "2.00",
+            "estimated_value": "47448.32"
+          },
+          {
+            "code": "PROD-000065",
+            "label": "Breezon Washing Machine 7 kg Front Load",
+            "warehouse": "Riyadh Main",
+            "value": "8.00",
+            "reorder_point": "1.00",
+            "estimated_value": "22746.32"
+          },
+          {
+            "code": "PROD-000068",
+            "label": "Breezon Washing Machine 8 kg Front Load",
+            "warehouse": "Riyadh Main",
+            "value": "5.00",
+            "reorder_point": "1.00",
+            "estimated_value": "13647.80"
+          },
+          {
+            "code": "PROD-000146",
+            "label": "Kalvor Air Fryer 4 L",
+            "warehouse": "Riyadh Main",
+            "value": "34.00",
+            "reorder_point": "7.00",
+            "estimated_value": "22072.80"
+          },
+          {
+            "code": "PROD-000150",
+            "label": "Kalvor Air Fryer 6 L",
+            "warehouse": "Riyadh Main",
+            "value": "15.00",
+            "reorder_point": "3.00",
+            "estimated_value": "8846.85"
+          },
+          {
+            "code": "PROD-000044",
+            "label": "Kalvor Gas Cooker 4 Burner",
+            "warehouse": "Riyadh Main",
+            "value": "19.00",
+            "reorder_point": "2.00",
+            "estimated_value": "16540.26"
+          },
+          {
+            "code": "PROD-000047",
+            "label": "Kalvor Gas Cooker 5 Burner",
+            "warehouse": "Riyadh Main",
+            "value": "6.00",
+            "reorder_point": "1.00",
+            "estimated_value": "7793.70"
+          },
+          {
+            "code": "PROD-000051",
+            "label": "Kalvor Microwave 25 L",
+            "warehouse": "Riyadh Main",
+            "value": "27.00",
+            "reorder_point": "5.00",
+            "estimated_value": "14379.12"
+          },
+          {
+            "code": "PROD-000054",
+            "label": "Kalvor Microwave 30 L",
+            "warehouse": "Riyadh Main",
+            "value": "14.00",
+            "reorder_point": "2.00",
+            "estimated_value": "7203.98"
+          },
+          {
+            "code": "PROD-000027",
+            "label": "Kalvor Portable AC 12000 BTU",
+            "warehouse": "Riyadh Main",
+            "value": "16.00",
+            "reorder_point": "2.00",
+            "estimated_value": "31340.16"
+          },
+          {
+            "code": "PROD-000034",
+            "label": "Kalvor Refrigerator 14 cu.ft",
+            "warehouse": "Riyadh Main",
+            "value": "22.00",
+            "reorder_point": "3.00",
+            "estimated_value": "48249.74"
+          },
+          {
+            "code": "PROD-000038",
+            "label": "Kalvor Refrigerator 18 cu.ft",
+            "warehouse": "Riyadh Main",
+            "value": "7.00",
+            "reorder_point": "1.00",
+            "estimated_value": "33473.51"
+          },
+          {
+            "code": "PROD-000042",
+            "label": "Kalvor Refrigerator 22 cu.ft",
+            "warehouse": "Riyadh Main",
+            "value": "8.00",
+            "reorder_point": "1.00",
+            "estimated_value": "30368.00"
+          },
+          {
+            "code": "PROD-000003",
+            "label": "Kalvor Split AC 12000 BTU",
+            "warehouse": "Riyadh Main",
+            "value": "12.00",
+            "reorder_point": "1.00",
+            "estimated_value": "21154.32"
+          },
+          {
+            "code": "PROD-000006",
+            "label": "Kalvor Split AC 12000 BTU Inverter",
+            "warehouse": "Riyadh Main",
+            "value": "8.00",
+            "reorder_point": "1.00",
+            "estimated_value": "22503.36"
+          },
+          {
+            "code": "PROD-000009",
+            "label": "Kalvor Split AC 18000 BTU",
+            "warehouse": "Riyadh Main",
+            "value": "20.00",
+            "reorder_point": "3.00",
+            "estimated_value": "44524.60"
+          },
+          {
+            "code": "PROD-000012",
+            "label": "Kalvor Split AC 18000 BTU Inverter",
+            "warehouse": "Riyadh Main",
+            "value": "6.00",
+            "reorder_point": "1.00",
+            "estimated_value": "11873.22"
+          },
+          {
+            "code": "PROD-000015",
+            "label": "Kalvor Split AC 24000 BTU",
+            "warehouse": "Riyadh Main",
+            "value": "6.00",
+            "reorder_point": "1.00",
+            "estimated_value": "19628.82"
+          },
+          {
+            "code": "PROD-000018",
+            "label": "Kalvor Split AC 24000 BTU Inverter",
+            "warehouse": "Riyadh Main",
+            "value": "6.00",
+            "reorder_point": "1.00",
+            "estimated_value": "22435.08"
+          },
+          {
+            "code": "PROD-000156",
+            "label": "Kalvor Stand Fan 16 inch",
+            "warehouse": "Riyadh Main",
+            "value": "28.00",
+            "reorder_point": "3.00",
+            "estimated_value": "5127.92"
+          },
+          {
+            "code": "PROD-000160",
+            "label": "Kalvor Table Fan 12 inch",
+            "warehouse": "Riyadh Main",
+            "value": "40.00",
+            "reorder_point": "6.00",
+            "estimated_value": "8701.20"
+          },
+          {
+            "code": "PROD-000022",
+            "label": "Kalvor Window AC 18000 BTU",
+            "warehouse": "Riyadh Main",
+            "value": "8.00",
+            "reorder_point": "1.00",
+            "estimated_value": "13493.60"
+          },
+          {
+            "code": "PROD-000024",
+            "label": "Kalvor Window AC 24000 BTU",
+            "warehouse": "Riyadh Main",
+            "value": "16.00",
+            "reorder_point": "2.00",
+            "estimated_value": "24948.96"
+          },
+          {
+            "code": "PROD-000119",
+            "label": "Kettle K-200",
+            "warehouse": "Riyadh Main",
+            "value": "12.00",
+            "reorder_point": "2.00",
+            "estimated_value": "1149.48"
+          },
+          {
+            "code": "PROD-000120",
+            "label": "Kettle K-2000",
+            "warehouse": "Riyadh Main",
+            "value": "23.00",
+            "reorder_point": "2.00",
+            "estimated_value": "3623.42"
+          },
+          {
+            "code": "PROD-000105",
+            "label": "LED TV 55 inch",
+            "warehouse": "Riyadh Main",
+            "value": "10.00",
+            "reorder_point": "1.00",
+            "estimated_value": "18641.90"
+          },
+          {
+            "code": "PROD-000106",
+            "label": "LED TV 55 inch Smart",
+            "warehouse": "Riyadh Main",
+            "value": "11.00",
+            "reorder_point": "1.00",
+            "estimated_value": "24219.14"
+          },
+          {
+            "code": "PROD-000147",
+            "label": "Mirelta Air Fryer 4 L",
+            "warehouse": "Riyadh Main",
+            "value": "12.00",
+            "reorder_point": "2.00",
+            "estimated_value": "3606.84"
+          },
+          {
+            "code": "PROD-000151",
+            "label": "Mirelta Air Fryer 6 L",
+            "warehouse": "Riyadh Main",
+            "value": "11.00",
+            "reorder_point": "1.00",
+            "estimated_value": "5505.61"
+          },
+          {
+            "code": "PROD-000125",
+            "label": "Mirelta Blender 1000 W",
+            "warehouse": "Riyadh Main",
+            "value": "53.00",
+            "reorder_point": "12.00",
+            "estimated_value": "10323.34"
+          },
+          {
+            "code": "PROD-000121",
+            "label": "Mirelta Blender 600 W",
+            "warehouse": "Riyadh Main",
+            "value": "13.00",
+            "reorder_point": "1.00",
+            "estimated_value": "5067.79"
+          },
+          {
+            "code": "PROD-000055",
+            "label": "Mirelta Chest Freezer 200 L",
+            "warehouse": "Riyadh Main",
+            "value": "1.00",
+            "reorder_point": "1.00",
+            "estimated_value": "1389.04"
+          },
+          {
+            "code": "PROD-000058",
+            "label": "Mirelta Chest Freezer 300 L",
+            "warehouse": "Riyadh Main",
+            "value": "9.00",
+            "reorder_point": "1.00",
+            "estimated_value": "11510.82"
+          },
+          {
+            "code": "PROD-000115",
+            "label": "Mirelta Kettle 1.0 L",
+            "warehouse": "Riyadh Main",
+            "value": "40.00",
+            "reorder_point": "6.00",
+            "estimated_value": "3960.80"
+          },
+          {
+            "code": "PROD-000118",
+            "label": "Mirelta Kettle 1.7 L",
+            "warehouse": "Riyadh Main",
+            "value": "30.00",
+            "reorder_point": "3.00",
+            "estimated_value": "4119.00"
+          },
+          {
+            "code": "PROD-000083",
+            "label": "Mirelta LED TV 32 inch",
+            "warehouse": "Riyadh Main",
+            "value": "7.00",
+            "reorder_point": "1.00",
+            "estimated_value": "14322.98"
+          },
+          {
+            "code": "PROD-000086",
+            "label": "Mirelta LED TV 43 inch",
+            "warehouse": "Riyadh Main",
+            "value": "0.00",
+            "reorder_point": "1.00",
+            "estimated_value": "0.00"
+          },
+          {
+            "code": "PROD-000098",
+            "label": "Mirelta LED TV 43 inch Smart",
+            "warehouse": "Riyadh Main",
+            "value": "4.00",
+            "reorder_point": "1.00",
+            "estimated_value": "6494.36"
+          },
+          {
+            "code": "PROD-000089",
+            "label": "Mirelta LED TV 50 inch",
+            "warehouse": "Riyadh Main",
+            "value": "5.00",
+            "reorder_point": "4.00",
+            "estimated_value": "19662.00"
+          },
+          {
+            "code": "PROD-000092",
+            "label": "Mirelta LED TV 55 inch",
+            "warehouse": "Riyadh Main",
+            "value": "6.00",
+            "reorder_point": "1.00",
+            "estimated_value": "28481.22"
+          },
+          {
+            "code": "PROD-000101",
+            "label": "Mirelta LED TV 55 inch Smart",
+            "warehouse": "Riyadh Main",
+            "value": "8.00",
+            "reorder_point": "1.00",
+            "estimated_value": "24479.28"
+          },
+          {
+            "code": "PROD-000095",
+            "label": "Mirelta LED TV 65 inch",
+            "warehouse": "Riyadh Main",
+            "value": "4.00",
+            "reorder_point": "1.00",
+            "estimated_value": "9152.08"
+          },
+          {
+            "code": "PROD-000104",
+            "label": "Mirelta LED TV 65 inch Smart",
+            "warehouse": "Riyadh Main",
+            "value": "6.00",
+            "reorder_point": "1.00",
+            "estimated_value": "20239.44"
+          },
+          {
+            "code": "PROD-000049",
+            "label": "Mirelta Microwave 25 L",
+            "warehouse": "Riyadh Main",
+            "value": "21.00",
+            "reorder_point": "3.00",
+            "estimated_value": "7919.52"
+          },
+          {
+            "code": "PROD-000052",
+            "label": "Mirelta Microwave 30 L",
+            "warehouse": "Riyadh Main",
+            "value": "17.00",
+            "reorder_point": "2.00",
+            "estimated_value": "10487.30"
+          },
+          {
+            "code": "PROD-000028",
+            "label": "Mirelta Portable AC 12000 BTU",
+            "warehouse": "Riyadh Main",
+            "value": "9.00",
+            "reorder_point": "1.00",
+            "estimated_value": "14964.12"
+          },
+          {
+            "code": "PROD-000032",
+            "label": "Mirelta Refrigerator 14 cu.ft",
+            "warehouse": "Riyadh Main",
+            "value": "5.00",
+            "reorder_point": "1.00",
+            "estimated_value": "13930.60"
+          },
+          {
+            "code": "PROD-000036",
+            "label": "Mirelta Refrigerator 18 cu.ft",
+            "warehouse": "Riyadh Main",
+            "value": "7.00",
+            "reorder_point": "1.00",
+            "estimated_value": "26082.21"
+          },
+          {
+            "code": "PROD-000040",
+            "label": "Mirelta Refrigerator 22 cu.ft",
+            "warehouse": "Riyadh Main",
+            "value": "5.00",
+            "reorder_point": "1.00",
+            "estimated_value": "9147.65"
+          },
+          {
+            "code": "PROD-000001",
+            "label": "Mirelta Split AC 12000 BTU",
+            "warehouse": "Riyadh Main",
+            "value": "6.00",
+            "reorder_point": "1.00",
+            "estimated_value": "23141.04"
+          },
+          {
+            "code": "PROD-000004",
+            "label": "Mirelta Split AC 12000 BTU Inverter",
+            "warehouse": "Riyadh Main",
+            "value": "6.00",
+            "reorder_point": "1.00",
+            "estimated_value": "23582.10"
+          },
+          {
+            "code": "PROD-000007",
+            "label": "Mirelta Split AC 18000 BTU",
+            "warehouse": "Riyadh Main",
+            "value": "8.00",
+            "reorder_point": "1.00",
+            "estimated_value": "13694.00"
+          },
+          {
+            "code": "PROD-000010",
+            "label": "Mirelta Split AC 18000 BTU Inverter",
+            "warehouse": "Riyadh Main",
+            "value": "0.00",
+            "reorder_point": "1.00",
+            "estimated_value": "0.00"
+          },
+          {
+            "code": "PROD-000013",
+            "label": "Mirelta Split AC 24000 BTU",
+            "warehouse": "Riyadh Main",
+            "value": "8.00",
+            "reorder_point": "1.00",
+            "estimated_value": "24332.64"
+          },
+          {
+            "code": "PROD-000016",
+            "label": "Mirelta Split AC 24000 BTU Inverter",
+            "warehouse": "Riyadh Main",
+            "value": "5.00",
+            "reorder_point": "1.00",
+            "estimated_value": "9241.45"
+          },
+          {
+            "code": "PROD-000155",
+            "label": "Mirelta Stand Fan 16 inch",
+            "warehouse": "Riyadh Main",
+            "value": "13.00",
+            "reorder_point": "2.00",
+            "estimated_value": "1248.39"
+          },
+          {
+            "code": "PROD-000130",
+            "label": "Mirelta Steam Iron 2200 W",
+            "warehouse": "Riyadh Main",
+            "value": "16.00",
+            "reorder_point": "3.00",
+            "estimated_value": "2162.88"
+          },
+          {
+            "code": "PROD-000134",
+            "label": "Mirelta Steam Iron 2600 W",
+            "warehouse": "Riyadh Main",
+            "value": "36.00",
+            "reorder_point": "6.00",
+            "estimated_value": "5292.00"
+          },
+          {
+            "code": "PROD-000159",
+            "label": "Mirelta Table Fan 12 inch",
+            "warehouse": "Riyadh Main",
+            "value": "26.00",
+            "reorder_point": "26.00",
+            "estimated_value": "5003.18"
+          },
+          {
+            "code": "PROD-000139",
+            "label": "Mirelta Vacuum Cleaner 1600 W",
+            "warehouse": "Riyadh Main",
+            "value": "11.00",
+            "reorder_point": "1.00",
+            "estimated_value": "5783.58"
+          },
+          {
+            "code": "PROD-000143",
+            "label": "Mirelta Vacuum Cleaner 2000 W",
+            "warehouse": "Riyadh Main",
+            "value": "9.00",
+            "reorder_point": "2.00",
+            "estimated_value": "3906.09"
+          },
+          {
+            "code": "PROD-000072",
+            "label": "Mirelta Washing Machine 10 kg Front Load",
+            "warehouse": "Riyadh Main",
+            "value": "8.00",
+            "reorder_point": "1.00",
+            "estimated_value": "13841.04"
+          },
+          {
+            "code": "PROD-000076",
+            "label": "Mirelta Washing Machine 12 kg Top Load",
+            "warehouse": "Riyadh Main",
+            "value": "17.00",
+            "reorder_point": "1.00",
+            "estimated_value": "17760.75"
+          },
+          {
+            "code": "PROD-000066",
+            "label": "Mirelta Washing Machine 7 kg Front Load",
+            "warehouse": "Riyadh Main",
+            "value": "7.00",
+            "reorder_point": "1.00",
+            "estimated_value": "23040.08"
+          },
+          {
+            "code": "PROD-000069",
+            "label": "Mirelta Washing Machine 8 kg Front Load",
+            "warehouse": "Riyadh Main",
+            "value": "6.00",
+            "reorder_point": "1.00",
+            "estimated_value": "10684.32"
+          },
+          {
+            "code": "PROD-000074",
+            "label": "Mirelta Washing Machine 9 kg Top Load",
+            "warehouse": "Riyadh Main",
+            "value": "2.00",
+            "reorder_point": "1.00",
+            "estimated_value": "3732.00"
+          },
+          {
+            "code": "PROD-000061",
+            "label": "Mirelta Water Dispenser Hot & Cold",
+            "warehouse": "Riyadh Main",
+            "value": "13.00",
+            "reorder_point": "3.00",
+            "estimated_value": "9230.91"
+          },
+          {
+            "code": "PROD-000145",
+            "label": "Ostria Air Fryer 4 L",
+            "warehouse": "Riyadh Main",
+            "value": "0.00",
+            "reorder_point": "2.00",
+            "estimated_value": "0.00"
+          },
+          {
+            "code": "PROD-000149",
+            "label": "Ostria Air Fryer 6 L",
+            "warehouse": "Riyadh Main",
+            "value": "0.00",
+            "reorder_point": "2.00",
+            "estimated_value": "0.00"
+          },
+          {
+            "code": "PROD-000127",
+            "label": "Ostria Blender 1000 W",
+            "warehouse": "Riyadh Main",
+            "value": "16.00",
+            "reorder_point": "2.00",
+            "estimated_value": "5679.84"
+          },
+          {
+            "code": "PROD-000123",
+            "label": "Ostria Blender 600 W",
+            "warehouse": "Riyadh Main",
+            "value": "5.00",
+            "reorder_point": "3.00",
+            "estimated_value": "1295.10"
+          },
+          {
+            "code": "PROD-000057",
+            "label": "Ostria Chest Freezer 200 L",
+            "warehouse": "Riyadh Main",
+            "value": "2.00",
+            "reorder_point": "3.00",
+            "estimated_value": "2921.06"
+          },
+          {
+            "code": "PROD-000060",
+            "label": "Ostria Chest Freezer 300 L",
+            "warehouse": "Riyadh Main",
+            "value": "12.00",
+            "reorder_point": "2.00",
+            "estimated_value": "15079.08"
+          },
+          {
+            "code": "PROD-000078",
+            "label": "Ostria Dryer 8 kg",
+            "warehouse": "Riyadh Main",
+            "value": "20.00",
+            "reorder_point": "2.00",
+            "estimated_value": "53665.80"
+          },
+          {
+            "code": "PROD-000080",
+            "label": "Ostria Dryer 9 kg",
+            "warehouse": "Riyadh Main",
+            "value": "12.00",
+            "reorder_point": "1.00",
+            "estimated_value": "24914.52"
+          },
+          {
+            "code": "PROD-000043",
+            "label": "Ostria Gas Cooker 4 Burner",
+            "warehouse": "Riyadh Main",
+            "value": "3.00",
+            "reorder_point": "1.00",
+            "estimated_value": "4048.35"
+          },
+          {
+            "code": "PROD-000046",
+            "label": "Ostria Gas Cooker 5 Burner",
+            "warehouse": "Riyadh Main",
+            "value": "20.00",
+            "reorder_point": "4.00",
+            "estimated_value": "35048.80"
+          },
+          {
+            "code": "PROD-000114",
+            "label": "Ostria Kettle 1.0 L",
+            "warehouse": "Riyadh Main",
+            "value": "32.00",
+            "reorder_point": "4.00",
+            "estimated_value": "2232.96"
+          },
+          {
+            "code": "PROD-000117",
+            "label": "Ostria Kettle 1.7 L",
+            "warehouse": "Riyadh Main",
+            "value": "20.00",
+            "reorder_point": "2.00",
+            "estimated_value": "3216.80"
+          },
+          {
+            "code": "PROD-000050",
+            "label": "Ostria Microwave 25 L",
+            "warehouse": "Riyadh Main",
+            "value": "12.00",
+            "reorder_point": "2.00",
+            "estimated_value": "6842.76"
+          },
+          {
+            "code": "PROD-000053",
+            "label": "Ostria Microwave 30 L",
+            "warehouse": "Riyadh Main",
+            "value": "7.00",
+            "reorder_point": "1.00",
+            "estimated_value": "3256.54"
+          },
+          {
+            "code": "PROD-000029",
+            "label": "Ostria Portable AC 12000 BTU",
+            "warehouse": "Riyadh Main",
+            "value": "9.00",
+            "reorder_point": "1.00",
+            "estimated_value": "15692.13"
+          },
+          {
+            "code": "PROD-000153",
+            "label": "Ostria Stand Fan 16 inch",
+            "warehouse": "Riyadh Main",
+            "value": "43.00",
+            "reorder_point": "11.00",
+            "estimated_value": "5859.61"
+          },
+          {
+            "code": "PROD-000131",
+            "label": "Ostria Steam Iron 2200 W",
+            "warehouse": "Riyadh Main",
+            "value": "68.00",
+            "reorder_point": "12.00",
+            "estimated_value": "14212.68"
+          },
+          {
+            "code": "PROD-000135",
+            "label": "Ostria Steam Iron 2600 W",
+            "warehouse": "Riyadh Main",
+            "value": "23.00",
+            "reorder_point": "2.00",
+            "estimated_value": "4762.15"
+          },
+          {
+            "code": "PROD-000157",
+            "label": "Ostria Table Fan 12 inch",
+            "warehouse": "Riyadh Main",
+            "value": "3.00",
+            "reorder_point": "0.00",
+            "estimated_value": "623.70"
+          },
+          {
+            "code": "PROD-000138",
+            "label": "Ostria Vacuum Cleaner 1600 W",
+            "warehouse": "Riyadh Main",
+            "value": "20.00",
+            "reorder_point": "3.00",
+            "estimated_value": "17492.20"
+          },
+          {
+            "code": "PROD-000142",
+            "label": "Ostria Vacuum Cleaner 2000 W",
+            "warehouse": "Riyadh Main",
+            "value": "9.00",
+            "reorder_point": "2.00",
+            "estimated_value": "5152.05"
+          },
+          {
+            "code": "PROD-000070",
+            "label": "Ostria Washing Machine 10 kg Front Load",
+            "warehouse": "Riyadh Main",
+            "value": "5.00",
+            "reorder_point": "1.00",
+            "estimated_value": "6310.80"
+          },
+          {
+            "code": "PROD-000064",
+            "label": "Ostria Washing Machine 7 kg Front Load",
+            "warehouse": "Riyadh Main",
+            "value": "7.00",
+            "reorder_point": "1.00",
+            "estimated_value": "13851.46"
+          },
+          {
+            "code": "PROD-000067",
+            "label": "Ostria Washing Machine 8 kg Front Load",
+            "warehouse": "Riyadh Main",
+            "value": "5.00",
+            "reorder_point": "1.00",
+            "estimated_value": "9827.10"
+          },
+          {
+            "code": "PROD-000062",
+            "label": "Ostria Water Dispenser Hot & Cold",
+            "warehouse": "Riyadh Main",
+            "value": "17.00",
+            "reorder_point": "2.00",
+            "estimated_value": "7363.38"
+          },
+          {
+            "code": "PROD-000019",
+            "label": "Split AC 18000 BTU",
+            "warehouse": "Riyadh Main",
+            "value": "6.00",
+            "reorder_point": "1.00",
+            "estimated_value": "15074.46"
+          },
+          {
+            "code": "PROD-000020",
+            "label": "Split AC 18000 BTU Inverter",
+            "warehouse": "Riyadh Main",
+            "value": "9.00",
+            "reorder_point": "1.00",
+            "estimated_value": "27949.68"
+          },
+          {
+            "code": "PROD-000021",
+            "label": "Split AC 24000 BTU",
+            "warehouse": "Riyadh Main",
+            "value": "7.00",
+            "reorder_point": "1.00",
+            "estimated_value": "24370.57"
+          },
+          {
+            "code": "PROD-000126",
+            "label": "Arctiva Blender 1000 W",
+            "warehouse": "Riyadh Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "421.71"
+          },
+          {
+            "code": "PROD-000122",
+            "label": "Arctiva Blender 600 W",
+            "warehouse": "Riyadh Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "182.99"
+          },
+          {
+            "code": "PROD-000056",
+            "label": "Arctiva Chest Freezer 200 L",
+            "warehouse": "Riyadh Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "1408.70"
+          },
+          {
+            "code": "PROD-000059",
+            "label": "Arctiva Chest Freezer 300 L",
+            "warehouse": "Riyadh Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "1857.47"
+          },
+          {
+            "code": "PROD-000077",
+            "label": "Arctiva Dryer 8 kg",
+            "warehouse": "Riyadh Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "2655.38"
+          },
+          {
+            "code": "PROD-000079",
+            "label": "Arctiva Dryer 9 kg",
+            "warehouse": "Riyadh Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "2921.48"
+          },
+          {
+            "code": "PROD-000045",
+            "label": "Arctiva Gas Cooker 4 Burner",
+            "warehouse": "Riyadh Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "1106.30"
+          },
+          {
+            "code": "PROD-000048",
+            "label": "Arctiva Gas Cooker 5 Burner",
+            "warehouse": "Riyadh Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "1351.63"
+          },
+          {
+            "code": "PROD-000111",
+            "label": "Arctiva Home Theater 5.1",
+            "warehouse": "Riyadh Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "2023.49"
+          },
+          {
+            "code": "PROD-000113",
+            "label": "Arctiva Kettle 1.0 L",
+            "warehouse": "Riyadh Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "69.69"
+          },
+          {
+            "code": "PROD-000116",
+            "label": "Arctiva Kettle 1.7 L",
+            "warehouse": "Riyadh Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "80.09"
+          },
+          {
+            "code": "PROD-000082",
+            "label": "Arctiva LED TV 32 inch",
+            "warehouse": "Riyadh Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "2707.70"
+          },
+          {
+            "code": "PROD-000085",
+            "label": "Arctiva LED TV 43 inch",
+            "warehouse": "Riyadh Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "3123.92"
+          },
+          {
+            "code": "PROD-000097",
+            "label": "Arctiva LED TV 43 inch Smart",
+            "warehouse": "Riyadh Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "3644.78"
+          },
+          {
+            "code": "PROD-000088",
+            "label": "Arctiva LED TV 50 inch",
+            "warehouse": "Riyadh Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "864.64"
+          },
+          {
+            "code": "PROD-000091",
+            "label": "Arctiva LED TV 55 inch",
+            "warehouse": "Riyadh Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "901.53"
+          },
+          {
+            "code": "PROD-000100",
+            "label": "Arctiva LED TV 55 inch Smart",
+            "warehouse": "Riyadh Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "4521.29"
+          },
+          {
+            "code": "PROD-000094",
+            "label": "Arctiva LED TV 65 inch",
+            "warehouse": "Riyadh Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "848.01"
+          },
+          {
+            "code": "PROD-000103",
+            "label": "Arctiva LED TV 65 inch Smart",
+            "warehouse": "Riyadh Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "2246.38"
+          },
+          {
+            "code": "PROD-000026",
+            "label": "Arctiva Portable AC 12000 BTU",
+            "warehouse": "Riyadh Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "1987.12"
+          },
+          {
+            "code": "PROD-000033",
+            "label": "Arctiva Refrigerator 14 cu.ft",
+            "warehouse": "Riyadh Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "3694.50"
+          },
+          {
+            "code": "PROD-000037",
+            "label": "Arctiva Refrigerator 18 cu.ft",
+            "warehouse": "Riyadh Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "4179.38"
+          },
+          {
+            "code": "PROD-000041",
+            "label": "Arctiva Refrigerator 22 cu.ft",
+            "warehouse": "Riyadh Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "1871.85"
+          },
+          {
+            "code": "PROD-000107",
+            "label": "Arctiva Soundbar 2.1 ch",
+            "warehouse": "Riyadh Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "1131.79"
+          },
+          {
+            "code": "PROD-000109",
+            "label": "Arctiva Soundbar 5.1 ch",
+            "warehouse": "Riyadh Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "1323.07"
+          },
+          {
+            "code": "PROD-000132",
+            "label": "Arctiva Steam Iron 2200 W",
+            "warehouse": "Riyadh Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "152.59"
+          },
+          {
+            "code": "PROD-000136",
+            "label": "Arctiva Steam Iron 2600 W",
+            "warehouse": "Riyadh Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "113.56"
+          },
+          {
+            "code": "PROD-000140",
+            "label": "Arctiva Vacuum Cleaner 1600 W",
+            "warehouse": "Riyadh Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "735.74"
+          },
+          {
+            "code": "PROD-000144",
+            "label": "Arctiva Vacuum Cleaner 2000 W",
+            "warehouse": "Riyadh Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "699.20"
+          },
+          {
+            "code": "PROD-000075",
+            "label": "Arctiva Washing Machine 12 kg Top Load",
+            "warehouse": "Riyadh Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "1068.73"
+          },
+          {
+            "code": "PROD-000073",
+            "label": "Arctiva Washing Machine 9 kg Top Load",
+            "warehouse": "Riyadh Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "1197.90"
+          },
+          {
+            "code": "PROD-000063",
+            "label": "Arctiva Water Dispenser Hot & Cold",
+            "warehouse": "Riyadh Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "589.76"
+          },
+          {
+            "code": "PROD-000023",
+            "label": "Arctiva Window AC 18000 BTU",
+            "warehouse": "Riyadh Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "1989.58"
+          },
+          {
+            "code": "PROD-000025",
+            "label": "Arctiva Window AC 24000 BTU",
+            "warehouse": "Riyadh Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "1633.82"
+          },
+          {
+            "code": "PROD-000148",
+            "label": "Breezon Air Fryer 4 L",
+            "warehouse": "Riyadh Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "335.87"
+          },
+          {
+            "code": "PROD-000152",
+            "label": "Breezon Air Fryer 6 L",
+            "warehouse": "Riyadh Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "642.86"
+          },
+          {
+            "code": "PROD-000128",
+            "label": "Breezon Blender 1000 W",
+            "warehouse": "Riyadh Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "433.25"
+          },
+          {
+            "code": "PROD-000124",
+            "label": "Breezon Blender 600 W",
+            "warehouse": "Riyadh Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "235.26"
+          },
+          {
+            "code": "PROD-000112",
+            "label": "Breezon Home Theater 5.1",
+            "warehouse": "Riyadh Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "512.16"
+          },
+          {
+            "code": "PROD-000081",
+            "label": "Breezon LED TV 32 inch",
+            "warehouse": "Riyadh Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "1158.54"
+          }
+        ],
+        "total_rows": 318
+      },
+      "source": {
+        "tool_call_seq": 2
+      }
+    },
+    "clarification": null,
+    "candidates": [],
+    "reason_code": null,
+    "document_count": 121,
+    "provenance": {
+      "tools": [
+        {
+          "name": "sales_summary",
+          "params": {
+            "metric": "revenue",
+            "group_by": "product",
+            "customer_id": null,
+            "product_id": null,
+            "top_n": 1,
+            "start_date": "2026-10-01",
+            "end_date": "2026-10-31"
+          }
+        },
+        {
+          "name": "warehouse_balances",
+          "params": {
+            "warehouse_id": null,
+            "product_id": null,
+            "low_stock": null
+          }
+        }
+      ],
+      "data_source": "فواتير المبيعات المرحّلة، أرصدة المخزون الحالية",
+      "currency": "SAR",
+      "timezone": "Asia/Riyadh",
+      "period": null,
+      "scope": {
+        "company": "شركة الميزان للتجارة — Al-Mizan Trading Co. (Synthetic)",
+        "branch": "Riyadh HQ"
+      },
+      "data_as_of": "2026-11-15T20:59:59Z"
+    },
+    "timings_ms": {
+      "total": 6322,
+      "llm": 6275,
+      "tools": 39
+    }
+  },
+  "trace": {
+    "id": "000e25ad-97a3-4e08-bb19-afd4fa1c5480",
+    "calls": [
+      {
+        "seq": 1,
+        "tool_name": "sales_summary",
+        "params_proposed": {
+          "top_n": 1,
+          "metric": "revenue",
+          "period": {
+            "month": "2026-10",
+            "relative": "month"
+          },
+          "group_by": "product",
+          "product_id": null,
+          "customer_id": null
+        },
+        "params_resolved": {
+          "top_n": 1,
+          "metric": "revenue",
+          "end_date": "2026-10-31",
+          "group_by": "product",
+          "product_id": null,
+          "start_date": "2026-10-01",
+          "customer_id": null
+        },
+        "status": "ok",
+        "facts": {
+          "note": null,
+          "rows": [
+            {
+              "key": "PROD-000009",
+              "label": "Kalvor Split AC 18000 BTU",
+              "value": "39921.90"
+            }
+          ],
+          "tool": "sales_summary",
+          "unit": "currency",
+          "scope": {
+            "branch": "Riyadh HQ",
+            "company": "شركة الميزان للتجارة — Al-Mizan Trading Co. (Synthetic)"
+          },
+          "shape": "ranked",
+          "period": {
+            "end_date": "2026-10-31",
+            "start_date": "2026-10-01"
+          },
+          "values": {
+            "total": "751885.35"
+          },
+          "currency": "SAR",
+          "previous": null,
+          "timezone": "Asia/Riyadh",
+          "row_count": 107,
+          "truncated": true,
+          "data_as_of": "2026-11-15T20:59:59Z",
+          "document_count": 121
+        },
+        "facts_sha256": "44177a899f9059d8e3f5924464db1cb177306ce58109a12277f806c297ea72dd",
+        "row_count": 107,
+        "duration_ms": 17,
+        "error_message": ""
+      },
+      {
+        "seq": 2,
+        "tool_name": "warehouse_balances",
+        "params_proposed": {
+          "low_stock": null,
+          "product_id": null,
+          "warehouse_id": null
+        },
+        "params_resolved": {
+          "low_stock": null,
+          "product_id": null,
+          "warehouse_id": null
+        },
+        "status": "ok",
+        "facts": {
+          "note": null,
+          "rows": [
+            {
+              "code": "PROD-000126",
+              "label": "Arctiva Blender 1000 W",
+              "value": "20.00",
+              "warehouse": "Riyadh Main",
+              "is_low_stock": false,
+              "reorder_point": "2.00",
+              "estimated_value": "8434.20"
+            },
+            {
+              "code": "PROD-000122",
+              "label": "Arctiva Blender 600 W",
+              "value": "20.00",
+              "warehouse": "Riyadh Main",
+              "is_low_stock": false,
+              "reorder_point": "2.00",
+              "estimated_value": "3659.80"
+            },
+            {
+              "code": "PROD-000056",
+              "label": "Arctiva Chest Freezer 200 L",
+              "value": "9.00",
+              "warehouse": "Riyadh Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "12678.30"
+            },
+            {
+              "code": "PROD-000059",
+              "label": "Arctiva Chest Freezer 300 L",
+              "value": "10.00",
+              "warehouse": "Riyadh Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "18574.70"
+            },
+            {
+              "code": "PROD-000077",
+              "label": "Arctiva Dryer 8 kg",
+              "value": "4.00",
+              "warehouse": "Riyadh Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "10621.52"
+            },
+            {
+              "code": "PROD-000079",
+              "label": "Arctiva Dryer 9 kg",
+              "value": "9.00",
+              "warehouse": "Riyadh Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "26293.32"
+            },
+            {
+              "code": "PROD-000045",
+              "label": "Arctiva Gas Cooker 4 Burner",
+              "value": "10.00",
+              "warehouse": "Riyadh Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "11063.00"
+            },
+            {
+              "code": "PROD-000048",
+              "label": "Arctiva Gas Cooker 5 Burner",
+              "value": "13.00",
+              "warehouse": "Riyadh Main",
+              "is_low_stock": false,
+              "reorder_point": "2.00",
+              "estimated_value": "17571.19"
+            },
+            {
+              "code": "PROD-000111",
+              "label": "Arctiva Home Theater 5.1",
+              "value": "1.00",
+              "warehouse": "Riyadh Main",
+              "is_low_stock": true,
+              "reorder_point": "1.00",
+              "estimated_value": "2023.49"
+            },
+            {
+              "code": "PROD-000113",
+              "label": "Arctiva Kettle 1.0 L",
+              "value": "69.00",
+              "warehouse": "Riyadh Main",
+              "is_low_stock": false,
+              "reorder_point": "11.00",
+              "estimated_value": "4808.61"
+            },
+            {
+              "code": "PROD-000116",
+              "label": "Arctiva Kettle 1.7 L",
+              "value": "27.00",
+              "warehouse": "Riyadh Main",
+              "is_low_stock": false,
+              "reorder_point": "3.00",
+              "estimated_value": "2162.43"
+            },
+            {
+              "code": "PROD-000082",
+              "label": "Arctiva LED TV 32 inch",
+              "value": "6.00",
+              "warehouse": "Riyadh Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "16246.20"
+            },
+            {
+              "code": "PROD-000085",
+              "label": "Arctiva LED TV 43 inch",
+              "value": "6.00",
+              "warehouse": "Riyadh Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "18743.52"
+            },
+            {
+              "code": "PROD-000097",
+              "label": "Arctiva LED TV 43 inch Smart",
+              "value": "2.00",
+              "warehouse": "Riyadh Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "7289.56"
+            },
+            {
+              "code": "PROD-000088",
+              "label": "Arctiva LED TV 50 inch",
+              "value": "8.00",
+              "warehouse": "Riyadh Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "6917.12"
+            },
+            {
+              "code": "PROD-000091",
+              "label": "Arctiva LED TV 55 inch",
+              "value": "8.00",
+              "warehouse": "Riyadh Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "7212.24"
+            },
+            {
+              "code": "PROD-000100",
+              "label": "Arctiva LED TV 55 inch Smart",
+              "value": "6.00",
+              "warehouse": "Riyadh Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "27127.74"
+            },
+            {
+              "code": "PROD-000094",
+              "label": "Arctiva LED TV 65 inch",
+              "value": "9.00",
+              "warehouse": "Riyadh Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "7632.09"
+            },
+            {
+              "code": "PROD-000103",
+              "label": "Arctiva LED TV 65 inch Smart",
+              "value": "6.00",
+              "warehouse": "Riyadh Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "13478.28"
+            },
+            {
+              "code": "PROD-000026",
+              "label": "Arctiva Portable AC 12000 BTU",
+              "value": "20.00",
+              "warehouse": "Riyadh Main",
+              "is_low_stock": false,
+              "reorder_point": "2.00",
+              "estimated_value": "39742.40"
+            },
+            {
+              "code": "PROD-000033",
+              "label": "Arctiva Refrigerator 14 cu.ft",
+              "value": "7.00",
+              "warehouse": "Riyadh Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "25861.50"
+            },
+            {
+              "code": "PROD-000037",
+              "label": "Arctiva Refrigerator 18 cu.ft",
+              "value": "12.00",
+              "warehouse": "Riyadh Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "50152.56"
+            },
+            {
+              "code": "PROD-000041",
+              "label": "Arctiva Refrigerator 22 cu.ft",
+              "value": "6.00",
+              "warehouse": "Riyadh Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "11231.10"
+            },
+            {
+              "code": "PROD-000107",
+              "label": "Arctiva Soundbar 2.1 ch",
+              "value": "6.00",
+              "warehouse": "Riyadh Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "6790.74"
+            },
+            {
+              "code": "PROD-000109",
+              "label": "Arctiva Soundbar 5.1 ch",
+              "value": "8.00",
+              "warehouse": "Riyadh Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "10584.56"
+            },
+            {
+              "code": "PROD-000132",
+              "label": "Arctiva Steam Iron 2200 W",
+              "value": "28.00",
+              "warehouse": "Riyadh Main",
+              "is_low_stock": false,
+              "reorder_point": "3.00",
+              "estimated_value": "4272.52"
+            },
+            {
+              "code": "PROD-000136",
+              "label": "Arctiva Steam Iron 2600 W",
+              "value": "4.00",
+              "warehouse": "Riyadh Main",
+              "is_low_stock": false,
+              "reorder_point": "2.00",
+              "estimated_value": "454.24"
+            },
+            {
+              "code": "PROD-000140",
+              "label": "Arctiva Vacuum Cleaner 1600 W",
+              "value": "16.00",
+              "warehouse": "Riyadh Main",
+              "is_low_stock": false,
+              "reorder_point": "3.00",
+              "estimated_value": "11771.84"
+            },
+            {
+              "code": "PROD-000144",
+              "label": "Arctiva Vacuum Cleaner 2000 W",
+              "value": "29.00",
+              "warehouse": "Riyadh Main",
+              "is_low_stock": false,
+              "reorder_point": "6.00",
+              "estimated_value": "20276.80"
+            },
+            {
+              "code": "PROD-000075",
+              "label": "Arctiva Washing Machine 12 kg Top Load",
+              "value": "11.00",
+              "warehouse": "Riyadh Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "11756.03"
+            },
+            {
+              "code": "PROD-000073",
+              "label": "Arctiva Washing Machine 9 kg Top Load",
+              "value": "7.00",
+              "warehouse": "Riyadh Main",
+              "is_low_stock": false,
+              "reorder_point": "2.00",
+              "estimated_value": "8385.30"
+            },
+            {
+              "code": "PROD-000063",
+              "label": "Arctiva Water Dispenser Hot & Cold",
+              "value": "34.00",
+              "warehouse": "Riyadh Main",
+              "is_low_stock": false,
+              "reorder_point": "5.00",
+              "estimated_value": "20051.84"
+            },
+            {
+              "code": "PROD-000023",
+              "label": "Arctiva Window AC 18000 BTU",
+              "value": "7.00",
+              "warehouse": "Riyadh Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "13927.06"
+            },
+            {
+              "code": "PROD-000025",
+              "label": "Arctiva Window AC 24000 BTU",
+              "value": "16.00",
+              "warehouse": "Riyadh Main",
+              "is_low_stock": false,
+              "reorder_point": "3.00",
+              "estimated_value": "26141.12"
+            },
+            {
+              "code": "PROD-000148",
+              "label": "Breezon Air Fryer 4 L",
+              "value": "4.00",
+              "warehouse": "Riyadh Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "1343.48"
+            },
+            {
+              "code": "PROD-000152",
+              "label": "Breezon Air Fryer 6 L",
+              "value": "2.00",
+              "warehouse": "Riyadh Main",
+              "is_low_stock": true,
+              "reorder_point": "2.00",
+              "estimated_value": "1285.72"
+            },
+            {
+              "code": "PROD-000128",
+              "label": "Breezon Blender 1000 W",
+              "value": "11.00",
+              "warehouse": "Riyadh Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "4765.75"
+            },
+            {
+              "code": "PROD-000124",
+              "label": "Breezon Blender 600 W",
+              "value": "12.00",
+              "warehouse": "Riyadh Main",
+              "is_low_stock": false,
+              "reorder_point": "2.00",
+              "estimated_value": "2823.12"
+            },
+            {
+              "code": "PROD-000112",
+              "label": "Breezon Home Theater 5.1",
+              "value": "15.00",
+              "warehouse": "Riyadh Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "7682.40"
+            },
+            {
+              "code": "PROD-000081",
+              "label": "Breezon LED TV 32 inch",
+              "value": "6.00",
+              "warehouse": "Riyadh Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "6951.24"
+            },
+            {
+              "code": "PROD-000084",
+              "label": "Breezon LED TV 43 inch",
+              "value": "6.00",
+              "warehouse": "Riyadh Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "23812.80"
+            },
+            {
+              "code": "PROD-000096",
+              "label": "Breezon LED TV 43 inch Smart",
+              "value": "8.00",
+              "warehouse": "Riyadh Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "12452.16"
+            },
+            {
+              "code": "PROD-000087",
+              "label": "Breezon LED TV 50 inch",
+              "value": "6.00",
+              "warehouse": "Riyadh Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "18634.98"
+            },
+            {
+              "code": "PROD-000090",
+              "label": "Breezon LED TV 55 inch",
+              "value": "12.00",
+              "warehouse": "Riyadh Main",
+              "is_low_stock": false,
+              "reorder_point": "3.00",
+              "estimated_value": "12565.92"
+            },
+            {
+              "code": "PROD-000099",
+              "label": "Breezon LED TV 55 inch Smart",
+              "value": "6.00",
+              "warehouse": "Riyadh Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "12256.20"
+            },
+            {
+              "code": "PROD-000093",
+              "label": "Breezon LED TV 65 inch",
+              "value": "6.00",
+              "warehouse": "Riyadh Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "22791.78"
+            },
+            {
+              "code": "PROD-000102",
+              "label": "Breezon LED TV 65 inch Smart",
+              "value": "6.00",
+              "warehouse": "Riyadh Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "20289.18"
+            },
+            {
+              "code": "PROD-000030",
+              "label": "Breezon Portable AC 12000 BTU",
+              "value": "12.00",
+              "warehouse": "Riyadh Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "19755.84"
+            },
+            {
+              "code": "PROD-000031",
+              "label": "Breezon Refrigerator 14 cu.ft",
+              "value": "7.00",
+              "warehouse": "Riyadh Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "22120.49"
+            },
+            {
+              "code": "PROD-000035",
+              "label": "Breezon Refrigerator 18 cu.ft",
+              "value": "6.00",
+              "warehouse": "Riyadh Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "10337.34"
+            },
+            {
+              "code": "PROD-000039",
+              "label": "Breezon Refrigerator 22 cu.ft",
+              "value": "14.00",
+              "warehouse": "Riyadh Main",
+              "is_low_stock": false,
+              "reorder_point": "2.00",
+              "estimated_value": "49264.60"
+            },
+            {
+              "code": "PROD-000108",
+              "label": "Breezon Soundbar 2.1 ch",
+              "value": "19.00",
+              "warehouse": "Riyadh Main",
+              "is_low_stock": false,
+              "reorder_point": "2.00",
+              "estimated_value": "21629.79"
+            },
+            {
+              "code": "PROD-000110",
+              "label": "Breezon Soundbar 5.1 ch",
+              "value": "11.00",
+              "warehouse": "Riyadh Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "7979.29"
+            },
+            {
+              "code": "PROD-000002",
+              "label": "Breezon Split AC 12000 BTU",
+              "value": "8.00",
+              "warehouse": "Riyadh Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "21001.84"
+            },
+            {
+              "code": "PROD-000005",
+              "label": "Breezon Split AC 12000 BTU Inverter",
+              "value": "6.00",
+              "warehouse": "Riyadh Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "20672.88"
+            },
+            {
+              "code": "PROD-000008",
+              "label": "Breezon Split AC 18000 BTU",
+              "value": "5.00",
+              "warehouse": "Riyadh Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "11570.75"
+            },
+            {
+              "code": "PROD-000011",
+              "label": "Breezon Split AC 18000 BTU Inverter",
+              "value": "6.00",
+              "warehouse": "Riyadh Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "13839.24"
+            },
+            {
+              "code": "PROD-000014",
+              "label": "Breezon Split AC 24000 BTU",
+              "value": "6.00",
+              "warehouse": "Riyadh Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "9636.30"
+            },
+            {
+              "code": "PROD-000017",
+              "label": "Breezon Split AC 24000 BTU Inverter",
+              "value": "3.00",
+              "warehouse": "Riyadh Main",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "6001.80"
+            },
+            {
+              "code": "PROD-000154",
+              "label": "Breezon Stand Fan 16 inch",
+              "value": "21.00",
+              "warehouse": "Riyadh Main",
+              "is_low_stock": false,
+              "reorder_point": "2.00",
+              "estimated_value": "3971.94"
+            },
+            {
+              "code": "PROD-000129",
+              "label": "Breezon Steam Iron 2200 W",
+              "value": "24.00",
+              "warehouse": "Riyadh Main",
+              "is_low_stock": false,
+              "reorder_point": "4.00",
+              "estimated_value": "4450.32"
+            },
+            {
+              "code": "PROD-000133",
+              "label": "Breezon Steam Iron 2600 W",
+              "value": "11.00",
+              "warehouse": "Riyadh Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "2735.37"
+            },
+            {
+              "code": "PROD-000158",
+              "label": "Breezon Table Fan 12 inch",
+              "value": "28.00",
+              "warehouse": "Riyadh Main",
+              "is_low_stock": false,
+              "reorder_point": "4.00",
+              "estimated_value": "5248.04"
+            },
+            {
+              "code": "PROD-000137",
+              "label": "Breezon Vacuum Cleaner 1600 W",
+              "value": "6.00",
+              "warehouse": "Riyadh Main",
+              "is_low_stock": false,
+              "reorder_point": "2.00",
+              "estimated_value": "5166.78"
+            },
+            {
+              "code": "PROD-000141",
+              "label": "Breezon Vacuum Cleaner 2000 W",
+              "value": "10.00",
+              "warehouse": "Riyadh Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "7830.20"
+            },
+            {
+              "code": "PROD-000071",
+              "label": "Breezon Washing Machine 10 kg Front Load",
+              "value": "19.00",
+              "warehouse": "Riyadh Main",
+              "is_low_stock": false,
+              "reorder_point": "2.00",
+              "estimated_value": "47448.32"
+            },
+            {
+              "code": "PROD-000065",
+              "label": "Breezon Washing Machine 7 kg Front Load",
+              "value": "8.00",
+              "warehouse": "Riyadh Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "22746.32"
+            },
+            {
+              "code": "PROD-000068",
+              "label": "Breezon Washing Machine 8 kg Front Load",
+              "value": "5.00",
+              "warehouse": "Riyadh Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "13647.80"
+            },
+            {
+              "code": "PROD-000146",
+              "label": "Kalvor Air Fryer 4 L",
+              "value": "34.00",
+              "warehouse": "Riyadh Main",
+              "is_low_stock": false,
+              "reorder_point": "7.00",
+              "estimated_value": "22072.80"
+            },
+            {
+              "code": "PROD-000150",
+              "label": "Kalvor Air Fryer 6 L",
+              "value": "15.00",
+              "warehouse": "Riyadh Main",
+              "is_low_stock": false,
+              "reorder_point": "3.00",
+              "estimated_value": "8846.85"
+            },
+            {
+              "code": "PROD-000044",
+              "label": "Kalvor Gas Cooker 4 Burner",
+              "value": "19.00",
+              "warehouse": "Riyadh Main",
+              "is_low_stock": false,
+              "reorder_point": "2.00",
+              "estimated_value": "16540.26"
+            },
+            {
+              "code": "PROD-000047",
+              "label": "Kalvor Gas Cooker 5 Burner",
+              "value": "6.00",
+              "warehouse": "Riyadh Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "7793.70"
+            },
+            {
+              "code": "PROD-000051",
+              "label": "Kalvor Microwave 25 L",
+              "value": "27.00",
+              "warehouse": "Riyadh Main",
+              "is_low_stock": false,
+              "reorder_point": "5.00",
+              "estimated_value": "14379.12"
+            },
+            {
+              "code": "PROD-000054",
+              "label": "Kalvor Microwave 30 L",
+              "value": "14.00",
+              "warehouse": "Riyadh Main",
+              "is_low_stock": false,
+              "reorder_point": "2.00",
+              "estimated_value": "7203.98"
+            },
+            {
+              "code": "PROD-000027",
+              "label": "Kalvor Portable AC 12000 BTU",
+              "value": "16.00",
+              "warehouse": "Riyadh Main",
+              "is_low_stock": false,
+              "reorder_point": "2.00",
+              "estimated_value": "31340.16"
+            },
+            {
+              "code": "PROD-000034",
+              "label": "Kalvor Refrigerator 14 cu.ft",
+              "value": "22.00",
+              "warehouse": "Riyadh Main",
+              "is_low_stock": false,
+              "reorder_point": "3.00",
+              "estimated_value": "48249.74"
+            },
+            {
+              "code": "PROD-000038",
+              "label": "Kalvor Refrigerator 18 cu.ft",
+              "value": "7.00",
+              "warehouse": "Riyadh Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "33473.51"
+            },
+            {
+              "code": "PROD-000042",
+              "label": "Kalvor Refrigerator 22 cu.ft",
+              "value": "8.00",
+              "warehouse": "Riyadh Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "30368.00"
+            },
+            {
+              "code": "PROD-000003",
+              "label": "Kalvor Split AC 12000 BTU",
+              "value": "12.00",
+              "warehouse": "Riyadh Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "21154.32"
+            },
+            {
+              "code": "PROD-000006",
+              "label": "Kalvor Split AC 12000 BTU Inverter",
+              "value": "8.00",
+              "warehouse": "Riyadh Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "22503.36"
+            },
+            {
+              "code": "PROD-000009",
+              "label": "Kalvor Split AC 18000 BTU",
+              "value": "20.00",
+              "warehouse": "Riyadh Main",
+              "is_low_stock": false,
+              "reorder_point": "3.00",
+              "estimated_value": "44524.60"
+            },
+            {
+              "code": "PROD-000012",
+              "label": "Kalvor Split AC 18000 BTU Inverter",
+              "value": "6.00",
+              "warehouse": "Riyadh Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "11873.22"
+            },
+            {
+              "code": "PROD-000015",
+              "label": "Kalvor Split AC 24000 BTU",
+              "value": "6.00",
+              "warehouse": "Riyadh Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "19628.82"
+            },
+            {
+              "code": "PROD-000018",
+              "label": "Kalvor Split AC 24000 BTU Inverter",
+              "value": "6.00",
+              "warehouse": "Riyadh Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "22435.08"
+            },
+            {
+              "code": "PROD-000156",
+              "label": "Kalvor Stand Fan 16 inch",
+              "value": "28.00",
+              "warehouse": "Riyadh Main",
+              "is_low_stock": false,
+              "reorder_point": "3.00",
+              "estimated_value": "5127.92"
+            },
+            {
+              "code": "PROD-000160",
+              "label": "Kalvor Table Fan 12 inch",
+              "value": "40.00",
+              "warehouse": "Riyadh Main",
+              "is_low_stock": false,
+              "reorder_point": "6.00",
+              "estimated_value": "8701.20"
+            },
+            {
+              "code": "PROD-000022",
+              "label": "Kalvor Window AC 18000 BTU",
+              "value": "8.00",
+              "warehouse": "Riyadh Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "13493.60"
+            },
+            {
+              "code": "PROD-000024",
+              "label": "Kalvor Window AC 24000 BTU",
+              "value": "16.00",
+              "warehouse": "Riyadh Main",
+              "is_low_stock": false,
+              "reorder_point": "2.00",
+              "estimated_value": "24948.96"
+            },
+            {
+              "code": "PROD-000119",
+              "label": "Kettle K-200",
+              "value": "12.00",
+              "warehouse": "Riyadh Main",
+              "is_low_stock": false,
+              "reorder_point": "2.00",
+              "estimated_value": "1149.48"
+            },
+            {
+              "code": "PROD-000120",
+              "label": "Kettle K-2000",
+              "value": "23.00",
+              "warehouse": "Riyadh Main",
+              "is_low_stock": false,
+              "reorder_point": "2.00",
+              "estimated_value": "3623.42"
+            },
+            {
+              "code": "PROD-000105",
+              "label": "LED TV 55 inch",
+              "value": "10.00",
+              "warehouse": "Riyadh Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "18641.90"
+            },
+            {
+              "code": "PROD-000106",
+              "label": "LED TV 55 inch Smart",
+              "value": "11.00",
+              "warehouse": "Riyadh Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "24219.14"
+            },
+            {
+              "code": "PROD-000147",
+              "label": "Mirelta Air Fryer 4 L",
+              "value": "12.00",
+              "warehouse": "Riyadh Main",
+              "is_low_stock": false,
+              "reorder_point": "2.00",
+              "estimated_value": "3606.84"
+            },
+            {
+              "code": "PROD-000151",
+              "label": "Mirelta Air Fryer 6 L",
+              "value": "11.00",
+              "warehouse": "Riyadh Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "5505.61"
+            },
+            {
+              "code": "PROD-000125",
+              "label": "Mirelta Blender 1000 W",
+              "value": "53.00",
+              "warehouse": "Riyadh Main",
+              "is_low_stock": false,
+              "reorder_point": "12.00",
+              "estimated_value": "10323.34"
+            },
+            {
+              "code": "PROD-000121",
+              "label": "Mirelta Blender 600 W",
+              "value": "13.00",
+              "warehouse": "Riyadh Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "5067.79"
+            },
+            {
+              "code": "PROD-000055",
+              "label": "Mirelta Chest Freezer 200 L",
+              "value": "1.00",
+              "warehouse": "Riyadh Main",
+              "is_low_stock": true,
+              "reorder_point": "1.00",
+              "estimated_value": "1389.04"
+            },
+            {
+              "code": "PROD-000058",
+              "label": "Mirelta Chest Freezer 300 L",
+              "value": "9.00",
+              "warehouse": "Riyadh Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "11510.82"
+            },
+            {
+              "code": "PROD-000115",
+              "label": "Mirelta Kettle 1.0 L",
+              "value": "40.00",
+              "warehouse": "Riyadh Main",
+              "is_low_stock": false,
+              "reorder_point": "6.00",
+              "estimated_value": "3960.80"
+            },
+            {
+              "code": "PROD-000118",
+              "label": "Mirelta Kettle 1.7 L",
+              "value": "30.00",
+              "warehouse": "Riyadh Main",
+              "is_low_stock": false,
+              "reorder_point": "3.00",
+              "estimated_value": "4119.00"
+            },
+            {
+              "code": "PROD-000083",
+              "label": "Mirelta LED TV 32 inch",
+              "value": "7.00",
+              "warehouse": "Riyadh Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "14322.98"
+            },
+            {
+              "code": "PROD-000086",
+              "label": "Mirelta LED TV 43 inch",
+              "value": "0.00",
+              "warehouse": "Riyadh Main",
+              "is_low_stock": true,
+              "reorder_point": "1.00",
+              "estimated_value": "0.00"
+            },
+            {
+              "code": "PROD-000098",
+              "label": "Mirelta LED TV 43 inch Smart",
+              "value": "4.00",
+              "warehouse": "Riyadh Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "6494.36"
+            },
+            {
+              "code": "PROD-000089",
+              "label": "Mirelta LED TV 50 inch",
+              "value": "5.00",
+              "warehouse": "Riyadh Main",
+              "is_low_stock": false,
+              "reorder_point": "4.00",
+              "estimated_value": "19662.00"
+            },
+            {
+              "code": "PROD-000092",
+              "label": "Mirelta LED TV 55 inch",
+              "value": "6.00",
+              "warehouse": "Riyadh Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "28481.22"
+            },
+            {
+              "code": "PROD-000101",
+              "label": "Mirelta LED TV 55 inch Smart",
+              "value": "8.00",
+              "warehouse": "Riyadh Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "24479.28"
+            },
+            {
+              "code": "PROD-000095",
+              "label": "Mirelta LED TV 65 inch",
+              "value": "4.00",
+              "warehouse": "Riyadh Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "9152.08"
+            },
+            {
+              "code": "PROD-000104",
+              "label": "Mirelta LED TV 65 inch Smart",
+              "value": "6.00",
+              "warehouse": "Riyadh Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "20239.44"
+            },
+            {
+              "code": "PROD-000049",
+              "label": "Mirelta Microwave 25 L",
+              "value": "21.00",
+              "warehouse": "Riyadh Main",
+              "is_low_stock": false,
+              "reorder_point": "3.00",
+              "estimated_value": "7919.52"
+            },
+            {
+              "code": "PROD-000052",
+              "label": "Mirelta Microwave 30 L",
+              "value": "17.00",
+              "warehouse": "Riyadh Main",
+              "is_low_stock": false,
+              "reorder_point": "2.00",
+              "estimated_value": "10487.30"
+            },
+            {
+              "code": "PROD-000028",
+              "label": "Mirelta Portable AC 12000 BTU",
+              "value": "9.00",
+              "warehouse": "Riyadh Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "14964.12"
+            },
+            {
+              "code": "PROD-000032",
+              "label": "Mirelta Refrigerator 14 cu.ft",
+              "value": "5.00",
+              "warehouse": "Riyadh Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "13930.60"
+            },
+            {
+              "code": "PROD-000036",
+              "label": "Mirelta Refrigerator 18 cu.ft",
+              "value": "7.00",
+              "warehouse": "Riyadh Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "26082.21"
+            },
+            {
+              "code": "PROD-000040",
+              "label": "Mirelta Refrigerator 22 cu.ft",
+              "value": "5.00",
+              "warehouse": "Riyadh Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "9147.65"
+            },
+            {
+              "code": "PROD-000001",
+              "label": "Mirelta Split AC 12000 BTU",
+              "value": "6.00",
+              "warehouse": "Riyadh Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "23141.04"
+            },
+            {
+              "code": "PROD-000004",
+              "label": "Mirelta Split AC 12000 BTU Inverter",
+              "value": "6.00",
+              "warehouse": "Riyadh Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "23582.10"
+            },
+            {
+              "code": "PROD-000007",
+              "label": "Mirelta Split AC 18000 BTU",
+              "value": "8.00",
+              "warehouse": "Riyadh Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "13694.00"
+            },
+            {
+              "code": "PROD-000010",
+              "label": "Mirelta Split AC 18000 BTU Inverter",
+              "value": "0.00",
+              "warehouse": "Riyadh Main",
+              "is_low_stock": true,
+              "reorder_point": "1.00",
+              "estimated_value": "0.00"
+            },
+            {
+              "code": "PROD-000013",
+              "label": "Mirelta Split AC 24000 BTU",
+              "value": "8.00",
+              "warehouse": "Riyadh Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "24332.64"
+            },
+            {
+              "code": "PROD-000016",
+              "label": "Mirelta Split AC 24000 BTU Inverter",
+              "value": "5.00",
+              "warehouse": "Riyadh Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "9241.45"
+            },
+            {
+              "code": "PROD-000155",
+              "label": "Mirelta Stand Fan 16 inch",
+              "value": "13.00",
+              "warehouse": "Riyadh Main",
+              "is_low_stock": false,
+              "reorder_point": "2.00",
+              "estimated_value": "1248.39"
+            },
+            {
+              "code": "PROD-000130",
+              "label": "Mirelta Steam Iron 2200 W",
+              "value": "16.00",
+              "warehouse": "Riyadh Main",
+              "is_low_stock": false,
+              "reorder_point": "3.00",
+              "estimated_value": "2162.88"
+            },
+            {
+              "code": "PROD-000134",
+              "label": "Mirelta Steam Iron 2600 W",
+              "value": "36.00",
+              "warehouse": "Riyadh Main",
+              "is_low_stock": false,
+              "reorder_point": "6.00",
+              "estimated_value": "5292.00"
+            },
+            {
+              "code": "PROD-000159",
+              "label": "Mirelta Table Fan 12 inch",
+              "value": "26.00",
+              "warehouse": "Riyadh Main",
+              "is_low_stock": true,
+              "reorder_point": "26.00",
+              "estimated_value": "5003.18"
+            },
+            {
+              "code": "PROD-000139",
+              "label": "Mirelta Vacuum Cleaner 1600 W",
+              "value": "11.00",
+              "warehouse": "Riyadh Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "5783.58"
+            },
+            {
+              "code": "PROD-000143",
+              "label": "Mirelta Vacuum Cleaner 2000 W",
+              "value": "9.00",
+              "warehouse": "Riyadh Main",
+              "is_low_stock": false,
+              "reorder_point": "2.00",
+              "estimated_value": "3906.09"
+            },
+            {
+              "code": "PROD-000072",
+              "label": "Mirelta Washing Machine 10 kg Front Load",
+              "value": "8.00",
+              "warehouse": "Riyadh Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "13841.04"
+            },
+            {
+              "code": "PROD-000076",
+              "label": "Mirelta Washing Machine 12 kg Top Load",
+              "value": "17.00",
+              "warehouse": "Riyadh Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "17760.75"
+            },
+            {
+              "code": "PROD-000066",
+              "label": "Mirelta Washing Machine 7 kg Front Load",
+              "value": "7.00",
+              "warehouse": "Riyadh Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "23040.08"
+            },
+            {
+              "code": "PROD-000069",
+              "label": "Mirelta Washing Machine 8 kg Front Load",
+              "value": "6.00",
+              "warehouse": "Riyadh Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "10684.32"
+            },
+            {
+              "code": "PROD-000074",
+              "label": "Mirelta Washing Machine 9 kg Top Load",
+              "value": "2.00",
+              "warehouse": "Riyadh Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "3732.00"
+            },
+            {
+              "code": "PROD-000061",
+              "label": "Mirelta Water Dispenser Hot & Cold",
+              "value": "13.00",
+              "warehouse": "Riyadh Main",
+              "is_low_stock": false,
+              "reorder_point": "3.00",
+              "estimated_value": "9230.91"
+            },
+            {
+              "code": "PROD-000145",
+              "label": "Ostria Air Fryer 4 L",
+              "value": "0.00",
+              "warehouse": "Riyadh Main",
+              "is_low_stock": true,
+              "reorder_point": "2.00",
+              "estimated_value": "0.00"
+            },
+            {
+              "code": "PROD-000149",
+              "label": "Ostria Air Fryer 6 L",
+              "value": "0.00",
+              "warehouse": "Riyadh Main",
+              "is_low_stock": true,
+              "reorder_point": "2.00",
+              "estimated_value": "0.00"
+            },
+            {
+              "code": "PROD-000127",
+              "label": "Ostria Blender 1000 W",
+              "value": "16.00",
+              "warehouse": "Riyadh Main",
+              "is_low_stock": false,
+              "reorder_point": "2.00",
+              "estimated_value": "5679.84"
+            },
+            {
+              "code": "PROD-000123",
+              "label": "Ostria Blender 600 W",
+              "value": "5.00",
+              "warehouse": "Riyadh Main",
+              "is_low_stock": false,
+              "reorder_point": "3.00",
+              "estimated_value": "1295.10"
+            },
+            {
+              "code": "PROD-000057",
+              "label": "Ostria Chest Freezer 200 L",
+              "value": "2.00",
+              "warehouse": "Riyadh Main",
+              "is_low_stock": true,
+              "reorder_point": "3.00",
+              "estimated_value": "2921.06"
+            },
+            {
+              "code": "PROD-000060",
+              "label": "Ostria Chest Freezer 300 L",
+              "value": "12.00",
+              "warehouse": "Riyadh Main",
+              "is_low_stock": false,
+              "reorder_point": "2.00",
+              "estimated_value": "15079.08"
+            },
+            {
+              "code": "PROD-000078",
+              "label": "Ostria Dryer 8 kg",
+              "value": "20.00",
+              "warehouse": "Riyadh Main",
+              "is_low_stock": false,
+              "reorder_point": "2.00",
+              "estimated_value": "53665.80"
+            },
+            {
+              "code": "PROD-000080",
+              "label": "Ostria Dryer 9 kg",
+              "value": "12.00",
+              "warehouse": "Riyadh Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "24914.52"
+            },
+            {
+              "code": "PROD-000043",
+              "label": "Ostria Gas Cooker 4 Burner",
+              "value": "3.00",
+              "warehouse": "Riyadh Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "4048.35"
+            },
+            {
+              "code": "PROD-000046",
+              "label": "Ostria Gas Cooker 5 Burner",
+              "value": "20.00",
+              "warehouse": "Riyadh Main",
+              "is_low_stock": false,
+              "reorder_point": "4.00",
+              "estimated_value": "35048.80"
+            },
+            {
+              "code": "PROD-000114",
+              "label": "Ostria Kettle 1.0 L",
+              "value": "32.00",
+              "warehouse": "Riyadh Main",
+              "is_low_stock": false,
+              "reorder_point": "4.00",
+              "estimated_value": "2232.96"
+            },
+            {
+              "code": "PROD-000117",
+              "label": "Ostria Kettle 1.7 L",
+              "value": "20.00",
+              "warehouse": "Riyadh Main",
+              "is_low_stock": false,
+              "reorder_point": "2.00",
+              "estimated_value": "3216.80"
+            },
+            {
+              "code": "PROD-000050",
+              "label": "Ostria Microwave 25 L",
+              "value": "12.00",
+              "warehouse": "Riyadh Main",
+              "is_low_stock": false,
+              "reorder_point": "2.00",
+              "estimated_value": "6842.76"
+            },
+            {
+              "code": "PROD-000053",
+              "label": "Ostria Microwave 30 L",
+              "value": "7.00",
+              "warehouse": "Riyadh Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "3256.54"
+            },
+            {
+              "code": "PROD-000029",
+              "label": "Ostria Portable AC 12000 BTU",
+              "value": "9.00",
+              "warehouse": "Riyadh Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "15692.13"
+            },
+            {
+              "code": "PROD-000153",
+              "label": "Ostria Stand Fan 16 inch",
+              "value": "43.00",
+              "warehouse": "Riyadh Main",
+              "is_low_stock": false,
+              "reorder_point": "11.00",
+              "estimated_value": "5859.61"
+            },
+            {
+              "code": "PROD-000131",
+              "label": "Ostria Steam Iron 2200 W",
+              "value": "68.00",
+              "warehouse": "Riyadh Main",
+              "is_low_stock": false,
+              "reorder_point": "12.00",
+              "estimated_value": "14212.68"
+            },
+            {
+              "code": "PROD-000135",
+              "label": "Ostria Steam Iron 2600 W",
+              "value": "23.00",
+              "warehouse": "Riyadh Main",
+              "is_low_stock": false,
+              "reorder_point": "2.00",
+              "estimated_value": "4762.15"
+            },
+            {
+              "code": "PROD-000157",
+              "label": "Ostria Table Fan 12 inch",
+              "value": "3.00",
+              "warehouse": "Riyadh Main",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "623.70"
+            },
+            {
+              "code": "PROD-000138",
+              "label": "Ostria Vacuum Cleaner 1600 W",
+              "value": "20.00",
+              "warehouse": "Riyadh Main",
+              "is_low_stock": false,
+              "reorder_point": "3.00",
+              "estimated_value": "17492.20"
+            },
+            {
+              "code": "PROD-000142",
+              "label": "Ostria Vacuum Cleaner 2000 W",
+              "value": "9.00",
+              "warehouse": "Riyadh Main",
+              "is_low_stock": false,
+              "reorder_point": "2.00",
+              "estimated_value": "5152.05"
+            },
+            {
+              "code": "PROD-000070",
+              "label": "Ostria Washing Machine 10 kg Front Load",
+              "value": "5.00",
+              "warehouse": "Riyadh Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "6310.80"
+            },
+            {
+              "code": "PROD-000064",
+              "label": "Ostria Washing Machine 7 kg Front Load",
+              "value": "7.00",
+              "warehouse": "Riyadh Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "13851.46"
+            },
+            {
+              "code": "PROD-000067",
+              "label": "Ostria Washing Machine 8 kg Front Load",
+              "value": "5.00",
+              "warehouse": "Riyadh Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "9827.10"
+            },
+            {
+              "code": "PROD-000062",
+              "label": "Ostria Water Dispenser Hot & Cold",
+              "value": "17.00",
+              "warehouse": "Riyadh Main",
+              "is_low_stock": false,
+              "reorder_point": "2.00",
+              "estimated_value": "7363.38"
+            },
+            {
+              "code": "PROD-000019",
+              "label": "Split AC 18000 BTU",
+              "value": "6.00",
+              "warehouse": "Riyadh Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "15074.46"
+            },
+            {
+              "code": "PROD-000020",
+              "label": "Split AC 18000 BTU Inverter",
+              "value": "9.00",
+              "warehouse": "Riyadh Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "27949.68"
+            },
+            {
+              "code": "PROD-000021",
+              "label": "Split AC 24000 BTU",
+              "value": "7.00",
+              "warehouse": "Riyadh Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "24370.57"
+            },
+            {
+              "code": "PROD-000126",
+              "label": "Arctiva Blender 1000 W",
+              "value": "1.00",
+              "warehouse": "Riyadh Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "421.71"
+            },
+            {
+              "code": "PROD-000122",
+              "label": "Arctiva Blender 600 W",
+              "value": "1.00",
+              "warehouse": "Riyadh Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "182.99"
+            },
+            {
+              "code": "PROD-000056",
+              "label": "Arctiva Chest Freezer 200 L",
+              "value": "1.00",
+              "warehouse": "Riyadh Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "1408.70"
+            },
+            {
+              "code": "PROD-000059",
+              "label": "Arctiva Chest Freezer 300 L",
+              "value": "1.00",
+              "warehouse": "Riyadh Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "1857.47"
+            },
+            {
+              "code": "PROD-000077",
+              "label": "Arctiva Dryer 8 kg",
+              "value": "1.00",
+              "warehouse": "Riyadh Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "2655.38"
+            },
+            {
+              "code": "PROD-000079",
+              "label": "Arctiva Dryer 9 kg",
+              "value": "1.00",
+              "warehouse": "Riyadh Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "2921.48"
+            },
+            {
+              "code": "PROD-000045",
+              "label": "Arctiva Gas Cooker 4 Burner",
+              "value": "1.00",
+              "warehouse": "Riyadh Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "1106.30"
+            },
+            {
+              "code": "PROD-000048",
+              "label": "Arctiva Gas Cooker 5 Burner",
+              "value": "1.00",
+              "warehouse": "Riyadh Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "1351.63"
+            },
+            {
+              "code": "PROD-000111",
+              "label": "Arctiva Home Theater 5.1",
+              "value": "1.00",
+              "warehouse": "Riyadh Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "2023.49"
+            },
+            {
+              "code": "PROD-000113",
+              "label": "Arctiva Kettle 1.0 L",
+              "value": "1.00",
+              "warehouse": "Riyadh Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "69.69"
+            },
+            {
+              "code": "PROD-000116",
+              "label": "Arctiva Kettle 1.7 L",
+              "value": "1.00",
+              "warehouse": "Riyadh Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "80.09"
+            },
+            {
+              "code": "PROD-000082",
+              "label": "Arctiva LED TV 32 inch",
+              "value": "1.00",
+              "warehouse": "Riyadh Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "2707.70"
+            },
+            {
+              "code": "PROD-000085",
+              "label": "Arctiva LED TV 43 inch",
+              "value": "1.00",
+              "warehouse": "Riyadh Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "3123.92"
+            },
+            {
+              "code": "PROD-000097",
+              "label": "Arctiva LED TV 43 inch Smart",
+              "value": "1.00",
+              "warehouse": "Riyadh Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "3644.78"
+            },
+            {
+              "code": "PROD-000088",
+              "label": "Arctiva LED TV 50 inch",
+              "value": "1.00",
+              "warehouse": "Riyadh Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "864.64"
+            },
+            {
+              "code": "PROD-000091",
+              "label": "Arctiva LED TV 55 inch",
+              "value": "1.00",
+              "warehouse": "Riyadh Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "901.53"
+            },
+            {
+              "code": "PROD-000100",
+              "label": "Arctiva LED TV 55 inch Smart",
+              "value": "1.00",
+              "warehouse": "Riyadh Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "4521.29"
+            },
+            {
+              "code": "PROD-000094",
+              "label": "Arctiva LED TV 65 inch",
+              "value": "1.00",
+              "warehouse": "Riyadh Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "848.01"
+            },
+            {
+              "code": "PROD-000103",
+              "label": "Arctiva LED TV 65 inch Smart",
+              "value": "1.00",
+              "warehouse": "Riyadh Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "2246.38"
+            },
+            {
+              "code": "PROD-000026",
+              "label": "Arctiva Portable AC 12000 BTU",
+              "value": "1.00",
+              "warehouse": "Riyadh Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "1987.12"
+            },
+            {
+              "code": "PROD-000033",
+              "label": "Arctiva Refrigerator 14 cu.ft",
+              "value": "1.00",
+              "warehouse": "Riyadh Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "3694.50"
+            },
+            {
+              "code": "PROD-000037",
+              "label": "Arctiva Refrigerator 18 cu.ft",
+              "value": "1.00",
+              "warehouse": "Riyadh Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "4179.38"
+            },
+            {
+              "code": "PROD-000041",
+              "label": "Arctiva Refrigerator 22 cu.ft",
+              "value": "1.00",
+              "warehouse": "Riyadh Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "1871.85"
+            },
+            {
+              "code": "PROD-000107",
+              "label": "Arctiva Soundbar 2.1 ch",
+              "value": "1.00",
+              "warehouse": "Riyadh Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "1131.79"
+            },
+            {
+              "code": "PROD-000109",
+              "label": "Arctiva Soundbar 5.1 ch",
+              "value": "1.00",
+              "warehouse": "Riyadh Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "1323.07"
+            },
+            {
+              "code": "PROD-000132",
+              "label": "Arctiva Steam Iron 2200 W",
+              "value": "1.00",
+              "warehouse": "Riyadh Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "152.59"
+            },
+            {
+              "code": "PROD-000136",
+              "label": "Arctiva Steam Iron 2600 W",
+              "value": "1.00",
+              "warehouse": "Riyadh Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "113.56"
+            },
+            {
+              "code": "PROD-000140",
+              "label": "Arctiva Vacuum Cleaner 1600 W",
+              "value": "1.00",
+              "warehouse": "Riyadh Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "735.74"
+            },
+            {
+              "code": "PROD-000144",
+              "label": "Arctiva Vacuum Cleaner 2000 W",
+              "value": "1.00",
+              "warehouse": "Riyadh Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "699.20"
+            },
+            {
+              "code": "PROD-000075",
+              "label": "Arctiva Washing Machine 12 kg Top Load",
+              "value": "1.00",
+              "warehouse": "Riyadh Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "1068.73"
+            },
+            {
+              "code": "PROD-000073",
+              "label": "Arctiva Washing Machine 9 kg Top Load",
+              "value": "1.00",
+              "warehouse": "Riyadh Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "1197.90"
+            },
+            {
+              "code": "PROD-000063",
+              "label": "Arctiva Water Dispenser Hot & Cold",
+              "value": "1.00",
+              "warehouse": "Riyadh Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "589.76"
+            },
+            {
+              "code": "PROD-000023",
+              "label": "Arctiva Window AC 18000 BTU",
+              "value": "1.00",
+              "warehouse": "Riyadh Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "1989.58"
+            },
+            {
+              "code": "PROD-000025",
+              "label": "Arctiva Window AC 24000 BTU",
+              "value": "1.00",
+              "warehouse": "Riyadh Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "1633.82"
+            },
+            {
+              "code": "PROD-000148",
+              "label": "Breezon Air Fryer 4 L",
+              "value": "1.00",
+              "warehouse": "Riyadh Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "335.87"
+            },
+            {
+              "code": "PROD-000152",
+              "label": "Breezon Air Fryer 6 L",
+              "value": "1.00",
+              "warehouse": "Riyadh Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "642.86"
+            },
+            {
+              "code": "PROD-000128",
+              "label": "Breezon Blender 1000 W",
+              "value": "1.00",
+              "warehouse": "Riyadh Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "433.25"
+            },
+            {
+              "code": "PROD-000124",
+              "label": "Breezon Blender 600 W",
+              "value": "1.00",
+              "warehouse": "Riyadh Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "235.26"
+            },
+            {
+              "code": "PROD-000112",
+              "label": "Breezon Home Theater 5.1",
+              "value": "1.00",
+              "warehouse": "Riyadh Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "512.16"
+            },
+            {
+              "code": "PROD-000081",
+              "label": "Breezon LED TV 32 inch",
+              "value": "1.00",
+              "warehouse": "Riyadh Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "1158.54"
+            }
+          ],
+          "tool": "warehouse_balances",
+          "unit": "quantity",
+          "scope": {
+            "branch": "Riyadh HQ",
+            "company": "شركة الميزان للتجارة — Al-Mizan Trading Co. (Synthetic)"
+          },
+          "shape": "table",
+          "period": null,
+          "values": {
+            "quantity": "2181.00",
+            "estimated_value": "2447716.02",
+            "low_stock_count": 11
+          },
+          "currency": "SAR",
+          "previous": null,
+          "timezone": "Asia/Riyadh",
+          "row_count": 318,
+          "truncated": true,
+          "data_as_of": "2026-11-15T20:59:59Z",
+          "document_count": null
+        },
+        "facts_sha256": "ac3b3cfb409e76967d24f56c8ab090cd423b07f6bdb310dff80386d0bb3b59b3",
+        "row_count": 318,
+        "duration_ms": 22,
+        "error_message": ""
+      }
+    ],
+    "turn_index": 1,
+    "question": "إيه المنتج اللي جاب أعلى مبيعات في أكتوبر، وفاضل منه كام قطعة في المخازن دلوقتي؟",
+    "language": "ar",
+    "outcome": "answered",
+    "intent": "comparison",
+    "derived": {
+      "1": {
+        "share_of_first_pct": "5.3",
+        "share_of_shown_pct": "5.3"
+      },
+      "2": {}
+    },
+    "clarification": null,
+    "viz_spec": {
+      "x": null,
+      "y": null,
+      "kpis": [
+        {
+          "unit": "SAR",
+          "label": "المبيعات: Kalvor Split AC 18000 BTU",
+          "value": "39921.90",
+          "format": "currency"
+        },
+        {
+          "unit": "SAR",
+          "label": "المبيعات",
+          "value": "751885.35",
+          "format": "currency"
+        },
+        {
+          "unit": null,
+          "label": "الكمية",
+          "value": "2181.00",
+          "format": "quantity"
+        }
+      ],
+      "mark": "table",
+      "table": {
+        "rows": [
+          {
+            "code": "PROD-000126",
+            "label": "Arctiva Blender 1000 W",
+            "value": "20.00",
+            "warehouse": "Riyadh Main",
+            "reorder_point": "2.00",
+            "estimated_value": "8434.20"
+          },
+          {
+            "code": "PROD-000122",
+            "label": "Arctiva Blender 600 W",
+            "value": "20.00",
+            "warehouse": "Riyadh Main",
+            "reorder_point": "2.00",
+            "estimated_value": "3659.80"
+          },
+          {
+            "code": "PROD-000056",
+            "label": "Arctiva Chest Freezer 200 L",
+            "value": "9.00",
+            "warehouse": "Riyadh Main",
+            "reorder_point": "1.00",
+            "estimated_value": "12678.30"
+          },
+          {
+            "code": "PROD-000059",
+            "label": "Arctiva Chest Freezer 300 L",
+            "value": "10.00",
+            "warehouse": "Riyadh Main",
+            "reorder_point": "1.00",
+            "estimated_value": "18574.70"
+          },
+          {
+            "code": "PROD-000077",
+            "label": "Arctiva Dryer 8 kg",
+            "value": "4.00",
+            "warehouse": "Riyadh Main",
+            "reorder_point": "1.00",
+            "estimated_value": "10621.52"
+          },
+          {
+            "code": "PROD-000079",
+            "label": "Arctiva Dryer 9 kg",
+            "value": "9.00",
+            "warehouse": "Riyadh Main",
+            "reorder_point": "1.00",
+            "estimated_value": "26293.32"
+          },
+          {
+            "code": "PROD-000045",
+            "label": "Arctiva Gas Cooker 4 Burner",
+            "value": "10.00",
+            "warehouse": "Riyadh Main",
+            "reorder_point": "1.00",
+            "estimated_value": "11063.00"
+          },
+          {
+            "code": "PROD-000048",
+            "label": "Arctiva Gas Cooker 5 Burner",
+            "value": "13.00",
+            "warehouse": "Riyadh Main",
+            "reorder_point": "2.00",
+            "estimated_value": "17571.19"
+          },
+          {
+            "code": "PROD-000111",
+            "label": "Arctiva Home Theater 5.1",
+            "value": "1.00",
+            "warehouse": "Riyadh Main",
+            "reorder_point": "1.00",
+            "estimated_value": "2023.49"
+          },
+          {
+            "code": "PROD-000113",
+            "label": "Arctiva Kettle 1.0 L",
+            "value": "69.00",
+            "warehouse": "Riyadh Main",
+            "reorder_point": "11.00",
+            "estimated_value": "4808.61"
+          },
+          {
+            "code": "PROD-000116",
+            "label": "Arctiva Kettle 1.7 L",
+            "value": "27.00",
+            "warehouse": "Riyadh Main",
+            "reorder_point": "3.00",
+            "estimated_value": "2162.43"
+          },
+          {
+            "code": "PROD-000082",
+            "label": "Arctiva LED TV 32 inch",
+            "value": "6.00",
+            "warehouse": "Riyadh Main",
+            "reorder_point": "1.00",
+            "estimated_value": "16246.20"
+          },
+          {
+            "code": "PROD-000085",
+            "label": "Arctiva LED TV 43 inch",
+            "value": "6.00",
+            "warehouse": "Riyadh Main",
+            "reorder_point": "1.00",
+            "estimated_value": "18743.52"
+          },
+          {
+            "code": "PROD-000097",
+            "label": "Arctiva LED TV 43 inch Smart",
+            "value": "2.00",
+            "warehouse": "Riyadh Main",
+            "reorder_point": "1.00",
+            "estimated_value": "7289.56"
+          },
+          {
+            "code": "PROD-000088",
+            "label": "Arctiva LED TV 50 inch",
+            "value": "8.00",
+            "warehouse": "Riyadh Main",
+            "reorder_point": "1.00",
+            "estimated_value": "6917.12"
+          },
+          {
+            "code": "PROD-000091",
+            "label": "Arctiva LED TV 55 inch",
+            "value": "8.00",
+            "warehouse": "Riyadh Main",
+            "reorder_point": "1.00",
+            "estimated_value": "7212.24"
+          },
+          {
+            "code": "PROD-000100",
+            "label": "Arctiva LED TV 55 inch Smart",
+            "value": "6.00",
+            "warehouse": "Riyadh Main",
+            "reorder_point": "1.00",
+            "estimated_value": "27127.74"
+          },
+          {
+            "code": "PROD-000094",
+            "label": "Arctiva LED TV 65 inch",
+            "value": "9.00",
+            "warehouse": "Riyadh Main",
+            "reorder_point": "1.00",
+            "estimated_value": "7632.09"
+          },
+          {
+            "code": "PROD-000103",
+            "label": "Arctiva LED TV 65 inch Smart",
+            "value": "6.00",
+            "warehouse": "Riyadh Main",
+            "reorder_point": "1.00",
+            "estimated_value": "13478.28"
+          },
+          {
+            "code": "PROD-000026",
+            "label": "Arctiva Portable AC 12000 BTU",
+            "value": "20.00",
+            "warehouse": "Riyadh Main",
+            "reorder_point": "2.00",
+            "estimated_value": "39742.40"
+          },
+          {
+            "code": "PROD-000033",
+            "label": "Arctiva Refrigerator 14 cu.ft",
+            "value": "7.00",
+            "warehouse": "Riyadh Main",
+            "reorder_point": "1.00",
+            "estimated_value": "25861.50"
+          },
+          {
+            "code": "PROD-000037",
+            "label": "Arctiva Refrigerator 18 cu.ft",
+            "value": "12.00",
+            "warehouse": "Riyadh Main",
+            "reorder_point": "1.00",
+            "estimated_value": "50152.56"
+          },
+          {
+            "code": "PROD-000041",
+            "label": "Arctiva Refrigerator 22 cu.ft",
+            "value": "6.00",
+            "warehouse": "Riyadh Main",
+            "reorder_point": "1.00",
+            "estimated_value": "11231.10"
+          },
+          {
+            "code": "PROD-000107",
+            "label": "Arctiva Soundbar 2.1 ch",
+            "value": "6.00",
+            "warehouse": "Riyadh Main",
+            "reorder_point": "1.00",
+            "estimated_value": "6790.74"
+          },
+          {
+            "code": "PROD-000109",
+            "label": "Arctiva Soundbar 5.1 ch",
+            "value": "8.00",
+            "warehouse": "Riyadh Main",
+            "reorder_point": "1.00",
+            "estimated_value": "10584.56"
+          },
+          {
+            "code": "PROD-000132",
+            "label": "Arctiva Steam Iron 2200 W",
+            "value": "28.00",
+            "warehouse": "Riyadh Main",
+            "reorder_point": "3.00",
+            "estimated_value": "4272.52"
+          },
+          {
+            "code": "PROD-000136",
+            "label": "Arctiva Steam Iron 2600 W",
+            "value": "4.00",
+            "warehouse": "Riyadh Main",
+            "reorder_point": "2.00",
+            "estimated_value": "454.24"
+          },
+          {
+            "code": "PROD-000140",
+            "label": "Arctiva Vacuum Cleaner 1600 W",
+            "value": "16.00",
+            "warehouse": "Riyadh Main",
+            "reorder_point": "3.00",
+            "estimated_value": "11771.84"
+          },
+          {
+            "code": "PROD-000144",
+            "label": "Arctiva Vacuum Cleaner 2000 W",
+            "value": "29.00",
+            "warehouse": "Riyadh Main",
+            "reorder_point": "6.00",
+            "estimated_value": "20276.80"
+          },
+          {
+            "code": "PROD-000075",
+            "label": "Arctiva Washing Machine 12 kg Top Load",
+            "value": "11.00",
+            "warehouse": "Riyadh Main",
+            "reorder_point": "1.00",
+            "estimated_value": "11756.03"
+          },
+          {
+            "code": "PROD-000073",
+            "label": "Arctiva Washing Machine 9 kg Top Load",
+            "value": "7.00",
+            "warehouse": "Riyadh Main",
+            "reorder_point": "2.00",
+            "estimated_value": "8385.30"
+          },
+          {
+            "code": "PROD-000063",
+            "label": "Arctiva Water Dispenser Hot & Cold",
+            "value": "34.00",
+            "warehouse": "Riyadh Main",
+            "reorder_point": "5.00",
+            "estimated_value": "20051.84"
+          },
+          {
+            "code": "PROD-000023",
+            "label": "Arctiva Window AC 18000 BTU",
+            "value": "7.00",
+            "warehouse": "Riyadh Main",
+            "reorder_point": "1.00",
+            "estimated_value": "13927.06"
+          },
+          {
+            "code": "PROD-000025",
+            "label": "Arctiva Window AC 24000 BTU",
+            "value": "16.00",
+            "warehouse": "Riyadh Main",
+            "reorder_point": "3.00",
+            "estimated_value": "26141.12"
+          },
+          {
+            "code": "PROD-000148",
+            "label": "Breezon Air Fryer 4 L",
+            "value": "4.00",
+            "warehouse": "Riyadh Main",
+            "reorder_point": "1.00",
+            "estimated_value": "1343.48"
+          },
+          {
+            "code": "PROD-000152",
+            "label": "Breezon Air Fryer 6 L",
+            "value": "2.00",
+            "warehouse": "Riyadh Main",
+            "reorder_point": "2.00",
+            "estimated_value": "1285.72"
+          },
+          {
+            "code": "PROD-000128",
+            "label": "Breezon Blender 1000 W",
+            "value": "11.00",
+            "warehouse": "Riyadh Main",
+            "reorder_point": "1.00",
+            "estimated_value": "4765.75"
+          },
+          {
+            "code": "PROD-000124",
+            "label": "Breezon Blender 600 W",
+            "value": "12.00",
+            "warehouse": "Riyadh Main",
+            "reorder_point": "2.00",
+            "estimated_value": "2823.12"
+          },
+          {
+            "code": "PROD-000112",
+            "label": "Breezon Home Theater 5.1",
+            "value": "15.00",
+            "warehouse": "Riyadh Main",
+            "reorder_point": "1.00",
+            "estimated_value": "7682.40"
+          },
+          {
+            "code": "PROD-000081",
+            "label": "Breezon LED TV 32 inch",
+            "value": "6.00",
+            "warehouse": "Riyadh Main",
+            "reorder_point": "1.00",
+            "estimated_value": "6951.24"
+          },
+          {
+            "code": "PROD-000084",
+            "label": "Breezon LED TV 43 inch",
+            "value": "6.00",
+            "warehouse": "Riyadh Main",
+            "reorder_point": "1.00",
+            "estimated_value": "23812.80"
+          },
+          {
+            "code": "PROD-000096",
+            "label": "Breezon LED TV 43 inch Smart",
+            "value": "8.00",
+            "warehouse": "Riyadh Main",
+            "reorder_point": "1.00",
+            "estimated_value": "12452.16"
+          },
+          {
+            "code": "PROD-000087",
+            "label": "Breezon LED TV 50 inch",
+            "value": "6.00",
+            "warehouse": "Riyadh Main",
+            "reorder_point": "1.00",
+            "estimated_value": "18634.98"
+          },
+          {
+            "code": "PROD-000090",
+            "label": "Breezon LED TV 55 inch",
+            "value": "12.00",
+            "warehouse": "Riyadh Main",
+            "reorder_point": "3.00",
+            "estimated_value": "12565.92"
+          },
+          {
+            "code": "PROD-000099",
+            "label": "Breezon LED TV 55 inch Smart",
+            "value": "6.00",
+            "warehouse": "Riyadh Main",
+            "reorder_point": "1.00",
+            "estimated_value": "12256.20"
+          },
+          {
+            "code": "PROD-000093",
+            "label": "Breezon LED TV 65 inch",
+            "value": "6.00",
+            "warehouse": "Riyadh Main",
+            "reorder_point": "1.00",
+            "estimated_value": "22791.78"
+          },
+          {
+            "code": "PROD-000102",
+            "label": "Breezon LED TV 65 inch Smart",
+            "value": "6.00",
+            "warehouse": "Riyadh Main",
+            "reorder_point": "1.00",
+            "estimated_value": "20289.18"
+          },
+          {
+            "code": "PROD-000030",
+            "label": "Breezon Portable AC 12000 BTU",
+            "value": "12.00",
+            "warehouse": "Riyadh Main",
+            "reorder_point": "1.00",
+            "estimated_value": "19755.84"
+          },
+          {
+            "code": "PROD-000031",
+            "label": "Breezon Refrigerator 14 cu.ft",
+            "value": "7.00",
+            "warehouse": "Riyadh Main",
+            "reorder_point": "1.00",
+            "estimated_value": "22120.49"
+          },
+          {
+            "code": "PROD-000035",
+            "label": "Breezon Refrigerator 18 cu.ft",
+            "value": "6.00",
+            "warehouse": "Riyadh Main",
+            "reorder_point": "1.00",
+            "estimated_value": "10337.34"
+          },
+          {
+            "code": "PROD-000039",
+            "label": "Breezon Refrigerator 22 cu.ft",
+            "value": "14.00",
+            "warehouse": "Riyadh Main",
+            "reorder_point": "2.00",
+            "estimated_value": "49264.60"
+          },
+          {
+            "code": "PROD-000108",
+            "label": "Breezon Soundbar 2.1 ch",
+            "value": "19.00",
+            "warehouse": "Riyadh Main",
+            "reorder_point": "2.00",
+            "estimated_value": "21629.79"
+          },
+          {
+            "code": "PROD-000110",
+            "label": "Breezon Soundbar 5.1 ch",
+            "value": "11.00",
+            "warehouse": "Riyadh Main",
+            "reorder_point": "1.00",
+            "estimated_value": "7979.29"
+          },
+          {
+            "code": "PROD-000002",
+            "label": "Breezon Split AC 12000 BTU",
+            "value": "8.00",
+            "warehouse": "Riyadh Main",
+            "reorder_point": "1.00",
+            "estimated_value": "21001.84"
+          },
+          {
+            "code": "PROD-000005",
+            "label": "Breezon Split AC 12000 BTU Inverter",
+            "value": "6.00",
+            "warehouse": "Riyadh Main",
+            "reorder_point": "1.00",
+            "estimated_value": "20672.88"
+          },
+          {
+            "code": "PROD-000008",
+            "label": "Breezon Split AC 18000 BTU",
+            "value": "5.00",
+            "warehouse": "Riyadh Main",
+            "reorder_point": "1.00",
+            "estimated_value": "11570.75"
+          },
+          {
+            "code": "PROD-000011",
+            "label": "Breezon Split AC 18000 BTU Inverter",
+            "value": "6.00",
+            "warehouse": "Riyadh Main",
+            "reorder_point": "1.00",
+            "estimated_value": "13839.24"
+          },
+          {
+            "code": "PROD-000014",
+            "label": "Breezon Split AC 24000 BTU",
+            "value": "6.00",
+            "warehouse": "Riyadh Main",
+            "reorder_point": "1.00",
+            "estimated_value": "9636.30"
+          },
+          {
+            "code": "PROD-000017",
+            "label": "Breezon Split AC 24000 BTU Inverter",
+            "value": "3.00",
+            "warehouse": "Riyadh Main",
+            "reorder_point": "0.00",
+            "estimated_value": "6001.80"
+          },
+          {
+            "code": "PROD-000154",
+            "label": "Breezon Stand Fan 16 inch",
+            "value": "21.00",
+            "warehouse": "Riyadh Main",
+            "reorder_point": "2.00",
+            "estimated_value": "3971.94"
+          },
+          {
+            "code": "PROD-000129",
+            "label": "Breezon Steam Iron 2200 W",
+            "value": "24.00",
+            "warehouse": "Riyadh Main",
+            "reorder_point": "4.00",
+            "estimated_value": "4450.32"
+          },
+          {
+            "code": "PROD-000133",
+            "label": "Breezon Steam Iron 2600 W",
+            "value": "11.00",
+            "warehouse": "Riyadh Main",
+            "reorder_point": "1.00",
+            "estimated_value": "2735.37"
+          },
+          {
+            "code": "PROD-000158",
+            "label": "Breezon Table Fan 12 inch",
+            "value": "28.00",
+            "warehouse": "Riyadh Main",
+            "reorder_point": "4.00",
+            "estimated_value": "5248.04"
+          },
+          {
+            "code": "PROD-000137",
+            "label": "Breezon Vacuum Cleaner 1600 W",
+            "value": "6.00",
+            "warehouse": "Riyadh Main",
+            "reorder_point": "2.00",
+            "estimated_value": "5166.78"
+          },
+          {
+            "code": "PROD-000141",
+            "label": "Breezon Vacuum Cleaner 2000 W",
+            "value": "10.00",
+            "warehouse": "Riyadh Main",
+            "reorder_point": "1.00",
+            "estimated_value": "7830.20"
+          },
+          {
+            "code": "PROD-000071",
+            "label": "Breezon Washing Machine 10 kg Front Load",
+            "value": "19.00",
+            "warehouse": "Riyadh Main",
+            "reorder_point": "2.00",
+            "estimated_value": "47448.32"
+          },
+          {
+            "code": "PROD-000065",
+            "label": "Breezon Washing Machine 7 kg Front Load",
+            "value": "8.00",
+            "warehouse": "Riyadh Main",
+            "reorder_point": "1.00",
+            "estimated_value": "22746.32"
+          },
+          {
+            "code": "PROD-000068",
+            "label": "Breezon Washing Machine 8 kg Front Load",
+            "value": "5.00",
+            "warehouse": "Riyadh Main",
+            "reorder_point": "1.00",
+            "estimated_value": "13647.80"
+          },
+          {
+            "code": "PROD-000146",
+            "label": "Kalvor Air Fryer 4 L",
+            "value": "34.00",
+            "warehouse": "Riyadh Main",
+            "reorder_point": "7.00",
+            "estimated_value": "22072.80"
+          },
+          {
+            "code": "PROD-000150",
+            "label": "Kalvor Air Fryer 6 L",
+            "value": "15.00",
+            "warehouse": "Riyadh Main",
+            "reorder_point": "3.00",
+            "estimated_value": "8846.85"
+          },
+          {
+            "code": "PROD-000044",
+            "label": "Kalvor Gas Cooker 4 Burner",
+            "value": "19.00",
+            "warehouse": "Riyadh Main",
+            "reorder_point": "2.00",
+            "estimated_value": "16540.26"
+          },
+          {
+            "code": "PROD-000047",
+            "label": "Kalvor Gas Cooker 5 Burner",
+            "value": "6.00",
+            "warehouse": "Riyadh Main",
+            "reorder_point": "1.00",
+            "estimated_value": "7793.70"
+          },
+          {
+            "code": "PROD-000051",
+            "label": "Kalvor Microwave 25 L",
+            "value": "27.00",
+            "warehouse": "Riyadh Main",
+            "reorder_point": "5.00",
+            "estimated_value": "14379.12"
+          },
+          {
+            "code": "PROD-000054",
+            "label": "Kalvor Microwave 30 L",
+            "value": "14.00",
+            "warehouse": "Riyadh Main",
+            "reorder_point": "2.00",
+            "estimated_value": "7203.98"
+          },
+          {
+            "code": "PROD-000027",
+            "label": "Kalvor Portable AC 12000 BTU",
+            "value": "16.00",
+            "warehouse": "Riyadh Main",
+            "reorder_point": "2.00",
+            "estimated_value": "31340.16"
+          },
+          {
+            "code": "PROD-000034",
+            "label": "Kalvor Refrigerator 14 cu.ft",
+            "value": "22.00",
+            "warehouse": "Riyadh Main",
+            "reorder_point": "3.00",
+            "estimated_value": "48249.74"
+          },
+          {
+            "code": "PROD-000038",
+            "label": "Kalvor Refrigerator 18 cu.ft",
+            "value": "7.00",
+            "warehouse": "Riyadh Main",
+            "reorder_point": "1.00",
+            "estimated_value": "33473.51"
+          },
+          {
+            "code": "PROD-000042",
+            "label": "Kalvor Refrigerator 22 cu.ft",
+            "value": "8.00",
+            "warehouse": "Riyadh Main",
+            "reorder_point": "1.00",
+            "estimated_value": "30368.00"
+          },
+          {
+            "code": "PROD-000003",
+            "label": "Kalvor Split AC 12000 BTU",
+            "value": "12.00",
+            "warehouse": "Riyadh Main",
+            "reorder_point": "1.00",
+            "estimated_value": "21154.32"
+          },
+          {
+            "code": "PROD-000006",
+            "label": "Kalvor Split AC 12000 BTU Inverter",
+            "value": "8.00",
+            "warehouse": "Riyadh Main",
+            "reorder_point": "1.00",
+            "estimated_value": "22503.36"
+          },
+          {
+            "code": "PROD-000009",
+            "label": "Kalvor Split AC 18000 BTU",
+            "value": "20.00",
+            "warehouse": "Riyadh Main",
+            "reorder_point": "3.00",
+            "estimated_value": "44524.60"
+          },
+          {
+            "code": "PROD-000012",
+            "label": "Kalvor Split AC 18000 BTU Inverter",
+            "value": "6.00",
+            "warehouse": "Riyadh Main",
+            "reorder_point": "1.00",
+            "estimated_value": "11873.22"
+          },
+          {
+            "code": "PROD-000015",
+            "label": "Kalvor Split AC 24000 BTU",
+            "value": "6.00",
+            "warehouse": "Riyadh Main",
+            "reorder_point": "1.00",
+            "estimated_value": "19628.82"
+          },
+          {
+            "code": "PROD-000018",
+            "label": "Kalvor Split AC 24000 BTU Inverter",
+            "value": "6.00",
+            "warehouse": "Riyadh Main",
+            "reorder_point": "1.00",
+            "estimated_value": "22435.08"
+          },
+          {
+            "code": "PROD-000156",
+            "label": "Kalvor Stand Fan 16 inch",
+            "value": "28.00",
+            "warehouse": "Riyadh Main",
+            "reorder_point": "3.00",
+            "estimated_value": "5127.92"
+          },
+          {
+            "code": "PROD-000160",
+            "label": "Kalvor Table Fan 12 inch",
+            "value": "40.00",
+            "warehouse": "Riyadh Main",
+            "reorder_point": "6.00",
+            "estimated_value": "8701.20"
+          },
+          {
+            "code": "PROD-000022",
+            "label": "Kalvor Window AC 18000 BTU",
+            "value": "8.00",
+            "warehouse": "Riyadh Main",
+            "reorder_point": "1.00",
+            "estimated_value": "13493.60"
+          },
+          {
+            "code": "PROD-000024",
+            "label": "Kalvor Window AC 24000 BTU",
+            "value": "16.00",
+            "warehouse": "Riyadh Main",
+            "reorder_point": "2.00",
+            "estimated_value": "24948.96"
+          },
+          {
+            "code": "PROD-000119",
+            "label": "Kettle K-200",
+            "value": "12.00",
+            "warehouse": "Riyadh Main",
+            "reorder_point": "2.00",
+            "estimated_value": "1149.48"
+          },
+          {
+            "code": "PROD-000120",
+            "label": "Kettle K-2000",
+            "value": "23.00",
+            "warehouse": "Riyadh Main",
+            "reorder_point": "2.00",
+            "estimated_value": "3623.42"
+          },
+          {
+            "code": "PROD-000105",
+            "label": "LED TV 55 inch",
+            "value": "10.00",
+            "warehouse": "Riyadh Main",
+            "reorder_point": "1.00",
+            "estimated_value": "18641.90"
+          },
+          {
+            "code": "PROD-000106",
+            "label": "LED TV 55 inch Smart",
+            "value": "11.00",
+            "warehouse": "Riyadh Main",
+            "reorder_point": "1.00",
+            "estimated_value": "24219.14"
+          },
+          {
+            "code": "PROD-000147",
+            "label": "Mirelta Air Fryer 4 L",
+            "value": "12.00",
+            "warehouse": "Riyadh Main",
+            "reorder_point": "2.00",
+            "estimated_value": "3606.84"
+          },
+          {
+            "code": "PROD-000151",
+            "label": "Mirelta Air Fryer 6 L",
+            "value": "11.00",
+            "warehouse": "Riyadh Main",
+            "reorder_point": "1.00",
+            "estimated_value": "5505.61"
+          },
+          {
+            "code": "PROD-000125",
+            "label": "Mirelta Blender 1000 W",
+            "value": "53.00",
+            "warehouse": "Riyadh Main",
+            "reorder_point": "12.00",
+            "estimated_value": "10323.34"
+          },
+          {
+            "code": "PROD-000121",
+            "label": "Mirelta Blender 600 W",
+            "value": "13.00",
+            "warehouse": "Riyadh Main",
+            "reorder_point": "1.00",
+            "estimated_value": "5067.79"
+          },
+          {
+            "code": "PROD-000055",
+            "label": "Mirelta Chest Freezer 200 L",
+            "value": "1.00",
+            "warehouse": "Riyadh Main",
+            "reorder_point": "1.00",
+            "estimated_value": "1389.04"
+          },
+          {
+            "code": "PROD-000058",
+            "label": "Mirelta Chest Freezer 300 L",
+            "value": "9.00",
+            "warehouse": "Riyadh Main",
+            "reorder_point": "1.00",
+            "estimated_value": "11510.82"
+          },
+          {
+            "code": "PROD-000115",
+            "label": "Mirelta Kettle 1.0 L",
+            "value": "40.00",
+            "warehouse": "Riyadh Main",
+            "reorder_point": "6.00",
+            "estimated_value": "3960.80"
+          },
+          {
+            "code": "PROD-000118",
+            "label": "Mirelta Kettle 1.7 L",
+            "value": "30.00",
+            "warehouse": "Riyadh Main",
+            "reorder_point": "3.00",
+            "estimated_value": "4119.00"
+          },
+          {
+            "code": "PROD-000083",
+            "label": "Mirelta LED TV 32 inch",
+            "value": "7.00",
+            "warehouse": "Riyadh Main",
+            "reorder_point": "1.00",
+            "estimated_value": "14322.98"
+          },
+          {
+            "code": "PROD-000086",
+            "label": "Mirelta LED TV 43 inch",
+            "value": "0.00",
+            "warehouse": "Riyadh Main",
+            "reorder_point": "1.00",
+            "estimated_value": "0.00"
+          },
+          {
+            "code": "PROD-000098",
+            "label": "Mirelta LED TV 43 inch Smart",
+            "value": "4.00",
+            "warehouse": "Riyadh Main",
+            "reorder_point": "1.00",
+            "estimated_value": "6494.36"
+          },
+          {
+            "code": "PROD-000089",
+            "label": "Mirelta LED TV 50 inch",
+            "value": "5.00",
+            "warehouse": "Riyadh Main",
+            "reorder_point": "4.00",
+            "estimated_value": "19662.00"
+          },
+          {
+            "code": "PROD-000092",
+            "label": "Mirelta LED TV 55 inch",
+            "value": "6.00",
+            "warehouse": "Riyadh Main",
+            "reorder_point": "1.00",
+            "estimated_value": "28481.22"
+          },
+          {
+            "code": "PROD-000101",
+            "label": "Mirelta LED TV 55 inch Smart",
+            "value": "8.00",
+            "warehouse": "Riyadh Main",
+            "reorder_point": "1.00",
+            "estimated_value": "24479.28"
+          },
+          {
+            "code": "PROD-000095",
+            "label": "Mirelta LED TV 65 inch",
+            "value": "4.00",
+            "warehouse": "Riyadh Main",
+            "reorder_point": "1.00",
+            "estimated_value": "9152.08"
+          },
+          {
+            "code": "PROD-000104",
+            "label": "Mirelta LED TV 65 inch Smart",
+            "value": "6.00",
+            "warehouse": "Riyadh Main",
+            "reorder_point": "1.00",
+            "estimated_value": "20239.44"
+          },
+          {
+            "code": "PROD-000049",
+            "label": "Mirelta Microwave 25 L",
+            "value": "21.00",
+            "warehouse": "Riyadh Main",
+            "reorder_point": "3.00",
+            "estimated_value": "7919.52"
+          },
+          {
+            "code": "PROD-000052",
+            "label": "Mirelta Microwave 30 L",
+            "value": "17.00",
+            "warehouse": "Riyadh Main",
+            "reorder_point": "2.00",
+            "estimated_value": "10487.30"
+          },
+          {
+            "code": "PROD-000028",
+            "label": "Mirelta Portable AC 12000 BTU",
+            "value": "9.00",
+            "warehouse": "Riyadh Main",
+            "reorder_point": "1.00",
+            "estimated_value": "14964.12"
+          },
+          {
+            "code": "PROD-000032",
+            "label": "Mirelta Refrigerator 14 cu.ft",
+            "value": "5.00",
+            "warehouse": "Riyadh Main",
+            "reorder_point": "1.00",
+            "estimated_value": "13930.60"
+          },
+          {
+            "code": "PROD-000036",
+            "label": "Mirelta Refrigerator 18 cu.ft",
+            "value": "7.00",
+            "warehouse": "Riyadh Main",
+            "reorder_point": "1.00",
+            "estimated_value": "26082.21"
+          },
+          {
+            "code": "PROD-000040",
+            "label": "Mirelta Refrigerator 22 cu.ft",
+            "value": "5.00",
+            "warehouse": "Riyadh Main",
+            "reorder_point": "1.00",
+            "estimated_value": "9147.65"
+          },
+          {
+            "code": "PROD-000001",
+            "label": "Mirelta Split AC 12000 BTU",
+            "value": "6.00",
+            "warehouse": "Riyadh Main",
+            "reorder_point": "1.00",
+            "estimated_value": "23141.04"
+          },
+          {
+            "code": "PROD-000004",
+            "label": "Mirelta Split AC 12000 BTU Inverter",
+            "value": "6.00",
+            "warehouse": "Riyadh Main",
+            "reorder_point": "1.00",
+            "estimated_value": "23582.10"
+          },
+          {
+            "code": "PROD-000007",
+            "label": "Mirelta Split AC 18000 BTU",
+            "value": "8.00",
+            "warehouse": "Riyadh Main",
+            "reorder_point": "1.00",
+            "estimated_value": "13694.00"
+          },
+          {
+            "code": "PROD-000010",
+            "label": "Mirelta Split AC 18000 BTU Inverter",
+            "value": "0.00",
+            "warehouse": "Riyadh Main",
+            "reorder_point": "1.00",
+            "estimated_value": "0.00"
+          },
+          {
+            "code": "PROD-000013",
+            "label": "Mirelta Split AC 24000 BTU",
+            "value": "8.00",
+            "warehouse": "Riyadh Main",
+            "reorder_point": "1.00",
+            "estimated_value": "24332.64"
+          },
+          {
+            "code": "PROD-000016",
+            "label": "Mirelta Split AC 24000 BTU Inverter",
+            "value": "5.00",
+            "warehouse": "Riyadh Main",
+            "reorder_point": "1.00",
+            "estimated_value": "9241.45"
+          },
+          {
+            "code": "PROD-000155",
+            "label": "Mirelta Stand Fan 16 inch",
+            "value": "13.00",
+            "warehouse": "Riyadh Main",
+            "reorder_point": "2.00",
+            "estimated_value": "1248.39"
+          },
+          {
+            "code": "PROD-000130",
+            "label": "Mirelta Steam Iron 2200 W",
+            "value": "16.00",
+            "warehouse": "Riyadh Main",
+            "reorder_point": "3.00",
+            "estimated_value": "2162.88"
+          },
+          {
+            "code": "PROD-000134",
+            "label": "Mirelta Steam Iron 2600 W",
+            "value": "36.00",
+            "warehouse": "Riyadh Main",
+            "reorder_point": "6.00",
+            "estimated_value": "5292.00"
+          },
+          {
+            "code": "PROD-000159",
+            "label": "Mirelta Table Fan 12 inch",
+            "value": "26.00",
+            "warehouse": "Riyadh Main",
+            "reorder_point": "26.00",
+            "estimated_value": "5003.18"
+          },
+          {
+            "code": "PROD-000139",
+            "label": "Mirelta Vacuum Cleaner 1600 W",
+            "value": "11.00",
+            "warehouse": "Riyadh Main",
+            "reorder_point": "1.00",
+            "estimated_value": "5783.58"
+          },
+          {
+            "code": "PROD-000143",
+            "label": "Mirelta Vacuum Cleaner 2000 W",
+            "value": "9.00",
+            "warehouse": "Riyadh Main",
+            "reorder_point": "2.00",
+            "estimated_value": "3906.09"
+          },
+          {
+            "code": "PROD-000072",
+            "label": "Mirelta Washing Machine 10 kg Front Load",
+            "value": "8.00",
+            "warehouse": "Riyadh Main",
+            "reorder_point": "1.00",
+            "estimated_value": "13841.04"
+          },
+          {
+            "code": "PROD-000076",
+            "label": "Mirelta Washing Machine 12 kg Top Load",
+            "value": "17.00",
+            "warehouse": "Riyadh Main",
+            "reorder_point": "1.00",
+            "estimated_value": "17760.75"
+          },
+          {
+            "code": "PROD-000066",
+            "label": "Mirelta Washing Machine 7 kg Front Load",
+            "value": "7.00",
+            "warehouse": "Riyadh Main",
+            "reorder_point": "1.00",
+            "estimated_value": "23040.08"
+          },
+          {
+            "code": "PROD-000069",
+            "label": "Mirelta Washing Machine 8 kg Front Load",
+            "value": "6.00",
+            "warehouse": "Riyadh Main",
+            "reorder_point": "1.00",
+            "estimated_value": "10684.32"
+          },
+          {
+            "code": "PROD-000074",
+            "label": "Mirelta Washing Machine 9 kg Top Load",
+            "value": "2.00",
+            "warehouse": "Riyadh Main",
+            "reorder_point": "1.00",
+            "estimated_value": "3732.00"
+          },
+          {
+            "code": "PROD-000061",
+            "label": "Mirelta Water Dispenser Hot & Cold",
+            "value": "13.00",
+            "warehouse": "Riyadh Main",
+            "reorder_point": "3.00",
+            "estimated_value": "9230.91"
+          },
+          {
+            "code": "PROD-000145",
+            "label": "Ostria Air Fryer 4 L",
+            "value": "0.00",
+            "warehouse": "Riyadh Main",
+            "reorder_point": "2.00",
+            "estimated_value": "0.00"
+          },
+          {
+            "code": "PROD-000149",
+            "label": "Ostria Air Fryer 6 L",
+            "value": "0.00",
+            "warehouse": "Riyadh Main",
+            "reorder_point": "2.00",
+            "estimated_value": "0.00"
+          },
+          {
+            "code": "PROD-000127",
+            "label": "Ostria Blender 1000 W",
+            "value": "16.00",
+            "warehouse": "Riyadh Main",
+            "reorder_point": "2.00",
+            "estimated_value": "5679.84"
+          },
+          {
+            "code": "PROD-000123",
+            "label": "Ostria Blender 600 W",
+            "value": "5.00",
+            "warehouse": "Riyadh Main",
+            "reorder_point": "3.00",
+            "estimated_value": "1295.10"
+          },
+          {
+            "code": "PROD-000057",
+            "label": "Ostria Chest Freezer 200 L",
+            "value": "2.00",
+            "warehouse": "Riyadh Main",
+            "reorder_point": "3.00",
+            "estimated_value": "2921.06"
+          },
+          {
+            "code": "PROD-000060",
+            "label": "Ostria Chest Freezer 300 L",
+            "value": "12.00",
+            "warehouse": "Riyadh Main",
+            "reorder_point": "2.00",
+            "estimated_value": "15079.08"
+          },
+          {
+            "code": "PROD-000078",
+            "label": "Ostria Dryer 8 kg",
+            "value": "20.00",
+            "warehouse": "Riyadh Main",
+            "reorder_point": "2.00",
+            "estimated_value": "53665.80"
+          },
+          {
+            "code": "PROD-000080",
+            "label": "Ostria Dryer 9 kg",
+            "value": "12.00",
+            "warehouse": "Riyadh Main",
+            "reorder_point": "1.00",
+            "estimated_value": "24914.52"
+          },
+          {
+            "code": "PROD-000043",
+            "label": "Ostria Gas Cooker 4 Burner",
+            "value": "3.00",
+            "warehouse": "Riyadh Main",
+            "reorder_point": "1.00",
+            "estimated_value": "4048.35"
+          },
+          {
+            "code": "PROD-000046",
+            "label": "Ostria Gas Cooker 5 Burner",
+            "value": "20.00",
+            "warehouse": "Riyadh Main",
+            "reorder_point": "4.00",
+            "estimated_value": "35048.80"
+          },
+          {
+            "code": "PROD-000114",
+            "label": "Ostria Kettle 1.0 L",
+            "value": "32.00",
+            "warehouse": "Riyadh Main",
+            "reorder_point": "4.00",
+            "estimated_value": "2232.96"
+          },
+          {
+            "code": "PROD-000117",
+            "label": "Ostria Kettle 1.7 L",
+            "value": "20.00",
+            "warehouse": "Riyadh Main",
+            "reorder_point": "2.00",
+            "estimated_value": "3216.80"
+          },
+          {
+            "code": "PROD-000050",
+            "label": "Ostria Microwave 25 L",
+            "value": "12.00",
+            "warehouse": "Riyadh Main",
+            "reorder_point": "2.00",
+            "estimated_value": "6842.76"
+          },
+          {
+            "code": "PROD-000053",
+            "label": "Ostria Microwave 30 L",
+            "value": "7.00",
+            "warehouse": "Riyadh Main",
+            "reorder_point": "1.00",
+            "estimated_value": "3256.54"
+          },
+          {
+            "code": "PROD-000029",
+            "label": "Ostria Portable AC 12000 BTU",
+            "value": "9.00",
+            "warehouse": "Riyadh Main",
+            "reorder_point": "1.00",
+            "estimated_value": "15692.13"
+          },
+          {
+            "code": "PROD-000153",
+            "label": "Ostria Stand Fan 16 inch",
+            "value": "43.00",
+            "warehouse": "Riyadh Main",
+            "reorder_point": "11.00",
+            "estimated_value": "5859.61"
+          },
+          {
+            "code": "PROD-000131",
+            "label": "Ostria Steam Iron 2200 W",
+            "value": "68.00",
+            "warehouse": "Riyadh Main",
+            "reorder_point": "12.00",
+            "estimated_value": "14212.68"
+          },
+          {
+            "code": "PROD-000135",
+            "label": "Ostria Steam Iron 2600 W",
+            "value": "23.00",
+            "warehouse": "Riyadh Main",
+            "reorder_point": "2.00",
+            "estimated_value": "4762.15"
+          },
+          {
+            "code": "PROD-000157",
+            "label": "Ostria Table Fan 12 inch",
+            "value": "3.00",
+            "warehouse": "Riyadh Main",
+            "reorder_point": "0.00",
+            "estimated_value": "623.70"
+          },
+          {
+            "code": "PROD-000138",
+            "label": "Ostria Vacuum Cleaner 1600 W",
+            "value": "20.00",
+            "warehouse": "Riyadh Main",
+            "reorder_point": "3.00",
+            "estimated_value": "17492.20"
+          },
+          {
+            "code": "PROD-000142",
+            "label": "Ostria Vacuum Cleaner 2000 W",
+            "value": "9.00",
+            "warehouse": "Riyadh Main",
+            "reorder_point": "2.00",
+            "estimated_value": "5152.05"
+          },
+          {
+            "code": "PROD-000070",
+            "label": "Ostria Washing Machine 10 kg Front Load",
+            "value": "5.00",
+            "warehouse": "Riyadh Main",
+            "reorder_point": "1.00",
+            "estimated_value": "6310.80"
+          },
+          {
+            "code": "PROD-000064",
+            "label": "Ostria Washing Machine 7 kg Front Load",
+            "value": "7.00",
+            "warehouse": "Riyadh Main",
+            "reorder_point": "1.00",
+            "estimated_value": "13851.46"
+          },
+          {
+            "code": "PROD-000067",
+            "label": "Ostria Washing Machine 8 kg Front Load",
+            "value": "5.00",
+            "warehouse": "Riyadh Main",
+            "reorder_point": "1.00",
+            "estimated_value": "9827.10"
+          },
+          {
+            "code": "PROD-000062",
+            "label": "Ostria Water Dispenser Hot & Cold",
+            "value": "17.00",
+            "warehouse": "Riyadh Main",
+            "reorder_point": "2.00",
+            "estimated_value": "7363.38"
+          },
+          {
+            "code": "PROD-000019",
+            "label": "Split AC 18000 BTU",
+            "value": "6.00",
+            "warehouse": "Riyadh Main",
+            "reorder_point": "1.00",
+            "estimated_value": "15074.46"
+          },
+          {
+            "code": "PROD-000020",
+            "label": "Split AC 18000 BTU Inverter",
+            "value": "9.00",
+            "warehouse": "Riyadh Main",
+            "reorder_point": "1.00",
+            "estimated_value": "27949.68"
+          },
+          {
+            "code": "PROD-000021",
+            "label": "Split AC 24000 BTU",
+            "value": "7.00",
+            "warehouse": "Riyadh Main",
+            "reorder_point": "1.00",
+            "estimated_value": "24370.57"
+          },
+          {
+            "code": "PROD-000126",
+            "label": "Arctiva Blender 1000 W",
+            "value": "1.00",
+            "warehouse": "Riyadh Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "421.71"
+          },
+          {
+            "code": "PROD-000122",
+            "label": "Arctiva Blender 600 W",
+            "value": "1.00",
+            "warehouse": "Riyadh Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "182.99"
+          },
+          {
+            "code": "PROD-000056",
+            "label": "Arctiva Chest Freezer 200 L",
+            "value": "1.00",
+            "warehouse": "Riyadh Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "1408.70"
+          },
+          {
+            "code": "PROD-000059",
+            "label": "Arctiva Chest Freezer 300 L",
+            "value": "1.00",
+            "warehouse": "Riyadh Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "1857.47"
+          },
+          {
+            "code": "PROD-000077",
+            "label": "Arctiva Dryer 8 kg",
+            "value": "1.00",
+            "warehouse": "Riyadh Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "2655.38"
+          },
+          {
+            "code": "PROD-000079",
+            "label": "Arctiva Dryer 9 kg",
+            "value": "1.00",
+            "warehouse": "Riyadh Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "2921.48"
+          },
+          {
+            "code": "PROD-000045",
+            "label": "Arctiva Gas Cooker 4 Burner",
+            "value": "1.00",
+            "warehouse": "Riyadh Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "1106.30"
+          },
+          {
+            "code": "PROD-000048",
+            "label": "Arctiva Gas Cooker 5 Burner",
+            "value": "1.00",
+            "warehouse": "Riyadh Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "1351.63"
+          },
+          {
+            "code": "PROD-000111",
+            "label": "Arctiva Home Theater 5.1",
+            "value": "1.00",
+            "warehouse": "Riyadh Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "2023.49"
+          },
+          {
+            "code": "PROD-000113",
+            "label": "Arctiva Kettle 1.0 L",
+            "value": "1.00",
+            "warehouse": "Riyadh Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "69.69"
+          },
+          {
+            "code": "PROD-000116",
+            "label": "Arctiva Kettle 1.7 L",
+            "value": "1.00",
+            "warehouse": "Riyadh Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "80.09"
+          },
+          {
+            "code": "PROD-000082",
+            "label": "Arctiva LED TV 32 inch",
+            "value": "1.00",
+            "warehouse": "Riyadh Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "2707.70"
+          },
+          {
+            "code": "PROD-000085",
+            "label": "Arctiva LED TV 43 inch",
+            "value": "1.00",
+            "warehouse": "Riyadh Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "3123.92"
+          },
+          {
+            "code": "PROD-000097",
+            "label": "Arctiva LED TV 43 inch Smart",
+            "value": "1.00",
+            "warehouse": "Riyadh Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "3644.78"
+          },
+          {
+            "code": "PROD-000088",
+            "label": "Arctiva LED TV 50 inch",
+            "value": "1.00",
+            "warehouse": "Riyadh Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "864.64"
+          },
+          {
+            "code": "PROD-000091",
+            "label": "Arctiva LED TV 55 inch",
+            "value": "1.00",
+            "warehouse": "Riyadh Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "901.53"
+          },
+          {
+            "code": "PROD-000100",
+            "label": "Arctiva LED TV 55 inch Smart",
+            "value": "1.00",
+            "warehouse": "Riyadh Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "4521.29"
+          },
+          {
+            "code": "PROD-000094",
+            "label": "Arctiva LED TV 65 inch",
+            "value": "1.00",
+            "warehouse": "Riyadh Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "848.01"
+          },
+          {
+            "code": "PROD-000103",
+            "label": "Arctiva LED TV 65 inch Smart",
+            "value": "1.00",
+            "warehouse": "Riyadh Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "2246.38"
+          },
+          {
+            "code": "PROD-000026",
+            "label": "Arctiva Portable AC 12000 BTU",
+            "value": "1.00",
+            "warehouse": "Riyadh Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "1987.12"
+          },
+          {
+            "code": "PROD-000033",
+            "label": "Arctiva Refrigerator 14 cu.ft",
+            "value": "1.00",
+            "warehouse": "Riyadh Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "3694.50"
+          },
+          {
+            "code": "PROD-000037",
+            "label": "Arctiva Refrigerator 18 cu.ft",
+            "value": "1.00",
+            "warehouse": "Riyadh Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "4179.38"
+          },
+          {
+            "code": "PROD-000041",
+            "label": "Arctiva Refrigerator 22 cu.ft",
+            "value": "1.00",
+            "warehouse": "Riyadh Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "1871.85"
+          },
+          {
+            "code": "PROD-000107",
+            "label": "Arctiva Soundbar 2.1 ch",
+            "value": "1.00",
+            "warehouse": "Riyadh Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "1131.79"
+          },
+          {
+            "code": "PROD-000109",
+            "label": "Arctiva Soundbar 5.1 ch",
+            "value": "1.00",
+            "warehouse": "Riyadh Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "1323.07"
+          },
+          {
+            "code": "PROD-000132",
+            "label": "Arctiva Steam Iron 2200 W",
+            "value": "1.00",
+            "warehouse": "Riyadh Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "152.59"
+          },
+          {
+            "code": "PROD-000136",
+            "label": "Arctiva Steam Iron 2600 W",
+            "value": "1.00",
+            "warehouse": "Riyadh Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "113.56"
+          },
+          {
+            "code": "PROD-000140",
+            "label": "Arctiva Vacuum Cleaner 1600 W",
+            "value": "1.00",
+            "warehouse": "Riyadh Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "735.74"
+          },
+          {
+            "code": "PROD-000144",
+            "label": "Arctiva Vacuum Cleaner 2000 W",
+            "value": "1.00",
+            "warehouse": "Riyadh Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "699.20"
+          },
+          {
+            "code": "PROD-000075",
+            "label": "Arctiva Washing Machine 12 kg Top Load",
+            "value": "1.00",
+            "warehouse": "Riyadh Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "1068.73"
+          },
+          {
+            "code": "PROD-000073",
+            "label": "Arctiva Washing Machine 9 kg Top Load",
+            "value": "1.00",
+            "warehouse": "Riyadh Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "1197.90"
+          },
+          {
+            "code": "PROD-000063",
+            "label": "Arctiva Water Dispenser Hot & Cold",
+            "value": "1.00",
+            "warehouse": "Riyadh Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "589.76"
+          },
+          {
+            "code": "PROD-000023",
+            "label": "Arctiva Window AC 18000 BTU",
+            "value": "1.00",
+            "warehouse": "Riyadh Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "1989.58"
+          },
+          {
+            "code": "PROD-000025",
+            "label": "Arctiva Window AC 24000 BTU",
+            "value": "1.00",
+            "warehouse": "Riyadh Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "1633.82"
+          },
+          {
+            "code": "PROD-000148",
+            "label": "Breezon Air Fryer 4 L",
+            "value": "1.00",
+            "warehouse": "Riyadh Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "335.87"
+          },
+          {
+            "code": "PROD-000152",
+            "label": "Breezon Air Fryer 6 L",
+            "value": "1.00",
+            "warehouse": "Riyadh Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "642.86"
+          },
+          {
+            "code": "PROD-000128",
+            "label": "Breezon Blender 1000 W",
+            "value": "1.00",
+            "warehouse": "Riyadh Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "433.25"
+          },
+          {
+            "code": "PROD-000124",
+            "label": "Breezon Blender 600 W",
+            "value": "1.00",
+            "warehouse": "Riyadh Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "235.26"
+          },
+          {
+            "code": "PROD-000112",
+            "label": "Breezon Home Theater 5.1",
+            "value": "1.00",
+            "warehouse": "Riyadh Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "512.16"
+          },
+          {
+            "code": "PROD-000081",
+            "label": "Breezon LED TV 32 inch",
+            "value": "1.00",
+            "warehouse": "Riyadh Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "1158.54"
+          }
+        ],
+        "columns": [
+          {
+            "field": "code",
+            "title": "الكود"
+          },
+          {
+            "field": "label",
+            "title": "الصنف"
+          },
+          {
+            "field": "warehouse",
+            "title": "المخزن"
+          },
+          {
+            "field": "value",
+            "title": "الكمية",
+            "format": "quantity"
+          },
+          {
+            "field": "reorder_point",
+            "title": "حد إعادة الطلب",
+            "format": "quantity"
+          },
+          {
+            "field": "estimated_value",
+            "title": "القيمة التقديرية",
+            "format": "currency"
+          }
+        ],
+        "total_rows": 318
+      },
+      "title": "أرصدة المخزون",
+      "intent": "table",
+      "source": {
+        "tool_call_seq": 2
+      },
+      "version": "1",
+      "language": "ar",
+      "direction": "rtl"
+    },
+    "answer_text": "المبيعات في أكتوبر 2026: 751,885.35 ريال. الكمية الحالية 2,181، وقيمتها التقديرية 2,447,716.02 ريال. يعرض الجدول 1 من 107. يعرض الجدول 200 من 318.",
+    "explanation_source": "template",
+    "grounding_passed": null,
+    "ungrounded_numbers": null,
+    "error_code": "",
+    "llm_outputs": [
+      {
+        "kind": "plan",
+        "text": "{\n  \"action\": \"call_tools\",\n  \"intent\": \"comparison\",\n  \"tool_calls\": [\n    {\n      \"tool\": \"sales_summary\",\n      \"params\": {\n        \"period\": {\n          \"relative\": \"month\",\n          \"month\": \"2026-10\"\n        },\n        \"metric\": \"revenue\",\n        \"group_by\": \"product\",\n        \"customer_id\": null,\n        \"product_id\": null,\n        \"top_n\": 1\n      }\n    },\n    {\n      \"tool\": \"warehouse_balances\",\n      \"params\": {\n        \"warehouse_id\": null,\n        \"product_id\": null,\n        \"low_stock\": null\n      }\n    }\n  ],\n  \"final\": false,\n  \"clarification\": null,\n  \"reason_code\": null\n}"
+      },
+      {
+        "kind": "plan",
+        "text": "{\n  \"action\": \"answer\",\n  \"intent\": \"comparison\",\n  \"tool_calls\": [],\n  \"final\": true,\n  \"clarification\": null,\n  \"reason_code\": null\n}"
+      }
+    ],
+    "validation_errors": [],
+    "model_name": "qwen3:8b",
+    "model_digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
+    "llm_endpoint": "local",
+    "prompt_version": "plan-4/explain-1",
+    "agent_version": "34ed9ade4cc574a871ce8f92bef236aa67669503",
+    "timings": {
+      "llm": 6275,
+      "tools": 39,
+      "total": 6322,
+      "ollama": [
+        {
+          "kind": "plan",
+          "eval_count": 171,
+          "eval_duration": 4697476000,
+          "load_duration": 970718,
+          "prompt_eval_count": 2383,
+          "prompt_eval_duration": 59955000
+        },
+        {
+          "kind": "plan",
+          "eval_count": 43,
+          "eval_duration": 1169635000,
+          "load_duration": 1015349,
+          "prompt_eval_count": 2761,
+          "prompt_eval_duration": 306842000
+        }
+      ]
+    },
+    "created_at": "2026-12-29T13:49:24.425213Z",
+    "conversation": "45ae0f02-e86a-4866-be9e-a1f4fb1a952e",
+    "branch": "13e1bdd3-aac6-403c-b93e-c0b9b05235c5"
+  },
+  "wall_ms": 6337,
+  "llm_ms": 6275,
+  "tool_ms": 39,
+  "waited_for_throttle_s": 0
+}

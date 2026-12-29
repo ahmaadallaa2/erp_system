@@ -1,0 +1,35 @@
+{
+  "item": "wb-en-19",
+  "column": "B2",
+  "user": "purchmgr.ruh@mizan.wethaq.test",
+  "question": "Compare what we bought this year from Gulf Cooling Supplies and from Gulf Cooling Systems.",
+  "started_at": "2026-12-29T13:53:28+00:00",
+  "tool": "purchases_summary",
+  "params": {
+    "metric": "amount",
+    "group_by": "none",
+    "supplier_id": null,
+    "product_id": null,
+    "top_n": null,
+    "start_date": "2026-11-01",
+    "end_date": "2026-11-15"
+  },
+  "facts": {
+    "values": {
+      "total": "231889.05"
+    },
+    "rows": [],
+    "row_count": 1,
+    "document_count": 4,
+    "period": [
+      "2026-11-01",
+      "2026-11-15"
+    ]
+  },
+  "text": "Purchases from 1 November to 15 November 2026: 231,889.05 SAR.",
+  "outcome": "answered",
+  "reason_code": null,
+  "llm_ms": 0,
+  "wall_ms": 8,
+  "tool_ms": 5
+}

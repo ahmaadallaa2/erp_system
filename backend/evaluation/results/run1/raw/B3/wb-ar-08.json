@@ -1,0 +1,261 @@
+{
+  "item": "wb-ar-08",
+  "column": "B3",
+  "user": "acct.jed@mizan.wethaq.test",
+  "question": "قبضنا كام كاش من العملاء في شهر يونيو اللي فات؟",
+  "started_at": "2026-12-29T13:48:17+00:00",
+  "http_status": 200,
+  "reply": {
+    "turn_id": "2d9d5606-6552-47cb-acd0-523a58fad1d9",
+    "conversation_id": "4a44064e-93c8-43ae-8e02-5dfc12f49633",
+    "question": "قبضنا كام كاش من العملاء في شهر يونيو اللي فات؟",
+    "outcome": "answered",
+    "language": "ar",
+    "answer": "لم يتم قبض أي كاش من العملاء في شهر يونيو اللي فات. البيانات تتعلق بفترة أكتوبر 2026، والقيمة المقبوضة هي 584322.57 SAR.",
+    "explanation_source": "llm",
+    "viz": {
+      "version": "1",
+      "intent": "kpi",
+      "mark": "kpi",
+      "language": "ar",
+      "direction": "rtl",
+      "title": "المقبوضات في أكتوبر 2026",
+      "x": null,
+      "y": null,
+      "kpis": [
+        {
+          "label": "المقبوضات",
+          "value": "584322.57",
+          "format": "currency",
+          "unit": "SAR",
+          "delta": {
+            "pct": "-4.7",
+            "polarity": "neutral",
+            "label": "عن الشهر السابق"
+          }
+        }
+      ],
+      "table": {
+        "columns": [
+          {
+            "field": "v0",
+            "title": "المقبوضات",
+            "format": "currency"
+          }
+        ],
+        "rows": [
+          {
+            "v0": "584322.57"
+          }
+        ],
+        "total_rows": 1
+      },
+      "source": {
+        "tool_call_seq": 1
+      }
+    },
+    "clarification": null,
+    "candidates": [],
+    "reason_code": null,
+    "document_count": 86,
+    "provenance": {
+      "tools": [
+        {
+          "name": "payments_summary",
+          "params": {
+            "payment_type": "inbound",
+            "group_by": "none",
+            "partner_id": null,
+            "top_n": null,
+            "start_date": "2026-10-01",
+            "end_date": "2026-10-31"
+          }
+        }
+      ],
+      "data_source": "سندات القبض والصرف المرحّلة",
+      "currency": "SAR",
+      "timezone": "Asia/Riyadh",
+      "period": {
+        "start_date": "2026-10-01",
+        "end_date": "2026-10-31"
+      },
+      "scope": {
+        "company": "شركة الميزان للتجارة — Al-Mizan Trading Co. (Synthetic)",
+        "branch": "Jeddah"
+      },
+      "data_as_of": "2026-11-15T20:59:59Z"
+    },
+    "timings_ms": {
+      "total": 4020,
+      "llm": 4006,
+      "tools": 8
+    }
+  },
+  "trace": {
+    "id": "2d9d5606-6552-47cb-acd0-523a58fad1d9",
+    "calls": [
+      {
+        "seq": 1,
+        "tool_name": "payments_summary",
+        "params_proposed": {
+          "top_n": null,
+          "period": {
+            "relative": "last_month"
+          },
+          "group_by": "none",
+          "partner_id": null,
+          "payment_type": "inbound"
+        },
+        "params_resolved": {
+          "top_n": null,
+          "end_date": "2026-10-31",
+          "group_by": "none",
+          "partner_id": null,
+          "start_date": "2026-10-01",
+          "payment_type": "inbound"
+        },
+        "status": "ok",
+        "facts": {
+          "note": null,
+          "rows": [],
+          "tool": "payments_summary",
+          "unit": "currency",
+          "scope": {
+            "branch": "Jeddah",
+            "company": "شركة الميزان للتجارة — Al-Mizan Trading Co. (Synthetic)"
+          },
+          "shape": "scalar",
+          "period": {
+            "end_date": "2026-10-31",
+            "start_date": "2026-10-01"
+          },
+          "values": {
+            "total": "584322.57"
+          },
+          "currency": "SAR",
+          "previous": {
+            "label": "month",
+            "total": "613157.42"
+          },
+          "timezone": "Asia/Riyadh",
+          "row_count": 1,
+          "truncated": false,
+          "data_as_of": "2026-11-15T20:59:59Z",
+          "document_count": 86
+        },
+        "facts_sha256": "d16687139a1fc9d982e94c2d37621ffb12a742c3c74a36de889e2298fb433823",
+        "row_count": 1,
+        "duration_ms": 8,
+        "error_message": ""
+      }
+    ],
+    "turn_index": 1,
+    "question": "قبضنا كام كاش من العملاء في شهر يونيو اللي فات؟",
+    "language": "ar",
+    "outcome": "answered",
+    "intent": "kpi",
+    "derived": {
+      "1": {
+        "change": {
+          "pct": "-4.7",
+          "label": "month",
+          "previous": "613157.42",
+          "difference": "-28834.85"
+        }
+      }
+    },
+    "clarification": null,
+    "viz_spec": {
+      "x": null,
+      "y": null,
+      "kpis": [
+        {
+          "unit": "SAR",
+          "delta": {
+            "pct": "-4.7",
+            "label": "عن الشهر السابق",
+            "polarity": "neutral"
+          },
+          "label": "المقبوضات",
+          "value": "584322.57",
+          "format": "currency"
+        }
+      ],
+      "mark": "kpi",
+      "table": {
+        "rows": [
+          {
+            "v0": "584322.57"
+          }
+        ],
+        "columns": [
+          {
+            "field": "v0",
+            "title": "المقبوضات",
+            "format": "currency"
+          }
+        ],
+        "total_rows": 1
+      },
+      "title": "المقبوضات في أكتوبر 2026",
+      "intent": "kpi",
+      "source": {
+        "tool_call_seq": 1
+      },
+      "version": "1",
+      "language": "ar",
+      "direction": "rtl"
+    },
+    "answer_text": "لم يتم قبض أي كاش من العملاء في شهر يونيو اللي فات. البيانات تتعلق بفترة أكتوبر 2026، والقيمة المقبوضة هي 584322.57 SAR.",
+    "explanation_source": "llm",
+    "grounding_passed": true,
+    "ungrounded_numbers": null,
+    "error_code": "",
+    "llm_outputs": [
+      {
+        "kind": "plan",
+        "text": "{\"action\": \"call_tools\", \"intent\": \"kpi\", \"tool_calls\": [{\"tool\": \"payments_summary\", \"params\": {\"period\": {\"relative\": \"last_month\"}, \"payment_type\": \"inbound\", \"group_by\": \"none\", \"partner_id\": null, \"top_n\": null}}], \"final\": true, \"clarification\": null, \"reason_code\": null}"
+      },
+      {
+        "kind": "explanation",
+        "text": "لم يتم قبض أي كاش من العملاء في شهر يونيو اللي فات. البيانات تتعلق بفترة أكتوبر 2026، والقيمة المقبوضة هي 584322.57 SAR."
+      }
+    ],
+    "validation_errors": [],
+    "model_name": "qwen3:8b",
+    "model_digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
+    "llm_endpoint": "local",
+    "prompt_version": "plan-4/explain-1",
+    "agent_version": "34ed9ade4cc574a871ce8f92bef236aa67669503",
+    "timings": {
+      "llm": 4006,
+      "tools": 8,
+      "total": 4020,
+      "ollama": [
+        {
+          "kind": "plan",
+          "eval_count": 84,
+          "eval_duration": 2295596000,
+          "load_duration": 949868,
+          "prompt_eval_count": 2363,
+          "prompt_eval_duration": 47923000
+        },
+        {
+          "kind": "explanation",
+          "eval_count": 54,
+          "eval_duration": 1386248000,
+          "load_duration": 670155,
+          "prompt_eval_count": 267,
+          "prompt_eval_duration": 93671000
+        }
+      ]
+    },
+    "created_at": "2026-12-29T13:48:21.852700Z",
+    "conversation": "4a44064e-93c8-43ae-8e02-5dfc12f49633",
+    "branch": "bcdda553-3aef-4ebd-b301-5f48d03c43b1"
+  },
+  "wall_ms": 4031,
+  "llm_ms": 4006,
+  "tool_ms": 8,
+  "waited_for_throttle_s": 0
+}

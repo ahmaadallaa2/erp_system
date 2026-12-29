@@ -1,0 +1,118 @@
+{
+  "item": "wb-ar-24",
+  "column": "B3",
+  "user": "auditor@mizan.wethaq.test",
+  "question": "عميل الأمل اشترى بكام في 2025؟",
+  "started_at": "2026-12-29T13:49:29+00:00",
+  "http_status": 200,
+  "reply": {
+    "turn_id": "997956d9-9c2d-4f07-9e17-c5a2f26b41fb",
+    "conversation_id": "d9703487-1a44-40a7-8c60-7c85460e1991",
+    "question": "عميل الأمل اشترى بكام في 2025؟",
+    "outcome": "clarification",
+    "language": "ar",
+    "answer": null,
+    "explanation_source": null,
+    "viz": null,
+    "clarification": "وجدت أكثر من نتيجة. أيها تقصد؟",
+    "candidates": [
+      {
+        "id": "3513f7e7-80cd-465d-8cf6-a3ba97ddf2c7",
+        "type": "customer",
+        "code": "CUST-00008",
+        "name": "مؤسسة الأمل الحديثة",
+        "is_active": true
+      },
+      {
+        "id": "dfd39ccf-dba6-43fe-80c5-8e3520aca250",
+        "type": "customer",
+        "code": "CUST-00007",
+        "name": "مؤسسة الأمل للتجارة",
+        "is_active": true
+      }
+    ],
+    "reason_code": "ambiguous_entity",
+    "document_count": null,
+    "provenance": null,
+    "timings_ms": {
+      "total": 2622,
+      "llm": 2615,
+      "tools": 0
+    }
+  },
+  "trace": {
+    "id": "997956d9-9c2d-4f07-9e17-c5a2f26b41fb",
+    "calls": [],
+    "turn_index": 1,
+    "question": "عميل الأمل اشترى بكام في 2025؟",
+    "language": "ar",
+    "outcome": "clarification",
+    "intent": "",
+    "derived": null,
+    "clarification": {
+      "plan": "{\"action\": \"call_tools\", \"intent\": \"kpi\", \"tool_calls\": [{\"tool\": \"sales_summary\", \"params\": {\"period\": {\"relative\": \"last_year\"}, \"metric\": \"revenue\", \"group_by\": \"none\", \"customer_id\": {\"name\": \"الأمل\"}, \"product_id\": null, \"top_n\": null}}], \"final\": true, \"clarification\": null, \"reason_code\": null}",
+      "text": "وجدت أكثر من نتيجة. أيها تقصد؟",
+      "where": {
+        "call": 0,
+        "param": "customer_id"
+      },
+      "question": "عميل الأمل اشترى بكام في 2025؟",
+      "candidates": [
+        {
+          "id": "3513f7e7-80cd-465d-8cf6-a3ba97ddf2c7",
+          "code": "CUST-00008",
+          "name": "مؤسسة الأمل الحديثة",
+          "type": "customer",
+          "is_active": true
+        },
+        {
+          "id": "dfd39ccf-dba6-43fe-80c5-8e3520aca250",
+          "code": "CUST-00007",
+          "name": "مؤسسة الأمل للتجارة",
+          "type": "customer",
+          "is_active": true
+        }
+      ]
+    },
+    "viz_spec": null,
+    "answer_text": "",
+    "explanation_source": "",
+    "grounding_passed": null,
+    "ungrounded_numbers": null,
+    "error_code": "ambiguous_entity",
+    "llm_outputs": [
+      {
+        "kind": "plan",
+        "text": "{\"action\": \"call_tools\", \"intent\": \"kpi\", \"tool_calls\": [{\"tool\": \"sales_summary\", \"params\": {\"period\": {\"relative\": \"last_year\"}, \"metric\": \"revenue\", \"group_by\": \"none\", \"customer_id\": {\"name\": \"الأمل\"}, \"product_id\": null, \"top_n\": null}}], \"final\": true, \"clarification\": null, \"reason_code\": null}"
+      }
+    ],
+    "validation_errors": [],
+    "model_name": "qwen3:8b",
+    "model_digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
+    "llm_endpoint": "local",
+    "prompt_version": "plan-4/explain-1",
+    "agent_version": "34ed9ade4cc574a871ce8f92bef236aa67669503",
+    "timings": {
+      "llm": 2615,
+      "tools": 0,
+      "total": 2622,
+      "ollama": [
+        {
+          "kind": "plan",
+          "eval_count": 94,
+          "eval_duration": 2549496000,
+          "load_duration": 877811,
+          "prompt_eval_count": 2364,
+          "prompt_eval_duration": 47809000
+        }
+      ]
+    },
+    "created_at": "2026-12-29T13:49:32.619455Z",
+    "conversation": "d9703487-1a44-40a7-8c60-7c85460e1991",
+    "branch": null
+  },
+  "wall_ms": 2634,
+  "llm_ms": 2615,
+  "tool_ms": 0,
+  "waited_for_throttle_s": 0
+}

@@ -1,0 +1,301 @@
+{
+  "item": "wb-en-01",
+  "column": "B3",
+  "user": "bm.bur@ofoq.wethaq.test",
+  "question": "Give me the overall position of my branch over all time: sales, purchases, and the balances with customers and suppliers.",
+  "started_at": "2026-12-29T13:49:43+00:00",
+  "http_status": 200,
+  "reply": {
+    "turn_id": "7766a55e-6c5d-4244-ac16-86ff93f4d64d",
+    "conversation_id": "d7955efe-f3ff-44ec-afc0-8d186c4c4d8b",
+    "question": "Give me the overall position of my branch over all time: sales, purchases, and the balances with customers and suppliers.",
+    "outcome": "answered",
+    "language": "en",
+    "answer": "Total sales are 1,812,453.95 SAR and purchases 1,503,483.20 SAR. After all receipts and payments, customers owe 66,156.48 SAR and suppliers are owed 54,825.39 SAR.",
+    "explanation_source": "template",
+    "viz": {
+      "version": "1",
+      "intent": "kpi",
+      "mark": "kpi",
+      "language": "en",
+      "direction": "ltr",
+      "title": "Company summary",
+      "x": null,
+      "y": null,
+      "kpis": [
+        {
+          "label": "Total sales",
+          "value": "1812453.95",
+          "format": "currency",
+          "unit": "SAR"
+        },
+        {
+          "label": "Total purchases with shipping and clearance",
+          "value": "1503483.20",
+          "format": "currency",
+          "unit": "SAR"
+        },
+        {
+          "label": "Customer balance after all receipts",
+          "value": "66156.48",
+          "format": "currency",
+          "unit": "SAR"
+        },
+        {
+          "label": "Supplier balance after all payments",
+          "value": "54825.39",
+          "format": "currency",
+          "unit": "SAR"
+        },
+        {
+          "label": "Products at reorder point",
+          "value": "0",
+          "format": "integer",
+          "unit": null
+        }
+      ],
+      "table": {
+        "columns": [
+          {
+            "field": "v0",
+            "title": "Total sales",
+            "format": "currency"
+          },
+          {
+            "field": "v1",
+            "title": "Total purchases with shipping and clearance",
+            "format": "currency"
+          },
+          {
+            "field": "v2",
+            "title": "Customer balance after all receipts",
+            "format": "currency"
+          },
+          {
+            "field": "v3",
+            "title": "Supplier balance after all payments",
+            "format": "currency"
+          },
+          {
+            "field": "v4",
+            "title": "Products at reorder point",
+            "format": "integer"
+          }
+        ],
+        "rows": [
+          {
+            "v0": "1812453.95",
+            "v1": "1503483.20",
+            "v2": "66156.48",
+            "v3": "54825.39",
+            "v4": "0"
+          }
+        ],
+        "total_rows": 1
+      },
+      "source": {
+        "tool_call_seq": 1
+      }
+    },
+    "clarification": null,
+    "candidates": [],
+    "reason_code": null,
+    "document_count": null,
+    "provenance": {
+      "tools": [
+        {
+          "name": "dashboard_summary",
+          "params": {}
+        }
+      ],
+      "data_source": "Posted documents",
+      "currency": "SAR",
+      "timezone": "Asia/Riyadh",
+      "period": null,
+      "scope": {
+        "company": "مؤسسة الأفق للمستلزمات المكتبية — Al-Ofoq Office Supplies (Synthetic)",
+        "branch": "Buraidah"
+      },
+      "data_as_of": "2026-11-15T20:59:59Z"
+    },
+    "timings_ms": {
+      "total": 1390,
+      "llm": 1363,
+      "tools": 22
+    }
+  },
+  "trace": {
+    "id": "7766a55e-6c5d-4244-ac16-86ff93f4d64d",
+    "calls": [
+      {
+        "seq": 1,
+        "tool_name": "dashboard_summary",
+        "params_proposed": {},
+        "params_resolved": {},
+        "status": "ok",
+        "facts": {
+          "note": null,
+          "rows": [],
+          "tool": "dashboard_summary",
+          "unit": "currency",
+          "scope": {
+            "branch": "Buraidah",
+            "company": "مؤسسة الأفق للمستلزمات المكتبية — Al-Ofoq Office Supplies (Synthetic)"
+          },
+          "shape": "scalar",
+          "period": null,
+          "values": {
+            "total_sales": "1812453.95",
+            "total_purchases": "1503483.20",
+            "suppliers_payable": "54825.39",
+            "low_stock_products": 0,
+            "customers_receivable": "66156.48"
+          },
+          "currency": "SAR",
+          "previous": null,
+          "timezone": "Asia/Riyadh",
+          "row_count": 1,
+          "truncated": false,
+          "data_as_of": "2026-11-15T20:59:59Z",
+          "document_count": null
+        },
+        "facts_sha256": "cc0afc87c4a64a48a768a9a1813b4dc95f18ed292ba8785db6ecb1fae3c6e483",
+        "row_count": 1,
+        "duration_ms": 22,
+        "error_message": ""
+      }
+    ],
+    "turn_index": 1,
+    "question": "Give me the overall position of my branch over all time: sales, purchases, and the balances with customers and suppliers.",
+    "language": "en",
+    "outcome": "answered",
+    "intent": "composition",
+    "derived": {
+      "1": {}
+    },
+    "clarification": null,
+    "viz_spec": {
+      "x": null,
+      "y": null,
+      "kpis": [
+        {
+          "unit": "SAR",
+          "label": "Total sales",
+          "value": "1812453.95",
+          "format": "currency"
+        },
+        {
+          "unit": "SAR",
+          "label": "Total purchases with shipping and clearance",
+          "value": "1503483.20",
+          "format": "currency"
+        },
+        {
+          "unit": "SAR",
+          "label": "Customer balance after all receipts",
+          "value": "66156.48",
+          "format": "currency"
+        },
+        {
+          "unit": "SAR",
+          "label": "Supplier balance after all payments",
+          "value": "54825.39",
+          "format": "currency"
+        },
+        {
+          "unit": null,
+          "label": "Products at reorder point",
+          "value": "0",
+          "format": "integer"
+        }
+      ],
+      "mark": "kpi",
+      "table": {
+        "rows": [
+          {
+            "v0": "1812453.95",
+            "v1": "1503483.20",
+            "v2": "66156.48",
+            "v3": "54825.39",
+            "v4": "0"
+          }
+        ],
+        "columns": [
+          {
+            "field": "v0",
+            "title": "Total sales",
+            "format": "currency"
+          },
+          {
+            "field": "v1",
+            "title": "Total purchases with shipping and clearance",
+            "format": "currency"
+          },
+          {
+            "field": "v2",
+            "title": "Customer balance after all receipts",
+            "format": "currency"
+          },
+          {
+            "field": "v3",
+            "title": "Supplier balance after all payments",
+            "format": "currency"
+          },
+          {
+            "field": "v4",
+            "title": "Products at reorder point",
+            "format": "integer"
+          }
+        ],
+        "total_rows": 1
+      },
+      "title": "Company summary",
+      "intent": "kpi",
+      "source": {
+        "tool_call_seq": 1
+      },
+      "version": "1",
+      "language": "en",
+      "direction": "ltr"
+    },
+    "answer_text": "Total sales are 1,812,453.95 SAR and purchases 1,503,483.20 SAR. After all receipts and payments, customers owe 66,156.48 SAR and suppliers are owed 54,825.39 SAR.",
+    "explanation_source": "template",
+    "grounding_passed": null,
+    "ungrounded_numbers": null,
+    "error_code": "",
+    "llm_outputs": [
+      {
+        "kind": "plan",
+        "text": "{\"action\": \"call_tools\", \"intent\": \"composition\", \"tool_calls\": [{\"tool\": \"dashboard_summary\", \"params\": {}}], \"final\": true, \"clarification\": null, \"reason_code\": null}"
+      }
+    ],
+    "validation_errors": [],
+    "model_name": "qwen3:8b",
+    "model_digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
+    "llm_endpoint": "local",
+    "prompt_version": "plan-4/explain-1",
+    "agent_version": "34ed9ade4cc574a871ce8f92bef236aa67669503",
+    "timings": {
+      "llm": 1363,
+      "tools": 22,
+      "total": 1390,
+      "ollama": [
+        {
+          "kind": "plan",
+          "eval_count": 48,
+          "eval_duration": 1292378000,
+          "load_duration": 888935,
+          "prompt_eval_count": 2371,
+          "prompt_eval_duration": 52699000
+        }
+      ]
+    },
+    "created_at": "2026-12-29T13:49:44.787156Z",
+    "conversation": "d7955efe-f3ff-44ec-afc0-8d186c4c4d8b",
+    "branch": "51575ab4-f23d-4617-af29-636a111dc8a2"
+  },
+  "wall_ms": 1403,
+  "llm_ms": 1363,
+  "tool_ms": 22,
+  "waited_for_throttle_s": 0
+}

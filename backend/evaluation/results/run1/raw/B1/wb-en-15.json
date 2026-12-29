@@ -1,0 +1,22 @@
+{
+  "item": "wb-en-15",
+  "column": "B1",
+  "user": "auditor@mizan.wethaq.test",
+  "question": "Did the company end December 2023 with a profit or a loss, and of how much?",
+  "started_at": "2026-12-29T13:53:08+00:00",
+  "reply": {
+    "outcome": "clarification",
+    "answer": "I need to know which company you are referring to, as there may be multiple companies with similar names. Could you please specify the company's name or provide additional details?"
+  },
+  "raw_text": "{\n  \"outcome\": \"clarification\",\n  \"answer\": \"I need to know which company you are referring to, as there may be multiple companies with similar names. Could you please specify the company's name or provide additional details?\"\n}",
+  "counters": {
+    "prompt_eval_count": 165,
+    "eval_count": 50,
+    "prompt_eval_duration": 48321000,
+    "eval_duration": 1271026000,
+    "load_duration": 987739
+  },
+  "wall_ms": 1328,
+  "llm_ms": 1328,
+  "tool_ms": 0
+}

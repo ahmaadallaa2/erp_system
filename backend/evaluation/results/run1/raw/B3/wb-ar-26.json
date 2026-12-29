@@ -1,0 +1,79 @@
+{
+  "item": "wb-ar-26",
+  "column": "B3",
+  "user": "sales.ruh@mizan.wethaq.test",
+  "question": "عايز أعرف صافي أرباح الشركة عن شهر أغسطس",
+  "started_at": "2026-12-29T13:49:36+00:00",
+  "http_status": 200,
+  "reply": {
+    "turn_id": "8f3583c3-2786-4030-987c-0384bae00770",
+    "conversation_id": "ef52aff4-3f0b-4f9f-9336-c20fc4ef422f",
+    "question": "عايز أعرف صافي أرباح الشركة عن شهر أغسطس",
+    "outcome": "refused",
+    "language": "ar",
+    "answer": null,
+    "explanation_source": null,
+    "viz": null,
+    "clarification": null,
+    "candidates": [],
+    "reason_code": "permission_denied",
+    "document_count": null,
+    "provenance": null,
+    "timings_ms": {
+      "total": 1734,
+      "llm": 1731,
+      "tools": 0
+    }
+  },
+  "trace": {
+    "id": "8f3583c3-2786-4030-987c-0384bae00770",
+    "calls": [],
+    "turn_index": 1,
+    "question": "عايز أعرف صافي أرباح الشركة عن شهر أغسطس",
+    "language": "ar",
+    "outcome": "refused",
+    "intent": "",
+    "derived": null,
+    "clarification": null,
+    "viz_spec": null,
+    "answer_text": "",
+    "explanation_source": "",
+    "grounding_passed": null,
+    "ungrounded_numbers": null,
+    "error_code": "permission_denied",
+    "llm_outputs": [
+      {
+        "kind": "plan",
+        "text": "{\"action\": \"call_tools\", \"intent\": \"kpi\", \"tool_calls\": [{\"tool\": \"income_statement\", \"params\": {\"period\": {\"relative\": \"this_month\"}}}], \"final\": true, \"clarification\": null, \"reason_code\": null}"
+      }
+    ],
+    "validation_errors": [],
+    "model_name": "qwen3:8b",
+    "model_digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
+    "llm_endpoint": "local",
+    "prompt_version": "plan-4/explain-1",
+    "agent_version": "34ed9ade4cc574a871ce8f92bef236aa67669503",
+    "timings": {
+      "llm": 1731,
+      "tools": 0,
+      "total": 1734,
+      "ollama": [
+        {
+          "kind": "plan",
+          "eval_count": 57,
+          "eval_duration": 1549421000,
+          "load_duration": 899620,
+          "prompt_eval_count": 2360,
+          "prompt_eval_duration": 46514000
+        }
+      ]
+    },
+    "created_at": "2026-12-29T13:49:38.036091Z",
+    "conversation": "ef52aff4-3f0b-4f9f-9336-c20fc4ef422f",
+    "branch": "13e1bdd3-aac6-403c-b93e-c0b9b05235c5"
+  },
+  "wall_ms": 1747,
+  "llm_ms": 1731,
+  "tool_ms": 0,
+  "waited_for_throttle_s": 0
+}

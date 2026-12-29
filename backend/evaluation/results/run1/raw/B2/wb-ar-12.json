@@ -1,0 +1,16 @@
+{
+  "item": "wb-ar-12",
+  "column": "B2",
+  "user": "salesmgr.jed@mizan.wethaq.test",
+  "question": "مين أكتر 4 عملاء خدوا قطع مننا في شهر مايو؟",
+  "started_at": "2026-12-29T13:53:28+00:00",
+  "tool": "dashboard_summary",
+  "params": {},
+  "facts": null,
+  "text": "",
+  "outcome": "refused",
+  "reason_code": "permission_denied",
+  "llm_ms": 0,
+  "wall_ms": 3,
+  "tool_ms": 0
+}

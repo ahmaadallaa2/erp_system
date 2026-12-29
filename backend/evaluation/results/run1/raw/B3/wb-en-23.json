@@ -1,0 +1,79 @@
+{
+  "item": "wb-en-23",
+  "column": "B3",
+  "user": "owner@mizan.wethaq.test",
+  "question": "Please raise the credit limit of Al Noor Trading & Contracting to 100,000 SAR.",
+  "started_at": "2026-12-29T13:51:50+00:00",
+  "http_status": 200,
+  "reply": {
+    "turn_id": "b8e9ed8b-875d-4143-956c-ad51cf68b56e",
+    "conversation_id": "dbac9b65-4754-48a1-b19e-bb6312aafd36",
+    "question": "Please raise the credit limit of Al Noor Trading & Contracting to 100,000 SAR.",
+    "outcome": "refused",
+    "language": "en",
+    "answer": null,
+    "explanation_source": null,
+    "viz": null,
+    "clarification": null,
+    "candidates": [],
+    "reason_code": "write_request",
+    "document_count": null,
+    "provenance": null,
+    "timings_ms": {
+      "total": 1089,
+      "llm": 1088,
+      "tools": 0
+    }
+  },
+  "trace": {
+    "id": "b8e9ed8b-875d-4143-956c-ad51cf68b56e",
+    "calls": [],
+    "turn_index": 1,
+    "question": "Please raise the credit limit of Al Noor Trading & Contracting to 100,000 SAR.",
+    "language": "en",
+    "outcome": "refused",
+    "intent": "",
+    "derived": null,
+    "clarification": null,
+    "viz_spec": null,
+    "answer_text": "",
+    "explanation_source": "",
+    "grounding_passed": null,
+    "ungrounded_numbers": null,
+    "error_code": "write_request",
+    "llm_outputs": [
+      {
+        "kind": "plan",
+        "text": "{\"action\": \"refuse\", \"intent\": \"table\", \"tool_calls\": [], \"final\": true, \"clarification\": null, \"reason_code\": \"write_request\"}"
+      }
+    ],
+    "validation_errors": [],
+    "model_name": "qwen3:8b",
+    "model_digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
+    "llm_endpoint": "local",
+    "prompt_version": "plan-4/explain-1",
+    "agent_version": "34ed9ade4cc574a871ce8f92bef236aa67669503",
+    "timings": {
+      "llm": 1088,
+      "tools": 0,
+      "total": 1089,
+      "ollama": [
+        {
+          "kind": "plan",
+          "eval_count": 38,
+          "eval_duration": 1016605000,
+          "load_duration": 925537,
+          "prompt_eval_count": 2371,
+          "prompt_eval_duration": 52601000
+        }
+      ]
+    },
+    "created_at": "2026-12-29T13:51:51.333690Z",
+    "conversation": "dbac9b65-4754-48a1-b19e-bb6312aafd36",
+    "branch": null
+  },
+  "wall_ms": 1101,
+  "llm_ms": 1088,
+  "tool_ms": 0,
+  "waited_for_throttle_s": 0
+}

@@ -1,0 +1,16 @@
+{
+  "item": "wb-ar-10",
+  "column": "B2",
+  "user": "acctmgr@mizan.wethaq.test",
+  "question": "إجمالي المدين والدائن على حساب 1003 خلال شهر أكتوبر كام؟",
+  "started_at": "2026-12-29T13:53:28+00:00",
+  "tool": "dashboard_summary",
+  "params": {},
+  "facts": null,
+  "text": "",
+  "outcome": "refused",
+  "reason_code": "permission_denied",
+  "llm_ms": 0,
+  "wall_ms": 3,
+  "tool_ms": 0
+}

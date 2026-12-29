@@ -1,0 +1,22 @@
+{
+  "item": "wb-en-18",
+  "column": "B1",
+  "user": "owner@mizan.wethaq.test",
+  "question": "Were customers behind on more money at the end of June 2026 or at the end of September 2026?",
+  "started_at": "2026-12-29T13:53:14+00:00",
+  "reply": {
+    "outcome": "clarification",
+    "answer": "I need to know the specific data or reports related to customer payments in June and September 2026 to answer your question accurately."
+  },
+  "raw_text": "{\n  \"outcome\": \"clarification\",\n  \"answer\": \"I need to know the specific data or reports related to customer payments in June and September 2026 to answer your question accurately.\"\n}",
+  "counters": {
+    "prompt_eval_count": 171,
+    "eval_count": 44,
+    "prompt_eval_duration": 49715000,
+    "eval_duration": 1116772000,
+    "load_duration": 771502
+  },
+  "wall_ms": 1175,
+  "llm_ms": 1175,
+  "tool_ms": 0
+}

@@ -1,0 +1,35 @@
+{
+  "item": "wb-ar-13",
+  "column": "B2",
+  "user": "owner@ofoq.wethaq.test",
+  "question": "اعرضلي المشتريات شهر بشهر خلال النص الأول من 2026",
+  "started_at": "2026-12-29T13:53:28+00:00",
+  "tool": "purchases_summary",
+  "params": {
+    "metric": "amount",
+    "group_by": "none",
+    "supplier_id": null,
+    "product_id": null,
+    "top_n": null,
+    "start_date": "2026-11-01",
+    "end_date": "2026-11-15"
+  },
+  "facts": {
+    "values": {
+      "total": "11850.10"
+    },
+    "rows": [],
+    "row_count": 1,
+    "document_count": 8,
+    "period": [
+      "2026-11-01",
+      "2026-11-15"
+    ]
+  },
+  "text": "المشتريات من 1 نوفمبر إلى 15 نوفمبر 2026: 11,850.10 ريال.",
+  "outcome": "answered",
+  "reason_code": null,
+  "llm_ms": 0,
+  "wall_ms": 7,
+  "tool_ms": 5
+}

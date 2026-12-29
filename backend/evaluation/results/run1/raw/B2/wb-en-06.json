@@ -1,0 +1,16 @@
+{
+  "item": "wb-en-06",
+  "column": "B2",
+  "user": "inv.dmm@mizan.wethaq.test",
+  "question": "Which product has the code PROD-000090, and is it still active?",
+  "started_at": "2026-12-29T13:53:28+00:00",
+  "tool": "dashboard_summary",
+  "params": {},
+  "facts": null,
+  "text": "",
+  "outcome": "refused",
+  "reason_code": "permission_denied",
+  "llm_ms": 0,
+  "wall_ms": 4,
+  "tool_ms": 0
+}

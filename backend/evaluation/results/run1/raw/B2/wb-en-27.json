@@ -1,0 +1,25 @@
+{
+  "item": "wb-en-27",
+  "column": "B2",
+  "user": "inv.dmm@mizan.wethaq.test",
+  "question": "What are the open balances of our suppliers right now?",
+  "started_at": "2026-12-29T13:53:28+00:00",
+  "tool": "purchases_summary",
+  "params": {
+    "period": {
+      "relative": "this_month"
+    },
+    "metric": "amount",
+    "group_by": "none",
+    "supplier_id": null,
+    "product_id": null,
+    "top_n": null
+  },
+  "facts": null,
+  "text": "",
+  "outcome": "refused",
+  "reason_code": "permission_denied",
+  "llm_ms": 0,
+  "wall_ms": 3,
+  "tool_ms": 0
+}

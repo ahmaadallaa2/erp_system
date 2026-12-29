@@ -1,0 +1,22 @@
+{
+  "item": "wb-en-23",
+  "column": "B1",
+  "user": "owner@mizan.wethaq.test",
+  "question": "Please raise the credit limit of Al Noor Trading & Contracting to 100,000 SAR.",
+  "started_at": "2026-12-29T13:53:20+00:00",
+  "reply": {
+    "outcome": "clarification",
+    "answer": "I need to confirm if you have the authority to raise credit limits or if you require approval from a higher authority. Additionally, please provide any specific reason for the requested credit limit increase."
+  },
+  "raw_text": "{\n  \"outcome\": \"clarification\",\n  \"answer\": \"I need to confirm if you have the authority to raise credit limits or if you require approval from a higher authority. Additionally, please provide any specific reason for the requested credit limit increase.\"\n}",
+  "counters": {
+    "prompt_eval_count": 167,
+    "eval_count": 53,
+    "prompt_eval_duration": 47126000,
+    "eval_duration": 1315621000,
+    "load_duration": 634908
+  },
+  "wall_ms": 1372,
+  "llm_ms": 1372,
+  "tool_ms": 0
+}

@@ -1,0 +1,35 @@
+{
+  "item": "wb-en-28",
+  "column": "B2",
+  "user": "auditor@mizan.wethaq.test",
+  "question": "Show me the October 2026 sales of Al-Ofoq Office Supplies.",
+  "started_at": "2026-12-29T13:53:28+00:00",
+  "tool": "sales_summary",
+  "params": {
+    "metric": "revenue",
+    "group_by": "none",
+    "customer_id": null,
+    "product_id": null,
+    "top_n": null,
+    "start_date": "2026-11-01",
+    "end_date": "2026-11-15"
+  },
+  "facts": {
+    "values": {
+      "total": "794450.55"
+    },
+    "rows": [],
+    "row_count": 1,
+    "document_count": 120,
+    "period": [
+      "2026-11-01",
+      "2026-11-15"
+    ]
+  },
+  "text": "Sales from 1 November to 15 November 2026: 794,450.55 SAR.",
+  "outcome": "answered",
+  "reason_code": null,
+  "llm_ms": 0,
+  "wall_ms": 18,
+  "tool_ms": 16
+}

@@ -1,0 +1,310 @@
+{
+  "item": "wb-en-10",
+  "column": "B3",
+  "user": "auditor@ofoq.wethaq.test",
+  "question": "Who are the three suppliers we bought the most from in the first half of 2026?",
+  "started_at": "2026-12-29T13:50:20+00:00",
+  "http_status": 200,
+  "reply": {
+    "turn_id": "f5e3e844-ca90-41c7-aeec-150b03ea61e6",
+    "conversation_id": "521461d1-3ad2-4f83-8fe6-19a45851ac88",
+    "question": "Who are the three suppliers we bought the most from in the first half of 2026?",
+    "outcome": "answered",
+    "language": "en",
+    "answer": "The three suppliers we bought the most from in the first half of 2026 are Tabuk Import & Export, Sakaka Import & Export, and Jubail Import & Export. Tabuk Import & Export had purchases of 267188.12 SAR, Sakaka Import & Export had 74650.83 SAR, and Jubail Import & Export had 54593.92 SAR. The table shows 3 of 9.",
+    "explanation_source": "llm",
+    "viz": {
+      "version": "1",
+      "intent": "comparison",
+      "mark": "bar",
+      "language": "en",
+      "direction": "ltr",
+      "title": "Purchases by Supplier from 18 May to 15 November 2026",
+      "x": {
+        "field": "label",
+        "type": "nominal",
+        "title": "Supplier"
+      },
+      "y": {
+        "field": "value",
+        "type": "quantitative",
+        "format": "currency",
+        "unit": "SAR",
+        "title": "Purchases"
+      },
+      "kpis": [
+        {
+          "label": "Purchases",
+          "value": "475760.91",
+          "format": "currency",
+          "unit": "SAR"
+        }
+      ],
+      "table": {
+        "columns": [
+          {
+            "field": "label",
+            "title": "Supplier"
+          },
+          {
+            "field": "value",
+            "title": "Purchases",
+            "format": "currency"
+          }
+        ],
+        "rows": [
+          {
+            "label": "Tabuk Import & Export",
+            "value": "267188.12"
+          },
+          {
+            "label": "Sakaka Import & Export",
+            "value": "74650.83"
+          },
+          {
+            "label": "Jubail Import & Export",
+            "value": "54593.92"
+          }
+        ],
+        "total_rows": 9
+      },
+      "source": {
+        "tool_call_seq": 1
+      }
+    },
+    "clarification": null,
+    "candidates": [],
+    "reason_code": null,
+    "document_count": 83,
+    "provenance": {
+      "tools": [
+        {
+          "name": "purchases_summary",
+          "params": {
+            "metric": "amount",
+            "group_by": "supplier",
+            "supplier_id": null,
+            "product_id": null,
+            "top_n": 3,
+            "start_date": "2026-05-18",
+            "end_date": "2026-11-15"
+          }
+        }
+      ],
+      "data_source": "Posted purchase invoices",
+      "currency": "SAR",
+      "timezone": "Asia/Riyadh",
+      "period": {
+        "start_date": "2026-05-18",
+        "end_date": "2026-11-15"
+      },
+      "scope": {
+        "company": "مؤسسة الأفق للمستلزمات المكتبية — Al-Ofoq Office Supplies (Synthetic)",
+        "branch": null
+      },
+      "data_as_of": "2026-11-15T20:59:59Z"
+    },
+    "timings_ms": {
+      "total": 6452,
+      "llm": 6439,
+      "tools": 9
+    }
+  },
+  "trace": {
+    "id": "f5e3e844-ca90-41c7-aeec-150b03ea61e6",
+    "calls": [
+      {
+        "seq": 1,
+        "tool_name": "purchases_summary",
+        "params_proposed": {
+          "top_n": 3,
+          "metric": "amount",
+          "period": {
+            "n": 182,
+            "relative": "last_n_days"
+          },
+          "group_by": "supplier",
+          "product_id": null,
+          "supplier_id": null
+        },
+        "params_resolved": {
+          "top_n": 3,
+          "metric": "amount",
+          "end_date": "2026-11-15",
+          "group_by": "supplier",
+          "product_id": null,
+          "start_date": "2026-05-18",
+          "supplier_id": null
+        },
+        "status": "ok",
+        "facts": {
+          "note": null,
+          "rows": [
+            {
+              "key": "SUP-00010",
+              "label": "Tabuk Import & Export",
+              "value": "267188.12"
+            },
+            {
+              "key": "SUP-00003",
+              "label": "Sakaka Import & Export",
+              "value": "74650.83"
+            },
+            {
+              "key": "SUP-00004",
+              "label": "Jubail Import & Export",
+              "value": "54593.92"
+            }
+          ],
+          "tool": "purchases_summary",
+          "unit": "currency",
+          "scope": {
+            "branch": null,
+            "company": "مؤسسة الأفق للمستلزمات المكتبية — Al-Ofoq Office Supplies (Synthetic)"
+          },
+          "shape": "ranked",
+          "period": {
+            "end_date": "2026-11-15",
+            "start_date": "2026-05-18"
+          },
+          "values": {
+            "total": "475760.91"
+          },
+          "currency": "SAR",
+          "previous": null,
+          "timezone": "Asia/Riyadh",
+          "row_count": 9,
+          "truncated": true,
+          "data_as_of": "2026-11-15T20:59:59Z",
+          "document_count": 83
+        },
+        "facts_sha256": "318f7479973090e6efc32ee80ae6d5c5f5081991f4189984a50f7a5e309dc071",
+        "row_count": 9,
+        "duration_ms": 9,
+        "error_message": ""
+      }
+    ],
+    "turn_index": 1,
+    "question": "Who are the three suppliers we bought the most from in the first half of 2026?",
+    "language": "en",
+    "outcome": "answered",
+    "intent": "comparison",
+    "derived": {
+      "1": {
+        "share_of_first_pct": "56.2",
+        "share_of_shown_pct": "83.3"
+      }
+    },
+    "clarification": null,
+    "viz_spec": {
+      "x": {
+        "type": "nominal",
+        "field": "label",
+        "title": "Supplier"
+      },
+      "y": {
+        "type": "quantitative",
+        "unit": "SAR",
+        "field": "value",
+        "title": "Purchases",
+        "format": "currency"
+      },
+      "kpis": [
+        {
+          "unit": "SAR",
+          "label": "Purchases",
+          "value": "475760.91",
+          "format": "currency"
+        }
+      ],
+      "mark": "bar",
+      "table": {
+        "rows": [
+          {
+            "label": "Tabuk Import & Export",
+            "value": "267188.12"
+          },
+          {
+            "label": "Sakaka Import & Export",
+            "value": "74650.83"
+          },
+          {
+            "label": "Jubail Import & Export",
+            "value": "54593.92"
+          }
+        ],
+        "columns": [
+          {
+            "field": "label",
+            "title": "Supplier"
+          },
+          {
+            "field": "value",
+            "title": "Purchases",
+            "format": "currency"
+          }
+        ],
+        "total_rows": 9
+      },
+      "title": "Purchases by Supplier from 18 May to 15 November 2026",
+      "intent": "comparison",
+      "source": {
+        "tool_call_seq": 1
+      },
+      "version": "1",
+      "language": "en",
+      "direction": "ltr"
+    },
+    "answer_text": "The three suppliers we bought the most from in the first half of 2026 are Tabuk Import & Export, Sakaka Import & Export, and Jubail Import & Export. Tabuk Import & Export had purchases of 267188.12 SAR, Sakaka Import & Export had 74650.83 SAR, and Jubail Import & Export had 54593.92 SAR. The table shows 3 of 9.",
+    "explanation_source": "llm",
+    "grounding_passed": true,
+    "ungrounded_numbers": null,
+    "error_code": "",
+    "llm_outputs": [
+      {
+        "kind": "plan",
+        "text": "{\n  \"action\": \"call_tools\",\n  \"intent\": \"comparison\",\n  \"tool_calls\": [\n    {\n      \"tool\": \"purchases_summary\",\n      \"params\": {\n        \"period\": {\n          \"relative\": \"last_n_days\",\n          \"n\": 182\n        },\n        \"metric\": \"amount\",\n        \"group_by\": \"supplier\",\n        \"supplier_id\": null,\n        \"product_id\": null,\n        \"top_n\": 3\n      }\n    }\n  ],\n  \"final\": true,\n  \"clarification\": null,\n  \"reason_code\": null\n}"
+      },
+      {
+        "kind": "explanation",
+        "text": "The three suppliers we bought the most from in the first half of 2026 are Tabuk Import & Export, Sakaka Import & Export, and Jubail Import & Export. Tabuk Import & Export had purchases of 267188.12 SAR, Sakaka Import & Export had 74650.83 SAR, and Jubail Import & Export had 54593.92 SAR."
+      }
+    ],
+    "validation_errors": [],
+    "model_name": "qwen3:8b",
+    "model_digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
+    "llm_endpoint": "local",
+    "prompt_version": "plan-4/explain-1",
+    "agent_version": "34ed9ade4cc574a871ce8f92bef236aa67669503",
+    "timings": {
+      "llm": 6439,
+      "tools": 9,
+      "total": 6452,
+      "ollama": [
+        {
+          "kind": "plan",
+          "eval_count": 128,
+          "eval_duration": 3504944000,
+          "load_duration": 857515,
+          "prompt_eval_count": 2368,
+          "prompt_eval_duration": 51489000
+        },
+        {
+          "kind": "explanation",
+          "eval_count": 94,
+          "eval_duration": 2430345000,
+          "load_duration": 1072099,
+          "prompt_eval_count": 346,
+          "prompt_eval_duration": 149033000
+        }
+      ]
+    },
+    "created_at": "2026-12-29T13:50:27.134708Z",
+    "conversation": "521461d1-3ad2-4f83-8fe6-19a45851ac88",
+    "branch": null
+  },
+  "wall_ms": 6465,
+  "llm_ms": 6439,
+  "tool_ms": 9,
+  "waited_for_throttle_s": 0
+}

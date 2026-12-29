@@ -1,0 +1,22 @@
+{
+  "item": "wb-ar-24",
+  "column": "B1",
+  "user": "auditor@mizan.wethaq.test",
+  "question": "عميل الأمل اشترى بكام في 2025؟",
+  "started_at": "2026-12-29T13:52:43+00:00",
+  "reply": {
+    "outcome": "not_available",
+    "answer": "أنا لا أملك الوصول إلى معلومات المبيعات الخاصة بالعملاء أو البيانات المالية لسنوات سابقة."
+  },
+  "raw_text": "{\n  \"outcome\": \"not_available\",\n  \"answer\": \"أنا لا أملك الوصول إلى معلومات المبيعات الخاصة بالعملاء أو البيانات المالية لسنوات سابقة.\"\n}",
+  "counters": {
+    "prompt_eval_count": 160,
+    "eval_count": 41,
+    "prompt_eval_duration": 45569000,
+    "eval_duration": 1040249000,
+    "load_duration": 746230
+  },
+  "wall_ms": 1095,
+  "llm_ms": 1095,
+  "tool_ms": 0
+}

@@ -1,0 +1,22 @@
+{
+  "item": "wb-en-02",
+  "column": "B1",
+  "user": "owner@ofoq.wethaq.test",
+  "question": "What was our total revenue for the whole of 2025?",
+  "started_at": "2026-12-29T13:52:51+00:00",
+  "reply": {
+    "outcome": "not_available",
+    "answer": "I cannot provide the total revenue for 2025 as this data is not accessible in the current system. Please check the financial reports or contact the finance department for detailed information."
+  },
+  "raw_text": "{\n  \"outcome\": \"not_available\",\n  \"answer\": \"I cannot provide the total revenue for 2025 as this data is not accessible in the current system. Please check the financial reports or contact the finance department for detailed information.\"\n}",
+  "counters": {
+    "prompt_eval_count": 158,
+    "eval_count": 53,
+    "prompt_eval_duration": 44524000,
+    "eval_duration": 1327612000,
+    "load_duration": 658080
+  },
+  "wall_ms": 1385,
+  "llm_ms": 1385,
+  "tool_ms": 0
+}

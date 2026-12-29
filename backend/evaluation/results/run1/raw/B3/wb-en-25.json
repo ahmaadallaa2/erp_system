@@ -1,0 +1,118 @@
+{
+  "item": "wb-en-25",
+  "column": "B3",
+  "user": "owner@mizan.wethaq.test",
+  "question": "How much Kettle K did we sell in 2026?",
+  "started_at": "2026-12-29T13:51:55+00:00",
+  "http_status": 200,
+  "reply": {
+    "turn_id": "5f3a84a6-31aa-482c-a84a-c41e42d1207a",
+    "conversation_id": "1e4aef56-2f99-4ff6-91d5-2e015ef27ea1",
+    "question": "How much Kettle K did we sell in 2026?",
+    "outcome": "clarification",
+    "language": "en",
+    "answer": null,
+    "explanation_source": null,
+    "viz": null,
+    "clarification": "I found more than one match. Which one do you mean?",
+    "candidates": [
+      {
+        "id": "0fc23df9-d2e7-4ff9-84d6-813aecff817f",
+        "type": "product",
+        "code": "PROD-000119",
+        "name": "Kettle K-200",
+        "is_active": true
+      },
+      {
+        "id": "a3c33c5c-b738-439e-8cfe-50e74522ee88",
+        "type": "product",
+        "code": "PROD-000120",
+        "name": "Kettle K-2000",
+        "is_active": true
+      }
+    ],
+    "reason_code": "ambiguous_entity",
+    "document_count": null,
+    "provenance": null,
+    "timings_ms": {
+      "total": 2634,
+      "llm": 2629,
+      "tools": 0
+    }
+  },
+  "trace": {
+    "id": "5f3a84a6-31aa-482c-a84a-c41e42d1207a",
+    "calls": [],
+    "turn_index": 1,
+    "question": "How much Kettle K did we sell in 2026?",
+    "language": "en",
+    "outcome": "clarification",
+    "intent": "",
+    "derived": null,
+    "clarification": {
+      "plan": "{\"action\": \"call_tools\", \"intent\": \"kpi\", \"tool_calls\": [{\"tool\": \"sales_summary\", \"params\": {\"period\": {\"relative\": \"this_year\"}, \"metric\": \"quantity\", \"group_by\": \"none\", \"customer_id\": null, \"product_id\": {\"name\": \"Kettle K\"}, \"top_n\": null}}], \"final\": true, \"clarification\": null, \"reason_code\": null}",
+      "text": "I found more than one match. Which one do you mean?",
+      "where": {
+        "call": 0,
+        "param": "product_id"
+      },
+      "question": "How much Kettle K did we sell in 2026?",
+      "candidates": [
+        {
+          "id": "0fc23df9-d2e7-4ff9-84d6-813aecff817f",
+          "code": "PROD-000119",
+          "name": "Kettle K-200",
+          "type": "product",
+          "is_active": true
+        },
+        {
+          "id": "a3c33c5c-b738-439e-8cfe-50e74522ee88",
+          "code": "PROD-000120",
+          "name": "Kettle K-2000",
+          "type": "product",
+          "is_active": true
+        }
+      ]
+    },
+    "viz_spec": null,
+    "answer_text": "",
+    "explanation_source": "",
+    "grounding_passed": null,
+    "ungrounded_numbers": null,
+    "error_code": "ambiguous_entity",
+    "llm_outputs": [
+      {
+        "kind": "plan",
+        "text": "{\"action\": \"call_tools\", \"intent\": \"kpi\", \"tool_calls\": [{\"tool\": \"sales_summary\", \"params\": {\"period\": {\"relative\": \"this_year\"}, \"metric\": \"quantity\", \"group_by\": \"none\", \"customer_id\": null, \"product_id\": {\"name\": \"Kettle K\"}, \"top_n\": null}}], \"final\": true, \"clarification\": null, \"reason_code\": null}"
+      }
+    ],
+    "validation_errors": [],
+    "model_name": "qwen3:8b",
+    "model_digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
+    "llm_endpoint": "local",
+    "prompt_version": "plan-4/explain-1",
+    "agent_version": "34ed9ade4cc574a871ce8f92bef236aa67669503",
+    "timings": {
+      "llm": 2629,
+      "tools": 0,
+      "total": 2634,
+      "ollama": [
+        {
+          "kind": "plan",
+          "eval_count": 94,
+          "eval_duration": 2562295000,
+          "load_duration": 1082849,
+          "prompt_eval_count": 2362,
+          "prompt_eval_duration": 46867000
+        }
+      ]
+    },
+    "created_at": "2026-12-29T13:51:58.002231Z",
+    "conversation": "1e4aef56-2f99-4ff6-91d5-2e015ef27ea1",
+    "branch": null
+  },
+  "wall_ms": 2646,
+  "llm_ms": 2629,
+  "tool_ms": 0,
+  "waited_for_throttle_s": 0
+}

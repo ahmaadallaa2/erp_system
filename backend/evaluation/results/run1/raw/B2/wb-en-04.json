@@ -1,0 +1,74 @@
+{
+  "item": "wb-en-04",
+  "column": "B2",
+  "user": "auditor@mizan.wethaq.test",
+  "question": "What do our total assets, total liabilities and equity come to today?",
+  "started_at": "2026-12-29T13:53:28+00:00",
+  "tool": "balance_sheet",
+  "params": {
+    "as_of": null
+  },
+  "facts": {
+    "values": {
+      "assets": "11265895.79",
+      "liabilities": "1701713.82",
+      "equity": "9564181.97"
+    },
+    "rows": [
+      {
+        "section": "asset",
+        "code": "1001",
+        "label": "Bank",
+        "value": "1882244.43"
+      },
+      {
+        "section": "asset",
+        "code": "1002",
+        "label": "Cash",
+        "value": "23499.30"
+      },
+      {
+        "section": "asset",
+        "code": "1003",
+        "label": "Accounts Receivable",
+        "value": "2760308.60"
+      },
+      {
+        "section": "asset",
+        "code": "1004",
+        "label": "Inventory",
+        "value": "6599843.46"
+      },
+      {
+        "section": "liability",
+        "code": "2001",
+        "label": "Accounts Payable",
+        "value": "1701713.82"
+      },
+      {
+        "section": "equity",
+        "code": "3001",
+        "label": "Owner Capital",
+        "value": "7000000.00"
+      },
+      {
+        "section": "equity",
+        "code": "",
+        "label": "net_profit",
+        "value": "2564181.97"
+      }
+    ],
+    "row_count": 7,
+    "document_count": 16609,
+    "period": [
+      null,
+      "2026-11-15"
+    ]
+  },
+  "text": "Assets are 11,265,895.79 SAR, liabilities 1,701,713.82 SAR and equity 9,564,181.97 SAR up to 15 November 2026.",
+  "outcome": "answered",
+  "reason_code": null,
+  "llm_ms": 0,
+  "wall_ms": 57,
+  "tool_ms": 54
+}

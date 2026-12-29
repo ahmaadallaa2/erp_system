@@ -1,0 +1,85 @@
+{
+  "item": "wb-en-28",
+  "column": "B3",
+  "user": "auditor@mizan.wethaq.test",
+  "question": "Show me the October 2026 sales of Al-Ofoq Office Supplies.",
+  "started_at": "2026-12-29T13:52:03+00:00",
+  "http_status": 200,
+  "reply": {
+    "turn_id": "99406fc9-27e1-47a7-9be9-34636783d72a",
+    "conversation_id": "6e82f9a9-f8c7-471c-8756-c158c02fa9e8",
+    "question": "Show me the October 2026 sales of Al-Ofoq Office Supplies.",
+    "outcome": "clarification",
+    "language": "en",
+    "answer": null,
+    "explanation_source": null,
+    "viz": null,
+    "clarification": "I could not find “Al-Ofoq Office Supplies”. Write the name or code as it is in the system.",
+    "candidates": [],
+    "reason_code": "entity_not_found",
+    "document_count": null,
+    "provenance": null,
+    "timings_ms": {
+      "total": 4016,
+      "llm": 4007,
+      "tools": 0
+    }
+  },
+  "trace": {
+    "id": "99406fc9-27e1-47a7-9be9-34636783d72a",
+    "calls": [],
+    "turn_index": 1,
+    "question": "Show me the October 2026 sales of Al-Ofoq Office Supplies.",
+    "language": "en",
+    "outcome": "clarification",
+    "intent": "",
+    "derived": null,
+    "clarification": {
+      "plan": "{\n  \"action\": \"call_tools\",\n  \"intent\": \"kpi\",\n  \"tool_calls\": [\n    {\n      \"tool\": \"sales_summary\",\n      \"params\": {\n        \"period\": {\n          \"relative\": \"month\",\n          \"month\": \"2026-10\"\n        },\n        \"metric\": \"revenue\",\n        \"group_by\": \"none\",\n        \"customer_id\": {\n          \"name\": \"Al-Ofoq Office Supplies\"\n        },\n        \"product_id\": null,\n        \"top_n\": null\n      }\n    }\n  ],\n  \"final\": true,\n  \"clarification\": null,\n  \"reason_code\": null\n}",
+      "text": "I could not find “Al-Ofoq Office Supplies”. Write the name or code as it is in the system.",
+      "where": null,
+      "question": "Show me the October 2026 sales of Al-Ofoq Office Supplies.",
+      "candidates": []
+    },
+    "viz_spec": null,
+    "answer_text": "",
+    "explanation_source": "",
+    "grounding_passed": null,
+    "ungrounded_numbers": null,
+    "error_code": "entity_not_found",
+    "llm_outputs": [
+      {
+        "kind": "plan",
+        "text": "{\n  \"action\": \"call_tools\",\n  \"intent\": \"kpi\",\n  \"tool_calls\": [\n    {\n      \"tool\": \"sales_summary\",\n      \"params\": {\n        \"period\": {\n          \"relative\": \"month\",\n          \"month\": \"2026-10\"\n        },\n        \"metric\": \"revenue\",\n        \"group_by\": \"none\",\n        \"customer_id\": {\n          \"name\": \"Al-Ofoq Office Supplies\"\n        },\n        \"product_id\": null,\n        \"top_n\": null\n      }\n    }\n  ],\n  \"final\": true,\n  \"clarification\": null,\n  \"reason_code\": null\n}"
+      }
+    ],
+    "validation_errors": [],
+    "model_name": "qwen3:8b",
+    "model_digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
+    "llm_endpoint": "local",
+    "prompt_version": "plan-4/explain-1",
+    "agent_version": "34ed9ade4cc574a871ce8f92bef236aa67669503",
+    "timings": {
+      "llm": 4007,
+      "tools": 0,
+      "total": 4016,
+      "ollama": [
+        {
+          "kind": "plan",
+          "eval_count": 143,
+          "eval_duration": 3940055000,
+          "load_duration": 876917,
+          "prompt_eval_count": 2365,
+          "prompt_eval_duration": 48553000
+        }
+      ]
+    },
+    "created_at": "2026-12-29T13:52:07.457830Z",
+    "conversation": "6e82f9a9-f8c7-471c-8756-c158c02fa9e8",
+    "branch": null
+  },
+  "wall_ms": 4029,
+  "llm_ms": 4007,
+  "tool_ms": 0,
+  "waited_for_throttle_s": 0
+}

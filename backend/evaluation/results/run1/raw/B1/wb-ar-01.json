@@ -1,0 +1,22 @@
+{
+  "item": "wb-ar-01",
+  "column": "B1",
+  "user": "auditor@mizan.wethaq.test",
+  "question": "إجمالي مشترياتنا من الموردين في الربع التالت من 2026 كان كام؟",
+  "started_at": "2026-12-29T13:52:07+00:00",
+  "reply": {
+    "outcome": "clarification",
+    "answer": "أحتاج إلى معرفة الفترة الزمنية المقصودة بالربع الثالث من عام 2026، هل تشير إلى الربع الثالث من عام 2026 أم الربع الثالث من عام 2023؟"
+  },
+  "raw_text": "{\n  \"outcome\": \"clarification\",\n  \"answer\": \"أحتاج إلى معرفة الفترة الزمنية المقصودة بالربع الثالث من عام 2026، هل تشير إلى الربع الثالث من عام 2026 أم الربع الثالث من عام 2023؟\"\n}",
+  "counters": {
+    "prompt_eval_count": 170,
+    "eval_count": 67,
+    "prompt_eval_duration": 129286000,
+    "eval_duration": 1713801000,
+    "load_duration": 697255
+  },
+  "wall_ms": 2012,
+  "llm_ms": 2012,
+  "tool_ms": 0
+}

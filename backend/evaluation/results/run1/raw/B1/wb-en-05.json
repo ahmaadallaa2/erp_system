@@ -1,0 +1,22 @@
+{
+  "item": "wb-en-05",
+  "column": "B1",
+  "user": "acctmgr@mizan.wethaq.test",
+  "question": "How much is still unpaid on the invoices of our supplier Gulf Cooling Supplies?",
+  "started_at": "2026-12-29T13:52:56+00:00",
+  "reply": {
+    "outcome": "clarification",
+    "answer": "Could you please specify the time frame you are interested in, such as the total unpaid amount up to today or a specific period?"
+  },
+  "raw_text": "{\n  \"outcome\": \"clarification\",\n  \"answer\": \"Could you please specify the time frame you are interested in, such as the total unpaid amount up to today or a specific period?\"\n}",
+  "counters": {
+    "prompt_eval_count": 158,
+    "eval_count": 42,
+    "prompt_eval_duration": 44461000,
+    "eval_duration": 1057392000,
+    "load_duration": 654341
+  },
+  "wall_ms": 1111,
+  "llm_ms": 1111,
+  "tool_ms": 0
+}

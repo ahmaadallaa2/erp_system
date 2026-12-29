@@ -1,0 +1,394 @@
+{
+  "item": "wb-ar-17",
+  "column": "B3",
+  "user": "auditor@mizan.wethaq.test",
+  "question": "بعنا بكام السنة دي من Split AC 18000 BTU وبكام من LED TV 55 inch؟",
+  "started_at": "2026-12-29T13:48:59+00:00",
+  "http_status": 200,
+  "reply": {
+    "turn_id": "b4a2b2ff-81e2-4046-ba56-e91c6ab39f85",
+    "conversation_id": "ac9290f4-6a63-4481-8033-acba62c2c189",
+    "question": "بعنا بكام السنة دي من Split AC 18000 BTU وبكام من LED TV 55 inch؟",
+    "outcome": "answered",
+    "language": "ar",
+    "answer": "باع 7 وحدات من Split AC 18000 BTU و71 وحدة من LED TV 55 inch من 1 يناير إلى 15 نوفمبر 2026.",
+    "explanation_source": "llm",
+    "viz": {
+      "version": "1",
+      "intent": "kpi",
+      "mark": "kpi",
+      "language": "ar",
+      "direction": "rtl",
+      "title": "الكمية المباعة: Split AC 18000 BTU · الكمية المباعة: LED TV 55 inch",
+      "x": null,
+      "y": null,
+      "kpis": [
+        {
+          "label": "الكمية المباعة: Split AC 18000 BTU",
+          "value": "7.00",
+          "format": "quantity",
+          "unit": null,
+          "delta": {
+            "pct": "-56.2",
+            "polarity": "up_good",
+            "label": "عن نفس الأيام من السنة السابقة"
+          }
+        },
+        {
+          "label": "الكمية المباعة: LED TV 55 inch",
+          "value": "71.00",
+          "format": "quantity",
+          "unit": null,
+          "delta": {
+            "pct": "22.4",
+            "polarity": "up_good",
+            "label": "عن نفس الأيام من السنة السابقة"
+          }
+        }
+      ],
+      "table": {
+        "columns": [
+          {
+            "field": "v0",
+            "title": "الكمية المباعة: Split AC 18000 BTU",
+            "format": "quantity"
+          },
+          {
+            "field": "v1",
+            "title": "الكمية المباعة: LED TV 55 inch",
+            "format": "quantity"
+          }
+        ],
+        "rows": [
+          {
+            "v0": "7.00",
+            "v1": "71.00"
+          }
+        ],
+        "total_rows": 1
+      },
+      "source": {
+        "tool_call_seq": 1
+      }
+    },
+    "clarification": null,
+    "candidates": [],
+    "reason_code": null,
+    "document_count": 52,
+    "provenance": {
+      "tools": [
+        {
+          "name": "sales_summary",
+          "params": {
+            "metric": "quantity",
+            "group_by": "none",
+            "customer_id": null,
+            "product_id": {
+              "id": "8fe47d75-2892-4835-9629-5d495e01cffd",
+              "code": "PROD-000019",
+              "name": "Split AC 18000 BTU"
+            },
+            "top_n": null,
+            "start_date": "2026-01-01",
+            "end_date": "2026-11-15"
+          }
+        },
+        {
+          "name": "sales_summary",
+          "params": {
+            "metric": "quantity",
+            "group_by": "none",
+            "customer_id": null,
+            "product_id": {
+              "id": "6b9ce830-7fa1-443d-ba3a-5a03286792b4",
+              "code": "PROD-000105",
+              "name": "LED TV 55 inch"
+            },
+            "top_n": null,
+            "start_date": "2026-01-01",
+            "end_date": "2026-11-15"
+          }
+        }
+      ],
+      "data_source": "فواتير المبيعات المرحّلة",
+      "currency": "SAR",
+      "timezone": "Asia/Riyadh",
+      "period": {
+        "start_date": "2026-01-01",
+        "end_date": "2026-11-15"
+      },
+      "scope": {
+        "company": "شركة الميزان للتجارة — Al-Mizan Trading Co. (Synthetic)",
+        "branch": null
+      },
+      "data_as_of": "2026-11-15T20:59:59Z"
+    },
+    "timings_ms": {
+      "total": 7675,
+      "llm": 7650,
+      "tools": 13
+    }
+  },
+  "trace": {
+    "id": "b4a2b2ff-81e2-4046-ba56-e91c6ab39f85",
+    "calls": [
+      {
+        "seq": 1,
+        "tool_name": "sales_summary",
+        "params_proposed": {
+          "top_n": null,
+          "metric": "quantity",
+          "period": {
+            "relative": "this_year"
+          },
+          "group_by": "none",
+          "product_id": {
+            "name": "Split AC 18000 BTU"
+          },
+          "customer_id": null
+        },
+        "params_resolved": {
+          "top_n": null,
+          "metric": "quantity",
+          "end_date": "2026-11-15",
+          "group_by": "none",
+          "product_id": {
+            "id": "8fe47d75-2892-4835-9629-5d495e01cffd",
+            "code": "PROD-000019",
+            "name": "Split AC 18000 BTU"
+          },
+          "start_date": "2026-01-01",
+          "customer_id": null
+        },
+        "status": "ok",
+        "facts": {
+          "note": null,
+          "rows": [],
+          "tool": "sales_summary",
+          "unit": "quantity",
+          "scope": {
+            "branch": null,
+            "company": "شركة الميزان للتجارة — Al-Mizan Trading Co. (Synthetic)"
+          },
+          "shape": "scalar",
+          "period": {
+            "end_date": "2026-11-15",
+            "start_date": "2026-01-01"
+          },
+          "values": {
+            "total": "7.00"
+          },
+          "currency": "SAR",
+          "previous": {
+            "label": "year_days",
+            "total": "16.00"
+          },
+          "timezone": "Asia/Riyadh",
+          "row_count": 1,
+          "truncated": false,
+          "data_as_of": "2026-11-15T20:59:59Z",
+          "document_count": 6
+        },
+        "facts_sha256": "ab3980d78005d2ba7c01f2b6f97efd1ecc674e0e8cbc769a5fd256fbc1fcb2f4",
+        "row_count": 1,
+        "duration_ms": 6,
+        "error_message": ""
+      },
+      {
+        "seq": 2,
+        "tool_name": "sales_summary",
+        "params_proposed": {
+          "top_n": null,
+          "metric": "quantity",
+          "period": {
+            "relative": "this_year"
+          },
+          "group_by": "none",
+          "product_id": {
+            "name": "LED TV 55 inch"
+          },
+          "customer_id": null
+        },
+        "params_resolved": {
+          "top_n": null,
+          "metric": "quantity",
+          "end_date": "2026-11-15",
+          "group_by": "none",
+          "product_id": {
+            "id": "6b9ce830-7fa1-443d-ba3a-5a03286792b4",
+            "code": "PROD-000105",
+            "name": "LED TV 55 inch"
+          },
+          "start_date": "2026-01-01",
+          "customer_id": null
+        },
+        "status": "ok",
+        "facts": {
+          "note": null,
+          "rows": [],
+          "tool": "sales_summary",
+          "unit": "quantity",
+          "scope": {
+            "branch": null,
+            "company": "شركة الميزان للتجارة — Al-Mizan Trading Co. (Synthetic)"
+          },
+          "shape": "scalar",
+          "period": {
+            "end_date": "2026-11-15",
+            "start_date": "2026-01-01"
+          },
+          "values": {
+            "total": "71.00"
+          },
+          "currency": "SAR",
+          "previous": {
+            "label": "year_days",
+            "total": "58.00"
+          },
+          "timezone": "Asia/Riyadh",
+          "row_count": 1,
+          "truncated": false,
+          "data_as_of": "2026-11-15T20:59:59Z",
+          "document_count": 46
+        },
+        "facts_sha256": "393f4b12eb96690bca3e596d3328ba7fe1aae9a96ca8321b32e0508d3c03c557",
+        "row_count": 1,
+        "duration_ms": 7,
+        "error_message": ""
+      }
+    ],
+    "turn_index": 1,
+    "question": "بعنا بكام السنة دي من Split AC 18000 BTU وبكام من LED TV 55 inch؟",
+    "language": "ar",
+    "outcome": "answered",
+    "intent": "comparison",
+    "derived": {
+      "1": {
+        "change": {
+          "pct": "-56.2",
+          "label": "year_days",
+          "previous": "16.00",
+          "difference": "-9.00"
+        }
+      },
+      "2": {
+        "change": {
+          "pct": "22.4",
+          "label": "year_days",
+          "previous": "58.00",
+          "difference": "13.00"
+        }
+      }
+    },
+    "clarification": null,
+    "viz_spec": {
+      "x": null,
+      "y": null,
+      "kpis": [
+        {
+          "unit": null,
+          "delta": {
+            "pct": "-56.2",
+            "label": "عن نفس الأيام من السنة السابقة",
+            "polarity": "up_good"
+          },
+          "label": "الكمية المباعة: Split AC 18000 BTU",
+          "value": "7.00",
+          "format": "quantity"
+        },
+        {
+          "unit": null,
+          "delta": {
+            "pct": "22.4",
+            "label": "عن نفس الأيام من السنة السابقة",
+            "polarity": "up_good"
+          },
+          "label": "الكمية المباعة: LED TV 55 inch",
+          "value": "71.00",
+          "format": "quantity"
+        }
+      ],
+      "mark": "kpi",
+      "table": {
+        "rows": [
+          {
+            "v0": "7.00",
+            "v1": "71.00"
+          }
+        ],
+        "columns": [
+          {
+            "field": "v0",
+            "title": "الكمية المباعة: Split AC 18000 BTU",
+            "format": "quantity"
+          },
+          {
+            "field": "v1",
+            "title": "الكمية المباعة: LED TV 55 inch",
+            "format": "quantity"
+          }
+        ],
+        "total_rows": 1
+      },
+      "title": "الكمية المباعة: Split AC 18000 BTU · الكمية المباعة: LED TV 55 inch",
+      "intent": "kpi",
+      "source": {
+        "tool_call_seq": 1
+      },
+      "version": "1",
+      "language": "ar",
+      "direction": "rtl"
+    },
+    "answer_text": "باع 7 وحدات من Split AC 18000 BTU و71 وحدة من LED TV 55 inch من 1 يناير إلى 15 نوفمبر 2026.",
+    "explanation_source": "llm",
+    "grounding_passed": true,
+    "ungrounded_numbers": null,
+    "error_code": "",
+    "llm_outputs": [
+      {
+        "kind": "plan",
+        "text": "{\n  \"action\": \"call_tools\",\n  \"intent\": \"comparison\",\n  \"tool_calls\": [\n    {\n      \"tool\": \"sales_summary\",\n      \"params\": {\n        \"period\": {\n          \"relative\": \"this_year\"\n        },\n        \"metric\": \"quantity\",\n        \"group_by\": \"none\",\n        \"customer_id\": null,\n        \"product_id\": {\n          \"name\": \"Split AC 18000 BTU\"\n        },\n        \"top_n\": null\n      }\n    },\n    {\n      \"tool\": \"sales_summary\",\n      \"params\": {\n        \"period\": {\n          \"relative\": \"this_year\"\n        },\n        \"metric\": \"quantity\",\n        \"group_by\": \"none\",\n        \"customer_id\": null,\n        \"product_id\": {\n          \"name\": \"LED TV 55 inch\"\n        },\n        \"top_n\": null\n      }\n    }\n  ],\n  \"final\": true,\n  \"clarification\": null,\n  \"reason_code\": null\n}"
+      },
+      {
+        "kind": "explanation",
+        "text": "باع 7 وحدات من Split AC 18000 BTU و71 وحدة من LED TV 55 inch من 1 يناير إلى 15 نوفمبر 2026."
+      }
+    ],
+    "validation_errors": [],
+    "model_name": "qwen3:8b",
+    "model_digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
+    "llm_endpoint": "local",
+    "prompt_version": "plan-4/explain-1",
+    "agent_version": "34ed9ade4cc574a871ce8f92bef236aa67669503",
+    "timings": {
+      "llm": 7650,
+      "tools": 13,
+      "total": 7675,
+      "ollama": [
+        {
+          "kind": "plan",
+          "eval_count": 216,
+          "eval_duration": 5817152000,
+          "load_duration": 876226,
+          "prompt_eval_count": 2374,
+          "prompt_eval_duration": 52501000
+        },
+        {
+          "kind": "explanation",
+          "eval_count": 47,
+          "eval_duration": 1185090000,
+          "load_duration": 761831,
+          "prompt_eval_count": 408,
+          "prompt_eval_duration": 278245000
+        }
+      ]
+    },
+    "created_at": "2026-12-29T13:49:06.768985Z",
+    "conversation": "ac9290f4-6a63-4481-8033-acba62c2c189",
+    "branch": null
+  },
+  "wall_ms": 7690,
+  "llm_ms": 7650,
+  "tool_ms": 13,
+  "waited_for_throttle_s": 0
+}

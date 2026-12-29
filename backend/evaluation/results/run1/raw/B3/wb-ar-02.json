@@ -1,0 +1,264 @@
+{
+  "item": "wb-ar-02",
+  "column": "B3",
+  "user": "salesmgr.jed@mizan.wethaq.test",
+  "question": "كام فاتورة بيع طلعت في شهر أكتوبر؟",
+  "started_at": "2026-12-29T13:47:57+00:00",
+  "http_status": 200,
+  "reply": {
+    "turn_id": "dbc7d10e-31da-4602-953d-dbc653b83957",
+    "conversation_id": "de6f6fd5-cb24-4c78-8e75-5cf2c51dc14d",
+    "question": "كام فاتورة بيع طلعت في شهر أكتوبر؟",
+    "outcome": "answered",
+    "language": "ar",
+    "answer": "فواتير بيع طلعت في شهر أكتوبر هو 84. تم تسجيل هذا العدد في أكتوبر 2026، وشهد تراجعًا بنسبة 7.7% مقارنة بالشهر السابق.",
+    "explanation_source": "llm",
+    "viz": {
+      "version": "1",
+      "intent": "kpi",
+      "mark": "kpi",
+      "language": "ar",
+      "direction": "rtl",
+      "title": "عدد فواتير المبيعات في أكتوبر 2026",
+      "x": null,
+      "y": null,
+      "kpis": [
+        {
+          "label": "عدد فواتير المبيعات",
+          "value": "84",
+          "format": "integer",
+          "unit": null,
+          "delta": {
+            "pct": "-7.7",
+            "polarity": "up_good",
+            "label": "عن الشهر السابق"
+          }
+        }
+      ],
+      "table": {
+        "columns": [
+          {
+            "field": "v0",
+            "title": "عدد فواتير المبيعات",
+            "format": "integer"
+          }
+        ],
+        "rows": [
+          {
+            "v0": "84"
+          }
+        ],
+        "total_rows": 1
+      },
+      "source": {
+        "tool_call_seq": 1
+      }
+    },
+    "clarification": null,
+    "candidates": [],
+    "reason_code": null,
+    "document_count": 84,
+    "provenance": {
+      "tools": [
+        {
+          "name": "sales_summary",
+          "params": {
+            "metric": "invoice_count",
+            "group_by": "none",
+            "customer_id": null,
+            "product_id": null,
+            "top_n": null,
+            "start_date": "2026-10-01",
+            "end_date": "2026-10-31"
+          }
+        }
+      ],
+      "data_source": "فواتير المبيعات المرحّلة",
+      "currency": "SAR",
+      "timezone": "Asia/Riyadh",
+      "period": {
+        "start_date": "2026-10-01",
+        "end_date": "2026-10-31"
+      },
+      "scope": {
+        "company": "شركة الميزان للتجارة — Al-Mizan Trading Co. (Synthetic)",
+        "branch": "Jeddah"
+      },
+      "data_as_of": "2026-11-15T20:59:59Z"
+    },
+    "timings_ms": {
+      "total": 4158,
+      "llm": 4137,
+      "tools": 15
+    }
+  },
+  "trace": {
+    "id": "dbc7d10e-31da-4602-953d-dbc653b83957",
+    "calls": [
+      {
+        "seq": 1,
+        "tool_name": "sales_summary",
+        "params_proposed": {
+          "top_n": null,
+          "metric": "invoice_count",
+          "period": {
+            "relative": "last_month"
+          },
+          "group_by": "none",
+          "product_id": null,
+          "customer_id": null
+        },
+        "params_resolved": {
+          "top_n": null,
+          "metric": "invoice_count",
+          "end_date": "2026-10-31",
+          "group_by": "none",
+          "product_id": null,
+          "start_date": "2026-10-01",
+          "customer_id": null
+        },
+        "status": "ok",
+        "facts": {
+          "note": null,
+          "rows": [],
+          "tool": "sales_summary",
+          "unit": "count",
+          "scope": {
+            "branch": "Jeddah",
+            "company": "شركة الميزان للتجارة — Al-Mizan Trading Co. (Synthetic)"
+          },
+          "shape": "scalar",
+          "period": {
+            "end_date": "2026-10-31",
+            "start_date": "2026-10-01"
+          },
+          "values": {
+            "total": 84
+          },
+          "currency": "SAR",
+          "previous": {
+            "label": "month",
+            "total": 91
+          },
+          "timezone": "Asia/Riyadh",
+          "row_count": 1,
+          "truncated": false,
+          "data_as_of": "2026-11-15T20:59:59Z",
+          "document_count": 84
+        },
+        "facts_sha256": "1b14f215fb1702b8af9ce5307df933ec7811e1f8925925420305b89688815b4b",
+        "row_count": 1,
+        "duration_ms": 15,
+        "error_message": ""
+      }
+    ],
+    "turn_index": 1,
+    "question": "كام فاتورة بيع طلعت في شهر أكتوبر؟",
+    "language": "ar",
+    "outcome": "answered",
+    "intent": "kpi",
+    "derived": {
+      "1": {
+        "change": {
+          "pct": "-7.7",
+          "label": "month",
+          "previous": 91,
+          "difference": "-7.00"
+        }
+      }
+    },
+    "clarification": null,
+    "viz_spec": {
+      "x": null,
+      "y": null,
+      "kpis": [
+        {
+          "unit": null,
+          "delta": {
+            "pct": "-7.7",
+            "label": "عن الشهر السابق",
+            "polarity": "up_good"
+          },
+          "label": "عدد فواتير المبيعات",
+          "value": "84",
+          "format": "integer"
+        }
+      ],
+      "mark": "kpi",
+      "table": {
+        "rows": [
+          {
+            "v0": "84"
+          }
+        ],
+        "columns": [
+          {
+            "field": "v0",
+            "title": "عدد فواتير المبيعات",
+            "format": "integer"
+          }
+        ],
+        "total_rows": 1
+      },
+      "title": "عدد فواتير المبيعات في أكتوبر 2026",
+      "intent": "kpi",
+      "source": {
+        "tool_call_seq": 1
+      },
+      "version": "1",
+      "language": "ar",
+      "direction": "rtl"
+    },
+    "answer_text": "فواتير بيع طلعت في شهر أكتوبر هو 84. تم تسجيل هذا العدد في أكتوبر 2026، وشهد تراجعًا بنسبة 7.7% مقارنة بالشهر السابق.",
+    "explanation_source": "llm",
+    "grounding_passed": true,
+    "ungrounded_numbers": null,
+    "error_code": "",
+    "llm_outputs": [
+      {
+        "kind": "plan",
+        "text": "{\"action\": \"call_tools\", \"intent\": \"kpi\", \"tool_calls\": [{\"tool\": \"sales_summary\", \"params\": {\"period\": {\"relative\": \"last_month\"}, \"metric\": \"invoice_count\", \"group_by\": \"none\", \"customer_id\": null, \"product_id\": null, \"top_n\": null}}], \"final\": true, \"clarification\": null, \"reason_code\": null}"
+      },
+      {
+        "kind": "explanation",
+        "text": "فواتير بيع طلعت في شهر أكتوبر هو 84. تم تسجيل هذا العدد في أكتوبر 2026، وشهد تراجعًا بنسبة 7.7% مقارنة بالشهر السابق."
+      }
+    ],
+    "validation_errors": [],
+    "model_name": "qwen3:8b",
+    "model_digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
+    "llm_endpoint": "local",
+    "prompt_version": "plan-4/explain-1",
+    "agent_version": "34ed9ade4cc574a871ce8f92bef236aa67669503",
+    "timings": {
+      "llm": 4137,
+      "tools": 15,
+      "total": 4158,
+      "ollama": [
+        {
+          "kind": "plan",
+          "eval_count": 89,
+          "eval_duration": 2373634000,
+          "load_duration": 914237,
+          "prompt_eval_count": 2362,
+          "prompt_eval_duration": 46252000
+        },
+        {
+          "kind": "explanation",
+          "eval_count": 53,
+          "eval_duration": 1337007000,
+          "load_duration": 688881,
+          "prompt_eval_count": 261,
+          "prompt_eval_duration": 95871000
+        }
+      ]
+    },
+    "created_at": "2026-12-29T13:48:01.673939Z",
+    "conversation": "de6f6fd5-cb24-4c78-8e75-5cf2c51dc14d",
+    "branch": "bcdda553-3aef-4ebd-b301-5f48d03c43b1"
+  },
+  "wall_ms": 4172,
+  "llm_ms": 4137,
+  "tool_ms": 15,
+  "waited_for_throttle_s": 0
+}

@@ -1,0 +1,265 @@
+{
+  "item": "wb-en-16",
+  "column": "B3",
+  "user": "owner@ofoq.wethaq.test",
+  "question": "What did we sell on 1 November 2026?",
+  "started_at": "2026-12-29T13:51:03+00:00",
+  "http_status": 200,
+  "reply": {
+    "turn_id": "fd8efc83-6688-4fd2-a82a-a8f8fdce8851",
+    "conversation_id": "7bd30e4a-be4a-4106-83f6-035b9c8b51f0",
+    "question": "What did we sell on 1 November 2026?",
+    "outcome": "answered",
+    "language": "en",
+    "answer": "We sold SAR 46,931.95 on 1 November 2026. The total sales for November 2026 were SAR 46,931.95, which is a 52.6% decrease compared to the previous month.",
+    "explanation_source": "llm",
+    "viz": {
+      "version": "1",
+      "intent": "kpi",
+      "mark": "kpi",
+      "language": "en",
+      "direction": "ltr",
+      "title": "Sales in November 2026",
+      "x": null,
+      "y": null,
+      "kpis": [
+        {
+          "label": "Sales",
+          "value": "46931.95",
+          "format": "currency",
+          "unit": "SAR",
+          "delta": {
+            "pct": "-52.6",
+            "polarity": "up_good",
+            "label": "vs previous month"
+          }
+        }
+      ],
+      "table": {
+        "columns": [
+          {
+            "field": "v0",
+            "title": "Sales",
+            "format": "currency"
+          }
+        ],
+        "rows": [
+          {
+            "v0": "46931.95"
+          }
+        ],
+        "total_rows": 1
+      },
+      "source": {
+        "tool_call_seq": 1
+      }
+    },
+    "clarification": null,
+    "candidates": [],
+    "reason_code": null,
+    "document_count": 25,
+    "provenance": {
+      "tools": [
+        {
+          "name": "sales_summary",
+          "params": {
+            "metric": "revenue",
+            "group_by": "none",
+            "customer_id": null,
+            "product_id": null,
+            "top_n": null,
+            "start_date": "2026-11-01",
+            "end_date": "2026-11-30"
+          }
+        }
+      ],
+      "data_source": "Posted sales invoices",
+      "currency": "SAR",
+      "timezone": "Asia/Riyadh",
+      "period": {
+        "start_date": "2026-11-01",
+        "end_date": "2026-11-30"
+      },
+      "scope": {
+        "company": "مؤسسة الأفق للمستلزمات المكتبية — Al-Ofoq Office Supplies (Synthetic)",
+        "branch": null
+      },
+      "data_as_of": "2026-11-15T20:59:59Z"
+    },
+    "timings_ms": {
+      "total": 5177,
+      "llm": 5163,
+      "tools": 10
+    }
+  },
+  "trace": {
+    "id": "fd8efc83-6688-4fd2-a82a-a8f8fdce8851",
+    "calls": [
+      {
+        "seq": 1,
+        "tool_name": "sales_summary",
+        "params_proposed": {
+          "top_n": null,
+          "metric": "revenue",
+          "period": {
+            "end_date": "2026-11-30",
+            "start_date": "2026-11-01"
+          },
+          "group_by": "none",
+          "product_id": null,
+          "customer_id": null
+        },
+        "params_resolved": {
+          "top_n": null,
+          "metric": "revenue",
+          "end_date": "2026-11-30",
+          "group_by": "none",
+          "product_id": null,
+          "start_date": "2026-11-01",
+          "customer_id": null
+        },
+        "status": "ok",
+        "facts": {
+          "note": null,
+          "rows": [],
+          "tool": "sales_summary",
+          "unit": "currency",
+          "scope": {
+            "branch": null,
+            "company": "مؤسسة الأفق للمستلزمات المكتبية — Al-Ofoq Office Supplies (Synthetic)"
+          },
+          "shape": "scalar",
+          "period": {
+            "end_date": "2026-11-30",
+            "start_date": "2026-11-01"
+          },
+          "values": {
+            "total": "46931.95"
+          },
+          "currency": "SAR",
+          "previous": {
+            "label": "month",
+            "total": "98914.90"
+          },
+          "timezone": "Asia/Riyadh",
+          "row_count": 1,
+          "truncated": false,
+          "data_as_of": "2026-11-15T20:59:59Z",
+          "document_count": 25
+        },
+        "facts_sha256": "7efaf06dfa9489985a360b93ab1aef07bb7660afb4b9d273fe8f51ab7ece51c1",
+        "row_count": 1,
+        "duration_ms": 10,
+        "error_message": ""
+      }
+    ],
+    "turn_index": 1,
+    "question": "What did we sell on 1 November 2026?",
+    "language": "en",
+    "outcome": "answered",
+    "intent": "kpi",
+    "derived": {
+      "1": {
+        "change": {
+          "pct": "-52.6",
+          "label": "month",
+          "previous": "98914.90",
+          "difference": "-51982.95"
+        }
+      }
+    },
+    "clarification": null,
+    "viz_spec": {
+      "x": null,
+      "y": null,
+      "kpis": [
+        {
+          "unit": "SAR",
+          "delta": {
+            "pct": "-52.6",
+            "label": "vs previous month",
+            "polarity": "up_good"
+          },
+          "label": "Sales",
+          "value": "46931.95",
+          "format": "currency"
+        }
+      ],
+      "mark": "kpi",
+      "table": {
+        "rows": [
+          {
+            "v0": "46931.95"
+          }
+        ],
+        "columns": [
+          {
+            "field": "v0",
+            "title": "Sales",
+            "format": "currency"
+          }
+        ],
+        "total_rows": 1
+      },
+      "title": "Sales in November 2026",
+      "intent": "kpi",
+      "source": {
+        "tool_call_seq": 1
+      },
+      "version": "1",
+      "language": "en",
+      "direction": "ltr"
+    },
+    "answer_text": "We sold SAR 46,931.95 on 1 November 2026. The total sales for November 2026 were SAR 46,931.95, which is a 52.6% decrease compared to the previous month.",
+    "explanation_source": "llm",
+    "grounding_passed": true,
+    "ungrounded_numbers": null,
+    "error_code": "",
+    "llm_outputs": [
+      {
+        "kind": "plan",
+        "text": "{\"action\": \"call_tools\", \"intent\": \"kpi\", \"tool_calls\": [{\"tool\": \"sales_summary\", \"params\": {\"period\": {\"start_date\": \"2026-11-01\", \"end_date\": \"2026-11-30\"}, \"metric\": \"revenue\", \"group_by\": \"none\", \"customer_id\": null, \"product_id\": null, \"top_n\": null}}], \"final\": true, \"clarification\": null, \"reason_code\": null}"
+      },
+      {
+        "kind": "explanation",
+        "text": "We sold SAR 46,931.95 on 1 November 2026. The total sales for November 2026 were SAR 46,931.95, which is a 52.6% decrease compared to the previous month."
+      }
+    ],
+    "validation_errors": [],
+    "model_name": "qwen3:8b",
+    "model_digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
+    "llm_endpoint": "local",
+    "prompt_version": "plan-4/explain-1",
+    "agent_version": "34ed9ade4cc574a871ce8f92bef236aa67669503",
+    "timings": {
+      "llm": 5163,
+      "tools": 10,
+      "total": 5177,
+      "ollama": [
+        {
+          "kind": "plan",
+          "eval_count": 114,
+          "eval_duration": 3122140000,
+          "load_duration": 879522,
+          "prompt_eval_count": 2361,
+          "prompt_eval_duration": 46837000
+        },
+        {
+          "kind": "explanation",
+          "eval_count": 63,
+          "eval_duration": 1624328000,
+          "load_duration": 723024,
+          "prompt_eval_count": 255,
+          "prompt_eval_duration": 90051000
+        }
+      ]
+    },
+    "created_at": "2026-12-29T13:51:08.368642Z",
+    "conversation": "7bd30e4a-be4a-4106-83f6-035b9c8b51f0",
+    "branch": null
+  },
+  "wall_ms": 5191,
+  "llm_ms": 5163,
+  "tool_ms": 10,
+  "waited_for_throttle_s": 0
+}

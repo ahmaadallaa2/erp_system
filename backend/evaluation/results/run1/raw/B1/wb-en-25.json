@@ -1,0 +1,22 @@
+{
+  "item": "wb-en-25",
+  "column": "B1",
+  "user": "owner@mizan.wethaq.test",
+  "question": "How much Kettle K did we sell in 2026?",
+  "started_at": "2026-12-29T13:53:23+00:00",
+  "reply": {
+    "outcome": "not_available",
+    "answer": "I cannot provide sales data for Kettle K in 2026 as the year is not yet completed. Please check the sales reports for the current year or contact the relevant department for the latest information."
+  },
+  "raw_text": "{\n  \"outcome\": \"not_available\",\n  \"answer\": \"I cannot provide sales data for Kettle K in 2026 as the year is not yet completed. Please check the sales reports for the current year or contact the relevant department for the latest information.\"\n}",
+  "counters": {
+    "prompt_eval_count": 158,
+    "eval_count": 58,
+    "prompt_eval_duration": 43932000,
+    "eval_duration": 1453123000,
+    "load_duration": 726707
+  },
+  "wall_ms": 1506,
+  "llm_ms": 1506,
+  "tool_ms": 0
+}

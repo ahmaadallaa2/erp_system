@@ -1,0 +1,22 @@
+{
+  "item": "wb-en-24",
+  "column": "B1",
+  "user": "owner@mizan.wethaq.test",
+  "question": "How much profit did the Kettle K-200 bring us in June 2026?",
+  "started_at": "2026-12-29T13:53:21+00:00",
+  "reply": {
+    "outcome": "not_available",
+    "answer": "I cannot provide the exact profit amount for the Kettle K-200 in June 2026 as this data is not currently available in the system."
+  },
+  "raw_text": "{\n  \"outcome\": \"not_available\",\n  \"answer\": \"I cannot provide the exact profit amount for the Kettle K-200 in June 2026 as this data is not currently available in the system.\"\n}",
+  "counters": {
+    "prompt_eval_count": 165,
+    "eval_count": 50,
+    "prompt_eval_duration": 46897000,
+    "eval_duration": 1245821000,
+    "load_duration": 953226
+  },
+  "wall_ms": 1302,
+  "llm_ms": 1302,
+  "tool_ms": 0
+}

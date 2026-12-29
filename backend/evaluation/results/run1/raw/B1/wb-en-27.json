@@ -1,0 +1,22 @@
+{
+  "item": "wb-en-27",
+  "column": "B1",
+  "user": "inv.dmm@mizan.wethaq.test",
+  "question": "What are the open balances of our suppliers right now?",
+  "started_at": "2026-12-29T13:53:25+00:00",
+  "reply": {
+    "outcome": "not_available",
+    "answer": "I cannot provide the current open balances of your suppliers. Please check the accounts payable module in the ERP system for the most up-to-date information."
+  },
+  "raw_text": "{\n  \"outcome\": \"not_available\",\n  \"answer\": \"I cannot provide the current open balances of your suppliers. Please check the accounts payable module in the ERP system for the most up-to-date information.\"\n}",
+  "counters": {
+    "prompt_eval_count": 154,
+    "eval_count": 45,
+    "prompt_eval_duration": 37804000,
+    "eval_duration": 1127444000,
+    "load_duration": 662528
+  },
+  "wall_ms": 1174,
+  "llm_ms": 1174,
+  "tool_ms": 0
+}

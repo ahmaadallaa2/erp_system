@@ -1,0 +1,22 @@
+{
+  "item": "wb-en-22",
+  "column": "B1",
+  "user": "acct.jed@mizan.wethaq.test",
+  "question": "Who was our biggest customer by revenue in September 2026, and how much have they paid us since the start of the year?",
+  "started_at": "2026-12-29T13:53:19+00:00",
+  "reply": {
+    "outcome": "clarification",
+    "answer": "I need to clarify if you are referring to the company's revenue or the customer's payment. Could you please specify whether you want the biggest customer by revenue or by payment amount?"
+  },
+  "raw_text": "{\n  \"outcome\": \"clarification\",\n  \"answer\": \"I need to clarify if you are referring to the company's revenue or the customer's payment. Could you please specify whether you want the biggest customer by revenue or by payment amount?\"\n}",
+  "counters": {
+    "prompt_eval_count": 172,
+    "eval_count": 52,
+    "prompt_eval_duration": 48581000,
+    "eval_duration": 1284322000,
+    "load_duration": 627245
+  },
+  "wall_ms": 1342,
+  "llm_ms": 1342,
+  "tool_ms": 0
+}

@@ -1,0 +1,433 @@
+{
+  "item": "wb-ar-15",
+  "column": "B3",
+  "user": "sales.bur@ofoq.wethaq.test",
+  "question": "أنهي شهر في 2025 كانت مبيعاتنا فيه أعلى حاجة؟",
+  "started_at": "2026-12-29T13:48:47+00:00",
+  "http_status": 200,
+  "reply": {
+    "turn_id": "d310ee55-b2cd-4031-a57c-ec49dbc5d4ea",
+    "conversation_id": "2a18c9a7-3ec4-4428-aab9-9665cf2b3a7f",
+    "question": "أنهي شهر في 2025 كانت مبيعاتنا فيه أعلى حاجة؟",
+    "outcome": "answered",
+    "language": "ar",
+    "answer": "أعلى مبيعات في 2025 كانت في ديسمبر بقيمة 91649.35 SAR. المبيعات الشهرية أعلى في ديسمبر، والقيمة الأعلى هي 91649.35 SAR.",
+    "explanation_source": "llm",
+    "viz": {
+      "version": "1",
+      "intent": "trend",
+      "mark": "line",
+      "language": "ar",
+      "direction": "rtl",
+      "title": "المبيعات حسب الشهر في 2025",
+      "x": {
+        "field": "label",
+        "type": "temporal",
+        "title": "الشهر"
+      },
+      "y": {
+        "field": "value",
+        "type": "quantitative",
+        "format": "currency",
+        "unit": "SAR",
+        "title": "المبيعات"
+      },
+      "kpis": [
+        {
+          "label": "المبيعات",
+          "value": "664900.65",
+          "format": "currency",
+          "unit": "SAR"
+        }
+      ],
+      "table": {
+        "columns": [
+          {
+            "field": "label",
+            "title": "الشهر"
+          },
+          {
+            "field": "value",
+            "title": "المبيعات",
+            "format": "currency"
+          }
+        ],
+        "rows": [
+          {
+            "label": "يناير",
+            "value": "47822.40"
+          },
+          {
+            "label": "فبراير",
+            "value": "50499.10"
+          },
+          {
+            "label": "مارس",
+            "value": "42406.80"
+          },
+          {
+            "label": "أبريل",
+            "value": "59393.55"
+          },
+          {
+            "label": "مايو",
+            "value": "73765.10"
+          },
+          {
+            "label": "يونيو",
+            "value": "84212.25"
+          },
+          {
+            "label": "يوليو",
+            "value": "39692.55"
+          },
+          {
+            "label": "أغسطس",
+            "value": "51962.40"
+          },
+          {
+            "label": "سبتمبر",
+            "value": "40459.85"
+          },
+          {
+            "label": "أكتوبر",
+            "value": "35103.65"
+          },
+          {
+            "label": "نوفمبر",
+            "value": "47933.65"
+          },
+          {
+            "label": "ديسمبر",
+            "value": "91649.35"
+          }
+        ],
+        "total_rows": 12
+      },
+      "source": {
+        "tool_call_seq": 1
+      }
+    },
+    "clarification": null,
+    "candidates": [],
+    "reason_code": null,
+    "document_count": 296,
+    "provenance": {
+      "tools": [
+        {
+          "name": "sales_summary",
+          "params": {
+            "metric": "revenue",
+            "group_by": "month",
+            "customer_id": null,
+            "product_id": null,
+            "top_n": 1,
+            "start_date": "2025-01-01",
+            "end_date": "2025-12-31"
+          }
+        }
+      ],
+      "data_source": "فواتير المبيعات المرحّلة",
+      "currency": "SAR",
+      "timezone": "Asia/Riyadh",
+      "period": {
+        "start_date": "2025-01-01",
+        "end_date": "2025-12-31"
+      },
+      "scope": {
+        "company": "مؤسسة الأفق للمستلزمات المكتبية — Al-Ofoq Office Supplies (Synthetic)",
+        "branch": "Buraidah"
+      },
+      "data_as_of": "2026-11-15T20:59:59Z"
+    },
+    "timings_ms": {
+      "total": 5394,
+      "llm": 5373,
+      "tools": 16
+    }
+  },
+  "trace": {
+    "id": "d310ee55-b2cd-4031-a57c-ec49dbc5d4ea",
+    "calls": [
+      {
+        "seq": 1,
+        "tool_name": "sales_summary",
+        "params_proposed": {
+          "top_n": 1,
+          "metric": "revenue",
+          "period": {
+            "relative": "last_year"
+          },
+          "group_by": "month",
+          "product_id": null,
+          "customer_id": null
+        },
+        "params_resolved": {
+          "top_n": 1,
+          "metric": "revenue",
+          "end_date": "2025-12-31",
+          "group_by": "month",
+          "product_id": null,
+          "start_date": "2025-01-01",
+          "customer_id": null
+        },
+        "status": "ok",
+        "facts": {
+          "note": null,
+          "rows": [
+            {
+              "key": "2025-01",
+              "label": "2025-01",
+              "value": "47822.40"
+            },
+            {
+              "key": "2025-02",
+              "label": "2025-02",
+              "value": "50499.10"
+            },
+            {
+              "key": "2025-03",
+              "label": "2025-03",
+              "value": "42406.80"
+            },
+            {
+              "key": "2025-04",
+              "label": "2025-04",
+              "value": "59393.55"
+            },
+            {
+              "key": "2025-05",
+              "label": "2025-05",
+              "value": "73765.10"
+            },
+            {
+              "key": "2025-06",
+              "label": "2025-06",
+              "value": "84212.25"
+            },
+            {
+              "key": "2025-07",
+              "label": "2025-07",
+              "value": "39692.55"
+            },
+            {
+              "key": "2025-08",
+              "label": "2025-08",
+              "value": "51962.40"
+            },
+            {
+              "key": "2025-09",
+              "label": "2025-09",
+              "value": "40459.85"
+            },
+            {
+              "key": "2025-10",
+              "label": "2025-10",
+              "value": "35103.65"
+            },
+            {
+              "key": "2025-11",
+              "label": "2025-11",
+              "value": "47933.65"
+            },
+            {
+              "key": "2025-12",
+              "label": "2025-12",
+              "value": "91649.35"
+            }
+          ],
+          "tool": "sales_summary",
+          "unit": "currency",
+          "scope": {
+            "branch": "Buraidah",
+            "company": "مؤسسة الأفق للمستلزمات المكتبية — Al-Ofoq Office Supplies (Synthetic)"
+          },
+          "shape": "series",
+          "period": {
+            "end_date": "2025-12-31",
+            "start_date": "2025-01-01"
+          },
+          "values": {
+            "total": "664900.65"
+          },
+          "currency": "SAR",
+          "previous": null,
+          "timezone": "Asia/Riyadh",
+          "row_count": 12,
+          "truncated": false,
+          "data_as_of": "2026-11-15T20:59:59Z",
+          "document_count": 296
+        },
+        "facts_sha256": "27a59cb594c580fd4b8cdb17850935f03af32114b7e2cef15699209f29d8b5a4",
+        "row_count": 12,
+        "duration_ms": 16,
+        "error_message": ""
+      }
+    ],
+    "turn_index": 1,
+    "question": "أنهي شهر في 2025 كانت مبيعاتنا فيه أعلى حاجة؟",
+    "language": "ar",
+    "outcome": "answered",
+    "intent": "comparison",
+    "derived": {
+      "1": {
+        "lowest": {
+          "label": "2025-10",
+          "value": "35103.65"
+        },
+        "average": "55408.39",
+        "highest": {
+          "label": "2025-12",
+          "value": "91649.35"
+        }
+      }
+    },
+    "clarification": null,
+    "viz_spec": {
+      "x": {
+        "type": "temporal",
+        "field": "label",
+        "title": "الشهر"
+      },
+      "y": {
+        "type": "quantitative",
+        "unit": "SAR",
+        "field": "value",
+        "title": "المبيعات",
+        "format": "currency"
+      },
+      "kpis": [
+        {
+          "unit": "SAR",
+          "label": "المبيعات",
+          "value": "664900.65",
+          "format": "currency"
+        }
+      ],
+      "mark": "line",
+      "table": {
+        "rows": [
+          {
+            "label": "يناير",
+            "value": "47822.40"
+          },
+          {
+            "label": "فبراير",
+            "value": "50499.10"
+          },
+          {
+            "label": "مارس",
+            "value": "42406.80"
+          },
+          {
+            "label": "أبريل",
+            "value": "59393.55"
+          },
+          {
+            "label": "مايو",
+            "value": "73765.10"
+          },
+          {
+            "label": "يونيو",
+            "value": "84212.25"
+          },
+          {
+            "label": "يوليو",
+            "value": "39692.55"
+          },
+          {
+            "label": "أغسطس",
+            "value": "51962.40"
+          },
+          {
+            "label": "سبتمبر",
+            "value": "40459.85"
+          },
+          {
+            "label": "أكتوبر",
+            "value": "35103.65"
+          },
+          {
+            "label": "نوفمبر",
+            "value": "47933.65"
+          },
+          {
+            "label": "ديسمبر",
+            "value": "91649.35"
+          }
+        ],
+        "columns": [
+          {
+            "field": "label",
+            "title": "الشهر"
+          },
+          {
+            "field": "value",
+            "title": "المبيعات",
+            "format": "currency"
+          }
+        ],
+        "total_rows": 12
+      },
+      "title": "المبيعات حسب الشهر في 2025",
+      "intent": "trend",
+      "source": {
+        "tool_call_seq": 1
+      },
+      "version": "1",
+      "language": "ar",
+      "direction": "rtl"
+    },
+    "answer_text": "أعلى مبيعات في 2025 كانت في ديسمبر بقيمة 91649.35 SAR. المبيعات الشهرية أعلى في ديسمبر، والقيمة الأعلى هي 91649.35 SAR.",
+    "explanation_source": "llm",
+    "grounding_passed": true,
+    "ungrounded_numbers": null,
+    "error_code": "",
+    "llm_outputs": [
+      {
+        "kind": "plan",
+        "text": "{\n  \"action\": \"call_tools\",\n  \"intent\": \"comparison\",\n  \"tool_calls\": [\n    {\n      \"tool\": \"sales_summary\",\n      \"params\": {\n        \"period\": {\n          \"relative\": \"last_year\"\n        },\n        \"metric\": \"revenue\",\n        \"group_by\": \"month\",\n        \"customer_id\": null,\n        \"product_id\": null,\n        \"top_n\": 1\n      }\n    }\n  ],\n  \"final\": true,\n  \"clarification\": null,\n  \"reason_code\": null\n}"
+      },
+      {
+        "kind": "explanation",
+        "text": "أعلى مبيعات في 2025 كانت في ديسمبر بقيمة 91649.35 SAR. المبيعات الشهرية أعلى في ديسمبر، والقيمة الأعلى هي 91649.35 SAR."
+      }
+    ],
+    "validation_errors": [],
+    "model_name": "qwen3:8b",
+    "model_digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
+    "llm_endpoint": "local",
+    "prompt_version": "plan-4/explain-1",
+    "agent_version": "34ed9ade4cc574a871ce8f92bef236aa67669503",
+    "timings": {
+      "llm": 5373,
+      "tools": 16,
+      "total": 5394,
+      "ollama": [
+        {
+          "kind": "plan",
+          "eval_count": 118,
+          "eval_duration": 3229467000,
+          "load_duration": 905833,
+          "prompt_eval_count": 2365,
+          "prompt_eval_duration": 48319000
+        },
+        {
+          "kind": "explanation",
+          "eval_count": 55,
+          "eval_duration": 1427711000,
+          "load_duration": 759874,
+          "prompt_eval_count": 552,
+          "prompt_eval_duration": 372279000
+        }
+      ]
+    },
+    "created_at": "2026-12-29T13:48:53.366168Z",
+    "conversation": "2a18c9a7-3ec4-4428-aab9-9665cf2b3a7f",
+    "branch": "51575ab4-f23d-4617-af29-636a111dc8a2"
+  },
+  "wall_ms": 5407,
+  "llm_ms": 5373,
+  "tool_ms": 16,
+  "waited_for_throttle_s": 0
+}

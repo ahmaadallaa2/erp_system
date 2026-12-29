@@ -1,0 +1,22 @@
+{
+  "item": "wb-ar-07",
+  "column": "B1",
+  "user": "inv.dmm@mizan.wethaq.test",
+  "question": "البضاعة اللي موجودة دلوقتي في مخزن Dammam Main قيمتها كام؟",
+  "started_at": "2026-12-29T13:52:17+00:00",
+  "reply": {
+    "outcome": "clarification",
+    "answer": "هل ترغب في معرفة قيمة البضاعة حسب التاريخ أم القيمة الحالية؟"
+  },
+  "raw_text": "{\n  \"outcome\": \"clarification\",\n  \"answer\": \"هل ترغب في معرفة قيمة البضاعة حسب التاريخ أم القيمة الحالية؟\"\n}",
+  "counters": {
+    "prompt_eval_count": 168,
+    "eval_count": 38,
+    "prompt_eval_duration": 46497000,
+    "eval_duration": 943253000,
+    "load_duration": 653379
+  },
+  "wall_ms": 1007,
+  "llm_ms": 1007,
+  "tool_ms": 0
+}

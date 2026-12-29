@@ -1,0 +1,35 @@
+{
+  "item": "wb-ar-15",
+  "column": "B2",
+  "user": "sales.bur@ofoq.wethaq.test",
+  "question": "أنهي شهر في 2025 كانت مبيعاتنا فيه أعلى حاجة؟",
+  "started_at": "2026-12-29T13:53:28+00:00",
+  "tool": "sales_summary",
+  "params": {
+    "metric": "revenue",
+    "group_by": "none",
+    "customer_id": null,
+    "product_id": null,
+    "top_n": null,
+    "start_date": "2026-11-01",
+    "end_date": "2026-11-15"
+  },
+  "facts": {
+    "values": {
+      "total": "19057.30"
+    },
+    "rows": [],
+    "row_count": 1,
+    "document_count": 7,
+    "period": [
+      "2026-11-01",
+      "2026-11-15"
+    ]
+  },
+  "text": "المبيعات من 1 نوفمبر إلى 15 نوفمبر 2026: 19,057.30 ريال.",
+  "outcome": "answered",
+  "reason_code": null,
+  "llm_ms": 0,
+  "wall_ms": 9,
+  "tool_ms": 6
+}
