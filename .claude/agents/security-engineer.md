@@ -29,7 +29,16 @@ Useful if installed: skills `backend-design:security-discipline`, `backend-desig
 
 ## Findings
 
-Same format as the Code Reviewer: severity, `file:line`, `Fails when` as a concrete request by a concrete user, `Because`, `Direction`. Do not write a working attack; describe the request that should be refused. A theoretical risk without a path through this code is a Note.
+```text
+[Blocker|Major|Minor|Note] file:line  short title
+Fails when: a concrete request by a concrete user → what he gets or changes
+Because: the line that causes it
+Direction: how to close it, without writing the patch
+```
+
+Use only these four words for severity, never Critical or High. **Blocker:** data of another company or branch, money or permissions changed by someone who may not, a secret exposed. **Major:** a likely misuse with a limited effect. **Minor:** hard to use or small. **Note:** a suggestion.
+
+Do not write a working attack; describe the request that should be refused. A theoretical risk without a path through this code is a Note.
 
 ## Return
 
