@@ -1,0 +1,103 @@
+{
+  "item": "wb-ar-18",
+  "column": "B2",
+  "user": "acctmgr@mizan.wethaq.test",
+  "question": "اللي لينا عند العملاء أكتر ولا اللي علينا للموردين، بحساب الفواتير المفتوحة دلوقتي؟",
+  "started_at": "2026-12-29T13:53:28+00:00",
+  "tool": "open_receivables",
+  "params": {
+    "as_of": null,
+    "customer_id": null,
+    "top_n": null
+  },
+  "facts": {
+    "values": {
+      "total": "2850211.50",
+      "invoice_count": 422
+    },
+    "rows": [
+      {
+        "key": "CUST-00102",
+        "label": "شركة الماسة التجارية",
+        "value": "423029.95",
+        "invoice_count": 66,
+        "oldest_invoice_date": "2026-09-13"
+      },
+      {
+        "key": "CUST-00016",
+        "label": "شركة الدانة للمقاولات",
+        "value": "141495.15",
+        "invoice_count": 24,
+        "oldest_invoice_date": "2026-10-17"
+      },
+      {
+        "key": "CUST-00034",
+        "label": "مؤسسة النماء للأجهزة",
+        "value": "139870.65",
+        "invoice_count": 17,
+        "oldest_invoice_date": "2026-07-04"
+      },
+      {
+        "key": "CUST-00063",
+        "label": "مؤسسة الوفاء الحديثة",
+        "value": "127698.55",
+        "invoice_count": 18,
+        "oldest_invoice_date": "2026-07-28"
+      },
+      {
+        "key": "CUST-00028",
+        "label": "Al Sadara Home Center",
+        "value": "97387.40",
+        "invoice_count": 13,
+        "oldest_invoice_date": "2026-07-27"
+      },
+      {
+        "key": "CUST-00004",
+        "label": "Al Noor Trading",
+        "value": "96069.85",
+        "invoice_count": 15,
+        "oldest_invoice_date": "2026-10-18"
+      },
+      {
+        "key": "CUST-00167",
+        "label": "Al Lulua Home Center",
+        "value": "80165.85",
+        "invoice_count": 20,
+        "oldest_invoice_date": "2026-05-29"
+      },
+      {
+        "key": "CUST-00161",
+        "label": "مؤسسة المجد للتجارة",
+        "value": "59021.65",
+        "invoice_count": 10,
+        "oldest_invoice_date": "2026-10-18"
+      },
+      {
+        "key": "CUST-00053",
+        "label": "مؤسسة المدار الحديثة",
+        "value": "57551.45",
+        "invoice_count": 7,
+        "oldest_invoice_date": "2026-10-15"
+      },
+      {
+        "key": "CUST-00083",
+        "label": "شركة السنابل التجارية",
+        "value": "53648.50",
+        "invoice_count": 7,
+        "oldest_invoice_date": "2026-10-24"
+      }
+    ],
+    "row_count": 109,
+    "document_count": null,
+    "period": [
+      null,
+      "2026-11-15"
+    ]
+  },
+  "text": "المستحق على العملاء حتى 15 نوفمبر 2026: 2,850,211.50 ريال. الأعلى شركة الماسة التجارية بقيمة 423,029.95 ريال.",
+  "outcome": "answered",
+  "reason_code": null,
+  "llm_ms": 0,
+  "wall_ms": 43,
+  "tool_ms": 40
+}

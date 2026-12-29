@@ -1,0 +1,22 @@
+{
+  "item": "wb-ar-25",
+  "column": "B1",
+  "user": "purch.ruh@mizan.wethaq.test",
+  "question": "كام فاتورة شراء دخلت علينا؟",
+  "started_at": "2026-12-29T13:52:44+00:00",
+  "reply": {
+    "outcome": "clarification",
+    "answer": "هل يمكنك تحديد الفترة الزمنية التي ترغب في معرفة فيها عدد فواتير الشراء التي دخلت؟"
+  },
+  "raw_text": "{\n  \"outcome\": \"clarification\",\n  \"answer\": \"هل يمكنك تحديد الفترة الزمنية التي ترغب في معرفة فيها عدد فواتير الشراء التي دخلت؟\"\n}",
+  "counters": {
+    "prompt_eval_count": 154,
+    "eval_count": 43,
+    "prompt_eval_duration": 38121000,
+    "eval_duration": 1091500000,
+    "load_duration": 696597
+  },
+  "wall_ms": 1138,
+  "llm_ms": 1138,
+  "tool_ms": 0
+}

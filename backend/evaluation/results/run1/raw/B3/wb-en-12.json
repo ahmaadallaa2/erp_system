@@ -1,0 +1,357 @@
+{
+  "item": "wb-en-12",
+  "column": "B3",
+  "user": "acctmgr@mizan.wethaq.test",
+  "question": "Which five customers have paid us the most money so far in 2026?",
+  "started_at": "2026-12-29T13:50:30+00:00",
+  "http_status": 200,
+  "reply": {
+    "turn_id": "4eef4d28-db7a-4661-9435-557cd18a0b39",
+    "conversation_id": "d73dcb43-4ac7-4a72-82e1-a1d32333ffcf",
+    "question": "Which five customers have paid us the most money so far in 2026?",
+    "outcome": "answered",
+    "language": "en",
+    "answer": "The five customers who have paid the most money so far in 2026 are شركة الدانة للمقاولات with 2018103.55 SAR, شركة الماسة التجارية with 1502261.10 SAR, Al Noor Trading with 1134658.70 SAR, مؤسسة المدار الحديثة with 955245.50 SAR, and مؤسسة الحصن الحديثة with 448310.00 SAR. The table shows 5 of 194.",
+    "explanation_source": "llm",
+    "viz": {
+      "version": "1",
+      "intent": "comparison",
+      "mark": "bar",
+      "language": "en",
+      "direction": "ltr",
+      "title": "Payments received by Partner from 1 January to 15 November 2026",
+      "x": {
+        "field": "label",
+        "type": "nominal",
+        "title": "Partner"
+      },
+      "y": {
+        "field": "value",
+        "type": "quantitative",
+        "format": "currency",
+        "unit": "SAR",
+        "title": "Payments received"
+      },
+      "kpis": [
+        {
+          "label": "Payments received",
+          "value": "16373231.19",
+          "format": "currency",
+          "unit": "SAR"
+        }
+      ],
+      "table": {
+        "columns": [
+          {
+            "field": "label",
+            "title": "Partner"
+          },
+          {
+            "field": "value",
+            "title": "Payments received",
+            "format": "currency"
+          },
+          {
+            "field": "count",
+            "title": "Count",
+            "format": "integer"
+          }
+        ],
+        "rows": [
+          {
+            "label": "شركة الدانة للمقاولات",
+            "value": "2018103.55",
+            "count": 194
+          },
+          {
+            "label": "شركة الماسة التجارية",
+            "value": "1502261.10",
+            "count": 163
+          },
+          {
+            "label": "Al Noor Trading",
+            "value": "1134658.70",
+            "count": 128
+          },
+          {
+            "label": "مؤسسة المدار الحديثة",
+            "value": "955245.50",
+            "count": 106
+          },
+          {
+            "label": "مؤسسة الحصن الحديثة",
+            "value": "448310.00",
+            "count": 69
+          }
+        ],
+        "total_rows": 194
+      },
+      "source": {
+        "tool_call_seq": 1
+      }
+    },
+    "clarification": null,
+    "candidates": [],
+    "reason_code": null,
+    "document_count": 2495,
+    "provenance": {
+      "tools": [
+        {
+          "name": "payments_summary",
+          "params": {
+            "payment_type": "inbound",
+            "group_by": "partner",
+            "partner_id": null,
+            "top_n": 5,
+            "start_date": "2026-01-01",
+            "end_date": "2026-11-15"
+          }
+        }
+      ],
+      "data_source": "Posted receipts and payments",
+      "currency": "SAR",
+      "timezone": "Asia/Riyadh",
+      "period": {
+        "start_date": "2026-01-01",
+        "end_date": "2026-11-15"
+      },
+      "scope": {
+        "company": "شركة الميزان للتجارة — Al-Mizan Trading Co. (Synthetic)",
+        "branch": null
+      },
+      "data_as_of": "2026-11-15T20:59:59Z"
+    },
+    "timings_ms": {
+      "total": 6439,
+      "llm": 6424,
+      "tools": 11
+    }
+  },
+  "trace": {
+    "id": "4eef4d28-db7a-4661-9435-557cd18a0b39",
+    "calls": [
+      {
+        "seq": 1,
+        "tool_name": "payments_summary",
+        "params_proposed": {
+          "top_n": 5,
+          "period": {
+            "relative": "this_year"
+          },
+          "group_by": "partner",
+          "partner_id": null,
+          "payment_type": "inbound"
+        },
+        "params_resolved": {
+          "top_n": 5,
+          "end_date": "2026-11-15",
+          "group_by": "partner",
+          "partner_id": null,
+          "start_date": "2026-01-01",
+          "payment_type": "inbound"
+        },
+        "status": "ok",
+        "facts": {
+          "note": null,
+          "rows": [
+            {
+              "key": "CUST-00016",
+              "count": 194,
+              "label": "شركة الدانة للمقاولات",
+              "value": "2018103.55"
+            },
+            {
+              "key": "CUST-00102",
+              "count": 163,
+              "label": "شركة الماسة التجارية",
+              "value": "1502261.10"
+            },
+            {
+              "key": "CUST-00004",
+              "count": 128,
+              "label": "Al Noor Trading",
+              "value": "1134658.70"
+            },
+            {
+              "key": "CUST-00053",
+              "count": 106,
+              "label": "مؤسسة المدار الحديثة",
+              "value": "955245.50"
+            },
+            {
+              "key": "CUST-00105",
+              "count": 69,
+              "label": "مؤسسة الحصن الحديثة",
+              "value": "448310.00"
+            }
+          ],
+          "tool": "payments_summary",
+          "unit": "currency",
+          "scope": {
+            "branch": null,
+            "company": "شركة الميزان للتجارة — Al-Mizan Trading Co. (Synthetic)"
+          },
+          "shape": "ranked",
+          "period": {
+            "end_date": "2026-11-15",
+            "start_date": "2026-01-01"
+          },
+          "values": {
+            "total": "16373231.19"
+          },
+          "currency": "SAR",
+          "previous": null,
+          "timezone": "Asia/Riyadh",
+          "row_count": 194,
+          "truncated": true,
+          "data_as_of": "2026-11-15T20:59:59Z",
+          "document_count": 2495
+        },
+        "facts_sha256": "3890ef7eabdda4f57deed5b7105fc38e5400495029808a230afa8837cc7e9469",
+        "row_count": 194,
+        "duration_ms": 11,
+        "error_message": ""
+      }
+    ],
+    "turn_index": 1,
+    "question": "Which five customers have paid us the most money so far in 2026?",
+    "language": "en",
+    "outcome": "answered",
+    "intent": "comparison",
+    "derived": {
+      "1": {
+        "share_of_first_pct": "12.3",
+        "share_of_shown_pct": "37.0"
+      }
+    },
+    "clarification": null,
+    "viz_spec": {
+      "x": {
+        "type": "nominal",
+        "field": "label",
+        "title": "Partner"
+      },
+      "y": {
+        "type": "quantitative",
+        "unit": "SAR",
+        "field": "value",
+        "title": "Payments received",
+        "format": "currency"
+      },
+      "kpis": [
+        {
+          "unit": "SAR",
+          "label": "Payments received",
+          "value": "16373231.19",
+          "format": "currency"
+        }
+      ],
+      "mark": "bar",
+      "table": {
+        "rows": [
+          {
+            "count": 194,
+            "label": "شركة الدانة للمقاولات",
+            "value": "2018103.55"
+          },
+          {
+            "count": 163,
+            "label": "شركة الماسة التجارية",
+            "value": "1502261.10"
+          },
+          {
+            "count": 128,
+            "label": "Al Noor Trading",
+            "value": "1134658.70"
+          },
+          {
+            "count": 106,
+            "label": "مؤسسة المدار الحديثة",
+            "value": "955245.50"
+          },
+          {
+            "count": 69,
+            "label": "مؤسسة الحصن الحديثة",
+            "value": "448310.00"
+          }
+        ],
+        "columns": [
+          {
+            "field": "label",
+            "title": "Partner"
+          },
+          {
+            "field": "value",
+            "title": "Payments received",
+            "format": "currency"
+          },
+          {
+            "field": "count",
+            "title": "Count",
+            "format": "integer"
+          }
+        ],
+        "total_rows": 194
+      },
+      "title": "Payments received by Partner from 1 January to 15 November 2026",
+      "intent": "comparison",
+      "source": {
+        "tool_call_seq": 1
+      },
+      "version": "1",
+      "language": "en",
+      "direction": "ltr"
+    },
+    "answer_text": "The five customers who have paid the most money so far in 2026 are شركة الدانة للمقاولات with 2018103.55 SAR, شركة الماسة التجارية with 1502261.10 SAR, Al Noor Trading with 1134658.70 SAR, مؤسسة المدار الحديثة with 955245.50 SAR, and مؤسسة الحصن الحديثة with 448310.00 SAR. The table shows 5 of 194.",
+    "explanation_source": "llm",
+    "grounding_passed": true,
+    "ungrounded_numbers": null,
+    "error_code": "",
+    "llm_outputs": [
+      {
+        "kind": "plan",
+        "text": "{\n  \"action\": \"call_tools\",\n  \"intent\": \"comparison\",\n  \"tool_calls\": [\n    {\n      \"tool\": \"payments_summary\",\n      \"params\": {\n        \"period\": {\"relative\": \"this_year\"},\n        \"payment_type\": \"inbound\",\n        \"group_by\": \"partner\",\n        \"partner_id\": null,\n        \"top_n\": 5\n      }\n    }\n  ],\n  \"final\": true,\n  \"clarification\": null,\n  \"reason_code\": null\n}"
+      },
+      {
+        "kind": "explanation",
+        "text": "The five customers who have paid the most money so far in 2026 are شركة الدانة للمقاولات with 2018103.55 SAR, شركة الماسة التجارية with 1502261.10 SAR, Al Noor Trading with 1134658.70 SAR, مؤسسة المدار الحديثة with 955245.50 SAR, and مؤسسة الحصن الحديثة with 448310.00 SAR."
+      }
+    ],
+    "validation_errors": [],
+    "model_name": "qwen3:8b",
+    "model_digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
+    "llm_endpoint": "local",
+    "prompt_version": "plan-4/explain-1",
+    "agent_version": "34ed9ade4cc574a871ce8f92bef236aa67669503",
+    "timings": {
+      "llm": 6424,
+      "tools": 11,
+      "total": 6439,
+      "ollama": [
+        {
+          "kind": "plan",
+          "eval_count": 108,
+          "eval_duration": 2957227000,
+          "load_duration": 919740,
+          "prompt_eval_count": 2365,
+          "prompt_eval_duration": 48361000
+        },
+        {
+          "kind": "explanation",
+          "eval_count": 118,
+          "eval_duration": 3061348000,
+          "load_duration": 694502,
+          "prompt_eval_count": 396,
+          "prompt_eval_duration": 169632000
+        }
+      ]
+    },
+    "created_at": "2026-12-29T13:50:36.694507Z",
+    "conversation": "d73dcb43-4ac7-4a72-82e1-a1d32333ffcf",
+    "branch": null
+  },
+  "wall_ms": 6453,
+  "llm_ms": 6424,
+  "tool_ms": 11,
+  "waited_for_throttle_s": 0
+}

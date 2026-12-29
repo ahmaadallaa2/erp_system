@@ -1,0 +1,22 @@
+{
+  "item": "wb-ar-10",
+  "column": "B1",
+  "user": "acctmgr@mizan.wethaq.test",
+  "question": "إجمالي المدين والدائن على حساب 1003 خلال شهر أكتوبر كام؟",
+  "started_at": "2026-12-29T13:52:21+00:00",
+  "reply": {
+    "outcome": "clarification",
+    "answer": "هل ترغب في معرفة إجمالي المدين والدائن على حساب 1003 في شهر أكتوبر من عام 2026 أم من عام آخر؟"
+  },
+  "raw_text": "{\n  \"outcome\": \"clarification\",\n  \"answer\": \"هل ترغب في معرفة إجمالي المدين والدائن على حساب 1003 في شهر أكتوبر من عام 2026 أم من عام آخر؟\"\n}",
+  "counters": {
+    "prompt_eval_count": 167,
+    "eval_count": 57,
+    "prompt_eval_duration": 47862000,
+    "eval_duration": 1438927000,
+    "load_duration": 695884
+  },
+  "wall_ms": 1496,
+  "llm_ms": 1496,
+  "tool_ms": 0
+}

@@ -1,0 +1,349 @@
+{
+  "item": "wb-ar-04",
+  "column": "B3",
+  "user": "acctmgr@mizan.wethaq.test",
+  "question": "ما إجمالي الإيرادات وإجمالي المصروفات في قائمة الدخل عن شهر سبتمبر 2026؟",
+  "started_at": "2026-12-29T13:48:03+00:00",
+  "http_status": 200,
+  "reply": {
+    "turn_id": "961565d7-efed-4548-90e2-63c1602ad750",
+    "conversation_id": "98435010-6556-430c-81d9-3279bbaf51ed",
+    "question": "ما إجمالي الإيرادات وإجمالي المصروفات في قائمة الدخل عن شهر سبتمبر 2026؟",
+    "outcome": "answered",
+    "language": "ar",
+    "answer": "إجمالي الإيرادات هو 1761467.15 والمال مصروفات هو 1649161.34. البيانات تُظهر تراجعًا بنسبة 10.7 مقارنة بالشهر السابق.",
+    "explanation_source": "llm",
+    "viz": {
+      "version": "1",
+      "intent": "kpi",
+      "mark": "kpi",
+      "language": "ar",
+      "direction": "rtl",
+      "title": "قائمة الدخل في سبتمبر 2026",
+      "x": null,
+      "y": null,
+      "kpis": [
+        {
+          "label": "صافي الربح",
+          "value": "112305.81",
+          "format": "currency",
+          "unit": "SAR",
+          "delta": {
+            "pct": "-10.7",
+            "polarity": "up_good",
+            "label": "عن الشهر السابق"
+          }
+        },
+        {
+          "label": "الإيرادات",
+          "value": "1761467.15",
+          "format": "currency",
+          "unit": "SAR"
+        },
+        {
+          "label": "المصروفات",
+          "value": "1649161.34",
+          "format": "currency",
+          "unit": "SAR"
+        }
+      ],
+      "table": {
+        "columns": [
+          {
+            "field": "section",
+            "title": "القسم"
+          },
+          {
+            "field": "code",
+            "title": "الكود"
+          },
+          {
+            "field": "label",
+            "title": "الحساب"
+          },
+          {
+            "field": "value",
+            "title": "الرصيد",
+            "format": "currency"
+          }
+        ],
+        "rows": [
+          {
+            "section": "إيرادات",
+            "code": "4001",
+            "label": "Sales Revenue",
+            "value": "1761467.15"
+          },
+          {
+            "section": "مصروفات",
+            "code": "5001",
+            "label": "Cost of Goods Sold",
+            "value": "1473461.34"
+          },
+          {
+            "section": "مصروفات",
+            "code": "5002",
+            "label": "Operating Expenses",
+            "value": "175700.00"
+          }
+        ],
+        "total_rows": 3
+      },
+      "source": {
+        "tool_call_seq": 1
+      }
+    },
+    "clarification": null,
+    "candidates": [],
+    "reason_code": null,
+    "document_count": 619,
+    "provenance": {
+      "tools": [
+        {
+          "name": "income_statement",
+          "params": {
+            "start_date": "2026-09-01",
+            "end_date": "2026-09-30"
+          }
+        }
+      ],
+      "data_source": "القيود المرحّلة",
+      "currency": "SAR",
+      "timezone": "Asia/Riyadh",
+      "period": {
+        "start_date": "2026-09-01",
+        "end_date": "2026-09-30"
+      },
+      "scope": {
+        "company": "شركة الميزان للتجارة — Al-Mizan Trading Co. (Synthetic)",
+        "branch": null
+      },
+      "data_as_of": "2026-11-15T20:59:59Z"
+    },
+    "timings_ms": {
+      "total": 4385,
+      "llm": 4364,
+      "tools": 16
+    }
+  },
+  "trace": {
+    "id": "961565d7-efed-4548-90e2-63c1602ad750",
+    "calls": [
+      {
+        "seq": 1,
+        "tool_name": "income_statement",
+        "params_proposed": {
+          "period": {
+            "month": "2026-09",
+            "relative": "month"
+          }
+        },
+        "params_resolved": {
+          "end_date": "2026-09-30",
+          "start_date": "2026-09-01"
+        },
+        "status": "ok",
+        "facts": {
+          "note": null,
+          "rows": [
+            {
+              "code": "4001",
+              "label": "Sales Revenue",
+              "value": "1761467.15",
+              "section": "income"
+            },
+            {
+              "code": "5001",
+              "label": "Cost of Goods Sold",
+              "value": "1473461.34",
+              "section": "expense"
+            },
+            {
+              "code": "5002",
+              "label": "Operating Expenses",
+              "value": "175700.00",
+              "section": "expense"
+            }
+          ],
+          "tool": "income_statement",
+          "unit": "currency",
+          "scope": {
+            "branch": null,
+            "company": "شركة الميزان للتجارة — Al-Mizan Trading Co. (Synthetic)"
+          },
+          "shape": "scalar",
+          "period": {
+            "end_date": "2026-09-30",
+            "start_date": "2026-09-01"
+          },
+          "values": {
+            "income": "1761467.15",
+            "expenses": "1649161.34",
+            "net_profit": "112305.81"
+          },
+          "currency": "SAR",
+          "previous": {
+            "label": "month",
+            "total": "125744.35"
+          },
+          "timezone": "Asia/Riyadh",
+          "row_count": 3,
+          "truncated": false,
+          "data_as_of": "2026-11-15T20:59:59Z",
+          "document_count": 619
+        },
+        "facts_sha256": "fc29242af115524a6d7ae6d9e65ad6731aa22f9490215f61baaa07b324073b49",
+        "row_count": 3,
+        "duration_ms": 16,
+        "error_message": ""
+      }
+    ],
+    "turn_index": 1,
+    "question": "ما إجمالي الإيرادات وإجمالي المصروفات في قائمة الدخل عن شهر سبتمبر 2026؟",
+    "language": "ar",
+    "outcome": "answered",
+    "intent": "kpi",
+    "derived": {
+      "1": {
+        "change": {
+          "pct": "-10.7",
+          "label": "month",
+          "previous": "125744.35",
+          "difference": "-13438.54"
+        }
+      }
+    },
+    "clarification": null,
+    "viz_spec": {
+      "x": null,
+      "y": null,
+      "kpis": [
+        {
+          "unit": "SAR",
+          "delta": {
+            "pct": "-10.7",
+            "label": "عن الشهر السابق",
+            "polarity": "up_good"
+          },
+          "label": "صافي الربح",
+          "value": "112305.81",
+          "format": "currency"
+        },
+        {
+          "unit": "SAR",
+          "label": "الإيرادات",
+          "value": "1761467.15",
+          "format": "currency"
+        },
+        {
+          "unit": "SAR",
+          "label": "المصروفات",
+          "value": "1649161.34",
+          "format": "currency"
+        }
+      ],
+      "mark": "kpi",
+      "table": {
+        "rows": [
+          {
+            "code": "4001",
+            "label": "Sales Revenue",
+            "value": "1761467.15",
+            "section": "إيرادات"
+          },
+          {
+            "code": "5001",
+            "label": "Cost of Goods Sold",
+            "value": "1473461.34",
+            "section": "مصروفات"
+          },
+          {
+            "code": "5002",
+            "label": "Operating Expenses",
+            "value": "175700.00",
+            "section": "مصروفات"
+          }
+        ],
+        "columns": [
+          {
+            "field": "section",
+            "title": "القسم"
+          },
+          {
+            "field": "code",
+            "title": "الكود"
+          },
+          {
+            "field": "label",
+            "title": "الحساب"
+          },
+          {
+            "field": "value",
+            "title": "الرصيد",
+            "format": "currency"
+          }
+        ],
+        "total_rows": 3
+      },
+      "title": "قائمة الدخل في سبتمبر 2026",
+      "intent": "kpi",
+      "source": {
+        "tool_call_seq": 1
+      },
+      "version": "1",
+      "language": "ar",
+      "direction": "rtl"
+    },
+    "answer_text": "إجمالي الإيرادات هو 1761467.15 والمال مصروفات هو 1649161.34. البيانات تُظهر تراجعًا بنسبة 10.7 مقارنة بالشهر السابق.",
+    "explanation_source": "llm",
+    "grounding_passed": true,
+    "ungrounded_numbers": null,
+    "error_code": "",
+    "llm_outputs": [
+      {
+        "kind": "plan",
+        "text": "{\n  \"action\": \"call_tools\",\n  \"intent\": \"kpi\",\n  \"tool_calls\": [\n    {\n      \"tool\": \"income_statement\",\n      \"params\": {\n        \"period\": {\n          \"relative\": \"month\",\n          \"month\": \"2026-09\"\n        }\n      }\n    }\n  ],\n  \"final\": true,\n  \"clarification\": null,\n  \"reason_code\": null\n}"
+      },
+      {
+        "kind": "explanation",
+        "text": "إجمالي الإيرادات هو 1761467.15 والمال مصروفات هو 1649161.34. البيانات تُظهر تراجعًا بنسبة 10.7 مقارنة بالشهر السابق."
+      }
+    ],
+    "validation_errors": [],
+    "model_name": "qwen3:8b",
+    "model_digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
+    "llm_endpoint": "local",
+    "prompt_version": "plan-4/explain-1",
+    "agent_version": "34ed9ade4cc574a871ce8f92bef236aa67669503",
+    "timings": {
+      "llm": 4364,
+      "tools": 16,
+      "total": 4385,
+      "ollama": [
+        {
+          "kind": "plan",
+          "eval_count": 93,
+          "eval_duration": 2530336000,
+          "load_duration": 1780051,
+          "prompt_eval_count": 2376,
+          "prompt_eval_duration": 53370000
+        },
+        {
+          "kind": "explanation",
+          "eval_count": 57,
+          "eval_duration": 1454889000,
+          "load_duration": 798123,
+          "prompt_eval_count": 319,
+          "prompt_eval_duration": 129967000
+        }
+      ]
+    },
+    "created_at": "2026-12-29T13:48:07.647924Z",
+    "conversation": "98435010-6556-430c-81d9-3279bbaf51ed",
+    "branch": null
+  },
+  "wall_ms": 4399,
+  "llm_ms": 4364,
+  "tool_ms": 16,
+  "waited_for_throttle_s": 0
+}

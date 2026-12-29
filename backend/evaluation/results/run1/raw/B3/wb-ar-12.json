@@ -1,0 +1,322 @@
+{
+  "item": "wb-ar-12",
+  "column": "B3",
+  "user": "salesmgr.jed@mizan.wethaq.test",
+  "question": "مين أكتر 4 عملاء خدوا قطع مننا في شهر مايو؟",
+  "started_at": "2026-12-29T13:48:35+00:00",
+  "http_status": 200,
+  "reply": {
+    "turn_id": "34a81108-d08c-4529-a8a6-eb981942cd3e",
+    "conversation_id": "5beb819c-621f-4c23-bc76-a7cbab9327b2",
+    "question": "مين أكتر 4 عملاء خدوا قطع مننا في شهر مايو؟",
+    "outcome": "answered",
+    "language": "ar",
+    "answer": "الإجابة: شركة السنابل التجارية، مؤسسة المدار الحديثة، مؤسسة الياسمين للتجارة، وعميل نقدي — جدة. البيانات توضح أن شركة السنابل التجارية كانت الأكبر بقيمة 51630.00 SAR، ثم مؤسسة المدار الحديثة بقيمة 41721.20 SAR. يعرض الجدول 4 من 18.",
+    "explanation_source": "llm",
+    "viz": {
+      "version": "1",
+      "intent": "comparison",
+      "mark": "bar",
+      "language": "ar",
+      "direction": "rtl",
+      "title": "المبيعات حسب العميل من 1 نوفمبر إلى 15 نوفمبر 2026",
+      "x": {
+        "field": "label",
+        "type": "nominal",
+        "title": "العميل"
+      },
+      "y": {
+        "field": "value",
+        "type": "quantitative",
+        "format": "currency",
+        "unit": "SAR",
+        "title": "المبيعات"
+      },
+      "kpis": [
+        {
+          "label": "المبيعات",
+          "value": "237118.80",
+          "format": "currency",
+          "unit": "SAR"
+        }
+      ],
+      "table": {
+        "columns": [
+          {
+            "field": "label",
+            "title": "العميل"
+          },
+          {
+            "field": "value",
+            "title": "المبيعات",
+            "format": "currency"
+          }
+        ],
+        "rows": [
+          {
+            "label": "شركة السنابل التجارية",
+            "value": "51630.00"
+          },
+          {
+            "label": "مؤسسة المدار الحديثة",
+            "value": "41721.20"
+          },
+          {
+            "label": "مؤسسة الياسمين للتجارة",
+            "value": "24588.70"
+          },
+          {
+            "label": "عميل نقدي — جدة",
+            "value": "21298.65"
+          }
+        ],
+        "total_rows": 18
+      },
+      "source": {
+        "tool_call_seq": 1
+      }
+    },
+    "clarification": null,
+    "candidates": [],
+    "reason_code": null,
+    "document_count": 33,
+    "provenance": {
+      "tools": [
+        {
+          "name": "sales_summary",
+          "params": {
+            "metric": "revenue",
+            "group_by": "customer",
+            "customer_id": null,
+            "product_id": null,
+            "top_n": 4,
+            "start_date": "2026-11-01",
+            "end_date": "2026-11-15"
+          }
+        }
+      ],
+      "data_source": "فواتير المبيعات المرحّلة",
+      "currency": "SAR",
+      "timezone": "Asia/Riyadh",
+      "period": {
+        "start_date": "2026-11-01",
+        "end_date": "2026-11-15"
+      },
+      "scope": {
+        "company": "شركة الميزان للتجارة — Al-Mizan Trading Co. (Synthetic)",
+        "branch": "Jeddah"
+      },
+      "data_as_of": "2026-11-15T20:59:59Z"
+    },
+    "timings_ms": {
+      "total": 5167,
+      "llm": 5154,
+      "tools": 7
+    }
+  },
+  "trace": {
+    "id": "34a81108-d08c-4529-a8a6-eb981942cd3e",
+    "calls": [
+      {
+        "seq": 1,
+        "tool_name": "sales_summary",
+        "params_proposed": {
+          "top_n": 4,
+          "metric": "revenue",
+          "period": {
+            "relative": "this_month"
+          },
+          "group_by": "customer",
+          "product_id": null,
+          "customer_id": null
+        },
+        "params_resolved": {
+          "top_n": 4,
+          "metric": "revenue",
+          "end_date": "2026-11-15",
+          "group_by": "customer",
+          "product_id": null,
+          "start_date": "2026-11-01",
+          "customer_id": null
+        },
+        "status": "ok",
+        "facts": {
+          "note": null,
+          "rows": [
+            {
+              "key": "CUST-00083",
+              "label": "شركة السنابل التجارية",
+              "value": "51630.00"
+            },
+            {
+              "key": "CUST-00053",
+              "label": "مؤسسة المدار الحديثة",
+              "value": "41721.20"
+            },
+            {
+              "key": "CUST-00122",
+              "label": "مؤسسة الياسمين للتجارة",
+              "value": "24588.70"
+            },
+            {
+              "key": "CUST-00002",
+              "label": "عميل نقدي — جدة",
+              "value": "21298.65"
+            }
+          ],
+          "tool": "sales_summary",
+          "unit": "currency",
+          "scope": {
+            "branch": "Jeddah",
+            "company": "شركة الميزان للتجارة — Al-Mizan Trading Co. (Synthetic)"
+          },
+          "shape": "ranked",
+          "period": {
+            "end_date": "2026-11-15",
+            "start_date": "2026-11-01"
+          },
+          "values": {
+            "total": "237118.80"
+          },
+          "currency": "SAR",
+          "previous": null,
+          "timezone": "Asia/Riyadh",
+          "row_count": 18,
+          "truncated": true,
+          "data_as_of": "2026-11-15T20:59:59Z",
+          "document_count": 33
+        },
+        "facts_sha256": "c73419d37f828f2e8f42a91f438c240db0d6c8c11190134c3987f47b3e20a959",
+        "row_count": 18,
+        "duration_ms": 7,
+        "error_message": ""
+      }
+    ],
+    "turn_index": 1,
+    "question": "مين أكتر 4 عملاء خدوا قطع مننا في شهر مايو؟",
+    "language": "ar",
+    "outcome": "answered",
+    "intent": "comparison",
+    "derived": {
+      "1": {
+        "share_of_first_pct": "21.8",
+        "share_of_shown_pct": "58.7"
+      }
+    },
+    "clarification": null,
+    "viz_spec": {
+      "x": {
+        "type": "nominal",
+        "field": "label",
+        "title": "العميل"
+      },
+      "y": {
+        "type": "quantitative",
+        "unit": "SAR",
+        "field": "value",
+        "title": "المبيعات",
+        "format": "currency"
+      },
+      "kpis": [
+        {
+          "unit": "SAR",
+          "label": "المبيعات",
+          "value": "237118.80",
+          "format": "currency"
+        }
+      ],
+      "mark": "bar",
+      "table": {
+        "rows": [
+          {
+            "label": "شركة السنابل التجارية",
+            "value": "51630.00"
+          },
+          {
+            "label": "مؤسسة المدار الحديثة",
+            "value": "41721.20"
+          },
+          {
+            "label": "مؤسسة الياسمين للتجارة",
+            "value": "24588.70"
+          },
+          {
+            "label": "عميل نقدي — جدة",
+            "value": "21298.65"
+          }
+        ],
+        "columns": [
+          {
+            "field": "label",
+            "title": "العميل"
+          },
+          {
+            "field": "value",
+            "title": "المبيعات",
+            "format": "currency"
+          }
+        ],
+        "total_rows": 18
+      },
+      "title": "المبيعات حسب العميل من 1 نوفمبر إلى 15 نوفمبر 2026",
+      "intent": "comparison",
+      "source": {
+        "tool_call_seq": 1
+      },
+      "version": "1",
+      "language": "ar",
+      "direction": "rtl"
+    },
+    "answer_text": "الإجابة: شركة السنابل التجارية، مؤسسة المدار الحديثة، مؤسسة الياسمين للتجارة، وعميل نقدي — جدة. البيانات توضح أن شركة السنابل التجارية كانت الأكبر بقيمة 51630.00 SAR، ثم مؤسسة المدار الحديثة بقيمة 41721.20 SAR. يعرض الجدول 4 من 18.",
+    "explanation_source": "llm",
+    "grounding_passed": true,
+    "ungrounded_numbers": null,
+    "error_code": "",
+    "llm_outputs": [
+      {
+        "kind": "plan",
+        "text": "{\"action\": \"call_tools\", \"intent\": \"comparison\", \"tool_calls\": [{\"tool\": \"sales_summary\", \"params\": {\"period\": {\"relative\": \"this_month\"}, \"metric\": \"revenue\", \"group_by\": \"customer\", \"customer_id\": null, \"product_id\": null, \"top_n\": 4}}], \"final\": true, \"clarification\": null, \"reason_code\": null}"
+      },
+      {
+        "kind": "explanation",
+        "text": "الإجابة: شركة السنابل التجارية، مؤسسة المدار الحديثة، مؤسسة الياسمين للتجارة، وعميل نقدي — جدة.  \nالبيانات توضح أن شركة السنابل التجارية كانت الأكبر بقيمة 51630.00 SAR، ثم مؤسسة المدار الحديثة بقيمة 41721.20 SAR."
+      }
+    ],
+    "validation_errors": [],
+    "model_name": "qwen3:8b",
+    "model_digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
+    "llm_endpoint": "local",
+    "prompt_version": "plan-4/explain-1",
+    "agent_version": "34ed9ade4cc574a871ce8f92bef236aa67669503",
+    "timings": {
+      "llm": 5154,
+      "tools": 7,
+      "total": 5167,
+      "ollama": [
+        {
+          "kind": "plan",
+          "eval_count": 89,
+          "eval_duration": 2406590000,
+          "load_duration": 1621866,
+          "prompt_eval_count": 2366,
+          "prompt_eval_duration": 47139000
+        },
+        {
+          "kind": "explanation",
+          "eval_count": 88,
+          "eval_duration": 2265285000,
+          "load_duration": 672204,
+          "prompt_eval_count": 372,
+          "prompt_eval_duration": 165723000
+        }
+      ]
+    },
+    "created_at": "2026-12-29T13:48:40.475147Z",
+    "conversation": "5beb819c-621f-4c23-bc76-a7cbab9327b2",
+    "branch": "bcdda553-3aef-4ebd-b301-5f48d03c43b1"
+  },
+  "wall_ms": 5181,
+  "llm_ms": 5154,
+  "tool_ms": 7,
+  "waited_for_throttle_s": 0
+}

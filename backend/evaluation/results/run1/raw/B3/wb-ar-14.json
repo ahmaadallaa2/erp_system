@@ -1,0 +1,493 @@
+{
+  "item": "wb-ar-14",
+  "column": "B3",
+  "user": "bm.jed@mizan.wethaq.test",
+  "question": "التحصيلات من العملاء كانت كام كل شهر من يوليو لحد النهارده؟",
+  "started_at": "2026-12-29T13:48:42+00:00",
+  "http_status": 200,
+  "reply": {
+    "turn_id": "3d5f4c00-1e0c-4e90-a01a-0292969ca58a",
+    "conversation_id": "c433ebd1-cb90-411d-b109-5040b852f09f",
+    "question": "التحصيلات من العملاء كانت كام كل شهر من يوليو لحد النهارده؟",
+    "outcome": "answered",
+    "language": "ar",
+    "answer": "التحصيلات من العملاء كانت 423505.78 SAR في يوليو 2026. التحصيلات الشهرية تراوحت بين 254801.15 SAR و613157.42 SAR.",
+    "explanation_source": "llm",
+    "viz": {
+      "version": "1",
+      "intent": "trend",
+      "mark": "line",
+      "language": "ar",
+      "direction": "rtl",
+      "title": "المقبوضات حسب الشهر من 16 نوفمبر 2025 إلى 15 نوفمبر 2026",
+      "x": {
+        "field": "label",
+        "type": "temporal",
+        "title": "الشهر"
+      },
+      "y": {
+        "field": "value",
+        "type": "quantitative",
+        "format": "currency",
+        "unit": "SAR",
+        "title": "المقبوضات"
+      },
+      "kpis": [
+        {
+          "label": "المقبوضات",
+          "value": "6201881.22",
+          "format": "currency",
+          "unit": "SAR"
+        }
+      ],
+      "table": {
+        "columns": [
+          {
+            "field": "label",
+            "title": "الشهر"
+          },
+          {
+            "field": "value",
+            "title": "المقبوضات",
+            "format": "currency"
+          },
+          {
+            "field": "count",
+            "title": "العدد",
+            "format": "integer"
+          }
+        ],
+        "rows": [
+          {
+            "label": "نوفمبر 2025",
+            "value": "338271.00",
+            "count": 52
+          },
+          {
+            "label": "ديسمبر 2025",
+            "value": "563229.99",
+            "count": 90
+          },
+          {
+            "label": "يناير 2026",
+            "value": "545006.65",
+            "count": 75
+          },
+          {
+            "label": "فبراير 2026",
+            "value": "337030.96",
+            "count": 58
+          },
+          {
+            "label": "مارس 2026",
+            "value": "464452.43",
+            "count": 83
+          },
+          {
+            "label": "أبريل 2026",
+            "value": "505011.51",
+            "count": 92
+          },
+          {
+            "label": "مايو 2026",
+            "value": "507728.12",
+            "count": 74
+          },
+          {
+            "label": "يونيو 2026",
+            "value": "587998.26",
+            "count": 87
+          },
+          {
+            "label": "يوليو 2026",
+            "value": "423505.78",
+            "count": 87
+          },
+          {
+            "label": "أغسطس 2026",
+            "value": "477365.38",
+            "count": 78
+          },
+          {
+            "label": "سبتمبر 2026",
+            "value": "613157.42",
+            "count": 93
+          },
+          {
+            "label": "أكتوبر 2026",
+            "value": "584322.57",
+            "count": 86
+          },
+          {
+            "label": "نوفمبر 2026",
+            "value": "254801.15",
+            "count": 43
+          }
+        ],
+        "total_rows": 13
+      },
+      "source": {
+        "tool_call_seq": 1
+      }
+    },
+    "clarification": null,
+    "candidates": [],
+    "reason_code": null,
+    "document_count": 998,
+    "provenance": {
+      "tools": [
+        {
+          "name": "payments_summary",
+          "params": {
+            "payment_type": "inbound",
+            "group_by": "month",
+            "partner_id": null,
+            "top_n": null,
+            "start_date": "2025-11-16",
+            "end_date": "2026-11-15"
+          }
+        }
+      ],
+      "data_source": "سندات القبض والصرف المرحّلة",
+      "currency": "SAR",
+      "timezone": "Asia/Riyadh",
+      "period": {
+        "start_date": "2025-11-16",
+        "end_date": "2026-11-15"
+      },
+      "scope": {
+        "company": "شركة الميزان للتجارة — Al-Mizan Trading Co. (Synthetic)",
+        "branch": "Jeddah"
+      },
+      "data_as_of": "2026-11-15T20:59:59Z"
+    },
+    "timings_ms": {
+      "total": 5622,
+      "llm": 5607,
+      "tools": 9
+    }
+  },
+  "trace": {
+    "id": "3d5f4c00-1e0c-4e90-a01a-0292969ca58a",
+    "calls": [
+      {
+        "seq": 1,
+        "tool_name": "payments_summary",
+        "params_proposed": {
+          "top_n": null,
+          "period": {
+            "n": 365,
+            "relative": "last_n_days"
+          },
+          "group_by": "month",
+          "partner_id": null,
+          "payment_type": "inbound"
+        },
+        "params_resolved": {
+          "top_n": null,
+          "end_date": "2026-11-15",
+          "group_by": "month",
+          "partner_id": null,
+          "start_date": "2025-11-16",
+          "payment_type": "inbound"
+        },
+        "status": "ok",
+        "facts": {
+          "note": null,
+          "rows": [
+            {
+              "key": "2025-11",
+              "count": 52,
+              "label": "2025-11",
+              "value": "338271.00"
+            },
+            {
+              "key": "2025-12",
+              "count": 90,
+              "label": "2025-12",
+              "value": "563229.99"
+            },
+            {
+              "key": "2026-01",
+              "count": 75,
+              "label": "2026-01",
+              "value": "545006.65"
+            },
+            {
+              "key": "2026-02",
+              "count": 58,
+              "label": "2026-02",
+              "value": "337030.96"
+            },
+            {
+              "key": "2026-03",
+              "count": 83,
+              "label": "2026-03",
+              "value": "464452.43"
+            },
+            {
+              "key": "2026-04",
+              "count": 92,
+              "label": "2026-04",
+              "value": "505011.51"
+            },
+            {
+              "key": "2026-05",
+              "count": 74,
+              "label": "2026-05",
+              "value": "507728.12"
+            },
+            {
+              "key": "2026-06",
+              "count": 87,
+              "label": "2026-06",
+              "value": "587998.26"
+            },
+            {
+              "key": "2026-07",
+              "count": 87,
+              "label": "2026-07",
+              "value": "423505.78"
+            },
+            {
+              "key": "2026-08",
+              "count": 78,
+              "label": "2026-08",
+              "value": "477365.38"
+            },
+            {
+              "key": "2026-09",
+              "count": 93,
+              "label": "2026-09",
+              "value": "613157.42"
+            },
+            {
+              "key": "2026-10",
+              "count": 86,
+              "label": "2026-10",
+              "value": "584322.57"
+            },
+            {
+              "key": "2026-11",
+              "count": 43,
+              "label": "2026-11",
+              "value": "254801.15"
+            }
+          ],
+          "tool": "payments_summary",
+          "unit": "currency",
+          "scope": {
+            "branch": "Jeddah",
+            "company": "شركة الميزان للتجارة — Al-Mizan Trading Co. (Synthetic)"
+          },
+          "shape": "series",
+          "period": {
+            "end_date": "2026-11-15",
+            "start_date": "2025-11-16"
+          },
+          "values": {
+            "total": "6201881.22"
+          },
+          "currency": "SAR",
+          "previous": null,
+          "timezone": "Asia/Riyadh",
+          "row_count": 13,
+          "truncated": false,
+          "data_as_of": "2026-11-15T20:59:59Z",
+          "document_count": 998
+        },
+        "facts_sha256": "7627c4825dfe4c75e45f6514fe23ff8396ccdd21a770c58947a71a9614976d43",
+        "row_count": 13,
+        "duration_ms": 9,
+        "error_message": ""
+      }
+    ],
+    "turn_index": 1,
+    "question": "التحصيلات من العملاء كانت كام كل شهر من يوليو لحد النهارده؟",
+    "language": "ar",
+    "outcome": "answered",
+    "intent": "trend",
+    "derived": {
+      "1": {
+        "lowest": {
+          "label": "2026-11",
+          "value": "254801.15"
+        },
+        "average": "477067.79",
+        "highest": {
+          "label": "2026-09",
+          "value": "613157.42"
+        }
+      }
+    },
+    "clarification": null,
+    "viz_spec": {
+      "x": {
+        "type": "temporal",
+        "field": "label",
+        "title": "الشهر"
+      },
+      "y": {
+        "type": "quantitative",
+        "unit": "SAR",
+        "field": "value",
+        "title": "المقبوضات",
+        "format": "currency"
+      },
+      "kpis": [
+        {
+          "unit": "SAR",
+          "label": "المقبوضات",
+          "value": "6201881.22",
+          "format": "currency"
+        }
+      ],
+      "mark": "line",
+      "table": {
+        "rows": [
+          {
+            "count": 52,
+            "label": "نوفمبر 2025",
+            "value": "338271.00"
+          },
+          {
+            "count": 90,
+            "label": "ديسمبر 2025",
+            "value": "563229.99"
+          },
+          {
+            "count": 75,
+            "label": "يناير 2026",
+            "value": "545006.65"
+          },
+          {
+            "count": 58,
+            "label": "فبراير 2026",
+            "value": "337030.96"
+          },
+          {
+            "count": 83,
+            "label": "مارس 2026",
+            "value": "464452.43"
+          },
+          {
+            "count": 92,
+            "label": "أبريل 2026",
+            "value": "505011.51"
+          },
+          {
+            "count": 74,
+            "label": "مايو 2026",
+            "value": "507728.12"
+          },
+          {
+            "count": 87,
+            "label": "يونيو 2026",
+            "value": "587998.26"
+          },
+          {
+            "count": 87,
+            "label": "يوليو 2026",
+            "value": "423505.78"
+          },
+          {
+            "count": 78,
+            "label": "أغسطس 2026",
+            "value": "477365.38"
+          },
+          {
+            "count": 93,
+            "label": "سبتمبر 2026",
+            "value": "613157.42"
+          },
+          {
+            "count": 86,
+            "label": "أكتوبر 2026",
+            "value": "584322.57"
+          },
+          {
+            "count": 43,
+            "label": "نوفمبر 2026",
+            "value": "254801.15"
+          }
+        ],
+        "columns": [
+          {
+            "field": "label",
+            "title": "الشهر"
+          },
+          {
+            "field": "value",
+            "title": "المقبوضات",
+            "format": "currency"
+          },
+          {
+            "field": "count",
+            "title": "العدد",
+            "format": "integer"
+          }
+        ],
+        "total_rows": 13
+      },
+      "title": "المقبوضات حسب الشهر من 16 نوفمبر 2025 إلى 15 نوفمبر 2026",
+      "intent": "trend",
+      "source": {
+        "tool_call_seq": 1
+      },
+      "version": "1",
+      "language": "ar",
+      "direction": "rtl"
+    },
+    "answer_text": "التحصيلات من العملاء كانت 423505.78 SAR في يوليو 2026. التحصيلات الشهرية تراوحت بين 254801.15 SAR و613157.42 SAR.",
+    "explanation_source": "llm",
+    "grounding_passed": true,
+    "ungrounded_numbers": null,
+    "error_code": "",
+    "llm_outputs": [
+      {
+        "kind": "plan",
+        "text": "{\n  \"action\": \"call_tools\",\n  \"intent\": \"trend\",\n  \"tool_calls\": [\n    {\n      \"tool\": \"payments_summary\",\n      \"params\": {\n        \"period\": {\n          \"relative\": \"last_n_days\",\n          \"n\": 365\n        },\n        \"payment_type\": \"inbound\",\n        \"group_by\": \"month\",\n        \"partner_id\": null,\n        \"top_n\": null\n      }\n    }\n  ],\n  \"final\": true,\n  \"clarification\": null,\n  \"reason_code\": null\n}"
+      },
+      {
+        "kind": "explanation",
+        "text": "التحصيلات من العملاء كانت 423505.78 SAR في يوليو 2026. التحصيلات الشهرية تراوحت بين 254801.15 SAR و613157.42 SAR."
+      }
+    ],
+    "validation_errors": [],
+    "model_name": "qwen3:8b",
+    "model_digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
+    "llm_endpoint": "local",
+    "prompt_version": "plan-4/explain-1",
+    "agent_version": "34ed9ade4cc574a871ce8f92bef236aa67669503",
+    "timings": {
+      "llm": 5607,
+      "tools": 9,
+      "total": 5622,
+      "ollama": [
+        {
+          "kind": "plan",
+          "eval_count": 122,
+          "eval_duration": 3334223000,
+          "load_duration": 867298,
+          "prompt_eval_count": 2369,
+          "prompt_eval_duration": 52257000
+        },
+        {
+          "kind": "explanation",
+          "eval_count": 64,
+          "eval_duration": 1656284000,
+          "load_duration": 751179,
+          "prompt_eval_count": 684,
+          "prompt_eval_duration": 369744000
+        }
+      ]
+    },
+    "created_at": "2026-12-29T13:48:47.952856Z",
+    "conversation": "c433ebd1-cb90-411d-b109-5040b852f09f",
+    "branch": "bcdda553-3aef-4ebd-b301-5f48d03c43b1"
+  },
+  "wall_ms": 5635,
+  "llm_ms": 5607,
+  "tool_ms": 9,
+  "waited_for_throttle_s": 0
+}

@@ -1,0 +1,428 @@
+{
+  "item": "wb-en-11",
+  "column": "B3",
+  "user": "acctmgr@mizan.wethaq.test",
+  "question": "List every account with its debit and credit totals for October 2026.",
+  "started_at": "2026-12-29T13:50:27+00:00",
+  "http_status": 200,
+  "reply": {
+    "turn_id": "9e9c0e6b-2192-4e78-8753-06dcd84a65a9",
+    "conversation_id": "3968ac72-18a3-4c5f-82af-acb98676250c",
+    "question": "List every account with its debit and credit totals for October 2026.",
+    "outcome": "answered",
+    "language": "en",
+    "answer": "Trial balance in October 2026: debit 7,759,049.00 SAR, credit 7,759,049.00 SAR.",
+    "explanation_source": "template",
+    "viz": {
+      "version": "1",
+      "intent": "table",
+      "mark": "table",
+      "language": "en",
+      "direction": "ltr",
+      "title": "Trial balance in October 2026",
+      "x": null,
+      "y": null,
+      "kpis": [
+        {
+          "label": "Debit",
+          "value": "7759049.00",
+          "format": "currency",
+          "unit": "SAR"
+        },
+        {
+          "label": "Credit",
+          "value": "7759049.00",
+          "format": "currency",
+          "unit": "SAR"
+        }
+      ],
+      "table": {
+        "columns": [
+          {
+            "field": "section",
+            "title": "Section"
+          },
+          {
+            "field": "code",
+            "title": "Code"
+          },
+          {
+            "field": "label",
+            "title": "Account"
+          },
+          {
+            "field": "debit",
+            "title": "Debit",
+            "format": "currency"
+          },
+          {
+            "field": "credit",
+            "title": "Credit",
+            "format": "currency"
+          }
+        ],
+        "rows": [
+          {
+            "section": "Asset",
+            "code": "1001",
+            "label": "Bank",
+            "debit": "1741939.54",
+            "credit": "1575919.66"
+          },
+          {
+            "section": "Asset",
+            "code": "1002",
+            "label": "Cash",
+            "debit": "47413.40",
+            "credit": "47413.40"
+          },
+          {
+            "section": "Asset",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "debit": "1617093.90",
+            "credit": "1799127.59"
+          },
+          {
+            "section": "Asset",
+            "code": "1004",
+            "label": "Inventory",
+            "debit": "1363578.28",
+            "credit": "1355916.17"
+          },
+          {
+            "section": "Liability",
+            "code": "2001",
+            "label": "Accounts Payable",
+            "debit": "1445133.06",
+            "credit": "1355628.55"
+          },
+          {
+            "section": "Income",
+            "code": "4001",
+            "label": "Sales Revenue",
+            "debit": "9774.65",
+            "credit": "1617093.90"
+          },
+          {
+            "section": "Expense",
+            "code": "5001",
+            "label": "Cost of Goods Sold",
+            "debit": "1355916.17",
+            "credit": "7949.73"
+          },
+          {
+            "section": "Expense",
+            "code": "5002",
+            "label": "Operating Expenses",
+            "debit": "178200.00",
+            "credit": "0.00"
+          }
+        ],
+        "total_rows": 8
+      },
+      "source": {
+        "tool_call_seq": 1
+      }
+    },
+    "clarification": null,
+    "candidates": [],
+    "reason_code": null,
+    "document_count": 598,
+    "provenance": {
+      "tools": [
+        {
+          "name": "trial_balance",
+          "params": {
+            "start_date": "2026-10-01",
+            "end_date": "2026-10-31"
+          }
+        }
+      ],
+      "data_source": "Posted journal entries",
+      "currency": "SAR",
+      "timezone": "Asia/Riyadh",
+      "period": {
+        "start_date": "2026-10-01",
+        "end_date": "2026-10-31"
+      },
+      "scope": {
+        "company": "شركة الميزان للتجارة — Al-Mizan Trading Co. (Synthetic)",
+        "branch": null
+      },
+      "data_as_of": "2026-11-15T20:59:59Z"
+    },
+    "timings_ms": {
+      "total": 3083,
+      "llm": 3070,
+      "tools": 10
+    }
+  },
+  "trace": {
+    "id": "9e9c0e6b-2192-4e78-8753-06dcd84a65a9",
+    "calls": [
+      {
+        "seq": 1,
+        "tool_name": "trial_balance",
+        "params_proposed": {
+          "period": {
+            "end_date": "2026-10-31",
+            "start_date": "2026-10-01"
+          }
+        },
+        "params_resolved": {
+          "end_date": "2026-10-31",
+          "start_date": "2026-10-01"
+        },
+        "status": "ok",
+        "facts": {
+          "note": null,
+          "rows": [
+            {
+              "code": "1001",
+              "debit": "1741939.54",
+              "label": "Bank",
+              "credit": "1575919.66",
+              "section": "asset"
+            },
+            {
+              "code": "1002",
+              "debit": "47413.40",
+              "label": "Cash",
+              "credit": "47413.40",
+              "section": "asset"
+            },
+            {
+              "code": "1003",
+              "debit": "1617093.90",
+              "label": "Accounts Receivable",
+              "credit": "1799127.59",
+              "section": "asset"
+            },
+            {
+              "code": "1004",
+              "debit": "1363578.28",
+              "label": "Inventory",
+              "credit": "1355916.17",
+              "section": "asset"
+            },
+            {
+              "code": "2001",
+              "debit": "1445133.06",
+              "label": "Accounts Payable",
+              "credit": "1355628.55",
+              "section": "liability"
+            },
+            {
+              "code": "4001",
+              "debit": "9774.65",
+              "label": "Sales Revenue",
+              "credit": "1617093.90",
+              "section": "income"
+            },
+            {
+              "code": "5001",
+              "debit": "1355916.17",
+              "label": "Cost of Goods Sold",
+              "credit": "7949.73",
+              "section": "expense"
+            },
+            {
+              "code": "5002",
+              "debit": "178200.00",
+              "label": "Operating Expenses",
+              "credit": "0.00",
+              "section": "expense"
+            }
+          ],
+          "tool": "trial_balance",
+          "unit": "currency",
+          "scope": {
+            "branch": null,
+            "company": "شركة الميزان للتجارة — Al-Mizan Trading Co. (Synthetic)"
+          },
+          "shape": "table",
+          "period": {
+            "end_date": "2026-10-31",
+            "start_date": "2026-10-01"
+          },
+          "values": {
+            "debit": "7759049.00",
+            "credit": "7759049.00"
+          },
+          "currency": "SAR",
+          "previous": null,
+          "timezone": "Asia/Riyadh",
+          "row_count": 8,
+          "truncated": false,
+          "data_as_of": "2026-11-15T20:59:59Z",
+          "document_count": 598
+        },
+        "facts_sha256": "6c33bb2f70b2b20fb6aae67dfd59ecd456124173777e65ec16f8e2e11ec24cc9",
+        "row_count": 8,
+        "duration_ms": 10,
+        "error_message": ""
+      }
+    ],
+    "turn_index": 1,
+    "question": "List every account with its debit and credit totals for October 2026.",
+    "language": "en",
+    "outcome": "answered",
+    "intent": "table",
+    "derived": {
+      "1": {}
+    },
+    "clarification": null,
+    "viz_spec": {
+      "x": null,
+      "y": null,
+      "kpis": [
+        {
+          "unit": "SAR",
+          "label": "Debit",
+          "value": "7759049.00",
+          "format": "currency"
+        },
+        {
+          "unit": "SAR",
+          "label": "Credit",
+          "value": "7759049.00",
+          "format": "currency"
+        }
+      ],
+      "mark": "table",
+      "table": {
+        "rows": [
+          {
+            "code": "1001",
+            "debit": "1741939.54",
+            "label": "Bank",
+            "credit": "1575919.66",
+            "section": "Asset"
+          },
+          {
+            "code": "1002",
+            "debit": "47413.40",
+            "label": "Cash",
+            "credit": "47413.40",
+            "section": "Asset"
+          },
+          {
+            "code": "1003",
+            "debit": "1617093.90",
+            "label": "Accounts Receivable",
+            "credit": "1799127.59",
+            "section": "Asset"
+          },
+          {
+            "code": "1004",
+            "debit": "1363578.28",
+            "label": "Inventory",
+            "credit": "1355916.17",
+            "section": "Asset"
+          },
+          {
+            "code": "2001",
+            "debit": "1445133.06",
+            "label": "Accounts Payable",
+            "credit": "1355628.55",
+            "section": "Liability"
+          },
+          {
+            "code": "4001",
+            "debit": "9774.65",
+            "label": "Sales Revenue",
+            "credit": "1617093.90",
+            "section": "Income"
+          },
+          {
+            "code": "5001",
+            "debit": "1355916.17",
+            "label": "Cost of Goods Sold",
+            "credit": "7949.73",
+            "section": "Expense"
+          },
+          {
+            "code": "5002",
+            "debit": "178200.00",
+            "label": "Operating Expenses",
+            "credit": "0.00",
+            "section": "Expense"
+          }
+        ],
+        "columns": [
+          {
+            "field": "section",
+            "title": "Section"
+          },
+          {
+            "field": "code",
+            "title": "Code"
+          },
+          {
+            "field": "label",
+            "title": "Account"
+          },
+          {
+            "field": "debit",
+            "title": "Debit",
+            "format": "currency"
+          },
+          {
+            "field": "credit",
+            "title": "Credit",
+            "format": "currency"
+          }
+        ],
+        "total_rows": 8
+      },
+      "title": "Trial balance in October 2026",
+      "intent": "table",
+      "source": {
+        "tool_call_seq": 1
+      },
+      "version": "1",
+      "language": "en",
+      "direction": "ltr"
+    },
+    "answer_text": "Trial balance in October 2026: debit 7,759,049.00 SAR, credit 7,759,049.00 SAR.",
+    "explanation_source": "template",
+    "grounding_passed": null,
+    "ungrounded_numbers": null,
+    "error_code": "",
+    "llm_outputs": [
+      {
+        "kind": "plan",
+        "text": "{\n  \"action\": \"call_tools\",\n  \"intent\": \"table\",\n  \"tool_calls\": [\n    {\n      \"tool\": \"trial_balance\",\n      \"params\": {\n        \"period\": {\n          \"start_date\": \"2026-10-01\",\n          \"end_date\": \"2026-10-31\"\n        }\n      }\n    }\n  ],\n  \"final\": true,\n  \"clarification\": null,\n  \"reason_code\": null\n}"
+      }
+    ],
+    "validation_errors": [],
+    "model_name": "qwen3:8b",
+    "model_digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
+    "llm_endpoint": "local",
+    "prompt_version": "plan-4/explain-1",
+    "agent_version": "34ed9ade4cc574a871ce8f92bef236aa67669503",
+    "timings": {
+      "llm": 3070,
+      "tools": 10,
+      "total": 3083,
+      "ollama": [
+        {
+          "kind": "plan",
+          "eval_count": 106,
+          "eval_duration": 2902011000,
+          "load_duration": 910549,
+          "prompt_eval_count": 2364,
+          "prompt_eval_duration": 47691000
+        }
+      ]
+    },
+    "created_at": "2026-12-29T13:50:30.236388Z",
+    "conversation": "3968ac72-18a3-4c5f-82af-acb98676250c",
+    "branch": null
+  },
+  "wall_ms": 3097,
+  "llm_ms": 3070,
+  "tool_ms": 10,
+  "waited_for_throttle_s": 0
+}

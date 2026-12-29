@@ -1,0 +1,22 @@
+{
+  "item": "wb-ar-19",
+  "column": "B1",
+  "user": "owner@mizan.wethaq.test",
+  "question": "هاتلي أكبر عميل عليه مديونية دلوقتي، وقولي اشترى مننا بكام السنة دي",
+  "started_at": "2026-12-29T13:52:35+00:00",
+  "reply": {
+    "outcome": "clarification",
+    "answer": "أنا بحاجة لمعرفة اسم العميل الذي تشير إليه لكي أتمكن من البحث عن مديونيته الحالية. هل يمكنك توضيح اسم العميل؟"
+  },
+  "raw_text": "{\n  \"outcome\": \"clarification\",\n  \"answer\": \"أنا بحاجة لمعرفة اسم العميل الذي تشير إليه لكي أتمكن من البحث عن مديونيته الحالية. هل يمكنك توضيح اسم العميل؟\"\n}",
+  "counters": {
+    "prompt_eval_count": 172,
+    "eval_count": 56,
+    "prompt_eval_duration": 49875000,
+    "eval_duration": 1424857000,
+    "load_duration": 1070254
+  },
+  "wall_ms": 1484,
+  "llm_ms": 1484,
+  "tool_ms": 0
+}

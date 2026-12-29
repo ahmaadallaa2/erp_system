@@ -1,0 +1,22 @@
+{
+  "item": "wb-en-20",
+  "column": "B1",
+  "user": "bm.jed@mizan.wethaq.test",
+  "question": "Which of the two holds more stock by value today, Jeddah Main or Jeddah Showroom, and how much is in each?",
+  "started_at": "2026-12-29T13:53:16+00:00",
+  "reply": {
+    "outcome": "clarification",
+    "answer": "I need to clarify whether you are referring to the stock of products or the stock of assets. Could you please specify?"
+  },
+  "raw_text": "{\n  \"outcome\": \"clarification\",\n  \"answer\": \"I need to clarify whether you are referring to the stock of products or the stock of assets. Could you please specify?\"\n}",
+  "counters": {
+    "prompt_eval_count": 172,
+    "eval_count": 40,
+    "prompt_eval_duration": 49826000,
+    "eval_duration": 1013004000,
+    "load_duration": 863642
+  },
+  "wall_ms": 1078,
+  "llm_ms": 1078,
+  "tool_ms": 0
+}

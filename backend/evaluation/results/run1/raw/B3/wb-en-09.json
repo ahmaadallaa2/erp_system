@@ -1,0 +1,348 @@
+{
+  "item": "wb-en-09",
+  "column": "B3",
+  "user": "owner@mizan.wethaq.test",
+  "question": "Break down the sales of August 2026 by product category.",
+  "started_at": "2026-12-29T13:50:13+00:00",
+  "http_status": 200,
+  "reply": {
+    "turn_id": "ace31e84-1543-496a-8fff-0ea16c8076b1",
+    "conversation_id": "15bb0a6c-d2fa-4009-a768-c002ddbd8c17",
+    "question": "Break down the sales of August 2026 by product category.",
+    "outcome": "answered",
+    "language": "en",
+    "answer": "Sales in August 2026 totaled 1854876.90 SAR, broken down by product category as follows: Kitchen Appliances 500006.10 SAR, Air Conditioning 441663.35 SAR, TV & Audio 387252.60 SAR, Laundry 274879.70 SAR, Small Appliances 234709.95 SAR, and Services 16365.20 SAR.",
+    "explanation_source": "llm",
+    "viz": {
+      "version": "1",
+      "intent": "composition",
+      "mark": "bar",
+      "language": "en",
+      "direction": "ltr",
+      "title": "Sales by Category in August 2026",
+      "x": {
+        "field": "label",
+        "type": "nominal",
+        "title": "Category"
+      },
+      "y": {
+        "field": "value",
+        "type": "quantitative",
+        "format": "currency",
+        "unit": "SAR",
+        "title": "Sales"
+      },
+      "kpis": [
+        {
+          "label": "Sales",
+          "value": "1854876.90",
+          "format": "currency",
+          "unit": "SAR"
+        }
+      ],
+      "table": {
+        "columns": [
+          {
+            "field": "label",
+            "title": "Category"
+          },
+          {
+            "field": "value",
+            "title": "Sales",
+            "format": "currency"
+          }
+        ],
+        "rows": [
+          {
+            "label": "Kitchen Appliances",
+            "value": "500006.10"
+          },
+          {
+            "label": "Air Conditioning",
+            "value": "441663.35"
+          },
+          {
+            "label": "TV & Audio",
+            "value": "387252.60"
+          },
+          {
+            "label": "Laundry",
+            "value": "274879.70"
+          },
+          {
+            "label": "Small Appliances",
+            "value": "234709.95"
+          },
+          {
+            "label": "Services",
+            "value": "16365.20"
+          }
+        ],
+        "total_rows": 6
+      },
+      "source": {
+        "tool_call_seq": 1
+      }
+    },
+    "clarification": null,
+    "candidates": [],
+    "reason_code": null,
+    "document_count": 285,
+    "provenance": {
+      "tools": [
+        {
+          "name": "sales_summary",
+          "params": {
+            "metric": "revenue",
+            "group_by": "category",
+            "customer_id": null,
+            "product_id": null,
+            "top_n": null,
+            "start_date": "2026-08-01",
+            "end_date": "2026-08-31"
+          }
+        }
+      ],
+      "data_source": "Posted sales invoices",
+      "currency": "SAR",
+      "timezone": "Asia/Riyadh",
+      "period": {
+        "start_date": "2026-08-01",
+        "end_date": "2026-08-31"
+      },
+      "scope": {
+        "company": "شركة الميزان للتجارة — Al-Mizan Trading Co. (Synthetic)",
+        "branch": null
+      },
+      "data_as_of": "2026-11-15T20:59:59Z"
+    },
+    "timings_ms": {
+      "total": 6892,
+      "llm": 6871,
+      "tools": 18
+    }
+  },
+  "trace": {
+    "id": "ace31e84-1543-496a-8fff-0ea16c8076b1",
+    "calls": [
+      {
+        "seq": 1,
+        "tool_name": "sales_summary",
+        "params_proposed": {
+          "top_n": null,
+          "metric": "revenue",
+          "period": {
+            "month": "2026-08",
+            "relative": "month"
+          },
+          "group_by": "category",
+          "product_id": null,
+          "customer_id": null
+        },
+        "params_resolved": {
+          "top_n": null,
+          "metric": "revenue",
+          "end_date": "2026-08-31",
+          "group_by": "category",
+          "product_id": null,
+          "start_date": "2026-08-01",
+          "customer_id": null
+        },
+        "status": "ok",
+        "facts": {
+          "note": null,
+          "rows": [
+            {
+              "key": "Kitchen Appliances",
+              "label": "Kitchen Appliances",
+              "value": "500006.10"
+            },
+            {
+              "key": "Air Conditioning",
+              "label": "Air Conditioning",
+              "value": "441663.35"
+            },
+            {
+              "key": "TV & Audio",
+              "label": "TV & Audio",
+              "value": "387252.60"
+            },
+            {
+              "key": "Laundry",
+              "label": "Laundry",
+              "value": "274879.70"
+            },
+            {
+              "key": "Small Appliances",
+              "label": "Small Appliances",
+              "value": "234709.95"
+            },
+            {
+              "key": "Services",
+              "label": "Services",
+              "value": "16365.20"
+            }
+          ],
+          "tool": "sales_summary",
+          "unit": "currency",
+          "scope": {
+            "branch": null,
+            "company": "شركة الميزان للتجارة — Al-Mizan Trading Co. (Synthetic)"
+          },
+          "shape": "parts",
+          "period": {
+            "end_date": "2026-08-31",
+            "start_date": "2026-08-01"
+          },
+          "values": {
+            "total": "1854876.90"
+          },
+          "currency": "SAR",
+          "previous": null,
+          "timezone": "Asia/Riyadh",
+          "row_count": 6,
+          "truncated": false,
+          "data_as_of": "2026-11-15T20:59:59Z",
+          "document_count": 285
+        },
+        "facts_sha256": "e602bff6f18a73c3978b85257c6343f0010981aabba66e50fcbeab5231c12d88",
+        "row_count": 6,
+        "duration_ms": 18,
+        "error_message": ""
+      }
+    ],
+    "turn_index": 1,
+    "question": "Break down the sales of August 2026 by product category.",
+    "language": "en",
+    "outcome": "answered",
+    "intent": "composition",
+    "derived": {
+      "1": {
+        "share_of_first_pct": "27.0"
+      }
+    },
+    "clarification": null,
+    "viz_spec": {
+      "x": {
+        "type": "nominal",
+        "field": "label",
+        "title": "Category"
+      },
+      "y": {
+        "type": "quantitative",
+        "unit": "SAR",
+        "field": "value",
+        "title": "Sales",
+        "format": "currency"
+      },
+      "kpis": [
+        {
+          "unit": "SAR",
+          "label": "Sales",
+          "value": "1854876.90",
+          "format": "currency"
+        }
+      ],
+      "mark": "bar",
+      "table": {
+        "rows": [
+          {
+            "label": "Kitchen Appliances",
+            "value": "500006.10"
+          },
+          {
+            "label": "Air Conditioning",
+            "value": "441663.35"
+          },
+          {
+            "label": "TV & Audio",
+            "value": "387252.60"
+          },
+          {
+            "label": "Laundry",
+            "value": "274879.70"
+          },
+          {
+            "label": "Small Appliances",
+            "value": "234709.95"
+          },
+          {
+            "label": "Services",
+            "value": "16365.20"
+          }
+        ],
+        "columns": [
+          {
+            "field": "label",
+            "title": "Category"
+          },
+          {
+            "field": "value",
+            "title": "Sales",
+            "format": "currency"
+          }
+        ],
+        "total_rows": 6
+      },
+      "title": "Sales by Category in August 2026",
+      "intent": "composition",
+      "source": {
+        "tool_call_seq": 1
+      },
+      "version": "1",
+      "language": "en",
+      "direction": "ltr"
+    },
+    "answer_text": "Sales in August 2026 totaled 1854876.90 SAR, broken down by product category as follows: Kitchen Appliances 500006.10 SAR, Air Conditioning 441663.35 SAR, TV & Audio 387252.60 SAR, Laundry 274879.70 SAR, Small Appliances 234709.95 SAR, and Services 16365.20 SAR.",
+    "explanation_source": "llm",
+    "grounding_passed": true,
+    "ungrounded_numbers": null,
+    "error_code": "",
+    "llm_outputs": [
+      {
+        "kind": "plan",
+        "text": "{\n  \"action\": \"call_tools\",\n  \"intent\": \"composition\",\n  \"tool_calls\": [\n    {\n      \"tool\": \"sales_summary\",\n      \"params\": {\n        \"period\": {\n          \"relative\": \"month\",\n          \"month\": \"2026-08\"\n        },\n        \"metric\": \"revenue\",\n        \"group_by\": \"category\",\n        \"customer_id\": null,\n        \"product_id\": null,\n        \"top_n\": null\n      }\n    }\n  ],\n  \"final\": true,\n  \"clarification\": null,\n  \"reason_code\": null\n}"
+      },
+      {
+        "kind": "explanation",
+        "text": "Sales in August 2026 totaled 1854876.90 SAR, broken down by product category as follows: Kitchen Appliances 500006.10 SAR, Air Conditioning 441663.35 SAR, TV & Audio 387252.60 SAR, Laundry 274879.70 SAR, Small Appliances 234709.95 SAR, and Services 16365.20 SAR."
+      }
+    ],
+    "validation_errors": [],
+    "model_name": "qwen3:8b",
+    "model_digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
+    "llm_endpoint": "local",
+    "prompt_version": "plan-4/explain-1",
+    "agent_version": "34ed9ade4cc574a871ce8f92bef236aa67669503",
+    "timings": {
+      "llm": 6871,
+      "tools": 18,
+      "total": 6892,
+      "ollama": [
+        {
+          "kind": "plan",
+          "eval_count": 129,
+          "eval_duration": 3526290000,
+          "load_duration": 920847,
+          "prompt_eval_count": 2362,
+          "prompt_eval_duration": 47267000
+        },
+        {
+          "kind": "explanation",
+          "eval_count": 114,
+          "eval_duration": 2940571000,
+          "load_duration": 1577184,
+          "prompt_eval_count": 372,
+          "prompt_eval_duration": 165383000
+        }
+      ]
+    },
+    "created_at": "2026-12-29T13:50:20.663896Z",
+    "conversation": "15bb0a6c-d2fa-4009-a768-c002ddbd8c17",
+    "branch": null
+  },
+  "wall_ms": 6904,
+  "llm_ms": 6871,
+  "tool_ms": 18,
+  "waited_for_throttle_s": 0
+}

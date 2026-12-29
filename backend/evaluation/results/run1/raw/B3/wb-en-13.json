@@ -1,0 +1,447 @@
+{
+  "item": "wb-en-13",
+  "column": "B3",
+  "user": "bm.ruh@ofoq.wethaq.test",
+  "question": "Show the number of sales invoices in each month of 2025.",
+  "started_at": "2026-12-29T13:50:36+00:00",
+  "http_status": 200,
+  "reply": {
+    "turn_id": "26ffd60b-35a2-4c44-b276-43bd4fc8ee35",
+    "conversation_id": "4c90d135-48a9-4ed0-9fdd-3abfa82699ca",
+    "question": "Show the number of sales invoices in each month of 2025.",
+    "outcome": "answered",
+    "language": "en",
+    "answer": "There were 21 sales invoices in Nov 2025, 26 in Dec 2025, 27 in Jan 2026, 37 in Feb 2026, 33 in Mar 2026, 30 in Apr 2026, 32 in May 2026, 34 in Jun 2026, 34 in Jul 2026, 30 in Aug 2026, 44 in Sep 2026, 29 in Oct 2026, and 18 in Nov 2026. The total number of sales invoices is 395.",
+    "explanation_source": "llm",
+    "viz": {
+      "version": "1",
+      "intent": "trend",
+      "mark": "line",
+      "language": "en",
+      "direction": "ltr",
+      "title": "Sales invoices by Month from 16 November 2025 to 15 November 2026",
+      "x": {
+        "field": "label",
+        "type": "temporal",
+        "title": "Month"
+      },
+      "y": {
+        "field": "value",
+        "type": "quantitative",
+        "format": "integer",
+        "unit": null,
+        "title": "Sales invoices"
+      },
+      "kpis": [
+        {
+          "label": "Sales invoices",
+          "value": "395",
+          "format": "integer",
+          "unit": null
+        }
+      ],
+      "table": {
+        "columns": [
+          {
+            "field": "label",
+            "title": "Month"
+          },
+          {
+            "field": "value",
+            "title": "Sales invoices",
+            "format": "integer"
+          }
+        ],
+        "rows": [
+          {
+            "label": "Nov 2025",
+            "value": 21
+          },
+          {
+            "label": "Dec 2025",
+            "value": 26
+          },
+          {
+            "label": "Jan 2026",
+            "value": 27
+          },
+          {
+            "label": "Feb 2026",
+            "value": 37
+          },
+          {
+            "label": "Mar 2026",
+            "value": 33
+          },
+          {
+            "label": "Apr 2026",
+            "value": 30
+          },
+          {
+            "label": "May 2026",
+            "value": 32
+          },
+          {
+            "label": "Jun 2026",
+            "value": 34
+          },
+          {
+            "label": "Jul 2026",
+            "value": 34
+          },
+          {
+            "label": "Aug 2026",
+            "value": 30
+          },
+          {
+            "label": "Sep 2026",
+            "value": 44
+          },
+          {
+            "label": "Oct 2026",
+            "value": 29
+          },
+          {
+            "label": "Nov 2026",
+            "value": 18
+          }
+        ],
+        "total_rows": 13
+      },
+      "source": {
+        "tool_call_seq": 1
+      }
+    },
+    "clarification": null,
+    "candidates": [],
+    "reason_code": null,
+    "document_count": 395,
+    "provenance": {
+      "tools": [
+        {
+          "name": "sales_summary",
+          "params": {
+            "metric": "invoice_count",
+            "group_by": "month",
+            "customer_id": null,
+            "product_id": null,
+            "top_n": null,
+            "start_date": "2025-11-16",
+            "end_date": "2026-11-15"
+          }
+        }
+      ],
+      "data_source": "Posted sales invoices",
+      "currency": "SAR",
+      "timezone": "Asia/Riyadh",
+      "period": {
+        "start_date": "2025-11-16",
+        "end_date": "2026-11-15"
+      },
+      "scope": {
+        "company": "مؤسسة الأفق للمستلزمات المكتبية — Al-Ofoq Office Supplies (Synthetic)",
+        "branch": "Riyadh"
+      },
+      "data_as_of": "2026-11-15T20:59:59Z"
+    },
+    "timings_ms": {
+      "total": 8037,
+      "llm": 8016,
+      "tools": 15
+    }
+  },
+  "trace": {
+    "id": "26ffd60b-35a2-4c44-b276-43bd4fc8ee35",
+    "calls": [
+      {
+        "seq": 1,
+        "tool_name": "sales_summary",
+        "params_proposed": {
+          "top_n": null,
+          "metric": "invoice_count",
+          "period": {
+            "n": 365,
+            "relative": "last_n_days"
+          },
+          "group_by": "month",
+          "product_id": null,
+          "customer_id": null
+        },
+        "params_resolved": {
+          "top_n": null,
+          "metric": "invoice_count",
+          "end_date": "2026-11-15",
+          "group_by": "month",
+          "product_id": null,
+          "start_date": "2025-11-16",
+          "customer_id": null
+        },
+        "status": "ok",
+        "facts": {
+          "note": null,
+          "rows": [
+            {
+              "key": "2025-11",
+              "label": "2025-11",
+              "value": 21
+            },
+            {
+              "key": "2025-12",
+              "label": "2025-12",
+              "value": 26
+            },
+            {
+              "key": "2026-01",
+              "label": "2026-01",
+              "value": 27
+            },
+            {
+              "key": "2026-02",
+              "label": "2026-02",
+              "value": 37
+            },
+            {
+              "key": "2026-03",
+              "label": "2026-03",
+              "value": 33
+            },
+            {
+              "key": "2026-04",
+              "label": "2026-04",
+              "value": 30
+            },
+            {
+              "key": "2026-05",
+              "label": "2026-05",
+              "value": 32
+            },
+            {
+              "key": "2026-06",
+              "label": "2026-06",
+              "value": 34
+            },
+            {
+              "key": "2026-07",
+              "label": "2026-07",
+              "value": 34
+            },
+            {
+              "key": "2026-08",
+              "label": "2026-08",
+              "value": 30
+            },
+            {
+              "key": "2026-09",
+              "label": "2026-09",
+              "value": 44
+            },
+            {
+              "key": "2026-10",
+              "label": "2026-10",
+              "value": 29
+            },
+            {
+              "key": "2026-11",
+              "label": "2026-11",
+              "value": 18
+            }
+          ],
+          "tool": "sales_summary",
+          "unit": "count",
+          "scope": {
+            "branch": "Riyadh",
+            "company": "مؤسسة الأفق للمستلزمات المكتبية — Al-Ofoq Office Supplies (Synthetic)"
+          },
+          "shape": "series",
+          "period": {
+            "end_date": "2026-11-15",
+            "start_date": "2025-11-16"
+          },
+          "values": {
+            "total": 395
+          },
+          "currency": "SAR",
+          "previous": null,
+          "timezone": "Asia/Riyadh",
+          "row_count": 13,
+          "truncated": false,
+          "data_as_of": "2026-11-15T20:59:59Z",
+          "document_count": 395
+        },
+        "facts_sha256": "b7901b44b3bc6d49b8e8ed61b110271c964f9518d8d112d333082b1f952ebc95",
+        "row_count": 13,
+        "duration_ms": 15,
+        "error_message": ""
+      }
+    ],
+    "turn_index": 1,
+    "question": "Show the number of sales invoices in each month of 2025.",
+    "language": "en",
+    "outcome": "answered",
+    "intent": "distribution",
+    "derived": {
+      "1": {
+        "lowest": {
+          "label": "2026-11",
+          "value": 18
+        },
+        "average": "30.38",
+        "highest": {
+          "label": "2026-09",
+          "value": 44
+        }
+      }
+    },
+    "clarification": null,
+    "viz_spec": {
+      "x": {
+        "type": "temporal",
+        "field": "label",
+        "title": "Month"
+      },
+      "y": {
+        "type": "quantitative",
+        "unit": null,
+        "field": "value",
+        "title": "Sales invoices",
+        "format": "integer"
+      },
+      "kpis": [
+        {
+          "unit": null,
+          "label": "Sales invoices",
+          "value": "395",
+          "format": "integer"
+        }
+      ],
+      "mark": "line",
+      "table": {
+        "rows": [
+          {
+            "label": "Nov 2025",
+            "value": 21
+          },
+          {
+            "label": "Dec 2025",
+            "value": 26
+          },
+          {
+            "label": "Jan 2026",
+            "value": 27
+          },
+          {
+            "label": "Feb 2026",
+            "value": 37
+          },
+          {
+            "label": "Mar 2026",
+            "value": 33
+          },
+          {
+            "label": "Apr 2026",
+            "value": 30
+          },
+          {
+            "label": "May 2026",
+            "value": 32
+          },
+          {
+            "label": "Jun 2026",
+            "value": 34
+          },
+          {
+            "label": "Jul 2026",
+            "value": 34
+          },
+          {
+            "label": "Aug 2026",
+            "value": 30
+          },
+          {
+            "label": "Sep 2026",
+            "value": 44
+          },
+          {
+            "label": "Oct 2026",
+            "value": 29
+          },
+          {
+            "label": "Nov 2026",
+            "value": 18
+          }
+        ],
+        "columns": [
+          {
+            "field": "label",
+            "title": "Month"
+          },
+          {
+            "field": "value",
+            "title": "Sales invoices",
+            "format": "integer"
+          }
+        ],
+        "total_rows": 13
+      },
+      "title": "Sales invoices by Month from 16 November 2025 to 15 November 2026",
+      "intent": "trend",
+      "source": {
+        "tool_call_seq": 1
+      },
+      "version": "1",
+      "language": "en",
+      "direction": "ltr"
+    },
+    "answer_text": "There were 21 sales invoices in Nov 2025, 26 in Dec 2025, 27 in Jan 2026, 37 in Feb 2026, 33 in Mar 2026, 30 in Apr 2026, 32 in May 2026, 34 in Jun 2026, 34 in Jul 2026, 30 in Aug 2026, 44 in Sep 2026, 29 in Oct 2026, and 18 in Nov 2026. The total number of sales invoices is 395.",
+    "explanation_source": "llm",
+    "grounding_passed": true,
+    "ungrounded_numbers": null,
+    "error_code": "",
+    "llm_outputs": [
+      {
+        "kind": "plan",
+        "text": "{\n  \"action\": \"call_tools\",\n  \"intent\": \"distribution\",\n  \"tool_calls\": [\n    {\n      \"tool\": \"sales_summary\",\n      \"params\": {\n        \"period\": {\"relative\": \"last_n_days\", \"n\": 365},\n        \"metric\": \"invoice_count\",\n        \"group_by\": \"month\",\n        \"customer_id\": null,\n        \"product_id\": null,\n        \"top_n\": null\n      }\n    }\n  ],\n  \"final\": true,\n  \"clarification\": null,\n  \"reason_code\": null\n}"
+      },
+      {
+        "kind": "explanation",
+        "text": "There were 21 sales invoices in Nov 2025, 26 in Dec 2025, 27 in Jan 2026, 37 in Feb 2026, 33 in Mar 2026, 30 in Apr 2026, 32 in May 2026, 34 in Jun 2026, 34 in Jul 2026, 30 in Aug 2026, 44 in Sep 2026, 29 in Oct 2026, and 18 in Nov 2026. The total number of sales invoices is 395."
+      }
+    ],
+    "validation_errors": [],
+    "model_name": "qwen3:8b",
+    "model_digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
+    "llm_endpoint": "local",
+    "prompt_version": "plan-4/explain-1",
+    "agent_version": "34ed9ade4cc574a871ce8f92bef236aa67669503",
+    "timings": {
+      "llm": 8016,
+      "tools": 15,
+      "total": 8037,
+      "ollama": [
+        {
+          "kind": "plan",
+          "eval_count": 122,
+          "eval_duration": 3247161000,
+          "load_duration": 881049,
+          "prompt_eval_count": 2363,
+          "prompt_eval_duration": 47680000
+        },
+        {
+          "kind": "explanation",
+          "eval_count": 161,
+          "eval_duration": 4143957999,
+          "load_duration": 1188032,
+          "prompt_eval_count": 528,
+          "prompt_eval_duration": 277038000
+        }
+      ]
+    },
+    "created_at": "2026-12-29T13:50:44.749883Z",
+    "conversation": "4c90d135-48a9-4ed0-9fdd-3abfa82699ca",
+    "branch": "5fd901c8-33a3-4fce-91bf-b963d80dbef4"
+  },
+  "wall_ms": 8051,
+  "llm_ms": 8016,
+  "tool_ms": 15,
+  "waited_for_throttle_s": 0
+}

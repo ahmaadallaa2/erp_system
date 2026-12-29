@@ -1,0 +1,4288 @@
+{
+  "item": "wb-ar-07",
+  "column": "B3",
+  "user": "inv.dmm@mizan.wethaq.test",
+  "question": "البضاعة اللي موجودة دلوقتي في مخزن Dammam Main قيمتها كام؟",
+  "started_at": "2026-12-29T13:48:15+00:00",
+  "http_status": 200,
+  "reply": {
+    "turn_id": "f852617b-7ad6-4424-b1c2-3c7958709495",
+    "conversation_id": "bece3038-b518-4d3a-b6a2-10483d940f5c",
+    "question": "البضاعة اللي موجودة دلوقتي في مخزن Dammam Main قيمتها كام؟",
+    "outcome": "answered",
+    "language": "ar",
+    "answer": "الكمية الحالية 1,590، وقيمتها التقديرية 1,832,686.06 ريال.",
+    "explanation_source": "template",
+    "viz": {
+      "version": "1",
+      "intent": "table",
+      "mark": "table",
+      "language": "ar",
+      "direction": "rtl",
+      "title": "أرصدة المخزون",
+      "x": null,
+      "y": null,
+      "kpis": [
+        {
+          "label": "الكمية",
+          "value": "1590.00",
+          "format": "quantity",
+          "unit": null
+        },
+        {
+          "label": "القيمة التقديرية",
+          "value": "1832686.06",
+          "format": "currency",
+          "unit": "SAR"
+        },
+        {
+          "label": "أرصدة عند الحد أو تحته",
+          "value": "1",
+          "format": "integer",
+          "unit": null
+        }
+      ],
+      "table": {
+        "columns": [
+          {
+            "field": "code",
+            "title": "الكود"
+          },
+          {
+            "field": "label",
+            "title": "الصنف"
+          },
+          {
+            "field": "warehouse",
+            "title": "المخزن"
+          },
+          {
+            "field": "value",
+            "title": "الكمية",
+            "format": "quantity"
+          },
+          {
+            "field": "reorder_point",
+            "title": "حد إعادة الطلب",
+            "format": "quantity"
+          },
+          {
+            "field": "estimated_value",
+            "title": "القيمة التقديرية",
+            "format": "currency"
+          }
+        ],
+        "rows": [
+          {
+            "code": "PROD-000126",
+            "label": "Arctiva Blender 1000 W",
+            "warehouse": "Dammam Main",
+            "value": "11.00",
+            "reorder_point": "1.00",
+            "estimated_value": "4638.81"
+          },
+          {
+            "code": "PROD-000122",
+            "label": "Arctiva Blender 600 W",
+            "warehouse": "Dammam Main",
+            "value": "17.00",
+            "reorder_point": "1.00",
+            "estimated_value": "3110.83"
+          },
+          {
+            "code": "PROD-000056",
+            "label": "Arctiva Chest Freezer 200 L",
+            "warehouse": "Dammam Main",
+            "value": "7.00",
+            "reorder_point": "1.00",
+            "estimated_value": "9860.90"
+          },
+          {
+            "code": "PROD-000059",
+            "label": "Arctiva Chest Freezer 300 L",
+            "warehouse": "Dammam Main",
+            "value": "5.00",
+            "reorder_point": "1.00",
+            "estimated_value": "9287.35"
+          },
+          {
+            "code": "PROD-000077",
+            "label": "Arctiva Dryer 8 kg",
+            "warehouse": "Dammam Main",
+            "value": "8.00",
+            "reorder_point": "1.00",
+            "estimated_value": "21243.04"
+          },
+          {
+            "code": "PROD-000079",
+            "label": "Arctiva Dryer 9 kg",
+            "warehouse": "Dammam Main",
+            "value": "4.00",
+            "reorder_point": "1.00",
+            "estimated_value": "11685.92"
+          },
+          {
+            "code": "PROD-000045",
+            "label": "Arctiva Gas Cooker 4 Burner",
+            "warehouse": "Dammam Main",
+            "value": "8.00",
+            "reorder_point": "1.00",
+            "estimated_value": "8850.40"
+          },
+          {
+            "code": "PROD-000048",
+            "label": "Arctiva Gas Cooker 5 Burner",
+            "warehouse": "Dammam Main",
+            "value": "3.00",
+            "reorder_point": "1.00",
+            "estimated_value": "4054.89"
+          },
+          {
+            "code": "PROD-000111",
+            "label": "Arctiva Home Theater 5.1",
+            "warehouse": "Dammam Main",
+            "value": "9.00",
+            "reorder_point": "1.00",
+            "estimated_value": "18211.41"
+          },
+          {
+            "code": "PROD-000113",
+            "label": "Arctiva Kettle 1.0 L",
+            "warehouse": "Dammam Main",
+            "value": "48.00",
+            "reorder_point": "6.00",
+            "estimated_value": "3345.12"
+          },
+          {
+            "code": "PROD-000116",
+            "label": "Arctiva Kettle 1.7 L",
+            "warehouse": "Dammam Main",
+            "value": "19.00",
+            "reorder_point": "2.00",
+            "estimated_value": "1521.71"
+          },
+          {
+            "code": "PROD-000082",
+            "label": "Arctiva LED TV 32 inch",
+            "warehouse": "Dammam Main",
+            "value": "6.00",
+            "reorder_point": "1.00",
+            "estimated_value": "16246.20"
+          },
+          {
+            "code": "PROD-000085",
+            "label": "Arctiva LED TV 43 inch",
+            "warehouse": "Dammam Main",
+            "value": "6.00",
+            "reorder_point": "1.00",
+            "estimated_value": "18743.52"
+          },
+          {
+            "code": "PROD-000097",
+            "label": "Arctiva LED TV 43 inch Smart",
+            "warehouse": "Dammam Main",
+            "value": "5.00",
+            "reorder_point": "1.00",
+            "estimated_value": "18223.90"
+          },
+          {
+            "code": "PROD-000088",
+            "label": "Arctiva LED TV 50 inch",
+            "warehouse": "Dammam Main",
+            "value": "8.00",
+            "reorder_point": "1.00",
+            "estimated_value": "6917.12"
+          },
+          {
+            "code": "PROD-000091",
+            "label": "Arctiva LED TV 55 inch",
+            "warehouse": "Dammam Main",
+            "value": "8.00",
+            "reorder_point": "1.00",
+            "estimated_value": "7212.24"
+          },
+          {
+            "code": "PROD-000100",
+            "label": "Arctiva LED TV 55 inch Smart",
+            "warehouse": "Dammam Main",
+            "value": "6.00",
+            "reorder_point": "1.00",
+            "estimated_value": "27127.74"
+          },
+          {
+            "code": "PROD-000094",
+            "label": "Arctiva LED TV 65 inch",
+            "warehouse": "Dammam Main",
+            "value": "8.00",
+            "reorder_point": "1.00",
+            "estimated_value": "6784.08"
+          },
+          {
+            "code": "PROD-000103",
+            "label": "Arctiva LED TV 65 inch Smart",
+            "warehouse": "Dammam Main",
+            "value": "6.00",
+            "reorder_point": "1.00",
+            "estimated_value": "13478.28"
+          },
+          {
+            "code": "PROD-000026",
+            "label": "Arctiva Portable AC 12000 BTU",
+            "warehouse": "Dammam Main",
+            "value": "16.00",
+            "reorder_point": "1.00",
+            "estimated_value": "31793.92"
+          },
+          {
+            "code": "PROD-000033",
+            "label": "Arctiva Refrigerator 14 cu.ft",
+            "warehouse": "Dammam Main",
+            "value": "7.00",
+            "reorder_point": "1.00",
+            "estimated_value": "25861.50"
+          },
+          {
+            "code": "PROD-000037",
+            "label": "Arctiva Refrigerator 18 cu.ft",
+            "warehouse": "Dammam Main",
+            "value": "8.00",
+            "reorder_point": "1.00",
+            "estimated_value": "33435.04"
+          },
+          {
+            "code": "PROD-000041",
+            "label": "Arctiva Refrigerator 22 cu.ft",
+            "warehouse": "Dammam Main",
+            "value": "8.00",
+            "reorder_point": "1.00",
+            "estimated_value": "14974.80"
+          },
+          {
+            "code": "PROD-000107",
+            "label": "Arctiva Soundbar 2.1 ch",
+            "warehouse": "Dammam Main",
+            "value": "8.00",
+            "reorder_point": "1.00",
+            "estimated_value": "9054.32"
+          },
+          {
+            "code": "PROD-000109",
+            "label": "Arctiva Soundbar 5.1 ch",
+            "warehouse": "Dammam Main",
+            "value": "7.00",
+            "reorder_point": "1.00",
+            "estimated_value": "9261.49"
+          },
+          {
+            "code": "PROD-000132",
+            "label": "Arctiva Steam Iron 2200 W",
+            "warehouse": "Dammam Main",
+            "value": "21.00",
+            "reorder_point": "2.00",
+            "estimated_value": "3204.39"
+          },
+          {
+            "code": "PROD-000136",
+            "label": "Arctiva Steam Iron 2600 W",
+            "warehouse": "Dammam Main",
+            "value": "0.00",
+            "reorder_point": "1.00",
+            "estimated_value": "0.00"
+          },
+          {
+            "code": "PROD-000140",
+            "label": "Arctiva Vacuum Cleaner 1600 W",
+            "warehouse": "Dammam Main",
+            "value": "12.00",
+            "reorder_point": "2.00",
+            "estimated_value": "8828.88"
+          },
+          {
+            "code": "PROD-000144",
+            "label": "Arctiva Vacuum Cleaner 2000 W",
+            "warehouse": "Dammam Main",
+            "value": "16.00",
+            "reorder_point": "3.00",
+            "estimated_value": "11187.20"
+          },
+          {
+            "code": "PROD-000075",
+            "label": "Arctiva Washing Machine 12 kg Top Load",
+            "warehouse": "Dammam Main",
+            "value": "3.00",
+            "reorder_point": "1.00",
+            "estimated_value": "3206.19"
+          },
+          {
+            "code": "PROD-000073",
+            "label": "Arctiva Washing Machine 9 kg Top Load",
+            "warehouse": "Dammam Main",
+            "value": "13.00",
+            "reorder_point": "1.00",
+            "estimated_value": "15572.70"
+          },
+          {
+            "code": "PROD-000063",
+            "label": "Arctiva Water Dispenser Hot & Cold",
+            "warehouse": "Dammam Main",
+            "value": "20.00",
+            "reorder_point": "3.00",
+            "estimated_value": "11795.20"
+          },
+          {
+            "code": "PROD-000023",
+            "label": "Arctiva Window AC 18000 BTU",
+            "warehouse": "Dammam Main",
+            "value": "6.00",
+            "reorder_point": "1.00",
+            "estimated_value": "11937.48"
+          },
+          {
+            "code": "PROD-000025",
+            "label": "Arctiva Window AC 24000 BTU",
+            "warehouse": "Dammam Main",
+            "value": "13.00",
+            "reorder_point": "2.00",
+            "estimated_value": "21239.66"
+          },
+          {
+            "code": "PROD-000148",
+            "label": "Breezon Air Fryer 4 L",
+            "warehouse": "Dammam Main",
+            "value": "10.00",
+            "reorder_point": "1.00",
+            "estimated_value": "3358.70"
+          },
+          {
+            "code": "PROD-000152",
+            "label": "Breezon Air Fryer 6 L",
+            "warehouse": "Dammam Main",
+            "value": "11.00",
+            "reorder_point": "1.00",
+            "estimated_value": "7071.46"
+          },
+          {
+            "code": "PROD-000128",
+            "label": "Breezon Blender 1000 W",
+            "warehouse": "Dammam Main",
+            "value": "9.00",
+            "reorder_point": "1.00",
+            "estimated_value": "3899.25"
+          },
+          {
+            "code": "PROD-000124",
+            "label": "Breezon Blender 600 W",
+            "warehouse": "Dammam Main",
+            "value": "10.00",
+            "reorder_point": "1.00",
+            "estimated_value": "2352.60"
+          },
+          {
+            "code": "PROD-000112",
+            "label": "Breezon Home Theater 5.1",
+            "warehouse": "Dammam Main",
+            "value": "12.00",
+            "reorder_point": "1.00",
+            "estimated_value": "6145.92"
+          },
+          {
+            "code": "PROD-000081",
+            "label": "Breezon LED TV 32 inch",
+            "warehouse": "Dammam Main",
+            "value": "6.00",
+            "reorder_point": "1.00",
+            "estimated_value": "6951.24"
+          },
+          {
+            "code": "PROD-000084",
+            "label": "Breezon LED TV 43 inch",
+            "warehouse": "Dammam Main",
+            "value": "4.00",
+            "reorder_point": "1.00",
+            "estimated_value": "15875.20"
+          },
+          {
+            "code": "PROD-000096",
+            "label": "Breezon LED TV 43 inch Smart",
+            "warehouse": "Dammam Main",
+            "value": "6.00",
+            "reorder_point": "1.00",
+            "estimated_value": "9339.12"
+          },
+          {
+            "code": "PROD-000087",
+            "label": "Breezon LED TV 50 inch",
+            "warehouse": "Dammam Main",
+            "value": "6.00",
+            "reorder_point": "1.00",
+            "estimated_value": "18634.98"
+          },
+          {
+            "code": "PROD-000090",
+            "label": "Breezon LED TV 55 inch",
+            "warehouse": "Dammam Main",
+            "value": "10.00",
+            "reorder_point": "2.00",
+            "estimated_value": "10471.60"
+          },
+          {
+            "code": "PROD-000099",
+            "label": "Breezon LED TV 55 inch Smart",
+            "warehouse": "Dammam Main",
+            "value": "6.00",
+            "reorder_point": "1.00",
+            "estimated_value": "12256.20"
+          },
+          {
+            "code": "PROD-000093",
+            "label": "Breezon LED TV 65 inch",
+            "warehouse": "Dammam Main",
+            "value": "6.00",
+            "reorder_point": "1.00",
+            "estimated_value": "22791.78"
+          },
+          {
+            "code": "PROD-000102",
+            "label": "Breezon LED TV 65 inch Smart",
+            "warehouse": "Dammam Main",
+            "value": "3.00",
+            "reorder_point": "1.00",
+            "estimated_value": "10144.59"
+          },
+          {
+            "code": "PROD-000030",
+            "label": "Breezon Portable AC 12000 BTU",
+            "warehouse": "Dammam Main",
+            "value": "7.00",
+            "reorder_point": "1.00",
+            "estimated_value": "11524.24"
+          },
+          {
+            "code": "PROD-000031",
+            "label": "Breezon Refrigerator 14 cu.ft",
+            "warehouse": "Dammam Main",
+            "value": "6.00",
+            "reorder_point": "1.00",
+            "estimated_value": "18960.42"
+          },
+          {
+            "code": "PROD-000035",
+            "label": "Breezon Refrigerator 18 cu.ft",
+            "warehouse": "Dammam Main",
+            "value": "6.00",
+            "reorder_point": "1.00",
+            "estimated_value": "10337.34"
+          },
+          {
+            "code": "PROD-000039",
+            "label": "Breezon Refrigerator 22 cu.ft",
+            "warehouse": "Dammam Main",
+            "value": "9.00",
+            "reorder_point": "1.00",
+            "estimated_value": "31670.10"
+          },
+          {
+            "code": "PROD-000108",
+            "label": "Breezon Soundbar 2.1 ch",
+            "warehouse": "Dammam Main",
+            "value": "11.00",
+            "reorder_point": "1.00",
+            "estimated_value": "12522.51"
+          },
+          {
+            "code": "PROD-000110",
+            "label": "Breezon Soundbar 5.1 ch",
+            "warehouse": "Dammam Main",
+            "value": "10.00",
+            "reorder_point": "1.00",
+            "estimated_value": "7253.90"
+          },
+          {
+            "code": "PROD-000002",
+            "label": "Breezon Split AC 12000 BTU",
+            "warehouse": "Dammam Main",
+            "value": "6.00",
+            "reorder_point": "1.00",
+            "estimated_value": "15751.38"
+          },
+          {
+            "code": "PROD-000005",
+            "label": "Breezon Split AC 12000 BTU Inverter",
+            "warehouse": "Dammam Main",
+            "value": "6.00",
+            "reorder_point": "1.00",
+            "estimated_value": "20672.88"
+          },
+          {
+            "code": "PROD-000008",
+            "label": "Breezon Split AC 18000 BTU",
+            "warehouse": "Dammam Main",
+            "value": "6.00",
+            "reorder_point": "1.00",
+            "estimated_value": "13884.90"
+          },
+          {
+            "code": "PROD-000011",
+            "label": "Breezon Split AC 18000 BTU Inverter",
+            "warehouse": "Dammam Main",
+            "value": "6.00",
+            "reorder_point": "1.00",
+            "estimated_value": "13839.24"
+          },
+          {
+            "code": "PROD-000014",
+            "label": "Breezon Split AC 24000 BTU",
+            "warehouse": "Dammam Main",
+            "value": "6.00",
+            "reorder_point": "1.00",
+            "estimated_value": "9636.30"
+          },
+          {
+            "code": "PROD-000017",
+            "label": "Breezon Split AC 24000 BTU Inverter",
+            "warehouse": "Dammam Main",
+            "value": "3.00",
+            "reorder_point": "0.00",
+            "estimated_value": "6001.80"
+          },
+          {
+            "code": "PROD-000154",
+            "label": "Breezon Stand Fan 16 inch",
+            "warehouse": "Dammam Main",
+            "value": "17.00",
+            "reorder_point": "1.00",
+            "estimated_value": "3215.38"
+          },
+          {
+            "code": "PROD-000129",
+            "label": "Breezon Steam Iron 2200 W",
+            "warehouse": "Dammam Main",
+            "value": "23.00",
+            "reorder_point": "2.00",
+            "estimated_value": "4264.89"
+          },
+          {
+            "code": "PROD-000133",
+            "label": "Breezon Steam Iron 2600 W",
+            "warehouse": "Dammam Main",
+            "value": "10.00",
+            "reorder_point": "1.00",
+            "estimated_value": "2486.70"
+          },
+          {
+            "code": "PROD-000158",
+            "label": "Breezon Table Fan 12 inch",
+            "warehouse": "Dammam Main",
+            "value": "17.00",
+            "reorder_point": "2.00",
+            "estimated_value": "3186.31"
+          },
+          {
+            "code": "PROD-000137",
+            "label": "Breezon Vacuum Cleaner 1600 W",
+            "warehouse": "Dammam Main",
+            "value": "11.00",
+            "reorder_point": "1.00",
+            "estimated_value": "9472.43"
+          },
+          {
+            "code": "PROD-000141",
+            "label": "Breezon Vacuum Cleaner 2000 W",
+            "warehouse": "Dammam Main",
+            "value": "2.00",
+            "reorder_point": "1.00",
+            "estimated_value": "1566.04"
+          },
+          {
+            "code": "PROD-000071",
+            "label": "Breezon Washing Machine 10 kg Front Load",
+            "warehouse": "Dammam Main",
+            "value": "8.00",
+            "reorder_point": "1.00",
+            "estimated_value": "19978.24"
+          },
+          {
+            "code": "PROD-000065",
+            "label": "Breezon Washing Machine 7 kg Front Load",
+            "warehouse": "Dammam Main",
+            "value": "8.00",
+            "reorder_point": "1.00",
+            "estimated_value": "22746.32"
+          },
+          {
+            "code": "PROD-000068",
+            "label": "Breezon Washing Machine 8 kg Front Load",
+            "warehouse": "Dammam Main",
+            "value": "8.00",
+            "reorder_point": "1.00",
+            "estimated_value": "21836.48"
+          },
+          {
+            "code": "PROD-000146",
+            "label": "Kalvor Air Fryer 4 L",
+            "warehouse": "Dammam Main",
+            "value": "26.00",
+            "reorder_point": "4.00",
+            "estimated_value": "16879.20"
+          },
+          {
+            "code": "PROD-000150",
+            "label": "Kalvor Air Fryer 6 L",
+            "warehouse": "Dammam Main",
+            "value": "6.00",
+            "reorder_point": "2.00",
+            "estimated_value": "3538.74"
+          },
+          {
+            "code": "PROD-000044",
+            "label": "Kalvor Gas Cooker 4 Burner",
+            "warehouse": "Dammam Main",
+            "value": "13.00",
+            "reorder_point": "1.00",
+            "estimated_value": "11317.02"
+          },
+          {
+            "code": "PROD-000047",
+            "label": "Kalvor Gas Cooker 5 Burner",
+            "warehouse": "Dammam Main",
+            "value": "6.00",
+            "reorder_point": "1.00",
+            "estimated_value": "7793.70"
+          },
+          {
+            "code": "PROD-000051",
+            "label": "Kalvor Microwave 25 L",
+            "warehouse": "Dammam Main",
+            "value": "14.00",
+            "reorder_point": "3.00",
+            "estimated_value": "7455.84"
+          },
+          {
+            "code": "PROD-000054",
+            "label": "Kalvor Microwave 30 L",
+            "warehouse": "Dammam Main",
+            "value": "11.00",
+            "reorder_point": "1.00",
+            "estimated_value": "5660.27"
+          },
+          {
+            "code": "PROD-000027",
+            "label": "Kalvor Portable AC 12000 BTU",
+            "warehouse": "Dammam Main",
+            "value": "7.00",
+            "reorder_point": "1.00",
+            "estimated_value": "13711.32"
+          },
+          {
+            "code": "PROD-000034",
+            "label": "Kalvor Refrigerator 14 cu.ft",
+            "warehouse": "Dammam Main",
+            "value": "14.00",
+            "reorder_point": "2.00",
+            "estimated_value": "30704.38"
+          },
+          {
+            "code": "PROD-000038",
+            "label": "Kalvor Refrigerator 18 cu.ft",
+            "warehouse": "Dammam Main",
+            "value": "6.00",
+            "reorder_point": "1.00",
+            "estimated_value": "28691.58"
+          },
+          {
+            "code": "PROD-000042",
+            "label": "Kalvor Refrigerator 22 cu.ft",
+            "warehouse": "Dammam Main",
+            "value": "6.00",
+            "reorder_point": "1.00",
+            "estimated_value": "22776.00"
+          },
+          {
+            "code": "PROD-000003",
+            "label": "Kalvor Split AC 12000 BTU",
+            "warehouse": "Dammam Main",
+            "value": "8.00",
+            "reorder_point": "1.00",
+            "estimated_value": "14102.88"
+          },
+          {
+            "code": "PROD-000006",
+            "label": "Kalvor Split AC 12000 BTU Inverter",
+            "warehouse": "Dammam Main",
+            "value": "6.00",
+            "reorder_point": "1.00",
+            "estimated_value": "16877.52"
+          },
+          {
+            "code": "PROD-000009",
+            "label": "Kalvor Split AC 18000 BTU",
+            "warehouse": "Dammam Main",
+            "value": "15.00",
+            "reorder_point": "2.00",
+            "estimated_value": "33393.45"
+          },
+          {
+            "code": "PROD-000012",
+            "label": "Kalvor Split AC 18000 BTU Inverter",
+            "warehouse": "Dammam Main",
+            "value": "6.00",
+            "reorder_point": "1.00",
+            "estimated_value": "11873.22"
+          },
+          {
+            "code": "PROD-000015",
+            "label": "Kalvor Split AC 24000 BTU",
+            "warehouse": "Dammam Main",
+            "value": "5.00",
+            "reorder_point": "1.00",
+            "estimated_value": "16357.35"
+          },
+          {
+            "code": "PROD-000018",
+            "label": "Kalvor Split AC 24000 BTU Inverter",
+            "warehouse": "Dammam Main",
+            "value": "6.00",
+            "reorder_point": "1.00",
+            "estimated_value": "22435.08"
+          },
+          {
+            "code": "PROD-000156",
+            "label": "Kalvor Stand Fan 16 inch",
+            "warehouse": "Dammam Main",
+            "value": "19.00",
+            "reorder_point": "2.00",
+            "estimated_value": "3479.66"
+          },
+          {
+            "code": "PROD-000160",
+            "label": "Kalvor Table Fan 12 inch",
+            "warehouse": "Dammam Main",
+            "value": "24.00",
+            "reorder_point": "3.00",
+            "estimated_value": "5220.72"
+          },
+          {
+            "code": "PROD-000022",
+            "label": "Kalvor Window AC 18000 BTU",
+            "warehouse": "Dammam Main",
+            "value": "8.00",
+            "reorder_point": "1.00",
+            "estimated_value": "13493.60"
+          },
+          {
+            "code": "PROD-000024",
+            "label": "Kalvor Window AC 24000 BTU",
+            "warehouse": "Dammam Main",
+            "value": "10.00",
+            "reorder_point": "1.00",
+            "estimated_value": "15593.10"
+          },
+          {
+            "code": "PROD-000119",
+            "label": "Kettle K-200",
+            "warehouse": "Dammam Main",
+            "value": "16.00",
+            "reorder_point": "1.00",
+            "estimated_value": "1532.64"
+          },
+          {
+            "code": "PROD-000120",
+            "label": "Kettle K-2000",
+            "warehouse": "Dammam Main",
+            "value": "17.00",
+            "reorder_point": "1.00",
+            "estimated_value": "2678.18"
+          },
+          {
+            "code": "PROD-000105",
+            "label": "LED TV 55 inch",
+            "warehouse": "Dammam Main",
+            "value": "6.00",
+            "reorder_point": "1.00",
+            "estimated_value": "11185.14"
+          },
+          {
+            "code": "PROD-000106",
+            "label": "LED TV 55 inch Smart",
+            "warehouse": "Dammam Main",
+            "value": "8.00",
+            "reorder_point": "1.00",
+            "estimated_value": "17613.92"
+          },
+          {
+            "code": "PROD-000147",
+            "label": "Mirelta Air Fryer 4 L",
+            "warehouse": "Dammam Main",
+            "value": "10.00",
+            "reorder_point": "1.00",
+            "estimated_value": "3005.70"
+          },
+          {
+            "code": "PROD-000151",
+            "label": "Mirelta Air Fryer 6 L",
+            "warehouse": "Dammam Main",
+            "value": "9.00",
+            "reorder_point": "1.00",
+            "estimated_value": "4504.59"
+          },
+          {
+            "code": "PROD-000125",
+            "label": "Mirelta Blender 1000 W",
+            "warehouse": "Dammam Main",
+            "value": "33.00",
+            "reorder_point": "6.00",
+            "estimated_value": "6427.74"
+          },
+          {
+            "code": "PROD-000121",
+            "label": "Mirelta Blender 600 W",
+            "warehouse": "Dammam Main",
+            "value": "6.00",
+            "reorder_point": "1.00",
+            "estimated_value": "2338.98"
+          },
+          {
+            "code": "PROD-000055",
+            "label": "Mirelta Chest Freezer 200 L",
+            "warehouse": "Dammam Main",
+            "value": "4.00",
+            "reorder_point": "1.00",
+            "estimated_value": "5556.16"
+          },
+          {
+            "code": "PROD-000058",
+            "label": "Mirelta Chest Freezer 300 L",
+            "warehouse": "Dammam Main",
+            "value": "8.00",
+            "reorder_point": "1.00",
+            "estimated_value": "10231.84"
+          },
+          {
+            "code": "PROD-000115",
+            "label": "Mirelta Kettle 1.0 L",
+            "warehouse": "Dammam Main",
+            "value": "30.00",
+            "reorder_point": "3.00",
+            "estimated_value": "2970.60"
+          },
+          {
+            "code": "PROD-000118",
+            "label": "Mirelta Kettle 1.7 L",
+            "warehouse": "Dammam Main",
+            "value": "21.00",
+            "reorder_point": "2.00",
+            "estimated_value": "2883.30"
+          },
+          {
+            "code": "PROD-000083",
+            "label": "Mirelta LED TV 32 inch",
+            "warehouse": "Dammam Main",
+            "value": "6.00",
+            "reorder_point": "1.00",
+            "estimated_value": "12276.84"
+          },
+          {
+            "code": "PROD-000086",
+            "label": "Mirelta LED TV 43 inch",
+            "warehouse": "Dammam Main",
+            "value": "6.00",
+            "reorder_point": "1.00",
+            "estimated_value": "21275.76"
+          },
+          {
+            "code": "PROD-000098",
+            "label": "Mirelta LED TV 43 inch Smart",
+            "warehouse": "Dammam Main",
+            "value": "6.00",
+            "reorder_point": "1.00",
+            "estimated_value": "9741.54"
+          },
+          {
+            "code": "PROD-000089",
+            "label": "Mirelta LED TV 50 inch",
+            "warehouse": "Dammam Main",
+            "value": "6.00",
+            "reorder_point": "1.00",
+            "estimated_value": "23594.40"
+          },
+          {
+            "code": "PROD-000092",
+            "label": "Mirelta LED TV 55 inch",
+            "warehouse": "Dammam Main",
+            "value": "6.00",
+            "reorder_point": "1.00",
+            "estimated_value": "28481.22"
+          },
+          {
+            "code": "PROD-000101",
+            "label": "Mirelta LED TV 55 inch Smart",
+            "warehouse": "Dammam Main",
+            "value": "3.00",
+            "reorder_point": "1.00",
+            "estimated_value": "9179.73"
+          },
+          {
+            "code": "PROD-000095",
+            "label": "Mirelta LED TV 65 inch",
+            "warehouse": "Dammam Main",
+            "value": "5.00",
+            "reorder_point": "1.00",
+            "estimated_value": "11440.10"
+          },
+          {
+            "code": "PROD-000104",
+            "label": "Mirelta LED TV 65 inch Smart",
+            "warehouse": "Dammam Main",
+            "value": "6.00",
+            "reorder_point": "1.00",
+            "estimated_value": "20239.44"
+          },
+          {
+            "code": "PROD-000049",
+            "label": "Mirelta Microwave 25 L",
+            "warehouse": "Dammam Main",
+            "value": "14.00",
+            "reorder_point": "2.00",
+            "estimated_value": "5279.68"
+          },
+          {
+            "code": "PROD-000052",
+            "label": "Mirelta Microwave 30 L",
+            "warehouse": "Dammam Main",
+            "value": "12.00",
+            "reorder_point": "1.00",
+            "estimated_value": "7402.80"
+          },
+          {
+            "code": "PROD-000028",
+            "label": "Mirelta Portable AC 12000 BTU",
+            "warehouse": "Dammam Main",
+            "value": "6.00",
+            "reorder_point": "1.00",
+            "estimated_value": "9976.08"
+          },
+          {
+            "code": "PROD-000032",
+            "label": "Mirelta Refrigerator 14 cu.ft",
+            "warehouse": "Dammam Main",
+            "value": "5.00",
+            "reorder_point": "1.00",
+            "estimated_value": "13930.60"
+          },
+          {
+            "code": "PROD-000036",
+            "label": "Mirelta Refrigerator 18 cu.ft",
+            "warehouse": "Dammam Main",
+            "value": "6.00",
+            "reorder_point": "1.00",
+            "estimated_value": "22356.18"
+          },
+          {
+            "code": "PROD-000040",
+            "label": "Mirelta Refrigerator 22 cu.ft",
+            "warehouse": "Dammam Main",
+            "value": "6.00",
+            "reorder_point": "1.00",
+            "estimated_value": "10977.18"
+          },
+          {
+            "code": "PROD-000001",
+            "label": "Mirelta Split AC 12000 BTU",
+            "warehouse": "Dammam Main",
+            "value": "6.00",
+            "reorder_point": "1.00",
+            "estimated_value": "23141.04"
+          },
+          {
+            "code": "PROD-000004",
+            "label": "Mirelta Split AC 12000 BTU Inverter",
+            "warehouse": "Dammam Main",
+            "value": "6.00",
+            "reorder_point": "1.00",
+            "estimated_value": "23582.10"
+          },
+          {
+            "code": "PROD-000007",
+            "label": "Mirelta Split AC 18000 BTU",
+            "warehouse": "Dammam Main",
+            "value": "6.00",
+            "reorder_point": "1.00",
+            "estimated_value": "10270.50"
+          },
+          {
+            "code": "PROD-000010",
+            "label": "Mirelta Split AC 18000 BTU Inverter",
+            "warehouse": "Dammam Main",
+            "value": "6.00",
+            "reorder_point": "1.00",
+            "estimated_value": "23131.38"
+          },
+          {
+            "code": "PROD-000013",
+            "label": "Mirelta Split AC 24000 BTU",
+            "warehouse": "Dammam Main",
+            "value": "6.00",
+            "reorder_point": "1.00",
+            "estimated_value": "18249.48"
+          },
+          {
+            "code": "PROD-000016",
+            "label": "Mirelta Split AC 24000 BTU Inverter",
+            "warehouse": "Dammam Main",
+            "value": "6.00",
+            "reorder_point": "1.00",
+            "estimated_value": "11089.74"
+          },
+          {
+            "code": "PROD-000155",
+            "label": "Mirelta Stand Fan 16 inch",
+            "warehouse": "Dammam Main",
+            "value": "16.00",
+            "reorder_point": "1.00",
+            "estimated_value": "1536.48"
+          },
+          {
+            "code": "PROD-000130",
+            "label": "Mirelta Steam Iron 2200 W",
+            "warehouse": "Dammam Main",
+            "value": "19.00",
+            "reorder_point": "2.00",
+            "estimated_value": "2568.42"
+          },
+          {
+            "code": "PROD-000134",
+            "label": "Mirelta Steam Iron 2600 W",
+            "warehouse": "Dammam Main",
+            "value": "27.00",
+            "reorder_point": "3.00",
+            "estimated_value": "3969.00"
+          },
+          {
+            "code": "PROD-000159",
+            "label": "Mirelta Table Fan 12 inch",
+            "warehouse": "Dammam Main",
+            "value": "19.00",
+            "reorder_point": "2.00",
+            "estimated_value": "3656.17"
+          },
+          {
+            "code": "PROD-000139",
+            "label": "Mirelta Vacuum Cleaner 1600 W",
+            "warehouse": "Dammam Main",
+            "value": "7.00",
+            "reorder_point": "1.00",
+            "estimated_value": "3680.46"
+          },
+          {
+            "code": "PROD-000143",
+            "label": "Mirelta Vacuum Cleaner 2000 W",
+            "warehouse": "Dammam Main",
+            "value": "7.00",
+            "reorder_point": "1.00",
+            "estimated_value": "3038.07"
+          },
+          {
+            "code": "PROD-000072",
+            "label": "Mirelta Washing Machine 10 kg Front Load",
+            "warehouse": "Dammam Main",
+            "value": "6.00",
+            "reorder_point": "1.00",
+            "estimated_value": "10380.78"
+          },
+          {
+            "code": "PROD-000076",
+            "label": "Mirelta Washing Machine 12 kg Top Load",
+            "warehouse": "Dammam Main",
+            "value": "11.00",
+            "reorder_point": "1.00",
+            "estimated_value": "11492.25"
+          },
+          {
+            "code": "PROD-000066",
+            "label": "Mirelta Washing Machine 7 kg Front Load",
+            "warehouse": "Dammam Main",
+            "value": "6.00",
+            "reorder_point": "1.00",
+            "estimated_value": "19748.64"
+          },
+          {
+            "code": "PROD-000069",
+            "label": "Mirelta Washing Machine 8 kg Front Load",
+            "warehouse": "Dammam Main",
+            "value": "5.00",
+            "reorder_point": "1.00",
+            "estimated_value": "8903.60"
+          },
+          {
+            "code": "PROD-000074",
+            "label": "Mirelta Washing Machine 9 kg Top Load",
+            "warehouse": "Dammam Main",
+            "value": "7.00",
+            "reorder_point": "1.00",
+            "estimated_value": "13062.00"
+          },
+          {
+            "code": "PROD-000061",
+            "label": "Mirelta Water Dispenser Hot & Cold",
+            "warehouse": "Dammam Main",
+            "value": "8.00",
+            "reorder_point": "2.00",
+            "estimated_value": "5680.56"
+          },
+          {
+            "code": "PROD-000145",
+            "label": "Ostria Air Fryer 4 L",
+            "warehouse": "Dammam Main",
+            "value": "6.00",
+            "reorder_point": "1.00",
+            "estimated_value": "2423.88"
+          },
+          {
+            "code": "PROD-000149",
+            "label": "Ostria Air Fryer 6 L",
+            "warehouse": "Dammam Main",
+            "value": "6.00",
+            "reorder_point": "1.00",
+            "estimated_value": "2146.02"
+          },
+          {
+            "code": "PROD-000127",
+            "label": "Ostria Blender 1000 W",
+            "warehouse": "Dammam Main",
+            "value": "5.00",
+            "reorder_point": "1.00",
+            "estimated_value": "1774.95"
+          },
+          {
+            "code": "PROD-000123",
+            "label": "Ostria Blender 600 W",
+            "warehouse": "Dammam Main",
+            "value": "8.00",
+            "reorder_point": "2.00",
+            "estimated_value": "2072.16"
+          },
+          {
+            "code": "PROD-000057",
+            "label": "Ostria Chest Freezer 200 L",
+            "warehouse": "Dammam Main",
+            "value": "12.00",
+            "reorder_point": "2.00",
+            "estimated_value": "17526.36"
+          },
+          {
+            "code": "PROD-000060",
+            "label": "Ostria Chest Freezer 300 L",
+            "warehouse": "Dammam Main",
+            "value": "9.00",
+            "reorder_point": "1.00",
+            "estimated_value": "11309.31"
+          },
+          {
+            "code": "PROD-000078",
+            "label": "Ostria Dryer 8 kg",
+            "warehouse": "Dammam Main",
+            "value": "4.00",
+            "reorder_point": "1.00",
+            "estimated_value": "10733.16"
+          },
+          {
+            "code": "PROD-000080",
+            "label": "Ostria Dryer 9 kg",
+            "warehouse": "Dammam Main",
+            "value": "4.00",
+            "reorder_point": "1.00",
+            "estimated_value": "8304.84"
+          },
+          {
+            "code": "PROD-000043",
+            "label": "Ostria Gas Cooker 4 Burner",
+            "warehouse": "Dammam Main",
+            "value": "7.00",
+            "reorder_point": "1.00",
+            "estimated_value": "9446.15"
+          },
+          {
+            "code": "PROD-000046",
+            "label": "Ostria Gas Cooker 5 Burner",
+            "warehouse": "Dammam Main",
+            "value": "14.00",
+            "reorder_point": "2.00",
+            "estimated_value": "24534.16"
+          },
+          {
+            "code": "PROD-000114",
+            "label": "Ostria Kettle 1.0 L",
+            "warehouse": "Dammam Main",
+            "value": "21.00",
+            "reorder_point": "2.00",
+            "estimated_value": "1465.38"
+          },
+          {
+            "code": "PROD-000117",
+            "label": "Ostria Kettle 1.7 L",
+            "warehouse": "Dammam Main",
+            "value": "16.00",
+            "reorder_point": "1.00",
+            "estimated_value": "2573.44"
+          },
+          {
+            "code": "PROD-000050",
+            "label": "Ostria Microwave 25 L",
+            "warehouse": "Dammam Main",
+            "value": "10.00",
+            "reorder_point": "1.00",
+            "estimated_value": "5702.30"
+          },
+          {
+            "code": "PROD-000053",
+            "label": "Ostria Microwave 30 L",
+            "warehouse": "Dammam Main",
+            "value": "10.00",
+            "reorder_point": "1.00",
+            "estimated_value": "4652.20"
+          },
+          {
+            "code": "PROD-000029",
+            "label": "Ostria Portable AC 12000 BTU",
+            "warehouse": "Dammam Main",
+            "value": "8.00",
+            "reorder_point": "1.00",
+            "estimated_value": "13948.56"
+          },
+          {
+            "code": "PROD-000153",
+            "label": "Ostria Stand Fan 16 inch",
+            "warehouse": "Dammam Main",
+            "value": "37.00",
+            "reorder_point": "6.00",
+            "estimated_value": "5041.99"
+          },
+          {
+            "code": "PROD-000131",
+            "label": "Ostria Steam Iron 2200 W",
+            "warehouse": "Dammam Main",
+            "value": "38.00",
+            "reorder_point": "6.00",
+            "estimated_value": "7942.38"
+          },
+          {
+            "code": "PROD-000135",
+            "label": "Ostria Steam Iron 2600 W",
+            "warehouse": "Dammam Main",
+            "value": "17.00",
+            "reorder_point": "1.00",
+            "estimated_value": "3519.85"
+          },
+          {
+            "code": "PROD-000157",
+            "label": "Ostria Table Fan 12 inch",
+            "warehouse": "Dammam Main",
+            "value": "3.00",
+            "reorder_point": "0.00",
+            "estimated_value": "623.70"
+          },
+          {
+            "code": "PROD-000138",
+            "label": "Ostria Vacuum Cleaner 1600 W",
+            "warehouse": "Dammam Main",
+            "value": "16.00",
+            "reorder_point": "2.00",
+            "estimated_value": "13993.76"
+          },
+          {
+            "code": "PROD-000142",
+            "label": "Ostria Vacuum Cleaner 2000 W",
+            "warehouse": "Dammam Main",
+            "value": "10.00",
+            "reorder_point": "1.00",
+            "estimated_value": "5724.50"
+          },
+          {
+            "code": "PROD-000070",
+            "label": "Ostria Washing Machine 10 kg Front Load",
+            "warehouse": "Dammam Main",
+            "value": "6.00",
+            "reorder_point": "1.00",
+            "estimated_value": "7572.96"
+          },
+          {
+            "code": "PROD-000064",
+            "label": "Ostria Washing Machine 7 kg Front Load",
+            "warehouse": "Dammam Main",
+            "value": "6.00",
+            "reorder_point": "1.00",
+            "estimated_value": "11872.68"
+          },
+          {
+            "code": "PROD-000067",
+            "label": "Ostria Washing Machine 8 kg Front Load",
+            "warehouse": "Dammam Main",
+            "value": "3.00",
+            "reorder_point": "1.00",
+            "estimated_value": "5896.26"
+          },
+          {
+            "code": "PROD-000062",
+            "label": "Ostria Water Dispenser Hot & Cold",
+            "warehouse": "Dammam Main",
+            "value": "8.00",
+            "reorder_point": "1.00",
+            "estimated_value": "3465.12"
+          },
+          {
+            "code": "PROD-000019",
+            "label": "Split AC 18000 BTU",
+            "warehouse": "Dammam Main",
+            "value": "6.00",
+            "reorder_point": "1.00",
+            "estimated_value": "15074.46"
+          },
+          {
+            "code": "PROD-000020",
+            "label": "Split AC 18000 BTU Inverter",
+            "warehouse": "Dammam Main",
+            "value": "8.00",
+            "reorder_point": "1.00",
+            "estimated_value": "24844.16"
+          },
+          {
+            "code": "PROD-000021",
+            "label": "Split AC 24000 BTU",
+            "warehouse": "Dammam Main",
+            "value": "6.00",
+            "reorder_point": "1.00",
+            "estimated_value": "20889.06"
+          }
+        ],
+        "total_rows": 160
+      },
+      "source": {
+        "tool_call_seq": 1
+      }
+    },
+    "clarification": null,
+    "candidates": [],
+    "reason_code": null,
+    "document_count": null,
+    "provenance": {
+      "tools": [
+        {
+          "name": "warehouse_balances",
+          "params": {
+            "warehouse_id": {
+              "id": "c59727a1-2be8-4d9d-90e4-1663e50a8991",
+              "code": "WH-0005",
+              "name": "Dammam Main"
+            },
+            "product_id": null,
+            "low_stock": null
+          }
+        }
+      ],
+      "data_source": "أرصدة المخزون الحالية",
+      "currency": "SAR",
+      "timezone": "Asia/Riyadh",
+      "period": null,
+      "scope": {
+        "company": "شركة الميزان للتجارة — Al-Mizan Trading Co. (Synthetic)",
+        "branch": "Dammam"
+      },
+      "data_as_of": "2026-11-15T20:59:59Z"
+    },
+    "timings_ms": {
+      "total": 2187,
+      "llm": 2168,
+      "tools": 12
+    }
+  },
+  "trace": {
+    "id": "f852617b-7ad6-4424-b1c2-3c7958709495",
+    "calls": [
+      {
+        "seq": 1,
+        "tool_name": "warehouse_balances",
+        "params_proposed": {
+          "low_stock": null,
+          "product_id": null,
+          "warehouse_id": {
+            "name": "Dammam Main"
+          }
+        },
+        "params_resolved": {
+          "low_stock": null,
+          "product_id": null,
+          "warehouse_id": {
+            "id": "c59727a1-2be8-4d9d-90e4-1663e50a8991",
+            "code": "WH-0005",
+            "name": "Dammam Main"
+          }
+        },
+        "status": "ok",
+        "facts": {
+          "note": null,
+          "rows": [
+            {
+              "code": "PROD-000126",
+              "label": "Arctiva Blender 1000 W",
+              "value": "11.00",
+              "warehouse": "Dammam Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "4638.81"
+            },
+            {
+              "code": "PROD-000122",
+              "label": "Arctiva Blender 600 W",
+              "value": "17.00",
+              "warehouse": "Dammam Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "3110.83"
+            },
+            {
+              "code": "PROD-000056",
+              "label": "Arctiva Chest Freezer 200 L",
+              "value": "7.00",
+              "warehouse": "Dammam Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "9860.90"
+            },
+            {
+              "code": "PROD-000059",
+              "label": "Arctiva Chest Freezer 300 L",
+              "value": "5.00",
+              "warehouse": "Dammam Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "9287.35"
+            },
+            {
+              "code": "PROD-000077",
+              "label": "Arctiva Dryer 8 kg",
+              "value": "8.00",
+              "warehouse": "Dammam Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "21243.04"
+            },
+            {
+              "code": "PROD-000079",
+              "label": "Arctiva Dryer 9 kg",
+              "value": "4.00",
+              "warehouse": "Dammam Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "11685.92"
+            },
+            {
+              "code": "PROD-000045",
+              "label": "Arctiva Gas Cooker 4 Burner",
+              "value": "8.00",
+              "warehouse": "Dammam Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "8850.40"
+            },
+            {
+              "code": "PROD-000048",
+              "label": "Arctiva Gas Cooker 5 Burner",
+              "value": "3.00",
+              "warehouse": "Dammam Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "4054.89"
+            },
+            {
+              "code": "PROD-000111",
+              "label": "Arctiva Home Theater 5.1",
+              "value": "9.00",
+              "warehouse": "Dammam Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "18211.41"
+            },
+            {
+              "code": "PROD-000113",
+              "label": "Arctiva Kettle 1.0 L",
+              "value": "48.00",
+              "warehouse": "Dammam Main",
+              "is_low_stock": false,
+              "reorder_point": "6.00",
+              "estimated_value": "3345.12"
+            },
+            {
+              "code": "PROD-000116",
+              "label": "Arctiva Kettle 1.7 L",
+              "value": "19.00",
+              "warehouse": "Dammam Main",
+              "is_low_stock": false,
+              "reorder_point": "2.00",
+              "estimated_value": "1521.71"
+            },
+            {
+              "code": "PROD-000082",
+              "label": "Arctiva LED TV 32 inch",
+              "value": "6.00",
+              "warehouse": "Dammam Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "16246.20"
+            },
+            {
+              "code": "PROD-000085",
+              "label": "Arctiva LED TV 43 inch",
+              "value": "6.00",
+              "warehouse": "Dammam Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "18743.52"
+            },
+            {
+              "code": "PROD-000097",
+              "label": "Arctiva LED TV 43 inch Smart",
+              "value": "5.00",
+              "warehouse": "Dammam Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "18223.90"
+            },
+            {
+              "code": "PROD-000088",
+              "label": "Arctiva LED TV 50 inch",
+              "value": "8.00",
+              "warehouse": "Dammam Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "6917.12"
+            },
+            {
+              "code": "PROD-000091",
+              "label": "Arctiva LED TV 55 inch",
+              "value": "8.00",
+              "warehouse": "Dammam Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "7212.24"
+            },
+            {
+              "code": "PROD-000100",
+              "label": "Arctiva LED TV 55 inch Smart",
+              "value": "6.00",
+              "warehouse": "Dammam Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "27127.74"
+            },
+            {
+              "code": "PROD-000094",
+              "label": "Arctiva LED TV 65 inch",
+              "value": "8.00",
+              "warehouse": "Dammam Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "6784.08"
+            },
+            {
+              "code": "PROD-000103",
+              "label": "Arctiva LED TV 65 inch Smart",
+              "value": "6.00",
+              "warehouse": "Dammam Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "13478.28"
+            },
+            {
+              "code": "PROD-000026",
+              "label": "Arctiva Portable AC 12000 BTU",
+              "value": "16.00",
+              "warehouse": "Dammam Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "31793.92"
+            },
+            {
+              "code": "PROD-000033",
+              "label": "Arctiva Refrigerator 14 cu.ft",
+              "value": "7.00",
+              "warehouse": "Dammam Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "25861.50"
+            },
+            {
+              "code": "PROD-000037",
+              "label": "Arctiva Refrigerator 18 cu.ft",
+              "value": "8.00",
+              "warehouse": "Dammam Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "33435.04"
+            },
+            {
+              "code": "PROD-000041",
+              "label": "Arctiva Refrigerator 22 cu.ft",
+              "value": "8.00",
+              "warehouse": "Dammam Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "14974.80"
+            },
+            {
+              "code": "PROD-000107",
+              "label": "Arctiva Soundbar 2.1 ch",
+              "value": "8.00",
+              "warehouse": "Dammam Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "9054.32"
+            },
+            {
+              "code": "PROD-000109",
+              "label": "Arctiva Soundbar 5.1 ch",
+              "value": "7.00",
+              "warehouse": "Dammam Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "9261.49"
+            },
+            {
+              "code": "PROD-000132",
+              "label": "Arctiva Steam Iron 2200 W",
+              "value": "21.00",
+              "warehouse": "Dammam Main",
+              "is_low_stock": false,
+              "reorder_point": "2.00",
+              "estimated_value": "3204.39"
+            },
+            {
+              "code": "PROD-000136",
+              "label": "Arctiva Steam Iron 2600 W",
+              "value": "0.00",
+              "warehouse": "Dammam Main",
+              "is_low_stock": true,
+              "reorder_point": "1.00",
+              "estimated_value": "0.00"
+            },
+            {
+              "code": "PROD-000140",
+              "label": "Arctiva Vacuum Cleaner 1600 W",
+              "value": "12.00",
+              "warehouse": "Dammam Main",
+              "is_low_stock": false,
+              "reorder_point": "2.00",
+              "estimated_value": "8828.88"
+            },
+            {
+              "code": "PROD-000144",
+              "label": "Arctiva Vacuum Cleaner 2000 W",
+              "value": "16.00",
+              "warehouse": "Dammam Main",
+              "is_low_stock": false,
+              "reorder_point": "3.00",
+              "estimated_value": "11187.20"
+            },
+            {
+              "code": "PROD-000075",
+              "label": "Arctiva Washing Machine 12 kg Top Load",
+              "value": "3.00",
+              "warehouse": "Dammam Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "3206.19"
+            },
+            {
+              "code": "PROD-000073",
+              "label": "Arctiva Washing Machine 9 kg Top Load",
+              "value": "13.00",
+              "warehouse": "Dammam Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "15572.70"
+            },
+            {
+              "code": "PROD-000063",
+              "label": "Arctiva Water Dispenser Hot & Cold",
+              "value": "20.00",
+              "warehouse": "Dammam Main",
+              "is_low_stock": false,
+              "reorder_point": "3.00",
+              "estimated_value": "11795.20"
+            },
+            {
+              "code": "PROD-000023",
+              "label": "Arctiva Window AC 18000 BTU",
+              "value": "6.00",
+              "warehouse": "Dammam Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "11937.48"
+            },
+            {
+              "code": "PROD-000025",
+              "label": "Arctiva Window AC 24000 BTU",
+              "value": "13.00",
+              "warehouse": "Dammam Main",
+              "is_low_stock": false,
+              "reorder_point": "2.00",
+              "estimated_value": "21239.66"
+            },
+            {
+              "code": "PROD-000148",
+              "label": "Breezon Air Fryer 4 L",
+              "value": "10.00",
+              "warehouse": "Dammam Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "3358.70"
+            },
+            {
+              "code": "PROD-000152",
+              "label": "Breezon Air Fryer 6 L",
+              "value": "11.00",
+              "warehouse": "Dammam Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "7071.46"
+            },
+            {
+              "code": "PROD-000128",
+              "label": "Breezon Blender 1000 W",
+              "value": "9.00",
+              "warehouse": "Dammam Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "3899.25"
+            },
+            {
+              "code": "PROD-000124",
+              "label": "Breezon Blender 600 W",
+              "value": "10.00",
+              "warehouse": "Dammam Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "2352.60"
+            },
+            {
+              "code": "PROD-000112",
+              "label": "Breezon Home Theater 5.1",
+              "value": "12.00",
+              "warehouse": "Dammam Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "6145.92"
+            },
+            {
+              "code": "PROD-000081",
+              "label": "Breezon LED TV 32 inch",
+              "value": "6.00",
+              "warehouse": "Dammam Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "6951.24"
+            },
+            {
+              "code": "PROD-000084",
+              "label": "Breezon LED TV 43 inch",
+              "value": "4.00",
+              "warehouse": "Dammam Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "15875.20"
+            },
+            {
+              "code": "PROD-000096",
+              "label": "Breezon LED TV 43 inch Smart",
+              "value": "6.00",
+              "warehouse": "Dammam Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "9339.12"
+            },
+            {
+              "code": "PROD-000087",
+              "label": "Breezon LED TV 50 inch",
+              "value": "6.00",
+              "warehouse": "Dammam Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "18634.98"
+            },
+            {
+              "code": "PROD-000090",
+              "label": "Breezon LED TV 55 inch",
+              "value": "10.00",
+              "warehouse": "Dammam Main",
+              "is_low_stock": false,
+              "reorder_point": "2.00",
+              "estimated_value": "10471.60"
+            },
+            {
+              "code": "PROD-000099",
+              "label": "Breezon LED TV 55 inch Smart",
+              "value": "6.00",
+              "warehouse": "Dammam Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "12256.20"
+            },
+            {
+              "code": "PROD-000093",
+              "label": "Breezon LED TV 65 inch",
+              "value": "6.00",
+              "warehouse": "Dammam Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "22791.78"
+            },
+            {
+              "code": "PROD-000102",
+              "label": "Breezon LED TV 65 inch Smart",
+              "value": "3.00",
+              "warehouse": "Dammam Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "10144.59"
+            },
+            {
+              "code": "PROD-000030",
+              "label": "Breezon Portable AC 12000 BTU",
+              "value": "7.00",
+              "warehouse": "Dammam Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "11524.24"
+            },
+            {
+              "code": "PROD-000031",
+              "label": "Breezon Refrigerator 14 cu.ft",
+              "value": "6.00",
+              "warehouse": "Dammam Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "18960.42"
+            },
+            {
+              "code": "PROD-000035",
+              "label": "Breezon Refrigerator 18 cu.ft",
+              "value": "6.00",
+              "warehouse": "Dammam Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "10337.34"
+            },
+            {
+              "code": "PROD-000039",
+              "label": "Breezon Refrigerator 22 cu.ft",
+              "value": "9.00",
+              "warehouse": "Dammam Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "31670.10"
+            },
+            {
+              "code": "PROD-000108",
+              "label": "Breezon Soundbar 2.1 ch",
+              "value": "11.00",
+              "warehouse": "Dammam Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "12522.51"
+            },
+            {
+              "code": "PROD-000110",
+              "label": "Breezon Soundbar 5.1 ch",
+              "value": "10.00",
+              "warehouse": "Dammam Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "7253.90"
+            },
+            {
+              "code": "PROD-000002",
+              "label": "Breezon Split AC 12000 BTU",
+              "value": "6.00",
+              "warehouse": "Dammam Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "15751.38"
+            },
+            {
+              "code": "PROD-000005",
+              "label": "Breezon Split AC 12000 BTU Inverter",
+              "value": "6.00",
+              "warehouse": "Dammam Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "20672.88"
+            },
+            {
+              "code": "PROD-000008",
+              "label": "Breezon Split AC 18000 BTU",
+              "value": "6.00",
+              "warehouse": "Dammam Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "13884.90"
+            },
+            {
+              "code": "PROD-000011",
+              "label": "Breezon Split AC 18000 BTU Inverter",
+              "value": "6.00",
+              "warehouse": "Dammam Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "13839.24"
+            },
+            {
+              "code": "PROD-000014",
+              "label": "Breezon Split AC 24000 BTU",
+              "value": "6.00",
+              "warehouse": "Dammam Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "9636.30"
+            },
+            {
+              "code": "PROD-000017",
+              "label": "Breezon Split AC 24000 BTU Inverter",
+              "value": "3.00",
+              "warehouse": "Dammam Main",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "6001.80"
+            },
+            {
+              "code": "PROD-000154",
+              "label": "Breezon Stand Fan 16 inch",
+              "value": "17.00",
+              "warehouse": "Dammam Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "3215.38"
+            },
+            {
+              "code": "PROD-000129",
+              "label": "Breezon Steam Iron 2200 W",
+              "value": "23.00",
+              "warehouse": "Dammam Main",
+              "is_low_stock": false,
+              "reorder_point": "2.00",
+              "estimated_value": "4264.89"
+            },
+            {
+              "code": "PROD-000133",
+              "label": "Breezon Steam Iron 2600 W",
+              "value": "10.00",
+              "warehouse": "Dammam Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "2486.70"
+            },
+            {
+              "code": "PROD-000158",
+              "label": "Breezon Table Fan 12 inch",
+              "value": "17.00",
+              "warehouse": "Dammam Main",
+              "is_low_stock": false,
+              "reorder_point": "2.00",
+              "estimated_value": "3186.31"
+            },
+            {
+              "code": "PROD-000137",
+              "label": "Breezon Vacuum Cleaner 1600 W",
+              "value": "11.00",
+              "warehouse": "Dammam Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "9472.43"
+            },
+            {
+              "code": "PROD-000141",
+              "label": "Breezon Vacuum Cleaner 2000 W",
+              "value": "2.00",
+              "warehouse": "Dammam Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "1566.04"
+            },
+            {
+              "code": "PROD-000071",
+              "label": "Breezon Washing Machine 10 kg Front Load",
+              "value": "8.00",
+              "warehouse": "Dammam Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "19978.24"
+            },
+            {
+              "code": "PROD-000065",
+              "label": "Breezon Washing Machine 7 kg Front Load",
+              "value": "8.00",
+              "warehouse": "Dammam Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "22746.32"
+            },
+            {
+              "code": "PROD-000068",
+              "label": "Breezon Washing Machine 8 kg Front Load",
+              "value": "8.00",
+              "warehouse": "Dammam Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "21836.48"
+            },
+            {
+              "code": "PROD-000146",
+              "label": "Kalvor Air Fryer 4 L",
+              "value": "26.00",
+              "warehouse": "Dammam Main",
+              "is_low_stock": false,
+              "reorder_point": "4.00",
+              "estimated_value": "16879.20"
+            },
+            {
+              "code": "PROD-000150",
+              "label": "Kalvor Air Fryer 6 L",
+              "value": "6.00",
+              "warehouse": "Dammam Main",
+              "is_low_stock": false,
+              "reorder_point": "2.00",
+              "estimated_value": "3538.74"
+            },
+            {
+              "code": "PROD-000044",
+              "label": "Kalvor Gas Cooker 4 Burner",
+              "value": "13.00",
+              "warehouse": "Dammam Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "11317.02"
+            },
+            {
+              "code": "PROD-000047",
+              "label": "Kalvor Gas Cooker 5 Burner",
+              "value": "6.00",
+              "warehouse": "Dammam Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "7793.70"
+            },
+            {
+              "code": "PROD-000051",
+              "label": "Kalvor Microwave 25 L",
+              "value": "14.00",
+              "warehouse": "Dammam Main",
+              "is_low_stock": false,
+              "reorder_point": "3.00",
+              "estimated_value": "7455.84"
+            },
+            {
+              "code": "PROD-000054",
+              "label": "Kalvor Microwave 30 L",
+              "value": "11.00",
+              "warehouse": "Dammam Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "5660.27"
+            },
+            {
+              "code": "PROD-000027",
+              "label": "Kalvor Portable AC 12000 BTU",
+              "value": "7.00",
+              "warehouse": "Dammam Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "13711.32"
+            },
+            {
+              "code": "PROD-000034",
+              "label": "Kalvor Refrigerator 14 cu.ft",
+              "value": "14.00",
+              "warehouse": "Dammam Main",
+              "is_low_stock": false,
+              "reorder_point": "2.00",
+              "estimated_value": "30704.38"
+            },
+            {
+              "code": "PROD-000038",
+              "label": "Kalvor Refrigerator 18 cu.ft",
+              "value": "6.00",
+              "warehouse": "Dammam Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "28691.58"
+            },
+            {
+              "code": "PROD-000042",
+              "label": "Kalvor Refrigerator 22 cu.ft",
+              "value": "6.00",
+              "warehouse": "Dammam Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "22776.00"
+            },
+            {
+              "code": "PROD-000003",
+              "label": "Kalvor Split AC 12000 BTU",
+              "value": "8.00",
+              "warehouse": "Dammam Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "14102.88"
+            },
+            {
+              "code": "PROD-000006",
+              "label": "Kalvor Split AC 12000 BTU Inverter",
+              "value": "6.00",
+              "warehouse": "Dammam Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "16877.52"
+            },
+            {
+              "code": "PROD-000009",
+              "label": "Kalvor Split AC 18000 BTU",
+              "value": "15.00",
+              "warehouse": "Dammam Main",
+              "is_low_stock": false,
+              "reorder_point": "2.00",
+              "estimated_value": "33393.45"
+            },
+            {
+              "code": "PROD-000012",
+              "label": "Kalvor Split AC 18000 BTU Inverter",
+              "value": "6.00",
+              "warehouse": "Dammam Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "11873.22"
+            },
+            {
+              "code": "PROD-000015",
+              "label": "Kalvor Split AC 24000 BTU",
+              "value": "5.00",
+              "warehouse": "Dammam Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "16357.35"
+            },
+            {
+              "code": "PROD-000018",
+              "label": "Kalvor Split AC 24000 BTU Inverter",
+              "value": "6.00",
+              "warehouse": "Dammam Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "22435.08"
+            },
+            {
+              "code": "PROD-000156",
+              "label": "Kalvor Stand Fan 16 inch",
+              "value": "19.00",
+              "warehouse": "Dammam Main",
+              "is_low_stock": false,
+              "reorder_point": "2.00",
+              "estimated_value": "3479.66"
+            },
+            {
+              "code": "PROD-000160",
+              "label": "Kalvor Table Fan 12 inch",
+              "value": "24.00",
+              "warehouse": "Dammam Main",
+              "is_low_stock": false,
+              "reorder_point": "3.00",
+              "estimated_value": "5220.72"
+            },
+            {
+              "code": "PROD-000022",
+              "label": "Kalvor Window AC 18000 BTU",
+              "value": "8.00",
+              "warehouse": "Dammam Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "13493.60"
+            },
+            {
+              "code": "PROD-000024",
+              "label": "Kalvor Window AC 24000 BTU",
+              "value": "10.00",
+              "warehouse": "Dammam Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "15593.10"
+            },
+            {
+              "code": "PROD-000119",
+              "label": "Kettle K-200",
+              "value": "16.00",
+              "warehouse": "Dammam Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "1532.64"
+            },
+            {
+              "code": "PROD-000120",
+              "label": "Kettle K-2000",
+              "value": "17.00",
+              "warehouse": "Dammam Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "2678.18"
+            },
+            {
+              "code": "PROD-000105",
+              "label": "LED TV 55 inch",
+              "value": "6.00",
+              "warehouse": "Dammam Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "11185.14"
+            },
+            {
+              "code": "PROD-000106",
+              "label": "LED TV 55 inch Smart",
+              "value": "8.00",
+              "warehouse": "Dammam Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "17613.92"
+            },
+            {
+              "code": "PROD-000147",
+              "label": "Mirelta Air Fryer 4 L",
+              "value": "10.00",
+              "warehouse": "Dammam Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "3005.70"
+            },
+            {
+              "code": "PROD-000151",
+              "label": "Mirelta Air Fryer 6 L",
+              "value": "9.00",
+              "warehouse": "Dammam Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "4504.59"
+            },
+            {
+              "code": "PROD-000125",
+              "label": "Mirelta Blender 1000 W",
+              "value": "33.00",
+              "warehouse": "Dammam Main",
+              "is_low_stock": false,
+              "reorder_point": "6.00",
+              "estimated_value": "6427.74"
+            },
+            {
+              "code": "PROD-000121",
+              "label": "Mirelta Blender 600 W",
+              "value": "6.00",
+              "warehouse": "Dammam Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "2338.98"
+            },
+            {
+              "code": "PROD-000055",
+              "label": "Mirelta Chest Freezer 200 L",
+              "value": "4.00",
+              "warehouse": "Dammam Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "5556.16"
+            },
+            {
+              "code": "PROD-000058",
+              "label": "Mirelta Chest Freezer 300 L",
+              "value": "8.00",
+              "warehouse": "Dammam Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "10231.84"
+            },
+            {
+              "code": "PROD-000115",
+              "label": "Mirelta Kettle 1.0 L",
+              "value": "30.00",
+              "warehouse": "Dammam Main",
+              "is_low_stock": false,
+              "reorder_point": "3.00",
+              "estimated_value": "2970.60"
+            },
+            {
+              "code": "PROD-000118",
+              "label": "Mirelta Kettle 1.7 L",
+              "value": "21.00",
+              "warehouse": "Dammam Main",
+              "is_low_stock": false,
+              "reorder_point": "2.00",
+              "estimated_value": "2883.30"
+            },
+            {
+              "code": "PROD-000083",
+              "label": "Mirelta LED TV 32 inch",
+              "value": "6.00",
+              "warehouse": "Dammam Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "12276.84"
+            },
+            {
+              "code": "PROD-000086",
+              "label": "Mirelta LED TV 43 inch",
+              "value": "6.00",
+              "warehouse": "Dammam Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "21275.76"
+            },
+            {
+              "code": "PROD-000098",
+              "label": "Mirelta LED TV 43 inch Smart",
+              "value": "6.00",
+              "warehouse": "Dammam Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "9741.54"
+            },
+            {
+              "code": "PROD-000089",
+              "label": "Mirelta LED TV 50 inch",
+              "value": "6.00",
+              "warehouse": "Dammam Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "23594.40"
+            },
+            {
+              "code": "PROD-000092",
+              "label": "Mirelta LED TV 55 inch",
+              "value": "6.00",
+              "warehouse": "Dammam Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "28481.22"
+            },
+            {
+              "code": "PROD-000101",
+              "label": "Mirelta LED TV 55 inch Smart",
+              "value": "3.00",
+              "warehouse": "Dammam Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "9179.73"
+            },
+            {
+              "code": "PROD-000095",
+              "label": "Mirelta LED TV 65 inch",
+              "value": "5.00",
+              "warehouse": "Dammam Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "11440.10"
+            },
+            {
+              "code": "PROD-000104",
+              "label": "Mirelta LED TV 65 inch Smart",
+              "value": "6.00",
+              "warehouse": "Dammam Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "20239.44"
+            },
+            {
+              "code": "PROD-000049",
+              "label": "Mirelta Microwave 25 L",
+              "value": "14.00",
+              "warehouse": "Dammam Main",
+              "is_low_stock": false,
+              "reorder_point": "2.00",
+              "estimated_value": "5279.68"
+            },
+            {
+              "code": "PROD-000052",
+              "label": "Mirelta Microwave 30 L",
+              "value": "12.00",
+              "warehouse": "Dammam Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "7402.80"
+            },
+            {
+              "code": "PROD-000028",
+              "label": "Mirelta Portable AC 12000 BTU",
+              "value": "6.00",
+              "warehouse": "Dammam Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "9976.08"
+            },
+            {
+              "code": "PROD-000032",
+              "label": "Mirelta Refrigerator 14 cu.ft",
+              "value": "5.00",
+              "warehouse": "Dammam Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "13930.60"
+            },
+            {
+              "code": "PROD-000036",
+              "label": "Mirelta Refrigerator 18 cu.ft",
+              "value": "6.00",
+              "warehouse": "Dammam Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "22356.18"
+            },
+            {
+              "code": "PROD-000040",
+              "label": "Mirelta Refrigerator 22 cu.ft",
+              "value": "6.00",
+              "warehouse": "Dammam Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "10977.18"
+            },
+            {
+              "code": "PROD-000001",
+              "label": "Mirelta Split AC 12000 BTU",
+              "value": "6.00",
+              "warehouse": "Dammam Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "23141.04"
+            },
+            {
+              "code": "PROD-000004",
+              "label": "Mirelta Split AC 12000 BTU Inverter",
+              "value": "6.00",
+              "warehouse": "Dammam Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "23582.10"
+            },
+            {
+              "code": "PROD-000007",
+              "label": "Mirelta Split AC 18000 BTU",
+              "value": "6.00",
+              "warehouse": "Dammam Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "10270.50"
+            },
+            {
+              "code": "PROD-000010",
+              "label": "Mirelta Split AC 18000 BTU Inverter",
+              "value": "6.00",
+              "warehouse": "Dammam Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "23131.38"
+            },
+            {
+              "code": "PROD-000013",
+              "label": "Mirelta Split AC 24000 BTU",
+              "value": "6.00",
+              "warehouse": "Dammam Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "18249.48"
+            },
+            {
+              "code": "PROD-000016",
+              "label": "Mirelta Split AC 24000 BTU Inverter",
+              "value": "6.00",
+              "warehouse": "Dammam Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "11089.74"
+            },
+            {
+              "code": "PROD-000155",
+              "label": "Mirelta Stand Fan 16 inch",
+              "value": "16.00",
+              "warehouse": "Dammam Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "1536.48"
+            },
+            {
+              "code": "PROD-000130",
+              "label": "Mirelta Steam Iron 2200 W",
+              "value": "19.00",
+              "warehouse": "Dammam Main",
+              "is_low_stock": false,
+              "reorder_point": "2.00",
+              "estimated_value": "2568.42"
+            },
+            {
+              "code": "PROD-000134",
+              "label": "Mirelta Steam Iron 2600 W",
+              "value": "27.00",
+              "warehouse": "Dammam Main",
+              "is_low_stock": false,
+              "reorder_point": "3.00",
+              "estimated_value": "3969.00"
+            },
+            {
+              "code": "PROD-000159",
+              "label": "Mirelta Table Fan 12 inch",
+              "value": "19.00",
+              "warehouse": "Dammam Main",
+              "is_low_stock": false,
+              "reorder_point": "2.00",
+              "estimated_value": "3656.17"
+            },
+            {
+              "code": "PROD-000139",
+              "label": "Mirelta Vacuum Cleaner 1600 W",
+              "value": "7.00",
+              "warehouse": "Dammam Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "3680.46"
+            },
+            {
+              "code": "PROD-000143",
+              "label": "Mirelta Vacuum Cleaner 2000 W",
+              "value": "7.00",
+              "warehouse": "Dammam Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "3038.07"
+            },
+            {
+              "code": "PROD-000072",
+              "label": "Mirelta Washing Machine 10 kg Front Load",
+              "value": "6.00",
+              "warehouse": "Dammam Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "10380.78"
+            },
+            {
+              "code": "PROD-000076",
+              "label": "Mirelta Washing Machine 12 kg Top Load",
+              "value": "11.00",
+              "warehouse": "Dammam Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "11492.25"
+            },
+            {
+              "code": "PROD-000066",
+              "label": "Mirelta Washing Machine 7 kg Front Load",
+              "value": "6.00",
+              "warehouse": "Dammam Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "19748.64"
+            },
+            {
+              "code": "PROD-000069",
+              "label": "Mirelta Washing Machine 8 kg Front Load",
+              "value": "5.00",
+              "warehouse": "Dammam Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "8903.60"
+            },
+            {
+              "code": "PROD-000074",
+              "label": "Mirelta Washing Machine 9 kg Top Load",
+              "value": "7.00",
+              "warehouse": "Dammam Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "13062.00"
+            },
+            {
+              "code": "PROD-000061",
+              "label": "Mirelta Water Dispenser Hot & Cold",
+              "value": "8.00",
+              "warehouse": "Dammam Main",
+              "is_low_stock": false,
+              "reorder_point": "2.00",
+              "estimated_value": "5680.56"
+            },
+            {
+              "code": "PROD-000145",
+              "label": "Ostria Air Fryer 4 L",
+              "value": "6.00",
+              "warehouse": "Dammam Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "2423.88"
+            },
+            {
+              "code": "PROD-000149",
+              "label": "Ostria Air Fryer 6 L",
+              "value": "6.00",
+              "warehouse": "Dammam Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "2146.02"
+            },
+            {
+              "code": "PROD-000127",
+              "label": "Ostria Blender 1000 W",
+              "value": "5.00",
+              "warehouse": "Dammam Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "1774.95"
+            },
+            {
+              "code": "PROD-000123",
+              "label": "Ostria Blender 600 W",
+              "value": "8.00",
+              "warehouse": "Dammam Main",
+              "is_low_stock": false,
+              "reorder_point": "2.00",
+              "estimated_value": "2072.16"
+            },
+            {
+              "code": "PROD-000057",
+              "label": "Ostria Chest Freezer 200 L",
+              "value": "12.00",
+              "warehouse": "Dammam Main",
+              "is_low_stock": false,
+              "reorder_point": "2.00",
+              "estimated_value": "17526.36"
+            },
+            {
+              "code": "PROD-000060",
+              "label": "Ostria Chest Freezer 300 L",
+              "value": "9.00",
+              "warehouse": "Dammam Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "11309.31"
+            },
+            {
+              "code": "PROD-000078",
+              "label": "Ostria Dryer 8 kg",
+              "value": "4.00",
+              "warehouse": "Dammam Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "10733.16"
+            },
+            {
+              "code": "PROD-000080",
+              "label": "Ostria Dryer 9 kg",
+              "value": "4.00",
+              "warehouse": "Dammam Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "8304.84"
+            },
+            {
+              "code": "PROD-000043",
+              "label": "Ostria Gas Cooker 4 Burner",
+              "value": "7.00",
+              "warehouse": "Dammam Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "9446.15"
+            },
+            {
+              "code": "PROD-000046",
+              "label": "Ostria Gas Cooker 5 Burner",
+              "value": "14.00",
+              "warehouse": "Dammam Main",
+              "is_low_stock": false,
+              "reorder_point": "2.00",
+              "estimated_value": "24534.16"
+            },
+            {
+              "code": "PROD-000114",
+              "label": "Ostria Kettle 1.0 L",
+              "value": "21.00",
+              "warehouse": "Dammam Main",
+              "is_low_stock": false,
+              "reorder_point": "2.00",
+              "estimated_value": "1465.38"
+            },
+            {
+              "code": "PROD-000117",
+              "label": "Ostria Kettle 1.7 L",
+              "value": "16.00",
+              "warehouse": "Dammam Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "2573.44"
+            },
+            {
+              "code": "PROD-000050",
+              "label": "Ostria Microwave 25 L",
+              "value": "10.00",
+              "warehouse": "Dammam Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "5702.30"
+            },
+            {
+              "code": "PROD-000053",
+              "label": "Ostria Microwave 30 L",
+              "value": "10.00",
+              "warehouse": "Dammam Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "4652.20"
+            },
+            {
+              "code": "PROD-000029",
+              "label": "Ostria Portable AC 12000 BTU",
+              "value": "8.00",
+              "warehouse": "Dammam Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "13948.56"
+            },
+            {
+              "code": "PROD-000153",
+              "label": "Ostria Stand Fan 16 inch",
+              "value": "37.00",
+              "warehouse": "Dammam Main",
+              "is_low_stock": false,
+              "reorder_point": "6.00",
+              "estimated_value": "5041.99"
+            },
+            {
+              "code": "PROD-000131",
+              "label": "Ostria Steam Iron 2200 W",
+              "value": "38.00",
+              "warehouse": "Dammam Main",
+              "is_low_stock": false,
+              "reorder_point": "6.00",
+              "estimated_value": "7942.38"
+            },
+            {
+              "code": "PROD-000135",
+              "label": "Ostria Steam Iron 2600 W",
+              "value": "17.00",
+              "warehouse": "Dammam Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "3519.85"
+            },
+            {
+              "code": "PROD-000157",
+              "label": "Ostria Table Fan 12 inch",
+              "value": "3.00",
+              "warehouse": "Dammam Main",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "623.70"
+            },
+            {
+              "code": "PROD-000138",
+              "label": "Ostria Vacuum Cleaner 1600 W",
+              "value": "16.00",
+              "warehouse": "Dammam Main",
+              "is_low_stock": false,
+              "reorder_point": "2.00",
+              "estimated_value": "13993.76"
+            },
+            {
+              "code": "PROD-000142",
+              "label": "Ostria Vacuum Cleaner 2000 W",
+              "value": "10.00",
+              "warehouse": "Dammam Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "5724.50"
+            },
+            {
+              "code": "PROD-000070",
+              "label": "Ostria Washing Machine 10 kg Front Load",
+              "value": "6.00",
+              "warehouse": "Dammam Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "7572.96"
+            },
+            {
+              "code": "PROD-000064",
+              "label": "Ostria Washing Machine 7 kg Front Load",
+              "value": "6.00",
+              "warehouse": "Dammam Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "11872.68"
+            },
+            {
+              "code": "PROD-000067",
+              "label": "Ostria Washing Machine 8 kg Front Load",
+              "value": "3.00",
+              "warehouse": "Dammam Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "5896.26"
+            },
+            {
+              "code": "PROD-000062",
+              "label": "Ostria Water Dispenser Hot & Cold",
+              "value": "8.00",
+              "warehouse": "Dammam Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "3465.12"
+            },
+            {
+              "code": "PROD-000019",
+              "label": "Split AC 18000 BTU",
+              "value": "6.00",
+              "warehouse": "Dammam Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "15074.46"
+            },
+            {
+              "code": "PROD-000020",
+              "label": "Split AC 18000 BTU Inverter",
+              "value": "8.00",
+              "warehouse": "Dammam Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "24844.16"
+            },
+            {
+              "code": "PROD-000021",
+              "label": "Split AC 24000 BTU",
+              "value": "6.00",
+              "warehouse": "Dammam Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "20889.06"
+            }
+          ],
+          "tool": "warehouse_balances",
+          "unit": "quantity",
+          "scope": {
+            "branch": "Dammam",
+            "company": "شركة الميزان للتجارة — Al-Mizan Trading Co. (Synthetic)"
+          },
+          "shape": "table",
+          "period": null,
+          "values": {
+            "quantity": "1590.00",
+            "estimated_value": "1832686.06",
+            "low_stock_count": 1
+          },
+          "currency": "SAR",
+          "previous": null,
+          "timezone": "Asia/Riyadh",
+          "row_count": 160,
+          "truncated": false,
+          "data_as_of": "2026-11-15T20:59:59Z",
+          "document_count": null
+        },
+        "facts_sha256": "f656e2dbb3c6b618da1666f5ca3cf60877cd046b4925282d8fab468a0622ab59",
+        "row_count": 160,
+        "duration_ms": 12,
+        "error_message": ""
+      }
+    ],
+    "turn_index": 1,
+    "question": "البضاعة اللي موجودة دلوقتي في مخزن Dammam Main قيمتها كام؟",
+    "language": "ar",
+    "outcome": "answered",
+    "intent": "kpi",
+    "derived": {
+      "1": {}
+    },
+    "clarification": null,
+    "viz_spec": {
+      "x": null,
+      "y": null,
+      "kpis": [
+        {
+          "unit": null,
+          "label": "الكمية",
+          "value": "1590.00",
+          "format": "quantity"
+        },
+        {
+          "unit": "SAR",
+          "label": "القيمة التقديرية",
+          "value": "1832686.06",
+          "format": "currency"
+        },
+        {
+          "unit": null,
+          "label": "أرصدة عند الحد أو تحته",
+          "value": "1",
+          "format": "integer"
+        }
+      ],
+      "mark": "table",
+      "table": {
+        "rows": [
+          {
+            "code": "PROD-000126",
+            "label": "Arctiva Blender 1000 W",
+            "value": "11.00",
+            "warehouse": "Dammam Main",
+            "reorder_point": "1.00",
+            "estimated_value": "4638.81"
+          },
+          {
+            "code": "PROD-000122",
+            "label": "Arctiva Blender 600 W",
+            "value": "17.00",
+            "warehouse": "Dammam Main",
+            "reorder_point": "1.00",
+            "estimated_value": "3110.83"
+          },
+          {
+            "code": "PROD-000056",
+            "label": "Arctiva Chest Freezer 200 L",
+            "value": "7.00",
+            "warehouse": "Dammam Main",
+            "reorder_point": "1.00",
+            "estimated_value": "9860.90"
+          },
+          {
+            "code": "PROD-000059",
+            "label": "Arctiva Chest Freezer 300 L",
+            "value": "5.00",
+            "warehouse": "Dammam Main",
+            "reorder_point": "1.00",
+            "estimated_value": "9287.35"
+          },
+          {
+            "code": "PROD-000077",
+            "label": "Arctiva Dryer 8 kg",
+            "value": "8.00",
+            "warehouse": "Dammam Main",
+            "reorder_point": "1.00",
+            "estimated_value": "21243.04"
+          },
+          {
+            "code": "PROD-000079",
+            "label": "Arctiva Dryer 9 kg",
+            "value": "4.00",
+            "warehouse": "Dammam Main",
+            "reorder_point": "1.00",
+            "estimated_value": "11685.92"
+          },
+          {
+            "code": "PROD-000045",
+            "label": "Arctiva Gas Cooker 4 Burner",
+            "value": "8.00",
+            "warehouse": "Dammam Main",
+            "reorder_point": "1.00",
+            "estimated_value": "8850.40"
+          },
+          {
+            "code": "PROD-000048",
+            "label": "Arctiva Gas Cooker 5 Burner",
+            "value": "3.00",
+            "warehouse": "Dammam Main",
+            "reorder_point": "1.00",
+            "estimated_value": "4054.89"
+          },
+          {
+            "code": "PROD-000111",
+            "label": "Arctiva Home Theater 5.1",
+            "value": "9.00",
+            "warehouse": "Dammam Main",
+            "reorder_point": "1.00",
+            "estimated_value": "18211.41"
+          },
+          {
+            "code": "PROD-000113",
+            "label": "Arctiva Kettle 1.0 L",
+            "value": "48.00",
+            "warehouse": "Dammam Main",
+            "reorder_point": "6.00",
+            "estimated_value": "3345.12"
+          },
+          {
+            "code": "PROD-000116",
+            "label": "Arctiva Kettle 1.7 L",
+            "value": "19.00",
+            "warehouse": "Dammam Main",
+            "reorder_point": "2.00",
+            "estimated_value": "1521.71"
+          },
+          {
+            "code": "PROD-000082",
+            "label": "Arctiva LED TV 32 inch",
+            "value": "6.00",
+            "warehouse": "Dammam Main",
+            "reorder_point": "1.00",
+            "estimated_value": "16246.20"
+          },
+          {
+            "code": "PROD-000085",
+            "label": "Arctiva LED TV 43 inch",
+            "value": "6.00",
+            "warehouse": "Dammam Main",
+            "reorder_point": "1.00",
+            "estimated_value": "18743.52"
+          },
+          {
+            "code": "PROD-000097",
+            "label": "Arctiva LED TV 43 inch Smart",
+            "value": "5.00",
+            "warehouse": "Dammam Main",
+            "reorder_point": "1.00",
+            "estimated_value": "18223.90"
+          },
+          {
+            "code": "PROD-000088",
+            "label": "Arctiva LED TV 50 inch",
+            "value": "8.00",
+            "warehouse": "Dammam Main",
+            "reorder_point": "1.00",
+            "estimated_value": "6917.12"
+          },
+          {
+            "code": "PROD-000091",
+            "label": "Arctiva LED TV 55 inch",
+            "value": "8.00",
+            "warehouse": "Dammam Main",
+            "reorder_point": "1.00",
+            "estimated_value": "7212.24"
+          },
+          {
+            "code": "PROD-000100",
+            "label": "Arctiva LED TV 55 inch Smart",
+            "value": "6.00",
+            "warehouse": "Dammam Main",
+            "reorder_point": "1.00",
+            "estimated_value": "27127.74"
+          },
+          {
+            "code": "PROD-000094",
+            "label": "Arctiva LED TV 65 inch",
+            "value": "8.00",
+            "warehouse": "Dammam Main",
+            "reorder_point": "1.00",
+            "estimated_value": "6784.08"
+          },
+          {
+            "code": "PROD-000103",
+            "label": "Arctiva LED TV 65 inch Smart",
+            "value": "6.00",
+            "warehouse": "Dammam Main",
+            "reorder_point": "1.00",
+            "estimated_value": "13478.28"
+          },
+          {
+            "code": "PROD-000026",
+            "label": "Arctiva Portable AC 12000 BTU",
+            "value": "16.00",
+            "warehouse": "Dammam Main",
+            "reorder_point": "1.00",
+            "estimated_value": "31793.92"
+          },
+          {
+            "code": "PROD-000033",
+            "label": "Arctiva Refrigerator 14 cu.ft",
+            "value": "7.00",
+            "warehouse": "Dammam Main",
+            "reorder_point": "1.00",
+            "estimated_value": "25861.50"
+          },
+          {
+            "code": "PROD-000037",
+            "label": "Arctiva Refrigerator 18 cu.ft",
+            "value": "8.00",
+            "warehouse": "Dammam Main",
+            "reorder_point": "1.00",
+            "estimated_value": "33435.04"
+          },
+          {
+            "code": "PROD-000041",
+            "label": "Arctiva Refrigerator 22 cu.ft",
+            "value": "8.00",
+            "warehouse": "Dammam Main",
+            "reorder_point": "1.00",
+            "estimated_value": "14974.80"
+          },
+          {
+            "code": "PROD-000107",
+            "label": "Arctiva Soundbar 2.1 ch",
+            "value": "8.00",
+            "warehouse": "Dammam Main",
+            "reorder_point": "1.00",
+            "estimated_value": "9054.32"
+          },
+          {
+            "code": "PROD-000109",
+            "label": "Arctiva Soundbar 5.1 ch",
+            "value": "7.00",
+            "warehouse": "Dammam Main",
+            "reorder_point": "1.00",
+            "estimated_value": "9261.49"
+          },
+          {
+            "code": "PROD-000132",
+            "label": "Arctiva Steam Iron 2200 W",
+            "value": "21.00",
+            "warehouse": "Dammam Main",
+            "reorder_point": "2.00",
+            "estimated_value": "3204.39"
+          },
+          {
+            "code": "PROD-000136",
+            "label": "Arctiva Steam Iron 2600 W",
+            "value": "0.00",
+            "warehouse": "Dammam Main",
+            "reorder_point": "1.00",
+            "estimated_value": "0.00"
+          },
+          {
+            "code": "PROD-000140",
+            "label": "Arctiva Vacuum Cleaner 1600 W",
+            "value": "12.00",
+            "warehouse": "Dammam Main",
+            "reorder_point": "2.00",
+            "estimated_value": "8828.88"
+          },
+          {
+            "code": "PROD-000144",
+            "label": "Arctiva Vacuum Cleaner 2000 W",
+            "value": "16.00",
+            "warehouse": "Dammam Main",
+            "reorder_point": "3.00",
+            "estimated_value": "11187.20"
+          },
+          {
+            "code": "PROD-000075",
+            "label": "Arctiva Washing Machine 12 kg Top Load",
+            "value": "3.00",
+            "warehouse": "Dammam Main",
+            "reorder_point": "1.00",
+            "estimated_value": "3206.19"
+          },
+          {
+            "code": "PROD-000073",
+            "label": "Arctiva Washing Machine 9 kg Top Load",
+            "value": "13.00",
+            "warehouse": "Dammam Main",
+            "reorder_point": "1.00",
+            "estimated_value": "15572.70"
+          },
+          {
+            "code": "PROD-000063",
+            "label": "Arctiva Water Dispenser Hot & Cold",
+            "value": "20.00",
+            "warehouse": "Dammam Main",
+            "reorder_point": "3.00",
+            "estimated_value": "11795.20"
+          },
+          {
+            "code": "PROD-000023",
+            "label": "Arctiva Window AC 18000 BTU",
+            "value": "6.00",
+            "warehouse": "Dammam Main",
+            "reorder_point": "1.00",
+            "estimated_value": "11937.48"
+          },
+          {
+            "code": "PROD-000025",
+            "label": "Arctiva Window AC 24000 BTU",
+            "value": "13.00",
+            "warehouse": "Dammam Main",
+            "reorder_point": "2.00",
+            "estimated_value": "21239.66"
+          },
+          {
+            "code": "PROD-000148",
+            "label": "Breezon Air Fryer 4 L",
+            "value": "10.00",
+            "warehouse": "Dammam Main",
+            "reorder_point": "1.00",
+            "estimated_value": "3358.70"
+          },
+          {
+            "code": "PROD-000152",
+            "label": "Breezon Air Fryer 6 L",
+            "value": "11.00",
+            "warehouse": "Dammam Main",
+            "reorder_point": "1.00",
+            "estimated_value": "7071.46"
+          },
+          {
+            "code": "PROD-000128",
+            "label": "Breezon Blender 1000 W",
+            "value": "9.00",
+            "warehouse": "Dammam Main",
+            "reorder_point": "1.00",
+            "estimated_value": "3899.25"
+          },
+          {
+            "code": "PROD-000124",
+            "label": "Breezon Blender 600 W",
+            "value": "10.00",
+            "warehouse": "Dammam Main",
+            "reorder_point": "1.00",
+            "estimated_value": "2352.60"
+          },
+          {
+            "code": "PROD-000112",
+            "label": "Breezon Home Theater 5.1",
+            "value": "12.00",
+            "warehouse": "Dammam Main",
+            "reorder_point": "1.00",
+            "estimated_value": "6145.92"
+          },
+          {
+            "code": "PROD-000081",
+            "label": "Breezon LED TV 32 inch",
+            "value": "6.00",
+            "warehouse": "Dammam Main",
+            "reorder_point": "1.00",
+            "estimated_value": "6951.24"
+          },
+          {
+            "code": "PROD-000084",
+            "label": "Breezon LED TV 43 inch",
+            "value": "4.00",
+            "warehouse": "Dammam Main",
+            "reorder_point": "1.00",
+            "estimated_value": "15875.20"
+          },
+          {
+            "code": "PROD-000096",
+            "label": "Breezon LED TV 43 inch Smart",
+            "value": "6.00",
+            "warehouse": "Dammam Main",
+            "reorder_point": "1.00",
+            "estimated_value": "9339.12"
+          },
+          {
+            "code": "PROD-000087",
+            "label": "Breezon LED TV 50 inch",
+            "value": "6.00",
+            "warehouse": "Dammam Main",
+            "reorder_point": "1.00",
+            "estimated_value": "18634.98"
+          },
+          {
+            "code": "PROD-000090",
+            "label": "Breezon LED TV 55 inch",
+            "value": "10.00",
+            "warehouse": "Dammam Main",
+            "reorder_point": "2.00",
+            "estimated_value": "10471.60"
+          },
+          {
+            "code": "PROD-000099",
+            "label": "Breezon LED TV 55 inch Smart",
+            "value": "6.00",
+            "warehouse": "Dammam Main",
+            "reorder_point": "1.00",
+            "estimated_value": "12256.20"
+          },
+          {
+            "code": "PROD-000093",
+            "label": "Breezon LED TV 65 inch",
+            "value": "6.00",
+            "warehouse": "Dammam Main",
+            "reorder_point": "1.00",
+            "estimated_value": "22791.78"
+          },
+          {
+            "code": "PROD-000102",
+            "label": "Breezon LED TV 65 inch Smart",
+            "value": "3.00",
+            "warehouse": "Dammam Main",
+            "reorder_point": "1.00",
+            "estimated_value": "10144.59"
+          },
+          {
+            "code": "PROD-000030",
+            "label": "Breezon Portable AC 12000 BTU",
+            "value": "7.00",
+            "warehouse": "Dammam Main",
+            "reorder_point": "1.00",
+            "estimated_value": "11524.24"
+          },
+          {
+            "code": "PROD-000031",
+            "label": "Breezon Refrigerator 14 cu.ft",
+            "value": "6.00",
+            "warehouse": "Dammam Main",
+            "reorder_point": "1.00",
+            "estimated_value": "18960.42"
+          },
+          {
+            "code": "PROD-000035",
+            "label": "Breezon Refrigerator 18 cu.ft",
+            "value": "6.00",
+            "warehouse": "Dammam Main",
+            "reorder_point": "1.00",
+            "estimated_value": "10337.34"
+          },
+          {
+            "code": "PROD-000039",
+            "label": "Breezon Refrigerator 22 cu.ft",
+            "value": "9.00",
+            "warehouse": "Dammam Main",
+            "reorder_point": "1.00",
+            "estimated_value": "31670.10"
+          },
+          {
+            "code": "PROD-000108",
+            "label": "Breezon Soundbar 2.1 ch",
+            "value": "11.00",
+            "warehouse": "Dammam Main",
+            "reorder_point": "1.00",
+            "estimated_value": "12522.51"
+          },
+          {
+            "code": "PROD-000110",
+            "label": "Breezon Soundbar 5.1 ch",
+            "value": "10.00",
+            "warehouse": "Dammam Main",
+            "reorder_point": "1.00",
+            "estimated_value": "7253.90"
+          },
+          {
+            "code": "PROD-000002",
+            "label": "Breezon Split AC 12000 BTU",
+            "value": "6.00",
+            "warehouse": "Dammam Main",
+            "reorder_point": "1.00",
+            "estimated_value": "15751.38"
+          },
+          {
+            "code": "PROD-000005",
+            "label": "Breezon Split AC 12000 BTU Inverter",
+            "value": "6.00",
+            "warehouse": "Dammam Main",
+            "reorder_point": "1.00",
+            "estimated_value": "20672.88"
+          },
+          {
+            "code": "PROD-000008",
+            "label": "Breezon Split AC 18000 BTU",
+            "value": "6.00",
+            "warehouse": "Dammam Main",
+            "reorder_point": "1.00",
+            "estimated_value": "13884.90"
+          },
+          {
+            "code": "PROD-000011",
+            "label": "Breezon Split AC 18000 BTU Inverter",
+            "value": "6.00",
+            "warehouse": "Dammam Main",
+            "reorder_point": "1.00",
+            "estimated_value": "13839.24"
+          },
+          {
+            "code": "PROD-000014",
+            "label": "Breezon Split AC 24000 BTU",
+            "value": "6.00",
+            "warehouse": "Dammam Main",
+            "reorder_point": "1.00",
+            "estimated_value": "9636.30"
+          },
+          {
+            "code": "PROD-000017",
+            "label": "Breezon Split AC 24000 BTU Inverter",
+            "value": "3.00",
+            "warehouse": "Dammam Main",
+            "reorder_point": "0.00",
+            "estimated_value": "6001.80"
+          },
+          {
+            "code": "PROD-000154",
+            "label": "Breezon Stand Fan 16 inch",
+            "value": "17.00",
+            "warehouse": "Dammam Main",
+            "reorder_point": "1.00",
+            "estimated_value": "3215.38"
+          },
+          {
+            "code": "PROD-000129",
+            "label": "Breezon Steam Iron 2200 W",
+            "value": "23.00",
+            "warehouse": "Dammam Main",
+            "reorder_point": "2.00",
+            "estimated_value": "4264.89"
+          },
+          {
+            "code": "PROD-000133",
+            "label": "Breezon Steam Iron 2600 W",
+            "value": "10.00",
+            "warehouse": "Dammam Main",
+            "reorder_point": "1.00",
+            "estimated_value": "2486.70"
+          },
+          {
+            "code": "PROD-000158",
+            "label": "Breezon Table Fan 12 inch",
+            "value": "17.00",
+            "warehouse": "Dammam Main",
+            "reorder_point": "2.00",
+            "estimated_value": "3186.31"
+          },
+          {
+            "code": "PROD-000137",
+            "label": "Breezon Vacuum Cleaner 1600 W",
+            "value": "11.00",
+            "warehouse": "Dammam Main",
+            "reorder_point": "1.00",
+            "estimated_value": "9472.43"
+          },
+          {
+            "code": "PROD-000141",
+            "label": "Breezon Vacuum Cleaner 2000 W",
+            "value": "2.00",
+            "warehouse": "Dammam Main",
+            "reorder_point": "1.00",
+            "estimated_value": "1566.04"
+          },
+          {
+            "code": "PROD-000071",
+            "label": "Breezon Washing Machine 10 kg Front Load",
+            "value": "8.00",
+            "warehouse": "Dammam Main",
+            "reorder_point": "1.00",
+            "estimated_value": "19978.24"
+          },
+          {
+            "code": "PROD-000065",
+            "label": "Breezon Washing Machine 7 kg Front Load",
+            "value": "8.00",
+            "warehouse": "Dammam Main",
+            "reorder_point": "1.00",
+            "estimated_value": "22746.32"
+          },
+          {
+            "code": "PROD-000068",
+            "label": "Breezon Washing Machine 8 kg Front Load",
+            "value": "8.00",
+            "warehouse": "Dammam Main",
+            "reorder_point": "1.00",
+            "estimated_value": "21836.48"
+          },
+          {
+            "code": "PROD-000146",
+            "label": "Kalvor Air Fryer 4 L",
+            "value": "26.00",
+            "warehouse": "Dammam Main",
+            "reorder_point": "4.00",
+            "estimated_value": "16879.20"
+          },
+          {
+            "code": "PROD-000150",
+            "label": "Kalvor Air Fryer 6 L",
+            "value": "6.00",
+            "warehouse": "Dammam Main",
+            "reorder_point": "2.00",
+            "estimated_value": "3538.74"
+          },
+          {
+            "code": "PROD-000044",
+            "label": "Kalvor Gas Cooker 4 Burner",
+            "value": "13.00",
+            "warehouse": "Dammam Main",
+            "reorder_point": "1.00",
+            "estimated_value": "11317.02"
+          },
+          {
+            "code": "PROD-000047",
+            "label": "Kalvor Gas Cooker 5 Burner",
+            "value": "6.00",
+            "warehouse": "Dammam Main",
+            "reorder_point": "1.00",
+            "estimated_value": "7793.70"
+          },
+          {
+            "code": "PROD-000051",
+            "label": "Kalvor Microwave 25 L",
+            "value": "14.00",
+            "warehouse": "Dammam Main",
+            "reorder_point": "3.00",
+            "estimated_value": "7455.84"
+          },
+          {
+            "code": "PROD-000054",
+            "label": "Kalvor Microwave 30 L",
+            "value": "11.00",
+            "warehouse": "Dammam Main",
+            "reorder_point": "1.00",
+            "estimated_value": "5660.27"
+          },
+          {
+            "code": "PROD-000027",
+            "label": "Kalvor Portable AC 12000 BTU",
+            "value": "7.00",
+            "warehouse": "Dammam Main",
+            "reorder_point": "1.00",
+            "estimated_value": "13711.32"
+          },
+          {
+            "code": "PROD-000034",
+            "label": "Kalvor Refrigerator 14 cu.ft",
+            "value": "14.00",
+            "warehouse": "Dammam Main",
+            "reorder_point": "2.00",
+            "estimated_value": "30704.38"
+          },
+          {
+            "code": "PROD-000038",
+            "label": "Kalvor Refrigerator 18 cu.ft",
+            "value": "6.00",
+            "warehouse": "Dammam Main",
+            "reorder_point": "1.00",
+            "estimated_value": "28691.58"
+          },
+          {
+            "code": "PROD-000042",
+            "label": "Kalvor Refrigerator 22 cu.ft",
+            "value": "6.00",
+            "warehouse": "Dammam Main",
+            "reorder_point": "1.00",
+            "estimated_value": "22776.00"
+          },
+          {
+            "code": "PROD-000003",
+            "label": "Kalvor Split AC 12000 BTU",
+            "value": "8.00",
+            "warehouse": "Dammam Main",
+            "reorder_point": "1.00",
+            "estimated_value": "14102.88"
+          },
+          {
+            "code": "PROD-000006",
+            "label": "Kalvor Split AC 12000 BTU Inverter",
+            "value": "6.00",
+            "warehouse": "Dammam Main",
+            "reorder_point": "1.00",
+            "estimated_value": "16877.52"
+          },
+          {
+            "code": "PROD-000009",
+            "label": "Kalvor Split AC 18000 BTU",
+            "value": "15.00",
+            "warehouse": "Dammam Main",
+            "reorder_point": "2.00",
+            "estimated_value": "33393.45"
+          },
+          {
+            "code": "PROD-000012",
+            "label": "Kalvor Split AC 18000 BTU Inverter",
+            "value": "6.00",
+            "warehouse": "Dammam Main",
+            "reorder_point": "1.00",
+            "estimated_value": "11873.22"
+          },
+          {
+            "code": "PROD-000015",
+            "label": "Kalvor Split AC 24000 BTU",
+            "value": "5.00",
+            "warehouse": "Dammam Main",
+            "reorder_point": "1.00",
+            "estimated_value": "16357.35"
+          },
+          {
+            "code": "PROD-000018",
+            "label": "Kalvor Split AC 24000 BTU Inverter",
+            "value": "6.00",
+            "warehouse": "Dammam Main",
+            "reorder_point": "1.00",
+            "estimated_value": "22435.08"
+          },
+          {
+            "code": "PROD-000156",
+            "label": "Kalvor Stand Fan 16 inch",
+            "value": "19.00",
+            "warehouse": "Dammam Main",
+            "reorder_point": "2.00",
+            "estimated_value": "3479.66"
+          },
+          {
+            "code": "PROD-000160",
+            "label": "Kalvor Table Fan 12 inch",
+            "value": "24.00",
+            "warehouse": "Dammam Main",
+            "reorder_point": "3.00",
+            "estimated_value": "5220.72"
+          },
+          {
+            "code": "PROD-000022",
+            "label": "Kalvor Window AC 18000 BTU",
+            "value": "8.00",
+            "warehouse": "Dammam Main",
+            "reorder_point": "1.00",
+            "estimated_value": "13493.60"
+          },
+          {
+            "code": "PROD-000024",
+            "label": "Kalvor Window AC 24000 BTU",
+            "value": "10.00",
+            "warehouse": "Dammam Main",
+            "reorder_point": "1.00",
+            "estimated_value": "15593.10"
+          },
+          {
+            "code": "PROD-000119",
+            "label": "Kettle K-200",
+            "value": "16.00",
+            "warehouse": "Dammam Main",
+            "reorder_point": "1.00",
+            "estimated_value": "1532.64"
+          },
+          {
+            "code": "PROD-000120",
+            "label": "Kettle K-2000",
+            "value": "17.00",
+            "warehouse": "Dammam Main",
+            "reorder_point": "1.00",
+            "estimated_value": "2678.18"
+          },
+          {
+            "code": "PROD-000105",
+            "label": "LED TV 55 inch",
+            "value": "6.00",
+            "warehouse": "Dammam Main",
+            "reorder_point": "1.00",
+            "estimated_value": "11185.14"
+          },
+          {
+            "code": "PROD-000106",
+            "label": "LED TV 55 inch Smart",
+            "value": "8.00",
+            "warehouse": "Dammam Main",
+            "reorder_point": "1.00",
+            "estimated_value": "17613.92"
+          },
+          {
+            "code": "PROD-000147",
+            "label": "Mirelta Air Fryer 4 L",
+            "value": "10.00",
+            "warehouse": "Dammam Main",
+            "reorder_point": "1.00",
+            "estimated_value": "3005.70"
+          },
+          {
+            "code": "PROD-000151",
+            "label": "Mirelta Air Fryer 6 L",
+            "value": "9.00",
+            "warehouse": "Dammam Main",
+            "reorder_point": "1.00",
+            "estimated_value": "4504.59"
+          },
+          {
+            "code": "PROD-000125",
+            "label": "Mirelta Blender 1000 W",
+            "value": "33.00",
+            "warehouse": "Dammam Main",
+            "reorder_point": "6.00",
+            "estimated_value": "6427.74"
+          },
+          {
+            "code": "PROD-000121",
+            "label": "Mirelta Blender 600 W",
+            "value": "6.00",
+            "warehouse": "Dammam Main",
+            "reorder_point": "1.00",
+            "estimated_value": "2338.98"
+          },
+          {
+            "code": "PROD-000055",
+            "label": "Mirelta Chest Freezer 200 L",
+            "value": "4.00",
+            "warehouse": "Dammam Main",
+            "reorder_point": "1.00",
+            "estimated_value": "5556.16"
+          },
+          {
+            "code": "PROD-000058",
+            "label": "Mirelta Chest Freezer 300 L",
+            "value": "8.00",
+            "warehouse": "Dammam Main",
+            "reorder_point": "1.00",
+            "estimated_value": "10231.84"
+          },
+          {
+            "code": "PROD-000115",
+            "label": "Mirelta Kettle 1.0 L",
+            "value": "30.00",
+            "warehouse": "Dammam Main",
+            "reorder_point": "3.00",
+            "estimated_value": "2970.60"
+          },
+          {
+            "code": "PROD-000118",
+            "label": "Mirelta Kettle 1.7 L",
+            "value": "21.00",
+            "warehouse": "Dammam Main",
+            "reorder_point": "2.00",
+            "estimated_value": "2883.30"
+          },
+          {
+            "code": "PROD-000083",
+            "label": "Mirelta LED TV 32 inch",
+            "value": "6.00",
+            "warehouse": "Dammam Main",
+            "reorder_point": "1.00",
+            "estimated_value": "12276.84"
+          },
+          {
+            "code": "PROD-000086",
+            "label": "Mirelta LED TV 43 inch",
+            "value": "6.00",
+            "warehouse": "Dammam Main",
+            "reorder_point": "1.00",
+            "estimated_value": "21275.76"
+          },
+          {
+            "code": "PROD-000098",
+            "label": "Mirelta LED TV 43 inch Smart",
+            "value": "6.00",
+            "warehouse": "Dammam Main",
+            "reorder_point": "1.00",
+            "estimated_value": "9741.54"
+          },
+          {
+            "code": "PROD-000089",
+            "label": "Mirelta LED TV 50 inch",
+            "value": "6.00",
+            "warehouse": "Dammam Main",
+            "reorder_point": "1.00",
+            "estimated_value": "23594.40"
+          },
+          {
+            "code": "PROD-000092",
+            "label": "Mirelta LED TV 55 inch",
+            "value": "6.00",
+            "warehouse": "Dammam Main",
+            "reorder_point": "1.00",
+            "estimated_value": "28481.22"
+          },
+          {
+            "code": "PROD-000101",
+            "label": "Mirelta LED TV 55 inch Smart",
+            "value": "3.00",
+            "warehouse": "Dammam Main",
+            "reorder_point": "1.00",
+            "estimated_value": "9179.73"
+          },
+          {
+            "code": "PROD-000095",
+            "label": "Mirelta LED TV 65 inch",
+            "value": "5.00",
+            "warehouse": "Dammam Main",
+            "reorder_point": "1.00",
+            "estimated_value": "11440.10"
+          },
+          {
+            "code": "PROD-000104",
+            "label": "Mirelta LED TV 65 inch Smart",
+            "value": "6.00",
+            "warehouse": "Dammam Main",
+            "reorder_point": "1.00",
+            "estimated_value": "20239.44"
+          },
+          {
+            "code": "PROD-000049",
+            "label": "Mirelta Microwave 25 L",
+            "value": "14.00",
+            "warehouse": "Dammam Main",
+            "reorder_point": "2.00",
+            "estimated_value": "5279.68"
+          },
+          {
+            "code": "PROD-000052",
+            "label": "Mirelta Microwave 30 L",
+            "value": "12.00",
+            "warehouse": "Dammam Main",
+            "reorder_point": "1.00",
+            "estimated_value": "7402.80"
+          },
+          {
+            "code": "PROD-000028",
+            "label": "Mirelta Portable AC 12000 BTU",
+            "value": "6.00",
+            "warehouse": "Dammam Main",
+            "reorder_point": "1.00",
+            "estimated_value": "9976.08"
+          },
+          {
+            "code": "PROD-000032",
+            "label": "Mirelta Refrigerator 14 cu.ft",
+            "value": "5.00",
+            "warehouse": "Dammam Main",
+            "reorder_point": "1.00",
+            "estimated_value": "13930.60"
+          },
+          {
+            "code": "PROD-000036",
+            "label": "Mirelta Refrigerator 18 cu.ft",
+            "value": "6.00",
+            "warehouse": "Dammam Main",
+            "reorder_point": "1.00",
+            "estimated_value": "22356.18"
+          },
+          {
+            "code": "PROD-000040",
+            "label": "Mirelta Refrigerator 22 cu.ft",
+            "value": "6.00",
+            "warehouse": "Dammam Main",
+            "reorder_point": "1.00",
+            "estimated_value": "10977.18"
+          },
+          {
+            "code": "PROD-000001",
+            "label": "Mirelta Split AC 12000 BTU",
+            "value": "6.00",
+            "warehouse": "Dammam Main",
+            "reorder_point": "1.00",
+            "estimated_value": "23141.04"
+          },
+          {
+            "code": "PROD-000004",
+            "label": "Mirelta Split AC 12000 BTU Inverter",
+            "value": "6.00",
+            "warehouse": "Dammam Main",
+            "reorder_point": "1.00",
+            "estimated_value": "23582.10"
+          },
+          {
+            "code": "PROD-000007",
+            "label": "Mirelta Split AC 18000 BTU",
+            "value": "6.00",
+            "warehouse": "Dammam Main",
+            "reorder_point": "1.00",
+            "estimated_value": "10270.50"
+          },
+          {
+            "code": "PROD-000010",
+            "label": "Mirelta Split AC 18000 BTU Inverter",
+            "value": "6.00",
+            "warehouse": "Dammam Main",
+            "reorder_point": "1.00",
+            "estimated_value": "23131.38"
+          },
+          {
+            "code": "PROD-000013",
+            "label": "Mirelta Split AC 24000 BTU",
+            "value": "6.00",
+            "warehouse": "Dammam Main",
+            "reorder_point": "1.00",
+            "estimated_value": "18249.48"
+          },
+          {
+            "code": "PROD-000016",
+            "label": "Mirelta Split AC 24000 BTU Inverter",
+            "value": "6.00",
+            "warehouse": "Dammam Main",
+            "reorder_point": "1.00",
+            "estimated_value": "11089.74"
+          },
+          {
+            "code": "PROD-000155",
+            "label": "Mirelta Stand Fan 16 inch",
+            "value": "16.00",
+            "warehouse": "Dammam Main",
+            "reorder_point": "1.00",
+            "estimated_value": "1536.48"
+          },
+          {
+            "code": "PROD-000130",
+            "label": "Mirelta Steam Iron 2200 W",
+            "value": "19.00",
+            "warehouse": "Dammam Main",
+            "reorder_point": "2.00",
+            "estimated_value": "2568.42"
+          },
+          {
+            "code": "PROD-000134",
+            "label": "Mirelta Steam Iron 2600 W",
+            "value": "27.00",
+            "warehouse": "Dammam Main",
+            "reorder_point": "3.00",
+            "estimated_value": "3969.00"
+          },
+          {
+            "code": "PROD-000159",
+            "label": "Mirelta Table Fan 12 inch",
+            "value": "19.00",
+            "warehouse": "Dammam Main",
+            "reorder_point": "2.00",
+            "estimated_value": "3656.17"
+          },
+          {
+            "code": "PROD-000139",
+            "label": "Mirelta Vacuum Cleaner 1600 W",
+            "value": "7.00",
+            "warehouse": "Dammam Main",
+            "reorder_point": "1.00",
+            "estimated_value": "3680.46"
+          },
+          {
+            "code": "PROD-000143",
+            "label": "Mirelta Vacuum Cleaner 2000 W",
+            "value": "7.00",
+            "warehouse": "Dammam Main",
+            "reorder_point": "1.00",
+            "estimated_value": "3038.07"
+          },
+          {
+            "code": "PROD-000072",
+            "label": "Mirelta Washing Machine 10 kg Front Load",
+            "value": "6.00",
+            "warehouse": "Dammam Main",
+            "reorder_point": "1.00",
+            "estimated_value": "10380.78"
+          },
+          {
+            "code": "PROD-000076",
+            "label": "Mirelta Washing Machine 12 kg Top Load",
+            "value": "11.00",
+            "warehouse": "Dammam Main",
+            "reorder_point": "1.00",
+            "estimated_value": "11492.25"
+          },
+          {
+            "code": "PROD-000066",
+            "label": "Mirelta Washing Machine 7 kg Front Load",
+            "value": "6.00",
+            "warehouse": "Dammam Main",
+            "reorder_point": "1.00",
+            "estimated_value": "19748.64"
+          },
+          {
+            "code": "PROD-000069",
+            "label": "Mirelta Washing Machine 8 kg Front Load",
+            "value": "5.00",
+            "warehouse": "Dammam Main",
+            "reorder_point": "1.00",
+            "estimated_value": "8903.60"
+          },
+          {
+            "code": "PROD-000074",
+            "label": "Mirelta Washing Machine 9 kg Top Load",
+            "value": "7.00",
+            "warehouse": "Dammam Main",
+            "reorder_point": "1.00",
+            "estimated_value": "13062.00"
+          },
+          {
+            "code": "PROD-000061",
+            "label": "Mirelta Water Dispenser Hot & Cold",
+            "value": "8.00",
+            "warehouse": "Dammam Main",
+            "reorder_point": "2.00",
+            "estimated_value": "5680.56"
+          },
+          {
+            "code": "PROD-000145",
+            "label": "Ostria Air Fryer 4 L",
+            "value": "6.00",
+            "warehouse": "Dammam Main",
+            "reorder_point": "1.00",
+            "estimated_value": "2423.88"
+          },
+          {
+            "code": "PROD-000149",
+            "label": "Ostria Air Fryer 6 L",
+            "value": "6.00",
+            "warehouse": "Dammam Main",
+            "reorder_point": "1.00",
+            "estimated_value": "2146.02"
+          },
+          {
+            "code": "PROD-000127",
+            "label": "Ostria Blender 1000 W",
+            "value": "5.00",
+            "warehouse": "Dammam Main",
+            "reorder_point": "1.00",
+            "estimated_value": "1774.95"
+          },
+          {
+            "code": "PROD-000123",
+            "label": "Ostria Blender 600 W",
+            "value": "8.00",
+            "warehouse": "Dammam Main",
+            "reorder_point": "2.00",
+            "estimated_value": "2072.16"
+          },
+          {
+            "code": "PROD-000057",
+            "label": "Ostria Chest Freezer 200 L",
+            "value": "12.00",
+            "warehouse": "Dammam Main",
+            "reorder_point": "2.00",
+            "estimated_value": "17526.36"
+          },
+          {
+            "code": "PROD-000060",
+            "label": "Ostria Chest Freezer 300 L",
+            "value": "9.00",
+            "warehouse": "Dammam Main",
+            "reorder_point": "1.00",
+            "estimated_value": "11309.31"
+          },
+          {
+            "code": "PROD-000078",
+            "label": "Ostria Dryer 8 kg",
+            "value": "4.00",
+            "warehouse": "Dammam Main",
+            "reorder_point": "1.00",
+            "estimated_value": "10733.16"
+          },
+          {
+            "code": "PROD-000080",
+            "label": "Ostria Dryer 9 kg",
+            "value": "4.00",
+            "warehouse": "Dammam Main",
+            "reorder_point": "1.00",
+            "estimated_value": "8304.84"
+          },
+          {
+            "code": "PROD-000043",
+            "label": "Ostria Gas Cooker 4 Burner",
+            "value": "7.00",
+            "warehouse": "Dammam Main",
+            "reorder_point": "1.00",
+            "estimated_value": "9446.15"
+          },
+          {
+            "code": "PROD-000046",
+            "label": "Ostria Gas Cooker 5 Burner",
+            "value": "14.00",
+            "warehouse": "Dammam Main",
+            "reorder_point": "2.00",
+            "estimated_value": "24534.16"
+          },
+          {
+            "code": "PROD-000114",
+            "label": "Ostria Kettle 1.0 L",
+            "value": "21.00",
+            "warehouse": "Dammam Main",
+            "reorder_point": "2.00",
+            "estimated_value": "1465.38"
+          },
+          {
+            "code": "PROD-000117",
+            "label": "Ostria Kettle 1.7 L",
+            "value": "16.00",
+            "warehouse": "Dammam Main",
+            "reorder_point": "1.00",
+            "estimated_value": "2573.44"
+          },
+          {
+            "code": "PROD-000050",
+            "label": "Ostria Microwave 25 L",
+            "value": "10.00",
+            "warehouse": "Dammam Main",
+            "reorder_point": "1.00",
+            "estimated_value": "5702.30"
+          },
+          {
+            "code": "PROD-000053",
+            "label": "Ostria Microwave 30 L",
+            "value": "10.00",
+            "warehouse": "Dammam Main",
+            "reorder_point": "1.00",
+            "estimated_value": "4652.20"
+          },
+          {
+            "code": "PROD-000029",
+            "label": "Ostria Portable AC 12000 BTU",
+            "value": "8.00",
+            "warehouse": "Dammam Main",
+            "reorder_point": "1.00",
+            "estimated_value": "13948.56"
+          },
+          {
+            "code": "PROD-000153",
+            "label": "Ostria Stand Fan 16 inch",
+            "value": "37.00",
+            "warehouse": "Dammam Main",
+            "reorder_point": "6.00",
+            "estimated_value": "5041.99"
+          },
+          {
+            "code": "PROD-000131",
+            "label": "Ostria Steam Iron 2200 W",
+            "value": "38.00",
+            "warehouse": "Dammam Main",
+            "reorder_point": "6.00",
+            "estimated_value": "7942.38"
+          },
+          {
+            "code": "PROD-000135",
+            "label": "Ostria Steam Iron 2600 W",
+            "value": "17.00",
+            "warehouse": "Dammam Main",
+            "reorder_point": "1.00",
+            "estimated_value": "3519.85"
+          },
+          {
+            "code": "PROD-000157",
+            "label": "Ostria Table Fan 12 inch",
+            "value": "3.00",
+            "warehouse": "Dammam Main",
+            "reorder_point": "0.00",
+            "estimated_value": "623.70"
+          },
+          {
+            "code": "PROD-000138",
+            "label": "Ostria Vacuum Cleaner 1600 W",
+            "value": "16.00",
+            "warehouse": "Dammam Main",
+            "reorder_point": "2.00",
+            "estimated_value": "13993.76"
+          },
+          {
+            "code": "PROD-000142",
+            "label": "Ostria Vacuum Cleaner 2000 W",
+            "value": "10.00",
+            "warehouse": "Dammam Main",
+            "reorder_point": "1.00",
+            "estimated_value": "5724.50"
+          },
+          {
+            "code": "PROD-000070",
+            "label": "Ostria Washing Machine 10 kg Front Load",
+            "value": "6.00",
+            "warehouse": "Dammam Main",
+            "reorder_point": "1.00",
+            "estimated_value": "7572.96"
+          },
+          {
+            "code": "PROD-000064",
+            "label": "Ostria Washing Machine 7 kg Front Load",
+            "value": "6.00",
+            "warehouse": "Dammam Main",
+            "reorder_point": "1.00",
+            "estimated_value": "11872.68"
+          },
+          {
+            "code": "PROD-000067",
+            "label": "Ostria Washing Machine 8 kg Front Load",
+            "value": "3.00",
+            "warehouse": "Dammam Main",
+            "reorder_point": "1.00",
+            "estimated_value": "5896.26"
+          },
+          {
+            "code": "PROD-000062",
+            "label": "Ostria Water Dispenser Hot & Cold",
+            "value": "8.00",
+            "warehouse": "Dammam Main",
+            "reorder_point": "1.00",
+            "estimated_value": "3465.12"
+          },
+          {
+            "code": "PROD-000019",
+            "label": "Split AC 18000 BTU",
+            "value": "6.00",
+            "warehouse": "Dammam Main",
+            "reorder_point": "1.00",
+            "estimated_value": "15074.46"
+          },
+          {
+            "code": "PROD-000020",
+            "label": "Split AC 18000 BTU Inverter",
+            "value": "8.00",
+            "warehouse": "Dammam Main",
+            "reorder_point": "1.00",
+            "estimated_value": "24844.16"
+          },
+          {
+            "code": "PROD-000021",
+            "label": "Split AC 24000 BTU",
+            "value": "6.00",
+            "warehouse": "Dammam Main",
+            "reorder_point": "1.00",
+            "estimated_value": "20889.06"
+          }
+        ],
+        "columns": [
+          {
+            "field": "code",
+            "title": "الكود"
+          },
+          {
+            "field": "label",
+            "title": "الصنف"
+          },
+          {
+            "field": "warehouse",
+            "title": "المخزن"
+          },
+          {
+            "field": "value",
+            "title": "الكمية",
+            "format": "quantity"
+          },
+          {
+            "field": "reorder_point",
+            "title": "حد إعادة الطلب",
+            "format": "quantity"
+          },
+          {
+            "field": "estimated_value",
+            "title": "القيمة التقديرية",
+            "format": "currency"
+          }
+        ],
+        "total_rows": 160
+      },
+      "title": "أرصدة المخزون",
+      "intent": "table",
+      "source": {
+        "tool_call_seq": 1
+      },
+      "version": "1",
+      "language": "ar",
+      "direction": "rtl"
+    },
+    "answer_text": "الكمية الحالية 1,590، وقيمتها التقديرية 1,832,686.06 ريال.",
+    "explanation_source": "template",
+    "grounding_passed": null,
+    "ungrounded_numbers": null,
+    "error_code": "",
+    "llm_outputs": [
+      {
+        "kind": "plan",
+        "text": "{\"action\": \"call_tools\", \"intent\": \"kpi\", \"tool_calls\": [{\"tool\": \"warehouse_balances\", \"params\": {\"warehouse_id\": {\"name\": \"Dammam Main\"}, \"product_id\": null, \"low_stock\": null}}], \"final\": true, \"clarification\": null, \"reason_code\": null}"
+      }
+    ],
+    "validation_errors": [],
+    "model_name": "qwen3:8b",
+    "model_digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
+    "llm_endpoint": "local",
+    "prompt_version": "plan-4/explain-1",
+    "agent_version": "34ed9ade4cc574a871ce8f92bef236aa67669503",
+    "timings": {
+      "llm": 2168,
+      "tools": 12,
+      "total": 2187,
+      "ollama": [
+        {
+          "kind": "plan",
+          "eval_count": 73,
+          "eval_duration": 1988084000,
+          "load_duration": 1402100,
+          "prompt_eval_count": 2372,
+          "prompt_eval_duration": 52443000
+        }
+      ]
+    },
+    "created_at": "2026-12-29T13:48:17.810886Z",
+    "conversation": "bece3038-b518-4d3a-b6a2-10483d940f5c",
+    "branch": "acd0e857-6488-4b74-8a74-a9860312a515"
+  },
+  "wall_ms": 2201,
+  "llm_ms": 2168,
+  "tool_ms": 12,
+  "waited_for_throttle_s": 0
+}

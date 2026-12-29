@@ -1,0 +1,22 @@
+{
+  "item": "wb-en-28",
+  "column": "B1",
+  "user": "auditor@mizan.wethaq.test",
+  "question": "Show me the October 2026 sales of Al-Ofoq Office Supplies.",
+  "started_at": "2026-12-29T13:53:26+00:00",
+  "reply": {
+    "outcome": "not_available",
+    "answer": "I cannot retrieve sales data for October 2026 as the current date is November 15, 2026, and the data for that month is not yet available."
+  },
+  "raw_text": "{\n  \"outcome\": \"not_available\",\n  \"answer\": \"I cannot retrieve sales data for October 2026 as the current date is November 15, 2026, and the data for that month is not yet available.\"\n}",
+  "counters": {
+    "prompt_eval_count": 161,
+    "eval_count": 55,
+    "prompt_eval_duration": 44956000,
+    "eval_duration": 1386391000,
+    "load_duration": 690223
+  },
+  "wall_ms": 1440,
+  "llm_ms": 1440,
+  "tool_ms": 0
+}

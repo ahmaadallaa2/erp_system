@@ -1,0 +1,35 @@
+{
+  "item": "wb-en-10",
+  "column": "B2",
+  "user": "auditor@ofoq.wethaq.test",
+  "question": "Who are the three suppliers we bought the most from in the first half of 2026?",
+  "started_at": "2026-12-29T13:53:28+00:00",
+  "tool": "purchases_summary",
+  "params": {
+    "metric": "amount",
+    "group_by": "none",
+    "supplier_id": null,
+    "product_id": null,
+    "top_n": null,
+    "start_date": "2026-11-01",
+    "end_date": "2026-11-15"
+  },
+  "facts": {
+    "values": {
+      "total": "11850.10"
+    },
+    "rows": [],
+    "row_count": 1,
+    "document_count": 8,
+    "period": [
+      "2026-11-01",
+      "2026-11-15"
+    ]
+  },
+  "text": "Purchases from 1 November to 15 November 2026: 11,850.10 SAR.",
+  "outcome": "answered",
+  "reason_code": null,
+  "llm_ms": 0,
+  "wall_ms": 9,
+  "tool_ms": 5
+}

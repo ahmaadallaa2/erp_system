@@ -1,0 +1,445 @@
+{
+  "item": "wb-ar-16",
+  "column": "B3",
+  "user": "owner@mizan.wethaq.test",
+  "question": "قارنلي مبيعات أكتوبر بمبيعات سبتمبر السنة دي",
+  "started_at": "2026-12-29T13:48:53+00:00",
+  "http_status": 200,
+  "reply": {
+    "turn_id": "c15eeb20-7b40-4c76-9afc-2b4740251652",
+    "conversation_id": "da06fd38-f756-4750-bad8-13845210ba3c",
+    "question": "قارنلي مبيعات أكتوبر بمبيعات سبتمبر السنة دي",
+    "outcome": "answered",
+    "language": "ar",
+    "answer": "مبيعات أكتوبر بلغت 1407658.05 SAR بينما مبيعات سبتمبر بلغت 1608682.30 SAR.",
+    "explanation_source": "llm",
+    "viz": {
+      "version": "1",
+      "intent": "trend",
+      "mark": "line",
+      "language": "ar",
+      "direction": "rtl",
+      "title": "المبيعات حسب الشهر في 2025",
+      "x": {
+        "field": "label",
+        "type": "temporal",
+        "title": "الشهر"
+      },
+      "y": {
+        "field": "value",
+        "type": "quantitative",
+        "format": "currency",
+        "unit": "SAR",
+        "title": "المبيعات"
+      },
+      "kpis": [
+        {
+          "label": "المبيعات",
+          "value": "16779051.30",
+          "format": "currency",
+          "unit": "SAR"
+        }
+      ],
+      "table": {
+        "columns": [
+          {
+            "field": "label",
+            "title": "الشهر"
+          },
+          {
+            "field": "value",
+            "title": "المبيعات",
+            "format": "currency"
+          }
+        ],
+        "rows": [
+          {
+            "label": "يناير",
+            "value": "931757.35"
+          },
+          {
+            "label": "فبراير",
+            "value": "994736.95"
+          },
+          {
+            "label": "مارس",
+            "value": "1401892.60"
+          },
+          {
+            "label": "أبريل",
+            "value": "1324373.20"
+          },
+          {
+            "label": "مايو",
+            "value": "1531210.15"
+          },
+          {
+            "label": "يونيو",
+            "value": "1545301.20"
+          },
+          {
+            "label": "يوليو",
+            "value": "1623212.95"
+          },
+          {
+            "label": "أغسطس",
+            "value": "1443662.65"
+          },
+          {
+            "label": "سبتمبر",
+            "value": "1608682.30"
+          },
+          {
+            "label": "أكتوبر",
+            "value": "1407658.05"
+          },
+          {
+            "label": "نوفمبر",
+            "value": "1630171.45"
+          },
+          {
+            "label": "ديسمبر",
+            "value": "1336392.45"
+          }
+        ],
+        "total_rows": 12
+      },
+      "source": {
+        "tool_call_seq": 1
+      }
+    },
+    "clarification": null,
+    "candidates": [],
+    "reason_code": null,
+    "document_count": 2721,
+    "provenance": {
+      "tools": [
+        {
+          "name": "sales_summary",
+          "params": {
+            "metric": "revenue",
+            "group_by": "month",
+            "customer_id": null,
+            "product_id": null,
+            "top_n": null,
+            "start_date": "2025-01-01",
+            "end_date": "2025-12-31"
+          }
+        }
+      ],
+      "data_source": "فواتير المبيعات المرحّلة",
+      "currency": "SAR",
+      "timezone": "Asia/Riyadh",
+      "period": {
+        "start_date": "2025-01-01",
+        "end_date": "2025-12-31"
+      },
+      "scope": {
+        "company": "شركة الميزان للتجارة — Al-Mizan Trading Co. (Synthetic)",
+        "branch": null
+      },
+      "data_as_of": "2026-11-15T20:59:59Z"
+    },
+    "timings_ms": {
+      "total": 5689,
+      "llm": 5660,
+      "tools": 25
+    }
+  },
+  "trace": {
+    "id": "c15eeb20-7b40-4c76-9afc-2b4740251652",
+    "calls": [
+      {
+        "seq": 1,
+        "tool_name": "sales_summary",
+        "params_proposed": {
+          "top_n": null,
+          "metric": "revenue",
+          "period": {
+            "relative": "last_year"
+          },
+          "group_by": "month",
+          "product_id": null,
+          "customer_id": null
+        },
+        "params_resolved": {
+          "top_n": null,
+          "metric": "revenue",
+          "end_date": "2025-12-31",
+          "group_by": "month",
+          "product_id": null,
+          "start_date": "2025-01-01",
+          "customer_id": null
+        },
+        "status": "ok",
+        "facts": {
+          "note": null,
+          "rows": [
+            {
+              "key": "2025-01",
+              "label": "2025-01",
+              "value": "931757.35"
+            },
+            {
+              "key": "2025-02",
+              "label": "2025-02",
+              "value": "994736.95"
+            },
+            {
+              "key": "2025-03",
+              "label": "2025-03",
+              "value": "1401892.60"
+            },
+            {
+              "key": "2025-04",
+              "label": "2025-04",
+              "value": "1324373.20"
+            },
+            {
+              "key": "2025-05",
+              "label": "2025-05",
+              "value": "1531210.15"
+            },
+            {
+              "key": "2025-06",
+              "label": "2025-06",
+              "value": "1545301.20"
+            },
+            {
+              "key": "2025-07",
+              "label": "2025-07",
+              "value": "1623212.95"
+            },
+            {
+              "key": "2025-08",
+              "label": "2025-08",
+              "value": "1443662.65"
+            },
+            {
+              "key": "2025-09",
+              "label": "2025-09",
+              "value": "1608682.30"
+            },
+            {
+              "key": "2025-10",
+              "label": "2025-10",
+              "value": "1407658.05"
+            },
+            {
+              "key": "2025-11",
+              "label": "2025-11",
+              "value": "1630171.45"
+            },
+            {
+              "key": "2025-12",
+              "label": "2025-12",
+              "value": "1336392.45"
+            }
+          ],
+          "tool": "sales_summary",
+          "unit": "currency",
+          "scope": {
+            "branch": null,
+            "company": "شركة الميزان للتجارة — Al-Mizan Trading Co. (Synthetic)"
+          },
+          "shape": "series",
+          "period": {
+            "end_date": "2025-12-31",
+            "start_date": "2025-01-01"
+          },
+          "values": {
+            "total": "16779051.30"
+          },
+          "currency": "SAR",
+          "previous": null,
+          "timezone": "Asia/Riyadh",
+          "row_count": 12,
+          "truncated": false,
+          "data_as_of": "2026-11-15T20:59:59Z",
+          "document_count": 2721
+        },
+        "facts_sha256": "bbf255c3c899c7027a1caca18e21b5150c6d736b3105fa2929b91447dc6978a9",
+        "row_count": 12,
+        "duration_ms": 25,
+        "error_message": ""
+      }
+    ],
+    "turn_index": 1,
+    "question": "قارنلي مبيعات أكتوبر بمبيعات سبتمبر السنة دي",
+    "language": "ar",
+    "outcome": "answered",
+    "intent": "comparison",
+    "derived": {
+      "1": {
+        "lowest": {
+          "label": "2025-01",
+          "value": "931757.35"
+        },
+        "average": "1398254.28",
+        "highest": {
+          "label": "2025-11",
+          "value": "1630171.45"
+        }
+      }
+    },
+    "clarification": null,
+    "viz_spec": {
+      "x": {
+        "type": "temporal",
+        "field": "label",
+        "title": "الشهر"
+      },
+      "y": {
+        "type": "quantitative",
+        "unit": "SAR",
+        "field": "value",
+        "title": "المبيعات",
+        "format": "currency"
+      },
+      "kpis": [
+        {
+          "unit": "SAR",
+          "label": "المبيعات",
+          "value": "16779051.30",
+          "format": "currency"
+        }
+      ],
+      "mark": "line",
+      "table": {
+        "rows": [
+          {
+            "label": "يناير",
+            "value": "931757.35"
+          },
+          {
+            "label": "فبراير",
+            "value": "994736.95"
+          },
+          {
+            "label": "مارس",
+            "value": "1401892.60"
+          },
+          {
+            "label": "أبريل",
+            "value": "1324373.20"
+          },
+          {
+            "label": "مايو",
+            "value": "1531210.15"
+          },
+          {
+            "label": "يونيو",
+            "value": "1545301.20"
+          },
+          {
+            "label": "يوليو",
+            "value": "1623212.95"
+          },
+          {
+            "label": "أغسطس",
+            "value": "1443662.65"
+          },
+          {
+            "label": "سبتمبر",
+            "value": "1608682.30"
+          },
+          {
+            "label": "أكتوبر",
+            "value": "1407658.05"
+          },
+          {
+            "label": "نوفمبر",
+            "value": "1630171.45"
+          },
+          {
+            "label": "ديسمبر",
+            "value": "1336392.45"
+          }
+        ],
+        "columns": [
+          {
+            "field": "label",
+            "title": "الشهر"
+          },
+          {
+            "field": "value",
+            "title": "المبيعات",
+            "format": "currency"
+          }
+        ],
+        "total_rows": 12
+      },
+      "title": "المبيعات حسب الشهر في 2025",
+      "intent": "trend",
+      "source": {
+        "tool_call_seq": 1
+      },
+      "version": "1",
+      "language": "ar",
+      "direction": "rtl"
+    },
+    "answer_text": "مبيعات أكتوبر بلغت 1407658.05 SAR بينما مبيعات سبتمبر بلغت 1608682.30 SAR.",
+    "explanation_source": "llm",
+    "grounding_passed": true,
+    "ungrounded_numbers": null,
+    "error_code": "",
+    "llm_outputs": [
+      {
+        "kind": "plan",
+        "text": "{\"action\": \"call_tools\", \"intent\": \"comparison\", \"tool_calls\": [{\"tool\": \"sales_summary\", \"params\": {\"period\": {\"relative\": \"last_year\"}, \"metric\": \"revenue\", \"group_by\": \"month\", \"customer_id\": null, \"product_id\": null, \"top_n\": null}}], \"final\": false, \"clarification\": null, \"reason_code\": null}"
+      },
+      {
+        "kind": "plan",
+        "text": "{\"action\": \"answer\", \"intent\": \"comparison\", \"tool_calls\": [], \"final\": true, \"clarification\": null, \"reason_code\": null}"
+      },
+      {
+        "kind": "explanation",
+        "text": "مبيعات أكتوبر بلغت 1407658.05 SAR بينما مبيعات سبتمبر بلغت 1608682.30 SAR."
+      }
+    ],
+    "validation_errors": [],
+    "model_name": "qwen3:8b",
+    "model_digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
+    "llm_endpoint": "local",
+    "prompt_version": "plan-4/explain-1",
+    "agent_version": "34ed9ade4cc574a871ce8f92bef236aa67669503",
+    "timings": {
+      "llm": 5660,
+      "tools": 25,
+      "total": 5689,
+      "ollama": [
+        {
+          "kind": "plan",
+          "eval_count": 88,
+          "eval_duration": 2404485000,
+          "load_duration": 838734,
+          "prompt_eval_count": 2365,
+          "prompt_eval_duration": 47969000
+        },
+        {
+          "kind": "plan",
+          "eval_count": 35,
+          "eval_duration": 953449000,
+          "load_duration": 894761,
+          "prompt_eval_count": 2822,
+          "prompt_eval_duration": 351064000
+        },
+        {
+          "kind": "explanation",
+          "eval_count": 46,
+          "eval_duration": 1187570000,
+          "load_duration": 671655,
+          "prompt_eval_count": 580,
+          "prompt_eval_duration": 380084000
+        }
+      ]
+    },
+    "created_at": "2026-12-29T13:48:59.074473Z",
+    "conversation": "da06fd38-f756-4750-bad8-13845210ba3c",
+    "branch": null
+  },
+  "wall_ms": 5703,
+  "llm_ms": 5660,
+  "tool_ms": 25,
+  "waited_for_throttle_s": 0
+}

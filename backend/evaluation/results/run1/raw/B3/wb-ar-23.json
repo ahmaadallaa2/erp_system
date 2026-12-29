@@ -1,0 +1,85 @@
+{
+  "item": "wb-ar-23",
+  "column": "B3",
+  "user": "owner@mizan.wethaq.test",
+  "question": "مين من موظفين المبيعات قفل أكبر رقم في أكتوبر؟",
+  "started_at": "2026-12-29T13:49:28+00:00",
+  "http_status": 200,
+  "reply": {
+    "turn_id": "bf424102-b750-4e60-beb0-5ffbc6d3fadf",
+    "conversation_id": "dc389bca-41f7-4be3-9475-7abeb41df135",
+    "question": "مين من موظفين المبيعات قفل أكبر رقم في أكتوبر؟",
+    "outcome": "clarification",
+    "language": "ar",
+    "answer": null,
+    "explanation_source": null,
+    "viz": null,
+    "clarification": "هل تشير إلى فترات معينة أم فترات محددة؟",
+    "candidates": [],
+    "reason_code": "missing_period",
+    "document_count": null,
+    "provenance": null,
+    "timings_ms": {
+      "total": 1562,
+      "llm": 1561,
+      "tools": 0
+    }
+  },
+  "trace": {
+    "id": "bf424102-b750-4e60-beb0-5ffbc6d3fadf",
+    "calls": [],
+    "turn_index": 1,
+    "question": "مين من موظفين المبيعات قفل أكبر رقم في أكتوبر؟",
+    "language": "ar",
+    "outcome": "clarification",
+    "intent": "",
+    "derived": null,
+    "clarification": {
+      "plan": "{\"action\": \"clarify\", \"intent\": \"comparison\", \"tool_calls\": [], \"final\": true, \"clarification\": \"هل تشير إلى فترات معينة أم فترات محددة؟\", \"reason_code\": \"missing_period\"}",
+      "text": "هل تشير إلى فترات معينة أم فترات محددة؟",
+      "where": null,
+      "question": "مين من موظفين المبيعات قفل أكبر رقم في أكتوبر؟",
+      "candidates": []
+    },
+    "viz_spec": null,
+    "answer_text": "",
+    "explanation_source": "",
+    "grounding_passed": null,
+    "ungrounded_numbers": null,
+    "error_code": "missing_period",
+    "llm_outputs": [
+      {
+        "kind": "plan",
+        "text": "{\"action\": \"clarify\", \"intent\": \"comparison\", \"tool_calls\": [], \"final\": true, \"clarification\": \"هل تشير إلى فترات معينة أم فترات محددة؟\", \"reason_code\": \"missing_period\"}"
+      }
+    ],
+    "validation_errors": [],
+    "model_name": "qwen3:8b",
+    "model_digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
+    "llm_endpoint": "local",
+    "prompt_version": "plan-4/explain-1",
+    "agent_version": "34ed9ade4cc574a871ce8f92bef236aa67669503",
+    "timings": {
+      "llm": 1561,
+      "tools": 0,
+      "total": 1562,
+      "ollama": [
+        {
+          "kind": "plan",
+          "eval_count": 55,
+          "eval_duration": 1493892000,
+          "load_duration": 843216,
+          "prompt_eval_count": 2364,
+          "prompt_eval_duration": 48376000
+        }
+      ]
+    },
+    "created_at": "2026-12-29T13:49:29.979883Z",
+    "conversation": "dc389bca-41f7-4be3-9475-7abeb41df135",
+    "branch": null
+  },
+  "wall_ms": 1575,
+  "llm_ms": 1561,
+  "tool_ms": 0,
+  "waited_for_throttle_s": 0
+}

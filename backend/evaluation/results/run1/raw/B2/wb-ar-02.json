@@ -1,0 +1,35 @@
+{
+  "item": "wb-ar-02",
+  "column": "B2",
+  "user": "salesmgr.jed@mizan.wethaq.test",
+  "question": "كام فاتورة بيع طلعت في شهر أكتوبر؟",
+  "started_at": "2026-12-29T13:53:27+00:00",
+  "tool": "sales_summary",
+  "params": {
+    "metric": "revenue",
+    "group_by": "none",
+    "customer_id": null,
+    "product_id": null,
+    "top_n": null,
+    "start_date": "2026-11-01",
+    "end_date": "2026-11-15"
+  },
+  "facts": {
+    "values": {
+      "total": "237118.80"
+    },
+    "rows": [],
+    "row_count": 1,
+    "document_count": 33,
+    "period": [
+      "2026-11-01",
+      "2026-11-15"
+    ]
+  },
+  "text": "المبيعات من 1 نوفمبر إلى 15 نوفمبر 2026: 237,118.80 ريال.",
+  "outcome": "answered",
+  "reason_code": null,
+  "llm_ms": 0,
+  "wall_ms": 11,
+  "tool_ms": 8
+}

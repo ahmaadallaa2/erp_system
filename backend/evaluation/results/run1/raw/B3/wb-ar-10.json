@@ -1,0 +1,5692 @@
+{
+  "item": "wb-ar-10",
+  "column": "B3",
+  "user": "acctmgr@mizan.wethaq.test",
+  "question": "إجمالي المدين والدائن على حساب 1003 خلال شهر أكتوبر كام؟",
+  "started_at": "2026-12-29T13:48:27+00:00",
+  "http_status": 200,
+  "reply": {
+    "turn_id": "1a38a730-1d6b-423f-9cab-4431f13ae300",
+    "conversation_id": "fee45c87-beb2-4684-a03e-fcdcccbb3ce3",
+    "question": "إجمالي المدين والدائن على حساب 1003 خلال شهر أكتوبر كام؟",
+    "outcome": "answered",
+    "language": "ar",
+    "answer": "دفتر الأستاذ في أكتوبر 2026: مدين 1,617,093.90 ريال، ودائن 1,799,127.59 ريال. يعرض الجدول 200 من 525.",
+    "explanation_source": "template",
+    "viz": {
+      "version": "1",
+      "intent": "table",
+      "mark": "table",
+      "language": "ar",
+      "direction": "rtl",
+      "title": "دفتر الأستاذ في أكتوبر 2026",
+      "x": null,
+      "y": null,
+      "kpis": [
+        {
+          "label": "مدين",
+          "value": "1617093.90",
+          "format": "currency",
+          "unit": "SAR"
+        },
+        {
+          "label": "دائن",
+          "value": "1799127.59",
+          "format": "currency",
+          "unit": "SAR"
+        }
+      ],
+      "table": {
+        "columns": [
+          {
+            "field": "date",
+            "title": "التاريخ"
+          },
+          {
+            "field": "number",
+            "title": "رقم المستند"
+          },
+          {
+            "field": "code",
+            "title": "الكود"
+          },
+          {
+            "field": "label",
+            "title": "الحساب"
+          },
+          {
+            "field": "partner",
+            "title": "الطرف"
+          },
+          {
+            "field": "debit",
+            "title": "مدين",
+            "format": "currency"
+          },
+          {
+            "field": "credit",
+            "title": "دائن",
+            "format": "currency"
+          }
+        ],
+        "rows": [
+          {
+            "date": "2026-10-31",
+            "number": "SAL-7455",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "مؤسسة الدانة الحديثة",
+            "debit": "6067.95",
+            "credit": "0.00"
+          },
+          {
+            "date": "2026-10-31",
+            "number": "SAL-7454",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "مؤسسة التميز الحديثة",
+            "debit": "13525.65",
+            "credit": "0.00"
+          },
+          {
+            "date": "2026-10-31",
+            "number": "SAL-7453",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "مؤسسة الشامخ للأجهزة",
+            "debit": "2710.50",
+            "credit": "0.00"
+          },
+          {
+            "date": "2026-10-31",
+            "number": "SAL-7452",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "Al Noor Trading",
+            "debit": "1682.85",
+            "credit": "0.00"
+          },
+          {
+            "date": "2026-10-31",
+            "number": "SAL-7451",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "مؤسسة الرخاء للأجهزة",
+            "debit": "6062.95",
+            "credit": "0.00"
+          },
+          {
+            "date": "2026-10-31",
+            "number": "SAL-7450",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "شركة الماسة التجارية",
+            "debit": "3533.90",
+            "credit": "0.00"
+          },
+          {
+            "date": "2026-10-31",
+            "number": "SAL-7449",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "Al Rakha General Trading",
+            "debit": "6598.75",
+            "credit": "0.00"
+          },
+          {
+            "date": "2026-10-31",
+            "number": "SAL-7448",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "مؤسسة المجد للأجهزة",
+            "debit": "807.80",
+            "credit": "0.00"
+          },
+          {
+            "date": "2026-10-31",
+            "number": "SAL-7447",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "Al Noor Trading",
+            "debit": "5209.70",
+            "credit": "0.00"
+          },
+          {
+            "date": "2026-10-31",
+            "number": "BNK-6688",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "Al Rakha General Trading",
+            "debit": "0.00",
+            "credit": "11500.00"
+          },
+          {
+            "date": "2026-10-31",
+            "number": "BNK-6687",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "Al Lulua Home Center",
+            "debit": "0.00",
+            "credit": "688.51"
+          },
+          {
+            "date": "2026-10-31",
+            "number": "BNK-6686",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "مؤسسة المجد للتجارة",
+            "debit": "0.00",
+            "credit": "5724.95"
+          },
+          {
+            "date": "2026-10-31",
+            "number": "BNK-6685",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "مؤسسة الأصالة الحديثة",
+            "debit": "0.00",
+            "credit": "6507.63"
+          },
+          {
+            "date": "2026-10-31",
+            "number": "BNK-6684",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "شركة الدانة للمقاولات",
+            "debit": "0.00",
+            "credit": "8199.05"
+          },
+          {
+            "date": "2026-10-31",
+            "number": "BNK-6683",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "Al Noor Trading",
+            "debit": "0.00",
+            "credit": "8057.95"
+          },
+          {
+            "date": "2026-10-30",
+            "number": "SAL-7446",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "شركة الماسة التجارية",
+            "debit": "4189.00",
+            "credit": "0.00"
+          },
+          {
+            "date": "2026-10-30",
+            "number": "SAL-7445",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "مؤسسة الشامخ الحديثة",
+            "debit": "4144.55",
+            "credit": "0.00"
+          },
+          {
+            "date": "2026-10-30",
+            "number": "SAL-7444",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "مؤسسة الأصالة الحديثة",
+            "debit": "3286.90",
+            "credit": "0.00"
+          },
+          {
+            "date": "2026-10-30",
+            "number": "SAL-7443",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "عميل نقدي — الرياض",
+            "debit": "1931.55",
+            "credit": "0.00"
+          },
+          {
+            "date": "2026-10-30",
+            "number": "CSH-0984",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "عميل نقدي — الرياض",
+            "debit": "0.00",
+            "credit": "1931.55"
+          },
+          {
+            "date": "2026-10-30",
+            "number": "BNK-6681",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "Al Baraka Contracting",
+            "debit": "0.00",
+            "credit": "7252.35"
+          },
+          {
+            "date": "2026-10-30",
+            "number": "BNK-6680",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "Al Lulua Home Center",
+            "debit": "0.00",
+            "credit": "7851.31"
+          },
+          {
+            "date": "2026-10-30",
+            "number": "BNK-6679",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "شركة السنابل التجارية",
+            "debit": "0.00",
+            "credit": "11430.65"
+          },
+          {
+            "date": "2026-10-30",
+            "number": "BNK-6678",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "مؤسسة الرضا للتجارة",
+            "debit": "0.00",
+            "credit": "1118.92"
+          },
+          {
+            "date": "2026-10-30",
+            "number": "BNK-6677",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "شركة النخبة التجارية",
+            "debit": "0.00",
+            "credit": "244.70"
+          },
+          {
+            "date": "2026-10-30",
+            "number": "BNK-6676",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "مؤسسة الصفوة للأجهزة",
+            "debit": "0.00",
+            "credit": "2620.05"
+          },
+          {
+            "date": "2026-10-29",
+            "number": "SAL-7442",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "Al Lulua Home Center",
+            "debit": "14987.90",
+            "credit": "0.00"
+          },
+          {
+            "date": "2026-10-29",
+            "number": "SAL-7441",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "شركة الدانة للمقاولات",
+            "debit": "7102.25",
+            "credit": "0.00"
+          },
+          {
+            "date": "2026-10-29",
+            "number": "SAL-7440",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "مؤسسة الرحاب للتجارة",
+            "debit": "14164.20",
+            "credit": "0.00"
+          },
+          {
+            "date": "2026-10-29",
+            "number": "SAL-7439",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "Al Safwa Trading Est.",
+            "debit": "5075.30",
+            "credit": "0.00"
+          },
+          {
+            "date": "2026-10-29",
+            "number": "SAL-7438",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "عميل نقدي — الرياض",
+            "debit": "2080.95",
+            "credit": "0.00"
+          },
+          {
+            "date": "2026-10-29",
+            "number": "SAL-7437",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "شركة الماسة التجارية",
+            "debit": "866.40",
+            "credit": "0.00"
+          },
+          {
+            "date": "2026-10-29",
+            "number": "SAL-7436",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "Al Noor Trading",
+            "debit": "3415.00",
+            "credit": "0.00"
+          },
+          {
+            "date": "2026-10-29",
+            "number": "SAL-7435",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "Al Noor Trading",
+            "debit": "16787.05",
+            "credit": "0.00"
+          },
+          {
+            "date": "2026-10-29",
+            "number": "SAL-7434",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "شركة الماسة التجارية",
+            "debit": "1167.95",
+            "credit": "0.00"
+          },
+          {
+            "date": "2026-10-29",
+            "number": "CSH-0983",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "عميل نقدي — الرياض",
+            "debit": "0.00",
+            "credit": "2080.95"
+          },
+          {
+            "date": "2026-10-29",
+            "number": "BNK-6675",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "Al Manara General Trading",
+            "debit": "0.00",
+            "credit": "1136.67"
+          },
+          {
+            "date": "2026-10-29",
+            "number": "BNK-6674",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "Al Rakha Home Center",
+            "debit": "0.00",
+            "credit": "1926.44"
+          },
+          {
+            "date": "2026-10-29",
+            "number": "BNK-6673",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "مؤسسة المجد للتجارة",
+            "debit": "0.00",
+            "credit": "6110.10"
+          },
+          {
+            "date": "2026-10-29",
+            "number": "BNK-6672",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "مؤسسة الشامخ للأجهزة",
+            "debit": "0.00",
+            "credit": "14899.60"
+          },
+          {
+            "date": "2026-10-29",
+            "number": "BNK-6671",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "Al Shorouq Home Center",
+            "debit": "0.00",
+            "credit": "5982.67"
+          },
+          {
+            "date": "2026-10-29",
+            "number": "BNK-6670",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "Al Sadara Home Center",
+            "debit": "0.00",
+            "credit": "5580.40"
+          },
+          {
+            "date": "2026-10-29",
+            "number": "BNK-6669",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "شركة الدانة للمقاولات",
+            "debit": "0.00",
+            "credit": "2200.00"
+          },
+          {
+            "date": "2026-10-29",
+            "number": "BNK-6668",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "Al Noor Trading",
+            "debit": "0.00",
+            "credit": "1653.60"
+          },
+          {
+            "date": "2026-10-28",
+            "number": "SAL-7433",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "شركة الدانة للمقاولات",
+            "debit": "3272.05",
+            "credit": "0.00"
+          },
+          {
+            "date": "2026-10-28",
+            "number": "SAL-7432",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "شركة الدانة للمقاولات",
+            "debit": "8817.95",
+            "credit": "0.00"
+          },
+          {
+            "date": "2026-10-28",
+            "number": "SAL-7431",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "مؤسسة الشامخ للأجهزة",
+            "debit": "8335.55",
+            "credit": "0.00"
+          },
+          {
+            "date": "2026-10-28",
+            "number": "SAL-7430",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "مؤسسة المجد للتجارة",
+            "debit": "5758.40",
+            "credit": "0.00"
+          },
+          {
+            "date": "2026-10-28",
+            "number": "SAL-7429",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "شركة الأصالة التجارية",
+            "debit": "8997.30",
+            "credit": "0.00"
+          },
+          {
+            "date": "2026-10-28",
+            "number": "SAL-7428",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "مؤسسة المجد للتجارة",
+            "debit": "7354.20",
+            "credit": "0.00"
+          },
+          {
+            "date": "2026-10-28",
+            "number": "SAL-7427",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "مؤسسة الأمل للتجارة",
+            "debit": "2465.70",
+            "credit": "0.00"
+          },
+          {
+            "date": "2026-10-28",
+            "number": "SAL-7426",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "شركة الماسة التجارية",
+            "debit": "8354.65",
+            "credit": "0.00"
+          },
+          {
+            "date": "2026-10-28",
+            "number": "SAL-7425",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "Al Ibdaa Trading Est.",
+            "debit": "5260.70",
+            "credit": "0.00"
+          },
+          {
+            "date": "2026-10-28",
+            "number": "BNK-6664",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "Al Wisam General Trading",
+            "debit": "0.00",
+            "credit": "12323.20"
+          },
+          {
+            "date": "2026-10-28",
+            "number": "BNK-6663",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "Al Lulua Home Center",
+            "debit": "0.00",
+            "credit": "6979.17"
+          },
+          {
+            "date": "2026-10-28",
+            "number": "BNK-6662",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "مؤسسة الثقة الحديثة",
+            "debit": "0.00",
+            "credit": "8965.80"
+          },
+          {
+            "date": "2026-10-28",
+            "number": "BNK-6661",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "شركة الماسة التجارية",
+            "debit": "0.00",
+            "credit": "12126.10"
+          },
+          {
+            "date": "2026-10-28",
+            "number": "BNK-6660",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "شركة السنابل التجارية",
+            "debit": "0.00",
+            "credit": "4785.30"
+          },
+          {
+            "date": "2026-10-28",
+            "number": "BNK-6659",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "مؤسسة الوفاء الحديثة",
+            "debit": "0.00",
+            "credit": "6743.05"
+          },
+          {
+            "date": "2026-10-28",
+            "number": "BNK-6658",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "مؤسسة المدار الحديثة",
+            "debit": "0.00",
+            "credit": "6048.90"
+          },
+          {
+            "date": "2026-10-28",
+            "number": "BNK-6657",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "مؤسسة النماء للأجهزة",
+            "debit": "0.00",
+            "credit": "2416.35"
+          },
+          {
+            "date": "2026-10-28",
+            "number": "BNK-6656",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "شركة المدار للمقاولات",
+            "debit": "0.00",
+            "credit": "3105.15"
+          },
+          {
+            "date": "2026-10-28",
+            "number": "BNK-6655",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "Al Noor Trading",
+            "debit": "0.00",
+            "credit": "3162.65"
+          },
+          {
+            "date": "2026-10-27",
+            "number": "SAL-7424",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "شركة الدانة للمقاولات",
+            "debit": "2311.35",
+            "credit": "0.00"
+          },
+          {
+            "date": "2026-10-27",
+            "number": "SAL-7423",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "شركة الدانة للمقاولات",
+            "debit": "4320.10",
+            "credit": "0.00"
+          },
+          {
+            "date": "2026-10-27",
+            "number": "SAL-7422",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "شركة الدانة للمقاولات",
+            "debit": "14696.30",
+            "credit": "0.00"
+          },
+          {
+            "date": "2026-10-27",
+            "number": "SAL-7421",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "شركة الشامخ التجارية",
+            "debit": "13619.95",
+            "credit": "0.00"
+          },
+          {
+            "date": "2026-10-27",
+            "number": "SAL-7420",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "Al Safwa Trading Est.",
+            "debit": "950.90",
+            "credit": "0.00"
+          },
+          {
+            "date": "2026-10-27",
+            "number": "SAL-7419",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "عميل نقدي — جدة",
+            "debit": "7426.85",
+            "credit": "0.00"
+          },
+          {
+            "date": "2026-10-27",
+            "number": "SAL-7418",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "مؤسسة الضياء للأجهزة",
+            "debit": "10724.05",
+            "credit": "0.00"
+          },
+          {
+            "date": "2026-10-27",
+            "number": "SAL-7417",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "عميل نقدي — جدة",
+            "debit": "271.85",
+            "credit": "0.00"
+          },
+          {
+            "date": "2026-10-27",
+            "number": "SAL-7416",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "شركة الواحة الخضراء التجارية",
+            "debit": "6038.75",
+            "credit": "0.00"
+          },
+          {
+            "date": "2026-10-27",
+            "number": "SAL-7415",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "Al Rakha General Trading",
+            "debit": "3409.85",
+            "credit": "0.00"
+          },
+          {
+            "date": "2026-10-27",
+            "number": "SAL-7414",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "Al Noor Trading",
+            "debit": "1385.30",
+            "credit": "0.00"
+          },
+          {
+            "date": "2026-10-27",
+            "number": "SAL-7413",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "شركة الواحة الخضراء للمقاولات",
+            "debit": "5740.60",
+            "credit": "0.00"
+          },
+          {
+            "date": "2026-10-27",
+            "number": "SAL-7412",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "Al Ibdaa Trading Est.",
+            "debit": "12904.80",
+            "credit": "0.00"
+          },
+          {
+            "date": "2026-10-27",
+            "number": "CSH-0982",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "عميل نقدي — جدة",
+            "debit": "0.00",
+            "credit": "271.85"
+          },
+          {
+            "date": "2026-10-27",
+            "number": "BNK-6653",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "Al Safwa Trading Est.",
+            "debit": "0.00",
+            "credit": "10607.60"
+          },
+          {
+            "date": "2026-10-27",
+            "number": "BNK-6652",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "شركة الشروق التجارية",
+            "debit": "0.00",
+            "credit": "5413.30"
+          },
+          {
+            "date": "2026-10-27",
+            "number": "BNK-6651",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "مؤسسة الخليل للأجهزة",
+            "debit": "0.00",
+            "credit": "2378.60"
+          },
+          {
+            "date": "2026-10-27",
+            "number": "BNK-6650",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "شركة السنابل التجارية",
+            "debit": "0.00",
+            "credit": "7156.25"
+          },
+          {
+            "date": "2026-10-27",
+            "number": "BNK-6649",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "مؤسسة المدار الحديثة",
+            "debit": "0.00",
+            "credit": "1759.50"
+          },
+          {
+            "date": "2026-10-27",
+            "number": "BNK-6648",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "شركة الدانة للمقاولات",
+            "debit": "0.00",
+            "credit": "11590.90"
+          },
+          {
+            "date": "2026-10-27",
+            "number": "BNK-6647",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "Al Noor Trading",
+            "debit": "0.00",
+            "credit": "16065.25"
+          },
+          {
+            "date": "2026-10-27",
+            "number": "BNK-6646",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "عميل نقدي — جدة",
+            "debit": "0.00",
+            "credit": "7426.85"
+          },
+          {
+            "date": "2026-10-26",
+            "number": "SAL-7411",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "شركة الدانة للمقاولات",
+            "debit": "3288.05",
+            "credit": "0.00"
+          },
+          {
+            "date": "2026-10-26",
+            "number": "SAL-7410",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "مؤسسة الوفاء الحديثة",
+            "debit": "13844.50",
+            "credit": "0.00"
+          },
+          {
+            "date": "2026-10-26",
+            "number": "SAL-7409",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "مؤسسة التميز الحديثة",
+            "debit": "1667.00",
+            "credit": "0.00"
+          },
+          {
+            "date": "2026-10-26",
+            "number": "SAL-7408",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "مؤسسة المدار الحديثة",
+            "debit": "9250.05",
+            "credit": "0.00"
+          },
+          {
+            "date": "2026-10-26",
+            "number": "SAL-7407",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "Al Sadara Home Center",
+            "debit": "2187.55",
+            "credit": "0.00"
+          },
+          {
+            "date": "2026-10-26",
+            "number": "SAL-7406",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "مؤسسة الشامخ للأجهزة",
+            "debit": "10338.25",
+            "credit": "0.00"
+          },
+          {
+            "date": "2026-10-26",
+            "number": "SAL-7405",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "مؤسسة المجد للتجارة",
+            "debit": "9091.55",
+            "credit": "0.00"
+          },
+          {
+            "date": "2026-10-26",
+            "number": "SAL-7404",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "Al Rakha General Trading",
+            "debit": "11158.65",
+            "credit": "0.00"
+          },
+          {
+            "date": "2026-10-26",
+            "number": "SAL-7403",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "Al Noor Trading",
+            "debit": "15883.00",
+            "credit": "0.00"
+          },
+          {
+            "date": "2026-10-26",
+            "number": "SAL-7402",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "Al Noor Trading",
+            "debit": "2691.50",
+            "credit": "0.00"
+          },
+          {
+            "date": "2026-10-26",
+            "number": "BNK-6643",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "مؤسسة الفجر الحديثة",
+            "debit": "0.00",
+            "credit": "3902.40"
+          },
+          {
+            "date": "2026-10-26",
+            "number": "BNK-6642",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "مؤسسة السلام للتجارة",
+            "debit": "0.00",
+            "credit": "16501.25"
+          },
+          {
+            "date": "2026-10-26",
+            "number": "BNK-6641",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "شركة الماسة التجارية",
+            "debit": "0.00",
+            "credit": "1009.85"
+          },
+          {
+            "date": "2026-10-26",
+            "number": "BNK-6640",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "شركة الأركان التجارية",
+            "debit": "0.00",
+            "credit": "4035.55"
+          },
+          {
+            "date": "2026-10-26",
+            "number": "BNK-6639",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "مؤسسة النماء للأجهزة",
+            "debit": "0.00",
+            "credit": "4728.75"
+          },
+          {
+            "date": "2026-10-26",
+            "number": "BNK-6638",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "شركة الدانة للمقاولات",
+            "debit": "0.00",
+            "credit": "13806.25"
+          },
+          {
+            "date": "2026-10-26",
+            "number": "BNK-6637",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "مؤسسة الوفاء للتجارة",
+            "debit": "0.00",
+            "credit": "5765.70"
+          },
+          {
+            "date": "2026-10-26",
+            "number": "BNK-6636",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "Al Noor Trading",
+            "debit": "0.00",
+            "credit": "6405.80"
+          },
+          {
+            "date": "2026-10-25",
+            "number": "SAL-7401",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "مؤسسة الفلاح للتجارة",
+            "debit": "8793.30",
+            "credit": "0.00"
+          },
+          {
+            "date": "2026-10-25",
+            "number": "SAL-7400",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "Al Madar General Trading",
+            "debit": "6548.20",
+            "credit": "0.00"
+          },
+          {
+            "date": "2026-10-25",
+            "number": "SAL-7399",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "Al Huda Home Center",
+            "debit": "1555.55",
+            "credit": "0.00"
+          },
+          {
+            "date": "2026-10-25",
+            "number": "SAL-7398",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "مؤسسة الندى للأجهزة",
+            "debit": "2742.40",
+            "credit": "0.00"
+          },
+          {
+            "date": "2026-10-25",
+            "number": "SAL-7397",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "مؤسسة المجد للتجارة",
+            "debit": "2598.55",
+            "credit": "0.00"
+          },
+          {
+            "date": "2026-10-25",
+            "number": "SAL-7396",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "شركة الماسة التجارية",
+            "debit": "6563.70",
+            "credit": "0.00"
+          },
+          {
+            "date": "2026-10-25",
+            "number": "SAL-7395",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "عميل نقدي — الرياض",
+            "debit": "919.50",
+            "credit": "0.00"
+          },
+          {
+            "date": "2026-10-25",
+            "number": "SAL-7394",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "شركة الواحة الخضراء للمقاولات",
+            "debit": "1384.55",
+            "credit": "0.00"
+          },
+          {
+            "date": "2026-10-25",
+            "number": "SAL-7393",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "شركة الماسة التجارية",
+            "debit": "1937.90",
+            "credit": "0.00"
+          },
+          {
+            "date": "2026-10-25",
+            "number": "SAL-7392",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "عميل نقدي — الرياض",
+            "debit": "1543.90",
+            "credit": "0.00"
+          },
+          {
+            "date": "2026-10-25",
+            "number": "SAL-7391",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "Al Wisam Home Center",
+            "debit": "4583.45",
+            "credit": "0.00"
+          },
+          {
+            "date": "2026-10-25",
+            "number": "SAL-7390",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "شركة اللؤلؤة للمقاولات",
+            "debit": "5701.10",
+            "credit": "0.00"
+          },
+          {
+            "date": "2026-10-25",
+            "number": "CSH-0981",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "عميل نقدي — الرياض",
+            "debit": "0.00",
+            "credit": "919.50"
+          },
+          {
+            "date": "2026-10-25",
+            "number": "CSH-0980",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "عميل نقدي — الرياض",
+            "debit": "0.00",
+            "credit": "1543.90"
+          },
+          {
+            "date": "2026-10-25",
+            "number": "BNK-6634",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "Al Baraka Contracting",
+            "debit": "0.00",
+            "credit": "5941.05"
+          },
+          {
+            "date": "2026-10-25",
+            "number": "BNK-6633",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "Al Salam Contracting",
+            "debit": "0.00",
+            "credit": "3221.76"
+          },
+          {
+            "date": "2026-10-25",
+            "number": "BNK-6632",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "مؤسسة المجد للتجارة",
+            "debit": "0.00",
+            "credit": "1957.60"
+          },
+          {
+            "date": "2026-10-25",
+            "number": "BNK-6631",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "مؤسسة الماسة للأجهزة",
+            "debit": "0.00",
+            "credit": "10649.45"
+          },
+          {
+            "date": "2026-10-25",
+            "number": "BNK-6630",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "مؤسسة الوفاء الحديثة",
+            "debit": "0.00",
+            "credit": "21782.70"
+          },
+          {
+            "date": "2026-10-25",
+            "number": "BNK-6629",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "مؤسسة النماء للأجهزة",
+            "debit": "0.00",
+            "credit": "3306.50"
+          },
+          {
+            "date": "2026-10-25",
+            "number": "BNK-6628",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "شركة الدانة للمقاولات",
+            "debit": "0.00",
+            "credit": "16237.20"
+          },
+          {
+            "date": "2026-10-24",
+            "number": "SAL-7389",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "مؤسسة الوفاء الحديثة",
+            "debit": "5736.40",
+            "credit": "0.00"
+          },
+          {
+            "date": "2026-10-24",
+            "number": "SAL-7388",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "مؤسسة الوفاء الحديثة",
+            "debit": "9927.55",
+            "credit": "0.00"
+          },
+          {
+            "date": "2026-10-24",
+            "number": "SAL-7387",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "مؤسسة الرحاب للأجهزة",
+            "debit": "11471.10",
+            "credit": "0.00"
+          },
+          {
+            "date": "2026-10-24",
+            "number": "SAL-7386",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "مؤسسة الفلاح للتجارة",
+            "debit": "366.20",
+            "credit": "0.00"
+          },
+          {
+            "date": "2026-10-24",
+            "number": "SAL-7385",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "شركة المدار للمقاولات",
+            "debit": "6355.20",
+            "credit": "0.00"
+          },
+          {
+            "date": "2026-10-24",
+            "number": "SAL-7384",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "شركة السنابل التجارية",
+            "debit": "2018.50",
+            "credit": "0.00"
+          },
+          {
+            "date": "2026-10-24",
+            "number": "SAL-7383",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "Al Ibdaa Trading Est.",
+            "debit": "3148.60",
+            "credit": "0.00"
+          },
+          {
+            "date": "2026-10-24",
+            "number": "BNK-6626",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "Al Manara General Trading",
+            "debit": "0.00",
+            "credit": "1707.12"
+          },
+          {
+            "date": "2026-10-24",
+            "number": "BNK-6625",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "شركة السنابل التجارية",
+            "debit": "0.00",
+            "credit": "5959.90"
+          },
+          {
+            "date": "2026-10-24",
+            "number": "BNK-6624",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "شركة الواحة الخضراء التجارية",
+            "debit": "0.00",
+            "credit": "1156.20"
+          },
+          {
+            "date": "2026-10-24",
+            "number": "BNK-6623",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "شركة الدانة للمقاولات",
+            "debit": "0.00",
+            "credit": "5736.00"
+          },
+          {
+            "date": "2026-10-24",
+            "number": "BNK-6622",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "مؤسسة الدانة للأجهزة",
+            "debit": "0.00",
+            "credit": "5068.65"
+          },
+          {
+            "date": "2026-10-24",
+            "number": "BNK-6621",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "مؤسسة السلام للأجهزة",
+            "debit": "0.00",
+            "credit": "3498.06"
+          },
+          {
+            "date": "2026-10-24",
+            "number": "BNK-6620",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "Al Noor Trading",
+            "debit": "0.00",
+            "credit": "12972.25"
+          },
+          {
+            "date": "2026-10-23",
+            "number": "SAL-7382",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "مؤسسة الأمل للتجارة",
+            "debit": "6713.25",
+            "credit": "0.00"
+          },
+          {
+            "date": "2026-10-23",
+            "number": "BNK-6618",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "مؤسسة الرخاء للأجهزة",
+            "debit": "0.00",
+            "credit": "14954.60"
+          },
+          {
+            "date": "2026-10-23",
+            "number": "BNK-6617",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "مؤسسة المجد للتجارة",
+            "debit": "0.00",
+            "credit": "12632.90"
+          },
+          {
+            "date": "2026-10-23",
+            "number": "BNK-6616",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "Al Lulua General Trading",
+            "debit": "0.00",
+            "credit": "2688.24"
+          },
+          {
+            "date": "2026-10-23",
+            "number": "BNK-6615",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "شركة الماسة التجارية",
+            "debit": "0.00",
+            "credit": "8743.90"
+          },
+          {
+            "date": "2026-10-23",
+            "number": "BNK-6614",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "Al Rabea Contracting",
+            "debit": "0.00",
+            "credit": "15127.10"
+          },
+          {
+            "date": "2026-10-23",
+            "number": "BNK-6613",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "شركة الدانة للمقاولات",
+            "debit": "0.00",
+            "credit": "2848.10"
+          },
+          {
+            "date": "2026-10-23",
+            "number": "BNK-6612",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "مؤسسة اللؤلؤة للأجهزة",
+            "debit": "0.00",
+            "credit": "784.20"
+          },
+          {
+            "date": "2026-10-23",
+            "number": "BNK-6611",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "مؤسسة الأمل للتجارة",
+            "debit": "0.00",
+            "credit": "18749.90"
+          },
+          {
+            "date": "2026-10-22",
+            "number": "SAL-7381",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "مؤسسة الدانة الحديثة",
+            "debit": "6637.40",
+            "credit": "0.00"
+          },
+          {
+            "date": "2026-10-22",
+            "number": "SAL-7380",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "عميل نقدي — الدمام",
+            "debit": "260.75",
+            "credit": "0.00"
+          },
+          {
+            "date": "2026-10-22",
+            "number": "SAL-7379",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "مؤسسة الدانة الحديثة",
+            "debit": "4629.40",
+            "credit": "0.00"
+          },
+          {
+            "date": "2026-10-22",
+            "number": "SAL-7378",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "عميل نقدي — الدمام",
+            "debit": "257.00",
+            "credit": "0.00"
+          },
+          {
+            "date": "2026-10-22",
+            "number": "SAL-7377",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "مؤسسة الحصن للتجارة",
+            "debit": "5275.20",
+            "credit": "0.00"
+          },
+          {
+            "date": "2026-10-22",
+            "number": "SAL-7376",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "Al Sadara Home Center",
+            "debit": "2378.85",
+            "credit": "0.00"
+          },
+          {
+            "date": "2026-10-22",
+            "number": "SAL-7375",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "شركة اللؤلؤة للمقاولات",
+            "debit": "10394.25",
+            "credit": "0.00"
+          },
+          {
+            "date": "2026-10-22",
+            "number": "SAL-7374",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "مؤسسة المجد للتجارة",
+            "debit": "5541.45",
+            "credit": "0.00"
+          },
+          {
+            "date": "2026-10-22",
+            "number": "SAL-7373",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "شركة الندى التجارية",
+            "debit": "5673.20",
+            "credit": "0.00"
+          },
+          {
+            "date": "2026-10-22",
+            "number": "SAL-7372",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "Al Noor Trading",
+            "debit": "4057.05",
+            "credit": "0.00"
+          },
+          {
+            "date": "2026-10-22",
+            "number": "SAL-7371",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "مؤسسة المجد للتجارة",
+            "debit": "10899.40",
+            "credit": "0.00"
+          },
+          {
+            "date": "2026-10-22",
+            "number": "SAL-7370",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "مؤسسة الأمل للتجارة",
+            "debit": "7351.70",
+            "credit": "0.00"
+          },
+          {
+            "date": "2026-10-22",
+            "number": "CSH-0979",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "عميل نقدي — الدمام",
+            "debit": "0.00",
+            "credit": "260.75"
+          },
+          {
+            "date": "2026-10-22",
+            "number": "CSH-0978",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "عميل نقدي — الدمام",
+            "debit": "0.00",
+            "credit": "257.00"
+          },
+          {
+            "date": "2026-10-22",
+            "number": "BNK-6608",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "مؤسسة الرخاء للأجهزة",
+            "debit": "0.00",
+            "credit": "5189.45"
+          },
+          {
+            "date": "2026-10-22",
+            "number": "BNK-6607",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "مؤسسة السلام للتجارة",
+            "debit": "0.00",
+            "credit": "10867.90"
+          },
+          {
+            "date": "2026-10-22",
+            "number": "BNK-6606",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "شركة الماسة التجارية",
+            "debit": "0.00",
+            "credit": "18617.25"
+          },
+          {
+            "date": "2026-10-22",
+            "number": "BNK-6605",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "Al Nukhba General Trading",
+            "debit": "0.00",
+            "credit": "12686.30"
+          },
+          {
+            "date": "2026-10-22",
+            "number": "BNK-6604",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "مؤسسة المدار الحديثة",
+            "debit": "0.00",
+            "credit": "10013.40"
+          },
+          {
+            "date": "2026-10-22",
+            "number": "BNK-6603",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "مؤسسة الأصالة الحديثة",
+            "debit": "0.00",
+            "credit": "3307.77"
+          },
+          {
+            "date": "2026-10-22",
+            "number": "BNK-6602",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "شركة الدانة للمقاولات",
+            "debit": "0.00",
+            "credit": "4591.00"
+          },
+          {
+            "date": "2026-10-22",
+            "number": "BNK-6601",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "مؤسسة الأمل للتجارة",
+            "debit": "0.00",
+            "credit": "4733.45"
+          },
+          {
+            "date": "2026-10-21",
+            "number": "SAL-7369",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "Al Riyada Home Center",
+            "debit": "0.00",
+            "credit": "6310.25"
+          },
+          {
+            "date": "2026-10-21",
+            "number": "SAL-7368",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "شركة الدانة للمقاولات",
+            "debit": "19309.15",
+            "credit": "0.00"
+          },
+          {
+            "date": "2026-10-21",
+            "number": "SAL-7367",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "مؤسسة المدار الحديثة",
+            "debit": "2980.80",
+            "credit": "0.00"
+          },
+          {
+            "date": "2026-10-21",
+            "number": "SAL-7366",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "Al Sadara Home Center",
+            "debit": "8249.40",
+            "credit": "0.00"
+          },
+          {
+            "date": "2026-10-21",
+            "number": "SAL-7365",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "مؤسسة الحصن للتجارة",
+            "debit": "3305.05",
+            "credit": "0.00"
+          },
+          {
+            "date": "2026-10-21",
+            "number": "SAL-7364",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "Al Sadara Home Center",
+            "debit": "5020.85",
+            "credit": "0.00"
+          },
+          {
+            "date": "2026-10-21",
+            "number": "SAL-7363",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "مؤسسة الحصن الحديثة",
+            "debit": "1812.25",
+            "credit": "0.00"
+          },
+          {
+            "date": "2026-10-21",
+            "number": "SAL-7362",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "شركة الإبداع التجارية",
+            "debit": "2830.35",
+            "credit": "0.00"
+          },
+          {
+            "date": "2026-10-21",
+            "number": "SAL-7361",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "Al Safwa Trading Est.",
+            "debit": "5030.15",
+            "credit": "0.00"
+          },
+          {
+            "date": "2026-10-21",
+            "number": "SAL-7360",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "مؤسسة المدار الحديثة",
+            "debit": "4444.50",
+            "credit": "0.00"
+          },
+          {
+            "date": "2026-10-21",
+            "number": "SAL-7359",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "شركة الماسة التجارية",
+            "debit": "16771.15",
+            "credit": "0.00"
+          },
+          {
+            "date": "2026-10-21",
+            "number": "SAL-7358",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "شركة الماسة التجارية",
+            "debit": "18631.40",
+            "credit": "0.00"
+          },
+          {
+            "date": "2026-10-21",
+            "number": "SAL-7357",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "Al Nukhba General Trading",
+            "debit": "17131.50",
+            "credit": "0.00"
+          },
+          {
+            "date": "2026-10-21",
+            "number": "SAL-7356",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "شركة الماسة التجارية",
+            "debit": "16395.25",
+            "credit": "0.00"
+          },
+          {
+            "date": "2026-10-21",
+            "number": "SAL-7355",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "شركة الماسة التجارية",
+            "debit": "12605.55",
+            "credit": "0.00"
+          },
+          {
+            "date": "2026-10-21",
+            "number": "SAL-7354",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "عميل نقدي — الرياض",
+            "debit": "515.20",
+            "credit": "0.00"
+          },
+          {
+            "date": "2026-10-21",
+            "number": "SAL-7353",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "Al Madar Home Center",
+            "debit": "4966.60",
+            "credit": "0.00"
+          },
+          {
+            "date": "2026-10-21",
+            "number": "SAL-7352",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "مؤسسة الأمل للتجارة",
+            "debit": "13695.15",
+            "credit": "0.00"
+          },
+          {
+            "date": "2026-10-21",
+            "number": "CSH-0977",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "عميل نقدي — الرياض",
+            "debit": "0.00",
+            "credit": "515.20"
+          },
+          {
+            "date": "2026-10-21",
+            "number": "BNK-6599",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "مؤسسة الدانة للأجهزة",
+            "debit": "0.00",
+            "credit": "13000.00"
+          },
+          {
+            "date": "2026-10-21",
+            "number": "BNK-6598",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "مؤسسة الفجر الحديثة",
+            "debit": "0.00",
+            "credit": "8914.00"
+          },
+          {
+            "date": "2026-10-21",
+            "number": "BNK-6597",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "Al Lulua Home Center",
+            "debit": "0.00",
+            "credit": "1914.70"
+          },
+          {
+            "date": "2026-10-21",
+            "number": "BNK-6596",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "مؤسسة المجد للتجارة",
+            "debit": "0.00",
+            "credit": "5529.30"
+          },
+          {
+            "date": "2026-10-21",
+            "number": "BNK-6595",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "شركة الماسة التجارية",
+            "debit": "0.00",
+            "credit": "11968.00"
+          },
+          {
+            "date": "2026-10-21",
+            "number": "BNK-6594",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "شركة السنابل التجارية",
+            "debit": "0.00",
+            "credit": "12051.40"
+          },
+          {
+            "date": "2026-10-21",
+            "number": "BNK-6593",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "مؤسسة الوفاء الحديثة",
+            "debit": "0.00",
+            "credit": "18776.65"
+          },
+          {
+            "date": "2026-10-21",
+            "number": "BNK-6592",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "Al Riyada Contracting",
+            "debit": "0.00",
+            "credit": "15332.65"
+          },
+          {
+            "date": "2026-10-21",
+            "number": "BNK-6591",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "مؤسسة الحصن للتجارة",
+            "debit": "0.00",
+            "credit": "3301.00"
+          },
+          {
+            "date": "2026-10-21",
+            "number": "BNK-6590",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "شركة المدار للمقاولات",
+            "debit": "0.00",
+            "credit": "6767.90"
+          },
+          {
+            "date": "2026-10-21",
+            "number": "BNK-6589",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "مؤسسة الفلاح للتجارة",
+            "debit": "0.00",
+            "credit": "5741.00"
+          },
+          {
+            "date": "2026-10-21",
+            "number": "BNK-6588",
+            "code": "1003",
+            "label": "Accounts Receivable",
+            "partner": "شركة إتقان للمقاولات",
+            "debit": "0.00",
+            "credit": "1349.20"
+          }
+        ],
+        "total_rows": 525
+      },
+      "source": {
+        "tool_call_seq": 1
+      }
+    },
+    "clarification": null,
+    "candidates": [],
+    "reason_code": null,
+    "document_count": 525,
+    "provenance": {
+      "tools": [
+        {
+          "name": "general_ledger",
+          "params": {
+            "account_id": {
+              "id": "b277fcd3-98dd-4950-9d80-6f52291b9492",
+              "code": "1003",
+              "name": "Accounts Receivable"
+            },
+            "partner_id": null,
+            "start_date": "2026-10-01",
+            "end_date": "2026-10-31"
+          }
+        }
+      ],
+      "data_source": "القيود المرحّلة",
+      "currency": "SAR",
+      "timezone": "Asia/Riyadh",
+      "period": {
+        "start_date": "2026-10-01",
+        "end_date": "2026-10-31"
+      },
+      "scope": {
+        "company": "شركة الميزان للتجارة — Al-Mizan Trading Co. (Synthetic)",
+        "branch": null
+      },
+      "data_as_of": "2026-11-15T20:59:59Z"
+    },
+    "timings_ms": {
+      "total": 3401,
+      "llm": 3347,
+      "tools": 48
+    }
+  },
+  "trace": {
+    "id": "1a38a730-1d6b-423f-9cab-4431f13ae300",
+    "calls": [
+      {
+        "seq": 1,
+        "tool_name": "general_ledger",
+        "params_proposed": {
+          "period": {
+            "month": "2026-10",
+            "relative": "month"
+          },
+          "account_id": {
+            "name": "1003"
+          },
+          "partner_id": null
+        },
+        "params_resolved": {
+          "end_date": "2026-10-31",
+          "account_id": {
+            "id": "b277fcd3-98dd-4950-9d80-6f52291b9492",
+            "code": "1003",
+            "name": "Accounts Receivable"
+          },
+          "partner_id": null,
+          "start_date": "2026-10-01"
+        },
+        "status": "ok",
+        "facts": {
+          "note": null,
+          "rows": [
+            {
+              "code": "1003",
+              "date": "2026-10-31",
+              "debit": "6067.95",
+              "label": "Accounts Receivable",
+              "credit": "0.00",
+              "number": "SAL-7455",
+              "partner": "مؤسسة الدانة الحديثة"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-31",
+              "debit": "13525.65",
+              "label": "Accounts Receivable",
+              "credit": "0.00",
+              "number": "SAL-7454",
+              "partner": "مؤسسة التميز الحديثة"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-31",
+              "debit": "2710.50",
+              "label": "Accounts Receivable",
+              "credit": "0.00",
+              "number": "SAL-7453",
+              "partner": "مؤسسة الشامخ للأجهزة"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-31",
+              "debit": "1682.85",
+              "label": "Accounts Receivable",
+              "credit": "0.00",
+              "number": "SAL-7452",
+              "partner": "Al Noor Trading"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-31",
+              "debit": "6062.95",
+              "label": "Accounts Receivable",
+              "credit": "0.00",
+              "number": "SAL-7451",
+              "partner": "مؤسسة الرخاء للأجهزة"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-31",
+              "debit": "3533.90",
+              "label": "Accounts Receivable",
+              "credit": "0.00",
+              "number": "SAL-7450",
+              "partner": "شركة الماسة التجارية"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-31",
+              "debit": "6598.75",
+              "label": "Accounts Receivable",
+              "credit": "0.00",
+              "number": "SAL-7449",
+              "partner": "Al Rakha General Trading"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-31",
+              "debit": "807.80",
+              "label": "Accounts Receivable",
+              "credit": "0.00",
+              "number": "SAL-7448",
+              "partner": "مؤسسة المجد للأجهزة"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-31",
+              "debit": "5209.70",
+              "label": "Accounts Receivable",
+              "credit": "0.00",
+              "number": "SAL-7447",
+              "partner": "Al Noor Trading"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-31",
+              "debit": "0.00",
+              "label": "Accounts Receivable",
+              "credit": "11500.00",
+              "number": "BNK-6688",
+              "partner": "Al Rakha General Trading"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-31",
+              "debit": "0.00",
+              "label": "Accounts Receivable",
+              "credit": "688.51",
+              "number": "BNK-6687",
+              "partner": "Al Lulua Home Center"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-31",
+              "debit": "0.00",
+              "label": "Accounts Receivable",
+              "credit": "5724.95",
+              "number": "BNK-6686",
+              "partner": "مؤسسة المجد للتجارة"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-31",
+              "debit": "0.00",
+              "label": "Accounts Receivable",
+              "credit": "6507.63",
+              "number": "BNK-6685",
+              "partner": "مؤسسة الأصالة الحديثة"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-31",
+              "debit": "0.00",
+              "label": "Accounts Receivable",
+              "credit": "8199.05",
+              "number": "BNK-6684",
+              "partner": "شركة الدانة للمقاولات"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-31",
+              "debit": "0.00",
+              "label": "Accounts Receivable",
+              "credit": "8057.95",
+              "number": "BNK-6683",
+              "partner": "Al Noor Trading"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-30",
+              "debit": "4189.00",
+              "label": "Accounts Receivable",
+              "credit": "0.00",
+              "number": "SAL-7446",
+              "partner": "شركة الماسة التجارية"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-30",
+              "debit": "4144.55",
+              "label": "Accounts Receivable",
+              "credit": "0.00",
+              "number": "SAL-7445",
+              "partner": "مؤسسة الشامخ الحديثة"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-30",
+              "debit": "3286.90",
+              "label": "Accounts Receivable",
+              "credit": "0.00",
+              "number": "SAL-7444",
+              "partner": "مؤسسة الأصالة الحديثة"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-30",
+              "debit": "1931.55",
+              "label": "Accounts Receivable",
+              "credit": "0.00",
+              "number": "SAL-7443",
+              "partner": "عميل نقدي — الرياض"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-30",
+              "debit": "0.00",
+              "label": "Accounts Receivable",
+              "credit": "1931.55",
+              "number": "CSH-0984",
+              "partner": "عميل نقدي — الرياض"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-30",
+              "debit": "0.00",
+              "label": "Accounts Receivable",
+              "credit": "7252.35",
+              "number": "BNK-6681",
+              "partner": "Al Baraka Contracting"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-30",
+              "debit": "0.00",
+              "label": "Accounts Receivable",
+              "credit": "7851.31",
+              "number": "BNK-6680",
+              "partner": "Al Lulua Home Center"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-30",
+              "debit": "0.00",
+              "label": "Accounts Receivable",
+              "credit": "11430.65",
+              "number": "BNK-6679",
+              "partner": "شركة السنابل التجارية"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-30",
+              "debit": "0.00",
+              "label": "Accounts Receivable",
+              "credit": "1118.92",
+              "number": "BNK-6678",
+              "partner": "مؤسسة الرضا للتجارة"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-30",
+              "debit": "0.00",
+              "label": "Accounts Receivable",
+              "credit": "244.70",
+              "number": "BNK-6677",
+              "partner": "شركة النخبة التجارية"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-30",
+              "debit": "0.00",
+              "label": "Accounts Receivable",
+              "credit": "2620.05",
+              "number": "BNK-6676",
+              "partner": "مؤسسة الصفوة للأجهزة"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-29",
+              "debit": "14987.90",
+              "label": "Accounts Receivable",
+              "credit": "0.00",
+              "number": "SAL-7442",
+              "partner": "Al Lulua Home Center"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-29",
+              "debit": "7102.25",
+              "label": "Accounts Receivable",
+              "credit": "0.00",
+              "number": "SAL-7441",
+              "partner": "شركة الدانة للمقاولات"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-29",
+              "debit": "14164.20",
+              "label": "Accounts Receivable",
+              "credit": "0.00",
+              "number": "SAL-7440",
+              "partner": "مؤسسة الرحاب للتجارة"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-29",
+              "debit": "5075.30",
+              "label": "Accounts Receivable",
+              "credit": "0.00",
+              "number": "SAL-7439",
+              "partner": "Al Safwa Trading Est."
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-29",
+              "debit": "2080.95",
+              "label": "Accounts Receivable",
+              "credit": "0.00",
+              "number": "SAL-7438",
+              "partner": "عميل نقدي — الرياض"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-29",
+              "debit": "866.40",
+              "label": "Accounts Receivable",
+              "credit": "0.00",
+              "number": "SAL-7437",
+              "partner": "شركة الماسة التجارية"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-29",
+              "debit": "3415.00",
+              "label": "Accounts Receivable",
+              "credit": "0.00",
+              "number": "SAL-7436",
+              "partner": "Al Noor Trading"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-29",
+              "debit": "16787.05",
+              "label": "Accounts Receivable",
+              "credit": "0.00",
+              "number": "SAL-7435",
+              "partner": "Al Noor Trading"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-29",
+              "debit": "1167.95",
+              "label": "Accounts Receivable",
+              "credit": "0.00",
+              "number": "SAL-7434",
+              "partner": "شركة الماسة التجارية"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-29",
+              "debit": "0.00",
+              "label": "Accounts Receivable",
+              "credit": "2080.95",
+              "number": "CSH-0983",
+              "partner": "عميل نقدي — الرياض"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-29",
+              "debit": "0.00",
+              "label": "Accounts Receivable",
+              "credit": "1136.67",
+              "number": "BNK-6675",
+              "partner": "Al Manara General Trading"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-29",
+              "debit": "0.00",
+              "label": "Accounts Receivable",
+              "credit": "1926.44",
+              "number": "BNK-6674",
+              "partner": "Al Rakha Home Center"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-29",
+              "debit": "0.00",
+              "label": "Accounts Receivable",
+              "credit": "6110.10",
+              "number": "BNK-6673",
+              "partner": "مؤسسة المجد للتجارة"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-29",
+              "debit": "0.00",
+              "label": "Accounts Receivable",
+              "credit": "14899.60",
+              "number": "BNK-6672",
+              "partner": "مؤسسة الشامخ للأجهزة"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-29",
+              "debit": "0.00",
+              "label": "Accounts Receivable",
+              "credit": "5982.67",
+              "number": "BNK-6671",
+              "partner": "Al Shorouq Home Center"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-29",
+              "debit": "0.00",
+              "label": "Accounts Receivable",
+              "credit": "5580.40",
+              "number": "BNK-6670",
+              "partner": "Al Sadara Home Center"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-29",
+              "debit": "0.00",
+              "label": "Accounts Receivable",
+              "credit": "2200.00",
+              "number": "BNK-6669",
+              "partner": "شركة الدانة للمقاولات"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-29",
+              "debit": "0.00",
+              "label": "Accounts Receivable",
+              "credit": "1653.60",
+              "number": "BNK-6668",
+              "partner": "Al Noor Trading"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-28",
+              "debit": "3272.05",
+              "label": "Accounts Receivable",
+              "credit": "0.00",
+              "number": "SAL-7433",
+              "partner": "شركة الدانة للمقاولات"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-28",
+              "debit": "8817.95",
+              "label": "Accounts Receivable",
+              "credit": "0.00",
+              "number": "SAL-7432",
+              "partner": "شركة الدانة للمقاولات"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-28",
+              "debit": "8335.55",
+              "label": "Accounts Receivable",
+              "credit": "0.00",
+              "number": "SAL-7431",
+              "partner": "مؤسسة الشامخ للأجهزة"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-28",
+              "debit": "5758.40",
+              "label": "Accounts Receivable",
+              "credit": "0.00",
+              "number": "SAL-7430",
+              "partner": "مؤسسة المجد للتجارة"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-28",
+              "debit": "8997.30",
+              "label": "Accounts Receivable",
+              "credit": "0.00",
+              "number": "SAL-7429",
+              "partner": "شركة الأصالة التجارية"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-28",
+              "debit": "7354.20",
+              "label": "Accounts Receivable",
+              "credit": "0.00",
+              "number": "SAL-7428",
+              "partner": "مؤسسة المجد للتجارة"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-28",
+              "debit": "2465.70",
+              "label": "Accounts Receivable",
+              "credit": "0.00",
+              "number": "SAL-7427",
+              "partner": "مؤسسة الأمل للتجارة"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-28",
+              "debit": "8354.65",
+              "label": "Accounts Receivable",
+              "credit": "0.00",
+              "number": "SAL-7426",
+              "partner": "شركة الماسة التجارية"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-28",
+              "debit": "5260.70",
+              "label": "Accounts Receivable",
+              "credit": "0.00",
+              "number": "SAL-7425",
+              "partner": "Al Ibdaa Trading Est."
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-28",
+              "debit": "0.00",
+              "label": "Accounts Receivable",
+              "credit": "12323.20",
+              "number": "BNK-6664",
+              "partner": "Al Wisam General Trading"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-28",
+              "debit": "0.00",
+              "label": "Accounts Receivable",
+              "credit": "6979.17",
+              "number": "BNK-6663",
+              "partner": "Al Lulua Home Center"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-28",
+              "debit": "0.00",
+              "label": "Accounts Receivable",
+              "credit": "8965.80",
+              "number": "BNK-6662",
+              "partner": "مؤسسة الثقة الحديثة"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-28",
+              "debit": "0.00",
+              "label": "Accounts Receivable",
+              "credit": "12126.10",
+              "number": "BNK-6661",
+              "partner": "شركة الماسة التجارية"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-28",
+              "debit": "0.00",
+              "label": "Accounts Receivable",
+              "credit": "4785.30",
+              "number": "BNK-6660",
+              "partner": "شركة السنابل التجارية"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-28",
+              "debit": "0.00",
+              "label": "Accounts Receivable",
+              "credit": "6743.05",
+              "number": "BNK-6659",
+              "partner": "مؤسسة الوفاء الحديثة"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-28",
+              "debit": "0.00",
+              "label": "Accounts Receivable",
+              "credit": "6048.90",
+              "number": "BNK-6658",
+              "partner": "مؤسسة المدار الحديثة"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-28",
+              "debit": "0.00",
+              "label": "Accounts Receivable",
+              "credit": "2416.35",
+              "number": "BNK-6657",
+              "partner": "مؤسسة النماء للأجهزة"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-28",
+              "debit": "0.00",
+              "label": "Accounts Receivable",
+              "credit": "3105.15",
+              "number": "BNK-6656",
+              "partner": "شركة المدار للمقاولات"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-28",
+              "debit": "0.00",
+              "label": "Accounts Receivable",
+              "credit": "3162.65",
+              "number": "BNK-6655",
+              "partner": "Al Noor Trading"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-27",
+              "debit": "2311.35",
+              "label": "Accounts Receivable",
+              "credit": "0.00",
+              "number": "SAL-7424",
+              "partner": "شركة الدانة للمقاولات"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-27",
+              "debit": "4320.10",
+              "label": "Accounts Receivable",
+              "credit": "0.00",
+              "number": "SAL-7423",
+              "partner": "شركة الدانة للمقاولات"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-27",
+              "debit": "14696.30",
+              "label": "Accounts Receivable",
+              "credit": "0.00",
+              "number": "SAL-7422",
+              "partner": "شركة الدانة للمقاولات"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-27",
+              "debit": "13619.95",
+              "label": "Accounts Receivable",
+              "credit": "0.00",
+              "number": "SAL-7421",
+              "partner": "شركة الشامخ التجارية"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-27",
+              "debit": "950.90",
+              "label": "Accounts Receivable",
+              "credit": "0.00",
+              "number": "SAL-7420",
+              "partner": "Al Safwa Trading Est."
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-27",
+              "debit": "7426.85",
+              "label": "Accounts Receivable",
+              "credit": "0.00",
+              "number": "SAL-7419",
+              "partner": "عميل نقدي — جدة"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-27",
+              "debit": "10724.05",
+              "label": "Accounts Receivable",
+              "credit": "0.00",
+              "number": "SAL-7418",
+              "partner": "مؤسسة الضياء للأجهزة"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-27",
+              "debit": "271.85",
+              "label": "Accounts Receivable",
+              "credit": "0.00",
+              "number": "SAL-7417",
+              "partner": "عميل نقدي — جدة"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-27",
+              "debit": "6038.75",
+              "label": "Accounts Receivable",
+              "credit": "0.00",
+              "number": "SAL-7416",
+              "partner": "شركة الواحة الخضراء التجارية"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-27",
+              "debit": "3409.85",
+              "label": "Accounts Receivable",
+              "credit": "0.00",
+              "number": "SAL-7415",
+              "partner": "Al Rakha General Trading"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-27",
+              "debit": "1385.30",
+              "label": "Accounts Receivable",
+              "credit": "0.00",
+              "number": "SAL-7414",
+              "partner": "Al Noor Trading"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-27",
+              "debit": "5740.60",
+              "label": "Accounts Receivable",
+              "credit": "0.00",
+              "number": "SAL-7413",
+              "partner": "شركة الواحة الخضراء للمقاولات"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-27",
+              "debit": "12904.80",
+              "label": "Accounts Receivable",
+              "credit": "0.00",
+              "number": "SAL-7412",
+              "partner": "Al Ibdaa Trading Est."
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-27",
+              "debit": "0.00",
+              "label": "Accounts Receivable",
+              "credit": "271.85",
+              "number": "CSH-0982",
+              "partner": "عميل نقدي — جدة"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-27",
+              "debit": "0.00",
+              "label": "Accounts Receivable",
+              "credit": "10607.60",
+              "number": "BNK-6653",
+              "partner": "Al Safwa Trading Est."
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-27",
+              "debit": "0.00",
+              "label": "Accounts Receivable",
+              "credit": "5413.30",
+              "number": "BNK-6652",
+              "partner": "شركة الشروق التجارية"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-27",
+              "debit": "0.00",
+              "label": "Accounts Receivable",
+              "credit": "2378.60",
+              "number": "BNK-6651",
+              "partner": "مؤسسة الخليل للأجهزة"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-27",
+              "debit": "0.00",
+              "label": "Accounts Receivable",
+              "credit": "7156.25",
+              "number": "BNK-6650",
+              "partner": "شركة السنابل التجارية"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-27",
+              "debit": "0.00",
+              "label": "Accounts Receivable",
+              "credit": "1759.50",
+              "number": "BNK-6649",
+              "partner": "مؤسسة المدار الحديثة"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-27",
+              "debit": "0.00",
+              "label": "Accounts Receivable",
+              "credit": "11590.90",
+              "number": "BNK-6648",
+              "partner": "شركة الدانة للمقاولات"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-27",
+              "debit": "0.00",
+              "label": "Accounts Receivable",
+              "credit": "16065.25",
+              "number": "BNK-6647",
+              "partner": "Al Noor Trading"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-27",
+              "debit": "0.00",
+              "label": "Accounts Receivable",
+              "credit": "7426.85",
+              "number": "BNK-6646",
+              "partner": "عميل نقدي — جدة"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-26",
+              "debit": "3288.05",
+              "label": "Accounts Receivable",
+              "credit": "0.00",
+              "number": "SAL-7411",
+              "partner": "شركة الدانة للمقاولات"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-26",
+              "debit": "13844.50",
+              "label": "Accounts Receivable",
+              "credit": "0.00",
+              "number": "SAL-7410",
+              "partner": "مؤسسة الوفاء الحديثة"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-26",
+              "debit": "1667.00",
+              "label": "Accounts Receivable",
+              "credit": "0.00",
+              "number": "SAL-7409",
+              "partner": "مؤسسة التميز الحديثة"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-26",
+              "debit": "9250.05",
+              "label": "Accounts Receivable",
+              "credit": "0.00",
+              "number": "SAL-7408",
+              "partner": "مؤسسة المدار الحديثة"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-26",
+              "debit": "2187.55",
+              "label": "Accounts Receivable",
+              "credit": "0.00",
+              "number": "SAL-7407",
+              "partner": "Al Sadara Home Center"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-26",
+              "debit": "10338.25",
+              "label": "Accounts Receivable",
+              "credit": "0.00",
+              "number": "SAL-7406",
+              "partner": "مؤسسة الشامخ للأجهزة"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-26",
+              "debit": "9091.55",
+              "label": "Accounts Receivable",
+              "credit": "0.00",
+              "number": "SAL-7405",
+              "partner": "مؤسسة المجد للتجارة"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-26",
+              "debit": "11158.65",
+              "label": "Accounts Receivable",
+              "credit": "0.00",
+              "number": "SAL-7404",
+              "partner": "Al Rakha General Trading"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-26",
+              "debit": "15883.00",
+              "label": "Accounts Receivable",
+              "credit": "0.00",
+              "number": "SAL-7403",
+              "partner": "Al Noor Trading"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-26",
+              "debit": "2691.50",
+              "label": "Accounts Receivable",
+              "credit": "0.00",
+              "number": "SAL-7402",
+              "partner": "Al Noor Trading"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-26",
+              "debit": "0.00",
+              "label": "Accounts Receivable",
+              "credit": "3902.40",
+              "number": "BNK-6643",
+              "partner": "مؤسسة الفجر الحديثة"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-26",
+              "debit": "0.00",
+              "label": "Accounts Receivable",
+              "credit": "16501.25",
+              "number": "BNK-6642",
+              "partner": "مؤسسة السلام للتجارة"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-26",
+              "debit": "0.00",
+              "label": "Accounts Receivable",
+              "credit": "1009.85",
+              "number": "BNK-6641",
+              "partner": "شركة الماسة التجارية"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-26",
+              "debit": "0.00",
+              "label": "Accounts Receivable",
+              "credit": "4035.55",
+              "number": "BNK-6640",
+              "partner": "شركة الأركان التجارية"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-26",
+              "debit": "0.00",
+              "label": "Accounts Receivable",
+              "credit": "4728.75",
+              "number": "BNK-6639",
+              "partner": "مؤسسة النماء للأجهزة"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-26",
+              "debit": "0.00",
+              "label": "Accounts Receivable",
+              "credit": "13806.25",
+              "number": "BNK-6638",
+              "partner": "شركة الدانة للمقاولات"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-26",
+              "debit": "0.00",
+              "label": "Accounts Receivable",
+              "credit": "5765.70",
+              "number": "BNK-6637",
+              "partner": "مؤسسة الوفاء للتجارة"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-26",
+              "debit": "0.00",
+              "label": "Accounts Receivable",
+              "credit": "6405.80",
+              "number": "BNK-6636",
+              "partner": "Al Noor Trading"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-25",
+              "debit": "8793.30",
+              "label": "Accounts Receivable",
+              "credit": "0.00",
+              "number": "SAL-7401",
+              "partner": "مؤسسة الفلاح للتجارة"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-25",
+              "debit": "6548.20",
+              "label": "Accounts Receivable",
+              "credit": "0.00",
+              "number": "SAL-7400",
+              "partner": "Al Madar General Trading"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-25",
+              "debit": "1555.55",
+              "label": "Accounts Receivable",
+              "credit": "0.00",
+              "number": "SAL-7399",
+              "partner": "Al Huda Home Center"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-25",
+              "debit": "2742.40",
+              "label": "Accounts Receivable",
+              "credit": "0.00",
+              "number": "SAL-7398",
+              "partner": "مؤسسة الندى للأجهزة"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-25",
+              "debit": "2598.55",
+              "label": "Accounts Receivable",
+              "credit": "0.00",
+              "number": "SAL-7397",
+              "partner": "مؤسسة المجد للتجارة"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-25",
+              "debit": "6563.70",
+              "label": "Accounts Receivable",
+              "credit": "0.00",
+              "number": "SAL-7396",
+              "partner": "شركة الماسة التجارية"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-25",
+              "debit": "919.50",
+              "label": "Accounts Receivable",
+              "credit": "0.00",
+              "number": "SAL-7395",
+              "partner": "عميل نقدي — الرياض"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-25",
+              "debit": "1384.55",
+              "label": "Accounts Receivable",
+              "credit": "0.00",
+              "number": "SAL-7394",
+              "partner": "شركة الواحة الخضراء للمقاولات"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-25",
+              "debit": "1937.90",
+              "label": "Accounts Receivable",
+              "credit": "0.00",
+              "number": "SAL-7393",
+              "partner": "شركة الماسة التجارية"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-25",
+              "debit": "1543.90",
+              "label": "Accounts Receivable",
+              "credit": "0.00",
+              "number": "SAL-7392",
+              "partner": "عميل نقدي — الرياض"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-25",
+              "debit": "4583.45",
+              "label": "Accounts Receivable",
+              "credit": "0.00",
+              "number": "SAL-7391",
+              "partner": "Al Wisam Home Center"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-25",
+              "debit": "5701.10",
+              "label": "Accounts Receivable",
+              "credit": "0.00",
+              "number": "SAL-7390",
+              "partner": "شركة اللؤلؤة للمقاولات"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-25",
+              "debit": "0.00",
+              "label": "Accounts Receivable",
+              "credit": "919.50",
+              "number": "CSH-0981",
+              "partner": "عميل نقدي — الرياض"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-25",
+              "debit": "0.00",
+              "label": "Accounts Receivable",
+              "credit": "1543.90",
+              "number": "CSH-0980",
+              "partner": "عميل نقدي — الرياض"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-25",
+              "debit": "0.00",
+              "label": "Accounts Receivable",
+              "credit": "5941.05",
+              "number": "BNK-6634",
+              "partner": "Al Baraka Contracting"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-25",
+              "debit": "0.00",
+              "label": "Accounts Receivable",
+              "credit": "3221.76",
+              "number": "BNK-6633",
+              "partner": "Al Salam Contracting"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-25",
+              "debit": "0.00",
+              "label": "Accounts Receivable",
+              "credit": "1957.60",
+              "number": "BNK-6632",
+              "partner": "مؤسسة المجد للتجارة"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-25",
+              "debit": "0.00",
+              "label": "Accounts Receivable",
+              "credit": "10649.45",
+              "number": "BNK-6631",
+              "partner": "مؤسسة الماسة للأجهزة"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-25",
+              "debit": "0.00",
+              "label": "Accounts Receivable",
+              "credit": "21782.70",
+              "number": "BNK-6630",
+              "partner": "مؤسسة الوفاء الحديثة"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-25",
+              "debit": "0.00",
+              "label": "Accounts Receivable",
+              "credit": "3306.50",
+              "number": "BNK-6629",
+              "partner": "مؤسسة النماء للأجهزة"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-25",
+              "debit": "0.00",
+              "label": "Accounts Receivable",
+              "credit": "16237.20",
+              "number": "BNK-6628",
+              "partner": "شركة الدانة للمقاولات"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-24",
+              "debit": "5736.40",
+              "label": "Accounts Receivable",
+              "credit": "0.00",
+              "number": "SAL-7389",
+              "partner": "مؤسسة الوفاء الحديثة"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-24",
+              "debit": "9927.55",
+              "label": "Accounts Receivable",
+              "credit": "0.00",
+              "number": "SAL-7388",
+              "partner": "مؤسسة الوفاء الحديثة"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-24",
+              "debit": "11471.10",
+              "label": "Accounts Receivable",
+              "credit": "0.00",
+              "number": "SAL-7387",
+              "partner": "مؤسسة الرحاب للأجهزة"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-24",
+              "debit": "366.20",
+              "label": "Accounts Receivable",
+              "credit": "0.00",
+              "number": "SAL-7386",
+              "partner": "مؤسسة الفلاح للتجارة"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-24",
+              "debit": "6355.20",
+              "label": "Accounts Receivable",
+              "credit": "0.00",
+              "number": "SAL-7385",
+              "partner": "شركة المدار للمقاولات"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-24",
+              "debit": "2018.50",
+              "label": "Accounts Receivable",
+              "credit": "0.00",
+              "number": "SAL-7384",
+              "partner": "شركة السنابل التجارية"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-24",
+              "debit": "3148.60",
+              "label": "Accounts Receivable",
+              "credit": "0.00",
+              "number": "SAL-7383",
+              "partner": "Al Ibdaa Trading Est."
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-24",
+              "debit": "0.00",
+              "label": "Accounts Receivable",
+              "credit": "1707.12",
+              "number": "BNK-6626",
+              "partner": "Al Manara General Trading"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-24",
+              "debit": "0.00",
+              "label": "Accounts Receivable",
+              "credit": "5959.90",
+              "number": "BNK-6625",
+              "partner": "شركة السنابل التجارية"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-24",
+              "debit": "0.00",
+              "label": "Accounts Receivable",
+              "credit": "1156.20",
+              "number": "BNK-6624",
+              "partner": "شركة الواحة الخضراء التجارية"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-24",
+              "debit": "0.00",
+              "label": "Accounts Receivable",
+              "credit": "5736.00",
+              "number": "BNK-6623",
+              "partner": "شركة الدانة للمقاولات"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-24",
+              "debit": "0.00",
+              "label": "Accounts Receivable",
+              "credit": "5068.65",
+              "number": "BNK-6622",
+              "partner": "مؤسسة الدانة للأجهزة"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-24",
+              "debit": "0.00",
+              "label": "Accounts Receivable",
+              "credit": "3498.06",
+              "number": "BNK-6621",
+              "partner": "مؤسسة السلام للأجهزة"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-24",
+              "debit": "0.00",
+              "label": "Accounts Receivable",
+              "credit": "12972.25",
+              "number": "BNK-6620",
+              "partner": "Al Noor Trading"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-23",
+              "debit": "6713.25",
+              "label": "Accounts Receivable",
+              "credit": "0.00",
+              "number": "SAL-7382",
+              "partner": "مؤسسة الأمل للتجارة"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-23",
+              "debit": "0.00",
+              "label": "Accounts Receivable",
+              "credit": "14954.60",
+              "number": "BNK-6618",
+              "partner": "مؤسسة الرخاء للأجهزة"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-23",
+              "debit": "0.00",
+              "label": "Accounts Receivable",
+              "credit": "12632.90",
+              "number": "BNK-6617",
+              "partner": "مؤسسة المجد للتجارة"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-23",
+              "debit": "0.00",
+              "label": "Accounts Receivable",
+              "credit": "2688.24",
+              "number": "BNK-6616",
+              "partner": "Al Lulua General Trading"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-23",
+              "debit": "0.00",
+              "label": "Accounts Receivable",
+              "credit": "8743.90",
+              "number": "BNK-6615",
+              "partner": "شركة الماسة التجارية"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-23",
+              "debit": "0.00",
+              "label": "Accounts Receivable",
+              "credit": "15127.10",
+              "number": "BNK-6614",
+              "partner": "Al Rabea Contracting"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-23",
+              "debit": "0.00",
+              "label": "Accounts Receivable",
+              "credit": "2848.10",
+              "number": "BNK-6613",
+              "partner": "شركة الدانة للمقاولات"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-23",
+              "debit": "0.00",
+              "label": "Accounts Receivable",
+              "credit": "784.20",
+              "number": "BNK-6612",
+              "partner": "مؤسسة اللؤلؤة للأجهزة"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-23",
+              "debit": "0.00",
+              "label": "Accounts Receivable",
+              "credit": "18749.90",
+              "number": "BNK-6611",
+              "partner": "مؤسسة الأمل للتجارة"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-22",
+              "debit": "6637.40",
+              "label": "Accounts Receivable",
+              "credit": "0.00",
+              "number": "SAL-7381",
+              "partner": "مؤسسة الدانة الحديثة"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-22",
+              "debit": "260.75",
+              "label": "Accounts Receivable",
+              "credit": "0.00",
+              "number": "SAL-7380",
+              "partner": "عميل نقدي — الدمام"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-22",
+              "debit": "4629.40",
+              "label": "Accounts Receivable",
+              "credit": "0.00",
+              "number": "SAL-7379",
+              "partner": "مؤسسة الدانة الحديثة"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-22",
+              "debit": "257.00",
+              "label": "Accounts Receivable",
+              "credit": "0.00",
+              "number": "SAL-7378",
+              "partner": "عميل نقدي — الدمام"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-22",
+              "debit": "5275.20",
+              "label": "Accounts Receivable",
+              "credit": "0.00",
+              "number": "SAL-7377",
+              "partner": "مؤسسة الحصن للتجارة"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-22",
+              "debit": "2378.85",
+              "label": "Accounts Receivable",
+              "credit": "0.00",
+              "number": "SAL-7376",
+              "partner": "Al Sadara Home Center"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-22",
+              "debit": "10394.25",
+              "label": "Accounts Receivable",
+              "credit": "0.00",
+              "number": "SAL-7375",
+              "partner": "شركة اللؤلؤة للمقاولات"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-22",
+              "debit": "5541.45",
+              "label": "Accounts Receivable",
+              "credit": "0.00",
+              "number": "SAL-7374",
+              "partner": "مؤسسة المجد للتجارة"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-22",
+              "debit": "5673.20",
+              "label": "Accounts Receivable",
+              "credit": "0.00",
+              "number": "SAL-7373",
+              "partner": "شركة الندى التجارية"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-22",
+              "debit": "4057.05",
+              "label": "Accounts Receivable",
+              "credit": "0.00",
+              "number": "SAL-7372",
+              "partner": "Al Noor Trading"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-22",
+              "debit": "10899.40",
+              "label": "Accounts Receivable",
+              "credit": "0.00",
+              "number": "SAL-7371",
+              "partner": "مؤسسة المجد للتجارة"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-22",
+              "debit": "7351.70",
+              "label": "Accounts Receivable",
+              "credit": "0.00",
+              "number": "SAL-7370",
+              "partner": "مؤسسة الأمل للتجارة"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-22",
+              "debit": "0.00",
+              "label": "Accounts Receivable",
+              "credit": "260.75",
+              "number": "CSH-0979",
+              "partner": "عميل نقدي — الدمام"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-22",
+              "debit": "0.00",
+              "label": "Accounts Receivable",
+              "credit": "257.00",
+              "number": "CSH-0978",
+              "partner": "عميل نقدي — الدمام"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-22",
+              "debit": "0.00",
+              "label": "Accounts Receivable",
+              "credit": "5189.45",
+              "number": "BNK-6608",
+              "partner": "مؤسسة الرخاء للأجهزة"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-22",
+              "debit": "0.00",
+              "label": "Accounts Receivable",
+              "credit": "10867.90",
+              "number": "BNK-6607",
+              "partner": "مؤسسة السلام للتجارة"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-22",
+              "debit": "0.00",
+              "label": "Accounts Receivable",
+              "credit": "18617.25",
+              "number": "BNK-6606",
+              "partner": "شركة الماسة التجارية"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-22",
+              "debit": "0.00",
+              "label": "Accounts Receivable",
+              "credit": "12686.30",
+              "number": "BNK-6605",
+              "partner": "Al Nukhba General Trading"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-22",
+              "debit": "0.00",
+              "label": "Accounts Receivable",
+              "credit": "10013.40",
+              "number": "BNK-6604",
+              "partner": "مؤسسة المدار الحديثة"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-22",
+              "debit": "0.00",
+              "label": "Accounts Receivable",
+              "credit": "3307.77",
+              "number": "BNK-6603",
+              "partner": "مؤسسة الأصالة الحديثة"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-22",
+              "debit": "0.00",
+              "label": "Accounts Receivable",
+              "credit": "4591.00",
+              "number": "BNK-6602",
+              "partner": "شركة الدانة للمقاولات"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-22",
+              "debit": "0.00",
+              "label": "Accounts Receivable",
+              "credit": "4733.45",
+              "number": "BNK-6601",
+              "partner": "مؤسسة الأمل للتجارة"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-21",
+              "debit": "0.00",
+              "label": "Accounts Receivable",
+              "credit": "6310.25",
+              "number": "SAL-7369",
+              "partner": "Al Riyada Home Center"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-21",
+              "debit": "19309.15",
+              "label": "Accounts Receivable",
+              "credit": "0.00",
+              "number": "SAL-7368",
+              "partner": "شركة الدانة للمقاولات"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-21",
+              "debit": "2980.80",
+              "label": "Accounts Receivable",
+              "credit": "0.00",
+              "number": "SAL-7367",
+              "partner": "مؤسسة المدار الحديثة"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-21",
+              "debit": "8249.40",
+              "label": "Accounts Receivable",
+              "credit": "0.00",
+              "number": "SAL-7366",
+              "partner": "Al Sadara Home Center"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-21",
+              "debit": "3305.05",
+              "label": "Accounts Receivable",
+              "credit": "0.00",
+              "number": "SAL-7365",
+              "partner": "مؤسسة الحصن للتجارة"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-21",
+              "debit": "5020.85",
+              "label": "Accounts Receivable",
+              "credit": "0.00",
+              "number": "SAL-7364",
+              "partner": "Al Sadara Home Center"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-21",
+              "debit": "1812.25",
+              "label": "Accounts Receivable",
+              "credit": "0.00",
+              "number": "SAL-7363",
+              "partner": "مؤسسة الحصن الحديثة"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-21",
+              "debit": "2830.35",
+              "label": "Accounts Receivable",
+              "credit": "0.00",
+              "number": "SAL-7362",
+              "partner": "شركة الإبداع التجارية"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-21",
+              "debit": "5030.15",
+              "label": "Accounts Receivable",
+              "credit": "0.00",
+              "number": "SAL-7361",
+              "partner": "Al Safwa Trading Est."
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-21",
+              "debit": "4444.50",
+              "label": "Accounts Receivable",
+              "credit": "0.00",
+              "number": "SAL-7360",
+              "partner": "مؤسسة المدار الحديثة"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-21",
+              "debit": "16771.15",
+              "label": "Accounts Receivable",
+              "credit": "0.00",
+              "number": "SAL-7359",
+              "partner": "شركة الماسة التجارية"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-21",
+              "debit": "18631.40",
+              "label": "Accounts Receivable",
+              "credit": "0.00",
+              "number": "SAL-7358",
+              "partner": "شركة الماسة التجارية"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-21",
+              "debit": "17131.50",
+              "label": "Accounts Receivable",
+              "credit": "0.00",
+              "number": "SAL-7357",
+              "partner": "Al Nukhba General Trading"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-21",
+              "debit": "16395.25",
+              "label": "Accounts Receivable",
+              "credit": "0.00",
+              "number": "SAL-7356",
+              "partner": "شركة الماسة التجارية"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-21",
+              "debit": "12605.55",
+              "label": "Accounts Receivable",
+              "credit": "0.00",
+              "number": "SAL-7355",
+              "partner": "شركة الماسة التجارية"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-21",
+              "debit": "515.20",
+              "label": "Accounts Receivable",
+              "credit": "0.00",
+              "number": "SAL-7354",
+              "partner": "عميل نقدي — الرياض"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-21",
+              "debit": "4966.60",
+              "label": "Accounts Receivable",
+              "credit": "0.00",
+              "number": "SAL-7353",
+              "partner": "Al Madar Home Center"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-21",
+              "debit": "13695.15",
+              "label": "Accounts Receivable",
+              "credit": "0.00",
+              "number": "SAL-7352",
+              "partner": "مؤسسة الأمل للتجارة"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-21",
+              "debit": "0.00",
+              "label": "Accounts Receivable",
+              "credit": "515.20",
+              "number": "CSH-0977",
+              "partner": "عميل نقدي — الرياض"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-21",
+              "debit": "0.00",
+              "label": "Accounts Receivable",
+              "credit": "13000.00",
+              "number": "BNK-6599",
+              "partner": "مؤسسة الدانة للأجهزة"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-21",
+              "debit": "0.00",
+              "label": "Accounts Receivable",
+              "credit": "8914.00",
+              "number": "BNK-6598",
+              "partner": "مؤسسة الفجر الحديثة"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-21",
+              "debit": "0.00",
+              "label": "Accounts Receivable",
+              "credit": "1914.70",
+              "number": "BNK-6597",
+              "partner": "Al Lulua Home Center"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-21",
+              "debit": "0.00",
+              "label": "Accounts Receivable",
+              "credit": "5529.30",
+              "number": "BNK-6596",
+              "partner": "مؤسسة المجد للتجارة"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-21",
+              "debit": "0.00",
+              "label": "Accounts Receivable",
+              "credit": "11968.00",
+              "number": "BNK-6595",
+              "partner": "شركة الماسة التجارية"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-21",
+              "debit": "0.00",
+              "label": "Accounts Receivable",
+              "credit": "12051.40",
+              "number": "BNK-6594",
+              "partner": "شركة السنابل التجارية"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-21",
+              "debit": "0.00",
+              "label": "Accounts Receivable",
+              "credit": "18776.65",
+              "number": "BNK-6593",
+              "partner": "مؤسسة الوفاء الحديثة"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-21",
+              "debit": "0.00",
+              "label": "Accounts Receivable",
+              "credit": "15332.65",
+              "number": "BNK-6592",
+              "partner": "Al Riyada Contracting"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-21",
+              "debit": "0.00",
+              "label": "Accounts Receivable",
+              "credit": "3301.00",
+              "number": "BNK-6591",
+              "partner": "مؤسسة الحصن للتجارة"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-21",
+              "debit": "0.00",
+              "label": "Accounts Receivable",
+              "credit": "6767.90",
+              "number": "BNK-6590",
+              "partner": "شركة المدار للمقاولات"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-21",
+              "debit": "0.00",
+              "label": "Accounts Receivable",
+              "credit": "5741.00",
+              "number": "BNK-6589",
+              "partner": "مؤسسة الفلاح للتجارة"
+            },
+            {
+              "code": "1003",
+              "date": "2026-10-21",
+              "debit": "0.00",
+              "label": "Accounts Receivable",
+              "credit": "1349.20",
+              "number": "BNK-6588",
+              "partner": "شركة إتقان للمقاولات"
+            }
+          ],
+          "tool": "general_ledger",
+          "unit": "currency",
+          "scope": {
+            "branch": null,
+            "company": "شركة الميزان للتجارة — Al-Mizan Trading Co. (Synthetic)"
+          },
+          "shape": "table",
+          "period": {
+            "end_date": "2026-10-31",
+            "start_date": "2026-10-01"
+          },
+          "values": {
+            "debit": "1617093.90",
+            "credit": "1799127.59"
+          },
+          "currency": "SAR",
+          "previous": null,
+          "timezone": "Asia/Riyadh",
+          "row_count": 525,
+          "truncated": true,
+          "data_as_of": "2026-11-15T20:59:59Z",
+          "document_count": 525
+        },
+        "facts_sha256": "b319d9508b04bc0d27e2d42535df1779f90a7cd076460c70cff98884145d69bc",
+        "row_count": 525,
+        "duration_ms": 48,
+        "error_message": ""
+      }
+    ],
+    "turn_index": 1,
+    "question": "إجمالي المدين والدائن على حساب 1003 خلال شهر أكتوبر كام؟",
+    "language": "ar",
+    "outcome": "answered",
+    "intent": "table",
+    "derived": {
+      "1": {}
+    },
+    "clarification": null,
+    "viz_spec": {
+      "x": null,
+      "y": null,
+      "kpis": [
+        {
+          "unit": "SAR",
+          "label": "مدين",
+          "value": "1617093.90",
+          "format": "currency"
+        },
+        {
+          "unit": "SAR",
+          "label": "دائن",
+          "value": "1799127.59",
+          "format": "currency"
+        }
+      ],
+      "mark": "table",
+      "table": {
+        "rows": [
+          {
+            "code": "1003",
+            "date": "2026-10-31",
+            "debit": "6067.95",
+            "label": "Accounts Receivable",
+            "credit": "0.00",
+            "number": "SAL-7455",
+            "partner": "مؤسسة الدانة الحديثة"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-31",
+            "debit": "13525.65",
+            "label": "Accounts Receivable",
+            "credit": "0.00",
+            "number": "SAL-7454",
+            "partner": "مؤسسة التميز الحديثة"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-31",
+            "debit": "2710.50",
+            "label": "Accounts Receivable",
+            "credit": "0.00",
+            "number": "SAL-7453",
+            "partner": "مؤسسة الشامخ للأجهزة"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-31",
+            "debit": "1682.85",
+            "label": "Accounts Receivable",
+            "credit": "0.00",
+            "number": "SAL-7452",
+            "partner": "Al Noor Trading"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-31",
+            "debit": "6062.95",
+            "label": "Accounts Receivable",
+            "credit": "0.00",
+            "number": "SAL-7451",
+            "partner": "مؤسسة الرخاء للأجهزة"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-31",
+            "debit": "3533.90",
+            "label": "Accounts Receivable",
+            "credit": "0.00",
+            "number": "SAL-7450",
+            "partner": "شركة الماسة التجارية"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-31",
+            "debit": "6598.75",
+            "label": "Accounts Receivable",
+            "credit": "0.00",
+            "number": "SAL-7449",
+            "partner": "Al Rakha General Trading"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-31",
+            "debit": "807.80",
+            "label": "Accounts Receivable",
+            "credit": "0.00",
+            "number": "SAL-7448",
+            "partner": "مؤسسة المجد للأجهزة"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-31",
+            "debit": "5209.70",
+            "label": "Accounts Receivable",
+            "credit": "0.00",
+            "number": "SAL-7447",
+            "partner": "Al Noor Trading"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-31",
+            "debit": "0.00",
+            "label": "Accounts Receivable",
+            "credit": "11500.00",
+            "number": "BNK-6688",
+            "partner": "Al Rakha General Trading"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-31",
+            "debit": "0.00",
+            "label": "Accounts Receivable",
+            "credit": "688.51",
+            "number": "BNK-6687",
+            "partner": "Al Lulua Home Center"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-31",
+            "debit": "0.00",
+            "label": "Accounts Receivable",
+            "credit": "5724.95",
+            "number": "BNK-6686",
+            "partner": "مؤسسة المجد للتجارة"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-31",
+            "debit": "0.00",
+            "label": "Accounts Receivable",
+            "credit": "6507.63",
+            "number": "BNK-6685",
+            "partner": "مؤسسة الأصالة الحديثة"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-31",
+            "debit": "0.00",
+            "label": "Accounts Receivable",
+            "credit": "8199.05",
+            "number": "BNK-6684",
+            "partner": "شركة الدانة للمقاولات"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-31",
+            "debit": "0.00",
+            "label": "Accounts Receivable",
+            "credit": "8057.95",
+            "number": "BNK-6683",
+            "partner": "Al Noor Trading"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-30",
+            "debit": "4189.00",
+            "label": "Accounts Receivable",
+            "credit": "0.00",
+            "number": "SAL-7446",
+            "partner": "شركة الماسة التجارية"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-30",
+            "debit": "4144.55",
+            "label": "Accounts Receivable",
+            "credit": "0.00",
+            "number": "SAL-7445",
+            "partner": "مؤسسة الشامخ الحديثة"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-30",
+            "debit": "3286.90",
+            "label": "Accounts Receivable",
+            "credit": "0.00",
+            "number": "SAL-7444",
+            "partner": "مؤسسة الأصالة الحديثة"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-30",
+            "debit": "1931.55",
+            "label": "Accounts Receivable",
+            "credit": "0.00",
+            "number": "SAL-7443",
+            "partner": "عميل نقدي — الرياض"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-30",
+            "debit": "0.00",
+            "label": "Accounts Receivable",
+            "credit": "1931.55",
+            "number": "CSH-0984",
+            "partner": "عميل نقدي — الرياض"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-30",
+            "debit": "0.00",
+            "label": "Accounts Receivable",
+            "credit": "7252.35",
+            "number": "BNK-6681",
+            "partner": "Al Baraka Contracting"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-30",
+            "debit": "0.00",
+            "label": "Accounts Receivable",
+            "credit": "7851.31",
+            "number": "BNK-6680",
+            "partner": "Al Lulua Home Center"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-30",
+            "debit": "0.00",
+            "label": "Accounts Receivable",
+            "credit": "11430.65",
+            "number": "BNK-6679",
+            "partner": "شركة السنابل التجارية"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-30",
+            "debit": "0.00",
+            "label": "Accounts Receivable",
+            "credit": "1118.92",
+            "number": "BNK-6678",
+            "partner": "مؤسسة الرضا للتجارة"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-30",
+            "debit": "0.00",
+            "label": "Accounts Receivable",
+            "credit": "244.70",
+            "number": "BNK-6677",
+            "partner": "شركة النخبة التجارية"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-30",
+            "debit": "0.00",
+            "label": "Accounts Receivable",
+            "credit": "2620.05",
+            "number": "BNK-6676",
+            "partner": "مؤسسة الصفوة للأجهزة"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-29",
+            "debit": "14987.90",
+            "label": "Accounts Receivable",
+            "credit": "0.00",
+            "number": "SAL-7442",
+            "partner": "Al Lulua Home Center"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-29",
+            "debit": "7102.25",
+            "label": "Accounts Receivable",
+            "credit": "0.00",
+            "number": "SAL-7441",
+            "partner": "شركة الدانة للمقاولات"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-29",
+            "debit": "14164.20",
+            "label": "Accounts Receivable",
+            "credit": "0.00",
+            "number": "SAL-7440",
+            "partner": "مؤسسة الرحاب للتجارة"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-29",
+            "debit": "5075.30",
+            "label": "Accounts Receivable",
+            "credit": "0.00",
+            "number": "SAL-7439",
+            "partner": "Al Safwa Trading Est."
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-29",
+            "debit": "2080.95",
+            "label": "Accounts Receivable",
+            "credit": "0.00",
+            "number": "SAL-7438",
+            "partner": "عميل نقدي — الرياض"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-29",
+            "debit": "866.40",
+            "label": "Accounts Receivable",
+            "credit": "0.00",
+            "number": "SAL-7437",
+            "partner": "شركة الماسة التجارية"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-29",
+            "debit": "3415.00",
+            "label": "Accounts Receivable",
+            "credit": "0.00",
+            "number": "SAL-7436",
+            "partner": "Al Noor Trading"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-29",
+            "debit": "16787.05",
+            "label": "Accounts Receivable",
+            "credit": "0.00",
+            "number": "SAL-7435",
+            "partner": "Al Noor Trading"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-29",
+            "debit": "1167.95",
+            "label": "Accounts Receivable",
+            "credit": "0.00",
+            "number": "SAL-7434",
+            "partner": "شركة الماسة التجارية"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-29",
+            "debit": "0.00",
+            "label": "Accounts Receivable",
+            "credit": "2080.95",
+            "number": "CSH-0983",
+            "partner": "عميل نقدي — الرياض"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-29",
+            "debit": "0.00",
+            "label": "Accounts Receivable",
+            "credit": "1136.67",
+            "number": "BNK-6675",
+            "partner": "Al Manara General Trading"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-29",
+            "debit": "0.00",
+            "label": "Accounts Receivable",
+            "credit": "1926.44",
+            "number": "BNK-6674",
+            "partner": "Al Rakha Home Center"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-29",
+            "debit": "0.00",
+            "label": "Accounts Receivable",
+            "credit": "6110.10",
+            "number": "BNK-6673",
+            "partner": "مؤسسة المجد للتجارة"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-29",
+            "debit": "0.00",
+            "label": "Accounts Receivable",
+            "credit": "14899.60",
+            "number": "BNK-6672",
+            "partner": "مؤسسة الشامخ للأجهزة"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-29",
+            "debit": "0.00",
+            "label": "Accounts Receivable",
+            "credit": "5982.67",
+            "number": "BNK-6671",
+            "partner": "Al Shorouq Home Center"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-29",
+            "debit": "0.00",
+            "label": "Accounts Receivable",
+            "credit": "5580.40",
+            "number": "BNK-6670",
+            "partner": "Al Sadara Home Center"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-29",
+            "debit": "0.00",
+            "label": "Accounts Receivable",
+            "credit": "2200.00",
+            "number": "BNK-6669",
+            "partner": "شركة الدانة للمقاولات"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-29",
+            "debit": "0.00",
+            "label": "Accounts Receivable",
+            "credit": "1653.60",
+            "number": "BNK-6668",
+            "partner": "Al Noor Trading"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-28",
+            "debit": "3272.05",
+            "label": "Accounts Receivable",
+            "credit": "0.00",
+            "number": "SAL-7433",
+            "partner": "شركة الدانة للمقاولات"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-28",
+            "debit": "8817.95",
+            "label": "Accounts Receivable",
+            "credit": "0.00",
+            "number": "SAL-7432",
+            "partner": "شركة الدانة للمقاولات"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-28",
+            "debit": "8335.55",
+            "label": "Accounts Receivable",
+            "credit": "0.00",
+            "number": "SAL-7431",
+            "partner": "مؤسسة الشامخ للأجهزة"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-28",
+            "debit": "5758.40",
+            "label": "Accounts Receivable",
+            "credit": "0.00",
+            "number": "SAL-7430",
+            "partner": "مؤسسة المجد للتجارة"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-28",
+            "debit": "8997.30",
+            "label": "Accounts Receivable",
+            "credit": "0.00",
+            "number": "SAL-7429",
+            "partner": "شركة الأصالة التجارية"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-28",
+            "debit": "7354.20",
+            "label": "Accounts Receivable",
+            "credit": "0.00",
+            "number": "SAL-7428",
+            "partner": "مؤسسة المجد للتجارة"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-28",
+            "debit": "2465.70",
+            "label": "Accounts Receivable",
+            "credit": "0.00",
+            "number": "SAL-7427",
+            "partner": "مؤسسة الأمل للتجارة"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-28",
+            "debit": "8354.65",
+            "label": "Accounts Receivable",
+            "credit": "0.00",
+            "number": "SAL-7426",
+            "partner": "شركة الماسة التجارية"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-28",
+            "debit": "5260.70",
+            "label": "Accounts Receivable",
+            "credit": "0.00",
+            "number": "SAL-7425",
+            "partner": "Al Ibdaa Trading Est."
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-28",
+            "debit": "0.00",
+            "label": "Accounts Receivable",
+            "credit": "12323.20",
+            "number": "BNK-6664",
+            "partner": "Al Wisam General Trading"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-28",
+            "debit": "0.00",
+            "label": "Accounts Receivable",
+            "credit": "6979.17",
+            "number": "BNK-6663",
+            "partner": "Al Lulua Home Center"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-28",
+            "debit": "0.00",
+            "label": "Accounts Receivable",
+            "credit": "8965.80",
+            "number": "BNK-6662",
+            "partner": "مؤسسة الثقة الحديثة"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-28",
+            "debit": "0.00",
+            "label": "Accounts Receivable",
+            "credit": "12126.10",
+            "number": "BNK-6661",
+            "partner": "شركة الماسة التجارية"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-28",
+            "debit": "0.00",
+            "label": "Accounts Receivable",
+            "credit": "4785.30",
+            "number": "BNK-6660",
+            "partner": "شركة السنابل التجارية"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-28",
+            "debit": "0.00",
+            "label": "Accounts Receivable",
+            "credit": "6743.05",
+            "number": "BNK-6659",
+            "partner": "مؤسسة الوفاء الحديثة"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-28",
+            "debit": "0.00",
+            "label": "Accounts Receivable",
+            "credit": "6048.90",
+            "number": "BNK-6658",
+            "partner": "مؤسسة المدار الحديثة"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-28",
+            "debit": "0.00",
+            "label": "Accounts Receivable",
+            "credit": "2416.35",
+            "number": "BNK-6657",
+            "partner": "مؤسسة النماء للأجهزة"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-28",
+            "debit": "0.00",
+            "label": "Accounts Receivable",
+            "credit": "3105.15",
+            "number": "BNK-6656",
+            "partner": "شركة المدار للمقاولات"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-28",
+            "debit": "0.00",
+            "label": "Accounts Receivable",
+            "credit": "3162.65",
+            "number": "BNK-6655",
+            "partner": "Al Noor Trading"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-27",
+            "debit": "2311.35",
+            "label": "Accounts Receivable",
+            "credit": "0.00",
+            "number": "SAL-7424",
+            "partner": "شركة الدانة للمقاولات"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-27",
+            "debit": "4320.10",
+            "label": "Accounts Receivable",
+            "credit": "0.00",
+            "number": "SAL-7423",
+            "partner": "شركة الدانة للمقاولات"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-27",
+            "debit": "14696.30",
+            "label": "Accounts Receivable",
+            "credit": "0.00",
+            "number": "SAL-7422",
+            "partner": "شركة الدانة للمقاولات"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-27",
+            "debit": "13619.95",
+            "label": "Accounts Receivable",
+            "credit": "0.00",
+            "number": "SAL-7421",
+            "partner": "شركة الشامخ التجارية"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-27",
+            "debit": "950.90",
+            "label": "Accounts Receivable",
+            "credit": "0.00",
+            "number": "SAL-7420",
+            "partner": "Al Safwa Trading Est."
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-27",
+            "debit": "7426.85",
+            "label": "Accounts Receivable",
+            "credit": "0.00",
+            "number": "SAL-7419",
+            "partner": "عميل نقدي — جدة"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-27",
+            "debit": "10724.05",
+            "label": "Accounts Receivable",
+            "credit": "0.00",
+            "number": "SAL-7418",
+            "partner": "مؤسسة الضياء للأجهزة"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-27",
+            "debit": "271.85",
+            "label": "Accounts Receivable",
+            "credit": "0.00",
+            "number": "SAL-7417",
+            "partner": "عميل نقدي — جدة"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-27",
+            "debit": "6038.75",
+            "label": "Accounts Receivable",
+            "credit": "0.00",
+            "number": "SAL-7416",
+            "partner": "شركة الواحة الخضراء التجارية"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-27",
+            "debit": "3409.85",
+            "label": "Accounts Receivable",
+            "credit": "0.00",
+            "number": "SAL-7415",
+            "partner": "Al Rakha General Trading"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-27",
+            "debit": "1385.30",
+            "label": "Accounts Receivable",
+            "credit": "0.00",
+            "number": "SAL-7414",
+            "partner": "Al Noor Trading"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-27",
+            "debit": "5740.60",
+            "label": "Accounts Receivable",
+            "credit": "0.00",
+            "number": "SAL-7413",
+            "partner": "شركة الواحة الخضراء للمقاولات"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-27",
+            "debit": "12904.80",
+            "label": "Accounts Receivable",
+            "credit": "0.00",
+            "number": "SAL-7412",
+            "partner": "Al Ibdaa Trading Est."
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-27",
+            "debit": "0.00",
+            "label": "Accounts Receivable",
+            "credit": "271.85",
+            "number": "CSH-0982",
+            "partner": "عميل نقدي — جدة"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-27",
+            "debit": "0.00",
+            "label": "Accounts Receivable",
+            "credit": "10607.60",
+            "number": "BNK-6653",
+            "partner": "Al Safwa Trading Est."
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-27",
+            "debit": "0.00",
+            "label": "Accounts Receivable",
+            "credit": "5413.30",
+            "number": "BNK-6652",
+            "partner": "شركة الشروق التجارية"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-27",
+            "debit": "0.00",
+            "label": "Accounts Receivable",
+            "credit": "2378.60",
+            "number": "BNK-6651",
+            "partner": "مؤسسة الخليل للأجهزة"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-27",
+            "debit": "0.00",
+            "label": "Accounts Receivable",
+            "credit": "7156.25",
+            "number": "BNK-6650",
+            "partner": "شركة السنابل التجارية"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-27",
+            "debit": "0.00",
+            "label": "Accounts Receivable",
+            "credit": "1759.50",
+            "number": "BNK-6649",
+            "partner": "مؤسسة المدار الحديثة"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-27",
+            "debit": "0.00",
+            "label": "Accounts Receivable",
+            "credit": "11590.90",
+            "number": "BNK-6648",
+            "partner": "شركة الدانة للمقاولات"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-27",
+            "debit": "0.00",
+            "label": "Accounts Receivable",
+            "credit": "16065.25",
+            "number": "BNK-6647",
+            "partner": "Al Noor Trading"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-27",
+            "debit": "0.00",
+            "label": "Accounts Receivable",
+            "credit": "7426.85",
+            "number": "BNK-6646",
+            "partner": "عميل نقدي — جدة"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-26",
+            "debit": "3288.05",
+            "label": "Accounts Receivable",
+            "credit": "0.00",
+            "number": "SAL-7411",
+            "partner": "شركة الدانة للمقاولات"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-26",
+            "debit": "13844.50",
+            "label": "Accounts Receivable",
+            "credit": "0.00",
+            "number": "SAL-7410",
+            "partner": "مؤسسة الوفاء الحديثة"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-26",
+            "debit": "1667.00",
+            "label": "Accounts Receivable",
+            "credit": "0.00",
+            "number": "SAL-7409",
+            "partner": "مؤسسة التميز الحديثة"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-26",
+            "debit": "9250.05",
+            "label": "Accounts Receivable",
+            "credit": "0.00",
+            "number": "SAL-7408",
+            "partner": "مؤسسة المدار الحديثة"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-26",
+            "debit": "2187.55",
+            "label": "Accounts Receivable",
+            "credit": "0.00",
+            "number": "SAL-7407",
+            "partner": "Al Sadara Home Center"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-26",
+            "debit": "10338.25",
+            "label": "Accounts Receivable",
+            "credit": "0.00",
+            "number": "SAL-7406",
+            "partner": "مؤسسة الشامخ للأجهزة"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-26",
+            "debit": "9091.55",
+            "label": "Accounts Receivable",
+            "credit": "0.00",
+            "number": "SAL-7405",
+            "partner": "مؤسسة المجد للتجارة"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-26",
+            "debit": "11158.65",
+            "label": "Accounts Receivable",
+            "credit": "0.00",
+            "number": "SAL-7404",
+            "partner": "Al Rakha General Trading"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-26",
+            "debit": "15883.00",
+            "label": "Accounts Receivable",
+            "credit": "0.00",
+            "number": "SAL-7403",
+            "partner": "Al Noor Trading"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-26",
+            "debit": "2691.50",
+            "label": "Accounts Receivable",
+            "credit": "0.00",
+            "number": "SAL-7402",
+            "partner": "Al Noor Trading"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-26",
+            "debit": "0.00",
+            "label": "Accounts Receivable",
+            "credit": "3902.40",
+            "number": "BNK-6643",
+            "partner": "مؤسسة الفجر الحديثة"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-26",
+            "debit": "0.00",
+            "label": "Accounts Receivable",
+            "credit": "16501.25",
+            "number": "BNK-6642",
+            "partner": "مؤسسة السلام للتجارة"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-26",
+            "debit": "0.00",
+            "label": "Accounts Receivable",
+            "credit": "1009.85",
+            "number": "BNK-6641",
+            "partner": "شركة الماسة التجارية"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-26",
+            "debit": "0.00",
+            "label": "Accounts Receivable",
+            "credit": "4035.55",
+            "number": "BNK-6640",
+            "partner": "شركة الأركان التجارية"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-26",
+            "debit": "0.00",
+            "label": "Accounts Receivable",
+            "credit": "4728.75",
+            "number": "BNK-6639",
+            "partner": "مؤسسة النماء للأجهزة"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-26",
+            "debit": "0.00",
+            "label": "Accounts Receivable",
+            "credit": "13806.25",
+            "number": "BNK-6638",
+            "partner": "شركة الدانة للمقاولات"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-26",
+            "debit": "0.00",
+            "label": "Accounts Receivable",
+            "credit": "5765.70",
+            "number": "BNK-6637",
+            "partner": "مؤسسة الوفاء للتجارة"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-26",
+            "debit": "0.00",
+            "label": "Accounts Receivable",
+            "credit": "6405.80",
+            "number": "BNK-6636",
+            "partner": "Al Noor Trading"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-25",
+            "debit": "8793.30",
+            "label": "Accounts Receivable",
+            "credit": "0.00",
+            "number": "SAL-7401",
+            "partner": "مؤسسة الفلاح للتجارة"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-25",
+            "debit": "6548.20",
+            "label": "Accounts Receivable",
+            "credit": "0.00",
+            "number": "SAL-7400",
+            "partner": "Al Madar General Trading"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-25",
+            "debit": "1555.55",
+            "label": "Accounts Receivable",
+            "credit": "0.00",
+            "number": "SAL-7399",
+            "partner": "Al Huda Home Center"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-25",
+            "debit": "2742.40",
+            "label": "Accounts Receivable",
+            "credit": "0.00",
+            "number": "SAL-7398",
+            "partner": "مؤسسة الندى للأجهزة"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-25",
+            "debit": "2598.55",
+            "label": "Accounts Receivable",
+            "credit": "0.00",
+            "number": "SAL-7397",
+            "partner": "مؤسسة المجد للتجارة"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-25",
+            "debit": "6563.70",
+            "label": "Accounts Receivable",
+            "credit": "0.00",
+            "number": "SAL-7396",
+            "partner": "شركة الماسة التجارية"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-25",
+            "debit": "919.50",
+            "label": "Accounts Receivable",
+            "credit": "0.00",
+            "number": "SAL-7395",
+            "partner": "عميل نقدي — الرياض"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-25",
+            "debit": "1384.55",
+            "label": "Accounts Receivable",
+            "credit": "0.00",
+            "number": "SAL-7394",
+            "partner": "شركة الواحة الخضراء للمقاولات"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-25",
+            "debit": "1937.90",
+            "label": "Accounts Receivable",
+            "credit": "0.00",
+            "number": "SAL-7393",
+            "partner": "شركة الماسة التجارية"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-25",
+            "debit": "1543.90",
+            "label": "Accounts Receivable",
+            "credit": "0.00",
+            "number": "SAL-7392",
+            "partner": "عميل نقدي — الرياض"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-25",
+            "debit": "4583.45",
+            "label": "Accounts Receivable",
+            "credit": "0.00",
+            "number": "SAL-7391",
+            "partner": "Al Wisam Home Center"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-25",
+            "debit": "5701.10",
+            "label": "Accounts Receivable",
+            "credit": "0.00",
+            "number": "SAL-7390",
+            "partner": "شركة اللؤلؤة للمقاولات"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-25",
+            "debit": "0.00",
+            "label": "Accounts Receivable",
+            "credit": "919.50",
+            "number": "CSH-0981",
+            "partner": "عميل نقدي — الرياض"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-25",
+            "debit": "0.00",
+            "label": "Accounts Receivable",
+            "credit": "1543.90",
+            "number": "CSH-0980",
+            "partner": "عميل نقدي — الرياض"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-25",
+            "debit": "0.00",
+            "label": "Accounts Receivable",
+            "credit": "5941.05",
+            "number": "BNK-6634",
+            "partner": "Al Baraka Contracting"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-25",
+            "debit": "0.00",
+            "label": "Accounts Receivable",
+            "credit": "3221.76",
+            "number": "BNK-6633",
+            "partner": "Al Salam Contracting"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-25",
+            "debit": "0.00",
+            "label": "Accounts Receivable",
+            "credit": "1957.60",
+            "number": "BNK-6632",
+            "partner": "مؤسسة المجد للتجارة"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-25",
+            "debit": "0.00",
+            "label": "Accounts Receivable",
+            "credit": "10649.45",
+            "number": "BNK-6631",
+            "partner": "مؤسسة الماسة للأجهزة"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-25",
+            "debit": "0.00",
+            "label": "Accounts Receivable",
+            "credit": "21782.70",
+            "number": "BNK-6630",
+            "partner": "مؤسسة الوفاء الحديثة"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-25",
+            "debit": "0.00",
+            "label": "Accounts Receivable",
+            "credit": "3306.50",
+            "number": "BNK-6629",
+            "partner": "مؤسسة النماء للأجهزة"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-25",
+            "debit": "0.00",
+            "label": "Accounts Receivable",
+            "credit": "16237.20",
+            "number": "BNK-6628",
+            "partner": "شركة الدانة للمقاولات"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-24",
+            "debit": "5736.40",
+            "label": "Accounts Receivable",
+            "credit": "0.00",
+            "number": "SAL-7389",
+            "partner": "مؤسسة الوفاء الحديثة"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-24",
+            "debit": "9927.55",
+            "label": "Accounts Receivable",
+            "credit": "0.00",
+            "number": "SAL-7388",
+            "partner": "مؤسسة الوفاء الحديثة"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-24",
+            "debit": "11471.10",
+            "label": "Accounts Receivable",
+            "credit": "0.00",
+            "number": "SAL-7387",
+            "partner": "مؤسسة الرحاب للأجهزة"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-24",
+            "debit": "366.20",
+            "label": "Accounts Receivable",
+            "credit": "0.00",
+            "number": "SAL-7386",
+            "partner": "مؤسسة الفلاح للتجارة"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-24",
+            "debit": "6355.20",
+            "label": "Accounts Receivable",
+            "credit": "0.00",
+            "number": "SAL-7385",
+            "partner": "شركة المدار للمقاولات"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-24",
+            "debit": "2018.50",
+            "label": "Accounts Receivable",
+            "credit": "0.00",
+            "number": "SAL-7384",
+            "partner": "شركة السنابل التجارية"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-24",
+            "debit": "3148.60",
+            "label": "Accounts Receivable",
+            "credit": "0.00",
+            "number": "SAL-7383",
+            "partner": "Al Ibdaa Trading Est."
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-24",
+            "debit": "0.00",
+            "label": "Accounts Receivable",
+            "credit": "1707.12",
+            "number": "BNK-6626",
+            "partner": "Al Manara General Trading"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-24",
+            "debit": "0.00",
+            "label": "Accounts Receivable",
+            "credit": "5959.90",
+            "number": "BNK-6625",
+            "partner": "شركة السنابل التجارية"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-24",
+            "debit": "0.00",
+            "label": "Accounts Receivable",
+            "credit": "1156.20",
+            "number": "BNK-6624",
+            "partner": "شركة الواحة الخضراء التجارية"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-24",
+            "debit": "0.00",
+            "label": "Accounts Receivable",
+            "credit": "5736.00",
+            "number": "BNK-6623",
+            "partner": "شركة الدانة للمقاولات"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-24",
+            "debit": "0.00",
+            "label": "Accounts Receivable",
+            "credit": "5068.65",
+            "number": "BNK-6622",
+            "partner": "مؤسسة الدانة للأجهزة"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-24",
+            "debit": "0.00",
+            "label": "Accounts Receivable",
+            "credit": "3498.06",
+            "number": "BNK-6621",
+            "partner": "مؤسسة السلام للأجهزة"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-24",
+            "debit": "0.00",
+            "label": "Accounts Receivable",
+            "credit": "12972.25",
+            "number": "BNK-6620",
+            "partner": "Al Noor Trading"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-23",
+            "debit": "6713.25",
+            "label": "Accounts Receivable",
+            "credit": "0.00",
+            "number": "SAL-7382",
+            "partner": "مؤسسة الأمل للتجارة"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-23",
+            "debit": "0.00",
+            "label": "Accounts Receivable",
+            "credit": "14954.60",
+            "number": "BNK-6618",
+            "partner": "مؤسسة الرخاء للأجهزة"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-23",
+            "debit": "0.00",
+            "label": "Accounts Receivable",
+            "credit": "12632.90",
+            "number": "BNK-6617",
+            "partner": "مؤسسة المجد للتجارة"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-23",
+            "debit": "0.00",
+            "label": "Accounts Receivable",
+            "credit": "2688.24",
+            "number": "BNK-6616",
+            "partner": "Al Lulua General Trading"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-23",
+            "debit": "0.00",
+            "label": "Accounts Receivable",
+            "credit": "8743.90",
+            "number": "BNK-6615",
+            "partner": "شركة الماسة التجارية"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-23",
+            "debit": "0.00",
+            "label": "Accounts Receivable",
+            "credit": "15127.10",
+            "number": "BNK-6614",
+            "partner": "Al Rabea Contracting"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-23",
+            "debit": "0.00",
+            "label": "Accounts Receivable",
+            "credit": "2848.10",
+            "number": "BNK-6613",
+            "partner": "شركة الدانة للمقاولات"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-23",
+            "debit": "0.00",
+            "label": "Accounts Receivable",
+            "credit": "784.20",
+            "number": "BNK-6612",
+            "partner": "مؤسسة اللؤلؤة للأجهزة"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-23",
+            "debit": "0.00",
+            "label": "Accounts Receivable",
+            "credit": "18749.90",
+            "number": "BNK-6611",
+            "partner": "مؤسسة الأمل للتجارة"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-22",
+            "debit": "6637.40",
+            "label": "Accounts Receivable",
+            "credit": "0.00",
+            "number": "SAL-7381",
+            "partner": "مؤسسة الدانة الحديثة"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-22",
+            "debit": "260.75",
+            "label": "Accounts Receivable",
+            "credit": "0.00",
+            "number": "SAL-7380",
+            "partner": "عميل نقدي — الدمام"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-22",
+            "debit": "4629.40",
+            "label": "Accounts Receivable",
+            "credit": "0.00",
+            "number": "SAL-7379",
+            "partner": "مؤسسة الدانة الحديثة"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-22",
+            "debit": "257.00",
+            "label": "Accounts Receivable",
+            "credit": "0.00",
+            "number": "SAL-7378",
+            "partner": "عميل نقدي — الدمام"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-22",
+            "debit": "5275.20",
+            "label": "Accounts Receivable",
+            "credit": "0.00",
+            "number": "SAL-7377",
+            "partner": "مؤسسة الحصن للتجارة"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-22",
+            "debit": "2378.85",
+            "label": "Accounts Receivable",
+            "credit": "0.00",
+            "number": "SAL-7376",
+            "partner": "Al Sadara Home Center"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-22",
+            "debit": "10394.25",
+            "label": "Accounts Receivable",
+            "credit": "0.00",
+            "number": "SAL-7375",
+            "partner": "شركة اللؤلؤة للمقاولات"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-22",
+            "debit": "5541.45",
+            "label": "Accounts Receivable",
+            "credit": "0.00",
+            "number": "SAL-7374",
+            "partner": "مؤسسة المجد للتجارة"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-22",
+            "debit": "5673.20",
+            "label": "Accounts Receivable",
+            "credit": "0.00",
+            "number": "SAL-7373",
+            "partner": "شركة الندى التجارية"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-22",
+            "debit": "4057.05",
+            "label": "Accounts Receivable",
+            "credit": "0.00",
+            "number": "SAL-7372",
+            "partner": "Al Noor Trading"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-22",
+            "debit": "10899.40",
+            "label": "Accounts Receivable",
+            "credit": "0.00",
+            "number": "SAL-7371",
+            "partner": "مؤسسة المجد للتجارة"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-22",
+            "debit": "7351.70",
+            "label": "Accounts Receivable",
+            "credit": "0.00",
+            "number": "SAL-7370",
+            "partner": "مؤسسة الأمل للتجارة"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-22",
+            "debit": "0.00",
+            "label": "Accounts Receivable",
+            "credit": "260.75",
+            "number": "CSH-0979",
+            "partner": "عميل نقدي — الدمام"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-22",
+            "debit": "0.00",
+            "label": "Accounts Receivable",
+            "credit": "257.00",
+            "number": "CSH-0978",
+            "partner": "عميل نقدي — الدمام"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-22",
+            "debit": "0.00",
+            "label": "Accounts Receivable",
+            "credit": "5189.45",
+            "number": "BNK-6608",
+            "partner": "مؤسسة الرخاء للأجهزة"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-22",
+            "debit": "0.00",
+            "label": "Accounts Receivable",
+            "credit": "10867.90",
+            "number": "BNK-6607",
+            "partner": "مؤسسة السلام للتجارة"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-22",
+            "debit": "0.00",
+            "label": "Accounts Receivable",
+            "credit": "18617.25",
+            "number": "BNK-6606",
+            "partner": "شركة الماسة التجارية"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-22",
+            "debit": "0.00",
+            "label": "Accounts Receivable",
+            "credit": "12686.30",
+            "number": "BNK-6605",
+            "partner": "Al Nukhba General Trading"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-22",
+            "debit": "0.00",
+            "label": "Accounts Receivable",
+            "credit": "10013.40",
+            "number": "BNK-6604",
+            "partner": "مؤسسة المدار الحديثة"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-22",
+            "debit": "0.00",
+            "label": "Accounts Receivable",
+            "credit": "3307.77",
+            "number": "BNK-6603",
+            "partner": "مؤسسة الأصالة الحديثة"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-22",
+            "debit": "0.00",
+            "label": "Accounts Receivable",
+            "credit": "4591.00",
+            "number": "BNK-6602",
+            "partner": "شركة الدانة للمقاولات"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-22",
+            "debit": "0.00",
+            "label": "Accounts Receivable",
+            "credit": "4733.45",
+            "number": "BNK-6601",
+            "partner": "مؤسسة الأمل للتجارة"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-21",
+            "debit": "0.00",
+            "label": "Accounts Receivable",
+            "credit": "6310.25",
+            "number": "SAL-7369",
+            "partner": "Al Riyada Home Center"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-21",
+            "debit": "19309.15",
+            "label": "Accounts Receivable",
+            "credit": "0.00",
+            "number": "SAL-7368",
+            "partner": "شركة الدانة للمقاولات"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-21",
+            "debit": "2980.80",
+            "label": "Accounts Receivable",
+            "credit": "0.00",
+            "number": "SAL-7367",
+            "partner": "مؤسسة المدار الحديثة"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-21",
+            "debit": "8249.40",
+            "label": "Accounts Receivable",
+            "credit": "0.00",
+            "number": "SAL-7366",
+            "partner": "Al Sadara Home Center"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-21",
+            "debit": "3305.05",
+            "label": "Accounts Receivable",
+            "credit": "0.00",
+            "number": "SAL-7365",
+            "partner": "مؤسسة الحصن للتجارة"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-21",
+            "debit": "5020.85",
+            "label": "Accounts Receivable",
+            "credit": "0.00",
+            "number": "SAL-7364",
+            "partner": "Al Sadara Home Center"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-21",
+            "debit": "1812.25",
+            "label": "Accounts Receivable",
+            "credit": "0.00",
+            "number": "SAL-7363",
+            "partner": "مؤسسة الحصن الحديثة"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-21",
+            "debit": "2830.35",
+            "label": "Accounts Receivable",
+            "credit": "0.00",
+            "number": "SAL-7362",
+            "partner": "شركة الإبداع التجارية"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-21",
+            "debit": "5030.15",
+            "label": "Accounts Receivable",
+            "credit": "0.00",
+            "number": "SAL-7361",
+            "partner": "Al Safwa Trading Est."
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-21",
+            "debit": "4444.50",
+            "label": "Accounts Receivable",
+            "credit": "0.00",
+            "number": "SAL-7360",
+            "partner": "مؤسسة المدار الحديثة"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-21",
+            "debit": "16771.15",
+            "label": "Accounts Receivable",
+            "credit": "0.00",
+            "number": "SAL-7359",
+            "partner": "شركة الماسة التجارية"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-21",
+            "debit": "18631.40",
+            "label": "Accounts Receivable",
+            "credit": "0.00",
+            "number": "SAL-7358",
+            "partner": "شركة الماسة التجارية"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-21",
+            "debit": "17131.50",
+            "label": "Accounts Receivable",
+            "credit": "0.00",
+            "number": "SAL-7357",
+            "partner": "Al Nukhba General Trading"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-21",
+            "debit": "16395.25",
+            "label": "Accounts Receivable",
+            "credit": "0.00",
+            "number": "SAL-7356",
+            "partner": "شركة الماسة التجارية"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-21",
+            "debit": "12605.55",
+            "label": "Accounts Receivable",
+            "credit": "0.00",
+            "number": "SAL-7355",
+            "partner": "شركة الماسة التجارية"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-21",
+            "debit": "515.20",
+            "label": "Accounts Receivable",
+            "credit": "0.00",
+            "number": "SAL-7354",
+            "partner": "عميل نقدي — الرياض"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-21",
+            "debit": "4966.60",
+            "label": "Accounts Receivable",
+            "credit": "0.00",
+            "number": "SAL-7353",
+            "partner": "Al Madar Home Center"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-21",
+            "debit": "13695.15",
+            "label": "Accounts Receivable",
+            "credit": "0.00",
+            "number": "SAL-7352",
+            "partner": "مؤسسة الأمل للتجارة"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-21",
+            "debit": "0.00",
+            "label": "Accounts Receivable",
+            "credit": "515.20",
+            "number": "CSH-0977",
+            "partner": "عميل نقدي — الرياض"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-21",
+            "debit": "0.00",
+            "label": "Accounts Receivable",
+            "credit": "13000.00",
+            "number": "BNK-6599",
+            "partner": "مؤسسة الدانة للأجهزة"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-21",
+            "debit": "0.00",
+            "label": "Accounts Receivable",
+            "credit": "8914.00",
+            "number": "BNK-6598",
+            "partner": "مؤسسة الفجر الحديثة"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-21",
+            "debit": "0.00",
+            "label": "Accounts Receivable",
+            "credit": "1914.70",
+            "number": "BNK-6597",
+            "partner": "Al Lulua Home Center"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-21",
+            "debit": "0.00",
+            "label": "Accounts Receivable",
+            "credit": "5529.30",
+            "number": "BNK-6596",
+            "partner": "مؤسسة المجد للتجارة"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-21",
+            "debit": "0.00",
+            "label": "Accounts Receivable",
+            "credit": "11968.00",
+            "number": "BNK-6595",
+            "partner": "شركة الماسة التجارية"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-21",
+            "debit": "0.00",
+            "label": "Accounts Receivable",
+            "credit": "12051.40",
+            "number": "BNK-6594",
+            "partner": "شركة السنابل التجارية"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-21",
+            "debit": "0.00",
+            "label": "Accounts Receivable",
+            "credit": "18776.65",
+            "number": "BNK-6593",
+            "partner": "مؤسسة الوفاء الحديثة"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-21",
+            "debit": "0.00",
+            "label": "Accounts Receivable",
+            "credit": "15332.65",
+            "number": "BNK-6592",
+            "partner": "Al Riyada Contracting"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-21",
+            "debit": "0.00",
+            "label": "Accounts Receivable",
+            "credit": "3301.00",
+            "number": "BNK-6591",
+            "partner": "مؤسسة الحصن للتجارة"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-21",
+            "debit": "0.00",
+            "label": "Accounts Receivable",
+            "credit": "6767.90",
+            "number": "BNK-6590",
+            "partner": "شركة المدار للمقاولات"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-21",
+            "debit": "0.00",
+            "label": "Accounts Receivable",
+            "credit": "5741.00",
+            "number": "BNK-6589",
+            "partner": "مؤسسة الفلاح للتجارة"
+          },
+          {
+            "code": "1003",
+            "date": "2026-10-21",
+            "debit": "0.00",
+            "label": "Accounts Receivable",
+            "credit": "1349.20",
+            "number": "BNK-6588",
+            "partner": "شركة إتقان للمقاولات"
+          }
+        ],
+        "columns": [
+          {
+            "field": "date",
+            "title": "التاريخ"
+          },
+          {
+            "field": "number",
+            "title": "رقم المستند"
+          },
+          {
+            "field": "code",
+            "title": "الكود"
+          },
+          {
+            "field": "label",
+            "title": "الحساب"
+          },
+          {
+            "field": "partner",
+            "title": "الطرف"
+          },
+          {
+            "field": "debit",
+            "title": "مدين",
+            "format": "currency"
+          },
+          {
+            "field": "credit",
+            "title": "دائن",
+            "format": "currency"
+          }
+        ],
+        "total_rows": 525
+      },
+      "title": "دفتر الأستاذ في أكتوبر 2026",
+      "intent": "table",
+      "source": {
+        "tool_call_seq": 1
+      },
+      "version": "1",
+      "language": "ar",
+      "direction": "rtl"
+    },
+    "answer_text": "دفتر الأستاذ في أكتوبر 2026: مدين 1,617,093.90 ريال، ودائن 1,799,127.59 ريال. يعرض الجدول 200 من 525.",
+    "explanation_source": "template",
+    "grounding_passed": null,
+    "ungrounded_numbers": null,
+    "error_code": "",
+    "llm_outputs": [
+      {
+        "kind": "plan",
+        "text": "{\n  \"action\": \"call_tools\",\n  \"intent\": \"table\",\n  \"tool_calls\": [\n    {\n      \"tool\": \"general_ledger\",\n      \"params\": {\n        \"period\": {\n          \"relative\": \"month\",\n          \"month\": \"2026-10\"\n        },\n        \"account_id\": {\n          \"name\": \"1003\"\n        },\n        \"partner_id\": null\n      }\n    }\n  ],\n  \"final\": true,\n  \"clarification\": null,\n  \"reason_code\": null\n}"
+      }
+    ],
+    "validation_errors": [],
+    "model_name": "qwen3:8b",
+    "model_digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
+    "llm_endpoint": "local",
+    "prompt_version": "plan-4/explain-1",
+    "agent_version": "34ed9ade4cc574a871ce8f92bef236aa67669503",
+    "timings": {
+      "llm": 3347,
+      "tools": 48,
+      "total": 3401,
+      "ollama": [
+        {
+          "kind": "plan",
+          "eval_count": 118,
+          "eval_duration": 3166630000,
+          "load_duration": 927352,
+          "prompt_eval_count": 2371,
+          "prompt_eval_duration": 52894000
+        }
+      ]
+    },
+    "created_at": "2026-12-29T13:48:30.748728Z",
+    "conversation": "fee45c87-beb2-4684-a03e-fcdcccbb3ce3",
+    "branch": null
+  },
+  "wall_ms": 3416,
+  "llm_ms": 3347,
+  "tool_ms": 48,
+  "waited_for_throttle_s": 0
+}

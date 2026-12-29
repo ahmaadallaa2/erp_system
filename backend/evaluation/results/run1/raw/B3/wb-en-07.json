@@ -1,0 +1,314 @@
+{
+  "item": "wb-en-07",
+  "column": "B3",
+  "user": "auditor@mizan.wethaq.test",
+  "question": "What did the Jeddah branch buy in September 2026, in riyals?",
+  "started_at": "2026-12-29T13:50:05+00:00",
+  "http_status": 200,
+  "reply": {
+    "turn_id": "6face4e6-dcc0-4be7-ac75-417a0b583b68",
+    "conversation_id": "92ef82e6-df30-471e-8660-4613c2035745",
+    "question": "What did the Jeddah branch buy in September 2026, in riyals?",
+    "outcome": "answered",
+    "language": "en",
+    "answer": "Purchases in Jeddah in September 2026: 409,275.25 SAR (37.1% of the total). All branches together: 1,102,509.74 SAR.",
+    "explanation_source": "template",
+    "viz": {
+      "version": "1",
+      "intent": "composition",
+      "mark": "bar",
+      "language": "en",
+      "direction": "ltr",
+      "title": "Purchases by Branch in September 2026",
+      "x": {
+        "field": "label",
+        "type": "nominal",
+        "title": "Branch"
+      },
+      "y": {
+        "field": "value",
+        "type": "quantitative",
+        "format": "currency",
+        "unit": "SAR",
+        "title": "Purchases"
+      },
+      "kpis": [
+        {
+          "label": "Purchases: Jeddah",
+          "value": "409275.25",
+          "format": "currency",
+          "unit": "SAR"
+        },
+        {
+          "label": "Purchases",
+          "value": "1102509.74",
+          "format": "currency",
+          "unit": "SAR"
+        }
+      ],
+      "table": {
+        "columns": [
+          {
+            "field": "label",
+            "title": "Branch"
+          },
+          {
+            "field": "value",
+            "title": "Purchases",
+            "format": "currency"
+          }
+        ],
+        "rows": [
+          {
+            "label": "Riyadh HQ",
+            "value": "432983.27"
+          },
+          {
+            "label": "Jeddah",
+            "value": "409275.25"
+          },
+          {
+            "label": "Dammam",
+            "value": "260251.22"
+          }
+        ],
+        "total_rows": 3
+      },
+      "source": {
+        "tool_call_seq": 1
+      }
+    },
+    "clarification": null,
+    "candidates": [],
+    "reason_code": null,
+    "document_count": 34,
+    "provenance": {
+      "tools": [
+        {
+          "name": "purchases_summary",
+          "params": {
+            "metric": "amount",
+            "group_by": "branch",
+            "supplier_id": null,
+            "product_id": null,
+            "top_n": null,
+            "start_date": "2026-09-01",
+            "end_date": "2026-09-30"
+          }
+        }
+      ],
+      "data_source": "Posted purchase invoices",
+      "currency": "SAR",
+      "timezone": "Asia/Riyadh",
+      "period": {
+        "start_date": "2026-09-01",
+        "end_date": "2026-09-30"
+      },
+      "scope": {
+        "company": "شركة الميزان للتجارة — Al-Mizan Trading Co. (Synthetic)",
+        "branch": null
+      },
+      "data_as_of": "2026-11-15T20:59:59Z"
+    },
+    "timings_ms": {
+      "total": 3927,
+      "llm": 3916,
+      "tools": 8
+    }
+  },
+  "trace": {
+    "id": "6face4e6-dcc0-4be7-ac75-417a0b583b68",
+    "calls": [
+      {
+        "seq": 1,
+        "tool_name": "purchases_summary",
+        "params_proposed": {
+          "top_n": null,
+          "metric": "amount",
+          "period": {
+            "end_date": "2026-09-30",
+            "start_date": "2026-09-01"
+          },
+          "group_by": "branch",
+          "product_id": null,
+          "supplier_id": null
+        },
+        "params_resolved": {
+          "top_n": null,
+          "metric": "amount",
+          "end_date": "2026-09-30",
+          "group_by": "branch",
+          "product_id": null,
+          "start_date": "2026-09-01",
+          "supplier_id": null
+        },
+        "status": "ok",
+        "facts": {
+          "note": null,
+          "rows": [
+            {
+              "key": "BR-001",
+              "label": "Riyadh HQ",
+              "value": "432983.27"
+            },
+            {
+              "key": "BR-002",
+              "label": "Jeddah",
+              "value": "409275.25"
+            },
+            {
+              "key": "BR-003",
+              "label": "Dammam",
+              "value": "260251.22"
+            }
+          ],
+          "tool": "purchases_summary",
+          "unit": "currency",
+          "scope": {
+            "branch": null,
+            "company": "شركة الميزان للتجارة — Al-Mizan Trading Co. (Synthetic)"
+          },
+          "shape": "parts",
+          "period": {
+            "end_date": "2026-09-30",
+            "start_date": "2026-09-01"
+          },
+          "values": {
+            "total": "1102509.74"
+          },
+          "currency": "SAR",
+          "previous": null,
+          "timezone": "Asia/Riyadh",
+          "row_count": 3,
+          "truncated": false,
+          "data_as_of": "2026-11-15T20:59:59Z",
+          "document_count": 34
+        },
+        "facts_sha256": "03b734f6d6ea98e32958203495a43f864c8682c15d04ead859dc249ce7fc89b2",
+        "row_count": 3,
+        "duration_ms": 8,
+        "error_message": ""
+      }
+    ],
+    "turn_index": 1,
+    "question": "What did the Jeddah branch buy in September 2026, in riyals?",
+    "language": "en",
+    "outcome": "answered",
+    "intent": "comparison",
+    "derived": {
+      "1": {
+        "asked_for": {
+          "label": "Jeddah",
+          "value": "409275.25",
+          "share_pct": "37.1"
+        },
+        "share_of_first_pct": "39.3"
+      }
+    },
+    "clarification": null,
+    "viz_spec": {
+      "x": {
+        "type": "nominal",
+        "field": "label",
+        "title": "Branch"
+      },
+      "y": {
+        "type": "quantitative",
+        "unit": "SAR",
+        "field": "value",
+        "title": "Purchases",
+        "format": "currency"
+      },
+      "kpis": [
+        {
+          "unit": "SAR",
+          "label": "Purchases: Jeddah",
+          "value": "409275.25",
+          "format": "currency"
+        },
+        {
+          "unit": "SAR",
+          "label": "Purchases",
+          "value": "1102509.74",
+          "format": "currency"
+        }
+      ],
+      "mark": "bar",
+      "table": {
+        "rows": [
+          {
+            "label": "Riyadh HQ",
+            "value": "432983.27"
+          },
+          {
+            "label": "Jeddah",
+            "value": "409275.25"
+          },
+          {
+            "label": "Dammam",
+            "value": "260251.22"
+          }
+        ],
+        "columns": [
+          {
+            "field": "label",
+            "title": "Branch"
+          },
+          {
+            "field": "value",
+            "title": "Purchases",
+            "format": "currency"
+          }
+        ],
+        "total_rows": 3
+      },
+      "title": "Purchases by Branch in September 2026",
+      "intent": "composition",
+      "source": {
+        "tool_call_seq": 1
+      },
+      "version": "1",
+      "language": "en",
+      "direction": "ltr"
+    },
+    "answer_text": "Purchases in Jeddah in September 2026: 409,275.25 SAR (37.1% of the total). All branches together: 1,102,509.74 SAR.",
+    "explanation_source": "template",
+    "grounding_passed": null,
+    "ungrounded_numbers": null,
+    "error_code": "",
+    "llm_outputs": [
+      {
+        "kind": "plan",
+        "text": "{\n  \"action\": \"call_tools\",\n  \"intent\": \"comparison\",\n  \"tool_calls\": [\n    {\n      \"tool\": \"purchases_summary\",\n      \"params\": {\n        \"period\": {\n          \"start_date\": \"2026-09-01\",\n          \"end_date\": \"2026-09-30\"\n        },\n        \"metric\": \"amount\",\n        \"group_by\": \"branch\",\n        \"supplier_id\": null,\n        \"product_id\": null,\n        \"top_n\": null\n      }\n    }\n  ],\n  \"final\": true,\n  \"clarification\": null,\n  \"reason_code\": null\n}"
+      }
+    ],
+    "validation_errors": [],
+    "model_name": "qwen3:8b",
+    "model_digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
+    "llm_endpoint": "local",
+    "prompt_version": "plan-4/explain-1",
+    "agent_version": "34ed9ade4cc574a871ce8f92bef236aa67669503",
+    "timings": {
+      "llm": 3916,
+      "tools": 8,
+      "total": 3927,
+      "ollama": [
+        {
+          "kind": "plan",
+          "eval_count": 143,
+          "eval_duration": 3846019000,
+          "load_duration": 1077580,
+          "prompt_eval_count": 2368,
+          "prompt_eval_duration": 50863000
+        }
+      ]
+    },
+    "created_at": "2026-12-29T13:50:09.927064Z",
+    "conversation": "92ef82e6-df30-471e-8660-4613c2035745",
+    "branch": null
+  },
+  "wall_ms": 3940,
+  "llm_ms": 3916,
+  "tool_ms": 8,
+  "waited_for_throttle_s": 0
+}

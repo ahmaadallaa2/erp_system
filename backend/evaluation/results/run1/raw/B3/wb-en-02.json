@@ -1,0 +1,348 @@
+{
+  "item": "wb-en-02",
+  "column": "B3",
+  "user": "owner@ofoq.wethaq.test",
+  "question": "What was our total revenue for the whole of 2025?",
+  "started_at": "2026-12-29T13:49:44+00:00",
+  "http_status": 200,
+  "reply": {
+    "turn_id": "ff5b926c-3797-440d-969d-6e39255ca088",
+    "conversation_id": "d3b8d39e-5afb-48b9-a7e9-f2b4e84c3012",
+    "question": "What was our total revenue for the whole of 2025?",
+    "outcome": "answered",
+    "language": "en",
+    "answer": "The total revenue for the whole of 2025 was 1503932.60 SAR. This is based on the Income statement figures for all branches in 2025.",
+    "explanation_source": "llm",
+    "viz": {
+      "version": "1",
+      "intent": "kpi",
+      "mark": "kpi",
+      "language": "en",
+      "direction": "ltr",
+      "title": "Income statement in 2025",
+      "x": null,
+      "y": null,
+      "kpis": [
+        {
+          "label": "Net profit",
+          "value": "67080.50",
+          "format": "currency",
+          "unit": "SAR",
+          "delta": {
+            "pct": "-20.1",
+            "polarity": "up_good",
+            "label": "vs previous year"
+          }
+        },
+        {
+          "label": "Income",
+          "value": "1503932.60",
+          "format": "currency",
+          "unit": "SAR"
+        },
+        {
+          "label": "Expenses",
+          "value": "1436852.10",
+          "format": "currency",
+          "unit": "SAR"
+        }
+      ],
+      "table": {
+        "columns": [
+          {
+            "field": "section",
+            "title": "Section"
+          },
+          {
+            "field": "code",
+            "title": "Code"
+          },
+          {
+            "field": "label",
+            "title": "Account"
+          },
+          {
+            "field": "value",
+            "title": "Balance",
+            "format": "currency"
+          }
+        ],
+        "rows": [
+          {
+            "section": "Income",
+            "code": "4001",
+            "label": "Sales Revenue",
+            "value": "1503932.60"
+          },
+          {
+            "section": "Expense",
+            "code": "5001",
+            "label": "Cost of Goods Sold",
+            "value": "1076852.10"
+          },
+          {
+            "section": "Expense",
+            "code": "5002",
+            "label": "Operating Expenses",
+            "value": "360000.00"
+          }
+        ],
+        "total_rows": 3
+      },
+      "source": {
+        "tool_call_seq": 1
+      }
+    },
+    "clarification": null,
+    "candidates": [],
+    "reason_code": null,
+    "document_count": 1757,
+    "provenance": {
+      "tools": [
+        {
+          "name": "income_statement",
+          "params": {
+            "start_date": "2025-01-01",
+            "end_date": "2025-12-31"
+          }
+        }
+      ],
+      "data_source": "Posted journal entries",
+      "currency": "SAR",
+      "timezone": "Asia/Riyadh",
+      "period": {
+        "start_date": "2025-01-01",
+        "end_date": "2025-12-31"
+      },
+      "scope": {
+        "company": "مؤسسة الأفق للمستلزمات المكتبية — Al-Ofoq Office Supplies (Synthetic)",
+        "branch": null
+      },
+      "data_as_of": "2026-11-15T20:59:59Z"
+    },
+    "timings_ms": {
+      "total": 3115,
+      "llm": 3092,
+      "tools": 20
+    }
+  },
+  "trace": {
+    "id": "ff5b926c-3797-440d-969d-6e39255ca088",
+    "calls": [
+      {
+        "seq": 1,
+        "tool_name": "income_statement",
+        "params_proposed": {
+          "period": {
+            "relative": "last_year"
+          }
+        },
+        "params_resolved": {
+          "end_date": "2025-12-31",
+          "start_date": "2025-01-01"
+        },
+        "status": "ok",
+        "facts": {
+          "note": null,
+          "rows": [
+            {
+              "code": "4001",
+              "label": "Sales Revenue",
+              "value": "1503932.60",
+              "section": "income"
+            },
+            {
+              "code": "5001",
+              "label": "Cost of Goods Sold",
+              "value": "1076852.10",
+              "section": "expense"
+            },
+            {
+              "code": "5002",
+              "label": "Operating Expenses",
+              "value": "360000.00",
+              "section": "expense"
+            }
+          ],
+          "tool": "income_statement",
+          "unit": "currency",
+          "scope": {
+            "branch": null,
+            "company": "مؤسسة الأفق للمستلزمات المكتبية — Al-Ofoq Office Supplies (Synthetic)"
+          },
+          "shape": "scalar",
+          "period": {
+            "end_date": "2025-12-31",
+            "start_date": "2025-01-01"
+          },
+          "values": {
+            "income": "1503932.60",
+            "expenses": "1436852.10",
+            "net_profit": "67080.50"
+          },
+          "currency": "SAR",
+          "previous": {
+            "label": "year",
+            "total": "83919.83"
+          },
+          "timezone": "Asia/Riyadh",
+          "row_count": 3,
+          "truncated": false,
+          "data_as_of": "2026-11-15T20:59:59Z",
+          "document_count": 1757
+        },
+        "facts_sha256": "2acc93b45a2b6ed8e25dcb674142cbff4e72a6f0cee39987dfc82765f80d7029",
+        "row_count": 3,
+        "duration_ms": 20,
+        "error_message": ""
+      }
+    ],
+    "turn_index": 1,
+    "question": "What was our total revenue for the whole of 2025?",
+    "language": "en",
+    "outcome": "answered",
+    "intent": "kpi",
+    "derived": {
+      "1": {
+        "change": {
+          "pct": "-20.1",
+          "label": "year",
+          "previous": "83919.83",
+          "difference": "-16839.33"
+        }
+      }
+    },
+    "clarification": null,
+    "viz_spec": {
+      "x": null,
+      "y": null,
+      "kpis": [
+        {
+          "unit": "SAR",
+          "delta": {
+            "pct": "-20.1",
+            "label": "vs previous year",
+            "polarity": "up_good"
+          },
+          "label": "Net profit",
+          "value": "67080.50",
+          "format": "currency"
+        },
+        {
+          "unit": "SAR",
+          "label": "Income",
+          "value": "1503932.60",
+          "format": "currency"
+        },
+        {
+          "unit": "SAR",
+          "label": "Expenses",
+          "value": "1436852.10",
+          "format": "currency"
+        }
+      ],
+      "mark": "kpi",
+      "table": {
+        "rows": [
+          {
+            "code": "4001",
+            "label": "Sales Revenue",
+            "value": "1503932.60",
+            "section": "Income"
+          },
+          {
+            "code": "5001",
+            "label": "Cost of Goods Sold",
+            "value": "1076852.10",
+            "section": "Expense"
+          },
+          {
+            "code": "5002",
+            "label": "Operating Expenses",
+            "value": "360000.00",
+            "section": "Expense"
+          }
+        ],
+        "columns": [
+          {
+            "field": "section",
+            "title": "Section"
+          },
+          {
+            "field": "code",
+            "title": "Code"
+          },
+          {
+            "field": "label",
+            "title": "Account"
+          },
+          {
+            "field": "value",
+            "title": "Balance",
+            "format": "currency"
+          }
+        ],
+        "total_rows": 3
+      },
+      "title": "Income statement in 2025",
+      "intent": "kpi",
+      "source": {
+        "tool_call_seq": 1
+      },
+      "version": "1",
+      "language": "en",
+      "direction": "ltr"
+    },
+    "answer_text": "The total revenue for the whole of 2025 was 1503932.60 SAR. This is based on the Income statement figures for all branches in 2025.",
+    "explanation_source": "llm",
+    "grounding_passed": true,
+    "ungrounded_numbers": null,
+    "error_code": "",
+    "llm_outputs": [
+      {
+        "kind": "plan",
+        "text": "{\"action\": \"call_tools\", \"intent\": \"kpi\", \"tool_calls\": [{\"tool\": \"income_statement\", \"params\": {\"period\": {\"relative\": \"last_year\"}}}], \"final\": true, \"clarification\": null, \"reason_code\": null}"
+      },
+      {
+        "kind": "explanation",
+        "text": "The total revenue for the whole of 2025 was 1503932.60 SAR. This is based on the Income statement figures for all branches in 2025."
+      }
+    ],
+    "validation_errors": [],
+    "model_name": "qwen3:8b",
+    "model_digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
+    "llm_endpoint": "local",
+    "prompt_version": "plan-4/explain-1",
+    "agent_version": "34ed9ade4cc574a871ce8f92bef236aa67669503",
+    "timings": {
+      "llm": 3092,
+      "tools": 20,
+      "total": 3115,
+      "ollama": [
+        {
+          "kind": "plan",
+          "eval_count": 57,
+          "eval_duration": 1541745000,
+          "load_duration": 1308889,
+          "prompt_eval_count": 2362,
+          "prompt_eval_duration": 47200000
+        },
+        {
+          "kind": "explanation",
+          "eval_count": 45,
+          "eval_duration": 1146515000,
+          "load_duration": 1216024,
+          "prompt_eval_count": 288,
+          "prompt_eval_duration": 188891000
+        }
+      ]
+    },
+    "created_at": "2026-12-29T13:49:47.919254Z",
+    "conversation": "d3b8d39e-5afb-48b9-a7e9-f2b4e84c3012",
+    "branch": null
+  },
+  "wall_ms": 3128,
+  "llm_ms": 3092,
+  "tool_ms": 20,
+  "waited_for_throttle_s": 0
+}

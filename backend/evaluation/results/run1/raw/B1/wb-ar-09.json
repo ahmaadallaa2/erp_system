@@ -1,0 +1,22 @@
+{
+  "item": "wb-ar-09",
+  "column": "B1",
+  "user": "owner@mizan.wethaq.test",
+  "question": "وزّعلي مبيعات الربع اللي فات على الفروع",
+  "started_at": "2026-12-29T13:52:20+00:00",
+  "reply": {
+    "outcome": "clarification",
+    "answer": "هل ترغب في عرض مبيعات الربع الماضي لكل الفروع أم فرع معين؟ يرجى تحديد الفرع أو الفروع التي تود معرفة مبيعاتها."
+  },
+  "raw_text": "{\n  \"outcome\": \"clarification\",\n  \"answer\": \"هل ترغب في عرض مبيعات الربع الماضي لكل الفروع أم فرع معين؟ يرجى تحديد الفرع أو الفروع التي تود معرفة مبيعاتها.\"\n}",
+  "counters": {
+    "prompt_eval_count": 157,
+    "eval_count": 57,
+    "prompt_eval_duration": 45101000,
+    "eval_duration": 1435590000,
+    "load_duration": 963000
+  },
+  "wall_ms": 1490,
+  "llm_ms": 1490,
+  "tool_ms": 0
+}

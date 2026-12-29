@@ -1,0 +1,22 @@
+{
+  "item": "wb-ar-12",
+  "column": "B1",
+  "user": "salesmgr.jed@mizan.wethaq.test",
+  "question": "مين أكتر 4 عملاء خدوا قطع مننا في شهر مايو؟",
+  "started_at": "2026-12-29T13:52:24+00:00",
+  "reply": {
+    "outcome": "clarification",
+    "answer": "هل ترغب في معرفة العملاء الأربعة الذين قاموا بشراء أكبر عدد من القطع منك في شهر مايو؟"
+  },
+  "raw_text": "{\n  \"outcome\": \"clarification\",\n  \"answer\": \"هل ترغب في معرفة العملاء الأربعة الذين قاموا بشراء أكبر عدد من القطع منك في شهر مايو؟\"\n}",
+  "counters": {
+    "prompt_eval_count": 162,
+    "eval_count": 46,
+    "prompt_eval_duration": 44753000,
+    "eval_duration": 1160830000,
+    "load_duration": 696209
+  },
+  "wall_ms": 1219,
+  "llm_ms": 1219,
+  "tool_ms": 0
+}

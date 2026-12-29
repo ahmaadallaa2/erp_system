@@ -1,0 +1,22 @@
+{
+  "item": "wb-ar-15",
+  "column": "B1",
+  "user": "sales.bur@ofoq.wethaq.test",
+  "question": "أنهي شهر في 2025 كانت مبيعاتنا فيه أعلى حاجة؟",
+  "started_at": "2026-12-29T13:52:29+00:00",
+  "reply": {
+    "outcome": "clarification",
+    "answer": "أنا بحاجة إلى معرفة الشهر المحدد الذي تشير إليه، هل هو نوفمبر 2025 أم شهر آخر؟"
+  },
+  "raw_text": "{\n  \"outcome\": \"clarification\",\n  \"answer\": \"أنا بحاجة إلى معرفة الشهر المحدد الذي تشير إليه، هل هو نوفمبر 2025 أم شهر آخر؟\"\n}",
+  "counters": {
+    "prompt_eval_count": 161,
+    "eval_count": 47,
+    "prompt_eval_duration": 45564000,
+    "eval_duration": 1189981000,
+    "load_duration": 667585
+  },
+  "wall_ms": 1245,
+  "llm_ms": 1245,
+  "tool_ms": 0
+}

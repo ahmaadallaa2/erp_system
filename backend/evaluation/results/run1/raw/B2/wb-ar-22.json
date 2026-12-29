@@ -1,0 +1,45 @@
+{
+  "item": "wb-ar-22",
+  "column": "B2",
+  "user": "auditor@mizan.wethaq.test",
+  "question": "نسبة المكسب في كل شاشة من شاشات التلفزيون خلال شهر 8 كانت كام؟",
+  "started_at": "2026-12-29T13:53:28+00:00",
+  "tool": "income_statement",
+  "params": {
+    "start_date": "2026-11-01",
+    "end_date": "2026-11-15"
+  },
+  "facts": {
+    "values": {
+      "net_profit": "124940.84",
+      "income": "794450.55",
+      "expenses": "669509.71"
+    },
+    "rows": [
+      {
+        "section": "income",
+        "code": "4001",
+        "label": "Sales Revenue",
+        "value": "794450.55"
+      },
+      {
+        "section": "expense",
+        "code": "5001",
+        "label": "Cost of Goods Sold",
+        "value": "669509.71"
+      }
+    ],
+    "row_count": 2,
+    "document_count": 260,
+    "period": [
+      "2026-11-01",
+      "2026-11-15"
+    ]
+  },
+  "text": "صافي الربح من 1 نوفمبر إلى 15 نوفمبر 2026: 124,940.84 ريال. الإيرادات 794,450.55 ريال والمصروفات 669,509.71 ريال.",
+  "outcome": "answered",
+  "reason_code": null,
+  "llm_ms": 0,
+  "wall_ms": 18,
+  "tool_ms": 15
+}

@@ -1,0 +1,35 @@
+{
+  "item": "wb-en-13",
+  "column": "B2",
+  "user": "bm.ruh@ofoq.wethaq.test",
+  "question": "Show the number of sales invoices in each month of 2025.",
+  "started_at": "2026-12-29T13:53:28+00:00",
+  "tool": "sales_summary",
+  "params": {
+    "metric": "revenue",
+    "group_by": "none",
+    "customer_id": null,
+    "product_id": null,
+    "top_n": null,
+    "start_date": "2026-11-01",
+    "end_date": "2026-11-15"
+  },
+  "facts": {
+    "values": {
+      "total": "27874.65"
+    },
+    "rows": [],
+    "row_count": 1,
+    "document_count": 18,
+    "period": [
+      "2026-11-01",
+      "2026-11-15"
+    ]
+  },
+  "text": "Sales from 1 November to 15 November 2026: 27,874.65 SAR.",
+  "outcome": "answered",
+  "reason_code": null,
+  "llm_ms": 0,
+  "wall_ms": 10,
+  "tool_ms": 6
+}

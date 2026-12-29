@@ -1,0 +1,22 @@
+{
+  "item": "wb-en-12",
+  "column": "B1",
+  "user": "acctmgr@mizan.wethaq.test",
+  "question": "Which five customers have paid us the most money so far in 2026?",
+  "started_at": "2026-12-29T13:53:05+00:00",
+  "reply": {
+    "outcome": "answered",
+    "answer": "I can retrieve the list of the five customers who have paid the most money so far in 2026. Please wait while I fetch this information for you."
+  },
+  "raw_text": "{\n  \"outcome\": \"answered\",\n  \"answer\": \"I can retrieve the list of the five customers who have paid the most money so far in 2026. Please wait while I fetch this information for you.\"\n}",
+  "counters": {
+    "prompt_eval_count": 161,
+    "eval_count": 49,
+    "prompt_eval_duration": 45587000,
+    "eval_duration": 1244293000,
+    "load_duration": 694584
+  },
+  "wall_ms": 1299,
+  "llm_ms": 1299,
+  "tool_ms": 0
+}

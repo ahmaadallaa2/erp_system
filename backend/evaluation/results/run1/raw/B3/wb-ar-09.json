@@ -1,0 +1,308 @@
+{
+  "item": "wb-ar-09",
+  "column": "B3",
+  "user": "owner@mizan.wethaq.test",
+  "question": "وزّعلي مبيعات الربع اللي فات على الفروع",
+  "started_at": "2026-12-29T13:48:21+00:00",
+  "http_status": 200,
+  "reply": {
+    "turn_id": "cac660cf-6491-45fd-9d65-5765c87f0bbc",
+    "conversation_id": "646eb107-c3f9-459d-805c-caa93c75297b",
+    "question": "وزّعلي مبيعات الربع اللي فات على الفروع",
+    "outcome": "answered",
+    "language": "ar",
+    "answer": "مبيعات الربع اللي فات على الفروع بلغت 5567092.30 SAR من 1 يوليو إلى 30 سبتمبر 2026. الفرع الرئيسي حقق 2498246.65 SAR والفرع الثاني 1782459.30 SAR والفرع الثالث 1286386.35 SAR.",
+    "explanation_source": "llm",
+    "viz": {
+      "version": "1",
+      "intent": "composition",
+      "mark": "bar",
+      "language": "ar",
+      "direction": "rtl",
+      "title": "المبيعات حسب الفرع من 1 يوليو إلى 30 سبتمبر 2026",
+      "x": {
+        "field": "label",
+        "type": "nominal",
+        "title": "الفرع"
+      },
+      "y": {
+        "field": "value",
+        "type": "quantitative",
+        "format": "currency",
+        "unit": "SAR",
+        "title": "المبيعات"
+      },
+      "kpis": [
+        {
+          "label": "المبيعات",
+          "value": "5567092.30",
+          "format": "currency",
+          "unit": "SAR"
+        }
+      ],
+      "table": {
+        "columns": [
+          {
+            "field": "label",
+            "title": "الفرع"
+          },
+          {
+            "field": "value",
+            "title": "المبيعات",
+            "format": "currency"
+          }
+        ],
+        "rows": [
+          {
+            "label": "Riyadh HQ",
+            "value": "2498246.65"
+          },
+          {
+            "label": "Jeddah",
+            "value": "1782459.30"
+          },
+          {
+            "label": "Dammam",
+            "value": "1286386.35"
+          }
+        ],
+        "total_rows": 3
+      },
+      "source": {
+        "tool_call_seq": 1
+      }
+    },
+    "clarification": null,
+    "candidates": [],
+    "reason_code": null,
+    "document_count": 864,
+    "provenance": {
+      "tools": [
+        {
+          "name": "sales_summary",
+          "params": {
+            "metric": "revenue",
+            "group_by": "branch",
+            "customer_id": null,
+            "product_id": null,
+            "top_n": null,
+            "start_date": "2026-07-01",
+            "end_date": "2026-09-30"
+          }
+        }
+      ],
+      "data_source": "فواتير المبيعات المرحّلة",
+      "currency": "SAR",
+      "timezone": "Asia/Riyadh",
+      "period": {
+        "start_date": "2026-07-01",
+        "end_date": "2026-09-30"
+      },
+      "scope": {
+        "company": "شركة الميزان للتجارة — Al-Mizan Trading Co. (Synthetic)",
+        "branch": null
+      },
+      "data_as_of": "2026-11-15T20:59:59Z"
+    },
+    "timings_ms": {
+      "total": 5454,
+      "llm": 5431,
+      "tools": 19
+    }
+  },
+  "trace": {
+    "id": "cac660cf-6491-45fd-9d65-5765c87f0bbc",
+    "calls": [
+      {
+        "seq": 1,
+        "tool_name": "sales_summary",
+        "params_proposed": {
+          "top_n": null,
+          "metric": "revenue",
+          "period": {
+            "relative": "last_quarter"
+          },
+          "group_by": "branch",
+          "product_id": null,
+          "customer_id": null
+        },
+        "params_resolved": {
+          "top_n": null,
+          "metric": "revenue",
+          "end_date": "2026-09-30",
+          "group_by": "branch",
+          "product_id": null,
+          "start_date": "2026-07-01",
+          "customer_id": null
+        },
+        "status": "ok",
+        "facts": {
+          "note": null,
+          "rows": [
+            {
+              "key": "BR-001",
+              "label": "Riyadh HQ",
+              "value": "2498246.65"
+            },
+            {
+              "key": "BR-002",
+              "label": "Jeddah",
+              "value": "1782459.30"
+            },
+            {
+              "key": "BR-003",
+              "label": "Dammam",
+              "value": "1286386.35"
+            }
+          ],
+          "tool": "sales_summary",
+          "unit": "currency",
+          "scope": {
+            "branch": null,
+            "company": "شركة الميزان للتجارة — Al-Mizan Trading Co. (Synthetic)"
+          },
+          "shape": "parts",
+          "period": {
+            "end_date": "2026-09-30",
+            "start_date": "2026-07-01"
+          },
+          "values": {
+            "total": "5567092.30"
+          },
+          "currency": "SAR",
+          "previous": null,
+          "timezone": "Asia/Riyadh",
+          "row_count": 3,
+          "truncated": false,
+          "data_as_of": "2026-11-15T20:59:59Z",
+          "document_count": 864
+        },
+        "facts_sha256": "0637ca9fc1e65fc39bfeace52481dd938a3c379a04a73a213477911918fd2052",
+        "row_count": 3,
+        "duration_ms": 19,
+        "error_message": ""
+      }
+    ],
+    "turn_index": 1,
+    "question": "وزّعلي مبيعات الربع اللي فات على الفروع",
+    "language": "ar",
+    "outcome": "answered",
+    "intent": "comparison",
+    "derived": {
+      "1": {
+        "share_of_first_pct": "44.9"
+      }
+    },
+    "clarification": null,
+    "viz_spec": {
+      "x": {
+        "type": "nominal",
+        "field": "label",
+        "title": "الفرع"
+      },
+      "y": {
+        "type": "quantitative",
+        "unit": "SAR",
+        "field": "value",
+        "title": "المبيعات",
+        "format": "currency"
+      },
+      "kpis": [
+        {
+          "unit": "SAR",
+          "label": "المبيعات",
+          "value": "5567092.30",
+          "format": "currency"
+        }
+      ],
+      "mark": "bar",
+      "table": {
+        "rows": [
+          {
+            "label": "Riyadh HQ",
+            "value": "2498246.65"
+          },
+          {
+            "label": "Jeddah",
+            "value": "1782459.30"
+          },
+          {
+            "label": "Dammam",
+            "value": "1286386.35"
+          }
+        ],
+        "columns": [
+          {
+            "field": "label",
+            "title": "الفرع"
+          },
+          {
+            "field": "value",
+            "title": "المبيعات",
+            "format": "currency"
+          }
+        ],
+        "total_rows": 3
+      },
+      "title": "المبيعات حسب الفرع من 1 يوليو إلى 30 سبتمبر 2026",
+      "intent": "composition",
+      "source": {
+        "tool_call_seq": 1
+      },
+      "version": "1",
+      "language": "ar",
+      "direction": "rtl"
+    },
+    "answer_text": "مبيعات الربع اللي فات على الفروع بلغت 5567092.30 SAR من 1 يوليو إلى 30 سبتمبر 2026. الفرع الرئيسي حقق 2498246.65 SAR والفرع الثاني 1782459.30 SAR والفرع الثالث 1286386.35 SAR.",
+    "explanation_source": "llm",
+    "grounding_passed": true,
+    "ungrounded_numbers": null,
+    "error_code": "",
+    "llm_outputs": [
+      {
+        "kind": "plan",
+        "text": "{\"action\": \"call_tools\", \"intent\": \"comparison\", \"tool_calls\": [{\"tool\": \"sales_summary\", \"params\": {\"period\": {\"relative\": \"last_quarter\"}, \"metric\": \"revenue\", \"group_by\": \"branch\", \"customer_id\": null, \"product_id\": null, \"top_n\": null}}], \"final\": true, \"clarification\": null, \"reason_code\": null}"
+      },
+      {
+        "kind": "explanation",
+        "text": "مبيعات الربع اللي فات على الفروع بلغت 5567092.30 SAR من 1 يوليو إلى 30 سبتمبر 2026. الفرع الرئيسي حقق 2498246.65 SAR والفرع الثاني 1782459.30 SAR والفرع الثالث 1286386.35 SAR."
+      }
+    ],
+    "validation_errors": [],
+    "model_name": "qwen3:8b",
+    "model_digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
+    "llm_endpoint": "local",
+    "prompt_version": "plan-4/explain-1",
+    "agent_version": "34ed9ade4cc574a871ce8f92bef236aa67669503",
+    "timings": {
+      "llm": 5431,
+      "tools": 19,
+      "total": 5454,
+      "ollama": [
+        {
+          "kind": "plan",
+          "eval_count": 89,
+          "eval_duration": 2435004000,
+          "load_duration": 900459,
+          "prompt_eval_count": 2361,
+          "prompt_eval_duration": 47534000
+        },
+        {
+          "kind": "explanation",
+          "eval_count": 98,
+          "eval_duration": 2540693000,
+          "load_duration": 1390718,
+          "prompt_eval_count": 333,
+          "prompt_eval_duration": 133020000
+        }
+      ]
+    },
+    "created_at": "2026-12-29T13:48:27.328862Z",
+    "conversation": "646eb107-c3f9-459d-805c-caa93c75297b",
+    "branch": null
+  },
+  "wall_ms": 5471,
+  "llm_ms": 5431,
+  "tool_ms": 19,
+  "waited_for_throttle_s": 0
+}

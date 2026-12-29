@@ -1,0 +1,313 @@
+{
+  "item": "wb-ar-05",
+  "column": "B3",
+  "user": "owner@mizan.wethaq.test",
+  "question": "فرع الدمام باع كام قطعة في شهر أغسطس؟",
+  "started_at": "2026-12-29T13:48:07+00:00",
+  "http_status": 200,
+  "reply": {
+    "turn_id": "a29c7090-f2bc-47c6-bf16-1f04783f79c1",
+    "conversation_id": "f486dd84-9af5-4bc4-bc57-846660e47ab9",
+    "question": "فرع الدمام باع كام قطعة في شهر أغسطس؟",
+    "outcome": "answered",
+    "language": "ar",
+    "answer": "الكمية المباعة في Dammam من 1 يناير إلى 15 نوفمبر 2026: 3,404 (22.1% من الإجمالي). إجمالي كل الفروع 15,397.",
+    "explanation_source": "template",
+    "viz": {
+      "version": "1",
+      "intent": "composition",
+      "mark": "bar",
+      "language": "ar",
+      "direction": "rtl",
+      "title": "الكمية المباعة حسب الفرع من 1 يناير إلى 15 نوفمبر 2026",
+      "x": {
+        "field": "label",
+        "type": "nominal",
+        "title": "الفرع"
+      },
+      "y": {
+        "field": "value",
+        "type": "quantitative",
+        "format": "quantity",
+        "unit": null,
+        "title": "الكمية المباعة"
+      },
+      "kpis": [
+        {
+          "label": "الكمية المباعة: Dammam",
+          "value": "3404.00",
+          "format": "quantity",
+          "unit": null
+        },
+        {
+          "label": "الكمية المباعة",
+          "value": "15397.00",
+          "format": "quantity",
+          "unit": null
+        }
+      ],
+      "table": {
+        "columns": [
+          {
+            "field": "label",
+            "title": "الفرع"
+          },
+          {
+            "field": "value",
+            "title": "الكمية المباعة",
+            "format": "quantity"
+          }
+        ],
+        "rows": [
+          {
+            "label": "Riyadh HQ",
+            "value": "7047.00"
+          },
+          {
+            "label": "Jeddah",
+            "value": "4946.00"
+          },
+          {
+            "label": "Dammam",
+            "value": "3404.00"
+          }
+        ],
+        "total_rows": 3
+      },
+      "source": {
+        "tool_call_seq": 1
+      }
+    },
+    "clarification": null,
+    "candidates": [],
+    "reason_code": null,
+    "document_count": 2722,
+    "provenance": {
+      "tools": [
+        {
+          "name": "sales_summary",
+          "params": {
+            "metric": "quantity",
+            "group_by": "branch",
+            "customer_id": null,
+            "product_id": null,
+            "top_n": null,
+            "start_date": "2026-01-01",
+            "end_date": "2026-11-15"
+          }
+        }
+      ],
+      "data_source": "فواتير المبيعات المرحّلة",
+      "currency": "SAR",
+      "timezone": "Asia/Riyadh",
+      "period": {
+        "start_date": "2026-01-01",
+        "end_date": "2026-11-15"
+      },
+      "scope": {
+        "company": "شركة الميزان للتجارة — Al-Mizan Trading Co. (Synthetic)",
+        "branch": null
+      },
+      "data_as_of": "2026-11-15T20:59:59Z"
+    },
+    "timings_ms": {
+      "total": 3391,
+      "llm": 3361,
+      "tools": 26
+    }
+  },
+  "trace": {
+    "id": "a29c7090-f2bc-47c6-bf16-1f04783f79c1",
+    "calls": [
+      {
+        "seq": 1,
+        "tool_name": "sales_summary",
+        "params_proposed": {
+          "top_n": null,
+          "metric": "quantity",
+          "period": {
+            "relative": "this_year"
+          },
+          "group_by": "branch",
+          "product_id": null,
+          "customer_id": null
+        },
+        "params_resolved": {
+          "top_n": null,
+          "metric": "quantity",
+          "end_date": "2026-11-15",
+          "group_by": "branch",
+          "product_id": null,
+          "start_date": "2026-01-01",
+          "customer_id": null
+        },
+        "status": "ok",
+        "facts": {
+          "note": null,
+          "rows": [
+            {
+              "key": "BR-001",
+              "label": "Riyadh HQ",
+              "value": "7047.00"
+            },
+            {
+              "key": "BR-002",
+              "label": "Jeddah",
+              "value": "4946.00"
+            },
+            {
+              "key": "BR-003",
+              "label": "Dammam",
+              "value": "3404.00"
+            }
+          ],
+          "tool": "sales_summary",
+          "unit": "quantity",
+          "scope": {
+            "branch": null,
+            "company": "شركة الميزان للتجارة — Al-Mizan Trading Co. (Synthetic)"
+          },
+          "shape": "parts",
+          "period": {
+            "end_date": "2026-11-15",
+            "start_date": "2026-01-01"
+          },
+          "values": {
+            "total": "15397.00"
+          },
+          "currency": "SAR",
+          "previous": null,
+          "timezone": "Asia/Riyadh",
+          "row_count": 3,
+          "truncated": false,
+          "data_as_of": "2026-11-15T20:59:59Z",
+          "document_count": 2722
+        },
+        "facts_sha256": "00f07d9c044bea1ece0e145959a30e11e19b08b28d58ff09d62781f769000a40",
+        "row_count": 3,
+        "duration_ms": 26,
+        "error_message": ""
+      }
+    ],
+    "turn_index": 1,
+    "question": "فرع الدمام باع كام قطعة في شهر أغسطس؟",
+    "language": "ar",
+    "outcome": "answered",
+    "intent": "kpi",
+    "derived": {
+      "1": {
+        "asked_for": {
+          "label": "Dammam",
+          "value": "3404.00",
+          "share_pct": "22.1"
+        },
+        "share_of_first_pct": "45.8"
+      }
+    },
+    "clarification": null,
+    "viz_spec": {
+      "x": {
+        "type": "nominal",
+        "field": "label",
+        "title": "الفرع"
+      },
+      "y": {
+        "type": "quantitative",
+        "unit": null,
+        "field": "value",
+        "title": "الكمية المباعة",
+        "format": "quantity"
+      },
+      "kpis": [
+        {
+          "unit": null,
+          "label": "الكمية المباعة: Dammam",
+          "value": "3404.00",
+          "format": "quantity"
+        },
+        {
+          "unit": null,
+          "label": "الكمية المباعة",
+          "value": "15397.00",
+          "format": "quantity"
+        }
+      ],
+      "mark": "bar",
+      "table": {
+        "rows": [
+          {
+            "label": "Riyadh HQ",
+            "value": "7047.00"
+          },
+          {
+            "label": "Jeddah",
+            "value": "4946.00"
+          },
+          {
+            "label": "Dammam",
+            "value": "3404.00"
+          }
+        ],
+        "columns": [
+          {
+            "field": "label",
+            "title": "الفرع"
+          },
+          {
+            "field": "value",
+            "title": "الكمية المباعة",
+            "format": "quantity"
+          }
+        ],
+        "total_rows": 3
+      },
+      "title": "الكمية المباعة حسب الفرع من 1 يناير إلى 15 نوفمبر 2026",
+      "intent": "composition",
+      "source": {
+        "tool_call_seq": 1
+      },
+      "version": "1",
+      "language": "ar",
+      "direction": "rtl"
+    },
+    "answer_text": "الكمية المباعة في Dammam من 1 يناير إلى 15 نوفمبر 2026: 3,404 (22.1% من الإجمالي). إجمالي كل الفروع 15,397.",
+    "explanation_source": "template",
+    "grounding_passed": null,
+    "ungrounded_numbers": null,
+    "error_code": "",
+    "llm_outputs": [
+      {
+        "kind": "plan",
+        "text": "{\n  \"action\": \"call_tools\",\n  \"intent\": \"kpi\",\n  \"tool_calls\": [\n    {\n      \"tool\": \"sales_summary\",\n      \"params\": {\n        \"period\": {\n          \"relative\": \"this_year\"\n        },\n        \"metric\": \"quantity\",\n        \"group_by\": \"branch\",\n        \"customer_id\": null,\n        \"product_id\": null,\n        \"top_n\": null\n      }\n    }\n  ],\n  \"final\": true,\n  \"clarification\": null,\n  \"reason_code\": null\n}"
+      }
+    ],
+    "validation_errors": [],
+    "model_name": "qwen3:8b",
+    "model_digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
+    "llm_endpoint": "local",
+    "prompt_version": "plan-4/explain-1",
+    "agent_version": "34ed9ade4cc574a871ce8f92bef236aa67669503",
+    "timings": {
+      "llm": 3361,
+      "tools": 26,
+      "total": 3391,
+      "ollama": [
+        {
+          "kind": "plan",
+          "eval_count": 117,
+          "eval_duration": 3193392000,
+          "load_duration": 1531094,
+          "prompt_eval_count": 2362,
+          "prompt_eval_duration": 46943000
+        }
+      ]
+    },
+    "created_at": "2026-12-29T13:48:11.057261Z",
+    "conversation": "f486dd84-9af5-4bc4-bc57-846660e47ab9",
+    "branch": null
+  },
+  "wall_ms": 3403,
+  "llm_ms": 3361,
+  "tool_ms": 26,
+  "waited_for_throttle_s": 0
+}

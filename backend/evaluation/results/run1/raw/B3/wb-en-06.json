@@ -1,0 +1,232 @@
+{
+  "item": "wb-en-06",
+  "column": "B3",
+  "user": "inv.dmm@mizan.wethaq.test",
+  "question": "Which product has the code PROD-000090, and is it still active?",
+  "started_at": "2026-12-29T13:50:02+00:00",
+  "http_status": 200,
+  "reply": {
+    "turn_id": "00312cc2-0089-4c73-8a42-b2e1360ff70c",
+    "conversation_id": "95a0928c-9066-47d1-b042-852b6c15072f",
+    "question": "Which product has the code PROD-000090, and is it still active?",
+    "outcome": "answered",
+    "language": "en",
+    "answer": "Yes: Breezon LED TV 55 inch (PROD-000090).",
+    "explanation_source": "template",
+    "viz": {
+      "version": "1",
+      "intent": "table",
+      "mark": "table",
+      "language": "en",
+      "direction": "ltr",
+      "title": "Search results",
+      "x": null,
+      "y": null,
+      "kpis": [],
+      "table": {
+        "columns": [
+          {
+            "field": "code",
+            "title": "Code"
+          },
+          {
+            "field": "name",
+            "title": "Name"
+          },
+          {
+            "field": "status",
+            "title": "Status"
+          }
+        ],
+        "rows": [
+          {
+            "code": "PROD-000090",
+            "name": "Breezon LED TV 55 inch",
+            "status": "Inactive"
+          }
+        ],
+        "total_rows": 1
+      },
+      "source": {
+        "tool_call_seq": 1
+      }
+    },
+    "clarification": null,
+    "candidates": [],
+    "reason_code": null,
+    "document_count": null,
+    "provenance": {
+      "tools": [
+        {
+          "name": "lookup_entity",
+          "params": {
+            "entity_type": "product",
+            "query": "PROD-000090"
+          }
+        }
+      ],
+      "data_source": "Company records",
+      "currency": "SAR",
+      "timezone": "Asia/Riyadh",
+      "period": null,
+      "scope": {
+        "company": "شركة الميزان للتجارة — Al-Mizan Trading Co. (Synthetic)",
+        "branch": "Dammam"
+      },
+      "data_as_of": "2026-11-15T20:59:59Z"
+    },
+    "timings_ms": {
+      "total": 3873,
+      "llm": 3867,
+      "tools": 2
+    }
+  },
+  "trace": {
+    "id": "00312cc2-0089-4c73-8a42-b2e1360ff70c",
+    "calls": [
+      {
+        "seq": 1,
+        "tool_name": "lookup_entity",
+        "params_proposed": {
+          "query": "PROD-000090",
+          "entity_type": "product"
+        },
+        "params_resolved": {
+          "query": "PROD-000090",
+          "entity_type": "product"
+        },
+        "status": "ok",
+        "facts": {
+          "note": null,
+          "rows": [
+            {
+              "code": "PROD-000090",
+              "name": "Breezon LED TV 55 inch",
+              "is_active": false
+            }
+          ],
+          "tool": "lookup_entity",
+          "unit": "count",
+          "scope": {
+            "branch": "Dammam",
+            "company": "شركة الميزان للتجارة — Al-Mizan Trading Co. (Synthetic)"
+          },
+          "shape": "table",
+          "period": null,
+          "values": {
+            "count": 1
+          },
+          "currency": "SAR",
+          "previous": null,
+          "timezone": "Asia/Riyadh",
+          "row_count": 1,
+          "truncated": false,
+          "data_as_of": "2026-11-15T20:59:59Z",
+          "document_count": null
+        },
+        "facts_sha256": "92f87799704fcbb96204d601b7fcb172765fc57c0e1f4f7ed41284e0a5748954",
+        "row_count": 1,
+        "duration_ms": 2,
+        "error_message": ""
+      }
+    ],
+    "turn_index": 1,
+    "question": "Which product has the code PROD-000090, and is it still active?",
+    "language": "en",
+    "outcome": "answered",
+    "intent": "table",
+    "derived": {
+      "1": {}
+    },
+    "clarification": null,
+    "viz_spec": {
+      "x": null,
+      "y": null,
+      "kpis": [],
+      "mark": "table",
+      "table": {
+        "rows": [
+          {
+            "code": "PROD-000090",
+            "name": "Breezon LED TV 55 inch",
+            "status": "Inactive"
+          }
+        ],
+        "columns": [
+          {
+            "field": "code",
+            "title": "Code"
+          },
+          {
+            "field": "name",
+            "title": "Name"
+          },
+          {
+            "field": "status",
+            "title": "Status"
+          }
+        ],
+        "total_rows": 1
+      },
+      "title": "Search results",
+      "intent": "table",
+      "source": {
+        "tool_call_seq": 1
+      },
+      "version": "1",
+      "language": "en",
+      "direction": "ltr"
+    },
+    "answer_text": "Yes: Breezon LED TV 55 inch (PROD-000090).",
+    "explanation_source": "template",
+    "grounding_passed": null,
+    "ungrounded_numbers": null,
+    "error_code": "",
+    "llm_outputs": [
+      {
+        "kind": "plan",
+        "text": "{\n  \"action\": \"call_tools\",\n  \"intent\": \"table\",\n  \"tool_calls\": [\n    {\n      \"tool\": \"lookup_entity\",\n      \"params\": {\n        \"entity_type\": \"product\",\n        \"query\": \"PROD-000090\"\n      }\n    }\n  ],\n  \"final\": false,\n  \"clarification\": null,\n  \"reason_code\": null\n}"
+      },
+      {
+        "kind": "plan",
+        "text": "{\n  \"action\": \"answer\",\n  \"intent\": \"table\",\n  \"tool_calls\": [],\n  \"final\": true,\n  \"clarification\": null,\n  \"reason_code\": null\n}"
+      }
+    ],
+    "validation_errors": [],
+    "model_name": "qwen3:8b",
+    "model_digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
+    "llm_endpoint": "local",
+    "prompt_version": "plan-4/explain-1",
+    "agent_version": "34ed9ade4cc574a871ce8f92bef236aa67669503",
+    "timings": {
+      "llm": 3867,
+      "tools": 2,
+      "total": 3873,
+      "ollama": [
+        {
+          "kind": "plan",
+          "eval_count": 88,
+          "eval_duration": 2404831000,
+          "load_duration": 987378,
+          "prompt_eval_count": 2368,
+          "prompt_eval_duration": 52022000
+        },
+        {
+          "kind": "plan",
+          "eval_count": 43,
+          "eval_duration": 1131589000,
+          "load_duration": 889898,
+          "prompt_eval_count": 2523,
+          "prompt_eval_duration": 142712000
+        }
+      ]
+    },
+    "created_at": "2026-12-29T13:50:05.982525Z",
+    "conversation": "95a0928c-9066-47d1-b042-852b6c15072f",
+    "branch": "acd0e857-6488-4b74-8a74-a9860312a515"
+  },
+  "wall_ms": 3887,
+  "llm_ms": 3867,
+  "tool_ms": 2,
+  "waited_for_throttle_s": 0
+}

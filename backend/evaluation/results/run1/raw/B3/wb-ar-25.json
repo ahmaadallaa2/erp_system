@@ -1,0 +1,477 @@
+{
+  "item": "wb-ar-25",
+  "column": "B3",
+  "user": "purch.ruh@mizan.wethaq.test",
+  "question": "كام فاتورة شراء دخلت علينا؟",
+  "started_at": "2026-12-29T13:49:32+00:00",
+  "http_status": 200,
+  "reply": {
+    "turn_id": "5a3508b3-c26c-40f7-998f-a0f6adbb501d",
+    "conversation_id": "740cb351-a76a-4d94-85d3-32050a228cc3",
+    "question": "كام فاتورة شراء دخلت علينا؟",
+    "outcome": "answered",
+    "language": "ar",
+    "answer": "دخلت علينا فواتير شراء بقيمة 781797.38 SAR. عدد الفواتير هو 14، والقيمة الإجمالية تصل إلى 781797.38 SAR.",
+    "explanation_source": "llm",
+    "viz": {
+      "version": "1",
+      "intent": "comparison",
+      "mark": "bar",
+      "language": "ar",
+      "direction": "rtl",
+      "title": "المستحق للموردين حتى 15 نوفمبر 2026",
+      "x": {
+        "field": "label",
+        "type": "nominal",
+        "title": "المورد"
+      },
+      "y": {
+        "field": "value",
+        "type": "quantitative",
+        "format": "currency",
+        "unit": "SAR",
+        "title": "المستحق للموردين"
+      },
+      "kpis": [
+        {
+          "label": "المستحق للموردين",
+          "value": "781797.38",
+          "format": "currency",
+          "unit": "SAR"
+        },
+        {
+          "label": "عدد الفواتير",
+          "value": "14",
+          "format": "integer",
+          "unit": null
+        }
+      ],
+      "table": {
+        "columns": [
+          {
+            "field": "label",
+            "title": "المورد"
+          },
+          {
+            "field": "value",
+            "title": "المستحق للموردين",
+            "format": "currency"
+          },
+          {
+            "field": "invoice_count",
+            "title": "عدد الفواتير",
+            "format": "integer"
+          },
+          {
+            "field": "oldest_invoice_date",
+            "title": "أقدم فاتورة"
+          }
+        ],
+        "rows": [
+          {
+            "label": "Rabigh Distribution Co.",
+            "value": "157798.05",
+            "invoice_count": 2,
+            "oldest_invoice_date": "2026-10-07"
+          },
+          {
+            "label": "Gulf Cooling Supplies",
+            "value": "115668.60",
+            "invoice_count": 2,
+            "oldest_invoice_date": "2026-10-11"
+          },
+          {
+            "label": "Gulf Cooling Systems",
+            "value": "109750.78",
+            "invoice_count": 2,
+            "oldest_invoice_date": "2026-10-08"
+          },
+          {
+            "label": "Asir Import & Export",
+            "value": "103739.18",
+            "invoice_count": 1,
+            "oldest_invoice_date": "2026-10-23"
+          },
+          {
+            "label": "Red Sea Supplies Co.",
+            "value": "75913.85",
+            "invoice_count": 2,
+            "oldest_invoice_date": "2026-10-11"
+          },
+          {
+            "label": "Tihama Distribution Co.",
+            "value": "65267.46",
+            "invoice_count": 1,
+            "oldest_invoice_date": "2026-10-23"
+          },
+          {
+            "label": "Taif Electronics Trading",
+            "value": "52262.55",
+            "invoice_count": 1,
+            "oldest_invoice_date": "2026-10-31"
+          },
+          {
+            "label": "Al Baha Import & Export",
+            "value": "48119.92",
+            "invoice_count": 1,
+            "oldest_invoice_date": "2026-10-23"
+          },
+          {
+            "label": "Unayzah Supplies Co.",
+            "value": "32962.74",
+            "invoice_count": 1,
+            "oldest_invoice_date": "2026-10-24"
+          },
+          {
+            "label": "Rabigh Import & Export",
+            "value": "20314.25",
+            "invoice_count": 1,
+            "oldest_invoice_date": "2026-10-22"
+          }
+        ],
+        "total_rows": 10
+      },
+      "source": {
+        "tool_call_seq": 1
+      }
+    },
+    "clarification": null,
+    "candidates": [],
+    "reason_code": null,
+    "document_count": null,
+    "provenance": {
+      "tools": [
+        {
+          "name": "open_payables",
+          "params": {
+            "as_of": null,
+            "supplier_id": null,
+            "top_n": null
+          }
+        }
+      ],
+      "data_source": "فواتير المشتريات المرحّلة والمدفوعات المخصصة لها",
+      "currency": "SAR",
+      "timezone": "Asia/Riyadh",
+      "period": {
+        "start_date": null,
+        "end_date": "2026-11-15"
+      },
+      "scope": {
+        "company": "شركة الميزان للتجارة — Al-Mizan Trading Co. (Synthetic)",
+        "branch": "Riyadh HQ"
+      },
+      "data_as_of": "2026-11-15T20:59:59Z"
+    },
+    "timings_ms": {
+      "total": 3647,
+      "llm": 3636,
+      "tools": 6
+    }
+  },
+  "trace": {
+    "id": "5a3508b3-c26c-40f7-998f-a0f6adbb501d",
+    "calls": [
+      {
+        "seq": 1,
+        "tool_name": "open_payables",
+        "params_proposed": {
+          "as_of": null,
+          "top_n": null,
+          "supplier_id": null
+        },
+        "params_resolved": {
+          "as_of": null,
+          "top_n": null,
+          "supplier_id": null
+        },
+        "status": "ok",
+        "facts": {
+          "note": null,
+          "rows": [
+            {
+              "key": "SUP-00010",
+              "label": "Rabigh Distribution Co.",
+              "value": "157798.05",
+              "invoice_count": 2,
+              "oldest_invoice_date": "2026-10-07"
+            },
+            {
+              "key": "SUP-00001",
+              "label": "Gulf Cooling Supplies",
+              "value": "115668.60",
+              "invoice_count": 2,
+              "oldest_invoice_date": "2026-10-11"
+            },
+            {
+              "key": "SUP-00002",
+              "label": "Gulf Cooling Systems",
+              "value": "109750.78",
+              "invoice_count": 2,
+              "oldest_invoice_date": "2026-10-08"
+            },
+            {
+              "key": "SUP-00007",
+              "label": "Asir Import & Export",
+              "value": "103739.18",
+              "invoice_count": 1,
+              "oldest_invoice_date": "2026-10-23"
+            },
+            {
+              "key": "SUP-00022",
+              "label": "Red Sea Supplies Co.",
+              "value": "75913.85",
+              "invoice_count": 2,
+              "oldest_invoice_date": "2026-10-11"
+            },
+            {
+              "key": "SUP-00024",
+              "label": "Tihama Distribution Co.",
+              "value": "65267.46",
+              "invoice_count": 1,
+              "oldest_invoice_date": "2026-10-23"
+            },
+            {
+              "key": "SUP-00011",
+              "label": "Taif Electronics Trading",
+              "value": "52262.55",
+              "invoice_count": 1,
+              "oldest_invoice_date": "2026-10-31"
+            },
+            {
+              "key": "SUP-00019",
+              "label": "Al Baha Import & Export",
+              "value": "48119.92",
+              "invoice_count": 1,
+              "oldest_invoice_date": "2026-10-23"
+            },
+            {
+              "key": "SUP-00015",
+              "label": "Unayzah Supplies Co.",
+              "value": "32962.74",
+              "invoice_count": 1,
+              "oldest_invoice_date": "2026-10-24"
+            },
+            {
+              "key": "SUP-00023",
+              "label": "Rabigh Import & Export",
+              "value": "20314.25",
+              "invoice_count": 1,
+              "oldest_invoice_date": "2026-10-22"
+            }
+          ],
+          "tool": "open_payables",
+          "unit": "currency",
+          "scope": {
+            "branch": "Riyadh HQ",
+            "company": "شركة الميزان للتجارة — Al-Mizan Trading Co. (Synthetic)"
+          },
+          "shape": "ranked",
+          "period": {
+            "end_date": "2026-11-15",
+            "start_date": null
+          },
+          "values": {
+            "total": "781797.38",
+            "invoice_count": 14
+          },
+          "currency": "SAR",
+          "previous": null,
+          "timezone": "Asia/Riyadh",
+          "row_count": 10,
+          "truncated": false,
+          "data_as_of": "2026-11-15T20:59:59Z",
+          "document_count": null
+        },
+        "facts_sha256": "1bac6cd848f5089ace497c86b18abfdd57ff6c6501374d239e2d7a0f0f5ca0cd",
+        "row_count": 10,
+        "duration_ms": 6,
+        "error_message": ""
+      }
+    ],
+    "turn_index": 1,
+    "question": "كام فاتورة شراء دخلت علينا؟",
+    "language": "ar",
+    "outcome": "answered",
+    "intent": "kpi",
+    "derived": {
+      "1": {
+        "share_of_first_pct": "20.2"
+      }
+    },
+    "clarification": null,
+    "viz_spec": {
+      "x": {
+        "type": "nominal",
+        "field": "label",
+        "title": "المورد"
+      },
+      "y": {
+        "type": "quantitative",
+        "unit": "SAR",
+        "field": "value",
+        "title": "المستحق للموردين",
+        "format": "currency"
+      },
+      "kpis": [
+        {
+          "unit": "SAR",
+          "label": "المستحق للموردين",
+          "value": "781797.38",
+          "format": "currency"
+        },
+        {
+          "unit": null,
+          "label": "عدد الفواتير",
+          "value": "14",
+          "format": "integer"
+        }
+      ],
+      "mark": "bar",
+      "table": {
+        "rows": [
+          {
+            "label": "Rabigh Distribution Co.",
+            "value": "157798.05",
+            "invoice_count": 2,
+            "oldest_invoice_date": "2026-10-07"
+          },
+          {
+            "label": "Gulf Cooling Supplies",
+            "value": "115668.60",
+            "invoice_count": 2,
+            "oldest_invoice_date": "2026-10-11"
+          },
+          {
+            "label": "Gulf Cooling Systems",
+            "value": "109750.78",
+            "invoice_count": 2,
+            "oldest_invoice_date": "2026-10-08"
+          },
+          {
+            "label": "Asir Import & Export",
+            "value": "103739.18",
+            "invoice_count": 1,
+            "oldest_invoice_date": "2026-10-23"
+          },
+          {
+            "label": "Red Sea Supplies Co.",
+            "value": "75913.85",
+            "invoice_count": 2,
+            "oldest_invoice_date": "2026-10-11"
+          },
+          {
+            "label": "Tihama Distribution Co.",
+            "value": "65267.46",
+            "invoice_count": 1,
+            "oldest_invoice_date": "2026-10-23"
+          },
+          {
+            "label": "Taif Electronics Trading",
+            "value": "52262.55",
+            "invoice_count": 1,
+            "oldest_invoice_date": "2026-10-31"
+          },
+          {
+            "label": "Al Baha Import & Export",
+            "value": "48119.92",
+            "invoice_count": 1,
+            "oldest_invoice_date": "2026-10-23"
+          },
+          {
+            "label": "Unayzah Supplies Co.",
+            "value": "32962.74",
+            "invoice_count": 1,
+            "oldest_invoice_date": "2026-10-24"
+          },
+          {
+            "label": "Rabigh Import & Export",
+            "value": "20314.25",
+            "invoice_count": 1,
+            "oldest_invoice_date": "2026-10-22"
+          }
+        ],
+        "columns": [
+          {
+            "field": "label",
+            "title": "المورد"
+          },
+          {
+            "field": "value",
+            "title": "المستحق للموردين",
+            "format": "currency"
+          },
+          {
+            "field": "invoice_count",
+            "title": "عدد الفواتير",
+            "format": "integer"
+          },
+          {
+            "field": "oldest_invoice_date",
+            "title": "أقدم فاتورة"
+          }
+        ],
+        "total_rows": 10
+      },
+      "title": "المستحق للموردين حتى 15 نوفمبر 2026",
+      "intent": "comparison",
+      "source": {
+        "tool_call_seq": 1
+      },
+      "version": "1",
+      "language": "ar",
+      "direction": "rtl"
+    },
+    "answer_text": "دخلت علينا فواتير شراء بقيمة 781797.38 SAR. عدد الفواتير هو 14، والقيمة الإجمالية تصل إلى 781797.38 SAR.",
+    "explanation_source": "llm",
+    "grounding_passed": true,
+    "ungrounded_numbers": null,
+    "error_code": "",
+    "llm_outputs": [
+      {
+        "kind": "plan",
+        "text": "{\"action\": \"call_tools\", \"intent\": \"kpi\", \"tool_calls\": [{\"tool\": \"open_payables\", \"params\": {\"as_of\": null, \"supplier_id\": null, \"top_n\": null}}], \"final\": true, \"clarification\": null, \"reason_code\": null}"
+      },
+      {
+        "kind": "explanation",
+        "text": "دخلت علينا فواتير شراء بقيمة 781797.38 SAR. عدد الفواتير هو 14، والقيمة الإجمالية تصل إلى 781797.38 SAR."
+      }
+    ],
+    "validation_errors": [],
+    "model_name": "qwen3:8b",
+    "model_digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
+    "llm_endpoint": "local",
+    "prompt_version": "plan-4/explain-1",
+    "agent_version": "34ed9ade4cc574a871ce8f92bef236aa67669503",
+    "timings": {
+      "llm": 3636,
+      "tools": 6,
+      "total": 3647,
+      "ollama": [
+        {
+          "kind": "plan",
+          "eval_count": 66,
+          "eval_duration": 1746727000,
+          "load_duration": 1082961,
+          "prompt_eval_count": 2358,
+          "prompt_eval_duration": 38814000
+        },
+        {
+          "kind": "explanation",
+          "eval_count": 54,
+          "eval_duration": 1366740000,
+          "load_duration": 1170650,
+          "prompt_eval_count": 499,
+          "prompt_eval_duration": 314149000
+        }
+      ]
+    },
+    "created_at": "2026-12-29T13:49:36.282721Z",
+    "conversation": "740cb351-a76a-4d94-85d3-32050a228cc3",
+    "branch": "13e1bdd3-aac6-403c-b93e-c0b9b05235c5"
+  },
+  "wall_ms": 3660,
+  "llm_ms": 3636,
+  "tool_ms": 6,
+  "waited_for_throttle_s": 0
+}

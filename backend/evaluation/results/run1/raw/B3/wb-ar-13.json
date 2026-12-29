@@ -1,0 +1,85 @@
+{
+  "item": "wb-ar-13",
+  "column": "B3",
+  "user": "owner@ofoq.wethaq.test",
+  "question": "اعرضلي المشتريات شهر بشهر خلال النص الأول من 2026",
+  "started_at": "2026-12-29T13:48:40+00:00",
+  "http_status": 200,
+  "reply": {
+    "turn_id": "a0e1d4fd-c3ca-4fb0-bbdc-bc96cf8129e3",
+    "conversation_id": "16342bcf-a4f1-433a-95ef-ab26981eabf4",
+    "question": "اعرضلي المشتريات شهر بشهر خلال النص الأول من 2026",
+    "outcome": "clarification",
+    "language": "ar",
+    "answer": null,
+    "explanation_source": null,
+    "viz": null,
+    "clarification": "عن أي فترة؟ مثلًا: هذا الشهر، أو الربع الماضي، أو من 2026-01-01 إلى 2026-03-31.",
+    "candidates": [],
+    "reason_code": "missing_period",
+    "document_count": null,
+    "provenance": null,
+    "timings_ms": {
+      "total": 1820,
+      "llm": 1819,
+      "tools": 0
+    }
+  },
+  "trace": {
+    "id": "a0e1d4fd-c3ca-4fb0-bbdc-bc96cf8129e3",
+    "calls": [],
+    "turn_index": 1,
+    "question": "اعرضلي المشتريات شهر بشهر خلال النص الأول من 2026",
+    "language": "ar",
+    "outcome": "clarification",
+    "intent": "",
+    "derived": null,
+    "clarification": {
+      "plan": "{\"action\": \"clarify\", \"intent\": \"kpi\", \"tool_calls\": [], \"final\": true, \"clarification\": \"هل تشير إلى المشتريات الشهرية خلال الشهر الأول من عام 2026؟\", \"reason_code\": \"missing_period\"}",
+      "text": "عن أي فترة؟ مثلًا: هذا الشهر، أو الربع الماضي، أو من 2026-01-01 إلى 2026-03-31.",
+      "where": null,
+      "question": "اعرضلي المشتريات شهر بشهر خلال النص الأول من 2026",
+      "candidates": []
+    },
+    "viz_spec": null,
+    "answer_text": "",
+    "explanation_source": "",
+    "grounding_passed": null,
+    "ungrounded_numbers": null,
+    "error_code": "missing_period",
+    "llm_outputs": [
+      {
+        "kind": "plan",
+        "text": "{\"action\": \"clarify\", \"intent\": \"kpi\", \"tool_calls\": [], \"final\": true, \"clarification\": \"هل تشير إلى المشتريات الشهرية خلال الشهر الأول من عام 2026؟\", \"reason_code\": \"missing_period\"}"
+      }
+    ],
+    "validation_errors": [],
+    "model_name": "qwen3:8b",
+    "model_digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
+    "llm_endpoint": "local",
+    "prompt_version": "plan-4/explain-1",
+    "agent_version": "34ed9ade4cc574a871ce8f92bef236aa67669503",
+    "timings": {
+      "llm": 1819,
+      "tools": 0,
+      "total": 1820,
+      "ollama": [
+        {
+          "kind": "plan",
+          "eval_count": 60,
+          "eval_duration": 1624902000,
+          "load_duration": 946054,
+          "prompt_eval_count": 2367,
+          "prompt_eval_duration": 51832000
+        }
+      ]
+    },
+    "created_at": "2026-12-29T13:48:42.314076Z",
+    "conversation": "16342bcf-a4f1-433a-95ef-ab26981eabf4",
+    "branch": null
+  },
+  "wall_ms": 1833,
+  "llm_ms": 1819,
+  "tool_ms": 0,
+  "waited_for_throttle_s": 0
+}

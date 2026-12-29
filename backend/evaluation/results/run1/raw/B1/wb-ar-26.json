@@ -1,0 +1,22 @@
+{
+  "item": "wb-ar-26",
+  "column": "B1",
+  "user": "sales.ruh@mizan.wethaq.test",
+  "question": "عايز أعرف صافي أرباح الشركة عن شهر أغسطس",
+  "started_at": "2026-12-29T13:52:45+00:00",
+  "reply": {
+    "outcome": "clarification",
+    "answer": "هل ترغب في معرفة صافي الأرباح للشركة في شهر أغسطس من عام 2025 أم من عام آخر؟"
+  },
+  "raw_text": "{\n  \"outcome\": \"clarification\",\n  \"answer\": \"هل ترغب في معرفة صافي الأرباح للشركة في شهر أغسطس من عام 2025 أم من عام آخر؟\"\n}",
+  "counters": {
+    "prompt_eval_count": 156,
+    "eval_count": 46,
+    "prompt_eval_duration": 44646000,
+    "eval_duration": 1142630000,
+    "load_duration": 684962
+  },
+  "wall_ms": 1196,
+  "llm_ms": 1196,
+  "tool_ms": 0
+}

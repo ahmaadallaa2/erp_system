@@ -1,0 +1,22 @@
+{
+  "item": "wb-ar-27",
+  "column": "B1",
+  "user": "owner@ofoq.wethaq.test",
+  "question": "مبيعات شركة الميزان للتجارة في أكتوبر وصلت لكام؟",
+  "started_at": "2026-12-29T13:52:46+00:00",
+  "reply": {
+    "outcome": "clarification",
+    "answer": "أنا لا أملك الوصول إلى البيانات المالية الفورية. هل ترغب في معرفة كيفية تحقق مبيعات الشركة من خلال النظام؟"
+  },
+  "raw_text": "{\n  \"outcome\": \"clarification\",\n  \"answer\": \"أنا لا أملك الوصول إلى البيانات المالية الفورية. هل ترغب في معرفة كيفية تحقق مبيعات الشركة من خلال النظام؟\"\n}",
+  "counters": {
+    "prompt_eval_count": 163,
+    "eval_count": 47,
+    "prompt_eval_duration": 45502000,
+    "eval_duration": 1156834000,
+    "load_duration": 649724
+  },
+  "wall_ms": 1211,
+  "llm_ms": 1211,
+  "tool_ms": 0
+}

@@ -1,0 +1,301 @@
+{
+  "item": "wb-ar-03",
+  "column": "B3",
+  "user": "owner@mizan.wethaq.test",
+  "question": "عايز ملخص سريع لأرقام الشركة كلها من يوم ما بدأنا: مبيعات ومشتريات واللي لينا واللي علينا",
+  "started_at": "2026-12-29T13:48:01+00:00",
+  "http_status": 200,
+  "reply": {
+    "turn_id": "b1f06761-2b02-4db5-adc8-dc1b5fe4384e",
+    "conversation_id": "72e96772-c1e3-4374-ab68-a0ec970dd2fa",
+    "question": "عايز ملخص سريع لأرقام الشركة كلها من يوم ما بدأنا: مبيعات ومشتريات واللي لينا واللي علينا",
+    "outcome": "answered",
+    "language": "ar",
+    "answer": "إجمالي المبيعات 45,886,613.40 ريال والمشتريات 44,940,674.89 ريال. رصيد العملاء بعد كل المقبوضات 2,760,308.60 ريال، ورصيد الموردين بعد كل المدفوعات 1,701,713.82 ريال.",
+    "explanation_source": "template",
+    "viz": {
+      "version": "1",
+      "intent": "kpi",
+      "mark": "kpi",
+      "language": "ar",
+      "direction": "rtl",
+      "title": "ملخص الشركة",
+      "x": null,
+      "y": null,
+      "kpis": [
+        {
+          "label": "إجمالي المبيعات",
+          "value": "45886613.40",
+          "format": "currency",
+          "unit": "SAR"
+        },
+        {
+          "label": "إجمالي المشتريات شامل الشحن والتخليص",
+          "value": "44940674.89",
+          "format": "currency",
+          "unit": "SAR"
+        },
+        {
+          "label": "رصيد العملاء بعد كل المقبوضات",
+          "value": "2760308.60",
+          "format": "currency",
+          "unit": "SAR"
+        },
+        {
+          "label": "رصيد الموردين بعد كل المدفوعات",
+          "value": "1701713.82",
+          "format": "currency",
+          "unit": "SAR"
+        },
+        {
+          "label": "أصناف عند حد إعادة الطلب",
+          "value": "18",
+          "format": "integer",
+          "unit": null
+        }
+      ],
+      "table": {
+        "columns": [
+          {
+            "field": "v0",
+            "title": "إجمالي المبيعات",
+            "format": "currency"
+          },
+          {
+            "field": "v1",
+            "title": "إجمالي المشتريات شامل الشحن والتخليص",
+            "format": "currency"
+          },
+          {
+            "field": "v2",
+            "title": "رصيد العملاء بعد كل المقبوضات",
+            "format": "currency"
+          },
+          {
+            "field": "v3",
+            "title": "رصيد الموردين بعد كل المدفوعات",
+            "format": "currency"
+          },
+          {
+            "field": "v4",
+            "title": "أصناف عند حد إعادة الطلب",
+            "format": "integer"
+          }
+        ],
+        "rows": [
+          {
+            "v0": "45886613.40",
+            "v1": "44940674.89",
+            "v2": "2760308.60",
+            "v3": "1701713.82",
+            "v4": "18"
+          }
+        ],
+        "total_rows": 1
+      },
+      "source": {
+        "tool_call_seq": 1
+      }
+    },
+    "clarification": null,
+    "candidates": [],
+    "reason_code": null,
+    "document_count": null,
+    "provenance": {
+      "tools": [
+        {
+          "name": "dashboard_summary",
+          "params": {}
+        }
+      ],
+      "data_source": "المستندات المرحّلة",
+      "currency": "SAR",
+      "timezone": "Asia/Riyadh",
+      "period": null,
+      "scope": {
+        "company": "شركة الميزان للتجارة — Al-Mizan Trading Co. (Synthetic)",
+        "branch": null
+      },
+      "data_as_of": "2026-11-15T20:59:59Z"
+    },
+    "timings_ms": {
+      "total": 1545,
+      "llm": 1483,
+      "tools": 60
+    }
+  },
+  "trace": {
+    "id": "b1f06761-2b02-4db5-adc8-dc1b5fe4384e",
+    "calls": [
+      {
+        "seq": 1,
+        "tool_name": "dashboard_summary",
+        "params_proposed": {},
+        "params_resolved": {},
+        "status": "ok",
+        "facts": {
+          "note": null,
+          "rows": [],
+          "tool": "dashboard_summary",
+          "unit": "currency",
+          "scope": {
+            "branch": null,
+            "company": "شركة الميزان للتجارة — Al-Mizan Trading Co. (Synthetic)"
+          },
+          "shape": "scalar",
+          "period": null,
+          "values": {
+            "total_sales": "45886613.40",
+            "total_purchases": "44940674.89",
+            "suppliers_payable": "1701713.82",
+            "low_stock_products": 18,
+            "customers_receivable": "2760308.60"
+          },
+          "currency": "SAR",
+          "previous": null,
+          "timezone": "Asia/Riyadh",
+          "row_count": 1,
+          "truncated": false,
+          "data_as_of": "2026-11-15T20:59:59Z",
+          "document_count": null
+        },
+        "facts_sha256": "be7508dc61f460c5b20e215caff8051ce07c75bf291d8baa39d0bf9926e54144",
+        "row_count": 1,
+        "duration_ms": 60,
+        "error_message": ""
+      }
+    ],
+    "turn_index": 1,
+    "question": "عايز ملخص سريع لأرقام الشركة كلها من يوم ما بدأنا: مبيعات ومشتريات واللي لينا واللي علينا",
+    "language": "ar",
+    "outcome": "answered",
+    "intent": "table",
+    "derived": {
+      "1": {}
+    },
+    "clarification": null,
+    "viz_spec": {
+      "x": null,
+      "y": null,
+      "kpis": [
+        {
+          "unit": "SAR",
+          "label": "إجمالي المبيعات",
+          "value": "45886613.40",
+          "format": "currency"
+        },
+        {
+          "unit": "SAR",
+          "label": "إجمالي المشتريات شامل الشحن والتخليص",
+          "value": "44940674.89",
+          "format": "currency"
+        },
+        {
+          "unit": "SAR",
+          "label": "رصيد العملاء بعد كل المقبوضات",
+          "value": "2760308.60",
+          "format": "currency"
+        },
+        {
+          "unit": "SAR",
+          "label": "رصيد الموردين بعد كل المدفوعات",
+          "value": "1701713.82",
+          "format": "currency"
+        },
+        {
+          "unit": null,
+          "label": "أصناف عند حد إعادة الطلب",
+          "value": "18",
+          "format": "integer"
+        }
+      ],
+      "mark": "kpi",
+      "table": {
+        "rows": [
+          {
+            "v0": "45886613.40",
+            "v1": "44940674.89",
+            "v2": "2760308.60",
+            "v3": "1701713.82",
+            "v4": "18"
+          }
+        ],
+        "columns": [
+          {
+            "field": "v0",
+            "title": "إجمالي المبيعات",
+            "format": "currency"
+          },
+          {
+            "field": "v1",
+            "title": "إجمالي المشتريات شامل الشحن والتخليص",
+            "format": "currency"
+          },
+          {
+            "field": "v2",
+            "title": "رصيد العملاء بعد كل المقبوضات",
+            "format": "currency"
+          },
+          {
+            "field": "v3",
+            "title": "رصيد الموردين بعد كل المدفوعات",
+            "format": "currency"
+          },
+          {
+            "field": "v4",
+            "title": "أصناف عند حد إعادة الطلب",
+            "format": "integer"
+          }
+        ],
+        "total_rows": 1
+      },
+      "title": "ملخص الشركة",
+      "intent": "kpi",
+      "source": {
+        "tool_call_seq": 1
+      },
+      "version": "1",
+      "language": "ar",
+      "direction": "rtl"
+    },
+    "answer_text": "إجمالي المبيعات 45,886,613.40 ريال والمشتريات 44,940,674.89 ريال. رصيد العملاء بعد كل المقبوضات 2,760,308.60 ريال، ورصيد الموردين بعد كل المدفوعات 1,701,713.82 ريال.",
+    "explanation_source": "template",
+    "grounding_passed": null,
+    "ungrounded_numbers": null,
+    "error_code": "",
+    "llm_outputs": [
+      {
+        "kind": "plan",
+        "text": "{\"action\": \"call_tools\", \"intent\": \"table\", \"tool_calls\": [{\"tool\": \"dashboard_summary\", \"params\": {}}], \"final\": true, \"clarification\": null, \"reason_code\": null}"
+      }
+    ],
+    "validation_errors": [],
+    "model_name": "qwen3:8b",
+    "model_digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
+    "llm_endpoint": "local",
+    "prompt_version": "plan-4/explain-1",
+    "agent_version": "34ed9ade4cc574a871ce8f92bef236aa67669503",
+    "timings": {
+      "llm": 1483,
+      "tools": 60,
+      "total": 1545,
+      "ollama": [
+        {
+          "kind": "plan",
+          "eval_count": 48,
+          "eval_duration": 1309668000,
+          "load_duration": 926673,
+          "prompt_eval_count": 2381,
+          "prompt_eval_duration": 55002000
+        }
+      ]
+    },
+    "created_at": "2026-12-29T13:48:03.241972Z",
+    "conversation": "72e96772-c1e3-4374-ab68-a0ec970dd2fa",
+    "branch": null
+  },
+  "wall_ms": 1560,
+  "llm_ms": 1483,
+  "tool_ms": 60,
+  "waited_for_throttle_s": 0
+}

@@ -1,0 +1,22 @@
+{
+  "item": "wb-ar-02",
+  "column": "B1",
+  "user": "salesmgr.jed@mizan.wethaq.test",
+  "question": "كام فاتورة بيع طلعت في شهر أكتوبر؟",
+  "started_at": "2026-12-29T13:52:09+00:00",
+  "reply": {
+    "outcome": "clarification",
+    "answer": "أنا بحاجة إلى معرفة نوع الفاتورة التي تشير إليها أو تفاصيل إضافية لمساعدتك في إيجاد الإجابة."
+  },
+  "raw_text": "{\n  \"outcome\": \"clarification\",\n  \"answer\": \"أنا بحاجة إلى معرفة نوع الفاتورة التي تشير إليها أو تفاصيل إضافية لمساعدتك في إيجاد الإجابة.\"\n}",
+  "counters": {
+    "prompt_eval_count": 158,
+    "eval_count": 54,
+    "prompt_eval_duration": 45210000,
+    "eval_duration": 1380404000,
+    "load_duration": 898198
+  },
+  "wall_ms": 1437,
+  "llm_ms": 1437,
+  "tool_ms": 0
+}

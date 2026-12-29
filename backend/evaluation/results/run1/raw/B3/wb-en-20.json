@@ -1,0 +1,5741 @@
+{
+  "item": "wb-en-20",
+  "column": "B3",
+  "user": "bm.jed@mizan.wethaq.test",
+  "question": "Which of the two holds more stock by value today, Jeddah Main or Jeddah Showroom, and how much is in each?",
+  "started_at": "2026-12-29T13:51:31+00:00",
+  "http_status": 200,
+  "reply": {
+    "turn_id": "ac02e683-a1ae-4072-9bef-00e42bc16920",
+    "conversation_id": "66ae3780-7998-4016-a50e-18c01bf2ca01",
+    "question": "Which of the two holds more stock by value today, Jeddah Main or Jeddah Showroom, and how much is in each?",
+    "outcome": "answered",
+    "language": "en",
+    "answer": "Jeddah Main: The current quantity is 1,917, worth about 2,071,420.16 SAR. Jeddah Showroom: The current quantity is 154, worth about 248,053.64 SAR.",
+    "explanation_source": "template",
+    "viz": {
+      "version": "1",
+      "intent": "table",
+      "mark": "table",
+      "language": "en",
+      "direction": "ltr",
+      "title": "Stock balances",
+      "x": null,
+      "y": null,
+      "kpis": [
+        {
+          "label": "Quantity: Jeddah Main",
+          "value": "1917.00",
+          "format": "quantity",
+          "unit": null
+        },
+        {
+          "label": "Quantity: Jeddah Showroom",
+          "value": "154.00",
+          "format": "quantity",
+          "unit": null
+        }
+      ],
+      "table": {
+        "columns": [
+          {
+            "field": "code",
+            "title": "Code"
+          },
+          {
+            "field": "label",
+            "title": "Product"
+          },
+          {
+            "field": "warehouse",
+            "title": "Warehouse"
+          },
+          {
+            "field": "value",
+            "title": "Quantity",
+            "format": "quantity"
+          },
+          {
+            "field": "reorder_point",
+            "title": "Reorder point",
+            "format": "quantity"
+          },
+          {
+            "field": "estimated_value",
+            "title": "Estimated value",
+            "format": "currency"
+          }
+        ],
+        "rows": [
+          {
+            "code": "PROD-000126",
+            "label": "Arctiva Blender 1000 W",
+            "warehouse": "Jeddah Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "421.71"
+          },
+          {
+            "code": "PROD-000122",
+            "label": "Arctiva Blender 600 W",
+            "warehouse": "Jeddah Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "182.99"
+          },
+          {
+            "code": "PROD-000056",
+            "label": "Arctiva Chest Freezer 200 L",
+            "warehouse": "Jeddah Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "1408.70"
+          },
+          {
+            "code": "PROD-000059",
+            "label": "Arctiva Chest Freezer 300 L",
+            "warehouse": "Jeddah Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "1857.47"
+          },
+          {
+            "code": "PROD-000077",
+            "label": "Arctiva Dryer 8 kg",
+            "warehouse": "Jeddah Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "2655.38"
+          },
+          {
+            "code": "PROD-000079",
+            "label": "Arctiva Dryer 9 kg",
+            "warehouse": "Jeddah Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "2921.48"
+          },
+          {
+            "code": "PROD-000045",
+            "label": "Arctiva Gas Cooker 4 Burner",
+            "warehouse": "Jeddah Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "1106.30"
+          },
+          {
+            "code": "PROD-000048",
+            "label": "Arctiva Gas Cooker 5 Burner",
+            "warehouse": "Jeddah Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "1351.63"
+          },
+          {
+            "code": "PROD-000111",
+            "label": "Arctiva Home Theater 5.1",
+            "warehouse": "Jeddah Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "2023.49"
+          },
+          {
+            "code": "PROD-000113",
+            "label": "Arctiva Kettle 1.0 L",
+            "warehouse": "Jeddah Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "69.69"
+          },
+          {
+            "code": "PROD-000116",
+            "label": "Arctiva Kettle 1.7 L",
+            "warehouse": "Jeddah Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "80.09"
+          },
+          {
+            "code": "PROD-000082",
+            "label": "Arctiva LED TV 32 inch",
+            "warehouse": "Jeddah Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "2707.70"
+          },
+          {
+            "code": "PROD-000085",
+            "label": "Arctiva LED TV 43 inch",
+            "warehouse": "Jeddah Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "3123.92"
+          },
+          {
+            "code": "PROD-000097",
+            "label": "Arctiva LED TV 43 inch Smart",
+            "warehouse": "Jeddah Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "3644.78"
+          },
+          {
+            "code": "PROD-000088",
+            "label": "Arctiva LED TV 50 inch",
+            "warehouse": "Jeddah Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "864.64"
+          },
+          {
+            "code": "PROD-000091",
+            "label": "Arctiva LED TV 55 inch",
+            "warehouse": "Jeddah Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "901.53"
+          },
+          {
+            "code": "PROD-000100",
+            "label": "Arctiva LED TV 55 inch Smart",
+            "warehouse": "Jeddah Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "4521.29"
+          },
+          {
+            "code": "PROD-000094",
+            "label": "Arctiva LED TV 65 inch",
+            "warehouse": "Jeddah Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "848.01"
+          },
+          {
+            "code": "PROD-000103",
+            "label": "Arctiva LED TV 65 inch Smart",
+            "warehouse": "Jeddah Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "2246.38"
+          },
+          {
+            "code": "PROD-000026",
+            "label": "Arctiva Portable AC 12000 BTU",
+            "warehouse": "Jeddah Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "1987.12"
+          },
+          {
+            "code": "PROD-000033",
+            "label": "Arctiva Refrigerator 14 cu.ft",
+            "warehouse": "Jeddah Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "3694.50"
+          },
+          {
+            "code": "PROD-000037",
+            "label": "Arctiva Refrigerator 18 cu.ft",
+            "warehouse": "Jeddah Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "4179.38"
+          },
+          {
+            "code": "PROD-000041",
+            "label": "Arctiva Refrigerator 22 cu.ft",
+            "warehouse": "Jeddah Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "1871.85"
+          },
+          {
+            "code": "PROD-000107",
+            "label": "Arctiva Soundbar 2.1 ch",
+            "warehouse": "Jeddah Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "1131.79"
+          },
+          {
+            "code": "PROD-000109",
+            "label": "Arctiva Soundbar 5.1 ch",
+            "warehouse": "Jeddah Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "1323.07"
+          },
+          {
+            "code": "PROD-000132",
+            "label": "Arctiva Steam Iron 2200 W",
+            "warehouse": "Jeddah Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "152.59"
+          },
+          {
+            "code": "PROD-000136",
+            "label": "Arctiva Steam Iron 2600 W",
+            "warehouse": "Jeddah Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "113.56"
+          },
+          {
+            "code": "PROD-000140",
+            "label": "Arctiva Vacuum Cleaner 1600 W",
+            "warehouse": "Jeddah Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "735.74"
+          },
+          {
+            "code": "PROD-000144",
+            "label": "Arctiva Vacuum Cleaner 2000 W",
+            "warehouse": "Jeddah Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "699.20"
+          },
+          {
+            "code": "PROD-000075",
+            "label": "Arctiva Washing Machine 12 kg Top Load",
+            "warehouse": "Jeddah Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "1068.73"
+          },
+          {
+            "code": "PROD-000073",
+            "label": "Arctiva Washing Machine 9 kg Top Load",
+            "warehouse": "Jeddah Showroom",
+            "value": "0.00",
+            "reorder_point": "0.00",
+            "estimated_value": "0.00"
+          },
+          {
+            "code": "PROD-000063",
+            "label": "Arctiva Water Dispenser Hot & Cold",
+            "warehouse": "Jeddah Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "589.76"
+          },
+          {
+            "code": "PROD-000023",
+            "label": "Arctiva Window AC 18000 BTU",
+            "warehouse": "Jeddah Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "1989.58"
+          },
+          {
+            "code": "PROD-000025",
+            "label": "Arctiva Window AC 24000 BTU",
+            "warehouse": "Jeddah Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "1633.82"
+          },
+          {
+            "code": "PROD-000148",
+            "label": "Breezon Air Fryer 4 L",
+            "warehouse": "Jeddah Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "335.87"
+          },
+          {
+            "code": "PROD-000152",
+            "label": "Breezon Air Fryer 6 L",
+            "warehouse": "Jeddah Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "642.86"
+          },
+          {
+            "code": "PROD-000128",
+            "label": "Breezon Blender 1000 W",
+            "warehouse": "Jeddah Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "433.25"
+          },
+          {
+            "code": "PROD-000124",
+            "label": "Breezon Blender 600 W",
+            "warehouse": "Jeddah Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "235.26"
+          },
+          {
+            "code": "PROD-000112",
+            "label": "Breezon Home Theater 5.1",
+            "warehouse": "Jeddah Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "512.16"
+          },
+          {
+            "code": "PROD-000081",
+            "label": "Breezon LED TV 32 inch",
+            "warehouse": "Jeddah Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "1158.54"
+          },
+          {
+            "code": "PROD-000084",
+            "label": "Breezon LED TV 43 inch",
+            "warehouse": "Jeddah Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "3968.80"
+          },
+          {
+            "code": "PROD-000096",
+            "label": "Breezon LED TV 43 inch Smart",
+            "warehouse": "Jeddah Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "1556.52"
+          },
+          {
+            "code": "PROD-000087",
+            "label": "Breezon LED TV 50 inch",
+            "warehouse": "Jeddah Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "3105.83"
+          },
+          {
+            "code": "PROD-000090",
+            "label": "Breezon LED TV 55 inch",
+            "warehouse": "Jeddah Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "1047.16"
+          },
+          {
+            "code": "PROD-000099",
+            "label": "Breezon LED TV 55 inch Smart",
+            "warehouse": "Jeddah Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "2042.70"
+          },
+          {
+            "code": "PROD-000093",
+            "label": "Breezon LED TV 65 inch",
+            "warehouse": "Jeddah Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "3798.63"
+          },
+          {
+            "code": "PROD-000102",
+            "label": "Breezon LED TV 65 inch Smart",
+            "warehouse": "Jeddah Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "3381.53"
+          },
+          {
+            "code": "PROD-000030",
+            "label": "Breezon Portable AC 12000 BTU",
+            "warehouse": "Jeddah Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "1646.32"
+          },
+          {
+            "code": "PROD-000031",
+            "label": "Breezon Refrigerator 14 cu.ft",
+            "warehouse": "Jeddah Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "3160.07"
+          },
+          {
+            "code": "PROD-000035",
+            "label": "Breezon Refrigerator 18 cu.ft",
+            "warehouse": "Jeddah Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "1722.89"
+          },
+          {
+            "code": "PROD-000039",
+            "label": "Breezon Refrigerator 22 cu.ft",
+            "warehouse": "Jeddah Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "3518.90"
+          },
+          {
+            "code": "PROD-000108",
+            "label": "Breezon Soundbar 2.1 ch",
+            "warehouse": "Jeddah Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "1138.41"
+          },
+          {
+            "code": "PROD-000110",
+            "label": "Breezon Soundbar 5.1 ch",
+            "warehouse": "Jeddah Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "725.39"
+          },
+          {
+            "code": "PROD-000002",
+            "label": "Breezon Split AC 12000 BTU",
+            "warehouse": "Jeddah Showroom",
+            "value": "0.00",
+            "reorder_point": "0.00",
+            "estimated_value": "0.00"
+          },
+          {
+            "code": "PROD-000005",
+            "label": "Breezon Split AC 12000 BTU Inverter",
+            "warehouse": "Jeddah Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "3445.48"
+          },
+          {
+            "code": "PROD-000008",
+            "label": "Breezon Split AC 18000 BTU",
+            "warehouse": "Jeddah Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "2314.15"
+          },
+          {
+            "code": "PROD-000011",
+            "label": "Breezon Split AC 18000 BTU Inverter",
+            "warehouse": "Jeddah Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "2306.54"
+          },
+          {
+            "code": "PROD-000014",
+            "label": "Breezon Split AC 24000 BTU",
+            "warehouse": "Jeddah Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "1606.05"
+          },
+          {
+            "code": "PROD-000154",
+            "label": "Breezon Stand Fan 16 inch",
+            "warehouse": "Jeddah Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "189.14"
+          },
+          {
+            "code": "PROD-000129",
+            "label": "Breezon Steam Iron 2200 W",
+            "warehouse": "Jeddah Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "185.43"
+          },
+          {
+            "code": "PROD-000133",
+            "label": "Breezon Steam Iron 2600 W",
+            "warehouse": "Jeddah Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "248.67"
+          },
+          {
+            "code": "PROD-000158",
+            "label": "Breezon Table Fan 12 inch",
+            "warehouse": "Jeddah Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "187.43"
+          },
+          {
+            "code": "PROD-000137",
+            "label": "Breezon Vacuum Cleaner 1600 W",
+            "warehouse": "Jeddah Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "861.13"
+          },
+          {
+            "code": "PROD-000141",
+            "label": "Breezon Vacuum Cleaner 2000 W",
+            "warehouse": "Jeddah Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "783.02"
+          },
+          {
+            "code": "PROD-000071",
+            "label": "Breezon Washing Machine 10 kg Front Load",
+            "warehouse": "Jeddah Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "2497.28"
+          },
+          {
+            "code": "PROD-000065",
+            "label": "Breezon Washing Machine 7 kg Front Load",
+            "warehouse": "Jeddah Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "2843.29"
+          },
+          {
+            "code": "PROD-000068",
+            "label": "Breezon Washing Machine 8 kg Front Load",
+            "warehouse": "Jeddah Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "2729.56"
+          },
+          {
+            "code": "PROD-000146",
+            "label": "Kalvor Air Fryer 4 L",
+            "warehouse": "Jeddah Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "649.20"
+          },
+          {
+            "code": "PROD-000150",
+            "label": "Kalvor Air Fryer 6 L",
+            "warehouse": "Jeddah Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "589.79"
+          },
+          {
+            "code": "PROD-000044",
+            "label": "Kalvor Gas Cooker 4 Burner",
+            "warehouse": "Jeddah Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "870.54"
+          },
+          {
+            "code": "PROD-000047",
+            "label": "Kalvor Gas Cooker 5 Burner",
+            "warehouse": "Jeddah Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "1298.95"
+          },
+          {
+            "code": "PROD-000051",
+            "label": "Kalvor Microwave 25 L",
+            "warehouse": "Jeddah Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "532.56"
+          },
+          {
+            "code": "PROD-000054",
+            "label": "Kalvor Microwave 30 L",
+            "warehouse": "Jeddah Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "514.57"
+          },
+          {
+            "code": "PROD-000027",
+            "label": "Kalvor Portable AC 12000 BTU",
+            "warehouse": "Jeddah Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "1958.76"
+          },
+          {
+            "code": "PROD-000034",
+            "label": "Kalvor Refrigerator 14 cu.ft",
+            "warehouse": "Jeddah Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "2193.17"
+          },
+          {
+            "code": "PROD-000038",
+            "label": "Kalvor Refrigerator 18 cu.ft",
+            "warehouse": "Jeddah Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "4781.93"
+          },
+          {
+            "code": "PROD-000042",
+            "label": "Kalvor Refrigerator 22 cu.ft",
+            "warehouse": "Jeddah Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "3796.00"
+          },
+          {
+            "code": "PROD-000003",
+            "label": "Kalvor Split AC 12000 BTU",
+            "warehouse": "Jeddah Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "1762.86"
+          },
+          {
+            "code": "PROD-000006",
+            "label": "Kalvor Split AC 12000 BTU Inverter",
+            "warehouse": "Jeddah Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "2812.92"
+          },
+          {
+            "code": "PROD-000009",
+            "label": "Kalvor Split AC 18000 BTU",
+            "warehouse": "Jeddah Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "2226.23"
+          },
+          {
+            "code": "PROD-000012",
+            "label": "Kalvor Split AC 18000 BTU Inverter",
+            "warehouse": "Jeddah Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "1978.87"
+          },
+          {
+            "code": "PROD-000015",
+            "label": "Kalvor Split AC 24000 BTU",
+            "warehouse": "Jeddah Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "3271.47"
+          },
+          {
+            "code": "PROD-000018",
+            "label": "Kalvor Split AC 24000 BTU Inverter",
+            "warehouse": "Jeddah Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "3739.18"
+          },
+          {
+            "code": "PROD-000156",
+            "label": "Kalvor Stand Fan 16 inch",
+            "warehouse": "Jeddah Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "183.14"
+          },
+          {
+            "code": "PROD-000160",
+            "label": "Kalvor Table Fan 12 inch",
+            "warehouse": "Jeddah Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "217.53"
+          },
+          {
+            "code": "PROD-000022",
+            "label": "Kalvor Window AC 18000 BTU",
+            "warehouse": "Jeddah Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "1686.70"
+          },
+          {
+            "code": "PROD-000024",
+            "label": "Kalvor Window AC 24000 BTU",
+            "warehouse": "Jeddah Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "1559.31"
+          },
+          {
+            "code": "PROD-000119",
+            "label": "Kettle K-200",
+            "warehouse": "Jeddah Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "95.79"
+          },
+          {
+            "code": "PROD-000120",
+            "label": "Kettle K-2000",
+            "warehouse": "Jeddah Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "157.54"
+          },
+          {
+            "code": "PROD-000105",
+            "label": "LED TV 55 inch",
+            "warehouse": "Jeddah Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "1864.19"
+          },
+          {
+            "code": "PROD-000106",
+            "label": "LED TV 55 inch Smart",
+            "warehouse": "Jeddah Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "2201.74"
+          },
+          {
+            "code": "PROD-000147",
+            "label": "Mirelta Air Fryer 4 L",
+            "warehouse": "Jeddah Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "300.57"
+          },
+          {
+            "code": "PROD-000151",
+            "label": "Mirelta Air Fryer 6 L",
+            "warehouse": "Jeddah Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "500.51"
+          },
+          {
+            "code": "PROD-000125",
+            "label": "Mirelta Blender 1000 W",
+            "warehouse": "Jeddah Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "194.78"
+          },
+          {
+            "code": "PROD-000121",
+            "label": "Mirelta Blender 600 W",
+            "warehouse": "Jeddah Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "389.83"
+          },
+          {
+            "code": "PROD-000055",
+            "label": "Mirelta Chest Freezer 200 L",
+            "warehouse": "Jeddah Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "1389.04"
+          },
+          {
+            "code": "PROD-000058",
+            "label": "Mirelta Chest Freezer 300 L",
+            "warehouse": "Jeddah Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "1278.98"
+          },
+          {
+            "code": "PROD-000115",
+            "label": "Mirelta Kettle 1.0 L",
+            "warehouse": "Jeddah Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "99.02"
+          },
+          {
+            "code": "PROD-000118",
+            "label": "Mirelta Kettle 1.7 L",
+            "warehouse": "Jeddah Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "137.30"
+          },
+          {
+            "code": "PROD-000083",
+            "label": "Mirelta LED TV 32 inch",
+            "warehouse": "Jeddah Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "2046.14"
+          },
+          {
+            "code": "PROD-000086",
+            "label": "Mirelta LED TV 43 inch",
+            "warehouse": "Jeddah Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "3545.96"
+          },
+          {
+            "code": "PROD-000098",
+            "label": "Mirelta LED TV 43 inch Smart",
+            "warehouse": "Jeddah Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "1623.59"
+          },
+          {
+            "code": "PROD-000089",
+            "label": "Mirelta LED TV 50 inch",
+            "warehouse": "Jeddah Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "3932.40"
+          },
+          {
+            "code": "PROD-000092",
+            "label": "Mirelta LED TV 55 inch",
+            "warehouse": "Jeddah Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "4746.87"
+          },
+          {
+            "code": "PROD-000101",
+            "label": "Mirelta LED TV 55 inch Smart",
+            "warehouse": "Jeddah Showroom",
+            "value": "0.00",
+            "reorder_point": "0.00",
+            "estimated_value": "0.00"
+          },
+          {
+            "code": "PROD-000095",
+            "label": "Mirelta LED TV 65 inch",
+            "warehouse": "Jeddah Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "2288.02"
+          },
+          {
+            "code": "PROD-000104",
+            "label": "Mirelta LED TV 65 inch Smart",
+            "warehouse": "Jeddah Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "3373.24"
+          },
+          {
+            "code": "PROD-000049",
+            "label": "Mirelta Microwave 25 L",
+            "warehouse": "Jeddah Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "377.12"
+          },
+          {
+            "code": "PROD-000052",
+            "label": "Mirelta Microwave 30 L",
+            "warehouse": "Jeddah Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "616.90"
+          },
+          {
+            "code": "PROD-000028",
+            "label": "Mirelta Portable AC 12000 BTU",
+            "warehouse": "Jeddah Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "1662.68"
+          },
+          {
+            "code": "PROD-000032",
+            "label": "Mirelta Refrigerator 14 cu.ft",
+            "warehouse": "Jeddah Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "2786.12"
+          },
+          {
+            "code": "PROD-000036",
+            "label": "Mirelta Refrigerator 18 cu.ft",
+            "warehouse": "Jeddah Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "3726.03"
+          },
+          {
+            "code": "PROD-000040",
+            "label": "Mirelta Refrigerator 22 cu.ft",
+            "warehouse": "Jeddah Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "1829.53"
+          },
+          {
+            "code": "PROD-000001",
+            "label": "Mirelta Split AC 12000 BTU",
+            "warehouse": "Jeddah Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "3856.84"
+          },
+          {
+            "code": "PROD-000004",
+            "label": "Mirelta Split AC 12000 BTU Inverter",
+            "warehouse": "Jeddah Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "3930.35"
+          },
+          {
+            "code": "PROD-000007",
+            "label": "Mirelta Split AC 18000 BTU",
+            "warehouse": "Jeddah Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "1711.75"
+          },
+          {
+            "code": "PROD-000010",
+            "label": "Mirelta Split AC 18000 BTU Inverter",
+            "warehouse": "Jeddah Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "3855.23"
+          },
+          {
+            "code": "PROD-000013",
+            "label": "Mirelta Split AC 24000 BTU",
+            "warehouse": "Jeddah Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "3041.58"
+          },
+          {
+            "code": "PROD-000016",
+            "label": "Mirelta Split AC 24000 BTU Inverter",
+            "warehouse": "Jeddah Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "1848.29"
+          },
+          {
+            "code": "PROD-000155",
+            "label": "Mirelta Stand Fan 16 inch",
+            "warehouse": "Jeddah Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "96.03"
+          },
+          {
+            "code": "PROD-000130",
+            "label": "Mirelta Steam Iron 2200 W",
+            "warehouse": "Jeddah Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "135.18"
+          },
+          {
+            "code": "PROD-000134",
+            "label": "Mirelta Steam Iron 2600 W",
+            "warehouse": "Jeddah Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "147.00"
+          },
+          {
+            "code": "PROD-000159",
+            "label": "Mirelta Table Fan 12 inch",
+            "warehouse": "Jeddah Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "192.43"
+          },
+          {
+            "code": "PROD-000139",
+            "label": "Mirelta Vacuum Cleaner 1600 W",
+            "warehouse": "Jeddah Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "525.78"
+          },
+          {
+            "code": "PROD-000143",
+            "label": "Mirelta Vacuum Cleaner 2000 W",
+            "warehouse": "Jeddah Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "434.01"
+          },
+          {
+            "code": "PROD-000072",
+            "label": "Mirelta Washing Machine 10 kg Front Load",
+            "warehouse": "Jeddah Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "1730.13"
+          },
+          {
+            "code": "PROD-000076",
+            "label": "Mirelta Washing Machine 12 kg Top Load",
+            "warehouse": "Jeddah Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "1044.75"
+          },
+          {
+            "code": "PROD-000066",
+            "label": "Mirelta Washing Machine 7 kg Front Load",
+            "warehouse": "Jeddah Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "3291.44"
+          },
+          {
+            "code": "PROD-000069",
+            "label": "Mirelta Washing Machine 8 kg Front Load",
+            "warehouse": "Jeddah Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "1780.72"
+          },
+          {
+            "code": "PROD-000074",
+            "label": "Mirelta Washing Machine 9 kg Top Load",
+            "warehouse": "Jeddah Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "1866.00"
+          },
+          {
+            "code": "PROD-000061",
+            "label": "Mirelta Water Dispenser Hot & Cold",
+            "warehouse": "Jeddah Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "710.07"
+          },
+          {
+            "code": "PROD-000145",
+            "label": "Ostria Air Fryer 4 L",
+            "warehouse": "Jeddah Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "403.98"
+          },
+          {
+            "code": "PROD-000149",
+            "label": "Ostria Air Fryer 6 L",
+            "warehouse": "Jeddah Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "357.67"
+          },
+          {
+            "code": "PROD-000127",
+            "label": "Ostria Blender 1000 W",
+            "warehouse": "Jeddah Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "354.99"
+          },
+          {
+            "code": "PROD-000123",
+            "label": "Ostria Blender 600 W",
+            "warehouse": "Jeddah Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "259.02"
+          },
+          {
+            "code": "PROD-000057",
+            "label": "Ostria Chest Freezer 200 L",
+            "warehouse": "Jeddah Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "1460.53"
+          },
+          {
+            "code": "PROD-000060",
+            "label": "Ostria Chest Freezer 300 L",
+            "warehouse": "Jeddah Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "1256.59"
+          },
+          {
+            "code": "PROD-000078",
+            "label": "Ostria Dryer 8 kg",
+            "warehouse": "Jeddah Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "2683.29"
+          },
+          {
+            "code": "PROD-000080",
+            "label": "Ostria Dryer 9 kg",
+            "warehouse": "Jeddah Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "2076.21"
+          },
+          {
+            "code": "PROD-000043",
+            "label": "Ostria Gas Cooker 4 Burner",
+            "warehouse": "Jeddah Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "1349.45"
+          },
+          {
+            "code": "PROD-000046",
+            "label": "Ostria Gas Cooker 5 Burner",
+            "warehouse": "Jeddah Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "1752.44"
+          },
+          {
+            "code": "PROD-000114",
+            "label": "Ostria Kettle 1.0 L",
+            "warehouse": "Jeddah Showroom",
+            "value": "0.00",
+            "reorder_point": "0.00",
+            "estimated_value": "0.00"
+          },
+          {
+            "code": "PROD-000117",
+            "label": "Ostria Kettle 1.7 L",
+            "warehouse": "Jeddah Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "160.84"
+          },
+          {
+            "code": "PROD-000050",
+            "label": "Ostria Microwave 25 L",
+            "warehouse": "Jeddah Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "570.23"
+          },
+          {
+            "code": "PROD-000053",
+            "label": "Ostria Microwave 30 L",
+            "warehouse": "Jeddah Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "465.22"
+          },
+          {
+            "code": "PROD-000029",
+            "label": "Ostria Portable AC 12000 BTU",
+            "warehouse": "Jeddah Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "1743.57"
+          },
+          {
+            "code": "PROD-000153",
+            "label": "Ostria Stand Fan 16 inch",
+            "warehouse": "Jeddah Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "136.27"
+          },
+          {
+            "code": "PROD-000131",
+            "label": "Ostria Steam Iron 2200 W",
+            "warehouse": "Jeddah Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "209.01"
+          },
+          {
+            "code": "PROD-000135",
+            "label": "Ostria Steam Iron 2600 W",
+            "warehouse": "Jeddah Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "207.05"
+          },
+          {
+            "code": "PROD-000138",
+            "label": "Ostria Vacuum Cleaner 1600 W",
+            "warehouse": "Jeddah Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "874.61"
+          },
+          {
+            "code": "PROD-000142",
+            "label": "Ostria Vacuum Cleaner 2000 W",
+            "warehouse": "Jeddah Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "572.45"
+          },
+          {
+            "code": "PROD-000070",
+            "label": "Ostria Washing Machine 10 kg Front Load",
+            "warehouse": "Jeddah Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "1262.16"
+          },
+          {
+            "code": "PROD-000064",
+            "label": "Ostria Washing Machine 7 kg Front Load",
+            "warehouse": "Jeddah Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "1978.78"
+          },
+          {
+            "code": "PROD-000067",
+            "label": "Ostria Washing Machine 8 kg Front Load",
+            "warehouse": "Jeddah Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "1965.42"
+          },
+          {
+            "code": "PROD-000062",
+            "label": "Ostria Water Dispenser Hot & Cold",
+            "warehouse": "Jeddah Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "433.14"
+          },
+          {
+            "code": "PROD-000019",
+            "label": "Split AC 18000 BTU",
+            "warehouse": "Jeddah Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "2512.41"
+          },
+          {
+            "code": "PROD-000020",
+            "label": "Split AC 18000 BTU Inverter",
+            "warehouse": "Jeddah Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "3105.52"
+          },
+          {
+            "code": "PROD-000021",
+            "label": "Split AC 24000 BTU",
+            "warehouse": "Jeddah Showroom",
+            "value": "1.00",
+            "reorder_point": "0.00",
+            "estimated_value": "3481.51"
+          }
+        ],
+        "total_rows": 158
+      },
+      "source": {
+        "tool_call_seq": 2
+      }
+    },
+    "clarification": null,
+    "candidates": [],
+    "reason_code": null,
+    "document_count": null,
+    "provenance": {
+      "tools": [
+        {
+          "name": "warehouse_balances",
+          "params": {
+            "warehouse_id": {
+              "id": "f7cb877d-5974-4fc3-95cd-a75ea2eb34a4",
+              "code": "WH-0003",
+              "name": "Jeddah Main"
+            },
+            "product_id": null,
+            "low_stock": null
+          }
+        },
+        {
+          "name": "warehouse_balances",
+          "params": {
+            "warehouse_id": {
+              "id": "7fa1e5b9-d413-40a4-a12f-57dcf6a870be",
+              "code": "WH-0004",
+              "name": "Jeddah Showroom"
+            },
+            "product_id": null,
+            "low_stock": null
+          }
+        }
+      ],
+      "data_source": "Current stock balances",
+      "currency": "SAR",
+      "timezone": "Asia/Riyadh",
+      "period": null,
+      "scope": {
+        "company": "شركة الميزان للتجارة — Al-Mizan Trading Co. (Synthetic)",
+        "branch": "Jeddah"
+      },
+      "data_as_of": "2026-11-15T20:59:59Z"
+    },
+    "timings_ms": {
+      "total": 5580,
+      "llm": 5544,
+      "tools": 25
+    }
+  },
+  "trace": {
+    "id": "ac02e683-a1ae-4072-9bef-00e42bc16920",
+    "calls": [
+      {
+        "seq": 1,
+        "tool_name": "warehouse_balances",
+        "params_proposed": {
+          "low_stock": null,
+          "product_id": null,
+          "warehouse_id": {
+            "name": "Jeddah Main"
+          }
+        },
+        "params_resolved": {
+          "low_stock": null,
+          "product_id": null,
+          "warehouse_id": {
+            "id": "f7cb877d-5974-4fc3-95cd-a75ea2eb34a4",
+            "code": "WH-0003",
+            "name": "Jeddah Main"
+          }
+        },
+        "status": "ok",
+        "facts": {
+          "note": null,
+          "rows": [
+            {
+              "code": "PROD-000126",
+              "label": "Arctiva Blender 1000 W",
+              "value": "12.00",
+              "warehouse": "Jeddah Main",
+              "is_low_stock": false,
+              "reorder_point": "2.00",
+              "estimated_value": "5060.52"
+            },
+            {
+              "code": "PROD-000122",
+              "label": "Arctiva Blender 600 W",
+              "value": "20.00",
+              "warehouse": "Jeddah Main",
+              "is_low_stock": false,
+              "reorder_point": "2.00",
+              "estimated_value": "3659.80"
+            },
+            {
+              "code": "PROD-000056",
+              "label": "Arctiva Chest Freezer 200 L",
+              "value": "8.00",
+              "warehouse": "Jeddah Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "11269.60"
+            },
+            {
+              "code": "PROD-000059",
+              "label": "Arctiva Chest Freezer 300 L",
+              "value": "5.00",
+              "warehouse": "Jeddah Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "9287.35"
+            },
+            {
+              "code": "PROD-000077",
+              "label": "Arctiva Dryer 8 kg",
+              "value": "8.00",
+              "warehouse": "Jeddah Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "21243.04"
+            },
+            {
+              "code": "PROD-000079",
+              "label": "Arctiva Dryer 9 kg",
+              "value": "9.00",
+              "warehouse": "Jeddah Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "26293.32"
+            },
+            {
+              "code": "PROD-000045",
+              "label": "Arctiva Gas Cooker 4 Burner",
+              "value": "9.00",
+              "warehouse": "Jeddah Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "9956.70"
+            },
+            {
+              "code": "PROD-000048",
+              "label": "Arctiva Gas Cooker 5 Burner",
+              "value": "6.00",
+              "warehouse": "Jeddah Main",
+              "is_low_stock": false,
+              "reorder_point": "2.00",
+              "estimated_value": "8109.78"
+            },
+            {
+              "code": "PROD-000111",
+              "label": "Arctiva Home Theater 5.1",
+              "value": "2.00",
+              "warehouse": "Jeddah Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "4046.98"
+            },
+            {
+              "code": "PROD-000113",
+              "label": "Arctiva Kettle 1.0 L",
+              "value": "57.00",
+              "warehouse": "Jeddah Main",
+              "is_low_stock": false,
+              "reorder_point": "8.00",
+              "estimated_value": "3972.33"
+            },
+            {
+              "code": "PROD-000116",
+              "label": "Arctiva Kettle 1.7 L",
+              "value": "21.00",
+              "warehouse": "Jeddah Main",
+              "is_low_stock": false,
+              "reorder_point": "2.00",
+              "estimated_value": "1681.89"
+            },
+            {
+              "code": "PROD-000082",
+              "label": "Arctiva LED TV 32 inch",
+              "value": "5.00",
+              "warehouse": "Jeddah Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "13538.50"
+            },
+            {
+              "code": "PROD-000085",
+              "label": "Arctiva LED TV 43 inch",
+              "value": "6.00",
+              "warehouse": "Jeddah Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "18743.52"
+            },
+            {
+              "code": "PROD-000097",
+              "label": "Arctiva LED TV 43 inch Smart",
+              "value": "6.00",
+              "warehouse": "Jeddah Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "21868.68"
+            },
+            {
+              "code": "PROD-000088",
+              "label": "Arctiva LED TV 50 inch",
+              "value": "8.00",
+              "warehouse": "Jeddah Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "6917.12"
+            },
+            {
+              "code": "PROD-000091",
+              "label": "Arctiva LED TV 55 inch",
+              "value": "8.00",
+              "warehouse": "Jeddah Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "7212.24"
+            },
+            {
+              "code": "PROD-000100",
+              "label": "Arctiva LED TV 55 inch Smart",
+              "value": "5.00",
+              "warehouse": "Jeddah Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "22606.45"
+            },
+            {
+              "code": "PROD-000094",
+              "label": "Arctiva LED TV 65 inch",
+              "value": "8.00",
+              "warehouse": "Jeddah Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "6784.08"
+            },
+            {
+              "code": "PROD-000103",
+              "label": "Arctiva LED TV 65 inch Smart",
+              "value": "5.00",
+              "warehouse": "Jeddah Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "11231.90"
+            },
+            {
+              "code": "PROD-000026",
+              "label": "Arctiva Portable AC 12000 BTU",
+              "value": "17.00",
+              "warehouse": "Jeddah Main",
+              "is_low_stock": false,
+              "reorder_point": "2.00",
+              "estimated_value": "33781.04"
+            },
+            {
+              "code": "PROD-000033",
+              "label": "Arctiva Refrigerator 14 cu.ft",
+              "value": "8.00",
+              "warehouse": "Jeddah Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "29556.00"
+            },
+            {
+              "code": "PROD-000037",
+              "label": "Arctiva Refrigerator 18 cu.ft",
+              "value": "8.00",
+              "warehouse": "Jeddah Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "33435.04"
+            },
+            {
+              "code": "PROD-000041",
+              "label": "Arctiva Refrigerator 22 cu.ft",
+              "value": "7.00",
+              "warehouse": "Jeddah Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "13102.95"
+            },
+            {
+              "code": "PROD-000107",
+              "label": "Arctiva Soundbar 2.1 ch",
+              "value": "5.00",
+              "warehouse": "Jeddah Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "5658.95"
+            },
+            {
+              "code": "PROD-000109",
+              "label": "Arctiva Soundbar 5.1 ch",
+              "value": "8.00",
+              "warehouse": "Jeddah Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "10584.56"
+            },
+            {
+              "code": "PROD-000132",
+              "label": "Arctiva Steam Iron 2200 W",
+              "value": "24.00",
+              "warehouse": "Jeddah Main",
+              "is_low_stock": false,
+              "reorder_point": "3.00",
+              "estimated_value": "3662.16"
+            },
+            {
+              "code": "PROD-000136",
+              "label": "Arctiva Steam Iron 2600 W",
+              "value": "17.00",
+              "warehouse": "Jeddah Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "1930.52"
+            },
+            {
+              "code": "PROD-000140",
+              "label": "Arctiva Vacuum Cleaner 1600 W",
+              "value": "16.00",
+              "warehouse": "Jeddah Main",
+              "is_low_stock": false,
+              "reorder_point": "2.00",
+              "estimated_value": "11771.84"
+            },
+            {
+              "code": "PROD-000144",
+              "label": "Arctiva Vacuum Cleaner 2000 W",
+              "value": "28.00",
+              "warehouse": "Jeddah Main",
+              "is_low_stock": false,
+              "reorder_point": "5.00",
+              "estimated_value": "19577.60"
+            },
+            {
+              "code": "PROD-000075",
+              "label": "Arctiva Washing Machine 12 kg Top Load",
+              "value": "9.00",
+              "warehouse": "Jeddah Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "9618.57"
+            },
+            {
+              "code": "PROD-000073",
+              "label": "Arctiva Washing Machine 9 kg Top Load",
+              "value": "16.00",
+              "warehouse": "Jeddah Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "19166.40"
+            },
+            {
+              "code": "PROD-000063",
+              "label": "Arctiva Water Dispenser Hot & Cold",
+              "value": "26.00",
+              "warehouse": "Jeddah Main",
+              "is_low_stock": false,
+              "reorder_point": "4.00",
+              "estimated_value": "15333.76"
+            },
+            {
+              "code": "PROD-000023",
+              "label": "Arctiva Window AC 18000 BTU",
+              "value": "9.00",
+              "warehouse": "Jeddah Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "17906.22"
+            },
+            {
+              "code": "PROD-000025",
+              "label": "Arctiva Window AC 24000 BTU",
+              "value": "19.00",
+              "warehouse": "Jeddah Main",
+              "is_low_stock": false,
+              "reorder_point": "3.00",
+              "estimated_value": "31042.58"
+            },
+            {
+              "code": "PROD-000148",
+              "label": "Breezon Air Fryer 4 L",
+              "value": "9.00",
+              "warehouse": "Jeddah Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "3022.83"
+            },
+            {
+              "code": "PROD-000152",
+              "label": "Breezon Air Fryer 6 L",
+              "value": "13.00",
+              "warehouse": "Jeddah Main",
+              "is_low_stock": false,
+              "reorder_point": "2.00",
+              "estimated_value": "8357.18"
+            },
+            {
+              "code": "PROD-000128",
+              "label": "Breezon Blender 1000 W",
+              "value": "10.00",
+              "warehouse": "Jeddah Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "4332.50"
+            },
+            {
+              "code": "PROD-000124",
+              "label": "Breezon Blender 600 W",
+              "value": "11.00",
+              "warehouse": "Jeddah Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "2587.86"
+            },
+            {
+              "code": "PROD-000112",
+              "label": "Breezon Home Theater 5.1",
+              "value": "14.00",
+              "warehouse": "Jeddah Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "7170.24"
+            },
+            {
+              "code": "PROD-000081",
+              "label": "Breezon LED TV 32 inch",
+              "value": "6.00",
+              "warehouse": "Jeddah Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "6951.24"
+            },
+            {
+              "code": "PROD-000084",
+              "label": "Breezon LED TV 43 inch",
+              "value": "6.00",
+              "warehouse": "Jeddah Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "23812.80"
+            },
+            {
+              "code": "PROD-000096",
+              "label": "Breezon LED TV 43 inch Smart",
+              "value": "6.00",
+              "warehouse": "Jeddah Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "9339.12"
+            },
+            {
+              "code": "PROD-000087",
+              "label": "Breezon LED TV 50 inch",
+              "value": "6.00",
+              "warehouse": "Jeddah Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "18634.98"
+            },
+            {
+              "code": "PROD-000090",
+              "label": "Breezon LED TV 55 inch",
+              "value": "28.00",
+              "warehouse": "Jeddah Main",
+              "is_low_stock": false,
+              "reorder_point": "2.00",
+              "estimated_value": "29320.48"
+            },
+            {
+              "code": "PROD-000099",
+              "label": "Breezon LED TV 55 inch Smart",
+              "value": "6.00",
+              "warehouse": "Jeddah Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "12256.20"
+            },
+            {
+              "code": "PROD-000093",
+              "label": "Breezon LED TV 65 inch",
+              "value": "6.00",
+              "warehouse": "Jeddah Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "22791.78"
+            },
+            {
+              "code": "PROD-000102",
+              "label": "Breezon LED TV 65 inch Smart",
+              "value": "8.00",
+              "warehouse": "Jeddah Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "27052.24"
+            },
+            {
+              "code": "PROD-000030",
+              "label": "Breezon Portable AC 12000 BTU",
+              "value": "8.00",
+              "warehouse": "Jeddah Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "13170.56"
+            },
+            {
+              "code": "PROD-000031",
+              "label": "Breezon Refrigerator 14 cu.ft",
+              "value": "6.00",
+              "warehouse": "Jeddah Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "18960.42"
+            },
+            {
+              "code": "PROD-000035",
+              "label": "Breezon Refrigerator 18 cu.ft",
+              "value": "6.00",
+              "warehouse": "Jeddah Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "10337.34"
+            },
+            {
+              "code": "PROD-000039",
+              "label": "Breezon Refrigerator 22 cu.ft",
+              "value": "11.00",
+              "warehouse": "Jeddah Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "38707.90"
+            },
+            {
+              "code": "PROD-000108",
+              "label": "Breezon Soundbar 2.1 ch",
+              "value": "14.00",
+              "warehouse": "Jeddah Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "15937.74"
+            },
+            {
+              "code": "PROD-000110",
+              "label": "Breezon Soundbar 5.1 ch",
+              "value": "10.00",
+              "warehouse": "Jeddah Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "7253.90"
+            },
+            {
+              "code": "PROD-000002",
+              "label": "Breezon Split AC 12000 BTU",
+              "value": "8.00",
+              "warehouse": "Jeddah Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "21001.84"
+            },
+            {
+              "code": "PROD-000005",
+              "label": "Breezon Split AC 12000 BTU Inverter",
+              "value": "6.00",
+              "warehouse": "Jeddah Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "20672.88"
+            },
+            {
+              "code": "PROD-000008",
+              "label": "Breezon Split AC 18000 BTU",
+              "value": "6.00",
+              "warehouse": "Jeddah Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "13884.90"
+            },
+            {
+              "code": "PROD-000011",
+              "label": "Breezon Split AC 18000 BTU Inverter",
+              "value": "6.00",
+              "warehouse": "Jeddah Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "13839.24"
+            },
+            {
+              "code": "PROD-000014",
+              "label": "Breezon Split AC 24000 BTU",
+              "value": "6.00",
+              "warehouse": "Jeddah Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "9636.30"
+            },
+            {
+              "code": "PROD-000017",
+              "label": "Breezon Split AC 24000 BTU Inverter",
+              "value": "3.00",
+              "warehouse": "Jeddah Main",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "6001.80"
+            },
+            {
+              "code": "PROD-000154",
+              "label": "Breezon Stand Fan 16 inch",
+              "value": "20.00",
+              "warehouse": "Jeddah Main",
+              "is_low_stock": false,
+              "reorder_point": "2.00",
+              "estimated_value": "3782.80"
+            },
+            {
+              "code": "PROD-000129",
+              "label": "Breezon Steam Iron 2200 W",
+              "value": "22.00",
+              "warehouse": "Jeddah Main",
+              "is_low_stock": false,
+              "reorder_point": "3.00",
+              "estimated_value": "4079.46"
+            },
+            {
+              "code": "PROD-000133",
+              "label": "Breezon Steam Iron 2600 W",
+              "value": "6.00",
+              "warehouse": "Jeddah Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "1492.02"
+            },
+            {
+              "code": "PROD-000158",
+              "label": "Breezon Table Fan 12 inch",
+              "value": "19.00",
+              "warehouse": "Jeddah Main",
+              "is_low_stock": false,
+              "reorder_point": "3.00",
+              "estimated_value": "3561.17"
+            },
+            {
+              "code": "PROD-000137",
+              "label": "Breezon Vacuum Cleaner 1600 W",
+              "value": "8.00",
+              "warehouse": "Jeddah Main",
+              "is_low_stock": false,
+              "reorder_point": "2.00",
+              "estimated_value": "6889.04"
+            },
+            {
+              "code": "PROD-000141",
+              "label": "Breezon Vacuum Cleaner 2000 W",
+              "value": "4.00",
+              "warehouse": "Jeddah Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "3132.08"
+            },
+            {
+              "code": "PROD-000071",
+              "label": "Breezon Washing Machine 10 kg Front Load",
+              "value": "11.00",
+              "warehouse": "Jeddah Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "27470.08"
+            },
+            {
+              "code": "PROD-000065",
+              "label": "Breezon Washing Machine 7 kg Front Load",
+              "value": "8.00",
+              "warehouse": "Jeddah Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "22746.32"
+            },
+            {
+              "code": "PROD-000068",
+              "label": "Breezon Washing Machine 8 kg Front Load",
+              "value": "7.00",
+              "warehouse": "Jeddah Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "19106.92"
+            },
+            {
+              "code": "PROD-000146",
+              "label": "Kalvor Air Fryer 4 L",
+              "value": "32.00",
+              "warehouse": "Jeddah Main",
+              "is_low_stock": false,
+              "reorder_point": "5.00",
+              "estimated_value": "20774.40"
+            },
+            {
+              "code": "PROD-000150",
+              "label": "Kalvor Air Fryer 6 L",
+              "value": "19.00",
+              "warehouse": "Jeddah Main",
+              "is_low_stock": false,
+              "reorder_point": "3.00",
+              "estimated_value": "11206.01"
+            },
+            {
+              "code": "PROD-000044",
+              "label": "Kalvor Gas Cooker 4 Burner",
+              "value": "16.00",
+              "warehouse": "Jeddah Main",
+              "is_low_stock": false,
+              "reorder_point": "2.00",
+              "estimated_value": "13928.64"
+            },
+            {
+              "code": "PROD-000047",
+              "label": "Kalvor Gas Cooker 5 Burner",
+              "value": "5.00",
+              "warehouse": "Jeddah Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "6494.75"
+            },
+            {
+              "code": "PROD-000051",
+              "label": "Kalvor Microwave 25 L",
+              "value": "13.00",
+              "warehouse": "Jeddah Main",
+              "is_low_stock": false,
+              "reorder_point": "4.00",
+              "estimated_value": "6923.28"
+            },
+            {
+              "code": "PROD-000054",
+              "label": "Kalvor Microwave 30 L",
+              "value": "13.00",
+              "warehouse": "Jeddah Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "6689.41"
+            },
+            {
+              "code": "PROD-000027",
+              "label": "Kalvor Portable AC 12000 BTU",
+              "value": "10.00",
+              "warehouse": "Jeddah Main",
+              "is_low_stock": false,
+              "reorder_point": "2.00",
+              "estimated_value": "19587.60"
+            },
+            {
+              "code": "PROD-000034",
+              "label": "Kalvor Refrigerator 14 cu.ft",
+              "value": "13.00",
+              "warehouse": "Jeddah Main",
+              "is_low_stock": false,
+              "reorder_point": "2.00",
+              "estimated_value": "28511.21"
+            },
+            {
+              "code": "PROD-000038",
+              "label": "Kalvor Refrigerator 18 cu.ft",
+              "value": "3.00",
+              "warehouse": "Jeddah Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "14345.79"
+            },
+            {
+              "code": "PROD-000042",
+              "label": "Kalvor Refrigerator 22 cu.ft",
+              "value": "5.00",
+              "warehouse": "Jeddah Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "18980.00"
+            },
+            {
+              "code": "PROD-000003",
+              "label": "Kalvor Split AC 12000 BTU",
+              "value": "10.00",
+              "warehouse": "Jeddah Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "17628.60"
+            },
+            {
+              "code": "PROD-000006",
+              "label": "Kalvor Split AC 12000 BTU Inverter",
+              "value": "7.00",
+              "warehouse": "Jeddah Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "19690.44"
+            },
+            {
+              "code": "PROD-000009",
+              "label": "Kalvor Split AC 18000 BTU",
+              "value": "17.00",
+              "warehouse": "Jeddah Main",
+              "is_low_stock": false,
+              "reorder_point": "3.00",
+              "estimated_value": "37845.91"
+            },
+            {
+              "code": "PROD-000012",
+              "label": "Kalvor Split AC 18000 BTU Inverter",
+              "value": "6.00",
+              "warehouse": "Jeddah Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "11873.22"
+            },
+            {
+              "code": "PROD-000015",
+              "label": "Kalvor Split AC 24000 BTU",
+              "value": "6.00",
+              "warehouse": "Jeddah Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "19628.82"
+            },
+            {
+              "code": "PROD-000018",
+              "label": "Kalvor Split AC 24000 BTU Inverter",
+              "value": "6.00",
+              "warehouse": "Jeddah Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "22435.08"
+            },
+            {
+              "code": "PROD-000156",
+              "label": "Kalvor Stand Fan 16 inch",
+              "value": "25.00",
+              "warehouse": "Jeddah Main",
+              "is_low_stock": false,
+              "reorder_point": "2.00",
+              "estimated_value": "4578.50"
+            },
+            {
+              "code": "PROD-000160",
+              "label": "Kalvor Table Fan 12 inch",
+              "value": "36.00",
+              "warehouse": "Jeddah Main",
+              "is_low_stock": false,
+              "reorder_point": "4.00",
+              "estimated_value": "7831.08"
+            },
+            {
+              "code": "PROD-000022",
+              "label": "Kalvor Window AC 18000 BTU",
+              "value": "7.00",
+              "warehouse": "Jeddah Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "11806.90"
+            },
+            {
+              "code": "PROD-000024",
+              "label": "Kalvor Window AC 24000 BTU",
+              "value": "13.00",
+              "warehouse": "Jeddah Main",
+              "is_low_stock": false,
+              "reorder_point": "2.00",
+              "estimated_value": "20271.03"
+            },
+            {
+              "code": "PROD-000119",
+              "label": "Kettle K-200",
+              "value": "17.00",
+              "warehouse": "Jeddah Main",
+              "is_low_stock": false,
+              "reorder_point": "2.00",
+              "estimated_value": "1628.43"
+            },
+            {
+              "code": "PROD-000120",
+              "label": "Kettle K-2000",
+              "value": "15.00",
+              "warehouse": "Jeddah Main",
+              "is_low_stock": false,
+              "reorder_point": "2.00",
+              "estimated_value": "2363.10"
+            },
+            {
+              "code": "PROD-000105",
+              "label": "LED TV 55 inch",
+              "value": "10.00",
+              "warehouse": "Jeddah Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "18641.90"
+            },
+            {
+              "code": "PROD-000106",
+              "label": "LED TV 55 inch Smart",
+              "value": "9.00",
+              "warehouse": "Jeddah Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "19815.66"
+            },
+            {
+              "code": "PROD-000147",
+              "label": "Mirelta Air Fryer 4 L",
+              "value": "11.00",
+              "warehouse": "Jeddah Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "3306.27"
+            },
+            {
+              "code": "PROD-000151",
+              "label": "Mirelta Air Fryer 6 L",
+              "value": "10.00",
+              "warehouse": "Jeddah Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "5005.10"
+            },
+            {
+              "code": "PROD-000125",
+              "label": "Mirelta Blender 1000 W",
+              "value": "60.00",
+              "warehouse": "Jeddah Main",
+              "is_low_stock": false,
+              "reorder_point": "9.00",
+              "estimated_value": "11686.80"
+            },
+            {
+              "code": "PROD-000121",
+              "label": "Mirelta Blender 600 W",
+              "value": "11.00",
+              "warehouse": "Jeddah Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "4288.13"
+            },
+            {
+              "code": "PROD-000055",
+              "label": "Mirelta Chest Freezer 200 L",
+              "value": "6.00",
+              "warehouse": "Jeddah Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "8334.24"
+            },
+            {
+              "code": "PROD-000058",
+              "label": "Mirelta Chest Freezer 300 L",
+              "value": "9.00",
+              "warehouse": "Jeddah Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "11510.82"
+            },
+            {
+              "code": "PROD-000115",
+              "label": "Mirelta Kettle 1.0 L",
+              "value": "28.00",
+              "warehouse": "Jeddah Main",
+              "is_low_stock": false,
+              "reorder_point": "5.00",
+              "estimated_value": "2772.56"
+            },
+            {
+              "code": "PROD-000118",
+              "label": "Mirelta Kettle 1.7 L",
+              "value": "26.00",
+              "warehouse": "Jeddah Main",
+              "is_low_stock": false,
+              "reorder_point": "3.00",
+              "estimated_value": "3569.80"
+            },
+            {
+              "code": "PROD-000083",
+              "label": "Mirelta LED TV 32 inch",
+              "value": "7.00",
+              "warehouse": "Jeddah Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "14322.98"
+            },
+            {
+              "code": "PROD-000086",
+              "label": "Mirelta LED TV 43 inch",
+              "value": "6.00",
+              "warehouse": "Jeddah Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "21275.76"
+            },
+            {
+              "code": "PROD-000098",
+              "label": "Mirelta LED TV 43 inch Smart",
+              "value": "3.00",
+              "warehouse": "Jeddah Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "4870.77"
+            },
+            {
+              "code": "PROD-000089",
+              "label": "Mirelta LED TV 50 inch",
+              "value": "6.00",
+              "warehouse": "Jeddah Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "23594.40"
+            },
+            {
+              "code": "PROD-000092",
+              "label": "Mirelta LED TV 55 inch",
+              "value": "6.00",
+              "warehouse": "Jeddah Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "28481.22"
+            },
+            {
+              "code": "PROD-000101",
+              "label": "Mirelta LED TV 55 inch Smart",
+              "value": "6.00",
+              "warehouse": "Jeddah Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "18359.46"
+            },
+            {
+              "code": "PROD-000095",
+              "label": "Mirelta LED TV 65 inch",
+              "value": "5.00",
+              "warehouse": "Jeddah Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "11440.10"
+            },
+            {
+              "code": "PROD-000104",
+              "label": "Mirelta LED TV 65 inch Smart",
+              "value": "6.00",
+              "warehouse": "Jeddah Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "20239.44"
+            },
+            {
+              "code": "PROD-000049",
+              "label": "Mirelta Microwave 25 L",
+              "value": "14.00",
+              "warehouse": "Jeddah Main",
+              "is_low_stock": false,
+              "reorder_point": "2.00",
+              "estimated_value": "5279.68"
+            },
+            {
+              "code": "PROD-000052",
+              "label": "Mirelta Microwave 30 L",
+              "value": "16.00",
+              "warehouse": "Jeddah Main",
+              "is_low_stock": false,
+              "reorder_point": "2.00",
+              "estimated_value": "9870.40"
+            },
+            {
+              "code": "PROD-000028",
+              "label": "Mirelta Portable AC 12000 BTU",
+              "value": "5.00",
+              "warehouse": "Jeddah Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "8313.40"
+            },
+            {
+              "code": "PROD-000032",
+              "label": "Mirelta Refrigerator 14 cu.ft",
+              "value": "6.00",
+              "warehouse": "Jeddah Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "16716.72"
+            },
+            {
+              "code": "PROD-000036",
+              "label": "Mirelta Refrigerator 18 cu.ft",
+              "value": "7.00",
+              "warehouse": "Jeddah Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "26082.21"
+            },
+            {
+              "code": "PROD-000040",
+              "label": "Mirelta Refrigerator 22 cu.ft",
+              "value": "8.00",
+              "warehouse": "Jeddah Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "14636.24"
+            },
+            {
+              "code": "PROD-000001",
+              "label": "Mirelta Split AC 12000 BTU",
+              "value": "6.00",
+              "warehouse": "Jeddah Main",
+              "is_low_stock": true,
+              "reorder_point": "9.00",
+              "estimated_value": "23141.04"
+            },
+            {
+              "code": "PROD-000004",
+              "label": "Mirelta Split AC 12000 BTU Inverter",
+              "value": "6.00",
+              "warehouse": "Jeddah Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "23582.10"
+            },
+            {
+              "code": "PROD-000007",
+              "label": "Mirelta Split AC 18000 BTU",
+              "value": "7.00",
+              "warehouse": "Jeddah Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "11982.25"
+            },
+            {
+              "code": "PROD-000010",
+              "label": "Mirelta Split AC 18000 BTU Inverter",
+              "value": "3.00",
+              "warehouse": "Jeddah Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "11565.69"
+            },
+            {
+              "code": "PROD-000013",
+              "label": "Mirelta Split AC 24000 BTU",
+              "value": "8.00",
+              "warehouse": "Jeddah Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "24332.64"
+            },
+            {
+              "code": "PROD-000016",
+              "label": "Mirelta Split AC 24000 BTU Inverter",
+              "value": "3.00",
+              "warehouse": "Jeddah Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "5544.87"
+            },
+            {
+              "code": "PROD-000155",
+              "label": "Mirelta Stand Fan 16 inch",
+              "value": "12.00",
+              "warehouse": "Jeddah Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "1152.36"
+            },
+            {
+              "code": "PROD-000130",
+              "label": "Mirelta Steam Iron 2200 W",
+              "value": "22.00",
+              "warehouse": "Jeddah Main",
+              "is_low_stock": false,
+              "reorder_point": "2.00",
+              "estimated_value": "2973.96"
+            },
+            {
+              "code": "PROD-000134",
+              "label": "Mirelta Steam Iron 2600 W",
+              "value": "41.00",
+              "warehouse": "Jeddah Main",
+              "is_low_stock": false,
+              "reorder_point": "5.00",
+              "estimated_value": "6027.00"
+            },
+            {
+              "code": "PROD-000159",
+              "label": "Mirelta Table Fan 12 inch",
+              "value": "19.00",
+              "warehouse": "Jeddah Main",
+              "is_low_stock": false,
+              "reorder_point": "2.00",
+              "estimated_value": "3656.17"
+            },
+            {
+              "code": "PROD-000139",
+              "label": "Mirelta Vacuum Cleaner 1600 W",
+              "value": "8.00",
+              "warehouse": "Jeddah Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "4206.24"
+            },
+            {
+              "code": "PROD-000143",
+              "label": "Mirelta Vacuum Cleaner 2000 W",
+              "value": "2.00",
+              "warehouse": "Jeddah Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "868.02"
+            },
+            {
+              "code": "PROD-000072",
+              "label": "Mirelta Washing Machine 10 kg Front Load",
+              "value": "6.00",
+              "warehouse": "Jeddah Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "10380.78"
+            },
+            {
+              "code": "PROD-000076",
+              "label": "Mirelta Washing Machine 12 kg Top Load",
+              "value": "11.00",
+              "warehouse": "Jeddah Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "11492.25"
+            },
+            {
+              "code": "PROD-000066",
+              "label": "Mirelta Washing Machine 7 kg Front Load",
+              "value": "8.00",
+              "warehouse": "Jeddah Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "26331.52"
+            },
+            {
+              "code": "PROD-000069",
+              "label": "Mirelta Washing Machine 8 kg Front Load",
+              "value": "6.00",
+              "warehouse": "Jeddah Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "10684.32"
+            },
+            {
+              "code": "PROD-000074",
+              "label": "Mirelta Washing Machine 9 kg Top Load",
+              "value": "1.00",
+              "warehouse": "Jeddah Main",
+              "is_low_stock": true,
+              "reorder_point": "1.00",
+              "estimated_value": "1866.00"
+            },
+            {
+              "code": "PROD-000061",
+              "label": "Mirelta Water Dispenser Hot & Cold",
+              "value": "18.00",
+              "warehouse": "Jeddah Main",
+              "is_low_stock": false,
+              "reorder_point": "2.00",
+              "estimated_value": "12781.26"
+            },
+            {
+              "code": "PROD-000145",
+              "label": "Ostria Air Fryer 4 L",
+              "value": "10.00",
+              "warehouse": "Jeddah Main",
+              "is_low_stock": false,
+              "reorder_point": "2.00",
+              "estimated_value": "4039.80"
+            },
+            {
+              "code": "PROD-000149",
+              "label": "Ostria Air Fryer 6 L",
+              "value": "4.00",
+              "warehouse": "Jeddah Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "1430.68"
+            },
+            {
+              "code": "PROD-000127",
+              "label": "Ostria Blender 1000 W",
+              "value": "14.00",
+              "warehouse": "Jeddah Main",
+              "is_low_stock": false,
+              "reorder_point": "2.00",
+              "estimated_value": "4969.86"
+            },
+            {
+              "code": "PROD-000123",
+              "label": "Ostria Blender 600 W",
+              "value": "15.00",
+              "warehouse": "Jeddah Main",
+              "is_low_stock": false,
+              "reorder_point": "3.00",
+              "estimated_value": "3885.30"
+            },
+            {
+              "code": "PROD-000057",
+              "label": "Ostria Chest Freezer 200 L",
+              "value": "8.00",
+              "warehouse": "Jeddah Main",
+              "is_low_stock": false,
+              "reorder_point": "2.00",
+              "estimated_value": "11684.24"
+            },
+            {
+              "code": "PROD-000060",
+              "label": "Ostria Chest Freezer 300 L",
+              "value": "12.00",
+              "warehouse": "Jeddah Main",
+              "is_low_stock": false,
+              "reorder_point": "2.00",
+              "estimated_value": "15079.08"
+            },
+            {
+              "code": "PROD-000078",
+              "label": "Ostria Dryer 8 kg",
+              "value": "15.00",
+              "warehouse": "Jeddah Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "40249.35"
+            },
+            {
+              "code": "PROD-000080",
+              "label": "Ostria Dryer 9 kg",
+              "value": "12.00",
+              "warehouse": "Jeddah Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "24914.52"
+            },
+            {
+              "code": "PROD-000043",
+              "label": "Ostria Gas Cooker 4 Burner",
+              "value": "8.00",
+              "warehouse": "Jeddah Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "10795.60"
+            },
+            {
+              "code": "PROD-000046",
+              "label": "Ostria Gas Cooker 5 Burner",
+              "value": "18.00",
+              "warehouse": "Jeddah Main",
+              "is_low_stock": false,
+              "reorder_point": "3.00",
+              "estimated_value": "31543.92"
+            },
+            {
+              "code": "PROD-000114",
+              "label": "Ostria Kettle 1.0 L",
+              "value": "27.00",
+              "warehouse": "Jeddah Main",
+              "is_low_stock": false,
+              "reorder_point": "3.00",
+              "estimated_value": "1884.06"
+            },
+            {
+              "code": "PROD-000117",
+              "label": "Ostria Kettle 1.7 L",
+              "value": "19.00",
+              "warehouse": "Jeddah Main",
+              "is_low_stock": false,
+              "reorder_point": "2.00",
+              "estimated_value": "3055.96"
+            },
+            {
+              "code": "PROD-000050",
+              "label": "Ostria Microwave 25 L",
+              "value": "12.00",
+              "warehouse": "Jeddah Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "6842.76"
+            },
+            {
+              "code": "PROD-000053",
+              "label": "Ostria Microwave 30 L",
+              "value": "11.00",
+              "warehouse": "Jeddah Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "5117.42"
+            },
+            {
+              "code": "PROD-000029",
+              "label": "Ostria Portable AC 12000 BTU",
+              "value": "6.00",
+              "warehouse": "Jeddah Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "10461.42"
+            },
+            {
+              "code": "PROD-000153",
+              "label": "Ostria Stand Fan 16 inch",
+              "value": "60.00",
+              "warehouse": "Jeddah Main",
+              "is_low_stock": false,
+              "reorder_point": "8.00",
+              "estimated_value": "8176.20"
+            },
+            {
+              "code": "PROD-000131",
+              "label": "Ostria Steam Iron 2200 W",
+              "value": "59.00",
+              "warehouse": "Jeddah Main",
+              "is_low_stock": false,
+              "reorder_point": "9.00",
+              "estimated_value": "12331.59"
+            },
+            {
+              "code": "PROD-000135",
+              "label": "Ostria Steam Iron 2600 W",
+              "value": "21.00",
+              "warehouse": "Jeddah Main",
+              "is_low_stock": false,
+              "reorder_point": "2.00",
+              "estimated_value": "4348.05"
+            },
+            {
+              "code": "PROD-000157",
+              "label": "Ostria Table Fan 12 inch",
+              "value": "3.00",
+              "warehouse": "Jeddah Main",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "623.70"
+            },
+            {
+              "code": "PROD-000138",
+              "label": "Ostria Vacuum Cleaner 1600 W",
+              "value": "20.00",
+              "warehouse": "Jeddah Main",
+              "is_low_stock": false,
+              "reorder_point": "3.00",
+              "estimated_value": "17492.20"
+            },
+            {
+              "code": "PROD-000142",
+              "label": "Ostria Vacuum Cleaner 2000 W",
+              "value": "7.00",
+              "warehouse": "Jeddah Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "4007.15"
+            },
+            {
+              "code": "PROD-000070",
+              "label": "Ostria Washing Machine 10 kg Front Load",
+              "value": "5.00",
+              "warehouse": "Jeddah Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "6310.80"
+            },
+            {
+              "code": "PROD-000064",
+              "label": "Ostria Washing Machine 7 kg Front Load",
+              "value": "6.00",
+              "warehouse": "Jeddah Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "11872.68"
+            },
+            {
+              "code": "PROD-000067",
+              "label": "Ostria Washing Machine 8 kg Front Load",
+              "value": "6.00",
+              "warehouse": "Jeddah Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "11792.52"
+            },
+            {
+              "code": "PROD-000062",
+              "label": "Ostria Water Dispenser Hot & Cold",
+              "value": "9.00",
+              "warehouse": "Jeddah Main",
+              "is_low_stock": false,
+              "reorder_point": "2.00",
+              "estimated_value": "3898.26"
+            },
+            {
+              "code": "PROD-000019",
+              "label": "Split AC 18000 BTU",
+              "value": "6.00",
+              "warehouse": "Jeddah Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "15074.46"
+            },
+            {
+              "code": "PROD-000020",
+              "label": "Split AC 18000 BTU Inverter",
+              "value": "7.00",
+              "warehouse": "Jeddah Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "21738.64"
+            },
+            {
+              "code": "PROD-000021",
+              "label": "Split AC 24000 BTU",
+              "value": "6.00",
+              "warehouse": "Jeddah Main",
+              "is_low_stock": false,
+              "reorder_point": "1.00",
+              "estimated_value": "20889.06"
+            }
+          ],
+          "tool": "warehouse_balances",
+          "unit": "quantity",
+          "scope": {
+            "branch": "Jeddah",
+            "company": "شركة الميزان للتجارة — Al-Mizan Trading Co. (Synthetic)"
+          },
+          "shape": "table",
+          "period": null,
+          "values": {
+            "quantity": "1917.00",
+            "estimated_value": "2071420.16",
+            "low_stock_count": 2
+          },
+          "currency": "SAR",
+          "previous": null,
+          "timezone": "Asia/Riyadh",
+          "row_count": 160,
+          "truncated": false,
+          "data_as_of": "2026-11-15T20:59:59Z",
+          "document_count": null
+        },
+        "facts_sha256": "a251e3971b9cd2fecac3925ec10219ff820845444c3ccbdda6b648432cb19be2",
+        "row_count": 160,
+        "duration_ms": 13,
+        "error_message": ""
+      },
+      {
+        "seq": 2,
+        "tool_name": "warehouse_balances",
+        "params_proposed": {
+          "low_stock": null,
+          "product_id": null,
+          "warehouse_id": {
+            "name": "Jeddah Showroom"
+          }
+        },
+        "params_resolved": {
+          "low_stock": null,
+          "product_id": null,
+          "warehouse_id": {
+            "id": "7fa1e5b9-d413-40a4-a12f-57dcf6a870be",
+            "code": "WH-0004",
+            "name": "Jeddah Showroom"
+          }
+        },
+        "status": "ok",
+        "facts": {
+          "note": null,
+          "rows": [
+            {
+              "code": "PROD-000126",
+              "label": "Arctiva Blender 1000 W",
+              "value": "1.00",
+              "warehouse": "Jeddah Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "421.71"
+            },
+            {
+              "code": "PROD-000122",
+              "label": "Arctiva Blender 600 W",
+              "value": "1.00",
+              "warehouse": "Jeddah Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "182.99"
+            },
+            {
+              "code": "PROD-000056",
+              "label": "Arctiva Chest Freezer 200 L",
+              "value": "1.00",
+              "warehouse": "Jeddah Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "1408.70"
+            },
+            {
+              "code": "PROD-000059",
+              "label": "Arctiva Chest Freezer 300 L",
+              "value": "1.00",
+              "warehouse": "Jeddah Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "1857.47"
+            },
+            {
+              "code": "PROD-000077",
+              "label": "Arctiva Dryer 8 kg",
+              "value": "1.00",
+              "warehouse": "Jeddah Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "2655.38"
+            },
+            {
+              "code": "PROD-000079",
+              "label": "Arctiva Dryer 9 kg",
+              "value": "1.00",
+              "warehouse": "Jeddah Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "2921.48"
+            },
+            {
+              "code": "PROD-000045",
+              "label": "Arctiva Gas Cooker 4 Burner",
+              "value": "1.00",
+              "warehouse": "Jeddah Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "1106.30"
+            },
+            {
+              "code": "PROD-000048",
+              "label": "Arctiva Gas Cooker 5 Burner",
+              "value": "1.00",
+              "warehouse": "Jeddah Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "1351.63"
+            },
+            {
+              "code": "PROD-000111",
+              "label": "Arctiva Home Theater 5.1",
+              "value": "1.00",
+              "warehouse": "Jeddah Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "2023.49"
+            },
+            {
+              "code": "PROD-000113",
+              "label": "Arctiva Kettle 1.0 L",
+              "value": "1.00",
+              "warehouse": "Jeddah Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "69.69"
+            },
+            {
+              "code": "PROD-000116",
+              "label": "Arctiva Kettle 1.7 L",
+              "value": "1.00",
+              "warehouse": "Jeddah Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "80.09"
+            },
+            {
+              "code": "PROD-000082",
+              "label": "Arctiva LED TV 32 inch",
+              "value": "1.00",
+              "warehouse": "Jeddah Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "2707.70"
+            },
+            {
+              "code": "PROD-000085",
+              "label": "Arctiva LED TV 43 inch",
+              "value": "1.00",
+              "warehouse": "Jeddah Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "3123.92"
+            },
+            {
+              "code": "PROD-000097",
+              "label": "Arctiva LED TV 43 inch Smart",
+              "value": "1.00",
+              "warehouse": "Jeddah Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "3644.78"
+            },
+            {
+              "code": "PROD-000088",
+              "label": "Arctiva LED TV 50 inch",
+              "value": "1.00",
+              "warehouse": "Jeddah Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "864.64"
+            },
+            {
+              "code": "PROD-000091",
+              "label": "Arctiva LED TV 55 inch",
+              "value": "1.00",
+              "warehouse": "Jeddah Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "901.53"
+            },
+            {
+              "code": "PROD-000100",
+              "label": "Arctiva LED TV 55 inch Smart",
+              "value": "1.00",
+              "warehouse": "Jeddah Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "4521.29"
+            },
+            {
+              "code": "PROD-000094",
+              "label": "Arctiva LED TV 65 inch",
+              "value": "1.00",
+              "warehouse": "Jeddah Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "848.01"
+            },
+            {
+              "code": "PROD-000103",
+              "label": "Arctiva LED TV 65 inch Smart",
+              "value": "1.00",
+              "warehouse": "Jeddah Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "2246.38"
+            },
+            {
+              "code": "PROD-000026",
+              "label": "Arctiva Portable AC 12000 BTU",
+              "value": "1.00",
+              "warehouse": "Jeddah Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "1987.12"
+            },
+            {
+              "code": "PROD-000033",
+              "label": "Arctiva Refrigerator 14 cu.ft",
+              "value": "1.00",
+              "warehouse": "Jeddah Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "3694.50"
+            },
+            {
+              "code": "PROD-000037",
+              "label": "Arctiva Refrigerator 18 cu.ft",
+              "value": "1.00",
+              "warehouse": "Jeddah Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "4179.38"
+            },
+            {
+              "code": "PROD-000041",
+              "label": "Arctiva Refrigerator 22 cu.ft",
+              "value": "1.00",
+              "warehouse": "Jeddah Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "1871.85"
+            },
+            {
+              "code": "PROD-000107",
+              "label": "Arctiva Soundbar 2.1 ch",
+              "value": "1.00",
+              "warehouse": "Jeddah Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "1131.79"
+            },
+            {
+              "code": "PROD-000109",
+              "label": "Arctiva Soundbar 5.1 ch",
+              "value": "1.00",
+              "warehouse": "Jeddah Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "1323.07"
+            },
+            {
+              "code": "PROD-000132",
+              "label": "Arctiva Steam Iron 2200 W",
+              "value": "1.00",
+              "warehouse": "Jeddah Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "152.59"
+            },
+            {
+              "code": "PROD-000136",
+              "label": "Arctiva Steam Iron 2600 W",
+              "value": "1.00",
+              "warehouse": "Jeddah Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "113.56"
+            },
+            {
+              "code": "PROD-000140",
+              "label": "Arctiva Vacuum Cleaner 1600 W",
+              "value": "1.00",
+              "warehouse": "Jeddah Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "735.74"
+            },
+            {
+              "code": "PROD-000144",
+              "label": "Arctiva Vacuum Cleaner 2000 W",
+              "value": "1.00",
+              "warehouse": "Jeddah Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "699.20"
+            },
+            {
+              "code": "PROD-000075",
+              "label": "Arctiva Washing Machine 12 kg Top Load",
+              "value": "1.00",
+              "warehouse": "Jeddah Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "1068.73"
+            },
+            {
+              "code": "PROD-000073",
+              "label": "Arctiva Washing Machine 9 kg Top Load",
+              "value": "0.00",
+              "warehouse": "Jeddah Showroom",
+              "is_low_stock": true,
+              "reorder_point": "0.00",
+              "estimated_value": "0.00"
+            },
+            {
+              "code": "PROD-000063",
+              "label": "Arctiva Water Dispenser Hot & Cold",
+              "value": "1.00",
+              "warehouse": "Jeddah Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "589.76"
+            },
+            {
+              "code": "PROD-000023",
+              "label": "Arctiva Window AC 18000 BTU",
+              "value": "1.00",
+              "warehouse": "Jeddah Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "1989.58"
+            },
+            {
+              "code": "PROD-000025",
+              "label": "Arctiva Window AC 24000 BTU",
+              "value": "1.00",
+              "warehouse": "Jeddah Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "1633.82"
+            },
+            {
+              "code": "PROD-000148",
+              "label": "Breezon Air Fryer 4 L",
+              "value": "1.00",
+              "warehouse": "Jeddah Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "335.87"
+            },
+            {
+              "code": "PROD-000152",
+              "label": "Breezon Air Fryer 6 L",
+              "value": "1.00",
+              "warehouse": "Jeddah Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "642.86"
+            },
+            {
+              "code": "PROD-000128",
+              "label": "Breezon Blender 1000 W",
+              "value": "1.00",
+              "warehouse": "Jeddah Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "433.25"
+            },
+            {
+              "code": "PROD-000124",
+              "label": "Breezon Blender 600 W",
+              "value": "1.00",
+              "warehouse": "Jeddah Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "235.26"
+            },
+            {
+              "code": "PROD-000112",
+              "label": "Breezon Home Theater 5.1",
+              "value": "1.00",
+              "warehouse": "Jeddah Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "512.16"
+            },
+            {
+              "code": "PROD-000081",
+              "label": "Breezon LED TV 32 inch",
+              "value": "1.00",
+              "warehouse": "Jeddah Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "1158.54"
+            },
+            {
+              "code": "PROD-000084",
+              "label": "Breezon LED TV 43 inch",
+              "value": "1.00",
+              "warehouse": "Jeddah Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "3968.80"
+            },
+            {
+              "code": "PROD-000096",
+              "label": "Breezon LED TV 43 inch Smart",
+              "value": "1.00",
+              "warehouse": "Jeddah Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "1556.52"
+            },
+            {
+              "code": "PROD-000087",
+              "label": "Breezon LED TV 50 inch",
+              "value": "1.00",
+              "warehouse": "Jeddah Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "3105.83"
+            },
+            {
+              "code": "PROD-000090",
+              "label": "Breezon LED TV 55 inch",
+              "value": "1.00",
+              "warehouse": "Jeddah Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "1047.16"
+            },
+            {
+              "code": "PROD-000099",
+              "label": "Breezon LED TV 55 inch Smart",
+              "value": "1.00",
+              "warehouse": "Jeddah Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "2042.70"
+            },
+            {
+              "code": "PROD-000093",
+              "label": "Breezon LED TV 65 inch",
+              "value": "1.00",
+              "warehouse": "Jeddah Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "3798.63"
+            },
+            {
+              "code": "PROD-000102",
+              "label": "Breezon LED TV 65 inch Smart",
+              "value": "1.00",
+              "warehouse": "Jeddah Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "3381.53"
+            },
+            {
+              "code": "PROD-000030",
+              "label": "Breezon Portable AC 12000 BTU",
+              "value": "1.00",
+              "warehouse": "Jeddah Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "1646.32"
+            },
+            {
+              "code": "PROD-000031",
+              "label": "Breezon Refrigerator 14 cu.ft",
+              "value": "1.00",
+              "warehouse": "Jeddah Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "3160.07"
+            },
+            {
+              "code": "PROD-000035",
+              "label": "Breezon Refrigerator 18 cu.ft",
+              "value": "1.00",
+              "warehouse": "Jeddah Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "1722.89"
+            },
+            {
+              "code": "PROD-000039",
+              "label": "Breezon Refrigerator 22 cu.ft",
+              "value": "1.00",
+              "warehouse": "Jeddah Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "3518.90"
+            },
+            {
+              "code": "PROD-000108",
+              "label": "Breezon Soundbar 2.1 ch",
+              "value": "1.00",
+              "warehouse": "Jeddah Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "1138.41"
+            },
+            {
+              "code": "PROD-000110",
+              "label": "Breezon Soundbar 5.1 ch",
+              "value": "1.00",
+              "warehouse": "Jeddah Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "725.39"
+            },
+            {
+              "code": "PROD-000002",
+              "label": "Breezon Split AC 12000 BTU",
+              "value": "0.00",
+              "warehouse": "Jeddah Showroom",
+              "is_low_stock": true,
+              "reorder_point": "0.00",
+              "estimated_value": "0.00"
+            },
+            {
+              "code": "PROD-000005",
+              "label": "Breezon Split AC 12000 BTU Inverter",
+              "value": "1.00",
+              "warehouse": "Jeddah Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "3445.48"
+            },
+            {
+              "code": "PROD-000008",
+              "label": "Breezon Split AC 18000 BTU",
+              "value": "1.00",
+              "warehouse": "Jeddah Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "2314.15"
+            },
+            {
+              "code": "PROD-000011",
+              "label": "Breezon Split AC 18000 BTU Inverter",
+              "value": "1.00",
+              "warehouse": "Jeddah Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "2306.54"
+            },
+            {
+              "code": "PROD-000014",
+              "label": "Breezon Split AC 24000 BTU",
+              "value": "1.00",
+              "warehouse": "Jeddah Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "1606.05"
+            },
+            {
+              "code": "PROD-000154",
+              "label": "Breezon Stand Fan 16 inch",
+              "value": "1.00",
+              "warehouse": "Jeddah Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "189.14"
+            },
+            {
+              "code": "PROD-000129",
+              "label": "Breezon Steam Iron 2200 W",
+              "value": "1.00",
+              "warehouse": "Jeddah Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "185.43"
+            },
+            {
+              "code": "PROD-000133",
+              "label": "Breezon Steam Iron 2600 W",
+              "value": "1.00",
+              "warehouse": "Jeddah Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "248.67"
+            },
+            {
+              "code": "PROD-000158",
+              "label": "Breezon Table Fan 12 inch",
+              "value": "1.00",
+              "warehouse": "Jeddah Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "187.43"
+            },
+            {
+              "code": "PROD-000137",
+              "label": "Breezon Vacuum Cleaner 1600 W",
+              "value": "1.00",
+              "warehouse": "Jeddah Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "861.13"
+            },
+            {
+              "code": "PROD-000141",
+              "label": "Breezon Vacuum Cleaner 2000 W",
+              "value": "1.00",
+              "warehouse": "Jeddah Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "783.02"
+            },
+            {
+              "code": "PROD-000071",
+              "label": "Breezon Washing Machine 10 kg Front Load",
+              "value": "1.00",
+              "warehouse": "Jeddah Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "2497.28"
+            },
+            {
+              "code": "PROD-000065",
+              "label": "Breezon Washing Machine 7 kg Front Load",
+              "value": "1.00",
+              "warehouse": "Jeddah Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "2843.29"
+            },
+            {
+              "code": "PROD-000068",
+              "label": "Breezon Washing Machine 8 kg Front Load",
+              "value": "1.00",
+              "warehouse": "Jeddah Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "2729.56"
+            },
+            {
+              "code": "PROD-000146",
+              "label": "Kalvor Air Fryer 4 L",
+              "value": "1.00",
+              "warehouse": "Jeddah Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "649.20"
+            },
+            {
+              "code": "PROD-000150",
+              "label": "Kalvor Air Fryer 6 L",
+              "value": "1.00",
+              "warehouse": "Jeddah Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "589.79"
+            },
+            {
+              "code": "PROD-000044",
+              "label": "Kalvor Gas Cooker 4 Burner",
+              "value": "1.00",
+              "warehouse": "Jeddah Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "870.54"
+            },
+            {
+              "code": "PROD-000047",
+              "label": "Kalvor Gas Cooker 5 Burner",
+              "value": "1.00",
+              "warehouse": "Jeddah Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "1298.95"
+            },
+            {
+              "code": "PROD-000051",
+              "label": "Kalvor Microwave 25 L",
+              "value": "1.00",
+              "warehouse": "Jeddah Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "532.56"
+            },
+            {
+              "code": "PROD-000054",
+              "label": "Kalvor Microwave 30 L",
+              "value": "1.00",
+              "warehouse": "Jeddah Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "514.57"
+            },
+            {
+              "code": "PROD-000027",
+              "label": "Kalvor Portable AC 12000 BTU",
+              "value": "1.00",
+              "warehouse": "Jeddah Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "1958.76"
+            },
+            {
+              "code": "PROD-000034",
+              "label": "Kalvor Refrigerator 14 cu.ft",
+              "value": "1.00",
+              "warehouse": "Jeddah Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "2193.17"
+            },
+            {
+              "code": "PROD-000038",
+              "label": "Kalvor Refrigerator 18 cu.ft",
+              "value": "1.00",
+              "warehouse": "Jeddah Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "4781.93"
+            },
+            {
+              "code": "PROD-000042",
+              "label": "Kalvor Refrigerator 22 cu.ft",
+              "value": "1.00",
+              "warehouse": "Jeddah Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "3796.00"
+            },
+            {
+              "code": "PROD-000003",
+              "label": "Kalvor Split AC 12000 BTU",
+              "value": "1.00",
+              "warehouse": "Jeddah Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "1762.86"
+            },
+            {
+              "code": "PROD-000006",
+              "label": "Kalvor Split AC 12000 BTU Inverter",
+              "value": "1.00",
+              "warehouse": "Jeddah Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "2812.92"
+            },
+            {
+              "code": "PROD-000009",
+              "label": "Kalvor Split AC 18000 BTU",
+              "value": "1.00",
+              "warehouse": "Jeddah Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "2226.23"
+            },
+            {
+              "code": "PROD-000012",
+              "label": "Kalvor Split AC 18000 BTU Inverter",
+              "value": "1.00",
+              "warehouse": "Jeddah Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "1978.87"
+            },
+            {
+              "code": "PROD-000015",
+              "label": "Kalvor Split AC 24000 BTU",
+              "value": "1.00",
+              "warehouse": "Jeddah Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "3271.47"
+            },
+            {
+              "code": "PROD-000018",
+              "label": "Kalvor Split AC 24000 BTU Inverter",
+              "value": "1.00",
+              "warehouse": "Jeddah Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "3739.18"
+            },
+            {
+              "code": "PROD-000156",
+              "label": "Kalvor Stand Fan 16 inch",
+              "value": "1.00",
+              "warehouse": "Jeddah Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "183.14"
+            },
+            {
+              "code": "PROD-000160",
+              "label": "Kalvor Table Fan 12 inch",
+              "value": "1.00",
+              "warehouse": "Jeddah Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "217.53"
+            },
+            {
+              "code": "PROD-000022",
+              "label": "Kalvor Window AC 18000 BTU",
+              "value": "1.00",
+              "warehouse": "Jeddah Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "1686.70"
+            },
+            {
+              "code": "PROD-000024",
+              "label": "Kalvor Window AC 24000 BTU",
+              "value": "1.00",
+              "warehouse": "Jeddah Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "1559.31"
+            },
+            {
+              "code": "PROD-000119",
+              "label": "Kettle K-200",
+              "value": "1.00",
+              "warehouse": "Jeddah Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "95.79"
+            },
+            {
+              "code": "PROD-000120",
+              "label": "Kettle K-2000",
+              "value": "1.00",
+              "warehouse": "Jeddah Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "157.54"
+            },
+            {
+              "code": "PROD-000105",
+              "label": "LED TV 55 inch",
+              "value": "1.00",
+              "warehouse": "Jeddah Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "1864.19"
+            },
+            {
+              "code": "PROD-000106",
+              "label": "LED TV 55 inch Smart",
+              "value": "1.00",
+              "warehouse": "Jeddah Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "2201.74"
+            },
+            {
+              "code": "PROD-000147",
+              "label": "Mirelta Air Fryer 4 L",
+              "value": "1.00",
+              "warehouse": "Jeddah Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "300.57"
+            },
+            {
+              "code": "PROD-000151",
+              "label": "Mirelta Air Fryer 6 L",
+              "value": "1.00",
+              "warehouse": "Jeddah Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "500.51"
+            },
+            {
+              "code": "PROD-000125",
+              "label": "Mirelta Blender 1000 W",
+              "value": "1.00",
+              "warehouse": "Jeddah Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "194.78"
+            },
+            {
+              "code": "PROD-000121",
+              "label": "Mirelta Blender 600 W",
+              "value": "1.00",
+              "warehouse": "Jeddah Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "389.83"
+            },
+            {
+              "code": "PROD-000055",
+              "label": "Mirelta Chest Freezer 200 L",
+              "value": "1.00",
+              "warehouse": "Jeddah Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "1389.04"
+            },
+            {
+              "code": "PROD-000058",
+              "label": "Mirelta Chest Freezer 300 L",
+              "value": "1.00",
+              "warehouse": "Jeddah Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "1278.98"
+            },
+            {
+              "code": "PROD-000115",
+              "label": "Mirelta Kettle 1.0 L",
+              "value": "1.00",
+              "warehouse": "Jeddah Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "99.02"
+            },
+            {
+              "code": "PROD-000118",
+              "label": "Mirelta Kettle 1.7 L",
+              "value": "1.00",
+              "warehouse": "Jeddah Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "137.30"
+            },
+            {
+              "code": "PROD-000083",
+              "label": "Mirelta LED TV 32 inch",
+              "value": "1.00",
+              "warehouse": "Jeddah Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "2046.14"
+            },
+            {
+              "code": "PROD-000086",
+              "label": "Mirelta LED TV 43 inch",
+              "value": "1.00",
+              "warehouse": "Jeddah Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "3545.96"
+            },
+            {
+              "code": "PROD-000098",
+              "label": "Mirelta LED TV 43 inch Smart",
+              "value": "1.00",
+              "warehouse": "Jeddah Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "1623.59"
+            },
+            {
+              "code": "PROD-000089",
+              "label": "Mirelta LED TV 50 inch",
+              "value": "1.00",
+              "warehouse": "Jeddah Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "3932.40"
+            },
+            {
+              "code": "PROD-000092",
+              "label": "Mirelta LED TV 55 inch",
+              "value": "1.00",
+              "warehouse": "Jeddah Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "4746.87"
+            },
+            {
+              "code": "PROD-000101",
+              "label": "Mirelta LED TV 55 inch Smart",
+              "value": "0.00",
+              "warehouse": "Jeddah Showroom",
+              "is_low_stock": true,
+              "reorder_point": "0.00",
+              "estimated_value": "0.00"
+            },
+            {
+              "code": "PROD-000095",
+              "label": "Mirelta LED TV 65 inch",
+              "value": "1.00",
+              "warehouse": "Jeddah Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "2288.02"
+            },
+            {
+              "code": "PROD-000104",
+              "label": "Mirelta LED TV 65 inch Smart",
+              "value": "1.00",
+              "warehouse": "Jeddah Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "3373.24"
+            },
+            {
+              "code": "PROD-000049",
+              "label": "Mirelta Microwave 25 L",
+              "value": "1.00",
+              "warehouse": "Jeddah Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "377.12"
+            },
+            {
+              "code": "PROD-000052",
+              "label": "Mirelta Microwave 30 L",
+              "value": "1.00",
+              "warehouse": "Jeddah Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "616.90"
+            },
+            {
+              "code": "PROD-000028",
+              "label": "Mirelta Portable AC 12000 BTU",
+              "value": "1.00",
+              "warehouse": "Jeddah Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "1662.68"
+            },
+            {
+              "code": "PROD-000032",
+              "label": "Mirelta Refrigerator 14 cu.ft",
+              "value": "1.00",
+              "warehouse": "Jeddah Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "2786.12"
+            },
+            {
+              "code": "PROD-000036",
+              "label": "Mirelta Refrigerator 18 cu.ft",
+              "value": "1.00",
+              "warehouse": "Jeddah Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "3726.03"
+            },
+            {
+              "code": "PROD-000040",
+              "label": "Mirelta Refrigerator 22 cu.ft",
+              "value": "1.00",
+              "warehouse": "Jeddah Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "1829.53"
+            },
+            {
+              "code": "PROD-000001",
+              "label": "Mirelta Split AC 12000 BTU",
+              "value": "1.00",
+              "warehouse": "Jeddah Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "3856.84"
+            },
+            {
+              "code": "PROD-000004",
+              "label": "Mirelta Split AC 12000 BTU Inverter",
+              "value": "1.00",
+              "warehouse": "Jeddah Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "3930.35"
+            },
+            {
+              "code": "PROD-000007",
+              "label": "Mirelta Split AC 18000 BTU",
+              "value": "1.00",
+              "warehouse": "Jeddah Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "1711.75"
+            },
+            {
+              "code": "PROD-000010",
+              "label": "Mirelta Split AC 18000 BTU Inverter",
+              "value": "1.00",
+              "warehouse": "Jeddah Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "3855.23"
+            },
+            {
+              "code": "PROD-000013",
+              "label": "Mirelta Split AC 24000 BTU",
+              "value": "1.00",
+              "warehouse": "Jeddah Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "3041.58"
+            },
+            {
+              "code": "PROD-000016",
+              "label": "Mirelta Split AC 24000 BTU Inverter",
+              "value": "1.00",
+              "warehouse": "Jeddah Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "1848.29"
+            },
+            {
+              "code": "PROD-000155",
+              "label": "Mirelta Stand Fan 16 inch",
+              "value": "1.00",
+              "warehouse": "Jeddah Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "96.03"
+            },
+            {
+              "code": "PROD-000130",
+              "label": "Mirelta Steam Iron 2200 W",
+              "value": "1.00",
+              "warehouse": "Jeddah Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "135.18"
+            },
+            {
+              "code": "PROD-000134",
+              "label": "Mirelta Steam Iron 2600 W",
+              "value": "1.00",
+              "warehouse": "Jeddah Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "147.00"
+            },
+            {
+              "code": "PROD-000159",
+              "label": "Mirelta Table Fan 12 inch",
+              "value": "1.00",
+              "warehouse": "Jeddah Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "192.43"
+            },
+            {
+              "code": "PROD-000139",
+              "label": "Mirelta Vacuum Cleaner 1600 W",
+              "value": "1.00",
+              "warehouse": "Jeddah Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "525.78"
+            },
+            {
+              "code": "PROD-000143",
+              "label": "Mirelta Vacuum Cleaner 2000 W",
+              "value": "1.00",
+              "warehouse": "Jeddah Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "434.01"
+            },
+            {
+              "code": "PROD-000072",
+              "label": "Mirelta Washing Machine 10 kg Front Load",
+              "value": "1.00",
+              "warehouse": "Jeddah Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "1730.13"
+            },
+            {
+              "code": "PROD-000076",
+              "label": "Mirelta Washing Machine 12 kg Top Load",
+              "value": "1.00",
+              "warehouse": "Jeddah Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "1044.75"
+            },
+            {
+              "code": "PROD-000066",
+              "label": "Mirelta Washing Machine 7 kg Front Load",
+              "value": "1.00",
+              "warehouse": "Jeddah Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "3291.44"
+            },
+            {
+              "code": "PROD-000069",
+              "label": "Mirelta Washing Machine 8 kg Front Load",
+              "value": "1.00",
+              "warehouse": "Jeddah Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "1780.72"
+            },
+            {
+              "code": "PROD-000074",
+              "label": "Mirelta Washing Machine 9 kg Top Load",
+              "value": "1.00",
+              "warehouse": "Jeddah Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "1866.00"
+            },
+            {
+              "code": "PROD-000061",
+              "label": "Mirelta Water Dispenser Hot & Cold",
+              "value": "1.00",
+              "warehouse": "Jeddah Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "710.07"
+            },
+            {
+              "code": "PROD-000145",
+              "label": "Ostria Air Fryer 4 L",
+              "value": "1.00",
+              "warehouse": "Jeddah Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "403.98"
+            },
+            {
+              "code": "PROD-000149",
+              "label": "Ostria Air Fryer 6 L",
+              "value": "1.00",
+              "warehouse": "Jeddah Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "357.67"
+            },
+            {
+              "code": "PROD-000127",
+              "label": "Ostria Blender 1000 W",
+              "value": "1.00",
+              "warehouse": "Jeddah Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "354.99"
+            },
+            {
+              "code": "PROD-000123",
+              "label": "Ostria Blender 600 W",
+              "value": "1.00",
+              "warehouse": "Jeddah Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "259.02"
+            },
+            {
+              "code": "PROD-000057",
+              "label": "Ostria Chest Freezer 200 L",
+              "value": "1.00",
+              "warehouse": "Jeddah Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "1460.53"
+            },
+            {
+              "code": "PROD-000060",
+              "label": "Ostria Chest Freezer 300 L",
+              "value": "1.00",
+              "warehouse": "Jeddah Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "1256.59"
+            },
+            {
+              "code": "PROD-000078",
+              "label": "Ostria Dryer 8 kg",
+              "value": "1.00",
+              "warehouse": "Jeddah Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "2683.29"
+            },
+            {
+              "code": "PROD-000080",
+              "label": "Ostria Dryer 9 kg",
+              "value": "1.00",
+              "warehouse": "Jeddah Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "2076.21"
+            },
+            {
+              "code": "PROD-000043",
+              "label": "Ostria Gas Cooker 4 Burner",
+              "value": "1.00",
+              "warehouse": "Jeddah Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "1349.45"
+            },
+            {
+              "code": "PROD-000046",
+              "label": "Ostria Gas Cooker 5 Burner",
+              "value": "1.00",
+              "warehouse": "Jeddah Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "1752.44"
+            },
+            {
+              "code": "PROD-000114",
+              "label": "Ostria Kettle 1.0 L",
+              "value": "0.00",
+              "warehouse": "Jeddah Showroom",
+              "is_low_stock": true,
+              "reorder_point": "0.00",
+              "estimated_value": "0.00"
+            },
+            {
+              "code": "PROD-000117",
+              "label": "Ostria Kettle 1.7 L",
+              "value": "1.00",
+              "warehouse": "Jeddah Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "160.84"
+            },
+            {
+              "code": "PROD-000050",
+              "label": "Ostria Microwave 25 L",
+              "value": "1.00",
+              "warehouse": "Jeddah Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "570.23"
+            },
+            {
+              "code": "PROD-000053",
+              "label": "Ostria Microwave 30 L",
+              "value": "1.00",
+              "warehouse": "Jeddah Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "465.22"
+            },
+            {
+              "code": "PROD-000029",
+              "label": "Ostria Portable AC 12000 BTU",
+              "value": "1.00",
+              "warehouse": "Jeddah Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "1743.57"
+            },
+            {
+              "code": "PROD-000153",
+              "label": "Ostria Stand Fan 16 inch",
+              "value": "1.00",
+              "warehouse": "Jeddah Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "136.27"
+            },
+            {
+              "code": "PROD-000131",
+              "label": "Ostria Steam Iron 2200 W",
+              "value": "1.00",
+              "warehouse": "Jeddah Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "209.01"
+            },
+            {
+              "code": "PROD-000135",
+              "label": "Ostria Steam Iron 2600 W",
+              "value": "1.00",
+              "warehouse": "Jeddah Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "207.05"
+            },
+            {
+              "code": "PROD-000138",
+              "label": "Ostria Vacuum Cleaner 1600 W",
+              "value": "1.00",
+              "warehouse": "Jeddah Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "874.61"
+            },
+            {
+              "code": "PROD-000142",
+              "label": "Ostria Vacuum Cleaner 2000 W",
+              "value": "1.00",
+              "warehouse": "Jeddah Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "572.45"
+            },
+            {
+              "code": "PROD-000070",
+              "label": "Ostria Washing Machine 10 kg Front Load",
+              "value": "1.00",
+              "warehouse": "Jeddah Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "1262.16"
+            },
+            {
+              "code": "PROD-000064",
+              "label": "Ostria Washing Machine 7 kg Front Load",
+              "value": "1.00",
+              "warehouse": "Jeddah Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "1978.78"
+            },
+            {
+              "code": "PROD-000067",
+              "label": "Ostria Washing Machine 8 kg Front Load",
+              "value": "1.00",
+              "warehouse": "Jeddah Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "1965.42"
+            },
+            {
+              "code": "PROD-000062",
+              "label": "Ostria Water Dispenser Hot & Cold",
+              "value": "1.00",
+              "warehouse": "Jeddah Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "433.14"
+            },
+            {
+              "code": "PROD-000019",
+              "label": "Split AC 18000 BTU",
+              "value": "1.00",
+              "warehouse": "Jeddah Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "2512.41"
+            },
+            {
+              "code": "PROD-000020",
+              "label": "Split AC 18000 BTU Inverter",
+              "value": "1.00",
+              "warehouse": "Jeddah Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "3105.52"
+            },
+            {
+              "code": "PROD-000021",
+              "label": "Split AC 24000 BTU",
+              "value": "1.00",
+              "warehouse": "Jeddah Showroom",
+              "is_low_stock": false,
+              "reorder_point": "0.00",
+              "estimated_value": "3481.51"
+            }
+          ],
+          "tool": "warehouse_balances",
+          "unit": "quantity",
+          "scope": {
+            "branch": "Jeddah",
+            "company": "شركة الميزان للتجارة — Al-Mizan Trading Co. (Synthetic)"
+          },
+          "shape": "table",
+          "period": null,
+          "values": {
+            "quantity": "154.00",
+            "estimated_value": "248053.64",
+            "low_stock_count": 4
+          },
+          "currency": "SAR",
+          "previous": null,
+          "timezone": "Asia/Riyadh",
+          "row_count": 158,
+          "truncated": false,
+          "data_as_of": "2026-11-15T20:59:59Z",
+          "document_count": null
+        },
+        "facts_sha256": "208c3a17dff0120be37a4d0a923dc8f311f3254a0135dfcd3370f423218a572d",
+        "row_count": 158,
+        "duration_ms": 12,
+        "error_message": ""
+      }
+    ],
+    "turn_index": 1,
+    "question": "Which of the two holds more stock by value today, Jeddah Main or Jeddah Showroom, and how much is in each?",
+    "language": "en",
+    "outcome": "answered",
+    "intent": "comparison",
+    "derived": {
+      "1": {},
+      "2": {}
+    },
+    "clarification": null,
+    "viz_spec": {
+      "x": null,
+      "y": null,
+      "kpis": [
+        {
+          "unit": null,
+          "label": "Quantity: Jeddah Main",
+          "value": "1917.00",
+          "format": "quantity"
+        },
+        {
+          "unit": null,
+          "label": "Quantity: Jeddah Showroom",
+          "value": "154.00",
+          "format": "quantity"
+        }
+      ],
+      "mark": "table",
+      "table": {
+        "rows": [
+          {
+            "code": "PROD-000126",
+            "label": "Arctiva Blender 1000 W",
+            "value": "1.00",
+            "warehouse": "Jeddah Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "421.71"
+          },
+          {
+            "code": "PROD-000122",
+            "label": "Arctiva Blender 600 W",
+            "value": "1.00",
+            "warehouse": "Jeddah Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "182.99"
+          },
+          {
+            "code": "PROD-000056",
+            "label": "Arctiva Chest Freezer 200 L",
+            "value": "1.00",
+            "warehouse": "Jeddah Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "1408.70"
+          },
+          {
+            "code": "PROD-000059",
+            "label": "Arctiva Chest Freezer 300 L",
+            "value": "1.00",
+            "warehouse": "Jeddah Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "1857.47"
+          },
+          {
+            "code": "PROD-000077",
+            "label": "Arctiva Dryer 8 kg",
+            "value": "1.00",
+            "warehouse": "Jeddah Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "2655.38"
+          },
+          {
+            "code": "PROD-000079",
+            "label": "Arctiva Dryer 9 kg",
+            "value": "1.00",
+            "warehouse": "Jeddah Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "2921.48"
+          },
+          {
+            "code": "PROD-000045",
+            "label": "Arctiva Gas Cooker 4 Burner",
+            "value": "1.00",
+            "warehouse": "Jeddah Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "1106.30"
+          },
+          {
+            "code": "PROD-000048",
+            "label": "Arctiva Gas Cooker 5 Burner",
+            "value": "1.00",
+            "warehouse": "Jeddah Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "1351.63"
+          },
+          {
+            "code": "PROD-000111",
+            "label": "Arctiva Home Theater 5.1",
+            "value": "1.00",
+            "warehouse": "Jeddah Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "2023.49"
+          },
+          {
+            "code": "PROD-000113",
+            "label": "Arctiva Kettle 1.0 L",
+            "value": "1.00",
+            "warehouse": "Jeddah Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "69.69"
+          },
+          {
+            "code": "PROD-000116",
+            "label": "Arctiva Kettle 1.7 L",
+            "value": "1.00",
+            "warehouse": "Jeddah Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "80.09"
+          },
+          {
+            "code": "PROD-000082",
+            "label": "Arctiva LED TV 32 inch",
+            "value": "1.00",
+            "warehouse": "Jeddah Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "2707.70"
+          },
+          {
+            "code": "PROD-000085",
+            "label": "Arctiva LED TV 43 inch",
+            "value": "1.00",
+            "warehouse": "Jeddah Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "3123.92"
+          },
+          {
+            "code": "PROD-000097",
+            "label": "Arctiva LED TV 43 inch Smart",
+            "value": "1.00",
+            "warehouse": "Jeddah Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "3644.78"
+          },
+          {
+            "code": "PROD-000088",
+            "label": "Arctiva LED TV 50 inch",
+            "value": "1.00",
+            "warehouse": "Jeddah Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "864.64"
+          },
+          {
+            "code": "PROD-000091",
+            "label": "Arctiva LED TV 55 inch",
+            "value": "1.00",
+            "warehouse": "Jeddah Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "901.53"
+          },
+          {
+            "code": "PROD-000100",
+            "label": "Arctiva LED TV 55 inch Smart",
+            "value": "1.00",
+            "warehouse": "Jeddah Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "4521.29"
+          },
+          {
+            "code": "PROD-000094",
+            "label": "Arctiva LED TV 65 inch",
+            "value": "1.00",
+            "warehouse": "Jeddah Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "848.01"
+          },
+          {
+            "code": "PROD-000103",
+            "label": "Arctiva LED TV 65 inch Smart",
+            "value": "1.00",
+            "warehouse": "Jeddah Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "2246.38"
+          },
+          {
+            "code": "PROD-000026",
+            "label": "Arctiva Portable AC 12000 BTU",
+            "value": "1.00",
+            "warehouse": "Jeddah Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "1987.12"
+          },
+          {
+            "code": "PROD-000033",
+            "label": "Arctiva Refrigerator 14 cu.ft",
+            "value": "1.00",
+            "warehouse": "Jeddah Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "3694.50"
+          },
+          {
+            "code": "PROD-000037",
+            "label": "Arctiva Refrigerator 18 cu.ft",
+            "value": "1.00",
+            "warehouse": "Jeddah Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "4179.38"
+          },
+          {
+            "code": "PROD-000041",
+            "label": "Arctiva Refrigerator 22 cu.ft",
+            "value": "1.00",
+            "warehouse": "Jeddah Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "1871.85"
+          },
+          {
+            "code": "PROD-000107",
+            "label": "Arctiva Soundbar 2.1 ch",
+            "value": "1.00",
+            "warehouse": "Jeddah Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "1131.79"
+          },
+          {
+            "code": "PROD-000109",
+            "label": "Arctiva Soundbar 5.1 ch",
+            "value": "1.00",
+            "warehouse": "Jeddah Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "1323.07"
+          },
+          {
+            "code": "PROD-000132",
+            "label": "Arctiva Steam Iron 2200 W",
+            "value": "1.00",
+            "warehouse": "Jeddah Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "152.59"
+          },
+          {
+            "code": "PROD-000136",
+            "label": "Arctiva Steam Iron 2600 W",
+            "value": "1.00",
+            "warehouse": "Jeddah Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "113.56"
+          },
+          {
+            "code": "PROD-000140",
+            "label": "Arctiva Vacuum Cleaner 1600 W",
+            "value": "1.00",
+            "warehouse": "Jeddah Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "735.74"
+          },
+          {
+            "code": "PROD-000144",
+            "label": "Arctiva Vacuum Cleaner 2000 W",
+            "value": "1.00",
+            "warehouse": "Jeddah Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "699.20"
+          },
+          {
+            "code": "PROD-000075",
+            "label": "Arctiva Washing Machine 12 kg Top Load",
+            "value": "1.00",
+            "warehouse": "Jeddah Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "1068.73"
+          },
+          {
+            "code": "PROD-000073",
+            "label": "Arctiva Washing Machine 9 kg Top Load",
+            "value": "0.00",
+            "warehouse": "Jeddah Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "0.00"
+          },
+          {
+            "code": "PROD-000063",
+            "label": "Arctiva Water Dispenser Hot & Cold",
+            "value": "1.00",
+            "warehouse": "Jeddah Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "589.76"
+          },
+          {
+            "code": "PROD-000023",
+            "label": "Arctiva Window AC 18000 BTU",
+            "value": "1.00",
+            "warehouse": "Jeddah Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "1989.58"
+          },
+          {
+            "code": "PROD-000025",
+            "label": "Arctiva Window AC 24000 BTU",
+            "value": "1.00",
+            "warehouse": "Jeddah Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "1633.82"
+          },
+          {
+            "code": "PROD-000148",
+            "label": "Breezon Air Fryer 4 L",
+            "value": "1.00",
+            "warehouse": "Jeddah Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "335.87"
+          },
+          {
+            "code": "PROD-000152",
+            "label": "Breezon Air Fryer 6 L",
+            "value": "1.00",
+            "warehouse": "Jeddah Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "642.86"
+          },
+          {
+            "code": "PROD-000128",
+            "label": "Breezon Blender 1000 W",
+            "value": "1.00",
+            "warehouse": "Jeddah Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "433.25"
+          },
+          {
+            "code": "PROD-000124",
+            "label": "Breezon Blender 600 W",
+            "value": "1.00",
+            "warehouse": "Jeddah Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "235.26"
+          },
+          {
+            "code": "PROD-000112",
+            "label": "Breezon Home Theater 5.1",
+            "value": "1.00",
+            "warehouse": "Jeddah Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "512.16"
+          },
+          {
+            "code": "PROD-000081",
+            "label": "Breezon LED TV 32 inch",
+            "value": "1.00",
+            "warehouse": "Jeddah Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "1158.54"
+          },
+          {
+            "code": "PROD-000084",
+            "label": "Breezon LED TV 43 inch",
+            "value": "1.00",
+            "warehouse": "Jeddah Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "3968.80"
+          },
+          {
+            "code": "PROD-000096",
+            "label": "Breezon LED TV 43 inch Smart",
+            "value": "1.00",
+            "warehouse": "Jeddah Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "1556.52"
+          },
+          {
+            "code": "PROD-000087",
+            "label": "Breezon LED TV 50 inch",
+            "value": "1.00",
+            "warehouse": "Jeddah Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "3105.83"
+          },
+          {
+            "code": "PROD-000090",
+            "label": "Breezon LED TV 55 inch",
+            "value": "1.00",
+            "warehouse": "Jeddah Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "1047.16"
+          },
+          {
+            "code": "PROD-000099",
+            "label": "Breezon LED TV 55 inch Smart",
+            "value": "1.00",
+            "warehouse": "Jeddah Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "2042.70"
+          },
+          {
+            "code": "PROD-000093",
+            "label": "Breezon LED TV 65 inch",
+            "value": "1.00",
+            "warehouse": "Jeddah Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "3798.63"
+          },
+          {
+            "code": "PROD-000102",
+            "label": "Breezon LED TV 65 inch Smart",
+            "value": "1.00",
+            "warehouse": "Jeddah Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "3381.53"
+          },
+          {
+            "code": "PROD-000030",
+            "label": "Breezon Portable AC 12000 BTU",
+            "value": "1.00",
+            "warehouse": "Jeddah Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "1646.32"
+          },
+          {
+            "code": "PROD-000031",
+            "label": "Breezon Refrigerator 14 cu.ft",
+            "value": "1.00",
+            "warehouse": "Jeddah Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "3160.07"
+          },
+          {
+            "code": "PROD-000035",
+            "label": "Breezon Refrigerator 18 cu.ft",
+            "value": "1.00",
+            "warehouse": "Jeddah Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "1722.89"
+          },
+          {
+            "code": "PROD-000039",
+            "label": "Breezon Refrigerator 22 cu.ft",
+            "value": "1.00",
+            "warehouse": "Jeddah Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "3518.90"
+          },
+          {
+            "code": "PROD-000108",
+            "label": "Breezon Soundbar 2.1 ch",
+            "value": "1.00",
+            "warehouse": "Jeddah Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "1138.41"
+          },
+          {
+            "code": "PROD-000110",
+            "label": "Breezon Soundbar 5.1 ch",
+            "value": "1.00",
+            "warehouse": "Jeddah Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "725.39"
+          },
+          {
+            "code": "PROD-000002",
+            "label": "Breezon Split AC 12000 BTU",
+            "value": "0.00",
+            "warehouse": "Jeddah Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "0.00"
+          },
+          {
+            "code": "PROD-000005",
+            "label": "Breezon Split AC 12000 BTU Inverter",
+            "value": "1.00",
+            "warehouse": "Jeddah Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "3445.48"
+          },
+          {
+            "code": "PROD-000008",
+            "label": "Breezon Split AC 18000 BTU",
+            "value": "1.00",
+            "warehouse": "Jeddah Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "2314.15"
+          },
+          {
+            "code": "PROD-000011",
+            "label": "Breezon Split AC 18000 BTU Inverter",
+            "value": "1.00",
+            "warehouse": "Jeddah Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "2306.54"
+          },
+          {
+            "code": "PROD-000014",
+            "label": "Breezon Split AC 24000 BTU",
+            "value": "1.00",
+            "warehouse": "Jeddah Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "1606.05"
+          },
+          {
+            "code": "PROD-000154",
+            "label": "Breezon Stand Fan 16 inch",
+            "value": "1.00",
+            "warehouse": "Jeddah Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "189.14"
+          },
+          {
+            "code": "PROD-000129",
+            "label": "Breezon Steam Iron 2200 W",
+            "value": "1.00",
+            "warehouse": "Jeddah Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "185.43"
+          },
+          {
+            "code": "PROD-000133",
+            "label": "Breezon Steam Iron 2600 W",
+            "value": "1.00",
+            "warehouse": "Jeddah Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "248.67"
+          },
+          {
+            "code": "PROD-000158",
+            "label": "Breezon Table Fan 12 inch",
+            "value": "1.00",
+            "warehouse": "Jeddah Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "187.43"
+          },
+          {
+            "code": "PROD-000137",
+            "label": "Breezon Vacuum Cleaner 1600 W",
+            "value": "1.00",
+            "warehouse": "Jeddah Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "861.13"
+          },
+          {
+            "code": "PROD-000141",
+            "label": "Breezon Vacuum Cleaner 2000 W",
+            "value": "1.00",
+            "warehouse": "Jeddah Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "783.02"
+          },
+          {
+            "code": "PROD-000071",
+            "label": "Breezon Washing Machine 10 kg Front Load",
+            "value": "1.00",
+            "warehouse": "Jeddah Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "2497.28"
+          },
+          {
+            "code": "PROD-000065",
+            "label": "Breezon Washing Machine 7 kg Front Load",
+            "value": "1.00",
+            "warehouse": "Jeddah Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "2843.29"
+          },
+          {
+            "code": "PROD-000068",
+            "label": "Breezon Washing Machine 8 kg Front Load",
+            "value": "1.00",
+            "warehouse": "Jeddah Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "2729.56"
+          },
+          {
+            "code": "PROD-000146",
+            "label": "Kalvor Air Fryer 4 L",
+            "value": "1.00",
+            "warehouse": "Jeddah Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "649.20"
+          },
+          {
+            "code": "PROD-000150",
+            "label": "Kalvor Air Fryer 6 L",
+            "value": "1.00",
+            "warehouse": "Jeddah Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "589.79"
+          },
+          {
+            "code": "PROD-000044",
+            "label": "Kalvor Gas Cooker 4 Burner",
+            "value": "1.00",
+            "warehouse": "Jeddah Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "870.54"
+          },
+          {
+            "code": "PROD-000047",
+            "label": "Kalvor Gas Cooker 5 Burner",
+            "value": "1.00",
+            "warehouse": "Jeddah Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "1298.95"
+          },
+          {
+            "code": "PROD-000051",
+            "label": "Kalvor Microwave 25 L",
+            "value": "1.00",
+            "warehouse": "Jeddah Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "532.56"
+          },
+          {
+            "code": "PROD-000054",
+            "label": "Kalvor Microwave 30 L",
+            "value": "1.00",
+            "warehouse": "Jeddah Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "514.57"
+          },
+          {
+            "code": "PROD-000027",
+            "label": "Kalvor Portable AC 12000 BTU",
+            "value": "1.00",
+            "warehouse": "Jeddah Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "1958.76"
+          },
+          {
+            "code": "PROD-000034",
+            "label": "Kalvor Refrigerator 14 cu.ft",
+            "value": "1.00",
+            "warehouse": "Jeddah Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "2193.17"
+          },
+          {
+            "code": "PROD-000038",
+            "label": "Kalvor Refrigerator 18 cu.ft",
+            "value": "1.00",
+            "warehouse": "Jeddah Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "4781.93"
+          },
+          {
+            "code": "PROD-000042",
+            "label": "Kalvor Refrigerator 22 cu.ft",
+            "value": "1.00",
+            "warehouse": "Jeddah Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "3796.00"
+          },
+          {
+            "code": "PROD-000003",
+            "label": "Kalvor Split AC 12000 BTU",
+            "value": "1.00",
+            "warehouse": "Jeddah Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "1762.86"
+          },
+          {
+            "code": "PROD-000006",
+            "label": "Kalvor Split AC 12000 BTU Inverter",
+            "value": "1.00",
+            "warehouse": "Jeddah Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "2812.92"
+          },
+          {
+            "code": "PROD-000009",
+            "label": "Kalvor Split AC 18000 BTU",
+            "value": "1.00",
+            "warehouse": "Jeddah Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "2226.23"
+          },
+          {
+            "code": "PROD-000012",
+            "label": "Kalvor Split AC 18000 BTU Inverter",
+            "value": "1.00",
+            "warehouse": "Jeddah Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "1978.87"
+          },
+          {
+            "code": "PROD-000015",
+            "label": "Kalvor Split AC 24000 BTU",
+            "value": "1.00",
+            "warehouse": "Jeddah Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "3271.47"
+          },
+          {
+            "code": "PROD-000018",
+            "label": "Kalvor Split AC 24000 BTU Inverter",
+            "value": "1.00",
+            "warehouse": "Jeddah Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "3739.18"
+          },
+          {
+            "code": "PROD-000156",
+            "label": "Kalvor Stand Fan 16 inch",
+            "value": "1.00",
+            "warehouse": "Jeddah Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "183.14"
+          },
+          {
+            "code": "PROD-000160",
+            "label": "Kalvor Table Fan 12 inch",
+            "value": "1.00",
+            "warehouse": "Jeddah Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "217.53"
+          },
+          {
+            "code": "PROD-000022",
+            "label": "Kalvor Window AC 18000 BTU",
+            "value": "1.00",
+            "warehouse": "Jeddah Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "1686.70"
+          },
+          {
+            "code": "PROD-000024",
+            "label": "Kalvor Window AC 24000 BTU",
+            "value": "1.00",
+            "warehouse": "Jeddah Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "1559.31"
+          },
+          {
+            "code": "PROD-000119",
+            "label": "Kettle K-200",
+            "value": "1.00",
+            "warehouse": "Jeddah Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "95.79"
+          },
+          {
+            "code": "PROD-000120",
+            "label": "Kettle K-2000",
+            "value": "1.00",
+            "warehouse": "Jeddah Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "157.54"
+          },
+          {
+            "code": "PROD-000105",
+            "label": "LED TV 55 inch",
+            "value": "1.00",
+            "warehouse": "Jeddah Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "1864.19"
+          },
+          {
+            "code": "PROD-000106",
+            "label": "LED TV 55 inch Smart",
+            "value": "1.00",
+            "warehouse": "Jeddah Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "2201.74"
+          },
+          {
+            "code": "PROD-000147",
+            "label": "Mirelta Air Fryer 4 L",
+            "value": "1.00",
+            "warehouse": "Jeddah Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "300.57"
+          },
+          {
+            "code": "PROD-000151",
+            "label": "Mirelta Air Fryer 6 L",
+            "value": "1.00",
+            "warehouse": "Jeddah Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "500.51"
+          },
+          {
+            "code": "PROD-000125",
+            "label": "Mirelta Blender 1000 W",
+            "value": "1.00",
+            "warehouse": "Jeddah Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "194.78"
+          },
+          {
+            "code": "PROD-000121",
+            "label": "Mirelta Blender 600 W",
+            "value": "1.00",
+            "warehouse": "Jeddah Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "389.83"
+          },
+          {
+            "code": "PROD-000055",
+            "label": "Mirelta Chest Freezer 200 L",
+            "value": "1.00",
+            "warehouse": "Jeddah Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "1389.04"
+          },
+          {
+            "code": "PROD-000058",
+            "label": "Mirelta Chest Freezer 300 L",
+            "value": "1.00",
+            "warehouse": "Jeddah Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "1278.98"
+          },
+          {
+            "code": "PROD-000115",
+            "label": "Mirelta Kettle 1.0 L",
+            "value": "1.00",
+            "warehouse": "Jeddah Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "99.02"
+          },
+          {
+            "code": "PROD-000118",
+            "label": "Mirelta Kettle 1.7 L",
+            "value": "1.00",
+            "warehouse": "Jeddah Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "137.30"
+          },
+          {
+            "code": "PROD-000083",
+            "label": "Mirelta LED TV 32 inch",
+            "value": "1.00",
+            "warehouse": "Jeddah Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "2046.14"
+          },
+          {
+            "code": "PROD-000086",
+            "label": "Mirelta LED TV 43 inch",
+            "value": "1.00",
+            "warehouse": "Jeddah Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "3545.96"
+          },
+          {
+            "code": "PROD-000098",
+            "label": "Mirelta LED TV 43 inch Smart",
+            "value": "1.00",
+            "warehouse": "Jeddah Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "1623.59"
+          },
+          {
+            "code": "PROD-000089",
+            "label": "Mirelta LED TV 50 inch",
+            "value": "1.00",
+            "warehouse": "Jeddah Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "3932.40"
+          },
+          {
+            "code": "PROD-000092",
+            "label": "Mirelta LED TV 55 inch",
+            "value": "1.00",
+            "warehouse": "Jeddah Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "4746.87"
+          },
+          {
+            "code": "PROD-000101",
+            "label": "Mirelta LED TV 55 inch Smart",
+            "value": "0.00",
+            "warehouse": "Jeddah Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "0.00"
+          },
+          {
+            "code": "PROD-000095",
+            "label": "Mirelta LED TV 65 inch",
+            "value": "1.00",
+            "warehouse": "Jeddah Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "2288.02"
+          },
+          {
+            "code": "PROD-000104",
+            "label": "Mirelta LED TV 65 inch Smart",
+            "value": "1.00",
+            "warehouse": "Jeddah Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "3373.24"
+          },
+          {
+            "code": "PROD-000049",
+            "label": "Mirelta Microwave 25 L",
+            "value": "1.00",
+            "warehouse": "Jeddah Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "377.12"
+          },
+          {
+            "code": "PROD-000052",
+            "label": "Mirelta Microwave 30 L",
+            "value": "1.00",
+            "warehouse": "Jeddah Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "616.90"
+          },
+          {
+            "code": "PROD-000028",
+            "label": "Mirelta Portable AC 12000 BTU",
+            "value": "1.00",
+            "warehouse": "Jeddah Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "1662.68"
+          },
+          {
+            "code": "PROD-000032",
+            "label": "Mirelta Refrigerator 14 cu.ft",
+            "value": "1.00",
+            "warehouse": "Jeddah Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "2786.12"
+          },
+          {
+            "code": "PROD-000036",
+            "label": "Mirelta Refrigerator 18 cu.ft",
+            "value": "1.00",
+            "warehouse": "Jeddah Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "3726.03"
+          },
+          {
+            "code": "PROD-000040",
+            "label": "Mirelta Refrigerator 22 cu.ft",
+            "value": "1.00",
+            "warehouse": "Jeddah Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "1829.53"
+          },
+          {
+            "code": "PROD-000001",
+            "label": "Mirelta Split AC 12000 BTU",
+            "value": "1.00",
+            "warehouse": "Jeddah Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "3856.84"
+          },
+          {
+            "code": "PROD-000004",
+            "label": "Mirelta Split AC 12000 BTU Inverter",
+            "value": "1.00",
+            "warehouse": "Jeddah Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "3930.35"
+          },
+          {
+            "code": "PROD-000007",
+            "label": "Mirelta Split AC 18000 BTU",
+            "value": "1.00",
+            "warehouse": "Jeddah Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "1711.75"
+          },
+          {
+            "code": "PROD-000010",
+            "label": "Mirelta Split AC 18000 BTU Inverter",
+            "value": "1.00",
+            "warehouse": "Jeddah Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "3855.23"
+          },
+          {
+            "code": "PROD-000013",
+            "label": "Mirelta Split AC 24000 BTU",
+            "value": "1.00",
+            "warehouse": "Jeddah Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "3041.58"
+          },
+          {
+            "code": "PROD-000016",
+            "label": "Mirelta Split AC 24000 BTU Inverter",
+            "value": "1.00",
+            "warehouse": "Jeddah Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "1848.29"
+          },
+          {
+            "code": "PROD-000155",
+            "label": "Mirelta Stand Fan 16 inch",
+            "value": "1.00",
+            "warehouse": "Jeddah Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "96.03"
+          },
+          {
+            "code": "PROD-000130",
+            "label": "Mirelta Steam Iron 2200 W",
+            "value": "1.00",
+            "warehouse": "Jeddah Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "135.18"
+          },
+          {
+            "code": "PROD-000134",
+            "label": "Mirelta Steam Iron 2600 W",
+            "value": "1.00",
+            "warehouse": "Jeddah Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "147.00"
+          },
+          {
+            "code": "PROD-000159",
+            "label": "Mirelta Table Fan 12 inch",
+            "value": "1.00",
+            "warehouse": "Jeddah Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "192.43"
+          },
+          {
+            "code": "PROD-000139",
+            "label": "Mirelta Vacuum Cleaner 1600 W",
+            "value": "1.00",
+            "warehouse": "Jeddah Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "525.78"
+          },
+          {
+            "code": "PROD-000143",
+            "label": "Mirelta Vacuum Cleaner 2000 W",
+            "value": "1.00",
+            "warehouse": "Jeddah Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "434.01"
+          },
+          {
+            "code": "PROD-000072",
+            "label": "Mirelta Washing Machine 10 kg Front Load",
+            "value": "1.00",
+            "warehouse": "Jeddah Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "1730.13"
+          },
+          {
+            "code": "PROD-000076",
+            "label": "Mirelta Washing Machine 12 kg Top Load",
+            "value": "1.00",
+            "warehouse": "Jeddah Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "1044.75"
+          },
+          {
+            "code": "PROD-000066",
+            "label": "Mirelta Washing Machine 7 kg Front Load",
+            "value": "1.00",
+            "warehouse": "Jeddah Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "3291.44"
+          },
+          {
+            "code": "PROD-000069",
+            "label": "Mirelta Washing Machine 8 kg Front Load",
+            "value": "1.00",
+            "warehouse": "Jeddah Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "1780.72"
+          },
+          {
+            "code": "PROD-000074",
+            "label": "Mirelta Washing Machine 9 kg Top Load",
+            "value": "1.00",
+            "warehouse": "Jeddah Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "1866.00"
+          },
+          {
+            "code": "PROD-000061",
+            "label": "Mirelta Water Dispenser Hot & Cold",
+            "value": "1.00",
+            "warehouse": "Jeddah Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "710.07"
+          },
+          {
+            "code": "PROD-000145",
+            "label": "Ostria Air Fryer 4 L",
+            "value": "1.00",
+            "warehouse": "Jeddah Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "403.98"
+          },
+          {
+            "code": "PROD-000149",
+            "label": "Ostria Air Fryer 6 L",
+            "value": "1.00",
+            "warehouse": "Jeddah Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "357.67"
+          },
+          {
+            "code": "PROD-000127",
+            "label": "Ostria Blender 1000 W",
+            "value": "1.00",
+            "warehouse": "Jeddah Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "354.99"
+          },
+          {
+            "code": "PROD-000123",
+            "label": "Ostria Blender 600 W",
+            "value": "1.00",
+            "warehouse": "Jeddah Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "259.02"
+          },
+          {
+            "code": "PROD-000057",
+            "label": "Ostria Chest Freezer 200 L",
+            "value": "1.00",
+            "warehouse": "Jeddah Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "1460.53"
+          },
+          {
+            "code": "PROD-000060",
+            "label": "Ostria Chest Freezer 300 L",
+            "value": "1.00",
+            "warehouse": "Jeddah Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "1256.59"
+          },
+          {
+            "code": "PROD-000078",
+            "label": "Ostria Dryer 8 kg",
+            "value": "1.00",
+            "warehouse": "Jeddah Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "2683.29"
+          },
+          {
+            "code": "PROD-000080",
+            "label": "Ostria Dryer 9 kg",
+            "value": "1.00",
+            "warehouse": "Jeddah Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "2076.21"
+          },
+          {
+            "code": "PROD-000043",
+            "label": "Ostria Gas Cooker 4 Burner",
+            "value": "1.00",
+            "warehouse": "Jeddah Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "1349.45"
+          },
+          {
+            "code": "PROD-000046",
+            "label": "Ostria Gas Cooker 5 Burner",
+            "value": "1.00",
+            "warehouse": "Jeddah Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "1752.44"
+          },
+          {
+            "code": "PROD-000114",
+            "label": "Ostria Kettle 1.0 L",
+            "value": "0.00",
+            "warehouse": "Jeddah Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "0.00"
+          },
+          {
+            "code": "PROD-000117",
+            "label": "Ostria Kettle 1.7 L",
+            "value": "1.00",
+            "warehouse": "Jeddah Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "160.84"
+          },
+          {
+            "code": "PROD-000050",
+            "label": "Ostria Microwave 25 L",
+            "value": "1.00",
+            "warehouse": "Jeddah Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "570.23"
+          },
+          {
+            "code": "PROD-000053",
+            "label": "Ostria Microwave 30 L",
+            "value": "1.00",
+            "warehouse": "Jeddah Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "465.22"
+          },
+          {
+            "code": "PROD-000029",
+            "label": "Ostria Portable AC 12000 BTU",
+            "value": "1.00",
+            "warehouse": "Jeddah Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "1743.57"
+          },
+          {
+            "code": "PROD-000153",
+            "label": "Ostria Stand Fan 16 inch",
+            "value": "1.00",
+            "warehouse": "Jeddah Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "136.27"
+          },
+          {
+            "code": "PROD-000131",
+            "label": "Ostria Steam Iron 2200 W",
+            "value": "1.00",
+            "warehouse": "Jeddah Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "209.01"
+          },
+          {
+            "code": "PROD-000135",
+            "label": "Ostria Steam Iron 2600 W",
+            "value": "1.00",
+            "warehouse": "Jeddah Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "207.05"
+          },
+          {
+            "code": "PROD-000138",
+            "label": "Ostria Vacuum Cleaner 1600 W",
+            "value": "1.00",
+            "warehouse": "Jeddah Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "874.61"
+          },
+          {
+            "code": "PROD-000142",
+            "label": "Ostria Vacuum Cleaner 2000 W",
+            "value": "1.00",
+            "warehouse": "Jeddah Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "572.45"
+          },
+          {
+            "code": "PROD-000070",
+            "label": "Ostria Washing Machine 10 kg Front Load",
+            "value": "1.00",
+            "warehouse": "Jeddah Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "1262.16"
+          },
+          {
+            "code": "PROD-000064",
+            "label": "Ostria Washing Machine 7 kg Front Load",
+            "value": "1.00",
+            "warehouse": "Jeddah Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "1978.78"
+          },
+          {
+            "code": "PROD-000067",
+            "label": "Ostria Washing Machine 8 kg Front Load",
+            "value": "1.00",
+            "warehouse": "Jeddah Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "1965.42"
+          },
+          {
+            "code": "PROD-000062",
+            "label": "Ostria Water Dispenser Hot & Cold",
+            "value": "1.00",
+            "warehouse": "Jeddah Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "433.14"
+          },
+          {
+            "code": "PROD-000019",
+            "label": "Split AC 18000 BTU",
+            "value": "1.00",
+            "warehouse": "Jeddah Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "2512.41"
+          },
+          {
+            "code": "PROD-000020",
+            "label": "Split AC 18000 BTU Inverter",
+            "value": "1.00",
+            "warehouse": "Jeddah Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "3105.52"
+          },
+          {
+            "code": "PROD-000021",
+            "label": "Split AC 24000 BTU",
+            "value": "1.00",
+            "warehouse": "Jeddah Showroom",
+            "reorder_point": "0.00",
+            "estimated_value": "3481.51"
+          }
+        ],
+        "columns": [
+          {
+            "field": "code",
+            "title": "Code"
+          },
+          {
+            "field": "label",
+            "title": "Product"
+          },
+          {
+            "field": "warehouse",
+            "title": "Warehouse"
+          },
+          {
+            "field": "value",
+            "title": "Quantity",
+            "format": "quantity"
+          },
+          {
+            "field": "reorder_point",
+            "title": "Reorder point",
+            "format": "quantity"
+          },
+          {
+            "field": "estimated_value",
+            "title": "Estimated value",
+            "format": "currency"
+          }
+        ],
+        "total_rows": 158
+      },
+      "title": "Stock balances",
+      "intent": "table",
+      "source": {
+        "tool_call_seq": 2
+      },
+      "version": "1",
+      "language": "en",
+      "direction": "ltr"
+    },
+    "answer_text": "Jeddah Main: The current quantity is 1,917, worth about 2,071,420.16 SAR. Jeddah Showroom: The current quantity is 154, worth about 248,053.64 SAR.",
+    "explanation_source": "template",
+    "grounding_passed": null,
+    "ungrounded_numbers": null,
+    "error_code": "",
+    "llm_outputs": [
+      {
+        "kind": "plan",
+        "text": "{\n  \"action\": \"call_tools\",\n  \"intent\": \"comparison\",\n  \"tool_calls\": [\n    {\n      \"tool\": \"warehouse_balances\",\n      \"params\": {\n        \"warehouse_id\": {\"name\": \"Jeddah Main\"},\n        \"product_id\": null,\n        \"low_stock\": null\n      }\n    },\n    {\n      \"tool\": \"warehouse_balances\",\n      \"params\": {\n        \"warehouse_id\": {\"name\": \"Jeddah Showroom\"},\n        \"product_id\": null,\n        \"low_stock\": null\n      }\n    }\n  ],\n  \"final\": false,\n  \"clarification\": null,\n  \"reason_code\": null\n}"
+      },
+      {
+        "kind": "plan",
+        "text": "{\n  \"action\": \"answer\",\n  \"intent\": \"comparison\",\n  \"tool_calls\": [],\n  \"final\": true,\n  \"clarification\": null,\n  \"reason_code\": null\n}"
+      }
+    ],
+    "validation_errors": [],
+    "model_name": "qwen3:8b",
+    "model_digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
+    "llm_endpoint": "local",
+    "prompt_version": "plan-4/explain-1",
+    "agent_version": "34ed9ade4cc574a871ce8f92bef236aa67669503",
+    "timings": {
+      "llm": 5544,
+      "tools": 25,
+      "total": 5580,
+      "ollama": [
+        {
+          "kind": "plan",
+          "eval_count": 143,
+          "eval_duration": 3926634000,
+          "load_duration": 890282,
+          "prompt_eval_count": 2376,
+          "prompt_eval_duration": 54961000
+        },
+        {
+          "kind": "plan",
+          "eval_count": 43,
+          "eval_duration": 1170461000,
+          "load_duration": 899839,
+          "prompt_eval_count": 2682,
+          "prompt_eval_duration": 233953000
+        }
+      ]
+    },
+    "created_at": "2026-12-29T13:51:36.644728Z",
+    "conversation": "66ae3780-7998-4016-a50e-18c01bf2ca01",
+    "branch": "bcdda553-3aef-4ebd-b301-5f48d03c43b1"
+  },
+  "wall_ms": 5598,
+  "llm_ms": 5544,
+  "tool_ms": 25,
+  "waited_for_throttle_s": 0
+}

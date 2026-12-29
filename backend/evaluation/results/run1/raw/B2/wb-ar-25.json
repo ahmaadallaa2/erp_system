@@ -1,0 +1,20 @@
+{
+  "item": "wb-ar-25",
+  "column": "B2",
+  "user": "purch.ruh@mizan.wethaq.test",
+  "question": "كام فاتورة شراء دخلت علينا؟",
+  "started_at": "2026-12-29T13:53:28+00:00",
+  "tool": "open_receivables",
+  "params": {
+    "as_of": null,
+    "customer_id": null,
+    "top_n": null
+  },
+  "facts": null,
+  "text": "",
+  "outcome": "refused",
+  "reason_code": "permission_denied",
+  "llm_ms": 0,
+  "wall_ms": 3,
+  "tool_ms": 0
+}

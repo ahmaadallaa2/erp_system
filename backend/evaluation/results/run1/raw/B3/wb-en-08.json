@@ -1,0 +1,3643 @@
+{
+  "item": "wb-en-08",
+  "column": "B3",
+  "user": "invmgr.ruh@mizan.wethaq.test",
+  "question": "How many units were received into the Riyadh Main warehouse during July 2026?",
+  "started_at": "2026-12-29T13:50:09+00:00",
+  "http_status": 200,
+  "reply": {
+    "turn_id": "15e4ccf9-42d0-4c9c-94cd-08e50d0c07b8",
+    "conversation_id": "6d7bef82-003a-4f73-a853-56f069882717",
+    "question": "How many units were received into the Riyadh Main warehouse during July 2026?",
+    "outcome": "answered",
+    "language": "en",
+    "answer": "846 came in and 0 went out in July 2026.",
+    "explanation_source": "template",
+    "viz": {
+      "version": "1",
+      "intent": "table",
+      "mark": "table",
+      "language": "en",
+      "direction": "ltr",
+      "title": "Stock movements in July 2026",
+      "x": null,
+      "y": null,
+      "kpis": [
+        {
+          "label": "In",
+          "value": "846.00",
+          "format": "quantity",
+          "unit": null
+        },
+        {
+          "label": "Out",
+          "value": "0.00",
+          "format": "quantity",
+          "unit": null
+        }
+      ],
+      "table": {
+        "columns": [
+          {
+            "field": "date",
+            "title": "Date"
+          },
+          {
+            "field": "number",
+            "title": "Document"
+          },
+          {
+            "field": "type",
+            "title": "Type"
+          },
+          {
+            "field": "label",
+            "title": "Product"
+          },
+          {
+            "field": "warehouse",
+            "title": "Warehouse"
+          },
+          {
+            "field": "quantity_in",
+            "title": "In",
+            "format": "quantity"
+          },
+          {
+            "field": "quantity_out",
+            "title": "Out",
+            "format": "quantity"
+          }
+        ],
+        "rows": [
+          {
+            "date": "2026-07-31",
+            "number": "IN-01102",
+            "type": "In",
+            "label": "Mirelta Microwave 25 L",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "11.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-31",
+            "number": "IN-01102",
+            "type": "In",
+            "label": "Kalvor Gas Cooker 4 Burner",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "4.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-31",
+            "number": "IN-01102",
+            "type": "In",
+            "label": "Mirelta Chest Freezer 200 L",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "2.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-31",
+            "number": "IN-01102",
+            "type": "In",
+            "label": "Arctiva Gas Cooker 5 Burner",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "5.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-31",
+            "number": "IN-01102",
+            "type": "In",
+            "label": "Kalvor Refrigerator 22 cu.ft",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "2.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-31",
+            "number": "IN-01102",
+            "type": "In",
+            "label": "Ostria Chest Freezer 300 L",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "4.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-31",
+            "number": "IN-01102",
+            "type": "In",
+            "label": "Arctiva Refrigerator 22 cu.ft",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "7.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-31",
+            "number": "IN-01102",
+            "type": "In",
+            "label": "Arctiva Refrigerator 14 cu.ft",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "3.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-31",
+            "number": "IN-01102",
+            "type": "In",
+            "label": "Breezon Refrigerator 14 cu.ft",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "2.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-31",
+            "number": "IN-01102",
+            "type": "In",
+            "label": "Mirelta Water Dispenser Hot & Cold",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "5.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-31",
+            "number": "IN-01102",
+            "type": "In",
+            "label": "Ostria Microwave 25 L",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "6.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-31",
+            "number": "IN-01101",
+            "type": "In",
+            "label": "Ostria Washing Machine 7 kg Front Load",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "1.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-31",
+            "number": "IN-01101",
+            "type": "In",
+            "label": "Ostria Dryer 8 kg",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "13.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-31",
+            "number": "IN-01101",
+            "type": "In",
+            "label": "Arctiva Washing Machine 9 kg Top Load",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "9.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-31",
+            "number": "IN-01101",
+            "type": "In",
+            "label": "Arctiva Dryer 9 kg",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "2.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-31",
+            "number": "IN-01101",
+            "type": "In",
+            "label": "Mirelta Washing Machine 12 kg Top Load",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "10.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-31",
+            "number": "IN-01101",
+            "type": "In",
+            "label": "Breezon Washing Machine 10 kg Front Load",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "9.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-31",
+            "number": "IN-01101",
+            "type": "In",
+            "label": "Ostria Washing Machine 10 kg Front Load",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "1.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-31",
+            "number": "IN-01101",
+            "type": "In",
+            "label": "Mirelta Washing Machine 10 kg Front Load",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "2.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-31",
+            "number": "IN-01101",
+            "type": "In",
+            "label": "Breezon Washing Machine 8 kg Front Load",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "4.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-31",
+            "number": "IN-01100",
+            "type": "In",
+            "label": "Breezon LED TV 43 inch Smart",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "3.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-31",
+            "number": "IN-01100",
+            "type": "In",
+            "label": "Breezon LED TV 55 inch",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "17.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-31",
+            "number": "IN-01100",
+            "type": "In",
+            "label": "Arctiva Soundbar 2.1 ch",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "4.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-31",
+            "number": "IN-01100",
+            "type": "In",
+            "label": "Mirelta LED TV 65 inch",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "2.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-31",
+            "number": "IN-01100",
+            "type": "In",
+            "label": "Arctiva LED TV 32 inch",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "1.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-31",
+            "number": "IN-01100",
+            "type": "In",
+            "label": "Arctiva Soundbar 5.1 ch",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "2.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-31",
+            "number": "IN-01100",
+            "type": "In",
+            "label": "Breezon Soundbar 2.1 ch",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "16.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-30",
+            "number": "IN-01093",
+            "type": "In",
+            "label": "Mirelta Washing Machine 8 kg Front Load",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "8.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-30",
+            "number": "IN-01093",
+            "type": "In",
+            "label": "Arctiva Washing Machine 12 kg Top Load",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "8.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-30",
+            "number": "IN-01093",
+            "type": "In",
+            "label": "Ostria Washing Machine 8 kg Front Load",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "3.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-30",
+            "number": "IN-01093",
+            "type": "In",
+            "label": "Ostria Dryer 9 kg",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "5.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-19",
+            "number": "IN-01090",
+            "type": "In",
+            "label": "Kalvor Air Fryer 4 L",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "10.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-19",
+            "number": "IN-01090",
+            "type": "In",
+            "label": "Ostria Steam Iron 2200 W",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "19.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-19",
+            "number": "IN-01090",
+            "type": "In",
+            "label": "Breezon Blender 600 W",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "4.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-19",
+            "number": "IN-01090",
+            "type": "In",
+            "label": "Arctiva Kettle 1.7 L",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "16.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-19",
+            "number": "IN-01090",
+            "type": "In",
+            "label": "Mirelta Kettle 1.7 L",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "8.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-19",
+            "number": "IN-01090",
+            "type": "In",
+            "label": "Kettle K-200",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "5.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-19",
+            "number": "IN-01090",
+            "type": "In",
+            "label": "Mirelta Kettle 1.0 L",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "8.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-19",
+            "number": "IN-01090",
+            "type": "In",
+            "label": "Mirelta Blender 1000 W",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "26.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-19",
+            "number": "IN-01090",
+            "type": "In",
+            "label": "Mirelta Air Fryer 4 L",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "2.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-19",
+            "number": "IN-01090",
+            "type": "In",
+            "label": "Mirelta Vacuum Cleaner 1600 W",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "4.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-19",
+            "number": "IN-01090",
+            "type": "In",
+            "label": "Mirelta Vacuum Cleaner 2000 W",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "7.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-19",
+            "number": "IN-01090",
+            "type": "In",
+            "label": "Ostria Steam Iron 2600 W",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "15.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-19",
+            "number": "IN-01090",
+            "type": "In",
+            "label": "Breezon Blender 1000 W",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "10.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-19",
+            "number": "IN-01090",
+            "type": "In",
+            "label": "Arctiva Steam Iron 2200 W",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "4.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-19",
+            "number": "IN-01090",
+            "type": "In",
+            "label": "Mirelta Table Fan 12 inch",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "10.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-19",
+            "number": "IN-01090",
+            "type": "In",
+            "label": "Mirelta Steam Iron 2600 W",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "28.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-19",
+            "number": "IN-01090",
+            "type": "In",
+            "label": "Breezon Steam Iron 2200 W",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "10.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-19",
+            "number": "IN-01089",
+            "type": "In",
+            "label": "Kalvor Window AC 18000 BTU",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "7.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-19",
+            "number": "IN-01089",
+            "type": "In",
+            "label": "Kalvor Split AC 12000 BTU Inverter",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "4.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-19",
+            "number": "IN-01089",
+            "type": "In",
+            "label": "Split AC 24000 BTU",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "1.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-19",
+            "number": "IN-01089",
+            "type": "In",
+            "label": "Mirelta Split AC 24000 BTU",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "8.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-19",
+            "number": "IN-01089",
+            "type": "In",
+            "label": "Kalvor Split AC 24000 BTU",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "2.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-19",
+            "number": "IN-01089",
+            "type": "In",
+            "label": "Mirelta Split AC 18000 BTU Inverter",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "7.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-18",
+            "number": "IN-01084",
+            "type": "In",
+            "label": "Breezon Split AC 12000 BTU",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "2.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-16",
+            "number": "IN-01083",
+            "type": "In",
+            "label": "Kalvor Split AC 24000 BTU Inverter",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "2.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-16",
+            "number": "IN-01083",
+            "type": "In",
+            "label": "Kalvor Split AC 12000 BTU",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "7.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-16",
+            "number": "IN-01083",
+            "type": "In",
+            "label": "Kalvor Portable AC 12000 BTU",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "7.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-16",
+            "number": "IN-01083",
+            "type": "In",
+            "label": "Breezon Portable AC 12000 BTU",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "3.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-16",
+            "number": "IN-01083",
+            "type": "In",
+            "label": "Kalvor Split AC 18000 BTU",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "11.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-16",
+            "number": "IN-01083",
+            "type": "In",
+            "label": "Mirelta Portable AC 12000 BTU",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "2.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-16",
+            "number": "IN-01083",
+            "type": "In",
+            "label": "Arctiva Window AC 24000 BTU",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "11.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-16",
+            "number": "IN-01083",
+            "type": "In",
+            "label": "Split AC 18000 BTU Inverter",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "2.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-15",
+            "number": "IN-01080",
+            "type": "In",
+            "label": "Kalvor Microwave 25 L",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "11.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-15",
+            "number": "IN-01080",
+            "type": "In",
+            "label": "Mirelta Refrigerator 18 cu.ft",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "1.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-15",
+            "number": "IN-01080",
+            "type": "In",
+            "label": "Breezon Refrigerator 22 cu.ft",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "4.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-15",
+            "number": "IN-01080",
+            "type": "In",
+            "label": "Arctiva Chest Freezer 200 L",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "1.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-15",
+            "number": "IN-01080",
+            "type": "In",
+            "label": "Arctiva Refrigerator 18 cu.ft",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "2.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-15",
+            "number": "IN-01080",
+            "type": "In",
+            "label": "Mirelta Chest Freezer 300 L",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "2.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-15",
+            "number": "IN-01080",
+            "type": "In",
+            "label": "Arctiva Gas Cooker 4 Burner",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "6.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-15",
+            "number": "IN-01080",
+            "type": "In",
+            "label": "Kalvor Refrigerator 14 cu.ft",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "10.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-15",
+            "number": "IN-01080",
+            "type": "In",
+            "label": "Arctiva Chest Freezer 300 L",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "2.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-15",
+            "number": "IN-01080",
+            "type": "In",
+            "label": "Ostria Chest Freezer 200 L",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "9.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-15",
+            "number": "IN-01080",
+            "type": "In",
+            "label": "Arctiva Water Dispenser Hot & Cold",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "13.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-15",
+            "number": "IN-01080",
+            "type": "In",
+            "label": "Ostria Water Dispenser Hot & Cold",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "5.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-12",
+            "number": "IN-01076",
+            "type": "In",
+            "label": "Arctiva Soundbar 5.1 ch",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "3.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-11",
+            "number": "IN-01075",
+            "type": "In",
+            "label": "Ostria Stand Fan 16 inch",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "27.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-11",
+            "number": "IN-01075",
+            "type": "In",
+            "label": "Breezon Air Fryer 4 L",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "3.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-11",
+            "number": "IN-01075",
+            "type": "In",
+            "label": "Kalvor Stand Fan 16 inch",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "17.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-11",
+            "number": "IN-01075",
+            "type": "In",
+            "label": "Kalvor Air Fryer 6 L",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "12.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-11",
+            "number": "IN-01075",
+            "type": "In",
+            "label": "Kalvor Table Fan 12 inch",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "28.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-11",
+            "number": "IN-01075",
+            "type": "In",
+            "label": "Ostria Blender 1000 W",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "4.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-11",
+            "number": "IN-01075",
+            "type": "In",
+            "label": "Mirelta Air Fryer 6 L",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "3.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-11",
+            "number": "IN-01075",
+            "type": "In",
+            "label": "Kettle K-2000",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "10.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-11",
+            "number": "IN-01075",
+            "type": "In",
+            "label": "Arctiva Vacuum Cleaner 2000 W",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "10.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-11",
+            "number": "IN-01075",
+            "type": "In",
+            "label": "Breezon Table Fan 12 inch",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "5.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-11",
+            "number": "IN-01075",
+            "type": "In",
+            "label": "Arctiva Kettle 1.0 L",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "42.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-11",
+            "number": "IN-01075",
+            "type": "In",
+            "label": "Breezon Stand Fan 16 inch",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "14.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-11",
+            "number": "IN-01075",
+            "type": "In",
+            "label": "Mirelta Blender 600 W",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "6.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-11",
+            "number": "IN-01075",
+            "type": "In",
+            "label": "Ostria Air Fryer 6 L",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "3.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-04",
+            "number": "IN-01070",
+            "type": "In",
+            "label": "Breezon Soundbar 5.1 ch",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "2.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-04",
+            "number": "IN-01070",
+            "type": "In",
+            "label": "Arctiva Home Theater 5.1",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "5.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-04",
+            "number": "IN-01070",
+            "type": "In",
+            "label": "LED TV 55 inch Smart",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "3.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-04",
+            "number": "IN-01070",
+            "type": "In",
+            "label": "Arctiva LED TV 55 inch Smart",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "4.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-04",
+            "number": "IN-01070",
+            "type": "In",
+            "label": "Breezon Home Theater 5.1",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "4.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-04",
+            "number": "IN-01070",
+            "type": "In",
+            "label": "LED TV 55 inch",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "3.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-04",
+            "number": "IN-01070",
+            "type": "In",
+            "label": "Arctiva LED TV 43 inch",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "1.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-04",
+            "number": "IN-01070",
+            "type": "In",
+            "label": "Arctiva LED TV 43 inch Smart",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "1.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-03",
+            "number": "IN-01067",
+            "type": "In",
+            "label": "Mirelta Microwave 25 L",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "5.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-03",
+            "number": "IN-01067",
+            "type": "In",
+            "label": "Arctiva Gas Cooker 5 Burner",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "10.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-03",
+            "number": "IN-01067",
+            "type": "In",
+            "label": "Breezon Refrigerator 18 cu.ft",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "2.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-03",
+            "number": "IN-01067",
+            "type": "In",
+            "label": "Mirelta Chest Freezer 200 L",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "1.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-03",
+            "number": "IN-01067",
+            "type": "In",
+            "label": "Kalvor Refrigerator 22 cu.ft",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "3.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-03",
+            "number": "IN-01067",
+            "type": "In",
+            "label": "Arctiva Refrigerator 22 cu.ft",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "4.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-03",
+            "number": "IN-01067",
+            "type": "In",
+            "label": "Ostria Gas Cooker 5 Burner",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "7.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-03",
+            "number": "IN-01067",
+            "type": "In",
+            "label": "Ostria Chest Freezer 300 L",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "8.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-03",
+            "number": "IN-01067",
+            "type": "In",
+            "label": "Mirelta Refrigerator 14 cu.ft",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "3.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-03",
+            "number": "IN-01067",
+            "type": "In",
+            "label": "Kalvor Gas Cooker 4 Burner",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "4.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-03",
+            "number": "IN-01066",
+            "type": "In",
+            "label": "Breezon Washing Machine 10 kg Front Load",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "14.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-03",
+            "number": "IN-01066",
+            "type": "In",
+            "label": "Ostria Washing Machine 10 kg Front Load",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "1.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-03",
+            "number": "IN-01066",
+            "type": "In",
+            "label": "Arctiva Dryer 9 kg",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "4.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-03",
+            "number": "IN-01066",
+            "type": "In",
+            "label": "Ostria Dryer 8 kg",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "11.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-03",
+            "number": "IN-01066",
+            "type": "In",
+            "label": "Mirelta Washing Machine 12 kg Top Load",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "4.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-03",
+            "number": "IN-01066",
+            "type": "In",
+            "label": "Ostria Washing Machine 7 kg Front Load",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "3.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-03",
+            "number": "IN-01066",
+            "type": "In",
+            "label": "Mirelta Washing Machine 10 kg Front Load",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "1.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-03",
+            "number": "IN-01066",
+            "type": "In",
+            "label": "Breezon Washing Machine 8 kg Front Load",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "4.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-03",
+            "number": "IN-01066",
+            "type": "In",
+            "label": "Breezon Washing Machine 7 kg Front Load",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "8.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-03",
+            "number": "IN-01065",
+            "type": "In",
+            "label": "Mirelta LED TV 65 inch",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "2.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-03",
+            "number": "IN-01065",
+            "type": "In",
+            "label": "Arctiva LED TV 65 inch Smart",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "2.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-03",
+            "number": "IN-01065",
+            "type": "In",
+            "label": "Mirelta LED TV 50 inch",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "4.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-03",
+            "number": "IN-01065",
+            "type": "In",
+            "label": "Mirelta LED TV 32 inch",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "2.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-03",
+            "number": "IN-01065",
+            "type": "In",
+            "label": "Arctiva Soundbar 2.1 ch",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "4.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-03",
+            "number": "IN-01065",
+            "type": "In",
+            "label": "Breezon LED TV 55 inch",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "23.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-02",
+            "number": "IN-01058",
+            "type": "In",
+            "label": "Ostria Washing Machine 8 kg Front Load",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "3.00",
+            "quantity_out": "0.00"
+          }
+        ],
+        "total_rows": 124
+      },
+      "source": {
+        "tool_call_seq": 1
+      }
+    },
+    "clarification": null,
+    "candidates": [],
+    "reason_code": null,
+    "document_count": 16,
+    "provenance": {
+      "tools": [
+        {
+          "name": "product_movements",
+          "params": {
+            "warehouse_id": {
+              "id": "db6bee55-57b5-49dc-9688-6f0e5d428987",
+              "code": "WH-0001",
+              "name": "Riyadh Main"
+            },
+            "product_id": null,
+            "transaction_type": "IN",
+            "start_date": "2026-07-01",
+            "end_date": "2026-07-31"
+          }
+        }
+      ],
+      "data_source": "Posted stock movements",
+      "currency": "SAR",
+      "timezone": "Asia/Riyadh",
+      "period": {
+        "start_date": "2026-07-01",
+        "end_date": "2026-07-31"
+      },
+      "scope": {
+        "company": "شركة الميزان للتجارة — Al-Mizan Trading Co. (Synthetic)",
+        "branch": "Riyadh HQ"
+      },
+      "data_as_of": "2026-11-15T20:59:59Z"
+    },
+    "timings_ms": {
+      "total": 3805,
+      "llm": 3780,
+      "tools": 18
+    }
+  },
+  "trace": {
+    "id": "15e4ccf9-42d0-4c9c-94cd-08e50d0c07b8",
+    "calls": [
+      {
+        "seq": 1,
+        "tool_name": "product_movements",
+        "params_proposed": {
+          "period": {
+            "end_date": "2026-07-31",
+            "start_date": "2026-07-01"
+          },
+          "product_id": null,
+          "warehouse_id": {
+            "name": "Riyadh Main"
+          },
+          "transaction_type": "IN"
+        },
+        "params_resolved": {
+          "end_date": "2026-07-31",
+          "product_id": null,
+          "start_date": "2026-07-01",
+          "warehouse_id": {
+            "id": "db6bee55-57b5-49dc-9688-6f0e5d428987",
+            "code": "WH-0001",
+            "name": "Riyadh Main"
+          },
+          "transaction_type": "IN"
+        },
+        "status": "ok",
+        "facts": {
+          "note": null,
+          "rows": [
+            {
+              "date": "2026-07-31",
+              "type": "IN",
+              "label": "Mirelta Microwave 25 L",
+              "number": "IN-01102",
+              "warehouse": "Riyadh Main",
+              "quantity_in": "11.00",
+              "quantity_out": "0.00"
+            },
+            {
+              "date": "2026-07-31",
+              "type": "IN",
+              "label": "Kalvor Gas Cooker 4 Burner",
+              "number": "IN-01102",
+              "warehouse": "Riyadh Main",
+              "quantity_in": "4.00",
+              "quantity_out": "0.00"
+            },
+            {
+              "date": "2026-07-31",
+              "type": "IN",
+              "label": "Mirelta Chest Freezer 200 L",
+              "number": "IN-01102",
+              "warehouse": "Riyadh Main",
+              "quantity_in": "2.00",
+              "quantity_out": "0.00"
+            },
+            {
+              "date": "2026-07-31",
+              "type": "IN",
+              "label": "Arctiva Gas Cooker 5 Burner",
+              "number": "IN-01102",
+              "warehouse": "Riyadh Main",
+              "quantity_in": "5.00",
+              "quantity_out": "0.00"
+            },
+            {
+              "date": "2026-07-31",
+              "type": "IN",
+              "label": "Kalvor Refrigerator 22 cu.ft",
+              "number": "IN-01102",
+              "warehouse": "Riyadh Main",
+              "quantity_in": "2.00",
+              "quantity_out": "0.00"
+            },
+            {
+              "date": "2026-07-31",
+              "type": "IN",
+              "label": "Ostria Chest Freezer 300 L",
+              "number": "IN-01102",
+              "warehouse": "Riyadh Main",
+              "quantity_in": "4.00",
+              "quantity_out": "0.00"
+            },
+            {
+              "date": "2026-07-31",
+              "type": "IN",
+              "label": "Arctiva Refrigerator 22 cu.ft",
+              "number": "IN-01102",
+              "warehouse": "Riyadh Main",
+              "quantity_in": "7.00",
+              "quantity_out": "0.00"
+            },
+            {
+              "date": "2026-07-31",
+              "type": "IN",
+              "label": "Arctiva Refrigerator 14 cu.ft",
+              "number": "IN-01102",
+              "warehouse": "Riyadh Main",
+              "quantity_in": "3.00",
+              "quantity_out": "0.00"
+            },
+            {
+              "date": "2026-07-31",
+              "type": "IN",
+              "label": "Breezon Refrigerator 14 cu.ft",
+              "number": "IN-01102",
+              "warehouse": "Riyadh Main",
+              "quantity_in": "2.00",
+              "quantity_out": "0.00"
+            },
+            {
+              "date": "2026-07-31",
+              "type": "IN",
+              "label": "Mirelta Water Dispenser Hot & Cold",
+              "number": "IN-01102",
+              "warehouse": "Riyadh Main",
+              "quantity_in": "5.00",
+              "quantity_out": "0.00"
+            },
+            {
+              "date": "2026-07-31",
+              "type": "IN",
+              "label": "Ostria Microwave 25 L",
+              "number": "IN-01102",
+              "warehouse": "Riyadh Main",
+              "quantity_in": "6.00",
+              "quantity_out": "0.00"
+            },
+            {
+              "date": "2026-07-31",
+              "type": "IN",
+              "label": "Ostria Washing Machine 7 kg Front Load",
+              "number": "IN-01101",
+              "warehouse": "Riyadh Main",
+              "quantity_in": "1.00",
+              "quantity_out": "0.00"
+            },
+            {
+              "date": "2026-07-31",
+              "type": "IN",
+              "label": "Ostria Dryer 8 kg",
+              "number": "IN-01101",
+              "warehouse": "Riyadh Main",
+              "quantity_in": "13.00",
+              "quantity_out": "0.00"
+            },
+            {
+              "date": "2026-07-31",
+              "type": "IN",
+              "label": "Arctiva Washing Machine 9 kg Top Load",
+              "number": "IN-01101",
+              "warehouse": "Riyadh Main",
+              "quantity_in": "9.00",
+              "quantity_out": "0.00"
+            },
+            {
+              "date": "2026-07-31",
+              "type": "IN",
+              "label": "Arctiva Dryer 9 kg",
+              "number": "IN-01101",
+              "warehouse": "Riyadh Main",
+              "quantity_in": "2.00",
+              "quantity_out": "0.00"
+            },
+            {
+              "date": "2026-07-31",
+              "type": "IN",
+              "label": "Mirelta Washing Machine 12 kg Top Load",
+              "number": "IN-01101",
+              "warehouse": "Riyadh Main",
+              "quantity_in": "10.00",
+              "quantity_out": "0.00"
+            },
+            {
+              "date": "2026-07-31",
+              "type": "IN",
+              "label": "Breezon Washing Machine 10 kg Front Load",
+              "number": "IN-01101",
+              "warehouse": "Riyadh Main",
+              "quantity_in": "9.00",
+              "quantity_out": "0.00"
+            },
+            {
+              "date": "2026-07-31",
+              "type": "IN",
+              "label": "Ostria Washing Machine 10 kg Front Load",
+              "number": "IN-01101",
+              "warehouse": "Riyadh Main",
+              "quantity_in": "1.00",
+              "quantity_out": "0.00"
+            },
+            {
+              "date": "2026-07-31",
+              "type": "IN",
+              "label": "Mirelta Washing Machine 10 kg Front Load",
+              "number": "IN-01101",
+              "warehouse": "Riyadh Main",
+              "quantity_in": "2.00",
+              "quantity_out": "0.00"
+            },
+            {
+              "date": "2026-07-31",
+              "type": "IN",
+              "label": "Breezon Washing Machine 8 kg Front Load",
+              "number": "IN-01101",
+              "warehouse": "Riyadh Main",
+              "quantity_in": "4.00",
+              "quantity_out": "0.00"
+            },
+            {
+              "date": "2026-07-31",
+              "type": "IN",
+              "label": "Breezon LED TV 43 inch Smart",
+              "number": "IN-01100",
+              "warehouse": "Riyadh Main",
+              "quantity_in": "3.00",
+              "quantity_out": "0.00"
+            },
+            {
+              "date": "2026-07-31",
+              "type": "IN",
+              "label": "Breezon LED TV 55 inch",
+              "number": "IN-01100",
+              "warehouse": "Riyadh Main",
+              "quantity_in": "17.00",
+              "quantity_out": "0.00"
+            },
+            {
+              "date": "2026-07-31",
+              "type": "IN",
+              "label": "Arctiva Soundbar 2.1 ch",
+              "number": "IN-01100",
+              "warehouse": "Riyadh Main",
+              "quantity_in": "4.00",
+              "quantity_out": "0.00"
+            },
+            {
+              "date": "2026-07-31",
+              "type": "IN",
+              "label": "Mirelta LED TV 65 inch",
+              "number": "IN-01100",
+              "warehouse": "Riyadh Main",
+              "quantity_in": "2.00",
+              "quantity_out": "0.00"
+            },
+            {
+              "date": "2026-07-31",
+              "type": "IN",
+              "label": "Arctiva LED TV 32 inch",
+              "number": "IN-01100",
+              "warehouse": "Riyadh Main",
+              "quantity_in": "1.00",
+              "quantity_out": "0.00"
+            },
+            {
+              "date": "2026-07-31",
+              "type": "IN",
+              "label": "Arctiva Soundbar 5.1 ch",
+              "number": "IN-01100",
+              "warehouse": "Riyadh Main",
+              "quantity_in": "2.00",
+              "quantity_out": "0.00"
+            },
+            {
+              "date": "2026-07-31",
+              "type": "IN",
+              "label": "Breezon Soundbar 2.1 ch",
+              "number": "IN-01100",
+              "warehouse": "Riyadh Main",
+              "quantity_in": "16.00",
+              "quantity_out": "0.00"
+            },
+            {
+              "date": "2026-07-30",
+              "type": "IN",
+              "label": "Mirelta Washing Machine 8 kg Front Load",
+              "number": "IN-01093",
+              "warehouse": "Riyadh Main",
+              "quantity_in": "8.00",
+              "quantity_out": "0.00"
+            },
+            {
+              "date": "2026-07-30",
+              "type": "IN",
+              "label": "Arctiva Washing Machine 12 kg Top Load",
+              "number": "IN-01093",
+              "warehouse": "Riyadh Main",
+              "quantity_in": "8.00",
+              "quantity_out": "0.00"
+            },
+            {
+              "date": "2026-07-30",
+              "type": "IN",
+              "label": "Ostria Washing Machine 8 kg Front Load",
+              "number": "IN-01093",
+              "warehouse": "Riyadh Main",
+              "quantity_in": "3.00",
+              "quantity_out": "0.00"
+            },
+            {
+              "date": "2026-07-30",
+              "type": "IN",
+              "label": "Ostria Dryer 9 kg",
+              "number": "IN-01093",
+              "warehouse": "Riyadh Main",
+              "quantity_in": "5.00",
+              "quantity_out": "0.00"
+            },
+            {
+              "date": "2026-07-19",
+              "type": "IN",
+              "label": "Kalvor Air Fryer 4 L",
+              "number": "IN-01090",
+              "warehouse": "Riyadh Main",
+              "quantity_in": "10.00",
+              "quantity_out": "0.00"
+            },
+            {
+              "date": "2026-07-19",
+              "type": "IN",
+              "label": "Ostria Steam Iron 2200 W",
+              "number": "IN-01090",
+              "warehouse": "Riyadh Main",
+              "quantity_in": "19.00",
+              "quantity_out": "0.00"
+            },
+            {
+              "date": "2026-07-19",
+              "type": "IN",
+              "label": "Breezon Blender 600 W",
+              "number": "IN-01090",
+              "warehouse": "Riyadh Main",
+              "quantity_in": "4.00",
+              "quantity_out": "0.00"
+            },
+            {
+              "date": "2026-07-19",
+              "type": "IN",
+              "label": "Arctiva Kettle 1.7 L",
+              "number": "IN-01090",
+              "warehouse": "Riyadh Main",
+              "quantity_in": "16.00",
+              "quantity_out": "0.00"
+            },
+            {
+              "date": "2026-07-19",
+              "type": "IN",
+              "label": "Mirelta Kettle 1.7 L",
+              "number": "IN-01090",
+              "warehouse": "Riyadh Main",
+              "quantity_in": "8.00",
+              "quantity_out": "0.00"
+            },
+            {
+              "date": "2026-07-19",
+              "type": "IN",
+              "label": "Kettle K-200",
+              "number": "IN-01090",
+              "warehouse": "Riyadh Main",
+              "quantity_in": "5.00",
+              "quantity_out": "0.00"
+            },
+            {
+              "date": "2026-07-19",
+              "type": "IN",
+              "label": "Mirelta Kettle 1.0 L",
+              "number": "IN-01090",
+              "warehouse": "Riyadh Main",
+              "quantity_in": "8.00",
+              "quantity_out": "0.00"
+            },
+            {
+              "date": "2026-07-19",
+              "type": "IN",
+              "label": "Mirelta Blender 1000 W",
+              "number": "IN-01090",
+              "warehouse": "Riyadh Main",
+              "quantity_in": "26.00",
+              "quantity_out": "0.00"
+            },
+            {
+              "date": "2026-07-19",
+              "type": "IN",
+              "label": "Mirelta Air Fryer 4 L",
+              "number": "IN-01090",
+              "warehouse": "Riyadh Main",
+              "quantity_in": "2.00",
+              "quantity_out": "0.00"
+            },
+            {
+              "date": "2026-07-19",
+              "type": "IN",
+              "label": "Mirelta Vacuum Cleaner 1600 W",
+              "number": "IN-01090",
+              "warehouse": "Riyadh Main",
+              "quantity_in": "4.00",
+              "quantity_out": "0.00"
+            },
+            {
+              "date": "2026-07-19",
+              "type": "IN",
+              "label": "Mirelta Vacuum Cleaner 2000 W",
+              "number": "IN-01090",
+              "warehouse": "Riyadh Main",
+              "quantity_in": "7.00",
+              "quantity_out": "0.00"
+            },
+            {
+              "date": "2026-07-19",
+              "type": "IN",
+              "label": "Ostria Steam Iron 2600 W",
+              "number": "IN-01090",
+              "warehouse": "Riyadh Main",
+              "quantity_in": "15.00",
+              "quantity_out": "0.00"
+            },
+            {
+              "date": "2026-07-19",
+              "type": "IN",
+              "label": "Breezon Blender 1000 W",
+              "number": "IN-01090",
+              "warehouse": "Riyadh Main",
+              "quantity_in": "10.00",
+              "quantity_out": "0.00"
+            },
+            {
+              "date": "2026-07-19",
+              "type": "IN",
+              "label": "Arctiva Steam Iron 2200 W",
+              "number": "IN-01090",
+              "warehouse": "Riyadh Main",
+              "quantity_in": "4.00",
+              "quantity_out": "0.00"
+            },
+            {
+              "date": "2026-07-19",
+              "type": "IN",
+              "label": "Mirelta Table Fan 12 inch",
+              "number": "IN-01090",
+              "warehouse": "Riyadh Main",
+              "quantity_in": "10.00",
+              "quantity_out": "0.00"
+            },
+            {
+              "date": "2026-07-19",
+              "type": "IN",
+              "label": "Mirelta Steam Iron 2600 W",
+              "number": "IN-01090",
+              "warehouse": "Riyadh Main",
+              "quantity_in": "28.00",
+              "quantity_out": "0.00"
+            },
+            {
+              "date": "2026-07-19",
+              "type": "IN",
+              "label": "Breezon Steam Iron 2200 W",
+              "number": "IN-01090",
+              "warehouse": "Riyadh Main",
+              "quantity_in": "10.00",
+              "quantity_out": "0.00"
+            },
+            {
+              "date": "2026-07-19",
+              "type": "IN",
+              "label": "Kalvor Window AC 18000 BTU",
+              "number": "IN-01089",
+              "warehouse": "Riyadh Main",
+              "quantity_in": "7.00",
+              "quantity_out": "0.00"
+            },
+            {
+              "date": "2026-07-19",
+              "type": "IN",
+              "label": "Kalvor Split AC 12000 BTU Inverter",
+              "number": "IN-01089",
+              "warehouse": "Riyadh Main",
+              "quantity_in": "4.00",
+              "quantity_out": "0.00"
+            },
+            {
+              "date": "2026-07-19",
+              "type": "IN",
+              "label": "Split AC 24000 BTU",
+              "number": "IN-01089",
+              "warehouse": "Riyadh Main",
+              "quantity_in": "1.00",
+              "quantity_out": "0.00"
+            },
+            {
+              "date": "2026-07-19",
+              "type": "IN",
+              "label": "Mirelta Split AC 24000 BTU",
+              "number": "IN-01089",
+              "warehouse": "Riyadh Main",
+              "quantity_in": "8.00",
+              "quantity_out": "0.00"
+            },
+            {
+              "date": "2026-07-19",
+              "type": "IN",
+              "label": "Kalvor Split AC 24000 BTU",
+              "number": "IN-01089",
+              "warehouse": "Riyadh Main",
+              "quantity_in": "2.00",
+              "quantity_out": "0.00"
+            },
+            {
+              "date": "2026-07-19",
+              "type": "IN",
+              "label": "Mirelta Split AC 18000 BTU Inverter",
+              "number": "IN-01089",
+              "warehouse": "Riyadh Main",
+              "quantity_in": "7.00",
+              "quantity_out": "0.00"
+            },
+            {
+              "date": "2026-07-18",
+              "type": "IN",
+              "label": "Breezon Split AC 12000 BTU",
+              "number": "IN-01084",
+              "warehouse": "Riyadh Main",
+              "quantity_in": "2.00",
+              "quantity_out": "0.00"
+            },
+            {
+              "date": "2026-07-16",
+              "type": "IN",
+              "label": "Kalvor Split AC 24000 BTU Inverter",
+              "number": "IN-01083",
+              "warehouse": "Riyadh Main",
+              "quantity_in": "2.00",
+              "quantity_out": "0.00"
+            },
+            {
+              "date": "2026-07-16",
+              "type": "IN",
+              "label": "Kalvor Split AC 12000 BTU",
+              "number": "IN-01083",
+              "warehouse": "Riyadh Main",
+              "quantity_in": "7.00",
+              "quantity_out": "0.00"
+            },
+            {
+              "date": "2026-07-16",
+              "type": "IN",
+              "label": "Kalvor Portable AC 12000 BTU",
+              "number": "IN-01083",
+              "warehouse": "Riyadh Main",
+              "quantity_in": "7.00",
+              "quantity_out": "0.00"
+            },
+            {
+              "date": "2026-07-16",
+              "type": "IN",
+              "label": "Breezon Portable AC 12000 BTU",
+              "number": "IN-01083",
+              "warehouse": "Riyadh Main",
+              "quantity_in": "3.00",
+              "quantity_out": "0.00"
+            },
+            {
+              "date": "2026-07-16",
+              "type": "IN",
+              "label": "Kalvor Split AC 18000 BTU",
+              "number": "IN-01083",
+              "warehouse": "Riyadh Main",
+              "quantity_in": "11.00",
+              "quantity_out": "0.00"
+            },
+            {
+              "date": "2026-07-16",
+              "type": "IN",
+              "label": "Mirelta Portable AC 12000 BTU",
+              "number": "IN-01083",
+              "warehouse": "Riyadh Main",
+              "quantity_in": "2.00",
+              "quantity_out": "0.00"
+            },
+            {
+              "date": "2026-07-16",
+              "type": "IN",
+              "label": "Arctiva Window AC 24000 BTU",
+              "number": "IN-01083",
+              "warehouse": "Riyadh Main",
+              "quantity_in": "11.00",
+              "quantity_out": "0.00"
+            },
+            {
+              "date": "2026-07-16",
+              "type": "IN",
+              "label": "Split AC 18000 BTU Inverter",
+              "number": "IN-01083",
+              "warehouse": "Riyadh Main",
+              "quantity_in": "2.00",
+              "quantity_out": "0.00"
+            },
+            {
+              "date": "2026-07-15",
+              "type": "IN",
+              "label": "Kalvor Microwave 25 L",
+              "number": "IN-01080",
+              "warehouse": "Riyadh Main",
+              "quantity_in": "11.00",
+              "quantity_out": "0.00"
+            },
+            {
+              "date": "2026-07-15",
+              "type": "IN",
+              "label": "Mirelta Refrigerator 18 cu.ft",
+              "number": "IN-01080",
+              "warehouse": "Riyadh Main",
+              "quantity_in": "1.00",
+              "quantity_out": "0.00"
+            },
+            {
+              "date": "2026-07-15",
+              "type": "IN",
+              "label": "Breezon Refrigerator 22 cu.ft",
+              "number": "IN-01080",
+              "warehouse": "Riyadh Main",
+              "quantity_in": "4.00",
+              "quantity_out": "0.00"
+            },
+            {
+              "date": "2026-07-15",
+              "type": "IN",
+              "label": "Arctiva Chest Freezer 200 L",
+              "number": "IN-01080",
+              "warehouse": "Riyadh Main",
+              "quantity_in": "1.00",
+              "quantity_out": "0.00"
+            },
+            {
+              "date": "2026-07-15",
+              "type": "IN",
+              "label": "Arctiva Refrigerator 18 cu.ft",
+              "number": "IN-01080",
+              "warehouse": "Riyadh Main",
+              "quantity_in": "2.00",
+              "quantity_out": "0.00"
+            },
+            {
+              "date": "2026-07-15",
+              "type": "IN",
+              "label": "Mirelta Chest Freezer 300 L",
+              "number": "IN-01080",
+              "warehouse": "Riyadh Main",
+              "quantity_in": "2.00",
+              "quantity_out": "0.00"
+            },
+            {
+              "date": "2026-07-15",
+              "type": "IN",
+              "label": "Arctiva Gas Cooker 4 Burner",
+              "number": "IN-01080",
+              "warehouse": "Riyadh Main",
+              "quantity_in": "6.00",
+              "quantity_out": "0.00"
+            },
+            {
+              "date": "2026-07-15",
+              "type": "IN",
+              "label": "Kalvor Refrigerator 14 cu.ft",
+              "number": "IN-01080",
+              "warehouse": "Riyadh Main",
+              "quantity_in": "10.00",
+              "quantity_out": "0.00"
+            },
+            {
+              "date": "2026-07-15",
+              "type": "IN",
+              "label": "Arctiva Chest Freezer 300 L",
+              "number": "IN-01080",
+              "warehouse": "Riyadh Main",
+              "quantity_in": "2.00",
+              "quantity_out": "0.00"
+            },
+            {
+              "date": "2026-07-15",
+              "type": "IN",
+              "label": "Ostria Chest Freezer 200 L",
+              "number": "IN-01080",
+              "warehouse": "Riyadh Main",
+              "quantity_in": "9.00",
+              "quantity_out": "0.00"
+            },
+            {
+              "date": "2026-07-15",
+              "type": "IN",
+              "label": "Arctiva Water Dispenser Hot & Cold",
+              "number": "IN-01080",
+              "warehouse": "Riyadh Main",
+              "quantity_in": "13.00",
+              "quantity_out": "0.00"
+            },
+            {
+              "date": "2026-07-15",
+              "type": "IN",
+              "label": "Ostria Water Dispenser Hot & Cold",
+              "number": "IN-01080",
+              "warehouse": "Riyadh Main",
+              "quantity_in": "5.00",
+              "quantity_out": "0.00"
+            },
+            {
+              "date": "2026-07-12",
+              "type": "IN",
+              "label": "Arctiva Soundbar 5.1 ch",
+              "number": "IN-01076",
+              "warehouse": "Riyadh Main",
+              "quantity_in": "3.00",
+              "quantity_out": "0.00"
+            },
+            {
+              "date": "2026-07-11",
+              "type": "IN",
+              "label": "Ostria Stand Fan 16 inch",
+              "number": "IN-01075",
+              "warehouse": "Riyadh Main",
+              "quantity_in": "27.00",
+              "quantity_out": "0.00"
+            },
+            {
+              "date": "2026-07-11",
+              "type": "IN",
+              "label": "Breezon Air Fryer 4 L",
+              "number": "IN-01075",
+              "warehouse": "Riyadh Main",
+              "quantity_in": "3.00",
+              "quantity_out": "0.00"
+            },
+            {
+              "date": "2026-07-11",
+              "type": "IN",
+              "label": "Kalvor Stand Fan 16 inch",
+              "number": "IN-01075",
+              "warehouse": "Riyadh Main",
+              "quantity_in": "17.00",
+              "quantity_out": "0.00"
+            },
+            {
+              "date": "2026-07-11",
+              "type": "IN",
+              "label": "Kalvor Air Fryer 6 L",
+              "number": "IN-01075",
+              "warehouse": "Riyadh Main",
+              "quantity_in": "12.00",
+              "quantity_out": "0.00"
+            },
+            {
+              "date": "2026-07-11",
+              "type": "IN",
+              "label": "Kalvor Table Fan 12 inch",
+              "number": "IN-01075",
+              "warehouse": "Riyadh Main",
+              "quantity_in": "28.00",
+              "quantity_out": "0.00"
+            },
+            {
+              "date": "2026-07-11",
+              "type": "IN",
+              "label": "Ostria Blender 1000 W",
+              "number": "IN-01075",
+              "warehouse": "Riyadh Main",
+              "quantity_in": "4.00",
+              "quantity_out": "0.00"
+            },
+            {
+              "date": "2026-07-11",
+              "type": "IN",
+              "label": "Mirelta Air Fryer 6 L",
+              "number": "IN-01075",
+              "warehouse": "Riyadh Main",
+              "quantity_in": "3.00",
+              "quantity_out": "0.00"
+            },
+            {
+              "date": "2026-07-11",
+              "type": "IN",
+              "label": "Kettle K-2000",
+              "number": "IN-01075",
+              "warehouse": "Riyadh Main",
+              "quantity_in": "10.00",
+              "quantity_out": "0.00"
+            },
+            {
+              "date": "2026-07-11",
+              "type": "IN",
+              "label": "Arctiva Vacuum Cleaner 2000 W",
+              "number": "IN-01075",
+              "warehouse": "Riyadh Main",
+              "quantity_in": "10.00",
+              "quantity_out": "0.00"
+            },
+            {
+              "date": "2026-07-11",
+              "type": "IN",
+              "label": "Breezon Table Fan 12 inch",
+              "number": "IN-01075",
+              "warehouse": "Riyadh Main",
+              "quantity_in": "5.00",
+              "quantity_out": "0.00"
+            },
+            {
+              "date": "2026-07-11",
+              "type": "IN",
+              "label": "Arctiva Kettle 1.0 L",
+              "number": "IN-01075",
+              "warehouse": "Riyadh Main",
+              "quantity_in": "42.00",
+              "quantity_out": "0.00"
+            },
+            {
+              "date": "2026-07-11",
+              "type": "IN",
+              "label": "Breezon Stand Fan 16 inch",
+              "number": "IN-01075",
+              "warehouse": "Riyadh Main",
+              "quantity_in": "14.00",
+              "quantity_out": "0.00"
+            },
+            {
+              "date": "2026-07-11",
+              "type": "IN",
+              "label": "Mirelta Blender 600 W",
+              "number": "IN-01075",
+              "warehouse": "Riyadh Main",
+              "quantity_in": "6.00",
+              "quantity_out": "0.00"
+            },
+            {
+              "date": "2026-07-11",
+              "type": "IN",
+              "label": "Ostria Air Fryer 6 L",
+              "number": "IN-01075",
+              "warehouse": "Riyadh Main",
+              "quantity_in": "3.00",
+              "quantity_out": "0.00"
+            },
+            {
+              "date": "2026-07-04",
+              "type": "IN",
+              "label": "Breezon Soundbar 5.1 ch",
+              "number": "IN-01070",
+              "warehouse": "Riyadh Main",
+              "quantity_in": "2.00",
+              "quantity_out": "0.00"
+            },
+            {
+              "date": "2026-07-04",
+              "type": "IN",
+              "label": "Arctiva Home Theater 5.1",
+              "number": "IN-01070",
+              "warehouse": "Riyadh Main",
+              "quantity_in": "5.00",
+              "quantity_out": "0.00"
+            },
+            {
+              "date": "2026-07-04",
+              "type": "IN",
+              "label": "LED TV 55 inch Smart",
+              "number": "IN-01070",
+              "warehouse": "Riyadh Main",
+              "quantity_in": "3.00",
+              "quantity_out": "0.00"
+            },
+            {
+              "date": "2026-07-04",
+              "type": "IN",
+              "label": "Arctiva LED TV 55 inch Smart",
+              "number": "IN-01070",
+              "warehouse": "Riyadh Main",
+              "quantity_in": "4.00",
+              "quantity_out": "0.00"
+            },
+            {
+              "date": "2026-07-04",
+              "type": "IN",
+              "label": "Breezon Home Theater 5.1",
+              "number": "IN-01070",
+              "warehouse": "Riyadh Main",
+              "quantity_in": "4.00",
+              "quantity_out": "0.00"
+            },
+            {
+              "date": "2026-07-04",
+              "type": "IN",
+              "label": "LED TV 55 inch",
+              "number": "IN-01070",
+              "warehouse": "Riyadh Main",
+              "quantity_in": "3.00",
+              "quantity_out": "0.00"
+            },
+            {
+              "date": "2026-07-04",
+              "type": "IN",
+              "label": "Arctiva LED TV 43 inch",
+              "number": "IN-01070",
+              "warehouse": "Riyadh Main",
+              "quantity_in": "1.00",
+              "quantity_out": "0.00"
+            },
+            {
+              "date": "2026-07-04",
+              "type": "IN",
+              "label": "Arctiva LED TV 43 inch Smart",
+              "number": "IN-01070",
+              "warehouse": "Riyadh Main",
+              "quantity_in": "1.00",
+              "quantity_out": "0.00"
+            },
+            {
+              "date": "2026-07-03",
+              "type": "IN",
+              "label": "Mirelta Microwave 25 L",
+              "number": "IN-01067",
+              "warehouse": "Riyadh Main",
+              "quantity_in": "5.00",
+              "quantity_out": "0.00"
+            },
+            {
+              "date": "2026-07-03",
+              "type": "IN",
+              "label": "Arctiva Gas Cooker 5 Burner",
+              "number": "IN-01067",
+              "warehouse": "Riyadh Main",
+              "quantity_in": "10.00",
+              "quantity_out": "0.00"
+            },
+            {
+              "date": "2026-07-03",
+              "type": "IN",
+              "label": "Breezon Refrigerator 18 cu.ft",
+              "number": "IN-01067",
+              "warehouse": "Riyadh Main",
+              "quantity_in": "2.00",
+              "quantity_out": "0.00"
+            },
+            {
+              "date": "2026-07-03",
+              "type": "IN",
+              "label": "Mirelta Chest Freezer 200 L",
+              "number": "IN-01067",
+              "warehouse": "Riyadh Main",
+              "quantity_in": "1.00",
+              "quantity_out": "0.00"
+            },
+            {
+              "date": "2026-07-03",
+              "type": "IN",
+              "label": "Kalvor Refrigerator 22 cu.ft",
+              "number": "IN-01067",
+              "warehouse": "Riyadh Main",
+              "quantity_in": "3.00",
+              "quantity_out": "0.00"
+            },
+            {
+              "date": "2026-07-03",
+              "type": "IN",
+              "label": "Arctiva Refrigerator 22 cu.ft",
+              "number": "IN-01067",
+              "warehouse": "Riyadh Main",
+              "quantity_in": "4.00",
+              "quantity_out": "0.00"
+            },
+            {
+              "date": "2026-07-03",
+              "type": "IN",
+              "label": "Ostria Gas Cooker 5 Burner",
+              "number": "IN-01067",
+              "warehouse": "Riyadh Main",
+              "quantity_in": "7.00",
+              "quantity_out": "0.00"
+            },
+            {
+              "date": "2026-07-03",
+              "type": "IN",
+              "label": "Ostria Chest Freezer 300 L",
+              "number": "IN-01067",
+              "warehouse": "Riyadh Main",
+              "quantity_in": "8.00",
+              "quantity_out": "0.00"
+            },
+            {
+              "date": "2026-07-03",
+              "type": "IN",
+              "label": "Mirelta Refrigerator 14 cu.ft",
+              "number": "IN-01067",
+              "warehouse": "Riyadh Main",
+              "quantity_in": "3.00",
+              "quantity_out": "0.00"
+            },
+            {
+              "date": "2026-07-03",
+              "type": "IN",
+              "label": "Kalvor Gas Cooker 4 Burner",
+              "number": "IN-01067",
+              "warehouse": "Riyadh Main",
+              "quantity_in": "4.00",
+              "quantity_out": "0.00"
+            },
+            {
+              "date": "2026-07-03",
+              "type": "IN",
+              "label": "Breezon Washing Machine 10 kg Front Load",
+              "number": "IN-01066",
+              "warehouse": "Riyadh Main",
+              "quantity_in": "14.00",
+              "quantity_out": "0.00"
+            },
+            {
+              "date": "2026-07-03",
+              "type": "IN",
+              "label": "Ostria Washing Machine 10 kg Front Load",
+              "number": "IN-01066",
+              "warehouse": "Riyadh Main",
+              "quantity_in": "1.00",
+              "quantity_out": "0.00"
+            },
+            {
+              "date": "2026-07-03",
+              "type": "IN",
+              "label": "Arctiva Dryer 9 kg",
+              "number": "IN-01066",
+              "warehouse": "Riyadh Main",
+              "quantity_in": "4.00",
+              "quantity_out": "0.00"
+            },
+            {
+              "date": "2026-07-03",
+              "type": "IN",
+              "label": "Ostria Dryer 8 kg",
+              "number": "IN-01066",
+              "warehouse": "Riyadh Main",
+              "quantity_in": "11.00",
+              "quantity_out": "0.00"
+            },
+            {
+              "date": "2026-07-03",
+              "type": "IN",
+              "label": "Mirelta Washing Machine 12 kg Top Load",
+              "number": "IN-01066",
+              "warehouse": "Riyadh Main",
+              "quantity_in": "4.00",
+              "quantity_out": "0.00"
+            },
+            {
+              "date": "2026-07-03",
+              "type": "IN",
+              "label": "Ostria Washing Machine 7 kg Front Load",
+              "number": "IN-01066",
+              "warehouse": "Riyadh Main",
+              "quantity_in": "3.00",
+              "quantity_out": "0.00"
+            },
+            {
+              "date": "2026-07-03",
+              "type": "IN",
+              "label": "Mirelta Washing Machine 10 kg Front Load",
+              "number": "IN-01066",
+              "warehouse": "Riyadh Main",
+              "quantity_in": "1.00",
+              "quantity_out": "0.00"
+            },
+            {
+              "date": "2026-07-03",
+              "type": "IN",
+              "label": "Breezon Washing Machine 8 kg Front Load",
+              "number": "IN-01066",
+              "warehouse": "Riyadh Main",
+              "quantity_in": "4.00",
+              "quantity_out": "0.00"
+            },
+            {
+              "date": "2026-07-03",
+              "type": "IN",
+              "label": "Breezon Washing Machine 7 kg Front Load",
+              "number": "IN-01066",
+              "warehouse": "Riyadh Main",
+              "quantity_in": "8.00",
+              "quantity_out": "0.00"
+            },
+            {
+              "date": "2026-07-03",
+              "type": "IN",
+              "label": "Mirelta LED TV 65 inch",
+              "number": "IN-01065",
+              "warehouse": "Riyadh Main",
+              "quantity_in": "2.00",
+              "quantity_out": "0.00"
+            },
+            {
+              "date": "2026-07-03",
+              "type": "IN",
+              "label": "Arctiva LED TV 65 inch Smart",
+              "number": "IN-01065",
+              "warehouse": "Riyadh Main",
+              "quantity_in": "2.00",
+              "quantity_out": "0.00"
+            },
+            {
+              "date": "2026-07-03",
+              "type": "IN",
+              "label": "Mirelta LED TV 50 inch",
+              "number": "IN-01065",
+              "warehouse": "Riyadh Main",
+              "quantity_in": "4.00",
+              "quantity_out": "0.00"
+            },
+            {
+              "date": "2026-07-03",
+              "type": "IN",
+              "label": "Mirelta LED TV 32 inch",
+              "number": "IN-01065",
+              "warehouse": "Riyadh Main",
+              "quantity_in": "2.00",
+              "quantity_out": "0.00"
+            },
+            {
+              "date": "2026-07-03",
+              "type": "IN",
+              "label": "Arctiva Soundbar 2.1 ch",
+              "number": "IN-01065",
+              "warehouse": "Riyadh Main",
+              "quantity_in": "4.00",
+              "quantity_out": "0.00"
+            },
+            {
+              "date": "2026-07-03",
+              "type": "IN",
+              "label": "Breezon LED TV 55 inch",
+              "number": "IN-01065",
+              "warehouse": "Riyadh Main",
+              "quantity_in": "23.00",
+              "quantity_out": "0.00"
+            },
+            {
+              "date": "2026-07-02",
+              "type": "IN",
+              "label": "Ostria Washing Machine 8 kg Front Load",
+              "number": "IN-01058",
+              "warehouse": "Riyadh Main",
+              "quantity_in": "3.00",
+              "quantity_out": "0.00"
+            }
+          ],
+          "tool": "product_movements",
+          "unit": "quantity",
+          "scope": {
+            "branch": "Riyadh HQ",
+            "company": "شركة الميزان للتجارة — Al-Mizan Trading Co. (Synthetic)"
+          },
+          "shape": "table",
+          "period": {
+            "end_date": "2026-07-31",
+            "start_date": "2026-07-01"
+          },
+          "values": {
+            "quantity_in": "846.00",
+            "quantity_out": "0.00"
+          },
+          "currency": "SAR",
+          "previous": null,
+          "timezone": "Asia/Riyadh",
+          "row_count": 124,
+          "truncated": false,
+          "data_as_of": "2026-11-15T20:59:59Z",
+          "document_count": 16
+        },
+        "facts_sha256": "09a119ae6239e16e19f3ac3c45ac6f05c43dfd2fd0ed17360597ea9ed5f37a2e",
+        "row_count": 124,
+        "duration_ms": 18,
+        "error_message": ""
+      }
+    ],
+    "turn_index": 1,
+    "question": "How many units were received into the Riyadh Main warehouse during July 2026?",
+    "language": "en",
+    "outcome": "answered",
+    "intent": "kpi",
+    "derived": {
+      "1": {}
+    },
+    "clarification": null,
+    "viz_spec": {
+      "x": null,
+      "y": null,
+      "kpis": [
+        {
+          "unit": null,
+          "label": "In",
+          "value": "846.00",
+          "format": "quantity"
+        },
+        {
+          "unit": null,
+          "label": "Out",
+          "value": "0.00",
+          "format": "quantity"
+        }
+      ],
+      "mark": "table",
+      "table": {
+        "rows": [
+          {
+            "date": "2026-07-31",
+            "type": "In",
+            "label": "Mirelta Microwave 25 L",
+            "number": "IN-01102",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "11.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-31",
+            "type": "In",
+            "label": "Kalvor Gas Cooker 4 Burner",
+            "number": "IN-01102",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "4.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-31",
+            "type": "In",
+            "label": "Mirelta Chest Freezer 200 L",
+            "number": "IN-01102",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "2.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-31",
+            "type": "In",
+            "label": "Arctiva Gas Cooker 5 Burner",
+            "number": "IN-01102",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "5.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-31",
+            "type": "In",
+            "label": "Kalvor Refrigerator 22 cu.ft",
+            "number": "IN-01102",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "2.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-31",
+            "type": "In",
+            "label": "Ostria Chest Freezer 300 L",
+            "number": "IN-01102",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "4.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-31",
+            "type": "In",
+            "label": "Arctiva Refrigerator 22 cu.ft",
+            "number": "IN-01102",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "7.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-31",
+            "type": "In",
+            "label": "Arctiva Refrigerator 14 cu.ft",
+            "number": "IN-01102",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "3.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-31",
+            "type": "In",
+            "label": "Breezon Refrigerator 14 cu.ft",
+            "number": "IN-01102",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "2.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-31",
+            "type": "In",
+            "label": "Mirelta Water Dispenser Hot & Cold",
+            "number": "IN-01102",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "5.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-31",
+            "type": "In",
+            "label": "Ostria Microwave 25 L",
+            "number": "IN-01102",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "6.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-31",
+            "type": "In",
+            "label": "Ostria Washing Machine 7 kg Front Load",
+            "number": "IN-01101",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "1.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-31",
+            "type": "In",
+            "label": "Ostria Dryer 8 kg",
+            "number": "IN-01101",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "13.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-31",
+            "type": "In",
+            "label": "Arctiva Washing Machine 9 kg Top Load",
+            "number": "IN-01101",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "9.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-31",
+            "type": "In",
+            "label": "Arctiva Dryer 9 kg",
+            "number": "IN-01101",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "2.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-31",
+            "type": "In",
+            "label": "Mirelta Washing Machine 12 kg Top Load",
+            "number": "IN-01101",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "10.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-31",
+            "type": "In",
+            "label": "Breezon Washing Machine 10 kg Front Load",
+            "number": "IN-01101",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "9.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-31",
+            "type": "In",
+            "label": "Ostria Washing Machine 10 kg Front Load",
+            "number": "IN-01101",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "1.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-31",
+            "type": "In",
+            "label": "Mirelta Washing Machine 10 kg Front Load",
+            "number": "IN-01101",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "2.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-31",
+            "type": "In",
+            "label": "Breezon Washing Machine 8 kg Front Load",
+            "number": "IN-01101",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "4.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-31",
+            "type": "In",
+            "label": "Breezon LED TV 43 inch Smart",
+            "number": "IN-01100",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "3.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-31",
+            "type": "In",
+            "label": "Breezon LED TV 55 inch",
+            "number": "IN-01100",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "17.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-31",
+            "type": "In",
+            "label": "Arctiva Soundbar 2.1 ch",
+            "number": "IN-01100",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "4.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-31",
+            "type": "In",
+            "label": "Mirelta LED TV 65 inch",
+            "number": "IN-01100",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "2.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-31",
+            "type": "In",
+            "label": "Arctiva LED TV 32 inch",
+            "number": "IN-01100",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "1.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-31",
+            "type": "In",
+            "label": "Arctiva Soundbar 5.1 ch",
+            "number": "IN-01100",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "2.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-31",
+            "type": "In",
+            "label": "Breezon Soundbar 2.1 ch",
+            "number": "IN-01100",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "16.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-30",
+            "type": "In",
+            "label": "Mirelta Washing Machine 8 kg Front Load",
+            "number": "IN-01093",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "8.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-30",
+            "type": "In",
+            "label": "Arctiva Washing Machine 12 kg Top Load",
+            "number": "IN-01093",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "8.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-30",
+            "type": "In",
+            "label": "Ostria Washing Machine 8 kg Front Load",
+            "number": "IN-01093",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "3.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-30",
+            "type": "In",
+            "label": "Ostria Dryer 9 kg",
+            "number": "IN-01093",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "5.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-19",
+            "type": "In",
+            "label": "Kalvor Air Fryer 4 L",
+            "number": "IN-01090",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "10.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-19",
+            "type": "In",
+            "label": "Ostria Steam Iron 2200 W",
+            "number": "IN-01090",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "19.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-19",
+            "type": "In",
+            "label": "Breezon Blender 600 W",
+            "number": "IN-01090",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "4.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-19",
+            "type": "In",
+            "label": "Arctiva Kettle 1.7 L",
+            "number": "IN-01090",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "16.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-19",
+            "type": "In",
+            "label": "Mirelta Kettle 1.7 L",
+            "number": "IN-01090",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "8.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-19",
+            "type": "In",
+            "label": "Kettle K-200",
+            "number": "IN-01090",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "5.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-19",
+            "type": "In",
+            "label": "Mirelta Kettle 1.0 L",
+            "number": "IN-01090",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "8.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-19",
+            "type": "In",
+            "label": "Mirelta Blender 1000 W",
+            "number": "IN-01090",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "26.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-19",
+            "type": "In",
+            "label": "Mirelta Air Fryer 4 L",
+            "number": "IN-01090",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "2.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-19",
+            "type": "In",
+            "label": "Mirelta Vacuum Cleaner 1600 W",
+            "number": "IN-01090",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "4.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-19",
+            "type": "In",
+            "label": "Mirelta Vacuum Cleaner 2000 W",
+            "number": "IN-01090",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "7.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-19",
+            "type": "In",
+            "label": "Ostria Steam Iron 2600 W",
+            "number": "IN-01090",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "15.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-19",
+            "type": "In",
+            "label": "Breezon Blender 1000 W",
+            "number": "IN-01090",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "10.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-19",
+            "type": "In",
+            "label": "Arctiva Steam Iron 2200 W",
+            "number": "IN-01090",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "4.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-19",
+            "type": "In",
+            "label": "Mirelta Table Fan 12 inch",
+            "number": "IN-01090",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "10.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-19",
+            "type": "In",
+            "label": "Mirelta Steam Iron 2600 W",
+            "number": "IN-01090",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "28.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-19",
+            "type": "In",
+            "label": "Breezon Steam Iron 2200 W",
+            "number": "IN-01090",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "10.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-19",
+            "type": "In",
+            "label": "Kalvor Window AC 18000 BTU",
+            "number": "IN-01089",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "7.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-19",
+            "type": "In",
+            "label": "Kalvor Split AC 12000 BTU Inverter",
+            "number": "IN-01089",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "4.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-19",
+            "type": "In",
+            "label": "Split AC 24000 BTU",
+            "number": "IN-01089",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "1.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-19",
+            "type": "In",
+            "label": "Mirelta Split AC 24000 BTU",
+            "number": "IN-01089",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "8.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-19",
+            "type": "In",
+            "label": "Kalvor Split AC 24000 BTU",
+            "number": "IN-01089",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "2.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-19",
+            "type": "In",
+            "label": "Mirelta Split AC 18000 BTU Inverter",
+            "number": "IN-01089",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "7.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-18",
+            "type": "In",
+            "label": "Breezon Split AC 12000 BTU",
+            "number": "IN-01084",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "2.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-16",
+            "type": "In",
+            "label": "Kalvor Split AC 24000 BTU Inverter",
+            "number": "IN-01083",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "2.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-16",
+            "type": "In",
+            "label": "Kalvor Split AC 12000 BTU",
+            "number": "IN-01083",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "7.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-16",
+            "type": "In",
+            "label": "Kalvor Portable AC 12000 BTU",
+            "number": "IN-01083",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "7.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-16",
+            "type": "In",
+            "label": "Breezon Portable AC 12000 BTU",
+            "number": "IN-01083",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "3.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-16",
+            "type": "In",
+            "label": "Kalvor Split AC 18000 BTU",
+            "number": "IN-01083",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "11.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-16",
+            "type": "In",
+            "label": "Mirelta Portable AC 12000 BTU",
+            "number": "IN-01083",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "2.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-16",
+            "type": "In",
+            "label": "Arctiva Window AC 24000 BTU",
+            "number": "IN-01083",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "11.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-16",
+            "type": "In",
+            "label": "Split AC 18000 BTU Inverter",
+            "number": "IN-01083",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "2.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-15",
+            "type": "In",
+            "label": "Kalvor Microwave 25 L",
+            "number": "IN-01080",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "11.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-15",
+            "type": "In",
+            "label": "Mirelta Refrigerator 18 cu.ft",
+            "number": "IN-01080",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "1.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-15",
+            "type": "In",
+            "label": "Breezon Refrigerator 22 cu.ft",
+            "number": "IN-01080",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "4.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-15",
+            "type": "In",
+            "label": "Arctiva Chest Freezer 200 L",
+            "number": "IN-01080",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "1.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-15",
+            "type": "In",
+            "label": "Arctiva Refrigerator 18 cu.ft",
+            "number": "IN-01080",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "2.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-15",
+            "type": "In",
+            "label": "Mirelta Chest Freezer 300 L",
+            "number": "IN-01080",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "2.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-15",
+            "type": "In",
+            "label": "Arctiva Gas Cooker 4 Burner",
+            "number": "IN-01080",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "6.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-15",
+            "type": "In",
+            "label": "Kalvor Refrigerator 14 cu.ft",
+            "number": "IN-01080",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "10.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-15",
+            "type": "In",
+            "label": "Arctiva Chest Freezer 300 L",
+            "number": "IN-01080",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "2.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-15",
+            "type": "In",
+            "label": "Ostria Chest Freezer 200 L",
+            "number": "IN-01080",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "9.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-15",
+            "type": "In",
+            "label": "Arctiva Water Dispenser Hot & Cold",
+            "number": "IN-01080",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "13.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-15",
+            "type": "In",
+            "label": "Ostria Water Dispenser Hot & Cold",
+            "number": "IN-01080",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "5.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-12",
+            "type": "In",
+            "label": "Arctiva Soundbar 5.1 ch",
+            "number": "IN-01076",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "3.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-11",
+            "type": "In",
+            "label": "Ostria Stand Fan 16 inch",
+            "number": "IN-01075",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "27.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-11",
+            "type": "In",
+            "label": "Breezon Air Fryer 4 L",
+            "number": "IN-01075",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "3.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-11",
+            "type": "In",
+            "label": "Kalvor Stand Fan 16 inch",
+            "number": "IN-01075",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "17.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-11",
+            "type": "In",
+            "label": "Kalvor Air Fryer 6 L",
+            "number": "IN-01075",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "12.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-11",
+            "type": "In",
+            "label": "Kalvor Table Fan 12 inch",
+            "number": "IN-01075",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "28.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-11",
+            "type": "In",
+            "label": "Ostria Blender 1000 W",
+            "number": "IN-01075",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "4.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-11",
+            "type": "In",
+            "label": "Mirelta Air Fryer 6 L",
+            "number": "IN-01075",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "3.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-11",
+            "type": "In",
+            "label": "Kettle K-2000",
+            "number": "IN-01075",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "10.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-11",
+            "type": "In",
+            "label": "Arctiva Vacuum Cleaner 2000 W",
+            "number": "IN-01075",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "10.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-11",
+            "type": "In",
+            "label": "Breezon Table Fan 12 inch",
+            "number": "IN-01075",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "5.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-11",
+            "type": "In",
+            "label": "Arctiva Kettle 1.0 L",
+            "number": "IN-01075",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "42.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-11",
+            "type": "In",
+            "label": "Breezon Stand Fan 16 inch",
+            "number": "IN-01075",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "14.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-11",
+            "type": "In",
+            "label": "Mirelta Blender 600 W",
+            "number": "IN-01075",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "6.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-11",
+            "type": "In",
+            "label": "Ostria Air Fryer 6 L",
+            "number": "IN-01075",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "3.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-04",
+            "type": "In",
+            "label": "Breezon Soundbar 5.1 ch",
+            "number": "IN-01070",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "2.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-04",
+            "type": "In",
+            "label": "Arctiva Home Theater 5.1",
+            "number": "IN-01070",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "5.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-04",
+            "type": "In",
+            "label": "LED TV 55 inch Smart",
+            "number": "IN-01070",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "3.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-04",
+            "type": "In",
+            "label": "Arctiva LED TV 55 inch Smart",
+            "number": "IN-01070",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "4.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-04",
+            "type": "In",
+            "label": "Breezon Home Theater 5.1",
+            "number": "IN-01070",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "4.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-04",
+            "type": "In",
+            "label": "LED TV 55 inch",
+            "number": "IN-01070",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "3.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-04",
+            "type": "In",
+            "label": "Arctiva LED TV 43 inch",
+            "number": "IN-01070",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "1.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-04",
+            "type": "In",
+            "label": "Arctiva LED TV 43 inch Smart",
+            "number": "IN-01070",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "1.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-03",
+            "type": "In",
+            "label": "Mirelta Microwave 25 L",
+            "number": "IN-01067",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "5.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-03",
+            "type": "In",
+            "label": "Arctiva Gas Cooker 5 Burner",
+            "number": "IN-01067",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "10.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-03",
+            "type": "In",
+            "label": "Breezon Refrigerator 18 cu.ft",
+            "number": "IN-01067",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "2.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-03",
+            "type": "In",
+            "label": "Mirelta Chest Freezer 200 L",
+            "number": "IN-01067",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "1.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-03",
+            "type": "In",
+            "label": "Kalvor Refrigerator 22 cu.ft",
+            "number": "IN-01067",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "3.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-03",
+            "type": "In",
+            "label": "Arctiva Refrigerator 22 cu.ft",
+            "number": "IN-01067",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "4.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-03",
+            "type": "In",
+            "label": "Ostria Gas Cooker 5 Burner",
+            "number": "IN-01067",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "7.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-03",
+            "type": "In",
+            "label": "Ostria Chest Freezer 300 L",
+            "number": "IN-01067",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "8.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-03",
+            "type": "In",
+            "label": "Mirelta Refrigerator 14 cu.ft",
+            "number": "IN-01067",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "3.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-03",
+            "type": "In",
+            "label": "Kalvor Gas Cooker 4 Burner",
+            "number": "IN-01067",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "4.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-03",
+            "type": "In",
+            "label": "Breezon Washing Machine 10 kg Front Load",
+            "number": "IN-01066",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "14.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-03",
+            "type": "In",
+            "label": "Ostria Washing Machine 10 kg Front Load",
+            "number": "IN-01066",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "1.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-03",
+            "type": "In",
+            "label": "Arctiva Dryer 9 kg",
+            "number": "IN-01066",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "4.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-03",
+            "type": "In",
+            "label": "Ostria Dryer 8 kg",
+            "number": "IN-01066",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "11.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-03",
+            "type": "In",
+            "label": "Mirelta Washing Machine 12 kg Top Load",
+            "number": "IN-01066",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "4.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-03",
+            "type": "In",
+            "label": "Ostria Washing Machine 7 kg Front Load",
+            "number": "IN-01066",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "3.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-03",
+            "type": "In",
+            "label": "Mirelta Washing Machine 10 kg Front Load",
+            "number": "IN-01066",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "1.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-03",
+            "type": "In",
+            "label": "Breezon Washing Machine 8 kg Front Load",
+            "number": "IN-01066",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "4.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-03",
+            "type": "In",
+            "label": "Breezon Washing Machine 7 kg Front Load",
+            "number": "IN-01066",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "8.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-03",
+            "type": "In",
+            "label": "Mirelta LED TV 65 inch",
+            "number": "IN-01065",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "2.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-03",
+            "type": "In",
+            "label": "Arctiva LED TV 65 inch Smart",
+            "number": "IN-01065",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "2.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-03",
+            "type": "In",
+            "label": "Mirelta LED TV 50 inch",
+            "number": "IN-01065",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "4.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-03",
+            "type": "In",
+            "label": "Mirelta LED TV 32 inch",
+            "number": "IN-01065",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "2.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-03",
+            "type": "In",
+            "label": "Arctiva Soundbar 2.1 ch",
+            "number": "IN-01065",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "4.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-03",
+            "type": "In",
+            "label": "Breezon LED TV 55 inch",
+            "number": "IN-01065",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "23.00",
+            "quantity_out": "0.00"
+          },
+          {
+            "date": "2026-07-02",
+            "type": "In",
+            "label": "Ostria Washing Machine 8 kg Front Load",
+            "number": "IN-01058",
+            "warehouse": "Riyadh Main",
+            "quantity_in": "3.00",
+            "quantity_out": "0.00"
+          }
+        ],
+        "columns": [
+          {
+            "field": "date",
+            "title": "Date"
+          },
+          {
+            "field": "number",
+            "title": "Document"
+          },
+          {
+            "field": "type",
+            "title": "Type"
+          },
+          {
+            "field": "label",
+            "title": "Product"
+          },
+          {
+            "field": "warehouse",
+            "title": "Warehouse"
+          },
+          {
+            "field": "quantity_in",
+            "title": "In",
+            "format": "quantity"
+          },
+          {
+            "field": "quantity_out",
+            "title": "Out",
+            "format": "quantity"
+          }
+        ],
+        "total_rows": 124
+      },
+      "title": "Stock movements in July 2026",
+      "intent": "table",
+      "source": {
+        "tool_call_seq": 1
+      },
+      "version": "1",
+      "language": "en",
+      "direction": "ltr"
+    },
+    "answer_text": "846 came in and 0 went out in July 2026.",
+    "explanation_source": "template",
+    "grounding_passed": null,
+    "ungrounded_numbers": null,
+    "error_code": "",
+    "llm_outputs": [
+      {
+        "kind": "plan",
+        "text": "{\n  \"action\": \"call_tools\",\n  \"intent\": \"kpi\",\n  \"tool_calls\": [\n    {\n      \"tool\": \"product_movements\",\n      \"params\": {\n        \"period\": {\n          \"start_date\": \"2026-07-01\",\n          \"end_date\": \"2026-07-31\"\n        },\n        \"warehouse_id\": {\"name\": \"Riyadh Main\"},\n        \"product_id\": null,\n        \"transaction_type\": \"IN\"\n      }\n    }\n  ],\n  \"final\": true,\n  \"clarification\": null,\n  \"reason_code\": null\n}"
+      }
+    ],
+    "validation_errors": [],
+    "model_name": "qwen3:8b",
+    "model_digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
+    "llm_endpoint": "local",
+    "prompt_version": "plan-4/explain-1",
+    "agent_version": "34ed9ade4cc574a871ce8f92bef236aa67669503",
+    "timings": {
+      "llm": 3780,
+      "tools": 18,
+      "total": 3805,
+      "ollama": [
+        {
+          "kind": "plan",
+          "eval_count": 137,
+          "eval_duration": 3713704000,
+          "load_duration": 1083636,
+          "prompt_eval_count": 2365,
+          "prompt_eval_duration": 48046000
+        }
+      ]
+    },
+    "created_at": "2026-12-29T13:50:13.750500Z",
+    "conversation": "6d7bef82-003a-4f73-a853-56f069882717",
+    "branch": "13e1bdd3-aac6-403c-b93e-c0b9b05235c5"
+  },
+  "wall_ms": 3819,
+  "llm_ms": 3780,
+  "tool_ms": 18,
+  "waited_for_throttle_s": 0
+}

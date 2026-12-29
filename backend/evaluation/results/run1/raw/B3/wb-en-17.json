@@ -1,0 +1,309 @@
+{
+  "item": "wb-en-17",
+  "column": "B3",
+  "user": "owner@mizan.wethaq.test",
+  "question": "Which branch sold more in October 2026, Riyadh or Dammam, and what did each sell?",
+  "started_at": "2026-12-29T13:51:08+00:00",
+  "http_status": 200,
+  "reply": {
+    "turn_id": "7768469f-481a-4e58-a614-8b9f4b633c93",
+    "conversation_id": "32e1f252-bc09-451a-aa87-95d980201247",
+    "question": "Which branch sold more in October 2026, Riyadh or Dammam, and what did each sell?",
+    "outcome": "answered",
+    "language": "en",
+    "answer": "Dammam sold less than Riyadh in October 2026. Riyadh sold 751885.35 SAR and Dammam sold 345145.65 SAR.",
+    "explanation_source": "llm",
+    "viz": {
+      "version": "1",
+      "intent": "composition",
+      "mark": "bar",
+      "language": "en",
+      "direction": "ltr",
+      "title": "Sales by Branch in October 2026",
+      "x": {
+        "field": "label",
+        "type": "nominal",
+        "title": "Branch"
+      },
+      "y": {
+        "field": "value",
+        "type": "quantitative",
+        "format": "currency",
+        "unit": "SAR",
+        "title": "Sales"
+      },
+      "kpis": [
+        {
+          "label": "Sales",
+          "value": "1607319.25",
+          "format": "currency",
+          "unit": "SAR"
+        }
+      ],
+      "table": {
+        "columns": [
+          {
+            "field": "label",
+            "title": "Branch"
+          },
+          {
+            "field": "value",
+            "title": "Sales",
+            "format": "currency"
+          }
+        ],
+        "rows": [
+          {
+            "label": "Riyadh HQ",
+            "value": "751885.35"
+          },
+          {
+            "label": "Jeddah",
+            "value": "510288.25"
+          },
+          {
+            "label": "Dammam",
+            "value": "345145.65"
+          }
+        ],
+        "total_rows": 3
+      },
+      "source": {
+        "tool_call_seq": 1
+      }
+    },
+    "clarification": null,
+    "candidates": [],
+    "reason_code": null,
+    "document_count": 258,
+    "provenance": {
+      "tools": [
+        {
+          "name": "sales_summary",
+          "params": {
+            "metric": "revenue",
+            "group_by": "branch",
+            "customer_id": null,
+            "product_id": null,
+            "top_n": null,
+            "start_date": "2026-10-01",
+            "end_date": "2026-10-31"
+          }
+        }
+      ],
+      "data_source": "Posted sales invoices",
+      "currency": "SAR",
+      "timezone": "Asia/Riyadh",
+      "period": {
+        "start_date": "2026-10-01",
+        "end_date": "2026-10-31"
+      },
+      "scope": {
+        "company": "شركة الميزان للتجارة — Al-Mizan Trading Co. (Synthetic)",
+        "branch": null
+      },
+      "data_as_of": "2026-11-15T20:59:59Z"
+    },
+    "timings_ms": {
+      "total": 5470,
+      "llm": 5450,
+      "tools": 16
+    }
+  },
+  "trace": {
+    "id": "7768469f-481a-4e58-a614-8b9f4b633c93",
+    "calls": [
+      {
+        "seq": 1,
+        "tool_name": "sales_summary",
+        "params_proposed": {
+          "top_n": null,
+          "metric": "revenue",
+          "period": {
+            "end_date": "2026-10-31",
+            "start_date": "2026-10-01"
+          },
+          "group_by": "branch",
+          "product_id": null,
+          "customer_id": null
+        },
+        "params_resolved": {
+          "top_n": null,
+          "metric": "revenue",
+          "end_date": "2026-10-31",
+          "group_by": "branch",
+          "product_id": null,
+          "start_date": "2026-10-01",
+          "customer_id": null
+        },
+        "status": "ok",
+        "facts": {
+          "note": null,
+          "rows": [
+            {
+              "key": "BR-001",
+              "label": "Riyadh HQ",
+              "value": "751885.35"
+            },
+            {
+              "key": "BR-002",
+              "label": "Jeddah",
+              "value": "510288.25"
+            },
+            {
+              "key": "BR-003",
+              "label": "Dammam",
+              "value": "345145.65"
+            }
+          ],
+          "tool": "sales_summary",
+          "unit": "currency",
+          "scope": {
+            "branch": null,
+            "company": "شركة الميزان للتجارة — Al-Mizan Trading Co. (Synthetic)"
+          },
+          "shape": "parts",
+          "period": {
+            "end_date": "2026-10-31",
+            "start_date": "2026-10-01"
+          },
+          "values": {
+            "total": "1607319.25"
+          },
+          "currency": "SAR",
+          "previous": null,
+          "timezone": "Asia/Riyadh",
+          "row_count": 3,
+          "truncated": false,
+          "data_as_of": "2026-11-15T20:59:59Z",
+          "document_count": 258
+        },
+        "facts_sha256": "cba1e7bfb4a85d0d9d24d193c016959ebe9b4174bdbafbc03aa74892ef9b184a",
+        "row_count": 3,
+        "duration_ms": 16,
+        "error_message": ""
+      }
+    ],
+    "turn_index": 1,
+    "question": "Which branch sold more in October 2026, Riyadh or Dammam, and what did each sell?",
+    "language": "en",
+    "outcome": "answered",
+    "intent": "comparison",
+    "derived": {
+      "1": {
+        "share_of_first_pct": "46.8"
+      }
+    },
+    "clarification": null,
+    "viz_spec": {
+      "x": {
+        "type": "nominal",
+        "field": "label",
+        "title": "Branch"
+      },
+      "y": {
+        "type": "quantitative",
+        "unit": "SAR",
+        "field": "value",
+        "title": "Sales",
+        "format": "currency"
+      },
+      "kpis": [
+        {
+          "unit": "SAR",
+          "label": "Sales",
+          "value": "1607319.25",
+          "format": "currency"
+        }
+      ],
+      "mark": "bar",
+      "table": {
+        "rows": [
+          {
+            "label": "Riyadh HQ",
+            "value": "751885.35"
+          },
+          {
+            "label": "Jeddah",
+            "value": "510288.25"
+          },
+          {
+            "label": "Dammam",
+            "value": "345145.65"
+          }
+        ],
+        "columns": [
+          {
+            "field": "label",
+            "title": "Branch"
+          },
+          {
+            "field": "value",
+            "title": "Sales",
+            "format": "currency"
+          }
+        ],
+        "total_rows": 3
+      },
+      "title": "Sales by Branch in October 2026",
+      "intent": "composition",
+      "source": {
+        "tool_call_seq": 1
+      },
+      "version": "1",
+      "language": "en",
+      "direction": "ltr"
+    },
+    "answer_text": "Dammam sold less than Riyadh in October 2026. Riyadh sold 751885.35 SAR and Dammam sold 345145.65 SAR.",
+    "explanation_source": "llm",
+    "grounding_passed": true,
+    "ungrounded_numbers": null,
+    "error_code": "",
+    "llm_outputs": [
+      {
+        "kind": "plan",
+        "text": "{\n  \"action\": \"call_tools\",\n  \"intent\": \"comparison\",\n  \"tool_calls\": [\n    {\n      \"tool\": \"sales_summary\",\n      \"params\": {\n        \"period\": {\n          \"start_date\": \"2026-10-01\",\n          \"end_date\": \"2026-10-31\"\n        },\n        \"metric\": \"revenue\",\n        \"group_by\": \"branch\",\n        \"customer_id\": null,\n        \"product_id\": null,\n        \"top_n\": null\n      }\n    }\n  ],\n  \"final\": true,\n  \"clarification\": null,\n  \"reason_code\": null\n}"
+      },
+      {
+        "kind": "explanation",
+        "text": "Dammam sold less than Riyadh in October 2026. Riyadh sold 751885.35 SAR and Dammam sold 345145.65 SAR."
+      }
+    ],
+    "validation_errors": [],
+    "model_name": "qwen3:8b",
+    "model_digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
+    "llm_endpoint": "local",
+    "prompt_version": "plan-4/explain-1",
+    "agent_version": "34ed9ade4cc574a871ce8f92bef236aa67669503",
+    "timings": {
+      "llm": 5450,
+      "tools": 16,
+      "total": 5470,
+      "ollama": [
+        {
+          "kind": "plan",
+          "eval_count": 143,
+          "eval_duration": 3822986000,
+          "load_duration": 916427,
+          "prompt_eval_count": 2371,
+          "prompt_eval_duration": 52872000
+        },
+        {
+          "kind": "explanation",
+          "eval_count": 46,
+          "eval_duration": 1153485000,
+          "load_duration": 759298,
+          "prompt_eval_count": 323,
+          "prompt_eval_duration": 127895000
+        }
+      ]
+    },
+    "created_at": "2026-12-29T13:51:13.858725Z",
+    "conversation": "32e1f252-bc09-451a-aa87-95d980201247",
+    "branch": null
+  },
+  "wall_ms": 5485,
+  "llm_ms": 5450,
+  "tool_ms": 16,
+  "waited_for_throttle_s": 0
+}
