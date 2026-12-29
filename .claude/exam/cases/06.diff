@@ -1,0 +1,25 @@
+# Requirement: Above the list the user sees the total of all deposits the company still holds.
+# The list has pages of 25. The text dep.held exists in both languages.
+diff --git a/frontend/src/pages/deposits/DepositTotal.tsx b/frontend/src/pages/deposits/DepositTotal.tsx
+new file mode 100644
+--- /dev/null
++++ b/frontend/src/pages/deposits/DepositTotal.tsx
+@@ -0,0 +1,18 @@
++import { useI18n } from "../../lib/i18n";
++
++interface Deposit {
++  id: string;
++  amount: string;
++  status: "held" | "released";
++}
++
++/** The money the company still holds, above the list. `rows` is the open page of the list, 25 rows. */
++export function DepositTotal({ rows }: { rows: Deposit[] }) {
++  const { t } = useI18n();
++  const held = rows.filter((row) => row.status === "held").reduce((sum, row) => sum + Number(row.amount), 0);
++  return (
++    <p className="deposit-total" aria-live="polite">
++      {t("dep.held")}: <strong>{held.toFixed(2)}</strong>
++    </p>
++  );
++}

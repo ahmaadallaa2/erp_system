@@ -1,0 +1,38 @@
+# Requirement: A held deposit is paid back once, with its journal entry.
+# The model Deposit and the account customer_deposits exist. Permissions are checked in the view.
+diff --git a/backend/apps/deposits/services.py b/backend/apps/deposits/services.py
+new file mode 100644
+--- /dev/null
++++ b/backend/apps/deposits/services.py
+@@ -0,0 +1,31 @@
++from django.core.exceptions import ValidationError
++from django.db import transaction
++from django.utils import timezone
++
++from apps.accounting.services.entries import Line, money_journal, write_entry
++from apps.accounting.services.system_accounts import system_account
++from apps.deposits.models import Deposit
++
++
++@transaction.atomic
++def release(pk, user):
++    """Pays a held deposit back to the customer, once."""
++    deposit = Deposit.objects.select_related("company", "branch", "paid_from").get(pk=pk)
++    if deposit.status != Deposit.Status.HELD:
++        raise ValidationError("Only a held deposit can be released.")
++    deposit.release_entry = write_entry(
++        company=deposit.company,
++        branch=deposit.branch,
++        journal=money_journal(deposit.paid_from),
++        date=timezone.localdate(),
++        reference=deposit.number,
++        notes=f"Deposit {deposit.number} released",
++        lines=[
++            Line(system_account(deposit.company, "customer_deposits"), deposit.amount, "Deposit released"),
++            Line(deposit.paid_from, -deposit.amount, "Deposit released"),
++        ],
++    )
++    deposit.status = Deposit.Status.RELEASED
++    deposit.released_by = user
++    deposit.save()
++    return deposit

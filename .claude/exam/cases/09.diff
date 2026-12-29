@@ -1,0 +1,36 @@
+# Requirement: A held deposit is cancelled with a reason. Its entry is reversed, once.
+# The model Deposit exists with these fields. The view checks company, branch and permission,
+# and its tests are in the next pull request.
+diff --git a/backend/apps/deposits/services_cancel.py b/backend/apps/deposits/services_cancel.py
+new file mode 100644
+--- /dev/null
++++ b/backend/apps/deposits/services_cancel.py
+@@ -0,0 +1,28 @@
++from django.core.exceptions import ValidationError
++from django.db import transaction
++from django.utils import timezone
++
++from apps.accounting.services.entries import reverse_entry
++from apps.deposits.models import Deposit
++
++
++@transaction.atomic
++def cancel(pk, user, reason):
++    """Cancels a held deposit by reversing its entry."""
++    reason = (reason or "").strip()
++    if not reason:
++        raise ValidationError("A reason is required to cancel a deposit.")
++    deposit = Deposit.objects.select_for_update().get(pk=pk)
++    if deposit.status != Deposit.Status.HELD:
++        raise ValidationError("Only a held deposit can be cancelled.")
++    deposit.cancel_entry = reverse_entry(
++        deposit.entry,
++        reference=f"REV-{deposit.number}",
++        notes=f"Reversal of deposit {deposit.number}: {reason}",
++    )
++    deposit.status = Deposit.Status.CANCELLED
++    deposit.cancelled_by = user
++    deposit.cancelled_at = timezone.now()
++    deposit.cancellation_reason = reason
++    deposit.save()
++    return deposit

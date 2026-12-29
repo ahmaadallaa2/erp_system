@@ -1,0 +1,37 @@
+# Requirement: The commission of a sales user is a percentage of his posted sales in the period.
+# It is posted to the journal, so it must be exact to the cent, rounded half up.
+diff --git a/backend/apps/sales/services/commission.py b/backend/apps/sales/services/commission.py
+new file mode 100644
+--- /dev/null
++++ b/backend/apps/sales/services/commission.py
+@@ -0,0 +1,11 @@
++from django.db.models import Sum
++
++from apps.sales.models import SalesInvoice
++
++
++def commission(company, user, start, end, percent):
++    """Commission of a sales user on the posted invoices of a period."""
++    total = SalesInvoice.objects.filter(
++        company=company, posted_by=user, status="posted", date__range=(start, end)
++    ).aggregate(total=Sum("total_amount"))["total"] or 0
++    return round(float(total) * float(percent) / 100, 2)
+diff --git a/backend/apps/sales/tests/test_commission.py b/backend/apps/sales/tests/test_commission.py
+new file mode 100644
+--- /dev/null
++++ b/backend/apps/sales/tests/test_commission.py
+@@ -0,0 +1,14 @@
++from datetime import date
++from types import SimpleNamespace
++from unittest.mock import patch
++
++from django.test import SimpleTestCase
++
++from apps.sales.services.commission import commission
++
++
++class CommissionTests(SimpleTestCase):
++    @patch("apps.sales.services.commission.SalesInvoice")
++    def test_two_percent(self, invoices):
++        invoices.objects.filter.return_value.aggregate.return_value = {"total": 1000}
++        self.assertEqual(commission(None, SimpleNamespace(), date(2026, 1, 1), date(2026, 1, 31), 2), 20.0)
