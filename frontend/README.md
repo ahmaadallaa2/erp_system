@@ -270,7 +270,7 @@ No page shows sample data as if it were real. Add a query string to force a stat
 
 ## System administration
 
-`src/pages/system/`: companies, who runs them, financial years, numbering, the currency and the API reference ([ADR-0019](../docs/adr/0019-system-administration.md)). Only the permission `core.system.manage` opens it. A system admin without a company lands on it, and sees this page and the profile only (`worksWithoutCompany` in `src/lib/access.ts`).
+`src/pages/system/`: companies, who runs them, their currency, financial years, numbering and the API reference ([ADR-0019](../docs/adr/0019-system-administration.md)). Only the permission `core.system.manage` opens it. A system admin without a company lands on it, and sees this page and the profile only (`worksWithoutCompany` in `src/lib/access.ts`).
 
 ## Session
 

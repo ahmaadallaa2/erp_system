@@ -37,3 +37,4 @@ Status: Proposed | Accepted | Superseded by NNNN
 | [0017](0017-activity-notifications-and-passwords.md) | The activity log, notifications, and a forgotten password | Accepted |
 | [0018](0018-dark-theme-and-list-tools.md) | The dark theme, and the tools of a list | Accepted |
 | [0019](0019-system-administration.md) | System administration in the web app, and no Django admin | Accepted |
+| [0020](0020-currency-of-a-company.md) | The currency belongs to a company | Accepted |

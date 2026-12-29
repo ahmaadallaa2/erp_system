@@ -4,7 +4,7 @@ import { TabList, tabPanelId } from "../../components/TabList";
 import { ActiveBadge } from "../../components/ui/badges";
 import { DataTable, type Column } from "../../components/ui/DataTable";
 import { Submit } from "../../components/ui/Dialog";
-import { CheckField, FormAlert, NumberField, TextAreaField, TextField, useForm, type Errors } from "../../components/ui/form";
+import { CheckField, FormAlert, NumberField, SelectField, TextAreaField, TextField, useForm, type Errors } from "../../components/ui/form";
 import { PageShell } from "../../components/ui/PageShell";
 import { RecordDialog } from "../../components/ui/RecordDialog";
 import { RowActions } from "../../components/ui/RowActions";
@@ -18,7 +18,7 @@ import { useListState, useWholeList } from "../../lib/useList";
 import { useRemote } from "../../lib/useRemote";
 import { PlusIcon } from "../invoices/components/icons";
 import { AdminsPanel } from "./AdminsPanel";
-import { COMPANIES, type FiscalYear, type NextNumber, type SystemCompany } from "./system";
+import { COMPANIES, CURRENCIES, type FiscalYear, type NextNumber, type SystemCompany } from "./system";
 
 const TABS = ["details", "admins", "years", "numbers"] as const;
 type Tab = (typeof TABS)[number];
@@ -55,7 +55,7 @@ export function CompanyPage({ session }: { session: Session }) {
   );
 }
 
-const FIELDS = ["name", "tax_number", "commercial_record", "phone", "email", "website", "address"] as const;
+const FIELDS = ["name", "currency", "tax_number", "commercial_record", "phone", "email", "website", "address"] as const;
 type DetailValues = Record<(typeof FIELDS)[number], string>;
 const valuesOf = (company: SystemCompany) => Object.fromEntries(FIELDS.map((f) => [f, company[f] ?? ""])) as DetailValues;
 
@@ -80,6 +80,7 @@ function Details({ company, onSaved }: { company: SystemCompany; onSaved: () => 
       <h2 className="panel__title">{t("company.legal")}</h2>
       <div className="form-grid">
         <TextField label={t("company.name")} required maxLength={255} value={v.name} error={e.name} onChange={(name) => set({ name })} />
+        <SelectField label={t("sys.currency")} required disabled={company.currency_fixed} value={v.currency} error={e.currency} hint={t(company.currency_fixed ? "sys.currency.fixed" : "sys.currency.hint")} options={CURRENCIES.map((c) => ({ value: c, label: t("sys.cur." + c) }))} onChange={(currency) => set({ currency })} />
         <TextField label={t("partners.tax")} maxLength={50} value={v.tax_number} error={e.tax_number} onChange={(tax_number) => set({ tax_number })} />
         <TextField label={t("partners.cr")} maxLength={50} value={v.commercial_record} error={e.commercial_record} onChange={(commercial_record) => set({ commercial_record })} />
       </div>

@@ -36,6 +36,7 @@ const KNOWN: [RegExp, string][] = [
   [/^Only a system administrator can change/, "srv.company.legal"],
   [/^You cannot take the administration away/, "srv.user.selfSystem"],
   // System administration
+  [/^The currency cannot change after/, "sys.currency.fixed"],
   [/^The last day must not be before/, "srv.year.order"],
   [/^Another financial year has some of these days/, "srv.year.shared"],
   [/^The next number must be (\d+) or higher/, "srv.number.taken"],

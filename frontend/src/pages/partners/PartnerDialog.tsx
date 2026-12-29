@@ -7,7 +7,7 @@ import { api } from "../../lib/api";
 import { decimalText, inputText, isDecimal } from "../../lib/decimal";
 import { currencyLabel } from "../../lib/format";
 import { useI18n } from "../../lib/i18n";
-import { useSession } from "../../lib/session";
+import { inSaudi, useSession } from "../../lib/session";
 import { useVat } from "../../lib/vat";
 import { PARTNER_TYPES, type Partner, type PartnerType } from "./partner";
 
@@ -87,7 +87,7 @@ export function PartnerDialog({ partner, start, readOnly, onSaved, onClose }: Pr
       <TextField label={t("partners.cr")} maxLength={50} value={v.commercial_record} error={e.commercial_record} onChange={(commercial_record) => set({ commercial_record })} />
       <TextField label={t("partners.city")} maxLength={50} value={v.city} error={e.city} onChange={(city) => set({ city })} />
       <TextField label={t("ui.address")} value={v.address} error={e.address} onChange={(address) => set({ address })} />
-      {vat.registered && (
+      {vat.registered && inSaudi() && (
         <>
           <TextField label={t("zatca.f.street")} maxLength={127} value={v.street} error={e.street} hint={t("zatca.address.hint")} onChange={(street) => set({ street })} />
           <TextField label={t("zatca.f.building_number")} maxLength={4} value={v.building_number} error={e.building_number} onChange={(building_number) => set({ building_number })} />

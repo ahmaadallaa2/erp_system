@@ -218,7 +218,7 @@ def qr_of(document) -> str:
     if issued:
         return issued.qr
     company = document.company
-    if document.status == "draft" or not company.vat_registered or not company.tax_number:
+    if document.status == "draft" or not company.in_saudi or not company.vat_registered or not company.tax_number:
         return ""
     clock = (document.posted_at or timezone.now()).astimezone(RIYADH)
     moment = datetime(document.date.year, document.date.month, document.date.day, clock.hour, clock.minute, clock.second)

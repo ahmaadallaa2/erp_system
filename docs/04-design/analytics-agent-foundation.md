@@ -281,7 +281,7 @@ class ToolContext:
 - **"Scope from the JWT" means the user the JWT identifies.** The token also carries `company_id` and `branch_id` claims (`CustomTokenObtainPairSerializer`). They are a copy made at login and stay valid for up to 60 minutes after a user is moved to another branch. `JWTAuthentication` loads the user from the database on every request, so the context uses `request.user` and **never** reads `request.auth` claims.
 - **It fails closed.** A user who is not company-wide and has no branch gets no context (OI-23). `branch = None` can then only mean "company-wide", which removes the ambiguity behind F-20.
 - Helper tools filter by `company` and apply `scope_queryset_to_user_branch(queryset, user, path)`. Report tools pass `company` and `branch` to the existing services.
-- `currency` is read with a plain query, **not** with `SystemSetting.get_settings()`. That method inserts a row when none exists; inside a read-only transaction the insert fails.
+- `currency` is the one of the user's company ([ADR-0020](../adr/0020-currency-of-a-company.md)).
 
 The AIUser check uses `has_role(user, "AIUser")` and belongs to the endpoint (AI-S2). `has_role` is always true for `company_admin` and `system_admin` user types (F-15), so `admin@…` can ask without the AIUser group. We keep the ERP's rule and note it as the interpretation of FR-26.
 

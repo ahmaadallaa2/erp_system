@@ -1,12 +1,17 @@
 """What the people who run the system set, and no company sets for itself. Rules and reasons: ADR-0019."""
 
+from decimal import Decimal
+
 from django.db import transaction
 
-from apps.core.models import AuditLog, Branch, Sequence, SystemSetting
+from apps.core.models import AuditLog, Branch, Sequence
 from apps.core.models.base import log_change
 
-CURRENCIES = ("SAR", "EGP", "AED", "USD")
-"""Currencies with two decimals: every amount of the system has two."""
+CURRENCIES = ("SAR", "EGP", "AED", "QAR", "MAD", "EUR", "USD")
+"""Currencies with two decimals: every amount of the system has two. So no Kuwaiti dinar, which has three."""
+
+VAT_RATES = {"SAR": Decimal("15"), "EGP": Decimal("14"), "AED": Decimal("5"), "MAD": Decimal("20")}
+"""The usual rate where the currency names the country. A new company starts with it, and changes it in its settings."""
 
 # kind: (start of the key, prefix, digits), as the model of each document asks for its numbers.
 NUMBERED = {
@@ -16,18 +21,6 @@ NUMBERED = {
     "payouts": ("payment_branch", "PAY-", 5),
 }
 HIGHEST = 99_999_999
-
-
-def currency() -> str:
-    """The currency of every amount. Read without SystemSetting.get_settings(), which inserts a missing row."""
-    saved = SystemSetting.objects.values_list("default_currency", flat=True).first()
-    return saved or SystemSetting._meta.get_field("default_currency").default
-
-
-def set_currency(code) -> None:
-    row = SystemSetting.objects.first() or SystemSetting()
-    row.default_currency = code
-    row.save()
 
 
 def _text(prefix, padding, value) -> str:

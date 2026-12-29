@@ -16,8 +16,8 @@ export interface SessionUser {
   company_wide?: boolean;
   /** ERP roles, for example SalesUser. */
   roles?: string[];
-  /** The currency of every amount on this server, for example "SAR". */
-  currency?: string;
+  /** The currency of the user's company, for example "SAR". Null without a company. */
+  currency?: string | null;
   /** What the user may do, for example "sales.invoice.post" (see lib/access.ts). */
   permissions?: string[];
 }
@@ -78,6 +78,8 @@ const DEFAULT_CURRENCY = "SAR";
 let currency = getSession()?.user?.currency ?? DEFAULT_CURRENCY;
 /** The code beside the amounts. Kept here, because a page asks for it with every amount it draws. */
 export const currencyCode = (): string => currency;
+/** ZATCA, and what it asks about products and customers, is for companies in Saudi Arabia (ADR-0020). */
+export const inSaudi = (): boolean => currency === "SAR";
 
 const listeners = new Set<() => void>();
 const notify = () => {

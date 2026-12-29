@@ -20,7 +20,6 @@ from .system import (
     FiscalYearDetailView,
     FiscalYearListView,
     NumberingView,
-    SystemSettingsView,
 )
 
 urlpatterns = [
@@ -51,6 +50,5 @@ urlpatterns = [
     path("system/companies/<uuid:pk>/years/", FiscalYearListView.as_view(), name="system-years"),
     path("system/companies/<uuid:pk>/numbers/", NumberingView.as_view(), name="system-numbers"),
     path("system/years/<uuid:pk>/", FiscalYearDetailView.as_view(), name="system-year"),
-    path("system/settings/", SystemSettingsView.as_view(), name="system-settings"),
     path("system/docs/", DocsLinkView.as_view(), name="system-docs"),
 ]

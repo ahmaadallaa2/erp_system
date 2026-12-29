@@ -1,6 +1,10 @@
 import { api } from "../../lib/api";
 import type { AppUser } from "../settings/user";
 
+/** Those with two decimals, as every amount has. */
+export const CURRENCIES = ["SAR", "EGP", "AED", "QAR", "MAD", "EUR", "USD"] as const;
+export type Currency = (typeof CURRENCIES)[number];
+
 /** A company as GET /api/system/companies/ sends it. */
 export interface SystemCompany {
   id: string;
@@ -11,6 +15,9 @@ export interface SystemCompany {
   phone: string | null;
   website: string | null;
   address: string | null;
+  currency: Currency;
+  /** Something is posted, so the currency stays. */
+  currency_fixed: boolean;
   branches: number;
   /** The users who can sign in. */
   users: number;
