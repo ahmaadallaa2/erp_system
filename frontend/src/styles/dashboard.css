@@ -66,7 +66,7 @@
 .navitem[aria-current="page"], .navitem[aria-current="page"]:hover { background: transparent; color: var(--color-white); font-weight: 600; }
 /* The place of the open page, and the diamond of the mark on it. Sidebar.tsx slides both from the page before. */
 .navitem[aria-current="page"]::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: var(--color-sidebar-active-bg); }
-.navitem[aria-current="page"]::after { content: ""; position: absolute; inset-inline-end: 14px; inset-block-start: calc(50% - 4px); inline-size: 8px; block-size: 8px; background: var(--color-mark-gold); clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
+.navitem[aria-current="page"]::after { content: ""; position: absolute; inset-inline-end: 14px; inset-block-start: calc(50% - 4px); inline-size: 8px; block-size: 8px; background: var(--color-brand-gold); clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
 .sidebar--rail .navitem[aria-current="page"]::after { inset-inline-end: 4px; }
 .navitem:focus-visible { outline-color: var(--color-white); outline-offset: -2px; }
 /* The module of the open page. Closed, or as an icon, it is the only sign of where the person is. */

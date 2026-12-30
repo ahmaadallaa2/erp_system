@@ -11,7 +11,8 @@
   --color-gold: #c8a45d;           /* headline accent on dark */
   --color-orange: #d97706;         /* pill dot */
   --color-mark-green: #3fb68b;     /* the green stroke of the mark (shared/assets/wethaq-mark.svg) */
-  --color-mark-gold: #c9a866;      /* the diamond of the mark; the headline gold above is another shade */
+  --color-brand-gold: #e9bc6e;     /* the one gold of the brand, on ink: the diamond of the mark, the thread, the gold button */
+  --color-mark-gold: #c9a866;      /* gold of the figures: darker, so a bar or a line still shows on the white sheet */
 
   /* Surfaces */
   --color-page: #ffffff;           /* the sheet every page is written on; the frame around it is ink */
@@ -90,6 +91,13 @@
   --color-stage-bad: #ff9d92;
   --color-area: rgba(17, 106, 67, 0.16); /* under the main line of a chart */
   --color-row-hover: #f8fafb;
+
+  /* The public page: night, paper, and the one light of the thread (its shaders have the same values: landing/stage/colors.ts) */
+  --color-night: #050c18;
+  --color-paper: #f3f1ea;            /* headlines on the night */
+  --color-paper-soft: #d5dde6;       /* text on the night: 14:1 */
+  --color-thread: #ffd38a;           /* light on the brand gold: where the thread shines, and the sweep over a button */
+  --color-on-gold: #16100a;          /* words on the gold button */
 
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --shadow-pop: 0 1px 2px rgba(11, 24, 41, 0.08), 0 16px 40px -8px rgba(11, 24, 41, 0.24);

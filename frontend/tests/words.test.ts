@@ -5,7 +5,7 @@ import { errorText, serverText } from "../src/lib/serverText";
 import type { TFn } from "../src/lib/types";
 
 const sources = import.meta.glob<string>("../src/**/*.{ts,tsx}", { query: "?raw", import: "default", eager: true });
-const styles = import.meta.glob<string>(["../src/**/*.css", "!../src/pages/welcome/**"], { query: "?raw", import: "default", eager: true });
+const styles = import.meta.glob<string>("../src/**/*.css", { query: "?raw", import: "default", eager: true });
 const holes = (text: string) => [...text.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort();
 const t: TFn = (key, vars) => (DICT.en[key] ?? key).replace(/\{(\w+)\}/g, (_, k: string) => String(vars?.[k]));
 

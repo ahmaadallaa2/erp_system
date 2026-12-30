@@ -22,7 +22,7 @@ Status: Proposed | Accepted | Superseded by NNNN
 | [0002](0002-chart-library.md) | Chart library and visualization spec (RTL) | Accepted · library replaced by ADR-0013 |
 | [0003](0003-structured-output.md) | Structured-output method for the LLM plan | Accepted · Amendment 1 accepted (2026-12-04) |
 | [0004](0004-trace-storage.md) | Trace storage and retention | Accepted · corrected, Amendment 1 accepted (2026-12-04) |
-| [0005](0005-welcome-page-3d.md) | 3D on the public pages (`three`, used directly) | Accepted · amended by ADR-0013 |
+| [0005](0005-welcome-page-3d.md) | 3D on the public pages (`three`, used directly) | Superseded by ADR-0021 |
 | [0006](0006-purchase-decisions.md) | Purchase decisions: a small statistical engine in its own app | Accepted |
 | [0007](0007-complete-erp-beside-the-evaluation.md) | The ERP grows beside the evaluation of Ask Wethaq | Accepted |
 | [0008](0008-vat-and-discounts.md) | VAT and discounts on invoices | Accepted |
@@ -38,3 +38,4 @@ Status: Proposed | Accepted | Superseded by NNNN
 | [0018](0018-dark-theme-and-list-tools.md) | The dark theme, and the tools of a list | Accepted |
 | [0019](0019-system-administration.md) | System administration in the web app, and no Django admin | Accepted |
 | [0020](0020-currency-of-a-company.md) | The currency belongs to a company | Accepted |
+| [0021](0021-public-page-one-thread.md) | The public page: one thread, moved by the scrollbar | Accepted |

@@ -5,7 +5,7 @@ import { useI18n } from "../../lib/i18n";
 import { serverText } from "../../lib/serverText";
 import { clearSession } from "../../lib/session";
 import { useTitle } from "../../lib/useTitle";
-import { useStage } from "../welcome/PublicStage";
+import { useStage } from "./PublicStage";
 import { LoginAlert, LoginButton, LoginField } from "./parts";
 import "./login.css";
 
@@ -13,8 +13,7 @@ import "./login.css";
 export function ResetPage() {
   const { t } = useI18n();
   const navigate = useNavigate();
-  const page = useRef<HTMLElement>(null);
-  const { busy } = useStage(page);
+  const { busy, refuse } = useStage();
   const first = useRef<HTMLInputElement>(null);
   const second = useRef<HTMLInputElement>(null);
   const done = useRef<HTMLHeadingElement>(null);
@@ -43,6 +42,7 @@ export function ResetPage() {
     setLoading(true);
     const answer = await setNewPassword(uid, token, password);
     setLoading(false);
+    if (answer !== "done") refuse();
     if (answer === "done") {
       clearSession(); // whoever was signed in here with the old one
       setState("done");
@@ -54,8 +54,8 @@ export function ResetPage() {
   };
 
   return (
-    <main className="login" ref={page}>
-      <div className="login__form" data-shape="word">
+    <main className="login">
+      <div className="login__form">
         {state === "form" ? (
           <>
             <h1 className="login-title">{t("reset.title")}</h1>

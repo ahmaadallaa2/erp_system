@@ -1,4 +1,4 @@
-/* The form of the login page. Every class is prefixed login-; the ground, the bar and the scene are in pages/welcome/stage.css. */
+/* The form of the login page. Every class is prefixed login-; the ground, the bar and the scene are in stage.css. */
 
 .login {
   position: relative;
@@ -17,7 +17,7 @@
 }
 @keyframes login-in { from { opacity: 0; } }
 
-.login-title { margin: 0 0 8px; font-size: 40px; line-height: 52px; font-weight: 600; }
+.login-title { margin: 0 0 8px; font-size: 42px; line-height: 56px; font-weight: 700; }
 .login-subtitle { margin: 0 0 36px; font-size: var(--text-lg); line-height: 28px; color: var(--color-text-on-dark-muted); }
 
 .login-form { display: flex; flex-direction: column; gap: 24px; }
@@ -26,7 +26,7 @@
 .login-field__label { font-size: var(--text-sm); line-height: 20px; font-weight: 600; }
 
 .login-input {
-  --field: color-mix(in srgb, var(--color-ink), var(--color-white) 6%);
+  --field: color-mix(in srgb, var(--color-night), var(--color-white) 8%);
   position: relative;
   display: flex;
   align-items: center;
@@ -37,7 +37,7 @@
   transition: border-color 0.15s ease;
 }
 .login-input:hover { border-color: var(--color-text-on-dark-muted); }
-.login-input:focus-within { border-color: var(--color-mark-green); box-shadow: 0 0 0 1px var(--color-mark-green), 0 0 0 5px color-mix(in srgb, var(--color-mark-green), transparent 75%); }
+.login-input:focus-within { border-color: var(--color-brand-gold); box-shadow: 0 0 0 1px var(--color-brand-gold), 0 0 0 5px color-mix(in srgb, var(--color-brand-gold), transparent 75%); }
 .login-input[data-invalid="true"] { border-color: var(--color-danger-on-dark); }
 .login-input[data-invalid="true"]:focus-within { box-shadow: 0 0 0 1px var(--color-danger-on-dark), 0 0 0 5px color-mix(in srgb, var(--color-danger-on-dark), transparent 75%); }
 
@@ -81,7 +81,7 @@
   padding: 12px 16px;
   border: 1px solid var(--color-danger-on-dark);
   border-radius: var(--radius-control);
-  background: color-mix(in srgb, var(--color-ink), var(--color-danger-on-dark) 10%);
+  background: color-mix(in srgb, var(--color-night), var(--color-danger-on-dark) 10%);
   font-size: var(--text-sm);
   line-height: 20px;
   color: var(--color-danger-on-dark);
@@ -107,14 +107,14 @@
   block-size: 20px;
   border: 1px solid var(--color-border-control-on-dark);
   border-radius: 6px;
-  color: var(--color-ink);
+  color: var(--color-on-gold);
 }
 .login-check__box svg { opacity: 0; }
-.login-check input:checked + .login-check__box { background: var(--color-mark-green); border-color: var(--color-mark-green); }
+.login-check input:checked + .login-check__box { background: var(--color-brand-gold); border-color: var(--color-brand-gold); }
 .login-check input:checked + .login-check__box svg { opacity: 1; }
 .login-check input:focus-visible + .login-check__box { outline: 2px solid var(--color-white); outline-offset: 2px; }
 
-/* Submit: the button of the welcome page, as wide as the fields */
+/* Submit: as wide as the fields, and the one action has the shape and the gold of the public page. */
 .login-btn {
   display: flex;
   align-items: center;
@@ -123,20 +123,23 @@
   inline-size: 100%;
   block-size: var(--button-height);
   border: 0;
-  border-radius: var(--radius-control);
-  background: var(--color-green-fill);
-  color: var(--color-text-on-dark);
-  font-size: 16px;
+  background: linear-gradient(100deg, var(--color-brand-gold) 46%, var(--color-thread) 50%, var(--color-brand-gold) 54%) 100% 0 / 220% 100%;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 14px 100%, 0 calc(100% - 14px));
+  transition: background-position 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+  color: var(--color-on-gold);
+  font-size: 18px;
   font-weight: 600;
 }
-.login-btn:hover:not([aria-disabled="true"]) { filter: brightness(1.12); }
+.login-btn:hover:not([aria-disabled="true"]) { background-position: 0 0; }
+.login-btn:active:not([aria-disabled="true"]) { filter: brightness(0.92); }
+.public .login-btn:focus-visible { outline: 3px solid var(--color-on-gold); outline-offset: -7px; } /* the cut corner would cut a ring around it */
 .login-btn[aria-disabled="true"] { cursor: progress; }
 .login-btn__spinner {
   display: none;
   inline-size: 16px;
   block-size: 16px;
-  border: 2px solid color-mix(in srgb, var(--color-white), transparent 65%);
-  border-block-start-color: var(--color-white);
+  border: 2px solid color-mix(in srgb, var(--color-on-gold), transparent 65%);
+  border-block-start-color: var(--color-on-gold);
   border-radius: 50%;
   animation: login-spin 0.8s linear infinite;
 }
