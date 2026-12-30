@@ -185,7 +185,7 @@ frontend/
 
 - The form is ready before the scene and works without it. The scene adds no time to signing in.
 - The gold button and the bar are those of the public page. The fields are for a dark ground: use the `-on-dark` tokens there.
-- The app has a light and a dark theme ([ADR-0018](../docs/adr/0018-dark-theme-and-list-tools.md)). Never write a colour in a component: `--color-surface` for what lies on the sheet, `--color-green-fill` behind white words, `--color-green` for links and lines.
+- The app has a dark theme, which is the default, and a light one ([ADR-0022](../docs/adr/0022-one-identity.md)). Never write a colour in a component: `--color-surface` for what lies on the sheet, `--color-brand-gold` for the one action of a page (`.btn--primary`), `--color-here` for the open tab, the field in use and a chosen option, `--color-green` for good news and links.
 - Without WebGL2 a picture of the seal stands in place of the scene. With reduced motion it is one still frame.
 - The drawing stops in a hidden tab, and after 30 seconds without a pointer or a key.
 
