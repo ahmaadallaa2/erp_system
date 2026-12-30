@@ -41,7 +41,7 @@ body:has(.public) { background: var(--color-night); }
   font-size: 16px;
   font-weight: 500;
 }
-.public__lang:hover { color: var(--color-thread); }
+.public__lang:hover { color: var(--color-brand-gold); }
 
 /* The scene stays in the window while the page scrolls over it, and never takes the wheel or a touch. */
 .public__stage {

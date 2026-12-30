@@ -37,7 +37,7 @@
   transition: border-color 0.15s ease;
 }
 .login-input:hover { border-color: var(--color-text-on-dark-muted); }
-.login-input:focus-within { border-color: var(--color-thread); box-shadow: 0 0 0 1px var(--color-thread), 0 0 0 5px color-mix(in srgb, var(--color-thread), transparent 75%); }
+.login-input:focus-within { border-color: var(--color-brand-gold); box-shadow: 0 0 0 1px var(--color-brand-gold), 0 0 0 5px color-mix(in srgb, var(--color-brand-gold), transparent 75%); }
 .login-input[data-invalid="true"] { border-color: var(--color-danger-on-dark); }
 .login-input[data-invalid="true"]:focus-within { box-shadow: 0 0 0 1px var(--color-danger-on-dark), 0 0 0 5px color-mix(in srgb, var(--color-danger-on-dark), transparent 75%); }
 
@@ -110,7 +110,7 @@
   color: var(--color-on-gold);
 }
 .login-check__box svg { opacity: 0; }
-.login-check input:checked + .login-check__box { background: var(--color-thread); border-color: var(--color-thread); }
+.login-check input:checked + .login-check__box { background: var(--color-brand-gold); border-color: var(--color-brand-gold); }
 .login-check input:checked + .login-check__box svg { opacity: 1; }
 .login-check input:focus-visible + .login-check__box { outline: 2px solid var(--color-white); outline-offset: 2px; }
 
@@ -123,7 +123,7 @@
   inline-size: 100%;
   block-size: var(--button-height);
   border: 0;
-  background: linear-gradient(100deg, var(--color-mark-gold), var(--color-thread) 55%, var(--color-mark-gold)) 100% 0 / 220% 100%;
+  background: linear-gradient(100deg, var(--color-brand-gold) 46%, var(--color-thread) 50%, var(--color-brand-gold) 54%) 100% 0 / 220% 100%;
   clip-path: polygon(0 0, 100% 0, 100% 100%, 14px 100%, 0 calc(100% - 14px));
   transition: background-position 0.6s cubic-bezier(0.16, 1, 0.3, 1);
   color: var(--color-on-gold);

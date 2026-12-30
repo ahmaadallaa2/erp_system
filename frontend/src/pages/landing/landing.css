@@ -21,7 +21,7 @@
 .land[data-lang="en"] { --land-display: var(--font-latin); --land-text: var(--font-latin); --land-way: to right; }
 .land[data-lang="en"] :is(h1, h2, p, b, .land-marks span, .land-go, .land-plain) { direction: ltr; }
 .land-plain { display: inline-flex; align-items: center; min-height: var(--target-min); padding: 0 14px; border: 0; background: none; color: var(--color-paper); font: 500 16px/1 var(--land-text); white-space: nowrap; cursor: pointer; }
-.land-plain:hover { color: var(--color-thread); }
+.land-plain:hover { color: var(--color-brand-gold); }
 
 /* The one stage behind the whole page. Its height is that of the screen without the address bar, so it never jumps. */
 .land-stage { position: fixed; inset: 0 0 auto; width: 100%; height: 100lvh; }
@@ -38,7 +38,7 @@
 
 /* One action, one shape: a tag with its corner cut as in the mark. */
 .land-go { --cut: 14px; position: relative; white-space: nowrap; display: inline-flex; align-items: center; justify-content: center; min-height: 64px; padding: 0 38px; font: 600 20px/1 var(--land-display); color: var(--color-on-gold);
-  background: linear-gradient(100deg, var(--color-mark-gold), var(--color-thread) 55%, var(--color-mark-gold)); background-size: 220% 100%; background-position: 100% 0;
+  background: linear-gradient(100deg, var(--color-brand-gold) 46%, var(--color-thread) 50%, var(--color-brand-gold) 54%); background-size: 220% 100%; background-position: 100% 0;
   clip-path: polygon(0 0, 100% 0, 100% 100%, var(--cut) 100%, 0 calc(100% - var(--cut))); transition: background-position .6s cubic-bezier(.16, 1, .3, 1); }
 .land-go:hover { background-position: 0 0; }
 .land-go:active { filter: brightness(.92); }
@@ -76,7 +76,7 @@
 .land-act--mess h2 { font-size: clamp(40px, 4.4vw, 90px); }
 .land-act--under { position: absolute; right: var(--land-edge); width: max-content; max-width: 60vw; inset-block-end: 8.5vh; }
 .land-act--deal { position: absolute; right: var(--land-edge); inset-block-start: 15.5vh; margin: 0 !important; }
-.land-act--deal strong { display: block; font: 600 clamp(24px, 2.1vw, 40px)/1.3 var(--land-display); color: var(--color-thread); }
+.land-act--deal strong { display: block; font: 600 clamp(24px, 2.1vw, 40px)/1.3 var(--land-display); color: var(--color-brand-gold); }
 .land-act--deal span { font-size: 14px; color: var(--color-text-on-dark-muted); }
 
 .land-ask { position: absolute; left: 0; top: 0; }
@@ -86,14 +86,14 @@
 .land-ask__name { bottom: calc(clamp(40px, 4.4vw, 92px) * 1.95) !important; margin: 0 !important; white-space: nowrap; color: rgb(255 211 138 / var(--away, 1)) !important; font-weight: 500; }
 .land-act--answer { position: absolute; inset-inline-start: var(--land-edge); inset-block-start: 30vh; width: 47vw; }
 .land-act--answer .land-answer { font-size: clamp(20px, 1.85vw, 34px); line-height: 1.65; color: var(--color-paper); max-width: none; }
-.land-answer b { font-weight: 500; color: var(--color-thread); }
+.land-answer b { font-weight: 500; color: var(--color-brand-gold); }
 .land-act--answer .land-source { font-size: 14px; color: var(--color-text-on-dark-muted); max-width: none; margin-block-start: .9em; }
 
 .land-marks > * { position: absolute; left: 0; top: 0; }
 .land-marks span, .land-marks b { white-space: nowrap; transform: translate(-50%, -50%); font-size: 15px; color: var(--color-text-on-dark-muted); font-weight: 400; }
 .land-marks b { font: 600 clamp(18px, 1.5vw, 26px)/1 var(--land-display); color: var(--color-paper); transform: translate(-50%, -115%); }
-.land-marks b.below { transform: translate(-62%, 95%); color: var(--color-thread); }
-.land-marks b.today { transform: translate(12%, -170%); font-size: 18px; color: var(--color-thread); }
+.land-marks b.below { transform: translate(-62%, 95%); color: var(--color-brand-gold); }
+.land-marks b.today { transform: translate(12%, -170%); font-size: 18px; color: var(--color-brand-gold); }
 .land-marks b[data-anchor="range"] { font: 500 clamp(15px, 1.15vw, 19px)/1.4 var(--land-text); transform: translate(-50%, 0); }
 
 .land-act--dash { inset-block-start: 47%; }
@@ -105,7 +105,7 @@
 .land-seal { position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: min(40vh, 80vw); height: 66vh; display: flex; align-items: flex-end; justify-content: center; pointer-events: auto; border-radius: 40px; }
 .land-seal .land-go { font-size: 22px; min-height: 68px; padding-inline: 48px; }
 .land-seal:hover .land-go { background-position: 0 0; }
-.land-seal:focus-visible { outline: 2px solid var(--color-thread); outline-offset: -6px; }
+.land-seal:focus-visible { outline: 2px solid var(--color-brand-gold); outline-offset: -6px; }
 /* The language is in the bar on a computer and down here on a phone, where the bar has no room. */
 .land-act--foot .land-plain { display: none; pointer-events: auto; }
 .land-act--foot p { margin: 0; max-width: none; font-size: inherit; color: inherit; }
@@ -127,7 +127,7 @@
 .land-skip { position: fixed; z-index: 5; inset-block-end: 22px; inset-inline-start: var(--land-edge); display: none; min-height: 44px; padding: 0 16px; border: 0; background: rgba(5, 12, 24, .78); color: var(--color-text-on-dark-muted); font: 500 15px/1 var(--land-text); cursor: pointer; }
 [data-mode="intro"] .land-skip { display: block; }
 .land-skip:hover { color: var(--color-paper); }
-.land-skip:focus-visible, .land-top__name:focus-visible { outline: 2px solid var(--color-thread); outline-offset: 4px; }
+.land-skip:focus-visible, .land-top__name:focus-visible { outline: 2px solid var(--color-brand-gold); outline-offset: 4px; }
 
 /* Before the script has run, nothing is shown for a moment and then the words, whatever happens. */
 .land:not([data-mode]) .land-hero, .land:not([data-mode]) .land-top, .land:not([data-mode]) .land-sample { animation: land-late 0s 2.5s both; }

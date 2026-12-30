@@ -12,8 +12,8 @@
 .ink-card__note { margin-block-start: 6px !important; font-size: var(--text-sm); line-height: 22px; color: var(--color-text-on-dark-muted); }
 .ink-card__note b { font-weight: 600; color: var(--color-text-on-dark); }
 .ink-card__tools { display: flex; flex-wrap: wrap; gap: 10px; }
-.btn--gold { background: var(--color-mark-gold); color: var(--color-ink); }
-.btn--gold:hover { background: color-mix(in srgb, var(--color-mark-gold) 86%, white); }
+.btn--gold { background: var(--color-brand-gold); color: var(--color-ink); }
+.btn--gold:hover { background: color-mix(in srgb, var(--color-brand-gold) 86%, white); }
 .ink-card .btn--on-ink { min-block-size: 44px; border: 1px solid var(--color-border-control-on-dark); background: transparent; color: var(--color-text-on-dark); }
 .ink-card .btn--on-ink:hover { background: var(--color-surface-on-dark); }
 .ink-card :is(a, button):focus-visible { outline: 2px solid var(--color-white); outline-offset: 2px; }
