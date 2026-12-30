@@ -1,6 +1,9 @@
 /** Where signed-out users are sent. */
 export const LOGIN_URL = "/login";
 
+/** Where "Book a demo" on the public page leads: a booking page, a wa.me link or a mailto. Empty: to the end of the page. */
+export const DEMO_URL = (import.meta.env.VITE_DEMO_URL as string | undefined) ?? "";
+
 const DEV_API_BASE = "http://localhost:9000/api";
 
 /**

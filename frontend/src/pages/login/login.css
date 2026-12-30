@@ -114,7 +114,7 @@
 .login-check input:checked + .login-check__box svg { opacity: 1; }
 .login-check input:focus-visible + .login-check__box { outline: 2px solid var(--color-white); outline-offset: 2px; }
 
-/* Submit: the button of the welcome page, as wide as the fields */
+/* Submit: as wide as the fields */
 .login-btn {
   display: flex;
   align-items: center;

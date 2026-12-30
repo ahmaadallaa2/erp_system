@@ -12,7 +12,6 @@ import { ForgotPage } from "./pages/login/ForgotPage";
 import { LoginPage } from "./pages/login/LoginPage";
 import { ResetPage } from "./pages/login/ResetPage";
 import { PublicStage } from "./pages/welcome/PublicStage";
-import { WelcomePage } from "./pages/welcome/WelcomePage";
 import { DashboardPage } from "./pages/dashboard/DashboardPage";
 
 /**
@@ -20,6 +19,7 @@ import { DashboardPage } from "./pages/dashboard/DashboardPage";
  * the page before it on the screen until then, because the one Suspense is above every page (Root).
  */
 const later = <P extends object>(load: () => Promise<ComponentType<P>>) => lazy(async () => ({ default: await load() }));
+const LandingPage = later(async () => (await import("./pages/landing/LandingPage")).LandingPage);
 const AskWethaqPage = later(async () => (await import("./pages/ask-wethaq/AskWethaqPage")).AskWethaqPage);
 const SalesPage = later(async () => (await import("./pages/sales/SalesPage")).SalesPage);
 const PurchasesPage = later(async () => (await import("./pages/purchases/PurchasesPage")).PurchasesPage);
@@ -151,8 +151,8 @@ const router = createBrowserRouter(
         <Route path="/login" element={<LoginPage />} />
         <Route path="/forgot-password" element={<ForgotPage />} />
         <Route path="/reset-password" element={<ResetPage />} />
-        <Route path="/welcome" element={<WelcomePage />} />
       </Route>
+      <Route path="/welcome" element={<LandingPage />} />
       <Route path="/" element={<Home />} />
       <Route path="/ask" element={page("assistant", (s) => <AskWethaqPage session={s} />)} />
       <Route path="/ask/documents" element={page("documents", (s) => <DocumentsPage session={s} />)} />

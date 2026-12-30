@@ -10,7 +10,7 @@ import { EMAIL_RE, LoginAlert, LoginButton, LoginField } from "./parts";
 import "./login.css";
 
 /**
- * Sign-in page, beside the scene it shares with the welcome page (PublicStage). The form is ready at once and never
+ * Sign-in page, beside the scene of PublicStage. The form is ready at once and never
  * waits for the scene. On success the session is saved and the user goes to the dashboard.
  */
 export function LoginPage() {

@@ -1,0 +1,199 @@
+/* The public page. Every class is prefixed land-; colours are in tokens.css. The words lie over one 3D stage (film.ts). */
+@import "@fontsource-variable/alexandria";
+
+:root:has(.land), body:has(.land) { background: var(--color-night); }
+/* No empty gutter here: it would cut a strip off the stage. */
+:root:has(.land) { scrollbar-gutter: auto; }
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-stopped { overflow: clip; }
+
+/*
+ * The scene has one direction in both languages: time and the deal run from the right to the left, as in the captured
+ * pages. So the page is laid out from the right always, and only the words turn.
+ */
+.land {
+  --land-display: "Alexandria Variable", var(--font-arabic);
+  --land-text: var(--font-arabic);
+  --land-edge: clamp(20px, 4.6vw, 88px);
+  --land-way: to left;
+  position: relative; overflow-x: clip; color: var(--color-paper); font-family: var(--land-text); line-height: normal;
+}
+:where(.land) :is(h1, h2, p) { margin: 0; }
+:where(.land) a { color: inherit; text-decoration: none; }
+.land[data-lang="en"] { --land-text: var(--font-latin); --land-way: to right; }
+.land[data-lang="en"] :is(h1, h2, p, b, .land-marks span, .land-go, .land-plain) { direction: ltr; }
+.land-plain { display: inline-flex; align-items: center; min-height: var(--target-min); padding: 0 14px; border: 0; background: none; color: var(--color-paper); font: 500 16px/1 var(--land-text); white-space: nowrap; cursor: pointer; }
+.land-plain:hover { color: var(--color-thread); }
+
+/* The one stage behind the whole page. Its height is that of the screen without the address bar, so it never jumps. */
+.land-stage { position: fixed; inset: 0 0 auto; width: 100%; height: 100lvh; }
+.land-stage canvas { display: block; width: 100%; height: 100%; opacity: 0; }
+[data-mode="intro"] .land-stage canvas, [data-mode="live"] .land-stage canvas, [data-mode="still"] .land-stage canvas { opacity: 1; }
+.land-stage__flat { position: absolute; inset: 0; display: none; }
+.land-stage__flat img { width: 100%; height: 100%; object-fit: cover; }
+[data-mode="flat"] .land-stage__flat { display: block; }
+[data-mode="flat"] .land-stage canvas { display: none; }
+
+.land-top { position: fixed; z-index: 4; inset: 0 0 auto; display: flex; align-items: center; justify-content: space-between; padding: clamp(18px, 2.6vw, 34px) var(--land-edge); }
+.land-top__side { display: flex; align-items: center; gap: 8px; }
+.land-top__name img { display: block; height: clamp(34px, 3vw, 44px); width: auto; }
+
+/* One action, one shape: a tag with its corner cut as in the mark. */
+.land-go { --cut: 14px; position: relative; white-space: nowrap; display: inline-flex; align-items: center; justify-content: center; min-height: 64px; padding: 0 38px; font: 600 20px/1 var(--land-display); color: var(--color-on-gold);
+  background: linear-gradient(100deg, var(--color-mark-gold), var(--color-thread) 55%, var(--color-mark-gold)); background-size: 220% 100%; background-position: 100% 0;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, var(--cut) 100%, 0 calc(100% - var(--cut))); transition: background-position .6s cubic-bezier(.16, 1, .3, 1); }
+.land-go:hover { background-position: 0 0; }
+.land-go:active { filter: brightness(.92); }
+.land-go:focus-visible { outline: 3px solid var(--color-on-gold); outline-offset: -7px; }
+.land-go--small { --cut: 10px; min-height: 46px; padding: 0 22px; font-size: 16px; }
+
+.land-hero { position: relative; z-index: 1; min-height: 100svh; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; padding: 120px var(--land-edge) 80px; }
+.land-hero__title { font: 700 clamp(56px, 7.35vw, 146px)/1.16 var(--land-display); letter-spacing: 0; }
+.land-hero__title span { display: block; width: fit-content; padding-block: .08em .2em; margin-block-end: -.14em; }
+/* The light crosses a line from the right. At 1 there is no mask left, so nothing can cut a letter. */
+[data-mode="intro"] [data-line] { --at: calc(var(--lit, 0) * 135% - 17%);
+  -webkit-mask-image: linear-gradient(var(--land-way), black calc(var(--at) - 17%), transparent var(--at)); mask-image: linear-gradient(var(--land-way), black calc(var(--at) - 17%), transparent var(--at)); }
+.land-hero__lead { max-width: 25em; margin-block: clamp(18px, 2vw, 30px) clamp(26px, 2.6vw, 42px); font-size: clamp(18px, 1.45vw, 24px); line-height: 1.75; color: var(--color-paper-soft); }
+.land-hero__do { display: contents; }
+.land-sample { position: absolute; z-index: 2; bottom: 26px; left: var(--land-edge); font-size: 14px; line-height: 1; color: var(--color-paper); padding: 9px 13px; background: rgba(5, 12, 24, .78); }
+
+/* The film: one screen that stays while the page goes on. Each act is laid over the stage and shown by the timeline. */
+.land-film { position: relative; z-index: 1; height: calc((var(--length) + 0) * 100svh); }
+.land-film__screen { position: sticky; top: 0; height: 100svh; overflow: clip; pointer-events: none; }
+.land-scene { position: absolute; inset: 0; }
+.land-act { visibility: hidden; }
+.land-act__flat { display: none; }
+.land-act h2, h2.land-act { font: 700 clamp(46px, 5.1vw, 104px)/1.2 var(--land-display); }
+.land-act h2 span { display: block; width: fit-content; padding-block: .06em .2em; margin-block-end: -.14em; }
+.land-act p { font-size: clamp(17px, 1.4vw, 23px); line-height: 1.75; color: var(--color-paper-soft); max-width: 23em; margin-block-start: .7em; }
+.land [data-lit] { --at: calc(var(--lit, 0) * 135% - 17%); -webkit-mask-image: linear-gradient(var(--land-way), black calc(var(--at) - 17%), transparent var(--at)); mask-image: linear-gradient(var(--land-way), black calc(var(--at) - 17%), transparent var(--at)); }
+
+.land-act--side { position: absolute; inset-inline-start: var(--land-edge); inset-block-start: 50%; translate: 0 -54%; width: 29vw; }
+.land-act--side:not(.land-act--mess) h2 { font-size: clamp(40px, 4.5vw, 92px); }
+.land-act--mess { width: 36vw; }
+.land-act--under { position: absolute; right: var(--land-edge); width: max-content; max-width: 60vw; inset-block-end: 8.5vh; }
+.land-act--deal { position: absolute; right: var(--land-edge); inset-block-start: 15.5vh; margin: 0 !important; }
+.land-act--deal strong { display: block; font: 600 clamp(24px, 2.1vw, 40px)/1.3 var(--land-display); color: var(--color-thread); }
+.land-act--deal span { font-size: 14px; color: var(--color-text-on-dark-muted); }
+
+.land-ask { position: absolute; left: 0; top: 0; }
+.land-ask > * { position: absolute; right: 0; bottom: 0; }
+.land-ask__words { white-space: nowrap; font-size: clamp(40px, 4.4vw, 92px) !important; padding-block-end: .3em; }
+.land-ask__words span { display: inline !important; }
+.land-ask__name { bottom: calc(clamp(40px, 4.4vw, 92px) * 1.95) !important; margin: 0 !important; white-space: nowrap; color: rgb(255 211 138 / var(--away, 1)) !important; font-weight: 500; }
+.land-act--answer { position: absolute; inset-inline-start: var(--land-edge); inset-block-start: 30vh; width: 47vw; }
+.land-act--answer .land-answer { font-size: clamp(20px, 1.85vw, 34px); line-height: 1.65; color: var(--color-paper); max-width: none; }
+.land-answer b { font-weight: 500; color: var(--color-thread); }
+.land-act--answer .land-source { font-size: 14px; color: var(--color-text-on-dark-muted); max-width: none; margin-block-start: .9em; }
+
+.land-marks > * { position: absolute; left: 0; top: 0; }
+.land-marks span, .land-marks b { white-space: nowrap; transform: translate(-50%, -50%); font-size: 15px; color: var(--color-text-on-dark-muted); font-weight: 400; }
+.land-marks b { font: 600 clamp(18px, 1.5vw, 26px)/1 var(--land-display); color: var(--color-paper); transform: translate(-50%, -115%); }
+.land-marks b.below { transform: translate(-62%, 95%); color: var(--color-thread); }
+.land-marks b.today { transform: translate(12%, -170%); font-size: 18px; color: var(--color-thread); }
+.land-marks b[data-anchor="range"] { font: 500 clamp(15px, 1.15vw, 19px)/1.4 var(--land-text); transform: translate(-50%, 0); }
+
+.land-act--dash { inset-block-start: 47%; }
+.land-act--next { inset-block-start: 34%; width: 36vw; }
+.land-act--end { position: absolute; inset-inline: 0; inset-block-start: 7vh; text-align: center; font-size: clamp(50px, 6.4vw, 128px) !important; }
+.land-act--end span { display: inline-block; padding-block: .06em .2em; }
+/* Where a link to the end of the page leads: the film itself stays in the window and has no place of its own. */
+.land-film__end { position: absolute; bottom: 0; height: 100svh; width: 1px; }
+.land-seal { position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: min(40vh, 80vw); height: 66vh; display: flex; align-items: flex-end; justify-content: center; pointer-events: auto; border-radius: 40px; }
+.land-seal .land-go { font-size: 22px; min-height: 68px; padding-inline: 48px; }
+.land-seal:hover .land-go { background-position: 0 0; }
+.land-seal:focus-visible { outline: 2px solid var(--color-thread); outline-offset: -6px; }
+/* The language is in the bar on a computer and down here on a phone, where the bar has no room. */
+.land-act--foot .land-plain { display: none; pointer-events: auto; }
+.land-act--foot p { margin: 0; max-width: none; font-size: inherit; color: inherit; }
+.land-act--foot { position: absolute; inset-inline: var(--land-edge); inset-block-end: 22px; margin: 0 auto !important; max-width: none !important; text-align: center; font-size: 14px !important; color: var(--color-text-on-dark-muted) !important; }
+
+/* Without the film: a page to read, with a picture for each scene. */
+[data-mode="flat"] .land-film { height: auto; }
+[data-mode="flat"] .land-film__screen { position: static; height: auto; pointer-events: auto; overflow: visible; }
+[data-mode="flat"] .land-stage { position: absolute; }
+[data-mode="flat"] .land-top { position: absolute; }
+[data-mode="flat"] .land-scene { position: relative; inset: auto; padding: 8vh var(--land-edge); display: grid; gap: 28px; background: var(--color-night); }
+[data-mode="flat"] .land-act, [data-mode="flat"] .land-ask, [data-mode="flat"] .land-ask > * { visibility: visible; position: static; translate: none; width: auto; height: auto; inset: auto; text-align: start; white-space: normal; }
+[data-mode="flat"] .land-act__flat { display: block; }
+[data-mode="flat"] .land-act__flat img { display: block; width: 100%; height: auto; }
+[data-mode="flat"] [data-lit] { mask-image: none; -webkit-mask-image: none; }
+[data-mode="flat"] .land-marks { display: none; }
+[data-mode="flat"] .land-seal { justify-content: flex-start; }
+
+.land-skip { position: fixed; z-index: 5; inset-block-end: 22px; inset-inline-start: var(--land-edge); display: none; min-height: 44px; padding: 0 16px; border: 0; background: rgba(5, 12, 24, .78); color: var(--color-text-on-dark-muted); font: 500 15px/1 var(--land-text); cursor: pointer; }
+[data-mode="intro"] .land-skip { display: block; }
+.land-skip:hover { color: var(--color-paper); }
+.land-skip:focus-visible, .land-top__name:focus-visible { outline: 2px solid var(--color-thread); outline-offset: 4px; }
+
+/* Before the script has run, nothing is shown for a moment and then the words, whatever happens. */
+.land:not([data-mode]) .land-hero, .land:not([data-mode]) .land-top, .land:not([data-mode]) .land-sample { animation: land-late 0s 2.5s both; }
+@keyframes land-late { from { visibility: hidden; } to { visibility: visible; } }
+
+@media (max-aspect-ratio: 85/100) {
+  .land-hero { justify-content: flex-start; padding-block: 104px 0; }
+  .land-hero__title { font-size: clamp(40px, 13.1vw, 104px); }
+  .land-hero__lead { margin-block: 12px 20px; font-size: clamp(16px, 4.3vw, 24px); line-height: 1.65; max-width: 21em; }
+  .land-go { min-height: 58px; padding: 0 32px; font-size: 18px; }
+  .land-go--small { min-height: 44px; padding: 0 18px; font-size: 15px; }
+  .land-top { padding-block: 16px; }
+  .land-top .land-plain { padding: 0 8px; font-size: 14.5px; }
+  .land-top .land-plain--lang { display: none; }
+  /* Beside the button: over the pages it would hide them. */
+  .land-hero__do { display: flex; align-items: center; gap: 16px; }
+  .land-act h2, h2.land-act { font-size: clamp(38px, 11.4vw, 92px); }
+  .land-act p { font-size: clamp(16px, 4.2vw, 24px); line-height: 1.6; margin-block-start: .45em; }
+  .land-act--side, .land-act--mess, .land-act--dash, .land-act--next { width: auto; inset-inline: var(--land-edge); inset-block-start: 86px; translate: none; }
+  .land-act--under { inset: 86px var(--land-edge) auto; width: auto; max-width: none; }
+  .land-act--deal { inset-block: auto 20px; inset-inline: var(--land-edge); display: flex; align-items: baseline; gap: 12px; }
+  .land-act--deal strong { font-size: 20px; white-space: nowrap; } .land-act--deal span { font-size: 12.5px; line-height: 1.4; }
+  .land-ask__words { white-space: normal; font-size: clamp(30px, 8.9vw, 74px) !important; line-height: 1.3 !important; width: calc(100vw - 2 * var(--land-edge)); }
+  .land-ask__name { bottom: calc(clamp(30px, 8.9vw, 74px) * 3.15) !important; }
+  .land-act--answer { width: auto; inset-inline: var(--land-edge); inset-block-start: 29.5svh; }
+  .land-act--answer .land-answer { font-size: clamp(17px, 4.7vw, 30px); line-height: 1.6; margin: 0; }
+  .land-act--answer .land-source { font-size: 12.5px; line-height: 1.5; }
+  .land-marks span { font-size: 12.5px; } .land-marks span.far { display: none; } .land-marks b { font-size: 15px; }
+  .land-marks b[data-anchor="range"] { transform: translate(0, -50%); font-size: 13.5px; }
+  .land-marks b.below { transform: translate(-30%, 95%); } .land-marks b.today { transform: translate(-60%, -190%); font-size: 15px; }
+  .land-act--end { inset-block-start: 11svh; font-size: clamp(36px, 10.6vw, 88px) !important; white-space: nowrap; }
+  .land-seal { width: 86vw; height: 62svh; } .land-seal .land-go { min-height: 62px; font-size: 20px; }
+  .land-act--foot { font-size: 12.5px !important; }
+  .land-act--foot .land-plain { display: inline-flex; font-size: 13px; }
+  .land-sample { position: static; padding: 0; background: none; font-size: 13px; line-height: 1.5; color: var(--color-paper-soft); max-width: 9.5em; }
+}
+
+/* A phone on its side: the words and the button must fit in very little height. */
+@media (min-aspect-ratio: 85/100) and (max-height: 520px) {
+  .land-hero { padding-block: 72px 16px; }
+  .land-hero__title { font-size: min(7.35vw, 15.5vh); }
+  .land-hero__lead { max-width: 23em; margin-block: 8px 14px; font-size: 15px; line-height: 1.6; }
+  .land-go { min-height: 48px; padding: 0 26px; font-size: 17px; }
+  .land-top { padding-block: 12px; }
+  .land-sample { inset-block-end: 12px; font-size: 12px; }
+  .land-act h2, .land-act--side:not(.land-act--mess) h2 { font-size: 34px; }
+  .land-act p { font-size: 14px; line-height: 1.55; }
+  .land-ask__words { font-size: 27px !important; } .land-ask__name { bottom: 54px !important; }
+  .land-act--answer { inset-block-start: 29vh; width: 46vw; } .land-act--answer .land-answer { font-size: 14px; line-height: 1.55; } .land-act--answer .land-source { font-size: 11px; margin-block-start: .3em; }
+  .land-marks span { font-size: 11px; } .land-marks b { font-size: 14px; }
+  .land-act--deal { inset-block-start: 17vh; } .land-act--deal strong { font-size: 18px; } .land-act--deal span { font-size: 11px; }
+  .land-act--end { inset-block-start: 5vh; font-size: 36px !important; }
+  .land-seal { width: 220px; height: 74vh; } .land-seal .land-go { min-height: 46px; font-size: 16px; padding-inline: 28px; }
+  .land-act--foot { inset-block-end: 8px; font-size: 11px !important; }
+}
+
+/* English words are longer, and stand at the same place in lines from the left. */
+.land[data-lang="en"] .land-hero__title { font-size: clamp(48px, 6.1vw, 122px); }
+.land[data-lang="en"] .land-act p { max-width: none; }
+.land[data-lang="en"] .land-act--mess h2 { font-size: clamp(40px, 4vw, 84px); }
+.land[data-lang="en"] .land-act--next h2 { font-size: clamp(34px, 3.3vw, 68px); }
+.land[data-lang="en"] .land-act--end { font-size: clamp(44px, 5.2vw, 104px) !important; }
+@media (max-aspect-ratio: 85/100) {
+  .land[data-lang="en"] .land-hero__title { font-size: clamp(36px, 11.4vw, 92px); }
+  .land[data-lang="en"] .land-hero__lead { font-size: clamp(15px, 3.9vw, 22px); }
+  .land[data-lang="en"] :is(.land-act--side, .land-act--under) h2 { font-size: clamp(30px, 9vw, 74px); }
+  .land[data-lang="en"] .land-ask__words { font-size: clamp(26px, 7.5vw, 62px) !important; }
+  .land[data-lang="en"] .land-act--next h2 { font-size: clamp(30px, 9vw, 74px); }
+  .land[data-lang="en"] .land-act--end { font-size: clamp(32px, 9.4vw, 78px) !important; }
+  .land[data-lang="en"] .land-top__name img { height: 25px; }
+  .land-top .land-go--small { padding-inline: 14px; }
+}

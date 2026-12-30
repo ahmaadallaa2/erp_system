@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore, type RefObject } from "react";
-import { Link, Outlet, useLocation } from "react-router";
+import { Link, Outlet } from "react-router";
 import { useI18n } from "../../lib/i18n";
 import { getSession } from "../../lib/session";
 import lockupAr from "../../../shared/assets/wethaq-lockup-ar.svg";
@@ -43,22 +43,19 @@ function onReducedChange(changed: () => void) {
 }
 
 /**
- * What the public pages share: the bar, and one scene that stays while the visitor goes from the welcome page to the
- * login page. The pages are HTML beside it and never wait for it. three is fetched only here, after the browser gave
+ * What the pages of signing in share: the bar, and one scene that stays while the visitor goes from one to the other.
+ * The pages are HTML beside it and never wait for it. three is fetched only here, after the browser gave
  * a WebGL2 context.
  */
 export function PublicStage() {
   const { lang, t, toggleLang } = useI18n();
-  const { pathname } = useLocation();
-  const welcome = pathname === "/welcome";
   // A signed-in user who opens /login is on the way to the dashboard: nothing to draw.
-  const passing = !welcome && !!getSession()?.access;
+  const passing = !!getSession()?.access;
 
   const host = useRef<HTMLDivElement>(null);
   const place = useRef<HTMLDivElement>(null);
   const page = useRef<HTMLElement | null>(null);
   const scene = useRef<SceneHandle | null>(null);
-  const opening = useRef(welcome);
   const [flat, setFlat] = useState(false);
   /** The text comes first: the scene starts after a page is there. */
   const [shown, setShown] = useState(false);
@@ -91,7 +88,7 @@ export function PublicStage() {
       scene.current = mountScene(canvas, gl, {
         place: place.current!,
         chapters: chaptersOf(page.current),
-        opening: opening.current,
+        opening: false,
         still,
         onReady: () => canvas.classList.add("is-ready"),
         onLost: fail,
@@ -108,9 +105,9 @@ export function PublicStage() {
   }, [shown, flat, passing, still]);
 
   return (
-    <div className={"public " + (welcome ? "public--welcome" : "public--login")}>
+    <div className="public">
       <header className="public__bar">
-        {welcome ? <p className="public__name">{t("login.footer.product")}</p> : <Link className="public__name" to="/welcome">{t("login.footer.product")}</Link>}
+        <Link className="public__name" to="/welcome">{t("login.footer.product")}</Link>
         <button className="public__lang" type="button" onClick={toggleLang} aria-label={(lang === "ar" ? "EN" : "AR") + ": " + t("login.switch")}>
           {lang === "ar" ? "EN" : "AR"}
         </button>

@@ -25,7 +25,7 @@ Sign-in and the Sales list need the backend running, `http://localhost:5173` all
 
 | Route | Page | Data | Source |
 |---|---|---|---|
-| `/welcome` | What Wethaq is, for a visitor. It shares one 3D scene with `/login` ([ADR-0005](../docs/adr/0005-welcome-page-3d.md)) | None | `src/pages/welcome/` |
+| `/welcome` | What Wethaq is, for a visitor: one thread through seven scenes ([ADR-0021](../docs/adr/0021-public-page-one-thread.md)) | None | `src/pages/landing/` |
 | `/login` | Sign in | **Backend** (`POST /api/auth/login/`) | `src/pages/login/` |
 | `/` | Dashboard | **Backend** (`GET /api/dashboard/` and its five views) | `src/pages/dashboard/` |
 | `/ask` | Ask Wethaq (conversational analytics) | `POST /api/analytics/ask/` | `src/pages/ask-wethaq/` |
@@ -132,28 +132,61 @@ frontend/
 - **Accessibility.** Each page has a skip link, one `h1`, a live region that announces results, and a visible focus ring. Tabs use `TabList` (tab pattern with arrow keys); filters use `Select` (listbox with Escape, arrows, type-ahead).
 - **TypeScript is strict** (`noUnusedLocals`, `noUnusedParameters`).
 
-## Welcome and login pages
+## The public page
 
-`src/pages/welcome/` and `src/pages/login/`, two pages beside one 3D scene ([ADR-0005](../docs/adr/0005-welcome-page-3d.md)). `PublicStage` is their layout route, so the scene stays while a visitor goes from one to the other. On the welcome page four sections scroll over a scene that stays in the window: the mark locks and the columns form وثاق, the columns become a bar chart, then three options for one budget of which one is taken, and the word comes back beside the names of the modules.
+`src/pages/landing/` at `/welcome` ([ADR-0021](../docs/adr/0021-public-page-one-thread.md)). One thread runs through the page and the scrollbar moves it.
+
+**Where "احجز عرض" leads:** `VITE_DEMO_URL` in `.env`, and nowhere else. Empty, it leads to the end of the page.
+
+| Screens of scrolling | Scene |
+|---|---|
+| before | The seal shows the mark and breaks into the thread (3 s; any key, a scroll or the button skips it) |
+| 0 to 1.3 | Hero: four pages of the product, bound by the thread |
+| 1.3 to 4.3 | Papers, chats and sheets drift; the thread ties them in a row |
+| 4.3 to 9.1 | One deal: quotation, invoice, stock, receipt. Each page is put together when the thread arrives |
+| 9.1 to 13.1 | A question, and the thread becomes the line of the answer |
+| 13.1 to 16.7 | The dashboard, six courses of demand after today, and the purchase decision |
+| 16.7 to 18.6 | The knot, and the seal, which is the button |
 
 | File | Holds |
 |---|---|
-| `PublicStage.tsx`, `stage.css` | What both pages share: the bar, the ink ground, the canvas. Opens the WebGL2 context once a page is there, then fetches the scene. The only file that knows both React and the scene. A page joins with `useStage` |
-| `WelcomePage.tsx`, `welcome.css` | The text of the welcome page, as HTML. `data-shape` of a section (`word`, `chart` or `options`) says what the columns show beside it |
+| `LandingPage.tsx`, `landing.css` | The words, as HTML. `data-show="in, out"` in screens; `data-anchor` ties a word to a point of the scene. The only file that knows React |
+| `film.ts` | `mountFilm`: starts and ends the stage, the smooth scrolling and what the visitor can do |
+| `timeline.ts` | One timeline. Its unit is one screen; it moves the numbers of `State` and nothing else |
+| `content.ts` | The length of the film and the figures |
+| `stage/composition.ts` | The shapes of the thread, the papers, the pages and the stops of the camera, for a computer and for a phone |
+| `stage/spline.ts`, `pluck.ts` | The thread, and how a touch travels along it |
+| `stage/thread.ts`, `sheets.ts`, `extras.ts`, `seal.ts`, `finish.ts` | The shaders |
+
+- Never split a text into letters: Arabic letters are joined. Lines are lit, words come one by one.
+- `?skip` starts at the hero, `?flat` shows the page without 3D. In development `scene3d` and `lenis` are on `window`, for a script that looks at one place of the page.
+- A device that cannot keep 48 frames a second gets fewer pixels, step by step. Nothing is drawn in a hidden tab. The frame rate on a real phone was not measured yet.
+
+**Where the figures come from.** All of them are from the synthetic dataset `wethaq-syn-v1`, company A, read on a private copy with the code of the ERP.
+
+- The deal: one quotation, invoice, stock issue and receipt of SAR 47,128.90, made through the API.
+- The question: sales of the Riyadh branch by month. August 2026, 705,312.95, is 29.9 % less than July, 1,006,429.90. Air conditioning went from 379,877 to 178,497, which is 66.9 % of the fall. **The answer was written by hand from these figures. It is not a recorded reply of the model.**
+- After today: units of one air conditioner sold in 16 weeks, and six of the 1,000 courses of demand that the engine of purchase decisions drew for the next six weeks (at 10, 26, 42, 58, 74 and 90 % of the range).
+- The papers of the third scene are drawn for this page and belong to nobody.
+- `assets/ui/` are captures of the app in its dark theme. The menu, the buttons and the filters are left out, and on the phone some rows and columns. No figure was changed.
+
+## Login pages
+
+`src/pages/login/` beside one 3D scene, in `src/pages/welcome/` ([ADR-0005](../docs/adr/0005-welcome-page-3d.md)). `PublicStage` is their layout route, so the scene stays while a visitor goes from one to the other: the columns form وثاق.
+
+| File | Holds |
+|---|---|
+| `PublicStage.tsx`, `stage.css` | What these pages share: the bar, the ink ground, the canvas. Opens the WebGL2 context once a page is there, then fetches the scene. The only file that knows both React and the scene. A page joins with `useStage` |
 | `scene/index.ts` | `mountScene`: camera, loop, sizes, and what stops it |
-| `scene/chapters.ts` | Reads where the page is between the sections. Scrolling stays the browser's own |
 | `scene/field.ts` | The columns. Their heights are computed in the vertex shader |
 | `scene/mark.ts`, `word.ts`, `svg.ts` | The mark and the word, built from the files in `shared/assets/` |
-| `scene/timeline.ts` | The times of the opening |
 
-- The login form is ready before the scene and works without it. A direct visit to `/login` has no opening. While the server answers a sign-in, waves run over the field; they add no time to it.
+- The login form is ready before the scene and works without it. While the server answers a sign-in, waves run over the field; they add no time to it.
 - The fields of the login page are for the ink ground: use the `-on-dark` tokens there.
 - The app has a light and a dark theme ([ADR-0018](../docs/adr/0018-dark-theme-and-list-tools.md)). Never write a colour in a component: `--color-surface` for what lies on the sheet, `--color-green-fill` behind white words, `--color-green` for links and lines.
-- Import nothing from `scene/` outside this folder. `npm run build` shows it as the `scene` chunk; `three` itself is shared with the dashboard.
-- The chart is an example without figures, and says so. It is read from the right in Arabic.
-- Without WebGL2, or when the browser takes the context away, the logo stands in place of the scene. With reduced motion, and on a device that cannot keep up, each section gets one still frame.
+- Import nothing from `scene/` outside its folder. `npm run build` shows it as the `scene` chunk; `three` itself is shared with the dashboard and the public page.
+- Without WebGL2, or when the browser takes the context away, the logo stands in place of the scene. With reduced motion, and on a device that cannot keep up, it is one still frame.
 - The drawing stops in a hidden tab, off the screen, and after 24 seconds without a scroll.
-- A section for something new comes after that thing works on `main`.
 
 ## Dashboard
 
@@ -198,7 +231,7 @@ frontend/
 
 - The menu stands on the ink frame. The mark of the open page slides from the one before (`src/lib/useSlidingMark.ts`), as the line under a chosen tab does.
 - **Quick search** (`src/components/palette/`), with Ctrl K, or ⌘ K on a Mac: pages, new documents, partners, products and invoices, or a question for Ask Wethaq. It shows only what the permissions of the user open. Add a new document type to `NEW` in `Palette.tsx`; a new page comes from the menu by itself.
-- Every page except login, welcome and the dashboard is downloaded when it is first opened (`later` in `src/App.tsx`). Its CSS comes with it, so a class that two pages use belongs in a shared file.
+- Every page except login and the dashboard is downloaded when it is first opened (`later` in `src/App.tsx`). Its CSS comes with it, so a class that two pages use belongs in a shared file.
 - A page that breaks while it is drawn shows `ErrorPage`, with a way to load it again.
 
 ## Ask Wethaq

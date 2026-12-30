@@ -91,6 +91,13 @@
   --color-area: rgba(17, 106, 67, 0.16); /* under the main line of a chart */
   --color-row-hover: #f8fafb;
 
+  /* The public page: night, paper, and the one light of the thread (its shaders have the same values: landing/stage/colors.ts) */
+  --color-night: #050c18;
+  --color-paper: #f3f1ea;            /* headlines on the night */
+  --color-paper-soft: #d5dde6;       /* text on the night: 14:1 */
+  --color-thread: #ffd38a;
+  --color-on-gold: #16100a;          /* words on the gold button */
+
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --shadow-pop: 0 1px 2px rgba(11, 24, 41, 0.08), 0 16px 40px -8px rgba(11, 24, 41, 0.24);
 
