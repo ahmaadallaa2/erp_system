@@ -1,0 +1,14 @@
+/* The colours of the brand. The app has more, in frontend/shared/css/tokens.css. */
+:root {
+  --wethaq-night: #050c18; /* The ground of the public pages and the frame of the app */
+  --wethaq-ink: #0b1829; /* Surfaces on the night, text on white */
+  --wethaq-deep: #132a49; /* Light in the dark ground, cards */
+  --wethaq-gold: #e9bc6e; /* The thread, the diamond, the one action */
+  --wethaq-light: #ffd38a; /* Where the thread shines. Never a surface */
+  --wethaq-green: #3fb68b; /* The mark, good news on dark */
+  --wethaq-action-green: #116a43; /* Good news and links on white */
+  --wethaq-paper: #f3f1ea; /* Headlines on dark, warm surfaces */
+  --wethaq-mist: #d5dde6; /* Text on dark */
+  --wethaq-slate: #5c6776; /* Quiet text on white */
+  --wethaq-red: #b42318; /* What cannot be undone. Nothing else */
+}

@@ -86,6 +86,7 @@ backend/apps/purchase_decisions/   purchase decisions (graduation work)
 backend/evaluation/                synthetic data, its ground truth, and the trial of the model
 backend/apps/                      the ERP: sales, purchases, inventory, accounting, payroll, and more
 frontend/                          the web app
+brand/                             the brand: guidelines, logo, colours, templates, print
 docs/                              all documents
 ```
 
@@ -95,6 +96,7 @@ docs/                              all documents
 | What it must do | [Requirements](docs/02-requirements/srs.md) and [tool catalog](docs/02-requirements/tool-catalog.md) |
 | How it is built | [Architecture](docs/04-design/architecture.md) and [decisions](docs/adr/README.md) |
 | The API | [API reference](docs/03-as-is/api-reference.md), or `/api/docs/` on a running server |
+| How Wethaq looks and speaks | [Brand](brand/README.md), with guidelines in Arabic and English |
 | The data behind the evaluation | [Dataset card](backend/evaluation/datasets/wethaq-syn-v1/DATASET_CARD.md) |
 
 ## Team
