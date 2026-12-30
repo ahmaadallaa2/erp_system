@@ -5,12 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <title>Wethaq</title>
-  <!-- Before the first paint, so a dark page does not flash white (src/lib/theme.ts) -->
+  <!-- Before the first paint, so a dark page does not flash white (src/lib/theme.ts). Dark unless the user chose otherwise. -->
   <script>
-    try {
-      const theme = localStorage.getItem("wethaq.theme");
-      if (theme === "dark" || (theme === "system" && matchMedia("(prefers-color-scheme: dark)").matches)) document.documentElement.dataset.theme = "dark";
-    } catch {}
+    let theme;
+    try { theme = localStorage.getItem("wethaq.theme"); } catch {}
+    if (theme !== "light" && !(theme === "system" && !matchMedia("(prefers-color-scheme: dark)").matches)) document.documentElement.dataset.theme = "dark";
   </script>
 </head>
 <body>

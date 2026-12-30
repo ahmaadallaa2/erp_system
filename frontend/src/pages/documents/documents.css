@@ -3,7 +3,7 @@
 .docs { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 0 40px; margin-block-start: 24px; }
 .docs__files { padding-inline-end: 32px; border-inline-end: 1px solid var(--color-border-card); }
 .docs__files li.is-open .row-link { font-weight: 600; color: var(--color-text); }
-.docs__files li.is-open .files__type { outline: 2px solid var(--color-green); outline-offset: 2px; }
+.docs__files li.is-open .files__type { outline: 2px solid var(--color-here); outline-offset: 2px; }
 .docs__talk { min-inline-size: 0; }
 .docs__none { padding-block: 40px; max-inline-size: 460px; }
 .docs__none h2 { margin: 0; font-size: 22px; line-height: 34px; overflow-wrap: anywhere; }

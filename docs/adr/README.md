@@ -35,7 +35,8 @@ Status: Proposed | Accepted | Superseded by NNNN
 | [0015](0015-payroll-and-advances.md) | Employees, advances and the monthly payroll | Accepted |
 | [0016](0016-files-and-pictures.md) | Files on documents, the logo and product pictures | Accepted |
 | [0017](0017-activity-notifications-and-passwords.md) | The activity log, notifications, and a forgotten password | Accepted |
-| [0018](0018-dark-theme-and-list-tools.md) | The dark theme, and the tools of a list | Accepted |
+| [0018](0018-dark-theme-and-list-tools.md) | The dark theme, and the tools of a list | Accepted · amended by ADR-0022 |
 | [0019](0019-system-administration.md) | System administration in the web app, and no Django admin | Accepted |
 | [0020](0020-currency-of-a-company.md) | The currency belongs to a company | Accepted |
 | [0021](0021-public-page-one-thread.md) | The public page: one thread, moved by the scrollbar | Accepted |
+| [0022](0022-one-identity.md) | One identity, before and after signing in (dark by default, gold for the action) | Accepted |

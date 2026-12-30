@@ -32,14 +32,16 @@
   transition: background 0.15s, border-color 0.15s, color 0.15s, transform 0.25s var(--ease-out);
 }
 .btn:active:not(:disabled, [aria-disabled="true"]) { transform: scale(0.97); transition-duration: 0.15s, 0.15s, 0.15s, 0.05s; }
-.btn--primary { background: var(--color-green-fill); color: var(--color-white); }
-.btn--primary:hover { background: var(--color-green-hover); }
+/* The one action of a page has the gold and the shape of the public page: a tag with its corner cut as in the mark. */
+.btn--primary { border-radius: 0; background: var(--color-brand-gold); color: var(--color-on-gold); clip-path: polygon(0 0, 100% 0, 100% 100%, 10px 100%, 0 calc(100% - 10px)); }
+.btn--primary:hover { background: var(--color-brand-gold-hover); }
+.btn--primary:focus-visible { outline: 2px solid var(--color-on-gold); outline-offset: -5px; } /* a ring around it would be cut */
 .btn--outline { background: var(--color-surface); border-color: var(--color-border-control); color: var(--color-text); }
-.btn--outline:hover { border-color: var(--color-green); background: var(--color-mint-bg); color: var(--color-green); }
+.btn--outline:hover { border-color: var(--color-here); background: var(--color-here-soft); color: var(--color-text); }
 .btn--new { padding-inline: 18px; }
 .btn[aria-disabled="true"], .btn:disabled { cursor: default; }
 .btn--outline:disabled, .btn--outline:disabled:hover { border-color: var(--color-border-card); background: var(--color-surface-muted); color: var(--color-text-muted); }
-/* Unavailable: a flat grey button with readable text (about 5:1), not a faded green one. */
+/* Unavailable: a flat grey button with readable text (about 5:1), not a faded gold one. */
 .btn--primary[aria-disabled="true"], .btn--primary[aria-disabled="true"]:hover { border-color: var(--color-border-card); background: var(--color-surface-muted); color: var(--color-text-muted); }
 .btn--row { padding-inline: 15px; border-radius: var(--radius-small); font-size: var(--text-xs); }
 .btn--row[aria-disabled="true"] { opacity: 0.6; cursor: progress; }
@@ -100,7 +102,7 @@
 .sales-tab:hover { color: var(--color-text); }
 .sales-tab[aria-pressed="true"], .sales-tab[aria-selected="true"] { color: var(--color-text); font-weight: 600; }
 /* TabList.tsx slides it from the tab before. */
-.sales-tab[aria-pressed="true"]::after, .sales-tab[aria-selected="true"]::after { content: ""; position: absolute; inset-inline: 10px; inset-block-end: -2px; block-size: 3px; border-radius: 3px; background: var(--color-green-fill); }
+.sales-tab[aria-pressed="true"]::after, .sales-tab[aria-selected="true"]::after { content: ""; position: absolute; inset-inline: 10px; inset-block-end: -2px; block-size: 3px; border-radius: 3px; background: var(--color-here); }
 .sales-tab__count {
   min-inline-size: 28px;
   padding: 2px 8px;
@@ -112,7 +114,7 @@
   text-align: center;
   color: var(--color-text);
 }
-.sales-tab[aria-pressed="true"] .sales-tab__count, .sales-tab[aria-selected="true"] .sales-tab__count { background: var(--color-mint-strong); color: var(--color-green); }
+.sales-tab[aria-pressed="true"] .sales-tab__count, .sales-tab[aria-selected="true"] .sales-tab__count { background: var(--color-here-soft); color: var(--color-here); }
 .acc-note { margin: 12px 0 0; font-size: var(--text-sm); line-height: 20px; color: var(--color-text-muted); }
 .sales-tabs__note { align-self: flex-start; margin: 11px 0 0; font-size: var(--text-xs); line-height: 16px; color: var(--color-text-muted); }
 
@@ -133,8 +135,8 @@
   background: var(--color-surface);
   color: var(--color-text-muted);
 }
-.sales-search:hover { border-color: var(--color-green); }
-.sales-search:focus-within { border-color: var(--color-green); box-shadow: 0 0 0 4px var(--color-focus-ring); }
+.sales-search:hover { border-color: var(--color-here); }
+.sales-search:focus-within { border-color: var(--color-here); box-shadow: 0 0 0 4px var(--color-focus-ring); }
 .sales-search input {
   flex: 1;
   min-inline-size: 0;
@@ -210,7 +212,7 @@
 .th-sort:hover { color: var(--color-text); background: var(--color-surface-muted); }
 .num-col .th-sort { margin-inline: 0 -6px; }
 .th-sort__icon { flex: none; fill: currentColor; opacity: 0.45; }
-.th-sort__icon.is-active { opacity: 1; color: var(--color-green); }
+.th-sort__icon.is-active { opacity: 1; color: var(--color-here); }
 
 
 .status {
@@ -284,7 +286,7 @@
 }
 .pg--text { padding-inline: 12px; }
 .pg:hover:not(:disabled):not([aria-current="page"]) { background: var(--color-surface-muted); }
-.pg[aria-current="page"] { border-color: var(--color-green-fill); background: var(--color-green-fill); color: var(--color-white); font-weight: 600; }
+.pg[aria-current="page"] { border-color: var(--color-brand-gold); background: var(--color-brand-gold); color: var(--color-on-gold); font-weight: 600; }
 .pg:disabled { color: var(--color-text-muted); cursor: default; } /* a muted label, same border */
 .pg--gap { border-color: transparent; min-inline-size: 24px; padding-inline: 0; color: var(--color-text-muted); }
 
@@ -376,7 +378,7 @@
 /* Text for screen readers only (used for "Unavailable" where a figure shows a dash). */
 /* ---------- Skip link, drafts shortcut, danger tone, disabled select ---------- */
 
-.skip-link { position: fixed; inset-block-start: 8px; inset-inline-start: 8px; z-index: 30; padding: 10px 16px; border-radius: var(--radius-small); background: var(--color-green-fill); color: var(--color-white); font-size: var(--text-sm); font-weight: 600; transform: translateY(-200%); }
+.skip-link { position: fixed; inset-block-start: 8px; inset-inline-start: 8px; z-index: 30; padding: 10px 16px; border-radius: var(--radius-small); background: var(--color-brand-gold); color: var(--color-on-gold); font-size: var(--text-sm); font-weight: 600; transform: translateY(-200%); }
 .skip-link:focus { transform: none; }
 .sales-content:focus { outline: none; }
 
@@ -387,7 +389,7 @@
 
 .state-card__icon--danger { background: var(--color-danger-soft-bg); color: var(--color-danger); } /* 5.7:1 */
 /* A filter set to something other than its first (default) option is tinted so active filters can be seen at a glance. */
-.sales-filters .field--changed { background: var(--color-mint-bg); border-color: var(--color-green); }
+.sales-filters .field--changed { background: var(--color-here-soft); border-color: var(--color-here); }
 .sales-filters .field--disabled { background: var(--color-surface-muted); }
 .sales-filters .field--disabled .field__btn { cursor: default; }
 

@@ -28,7 +28,7 @@ a { color: var(--color-green); }
 [hidden] { display: none !important; }
 
 :focus-visible {
-  outline: 2px solid var(--color-green);
+  outline: 2px solid var(--color-here);
   outline-offset: 2px;
 }
 

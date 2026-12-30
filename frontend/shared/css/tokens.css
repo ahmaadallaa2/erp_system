@@ -4,14 +4,16 @@
 :root {
   /* Brand */
   --color-ink: #0b1829;            /* brand panel, headings */
-  --color-green: #116a43;          /* primary button, focus, status dot */
-  --color-green-fill: #116a43;     /* green with white on it: a button, a chosen option */
-  --color-green-hover: #0e5a39;
+  --color-green: #116a43;          /* good news, a posted document, a link */
+  --color-green-fill: #116a43;     /* green with white on it: a step that is done, a bar */
   --color-ink-fill: #0b1829;       /* ink on the sheet: a tooltip, a chosen chip */
   --color-gold: #c8a45d;           /* headline accent on dark */
   --color-orange: #d97706;         /* pill dot */
   --color-mark-green: #3fb68b;     /* the green stroke of the mark (shared/assets/wethaq-mark.svg) */
   --color-brand-gold: #e9bc6e;     /* the one gold of the brand, on ink: the diamond of the mark, the thread, the gold button */
+  --color-brand-gold-hover: #f1cb86;
+  --color-here: #946212;           /* where the user is, on the sheet: the open tab, the field in use, a chosen option (5:1 on white) */
+  --color-here-soft: #fbf2e0;      /* the ground of a chosen option */
   --color-mark-gold: #c9a866;      /* gold of the figures: darker, so a bar or a line still shows on the white sheet */
 
   /* Surfaces */
@@ -31,7 +33,7 @@
   --color-surface-on-dark: rgba(255, 255, 255, 0.05);
   --color-border-control-on-dark: #62768d; /* 3:1 on ink */
   --color-danger-on-dark: #ff9d92;         /* error text and borders on ink */
-  --color-focus-ring: rgba(17, 106, 67, 0.18);
+  --color-focus-ring: rgba(148, 98, 18, 0.18);
   --color-danger: #b42318;
   --color-danger-fill: #b42318;
   --color-warning: #9a5b00;                /* 5.4:1 on white */
@@ -72,8 +74,9 @@
   --color-success-soft-text: var(--color-green);
   --color-danger-soft-bg: #fdecea;     /* net-loss box */
   --color-mint-bg: #eef8f3;            /* small icon tiles on a light card */
-  --color-sidebar-bg: var(--color-ink);
-  --color-sidebar-active-bg: rgba(255, 255, 255, 0.1);
+  --color-frame: #050c18;              /* the menu and the edge around the sheet: the night of the public page */
+  --color-sidebar-bg: var(--color-frame);
+  --color-sidebar-active-bg: rgba(233, 188, 110, 0.16);
   --color-sidebar-text-muted: rgba(255, 255, 255, 0.72);
   --color-sidebar-card-bg: rgba(255, 255, 255, 0.06);
 
@@ -110,28 +113,30 @@
 }
 
 /*
- * The dark theme (lib/theme.ts puts data-theme on <html>). The ink frame stays; the sheet becomes a lighter ink, and what
- * lies on it is lighter again. Text and links are measured on --color-page: 4.5:1 or more, and 3:1 for the edge of a
- * field. Paper is always white, so a print never sees these.
+ * The dark theme, which is the default (lib/theme.ts puts data-theme on <html>). It is the night of the public page: the
+ * frame is the darkest, the sheet is ink, and what lies on it is lighter. Text and links are measured on --color-page:
+ * 4.5:1 or more, and 3:1 for the edge of a field. Paper is always white, so a print never sees these.
  */
 @media screen {
   :root[data-theme="dark"] {
     color-scheme: dark;
-    --color-page: #13213a;
-    --color-surface: #1a2b47;
-    --color-surface-muted: #1d2f4c;
-    --color-skeleton: #283c5c;
-    --color-row-hover: #182843;
+    --color-ink: #050c18;            /* a dark card has to be seen on the ink of the sheet */
+    --color-page: #0b1829;
+    --color-surface: #12233b;
+    --color-surface-muted: #112139;
+    --color-skeleton: #1e3352;
+    --color-row-hover: #10203a;
     --color-text: #e8eef5;
     --color-text-muted: #a3b4c8;
-    --color-border-control: #6b80a0;
-    --color-border-card: #2b3f5e;
+    --color-border-control: #5f7695;
+    --color-border-card: #1f3553;
 
     --color-green: #5fd0a2;
     --color-green-fill: #177a4e;
-    --color-green-hover: #1b8a59;
+    --color-here: #e9bc6e;
+    --color-here-soft: #2a2a2c;
     --color-ink-fill: #35507a;
-    --color-focus-ring: rgba(95, 208, 162, 0.24);
+    --color-focus-ring: rgba(233, 188, 110, 0.22);
     --color-danger: #ff9d92;
     --color-danger-fill: #b93226;
     --color-warning: #e3b25a;

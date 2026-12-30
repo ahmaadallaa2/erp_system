@@ -5,7 +5,7 @@
 .imp__name { color: var(--color-text-muted); overflow-wrap: anywhere; }
 /* The label is the button; the input itself stays reachable by keyboard. */
 .imp__input { position: absolute; inline-size: 1px; block-size: 1px; opacity: 0; }
-.imp__input:focus-visible + .btn { outline: 2px solid var(--color-green); outline-offset: 2px; }
+.imp__input:focus-visible + .btn { outline: 2px solid var(--color-here); outline-offset: 2px; }
 .imp__input:disabled + .btn, .imp__input:disabled + .btn:hover { border-color: var(--color-border-card); background: var(--color-surface-muted); color: var(--color-text-muted); cursor: default; }
 .imp__row { inline-size: 80px; }
 .imp__col { inline-size: 220px; }

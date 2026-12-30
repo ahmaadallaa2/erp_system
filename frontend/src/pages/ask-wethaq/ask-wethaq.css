@@ -268,7 +268,7 @@
   font-size: var(--text-sm);
   line-height: 21px;
 }
-.next-chip:hover { border-color: var(--color-green); }
+.next-chip:hover { border-color: var(--color-here); }
 
 .earlier-list { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; }
 .earlier-row {
@@ -339,7 +339,7 @@
   color: var(--color-text);
   text-align: start;
 }
-.clar-option:hover { border-color: var(--color-green); }
+.clar-option:hover { border-color: var(--color-here); }
 .clar-option__text { display: flex; flex-direction: column; gap: 2px; min-inline-size: 0; }
 .clar-option__label { font-size: var(--text-md); line-height: 23px; font-weight: 600; }
 .clar-option__meta { display: flex; flex-wrap: wrap; gap: 0 12px; font-size: var(--text-xs); line-height: 20px; color: var(--color-text-muted); }
@@ -353,8 +353,8 @@
   padding: 11px 20px;
   border: 0;
   border-radius: 10px;
-  background: var(--color-green-fill);
-  color: var(--color-text-on-dark);
+  background: var(--color-brand-gold);
+  color: var(--color-on-gold);
   font-size: var(--text-sm);
   line-height: 21px;
   font-weight: 600;
@@ -435,19 +435,19 @@
 
 /* ======================================================================
    Interaction states:
-   the send button stays green with an empty box, and the box stays white while the agent works.
+   the send button stays gold with an empty box, and the box stays white while the agent works.
    ====================================================================== */
 
 .ask-box:hover { border-color: var(--color-text-muted); }
 .ask-box:focus-within {
-  border-color: var(--color-green);
-  box-shadow: inset 0 0 0 1px var(--color-green), var(--shadow-card); /* 2px border without moving the text */
-  outline: 2px solid var(--color-green);
+  border-color: var(--color-here);
+  box-shadow: inset 0 0 0 1px var(--color-here), var(--shadow-card); /* 2px border without moving the text */
+  outline: 2px solid var(--color-here);
   outline-offset: 2px;
 }
 
 /* Large send button: focus ring only. */
-.ask-box__send:not(.ask-box__send--sm):focus-visible { outline: 2px solid var(--color-green); outline-offset: 2px; }
+.ask-box__send:not(.ask-box__send--sm):focus-visible { outline: 2px solid var(--color-here); outline-offset: 2px; }
 
 /* Compact send button: one face per state, plus the focus-ring artwork. */
 .ask-box__send--sm .send-face { position: absolute; inset: 0; }
@@ -461,19 +461,19 @@
 .send-ring { position: absolute; inset: -4px; }
 
 /* Suggestion chips. */
-.next-chip:hover { border-color: var(--color-green); background: var(--color-mint-bg); }
-.next-chip:active { border-color: var(--color-green); background: var(--color-mint-strong); }
-.next-chip:focus-visible { outline: 2px solid var(--color-green); outline-offset: 2px; }
+.next-chip:hover { border-color: var(--color-here); background: var(--color-here-soft); }
+.next-chip:active { border-color: var(--color-here); background: var(--color-here-soft); }
+.next-chip:focus-visible { outline: 2px solid var(--color-here); outline-offset: 2px; }
 .next-chip:disabled { border-color: var(--color-border-card); background: var(--color-surface-muted); color: var(--color-text-muted); cursor: default; }
 
 /* Chart / table switch. */
-.view-toggle__opt:not([aria-pressed="true"]):hover { background: var(--color-mint-bg); }
-.view-toggle__opt:focus-visible { outline: 2px solid var(--color-green); outline-offset: 2px; }
+.view-toggle__opt:not([aria-pressed="true"]):hover { background: var(--color-here-soft); }
+.view-toggle__opt:focus-visible { outline: 2px solid var(--color-here); outline-offset: 2px; }
 
 /* Links and text buttons: underline on hover, a rounded ring on keyboard focus. */
 .sources-btn, .text-link { border-radius: 6px; }
 .sources-btn:hover, .text-link:hover { text-decoration: underline; }
-.sources-btn:focus-visible, .text-link:focus-visible { outline: 2px solid var(--color-green); outline-offset: 4px; }
+.sources-btn:focus-visible, .text-link:focus-visible { outline: 2px solid var(--color-here); outline-offset: 4px; }
 
 /* No change. */
 /* ======================================================================

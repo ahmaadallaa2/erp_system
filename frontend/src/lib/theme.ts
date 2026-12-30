@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from "react";
 
 /*
- * Light, dark, or as the device. The colours are tokens (shared/css/tokens.css) under data-theme on <html>, which
+ * Dark (the default), light, or as the device. The colours are tokens (shared/css/tokens.css) under data-theme on <html>, which
  * index.html sets before the first paint. Kept on this device, because a phone and an office screen differ.
  */
 export const THEMES = ["light", "dark", "system"] as const;
@@ -13,9 +13,9 @@ const listeners = new Set<() => void>();
 
 function saved(): Theme {
   try {
-    return THEMES.find((x) => x === localStorage.getItem(KEY)) ?? "light";
+    return THEMES.find((x) => x === localStorage.getItem(KEY)) ?? "dark";
   } catch {
-    return "light";
+    return "dark";
   }
 }
 
