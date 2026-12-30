@@ -11,6 +11,9 @@ export class Pluck {
   /** Displacement and speed of each node, x and y. */
   readonly d = new Float32Array(NODES * 2);
   readonly v = new Float32Array(NODES * 2);
+  /** The displacement at the time of the frame. The string moves in steps of its own, which never fit the frames exactly. */
+  readonly shown = new Float32Array(NODES * 2);
+  private was = new Float32Array(NODES * 2);
   private left = 0;
   private v3 = new Vector3();
 
@@ -19,6 +22,7 @@ export class Pluck {
     const { d, v } = this;
     while (this.left >= STEP) {
       this.left -= STEP;
+      this.was.set(d);
       for (let n = 1; n < NODES - 1; n++) {
         for (let c = 0; c < 2; c++) {
           const i = n * 2 + c;
@@ -33,6 +37,8 @@ export class Pluck {
         d[i] += v[i] * STEP;
       }
     }
+    const f = this.left / STEP;
+    for (let i = 0; i < d.length; i++) this.shown[i] = this.was[i] + (d[i] - this.was[i]) * f;
   }
 
   /** Moves the thread where the pointer passes over it. Positions are in screen units from -1 to 1. */
@@ -63,7 +69,7 @@ export class Pluck {
     }
   }
 
-  at(u: number, out: { x: number; y: number }, of: Float32Array = this.d): void {
+  at(u: number, out: { x: number; y: number }, of: Float32Array = this.shown): void {
     const s = Math.max(0, Math.min(1, u)) * (NODES - 1), i = Math.min(NODES - 2, Math.floor(s)), f = s - i;
     out.x = of[i * 2] + (of[i * 2 + 2] - of[i * 2]) * f;
     out.y = of[i * 2 + 1] + (of[i * 2 + 3] - of[i * 2 + 1]) * f;

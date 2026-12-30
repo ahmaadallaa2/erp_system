@@ -4,8 +4,6 @@
 :root:has(.land), body:has(.land) { background: var(--color-night); }
 /* No empty gutter here: it would cut a strip off the stage. */
 :root:has(.land) { scrollbar-gutter: auto; }
-html.lenis, html.lenis body { height: auto; }
-.lenis.lenis-stopped { overflow: clip; }
 
 /*
  * The scene has one direction in both languages: time and the deal run from the right to the left, as in the captured
@@ -60,6 +58,10 @@ html.lenis, html.lenis body { height: auto; }
 /* The film: one screen that stays while the page goes on. Each act is laid over the stage and shown by the timeline. */
 .land-film { position: relative; z-index: 1; height: calc((var(--length) + 0) * 100svh); }
 .land-film__screen { position: sticky; top: 0; height: 100svh; overflow: clip; pointer-events: none; }
+/* While the film runs, nothing here moves with the page: the scrollbar only says where the film should go (glide.ts). */
+:is([data-mode="intro"], [data-mode="live"]) main { padding-block-start: 100svh; }
+:is([data-mode="intro"], [data-mode="live"]) :is(.land-hero, .land-film__screen) { position: fixed; inset: 0 0 auto; }
+:is([data-mode="intro"], [data-mode="live"]) .land-hero { will-change: transform; }
 .land-scene { position: absolute; inset: 0; }
 .land-act { visibility: hidden; }
 .land-act__flat { display: none; }

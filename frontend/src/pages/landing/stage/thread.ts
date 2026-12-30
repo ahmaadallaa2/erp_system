@@ -163,8 +163,8 @@ export class Thread {
     for (let i = 0; i < NODES; i++) {
       const u = i / (NODES - 1);
       const sway = breath * 0.05 * (0.4 + Math.min(1, p.loose[i] * 2));
-      data[i * 4] = p.xyz[i * 3] + pluck.d[i * 2] + Math.sin(time * 0.5 + u * 11) * sway;
-      data[i * 4 + 1] = p.xyz[i * 3 + 1] + pluck.d[i * 2 + 1] + Math.cos(time * 0.43 + u * 9) * sway + (hum > 0.001 ? hum * Math.sin(u * 210 - time * 26) * Math.sin(time * 9 + u * 12) * 0.16 : 0);
+      data[i * 4] = p.xyz[i * 3] + pluck.shown[i * 2] + Math.sin(time * 0.5 + u * 11) * sway;
+      data[i * 4 + 1] = p.xyz[i * 3 + 1] + pluck.shown[i * 2 + 1] + Math.cos(time * 0.43 + u * 9) * sway + (hum > 0.001 ? hum * Math.sin(u * 210 - time * 26) * Math.sin(time * 9 + u * 12) * 0.16 : 0);
       data[i * 4 + 2] = p.xyz[i * 3 + 2];
       data[i * 4 + 3] = p.loose[i];
     }

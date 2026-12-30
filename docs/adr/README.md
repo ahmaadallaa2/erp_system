@@ -38,4 +38,4 @@ Status: Proposed | Accepted | Superseded by NNNN
 | [0018](0018-dark-theme-and-list-tools.md) | The dark theme, and the tools of a list | Accepted |
 | [0019](0019-system-administration.md) | System administration in the web app, and no Django admin | Accepted |
 | [0020](0020-currency-of-a-company.md) | The currency belongs to a company | Accepted |
-| [0021](0021-public-page-one-thread.md) | The public page: one thread, moved by the scrollbar (Lenis) | Accepted |
+| [0021](0021-public-page-one-thread.md) | The public page: one thread, moved by the scrollbar | Accepted |

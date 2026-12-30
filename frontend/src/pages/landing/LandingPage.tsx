@@ -116,15 +116,15 @@ export function LandingPage() {
             <section className="land-scene" aria-label={t("land.a11y.mess")}>
               <Still name="mess" alt={t("land.alt.mess")} />
               <div className="land-act land-act--side land-act--mess" data-show="1.45,2.55"><Lines of={[t("land.mess.1"), t("land.mess.2")]} /><p data-fade="">{t("land.mess.body")}</p></div>
-              <div className="land-act land-act--under" data-show="3.35,4.35"><Lines of={[t("land.tied")]} /><p data-fade="">{t("land.tied.body")}</p></div>
+              <div className="land-act land-act--under" data-show="3.4,4.4"><Lines of={[t("land.tied")]} /><p data-fade="">{t("land.tied.body")}</p></div>
             </section>
 
             <section className="land-scene" aria-label={t("land.a11y.deal")}>
               <Still name="deal" alt={t("land.alt.deal")} />
-              {step("quotation", "4.92,5.62")}
-              {step("invoice", "6.02,6.72")}
-              {step("stock", "7.12,7.82")}
-              {step("receipt", "8.22,9.05")}
+              {step("quotation", "4.94,5.6")}
+              {step("invoice", "6.04,6.7")}
+              {step("stock", "7.14,7.8")}
+              {step("receipt", "8.24,9.05")}
               <p className="land-act land-act--deal" data-show="4.95,9.05"><strong>{t("land.deal.amount")}</strong> <span>{t("land.deal")}</span></p>
             </section>
 
@@ -134,11 +134,11 @@ export function LandingPage() {
                 <p className="land-ask__name land-act" data-show="9.95,13.1">{t("nav.assistant")}</p>
                 <h2 className="land-ask__words land-act" data-show="10.05,13.1"><Said>{t("land.ask.q")}</Said></h2>
               </div>
-              <div className="land-act land-act--answer" data-show="11.8,13.1">
+              <div className="land-act land-act--answer" data-show="11.88,13.1">
                 <p className="land-answer"><Said>{t("land.ask.a1")}</Said> <b><Said>{t("land.ask.a2")}</Said></b> <Said>{t("land.ask.a3")}</Said></p>
                 <p className="land-source" data-fade="">{t("land.ask.source")}</p>
               </div>
-              <div className="land-marks land-act" data-show="12.1,13.1" aria-hidden="true">
+              <div className="land-marks land-act" data-show="12.15,13.1" aria-hidden="true">
                 <span data-anchor="first">{t("land.month.9")}</span><span data-anchor="month3">{t("land.month.12")}</span><span data-anchor="month6">{t("land.month.3")}</span>
                 <span data-anchor="month10" className="far">{t("land.month.7")}</span><span data-anchor="months">{t("land.month.8")}</span>
                 <b data-anchor="peak">1,006,430</b><b data-anchor="last" className="below">705,313</b>
@@ -147,16 +147,16 @@ export function LandingPage() {
 
             <section className="land-scene" aria-label={t("land.a11y.next")}>
               <Still name="next" alt={t("land.alt.next")} />
-              <div className="land-act land-act--side land-act--dash" data-show="13.75,14.75"><Lines of={[t("land.dash")]} /><p data-fade="">{t("land.dash.body")}</p></div>
-              <div className="land-act land-act--side land-act--next" data-show="15.1,16.7"><Lines of={[t("land.next.1"), t("land.next.2")]} /><p data-fade="">{t("land.next.body")}</p></div>
-              <div className="land-marks land-act" data-show="15.2,16.7"><b data-anchor="today" className="today">{t("dv.today")}</b></div>
+              <div className="land-act land-act--side land-act--dash" data-show="13.9,14.75"><Lines of={[t("land.dash")]} /><p data-fade="">{t("land.dash.body")}</p></div>
+              <div className="land-act land-act--side land-act--next" data-show="15.2,16.7"><Lines of={[t("land.next.1"), t("land.next.2")]} /><p data-fade="">{t("land.next.body")}</p></div>
+              <div className="land-marks land-act" data-show="15.3,16.7"><b data-anchor="today" className="today">{t("dv.today")}</b></div>
               <div className="land-marks land-act" data-show="15.9,16.7"><b data-anchor="range">{t("land.next.range")}</b></div>
             </section>
 
             <section className="land-scene land-scene--end" aria-label={t("land.demo")}>
               <Still name="end" alt={t("land.alt.end")} />
-              <h2 className="land-act land-act--end" data-show="17.75,0"><span data-lit="">{t("land.end")}</span></h2>
-              <a className="land-seal land-act" data-show="18.05,0" {...demo}><span className="land-go">{t("land.demo")}</span></a>
+              <h2 className="land-act land-act--end" data-show="17.85,0"><span data-lit="">{t("land.end")}</span></h2>
+              <a className="land-seal land-act" data-show="18.12,0" {...demo}><span className="land-go">{t("land.demo")}</span></a>
               <div className="land-act land-act--foot" data-show="18.2,0"><p>{t("land.foot")}</p>{language}</div>
             </section>
           </div>

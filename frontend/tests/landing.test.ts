@@ -42,5 +42,5 @@ test("the figures in the texts are those of the chart, in both languages", () =>
 test("the classes of the public page are its own", () => {
   const css = styles.replace(/\/\*[\s\S]*?\*\//g, "");
   const names = new Set([...css.matchAll(/(?:^|[\s,(>])\.([a-z][\w-]*)/gm)].map((m) => m[1]));
-  expect([...names].filter((name) => !name.startsWith("land") && !name.startsWith("lenis"))).toEqual([]);
+  expect([...names].filter((name) => !name.startsWith("land"))).toEqual([]);
 });

@@ -151,7 +151,8 @@ frontend/
 | File | Holds |
 |---|---|
 | `LandingPage.tsx`, `landing.css` | The words, as HTML. `data-show="in, out"` in screens; `data-anchor` ties a word to a point of the scene. The only file that knows React |
-| `film.ts` | `mountFilm`: starts and ends the stage, the smooth scrolling and what the visitor can do |
+| `film.ts` | `mountFilm`: starts and ends the stage, and what the visitor can do. For each frame: `glide.ts` moves on, the timeline gets its time, the stage draws |
+| `glide.ts` | Where the film is. The scrollbar sets the goal, a spring follows it, and between two scenes the film goes on to the next `RESTS` of `timeline.ts` |
 | `timeline.ts` | One timeline. Its unit is one screen; it moves the numbers of `State` and nothing else |
 | `content.ts` | The length of the film and the figures |
 | `stage/composition.ts` | The shapes of the thread, the papers, the pages and the stops of the camera, for a computer and for a phone |
@@ -159,8 +160,10 @@ frontend/
 | `stage/thread.ts`, `sheets.ts`, `extras.ts`, `seal.ts`, `finish.ts` | The shaders |
 
 - Never split a text into letters: Arabic letters are joined. Lines are lit, words come one by one.
-- `?skip` starts at the hero, `?flat` shows the page without 3D. In development `scene3d` and `lenis` are on `window`, for a script that looks at one place of the page.
-- A device that cannot keep 48 frames a second gets fewer pixels, step by step. Nothing is drawn in a hidden tab. The frame rate on a real phone was not measured yet.
+- `?skip` starts at the hero, `?flat` shows the page without 3D. In development `scene3d`, `glide` and `scroller` are on `window`: `scroller.jump(8.7)` shows one place of the page.
+- Give a movement the ease `none` or a sine. The film itself starts and stops softly, and a shape of the thread has a soft start and end of its own: a sharper ease on top keeps the scene still and then throws it across the screen.
+- A change of a scene in `timeline.ts` moves its `RESTS` and its `data-show` too.
+- A device that cannot keep 48 frames a second gets fewer pixels, step by step, as long as that helps. Nothing is drawn in a hidden tab. The frame rate on a real phone was not measured yet.
 
 **Where the figures come from.** All of them are from the synthetic dataset `wethaq-syn-v1`, company A, read on a private copy with the code of the ERP.
 

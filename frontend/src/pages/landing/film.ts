@@ -1,8 +1,7 @@
 import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-import Lenis from "lenis";
+import { Glide, Scroller } from "./glide";
 import { Stage } from "./stage/stage";
-import { intro, scroll } from "./timeline";
+import { intro, RESTS, story } from "./timeline";
 
 interface Options {
   /** Play the opening. It is left out for someone who comes back to a place further down. */
@@ -18,29 +17,31 @@ export function mountFilm(root: HTMLElement, canvas: HTMLCanvasElement, gl: WebG
   const stage = new Stage(canvas, gl, root);
   const end = new AbortController();
   const on = { signal: end.signal, passive: true };
-  const lenis = new Lenis({ autoRaf: false, anchors: true });
-  const raf = (t: number) => lenis.raf(t * 1000);
-  gsap.ticker.add(raf);
-  lenis.on("scroll", ({ velocity }: { velocity: number }) => {
-    ScrollTrigger.update();
-    if (Math.abs(velocity) > 2) stage.nudge(velocity * 0.02);
-  });
+  const hero = root.querySelector<HTMLElement>(".land-hero")!;
   // Everything that GSAP writes on the words is taken back at the end.
   const tweens = gsap.context(() => {});
 
   const live = () => {
-    if (end.signal.aborted || root.dataset.mode === "live" && ScrollTrigger.getAll().length) return;
+    if (end.signal.aborted || stage.before) return;
     root.dataset.mode = "live";
-    lenis.start();
-    tweens.add(() => { scroll(stage, root); });
-    ScrollTrigger.refresh();
+    let film!: gsap.core.Timeline;
+    tweens.add(() => { film = story(stage, root); });
+    const glide = new Glide(RESTS), scroller = new Scroller(glide, end.signal);
+    // One clock: the film moves on, the timeline puts the numbers and the words there, and the stage draws them.
+    stage.before = (dt) => {
+      scroller.step(dt);
+      film.time(glide.at);
+      stage.drag(glide.speed, dt);
+      hero.style.transform = `translate3d(0, ${-glide.at * 100}svh, 0)`;
+      hero.style.visibility = glide.at > 1.2 ? "hidden" : "";
+    };
+    if (import.meta.env.DEV) Object.assign(window, { glide, scroller });
   };
 
   const begin = () => {
     if (end.signal.aborted) return;
     if (opening) {
       root.dataset.mode = "intro";
-      lenis.stop();
       let film!: gsap.core.Timeline;
       tweens.add(() => { film = intro(stage, root, live); });
       const skip = () => { if (film.progress() < 1) film.progress(1); };
@@ -77,13 +78,12 @@ export function mountFilm(root: HTMLElement, canvas: HTMLCanvasElement, gl: WebG
   canvas.addEventListener("webglcontextlost", () => { if (!end.signal.aborted) onLost(); }, on);
   Promise.all([stage.load(), document.fonts.ready]).then(begin).catch(() => { if (!end.signal.aborted) onLost(); });
   // For a script that looks at one place of the page (frontend/README.md).
-  if (import.meta.env.DEV) Object.assign(window, { scene3d: stage, lenis, ScrollTriggerUpdate: () => ScrollTrigger.update() });
+  if (import.meta.env.DEV) Object.assign(window, { scene3d: stage, });
 
   return () => {
     end.abort();
     tweens.revert();
-    gsap.ticker.remove(raf);
-    lenis.destroy();
+    hero.removeAttribute("style");
     stage.dispose();
   };
 }

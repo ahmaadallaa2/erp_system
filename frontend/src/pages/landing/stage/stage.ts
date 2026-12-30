@@ -1,4 +1,4 @@
-import { LinearFilter, LinearMipmapLinearFilter, PerspectiveCamera, Scene, SRGBColorSpace, Texture, Vector3, Vector4, WebGLRenderer } from "three";
+import { LinearFilter, LinearMipmapLinearFilter, type Object3D, PerspectiveCamera, Scene, SRGBColorSpace, Texture, Vector3, Vector4, WebGLRenderer } from "three";
 import { PAGES } from "../images";
 import { compose, type Composition, isPhone, phases } from "./composition";
 import { Beads, Dust, Veil } from "./extras";
@@ -33,6 +33,9 @@ export interface State {
 
 export const atRest = (): State => ({ shape: 1, head: 1, sealZ: 0, sealTurn: 0, sealShow: 0, gleam: 0, crack: 0, heat: 0, broken: 1, shock: 0, shake: 0, place: 0, view: 0, reach: 0, mess: 0, pull: 0, b0: 0, b1: 0, b2: 0, b3: 0, b4: 0, b5: 0, dash: 1, hum: 0, veil: 0, beads: 0, asked: 0 });
 
+const STEP_DOWN = 0.25;
+const nextFrame = () => new Promise<void>((done) => { requestAnimationFrame(() => done()); setTimeout(done, 100); });
+
 const smooth = (a: number, b: number, x: number) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 
 export class Stage {
@@ -59,6 +62,8 @@ export class Stage {
   private words: HTMLElement[];
   /** The pointer is on the seal at the end. */
   hover = false;
+  /** Runs before each frame is drawn, on the same clock. */
+  before?: (dt: number) => void;
   private warm = 0;
   private pages = new Map<string, Texture>();
   private lamps = { value: Array.from({ length: LAMPS }, () => new Vector4()) };
@@ -70,8 +75,11 @@ export class Stage {
   private running = false;
   private gone = false;
   private ratio = 1;
-  private slow = 0;
+  /** For `govern`: frames counted and their time, the mean time before the last step down, and that no step helps. */
   private seen = 0;
+  private spent = 0;
+  private slower = 0;
+  private even = false;
 
   /** `canvas` already has the context `gl`. `root` holds the words. */
   constructor(private canvas: HTMLCanvasElement, gl: WebGL2RenderingContext, root: HTMLElement) {
@@ -89,12 +97,17 @@ export class Stage {
     this.resize();
   }
 
-  private async fetch(names: string[]): Promise<void> {
-    await Promise.all(names.map(async (page) => {
-      if (this.pages.has(page)) return;
+  /** `calm`: one picture in a frame goes to the graphics card, because the page is already moving. */
+  private async fetch(names: string[], calm = false): Promise<void> {
+    const images = [...new Set(names)].filter((page) => !this.pages.has(page)).map((page) => {
       const image = new Image();
       image.src = PAGES[page];
-      await image.decode();
+      return { page, image, ready: image.decode() };
+    });
+    await Promise.all(images.map((i) => i.ready));
+    for (const { page, image } of images) {
+      if (calm) await nextFrame();
+      if (this.gone) return;
       const t = new Texture(image);
       t.generateMipmaps = true;
       t.minFilter = LinearMipmapLinearFilter; t.magFilter = LinearFilter;
@@ -102,7 +115,7 @@ export class Stage {
       t.needsUpdate = true;
       this.renderer.initTexture(t);
       this.pages.set(page, t);
-    }));
+    }
   }
 
   /** The pages of the hero, before anything is shown. */
@@ -113,11 +126,23 @@ export class Stage {
 
   /** The pages of the later scenes, when the first ones are up. */
   async loadRest(): Promise<void> {
-    await this.fetch([...this.plan.papers, ...this.plan.stations].map((s) => s.page));
+    await this.fetch([...this.plan.papers, ...this.plan.stations].map((s) => s.page), true);
     this.hang();
-    // Compile and draw everything once now, not in the middle of a scroll.
-    for (const s of [...this.papers, ...this.stations]) s.group.visible = true;
-    this.renderer.compile(this.scene, this.camera);
+    await nextFrame();
+    if (!this.gone) this.warmUp();
+  }
+
+  /** Draws everything once, for the light and for the screen, so that nothing is seen for the first time in the middle of a scroll. */
+  private warmUp(): void {
+    const { scene, camera, renderer } = this;
+    const away: Object3D[] = [];
+    // Also what is outside the window now.
+    scene.traverse((o) => { o.visible = true; if (o.frustumCulled) { o.frustumCulled = false; away.push(o); } });
+    for (const target of [this.finish.source, null]) { renderer.setRenderTarget(target); renderer.render(scene, camera); }
+    for (const o of away) o.frustumCulled = true;
+    // Before this frame is shown, the scene as it is.
+    this.draw(0);
+    this.seen = 0;
   }
 
   private hang(): void {
@@ -172,12 +197,20 @@ export class Stage {
     this.thread.uniforms.uPixel.value = (2 * Math.tan((this.camera.fov * Math.PI) / 360)) / (h * this.ratio);
   }
 
-  /** A device that cannot keep up gets fewer pixels, step by step, and never more again. */
+  /**
+   * A device that cannot keep up gets fewer pixels, step by step. When a step does not help, the pixels are not what holds
+   * it: a laptop that saves its battery draws 30 frames whatever we do. Then it gets them back.
+   */
   private govern(dt: number): void {
-    this.seen++;
-    if (this.seen < 40 || dt > 0.25) return;
-    this.slow = this.slow * 0.94 + (dt > 1 / 48 ? 1 : 0) * 0.06;
-    if (this.slow > 0.6 && this.ratio > 0.85) { this.ratio = Math.max(0.85, this.ratio - 0.25); this.applySize(); this.slow = 0; this.seen = 0; }
+    if (dt > 0.25 || this.even) return;
+    if (++this.seen < 40) { this.spent = 0; return; }
+    this.spent += dt;
+    if (this.seen < 100) return;
+    const mean = this.spent / 61;
+    this.seen = 0;
+    if (this.slower && mean > this.slower * 0.88) { this.ratio += STEP_DOWN; this.even = true; this.applySize(); return; }
+    this.slower = 0;
+    if (mean > 1 / 48 && this.ratio - STEP_DOWN >= 0.85) { this.slower = mean; this.ratio -= STEP_DOWN; this.applySize(); }
   }
 
   point(x: number, y: number): void {
@@ -189,8 +222,8 @@ export class Stage {
   /** The first touch of a finger has no movement before it. */
   place(x: number, y: number): void { this.pointer.x = (x / innerWidth) * 2 - 1; this.pointer.y = 1 - (y / innerHeight) * 2; }
 
-  /** The page moved: the thread feels it, most at the sheets. */
-  nudge(speed: number): void { this.pluck.push(0.55, 0, Math.max(-1.4, Math.min(1.4, speed))); }
+  /** The film runs, in screens a second: the thread hangs back a little, most at the sheets. */
+  drag(speed: number, dt: number): void { this.pluck.push(0.55, 0, Math.max(-2, Math.min(2, speed)) * 13 * dt); }
 
   /** A sheet that has just been tied pulls at the thread. */
   tie(i: number): void { const h = this.plan.sheets[i]; if (h) this.pluck.push(h.at, i % 2 ? 1.1 : -1.1, -2.6); }
@@ -208,7 +241,9 @@ export class Stage {
     const dt = (now - this.last) / 1000;
     this.last = now;
     this.govern(dt);
-    this.draw(Math.min(dt, 0.05));
+    const step = Math.min(dt, 0.05);
+    this.before?.(step);
+    this.draw(step);
     this.frame = requestAnimationFrame(this.loop);
   };
 
