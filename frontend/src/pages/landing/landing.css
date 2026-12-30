@@ -46,7 +46,7 @@
 .land-go--small { --cut: 10px; min-height: 46px; padding: 0 22px; font-size: 16px; }
 
 .land-hero { position: relative; z-index: 1; min-height: 100svh; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; padding: 120px var(--land-edge) 80px; }
-.land-hero__title { font: 700 clamp(60px, 8vw, 158px)/1.2 var(--land-display); letter-spacing: 0; }
+.land-hero__title { font: 700 clamp(52px, 6.7vw, 134px)/1.24 var(--land-display); letter-spacing: 0; }
 .land-hero__title span { display: block; width: fit-content; padding-block: .08em .2em; margin-block-end: -.14em; }
 /* The light crosses a line from the right. At 1 there is no mask left, so nothing can cut a letter. */
 [data-mode="intro"] [data-line] { --at: calc(var(--lit, 0) * 135% - 17%);
@@ -73,6 +73,7 @@
 .land-act--side { position: absolute; inset-inline-start: var(--land-edge); inset-block-start: 50%; translate: 0 -54%; width: 29vw; }
 .land-act--side:not(.land-act--mess) h2 { font-size: clamp(40px, 4.5vw, 92px); }
 .land-act--mess { width: 36vw; }
+.land-act--mess h2 { font-size: clamp(40px, 4.4vw, 90px); }
 .land-act--under { position: absolute; right: var(--land-edge); width: max-content; max-width: 60vw; inset-block-end: 8.5vh; }
 .land-act--deal { position: absolute; right: var(--land-edge); inset-block-start: 15.5vh; margin: 0 !important; }
 .land-act--deal strong { display: block; font: 600 clamp(24px, 2.1vw, 40px)/1.3 var(--land-display); color: var(--color-thread); }
@@ -134,7 +135,7 @@
 
 @media (max-aspect-ratio: 85/100) {
   .land-hero { justify-content: flex-start; padding-block: 104px 0; }
-  .land-hero__title { font-size: clamp(44px, 14.6vw, 116px); }
+  .land-hero__title { font-size: clamp(38px, 12.4vw, 100px); }
   .land-hero__lead { margin-block: 12px 20px; font-size: clamp(16px, 4.3vw, 24px); line-height: 1.65; max-width: 21em; }
   .land-go { min-height: 58px; padding: 0 32px; font-size: 18px; }
   .land-go--small { min-height: 44px; padding: 0 18px; font-size: 15px; }

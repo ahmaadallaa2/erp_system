@@ -46,6 +46,6 @@ test("the classes of the public page are its own", () => {
 });
 
 test("the Arabic of the interface is standard Arabic, without dialect", () => {
-  const dialect = /(?<!\p{L})(اللي|ده|دي|ليه|ليش|إزاي|بتاع|عايز|مش|قدامك|شغلك|كده|لسه|دلوقتي|علشان|عشان)(?!\p{L})/u;
+  const dialect = /(?<!\p{L})(اللي|ده|دي|ليه|ليش|إزاي|بتاع|عايز|مش|قدامك|شغلك|كده|لسه|دلوقتي|علشان|عشان|تاني|كتير|استنى|مفيش|معندكش|كلم|كلّم)(?!\p{L})/u;
   expect(Object.entries(DICT.ar).filter(([, text]) => dialect.test(String(text)))).toEqual([]);
 });
