@@ -197,6 +197,6 @@
   .land[data-lang="en"] .land-ask__words { font-size: clamp(26px, 7.5vw, 62px) !important; }
   .land[data-lang="en"] .land-act--next h2 { font-size: clamp(30px, 9vw, 74px); }
   .land[data-lang="en"] .land-act--end { font-size: clamp(32px, 9.4vw, 78px) !important; }
-  .land[data-lang="en"] .land-top__name img { height: 25px; }
+  .land[data-lang="en"] .land-top__name img { height: 31px; }
   .land-top .land-go--small { padding-inline: 14px; }
 }

@@ -84,7 +84,7 @@ export function PublicStage() {
   return (
     <div className="public">
       <header className="public__bar">
-        <Link className="public__name" to="/welcome"><img src={lang === "ar" ? lockupAr : lockupEn} alt={t("app.name")} width="174" height="56" /></Link>
+        <Link className="public__name" to="/welcome"><img src={lang === "ar" ? lockupAr : lockupEn} alt={t("app.name")} width={lang === "ar" ? 171 : 245} height="56" /></Link>
         <button className="public__lang" type="button" onClick={toggleLang} aria-label={(lang === "ar" ? "EN" : "AR") + ": " + t("login.switch")}>
           {lang === "ar" ? "EN" : "AR"}
         </button>

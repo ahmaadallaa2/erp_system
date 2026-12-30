@@ -91,7 +91,7 @@ export function LandingPage() {
       </div>
 
       <header className="land-top" data-after="">
-        <span className="land-top__name"><img src={lang === "ar" ? lockupAr : lockupEn} alt={t("app.name")} width="174" height="56" /></span>
+        <span className="land-top__name"><img src={lang === "ar" ? lockupAr : lockupEn} alt={t("app.name")} width={lang === "ar" ? 171 : 245} height="56" /></span>
         <div className="land-top__side">
           {language}
           <Link className="land-plain" to={LOGIN_URL}>{t("login.submit")}</Link>
