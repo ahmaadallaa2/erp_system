@@ -1,9 +1,9 @@
 # 0005. 3D on the public pages
 
 Date: 2026-12-26
-Status: Accepted. Amended on 2026-12-27 by [ADR-0013](0013-live-dashboard.md): the dashboard has a 3D view too, and uses GSAP. The public pages still do not. Amended on 2026-12-30 by [ADR-0021](0021-public-page-one-thread.md): `/welcome` has a scene of its own, with GSAP, and this one belongs to the pages of signing in
+Status: Superseded on 2026-12-30 by [ADR-0021](0021-public-page-one-thread.md). Amended on 2026-12-27 by [ADR-0013](0013-live-dashboard.md): the dashboard has a 3D view too, and uses GSAP
 Deciders: Ahmed Alaa (Team Leader)
-Related: `frontend/src/pages/welcome/` · [ADR-0002](0002-chart-library.md) (the charts)
+Related: [ADR-0002](0002-chart-library.md) (the charts)
 
 ## Context
 

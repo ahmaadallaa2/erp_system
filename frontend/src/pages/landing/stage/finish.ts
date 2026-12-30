@@ -1,4 +1,4 @@
-import { HalfFloatType, LinearFilter, Mesh, OrthographicCamera, PlaneGeometry, Scene, ShaderMaterial, Vector2, type WebGLRenderer, WebGLRenderTarget } from "three";
+import { type Camera, HalfFloatType, LinearFilter, Mesh, type Object3D, OrthographicCamera, PlaneGeometry, Scene, ShaderMaterial, Vector2, type WebGLRenderer, WebGLRenderTarget } from "three";
 import { DEEP, INK, NIGHT } from "./colors";
 
 const full = "varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }";
@@ -64,7 +64,7 @@ export class Finish {
     r.render(this.scene, this.camera);
   }
 
-  blurAll(r: WebGLRenderer): void {
+  private blurAll(r: WebGLRenderer): void {
     this.pass(r, this.source, this.a, 1, 0); this.pass(r, this.a, this.b, 0, 1);
     this.pass(r, this.b, this.a, 1.6, 0); this.pass(r, this.a, this.b, 0, 1.6);
     this.pass(r, this.b, this.c, 1, 0); this.pass(r, this.c, this.d, 0, 1);
@@ -72,11 +72,28 @@ export class Finish {
     r.setRenderTarget(null);
   }
 
-  drawBack(r: WebGLRenderer): void { this.quad.material = this.back; r.render(this.scene, this.camera); }
+  private drawBack(r: WebGLRenderer): void { this.quad.material = this.back; r.render(this.scene, this.camera); }
 
-  drawOver(r: WebGLRenderer): void {
+  private drawOver(r: WebGLRenderer): void {
     this.over.uniforms.uNear.value = this.b.texture; this.over.uniforms.uWide.value = this.d.texture;
     this.quad.material = this.over;
     r.render(this.scene, this.camera);
+  }
+
+  /** One frame: what gives light (`uPass` 1), its blur, the night, the scene (`uPass` 0) and the light over it. */
+  frame(r: WebGLRenderer, scene: Scene, camera: Camera, uPass: { value: number }, dark: Object3D[] = []): void {
+    uPass.value = 1;
+    r.setRenderTarget(this.source);
+    r.setClearColor(0, 1);
+    r.clear();
+    for (const o of dark) o.visible = false;
+    r.render(scene, camera);
+    for (const o of dark) o.visible = true;
+    this.blurAll(r);
+    uPass.value = 0;
+    r.clear();
+    this.drawBack(r);
+    r.render(scene, camera);
+    this.drawOver(r);
   }
 }

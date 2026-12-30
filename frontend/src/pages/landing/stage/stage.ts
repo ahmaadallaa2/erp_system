@@ -3,6 +3,7 @@ import { PAGES } from "../images";
 import { compose, type Composition, isPhone, phases } from "./composition";
 import { Beads, Dust, Veil } from "./extras";
 import { Finish } from "./finish";
+import { Pace } from "./pace";
 import { Pluck } from "./pluck";
 import { Seal } from "./seal";
 import { PARTS } from "./parts";
@@ -33,7 +34,6 @@ export interface State {
 
 export const atRest = (): State => ({ shape: 1, head: 1, sealZ: 0, sealTurn: 0, sealShow: 0, gleam: 0, crack: 0, heat: 0, broken: 1, shock: 0, shake: 0, place: 0, view: 0, reach: 0, mess: 0, pull: 0, b0: 0, b1: 0, b2: 0, b3: 0, b4: 0, b5: 0, dash: 1, hum: 0, veil: 0, beads: 0, asked: 0 });
 
-const STEP_DOWN = 0.25;
 const nextFrame = () => new Promise<void>((done) => { requestAnimationFrame(() => done()); setTimeout(done, 100); });
 
 const smooth = (a: number, b: number, x: number) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -74,12 +74,7 @@ export class Stage {
   private frame = 0;
   private running = false;
   private gone = false;
-  private ratio = 1;
-  /** For `govern`: frames counted and their time, the mean time before the last step down, and that no step helps. */
-  private seen = 0;
-  private spent = 0;
-  private slower = 0;
-  private even = false;
+  private pace = new Pace();
 
   /** `canvas` already has the context `gl`. `root` holds the words. */
   constructor(private canvas: HTMLCanvasElement, gl: WebGL2RenderingContext, root: HTMLElement) {
@@ -142,7 +137,7 @@ export class Stage {
     for (const o of away) o.frustumCulled = true;
     // Before this frame is shown, the scene as it is.
     this.draw(0);
-    this.seen = 0;
+    this.pace.rest();
   }
 
   private hang(): void {
@@ -175,7 +170,7 @@ export class Stage {
     this.camera.fov = this.plan.camera.fov;
     this.camera.position.set(0, 0, this.plan.camera.z);
     this.camera.updateProjectionMatrix();
-    this.ratio = Math.min(devicePixelRatio, this.phone ? 1.5 : 1.75);
+    this.pace.ratio = Math.min(devicePixelRatio, this.phone ? 1.5 : 1.75);
     this.applySize(w, h);
     this.finish.spot(...this.plan.spot);
     this.beads.place(this.plan.beads);
@@ -189,28 +184,12 @@ export class Stage {
   }
 
   private applySize(w = this.canvas.clientWidth, h = this.canvas.clientHeight): void {
-    this.renderer.setPixelRatio(this.ratio);
+    this.renderer.setPixelRatio(this.pace.ratio);
     this.renderer.setSize(w, h, false);
-    this.finish.size(w * this.ratio, h * this.ratio);
+    this.finish.size(w * this.pace.ratio, h * this.pace.ratio);
     this.beads.uniforms.uSize.value = this.phone ? 0.62 : 1;
-    this.beads.uniforms.uScale.value = this.dust.uniforms.uScale.value = (h * this.ratio) / (2 * Math.tan((this.camera.fov * Math.PI) / 360));
-    this.thread.uniforms.uPixel.value = (2 * Math.tan((this.camera.fov * Math.PI) / 360)) / (h * this.ratio);
-  }
-
-  /**
-   * A device that cannot keep up gets fewer pixels, step by step. When a step does not help, the pixels are not what holds
-   * it: a laptop that saves its battery draws 30 frames whatever we do. Then it gets them back.
-   */
-  private govern(dt: number): void {
-    if (dt > 0.25 || this.even) return;
-    if (++this.seen < 40) { this.spent = 0; return; }
-    this.spent += dt;
-    if (this.seen < 100) return;
-    const mean = this.spent / 61;
-    this.seen = 0;
-    if (this.slower && mean > this.slower * 0.88) { this.ratio += STEP_DOWN; this.even = true; this.applySize(); return; }
-    this.slower = 0;
-    if (mean > 1 / 48 && this.ratio - STEP_DOWN >= 0.85) { this.slower = mean; this.ratio -= STEP_DOWN; this.applySize(); }
+    this.beads.uniforms.uScale.value = this.dust.uniforms.uScale.value = (h * this.pace.ratio) / (2 * Math.tan((this.camera.fov * Math.PI) / 360));
+    this.thread.uniforms.uPixel.value = (2 * Math.tan((this.camera.fov * Math.PI) / 360)) / (h * this.pace.ratio);
   }
 
   point(x: number, y: number): void {
@@ -231,7 +210,7 @@ export class Stage {
   /** The head of the thread goes through the hole of a page. */
   touch(i: number): void { const h = this.plan.stations[i]; if (h?.at) this.pluck.push(h.at, -2.2, 1.6); }
 
-  start(): void { if (this.running || this.gone) return; this.running = true; this.last = performance.now(); this.seen = 0; this.frame = requestAnimationFrame(this.loop); }
+  start(): void { if (this.running || this.gone) return; this.running = true; this.last = performance.now(); this.pace.rest(); this.frame = requestAnimationFrame(this.loop); }
   /** The context itself is given back by who opened it. */
   dispose(): void { this.stop(); this.gone = true; this.renderer.dispose(); }
   stop(): void { this.running = false; cancelAnimationFrame(this.frame); }
@@ -240,7 +219,7 @@ export class Stage {
     if (!this.running) return;
     const dt = (now - this.last) / 1000;
     this.last = now;
-    this.govern(dt);
+    if (this.pace.count(dt)) this.applySize();
     const step = Math.min(dt, 0.05);
     this.before?.(step);
     this.draw(step);
@@ -366,20 +345,8 @@ export class Stage {
     }
     seal.shockUniforms.uGrow.value = s.shock;
 
-    this.uPass.value = 1;
-    renderer.setRenderTarget(this.finish.source);
-    renderer.setClearColor(0, 1);
-    renderer.clear();
-    const hung = [...this.sheets, ...this.papers, ...this.stations];
-    for (const sheet of hung) sheet.group.children[0].visible = false;
-    renderer.render(this.scene, camera);
-    for (const sheet of hung) sheet.group.children[0].visible = true;
-    this.finish.blurAll(renderer);
-    this.uPass.value = 0;
-    renderer.clear();
-    this.finish.drawBack(renderer);
-    renderer.render(this.scene, camera);
-    this.finish.drawOver(renderer);
+    // The shadows of the sheets give no light.
+    this.finish.frame(renderer, this.scene, camera, this.uPass, [...this.sheets, ...this.papers, ...this.stations].map((sheet) => sheet.group.children[0]));
     this.hold();
   }
 

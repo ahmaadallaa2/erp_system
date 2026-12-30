@@ -11,7 +11,7 @@ import { getSession, updateSession, useSession, type Session, type SessionUser }
 import { ForgotPage } from "./pages/login/ForgotPage";
 import { LoginPage } from "./pages/login/LoginPage";
 import { ResetPage } from "./pages/login/ResetPage";
-import { PublicStage } from "./pages/welcome/PublicStage";
+import { PublicStage } from "./pages/login/PublicStage";
 import { DashboardPage } from "./pages/dashboard/DashboardPage";
 
 /**

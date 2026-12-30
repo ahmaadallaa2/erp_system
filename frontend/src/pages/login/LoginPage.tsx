@@ -5,7 +5,7 @@ import { useTitle } from "../../lib/useTitle";
 import { LoginError, login, type LoginFailure } from "../../lib/auth";
 import { getSession, saveSession } from "../../lib/session";
 import { arrive } from "../../lib/arrival";
-import { useStage } from "../welcome/PublicStage";
+import { useStage } from "./PublicStage";
 import { EMAIL_RE, LoginAlert, LoginButton, LoginField } from "./parts";
 import "./login.css";
 
@@ -15,8 +15,7 @@ import "./login.css";
  */
 export function LoginPage() {
   const { t } = useI18n();
-  const pageRef = useRef<HTMLElement>(null);
-  const { busy } = useStage(pageRef);
+  const { busy, refuse, accept } = useStage();
   const navigate = useNavigate();
   const emailRef = useRef<HTMLInputElement>(null);
   const passwordRef = useRef<HTMLInputElement>(null);
@@ -30,7 +29,7 @@ export function LoginPage() {
 
   useTitle(t("login.heading"));
 
-  // Waves run over the field while the server answers. They add no time to it.
+  // The thread is pulled tight while the server answers. It adds no time to it.
   useEffect(() => {
     busy(loading);
   }, [busy, loading]);
@@ -54,12 +53,14 @@ export function LoginPage() {
     setLoading(true);
     try {
       const session = await login(trimmed, password);
+      accept();
       arrive(() => {
         saveSession(session, remember);
         navigate("/", { replace: true, flushSync: true });
       });
     } catch (err) {
       setLoading(false);
+      refuse();
       setFailure(err instanceof LoginError ? err.reason : "network");
       setPassword("");
       passwordRef.current?.focus();
@@ -67,8 +68,8 @@ export function LoginPage() {
   };
 
   return (
-    <main className="login" ref={pageRef}>
-      <div className="login__form" data-shape="word">
+    <main className="login">
+      <div className="login__form">
         <h1 className="login-title">{t("login.heading")}</h1>
         <p className="login-subtitle">{t("login.subtitle")}</p>
 

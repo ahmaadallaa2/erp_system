@@ -3,15 +3,14 @@ import { Link, useLocation } from "react-router";
 import { askForLink, type LinkAnswer } from "../../lib/auth";
 import { useI18n } from "../../lib/i18n";
 import { useTitle } from "../../lib/useTitle";
-import { useStage } from "../welcome/PublicStage";
+import { useStage } from "./PublicStage";
 import { EMAIL_RE, LoginAlert, LoginButton, LoginField } from "./parts";
 import "./login.css";
 
 /** Asks for the link that sets a new password (ADR-0017). The answer never says whether the address has an account. */
 export function ForgotPage() {
   const { t, lang } = useI18n();
-  const page = useRef<HTMLElement>(null);
-  const { busy } = useStage(page);
+  const { busy, refuse } = useStage();
   const field = useRef<HTMLInputElement>(null);
   const done = useRef<HTMLHeadingElement>(null);
   const [email, setEmail] = useState(((useLocation().state as { email?: string } | null)?.email ?? ""));
@@ -33,13 +32,15 @@ export function ForgotPage() {
     setAnswer(null);
     if (wrong) return field.current?.focus();
     setLoading(true);
-    setAnswer(await askForLink(address, lang));
+    const said = await askForLink(address, lang);
+    setAnswer(said);
     setLoading(false);
+    if (said !== "sent") refuse();
   };
 
   return (
-    <main className="login" ref={page}>
-      <div className="login__form" data-shape="word">
+    <main className="login">
+      <div className="login__form">
         {answer === "sent" ? (
           <>
             <h1 className="login-title" ref={done} tabIndex={-1}>{t("forgot.sent.title")}</h1>

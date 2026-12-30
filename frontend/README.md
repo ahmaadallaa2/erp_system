@@ -175,21 +175,19 @@ frontend/
 
 ## Login pages
 
-`src/pages/login/` beside one 3D scene, in `src/pages/welcome/` ([ADR-0005](../docs/adr/0005-welcome-page-3d.md)). `PublicStage` is their layout route, so the scene stays while a visitor goes from one to the other: the columns form وثاق.
+`src/pages/login/` ([ADR-0021](../docs/adr/0021-public-page-one-thread.md)): signing in, a forgotten password and a new one, beside the seal and the thread of the public page. `PublicStage` is their layout route, so the scene stays while a visitor goes from one to the other.
 
 | File | Holds |
 |---|---|
-| `PublicStage.tsx`, `stage.css` | What these pages share: the bar, the ink ground, the canvas. Opens the WebGL2 context once a page is there, then fetches the scene. The only file that knows both React and the scene. A page joins with `useStage` |
-| `scene/index.ts` | `mountScene`: camera, loop, sizes, and what stops it |
-| `scene/field.ts` | The columns. Their heights are computed in the vertex shader |
-| `scene/mark.ts`, `word.ts`, `svg.ts` | The mark and the word, built from the files in `shared/assets/` |
+| `PublicStage.tsx`, `stage.css` | What these pages share: the bar, the night ground, the canvas. The only file that knows both React and the scene. A page talks to it with `useStage` |
+| `gate.ts` | `mountGate`: the scene, from the parts in `landing/stage/`. `busy`, `refuse` and `accept` say what the server does |
+| `parts.tsx`, `login.css` | The fields, the button and the alert |
 
-- The login form is ready before the scene and works without it. While the server answers a sign-in, waves run over the field; they add no time to it.
-- The fields of the login page are for the ink ground: use the `-on-dark` tokens there.
+- The form is ready before the scene and works without it. The scene adds no time to signing in.
+- The gold button and the bar are those of the public page. The fields are for a dark ground: use the `-on-dark` tokens there.
 - The app has a light and a dark theme ([ADR-0018](../docs/adr/0018-dark-theme-and-list-tools.md)). Never write a colour in a component: `--color-surface` for what lies on the sheet, `--color-green-fill` behind white words, `--color-green` for links and lines.
-- Import nothing from `scene/` outside its folder. `npm run build` shows it as the `scene` chunk; `three` itself is shared with the dashboard and the public page.
-- Without WebGL2, or when the browser takes the context away, the logo stands in place of the scene. With reduced motion, and on a device that cannot keep up, it is one still frame.
-- The drawing stops in a hidden tab, off the screen, and after 24 seconds without a scroll.
+- Without WebGL2 a picture of the seal stands in place of the scene. With reduced motion it is one still frame.
+- The drawing stops in a hidden tab, and after 30 seconds without a pointer or a key.
 
 ## Dashboard
 

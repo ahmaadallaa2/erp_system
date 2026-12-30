@@ -3,7 +3,7 @@
 Date: 2026-12-30
 Status: Accepted
 Deciders: Ahmed Alaa (Team Leader)
-Related: `frontend/src/pages/landing/` · amends [ADR-0005](0005-welcome-page-3d.md) (`/welcome`) · [ADR-0013](0013-live-dashboard.md) (GSAP)
+Related: `frontend/src/pages/landing/`, `frontend/src/pages/login/` · supersedes [ADR-0005](0005-welcome-page-3d.md) · [ADR-0013](0013-live-dashboard.md) (GSAP)
 
 ## Context
 
@@ -13,7 +13,7 @@ Related: `frontend/src/pages/landing/` · amends [ADR-0005](0005-welcome-page-3d
 
 ## Decision
 
-1. **The page is a page of the web app**, at `/welcome`, downloaded when it is opened. The pages of signing in keep the scene of `PublicStage`.
+1. **The page is a page of the web app**, at `/welcome`, downloaded when it is opened. The pages of signing in go on with it: the seal and the thread stand beside the form (`login/gate.ts`), drawn by the same parts. Gold is the colour before signing in, green the one after it. The scene says what the server does: the thread is pulled tight and light shows in the cracks while it answers, a refusal plucks the thread, and the seal closes when the user is let in. It adds no time to signing in, and the form works without it.
 2. **One spline and one timeline.** The thread has 288 nodes. A shape is a place for each node, so any shape can become any other. The timeline counts in screens of scrolling and only moves the numbers of `State`, so every place of the page can be drawn again.
 3. **The scrollbar sets a goal, and the film follows it with weight** (`glide.ts`): a critically damped spring with a top speed, on the clock of the frames. The place of the film is a number with a fraction, because a browser rounds a scroll position to whole pixels and one pixel of scrolling is several of the scene. When the visitor stops between two scenes, the film goes on to the next complete one. Nothing on the page moves with the scrolling itself. GSAP holds the timeline, and `glide.ts` sets its time.
 4. **The same border as ADR-0005**: `mountFilm` knows nothing of React, and `LandingPage.tsx` nothing of three. The words are HTML in `dict.ts`, in Arabic and English.
@@ -29,4 +29,5 @@ Related: `frontend/src/pages/landing/` · amends [ADR-0005](0005-welcome-page-3d
 - Scrolling with a smoothing library and ScrollTrigger was measured and not kept: at 120 frames a second the thread changed the direction of its acceleration about 60 times in three seconds of scrolling, and with the spring at most 5 times.
 - The page takes the wheel for itself and leads it by at most 1.15 screens. A finger, the keys and the scrollbar scroll the page as anywhere.
 - The shaders are ours to maintain. Tests check the texts, the figures and the composition, not the picture, so a change needs a look in a browser, in both languages and at phone width.
-- `scene/` of the pages of signing in can still draw the chart and the options, which no page asks for now.
+- A change of `landing/stage/` is a change of the login page too, so both are looked at.
+- A page behind sign-in imports nothing from `landing/` or `login/`.
