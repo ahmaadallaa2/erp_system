@@ -24,11 +24,11 @@
 .dec-steps a { color: inherit; text-decoration: none; }
 .dec-steps a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .dec-steps .is-done { color: var(--color-text); }
-.dec-steps .is-now { border-block-end-color: var(--color-green); color: var(--color-green); font-weight: 600; }
+.dec-steps .is-now { border-block-end-color: var(--color-here); color: var(--color-here); font-weight: 600; }
 
 .step__title { display: flex; align-items: center; gap: 10px; scroll-margin-block-start: calc(var(--topbar-height) + 16px); }
 .step__title:focus { outline: 0; }
-.step__title:focus-visible { outline: 2px solid var(--color-green); outline-offset: 4px; border-radius: var(--radius-small); }
+.step__title:focus-visible { outline: 2px solid var(--color-here); outline-offset: 4px; border-radius: var(--radius-small); }
 .step__n { flex: none; display: grid; place-items: center; inline-size: 28px; block-size: 28px; border-radius: 50%; background: var(--color-mint-strong); font-size: var(--text-sm); color: var(--color-green); }
 
 /* ---------- An estimate and its range ---------- */

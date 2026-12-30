@@ -1,0 +1,14 @@
+{
+  "name": "wethaq-brand-kit",
+  "private": true,
+  "description": "Builds the Word and PowerPoint templates of the brand",
+  "scripts": {
+    "word": "node build_word.cjs",
+    "deck": "node build_deck.cjs"
+  },
+  "dependencies": {
+    "docx": "^9.0.0",
+    "jszip": "^3.10.1",
+    "pptxgenjs": "^3.12.0"
+  }
+}

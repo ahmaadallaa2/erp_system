@@ -1,7 +1,7 @@
 # 0018. The dark theme, and the tools of a list
 
 Date: 2026-12-27
-Status: Accepted
+Status: Accepted. Amended on 2026-12-30 by [ADR-0022](0022-one-identity.md): the dark theme is the default
 Deciders: Ahmed Alaa (Team Leader)
 Related: [ADR-0013](0013-live-dashboard.md), [ADR-0007](0007-complete-erp-beside-the-evaluation.md)
 

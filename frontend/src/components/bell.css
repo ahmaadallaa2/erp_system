@@ -3,7 +3,7 @@
 .bell { position: relative; }
 .bell__btn { position: relative; justify-content: center; inline-size: var(--target-min); padding: 0; }
 .bell__btn[aria-expanded="true"] { background: var(--color-surface-muted); }
-.bell__count { position: absolute; inset-block-start: 4px; inset-inline-end: 2px; min-inline-size: 18px; padding-inline: 5px; border-radius: 9px; background: var(--color-green-fill); font-size: 11px; line-height: 18px; font-weight: 600; text-align: center; color: var(--color-text-on-dark); box-shadow: 0 0 0 2px var(--color-page); }
+.bell__count { position: absolute; inset-block-start: 4px; inset-inline-end: 2px; min-inline-size: 18px; padding-inline: 5px; border-radius: 9px; background: var(--color-brand-gold); font-size: 11px; line-height: 18px; font-weight: 600; text-align: center; color: var(--color-on-gold); box-shadow: 0 0 0 2px var(--color-page); }
 
 .bell__panel { position: absolute; inset-block-start: calc(100% + 6px); inset-inline-end: 0; z-index: 20; inline-size: 400px; max-block-size: min(560px, calc(100dvh - 110px)); overflow-y: auto; overscroll-behavior: contain; border: 1px solid var(--color-border-card); border-radius: var(--radius-card); background: var(--color-surface); box-shadow: var(--shadow-pop); animation: bell-in 0.18s var(--ease-out); }
 @keyframes bell-in { from { opacity: 0; transform: translateY(-6px); } }
@@ -19,7 +19,7 @@ a.bell__row:focus-visible { outline-offset: -2px; }
 .bell__what { font-weight: 500; }
 .bell__detail { overflow-wrap: anywhere; }
 .bell__when { font-size: var(--text-xs); line-height: 20px; color: var(--color-text-muted); }
-.bell__new { inline-size: 8px; block-size: 8px; margin-block-start: 7px; border-radius: 50%; background: var(--color-green-fill); }
+.bell__new { inline-size: 8px; block-size: 8px; margin-block-start: 7px; border-radius: 50%; background: var(--color-brand-gold); }
 
 @media (max-width: 640px) {
   .bell { position: static; }

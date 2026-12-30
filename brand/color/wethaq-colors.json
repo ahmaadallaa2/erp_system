@@ -1,0 +1,180 @@
+{
+  "color": {
+    "night": {
+      "$type": "color",
+      "$value": "#050C18",
+      "$description": "The ground of the public pages and the frame of the app",
+      "rgb": [
+        5,
+        12,
+        24
+      ],
+      "cmyk": [
+        79,
+        50,
+        0,
+        91
+      ]
+    },
+    "ink": {
+      "$type": "color",
+      "$value": "#0B1829",
+      "$description": "Surfaces on the night, text on white",
+      "rgb": [
+        11,
+        24,
+        41
+      ],
+      "cmyk": [
+        73,
+        41,
+        0,
+        84
+      ]
+    },
+    "deep": {
+      "$type": "color",
+      "$value": "#132A49",
+      "$description": "Light in the dark ground, cards",
+      "rgb": [
+        19,
+        42,
+        73
+      ],
+      "cmyk": [
+        74,
+        42,
+        0,
+        71
+      ]
+    },
+    "gold": {
+      "$type": "color",
+      "$value": "#E9BC6E",
+      "$description": "The thread, the diamond, the one action",
+      "rgb": [
+        233,
+        188,
+        110
+      ],
+      "cmyk": [
+        0,
+        19,
+        53,
+        9
+      ]
+    },
+    "light": {
+      "$type": "color",
+      "$value": "#FFD38A",
+      "$description": "Where the thread shines. Never a surface",
+      "rgb": [
+        255,
+        211,
+        138
+      ],
+      "cmyk": [
+        0,
+        17,
+        46,
+        0
+      ]
+    },
+    "green": {
+      "$type": "color",
+      "$value": "#3FB68B",
+      "$description": "The mark, good news on dark",
+      "rgb": [
+        63,
+        182,
+        139
+      ],
+      "cmyk": [
+        65,
+        0,
+        24,
+        29
+      ]
+    },
+    "action-green": {
+      "$type": "color",
+      "$value": "#116A43",
+      "$description": "Good news and links on white",
+      "rgb": [
+        17,
+        106,
+        67
+      ],
+      "cmyk": [
+        84,
+        0,
+        37,
+        58
+      ]
+    },
+    "paper": {
+      "$type": "color",
+      "$value": "#F3F1EA",
+      "$description": "Headlines on dark, warm surfaces",
+      "rgb": [
+        243,
+        241,
+        234
+      ],
+      "cmyk": [
+        0,
+        1,
+        4,
+        5
+      ]
+    },
+    "mist": {
+      "$type": "color",
+      "$value": "#D5DDE6",
+      "$description": "Text on dark",
+      "rgb": [
+        213,
+        221,
+        230
+      ],
+      "cmyk": [
+        7,
+        4,
+        0,
+        10
+      ]
+    },
+    "slate": {
+      "$type": "color",
+      "$value": "#5C6776",
+      "$description": "Quiet text on white",
+      "rgb": [
+        92,
+        103,
+        118
+      ],
+      "cmyk": [
+        22,
+        13,
+        0,
+        54
+      ]
+    },
+    "red": {
+      "$type": "color",
+      "$value": "#B42318",
+      "$description": "What cannot be undone. Nothing else",
+      "rgb": [
+        180,
+        35,
+        24
+      ],
+      "cmyk": [
+        0,
+        81,
+        87,
+        29
+      ]
+    }
+  }
+}
