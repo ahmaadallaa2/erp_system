@@ -12,7 +12,7 @@ This folder is the single source of truth for Wethaq (وثاق). The code is the
 | `05-features/` | One folder per feature, from the requirements to the release; the list of features and engineering tasks | started 2026-12-29 |
 | `06-dev/` | Development environment runbook: Windows laptop setup, server access, workflow, server operations, troubleshooting · [how we build with AI agents](06-dev/ai-engineering-team.md) · evaluation runbook | v1.0 |
 | `images/` | Screenshots of the front page | |
-| `adr/` | Architecture Decision Records, one file per decision | 0001–0020 |
+| `adr/` | Architecture Decision Records, one file per decision | 0001–0022 |
 
 ## For the defence
 
