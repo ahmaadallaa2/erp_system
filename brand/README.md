@@ -4,6 +4,8 @@ Everything that carries the name وثاق / Wethaq, ready to use. Start with the
 
 ![Wethaq](social/og-image-1200x630.png)
 
+The same identity as editable layers, with the components and the screens of the product: [the Figma file](https://www.figma.com/design/35z7WHGaC8Bkqlprr04ryt). It needs an invitation from its owner. Figma does not offer IBM Plex Sans Arabic online, so the file shows Noto Sans Arabic until the family of the `AR/` text styles is changed on a computer that has it.
+
 ## What to take
 
 | You need | Take |
