@@ -7,7 +7,7 @@ Related: `frontend/src/pages/landing/` · amends [ADR-0005](0005-welcome-page-3d
 
 ## Context
 
-- `/welcome` is what an owner of a trading company sees first. It has one task: a visitor books a demo ("احجز عرض").
+- `/welcome` is what an owner of a trading company sees first. It has one task: a visitor books a demo ("احجز عرضًا").
 - Wethaq means bond. The idea of the page is one glowing thread that ties a business together: it breaks out of the seal, binds real pages of the product, collects scattered papers, follows one deal, becomes the line of an answer, shows what demand may do after today, and ends as the seal, which is the button.
 - The thread must never jump or disappear, forwards or backwards, on a computer or a phone.
 
@@ -19,7 +19,7 @@ Related: `frontend/src/pages/landing/` · amends [ADR-0005](0005-welcome-page-3d
 4. **The same border as ADR-0005**: `mountFilm` knows nothing of React, and `LandingPage.tsx` nothing of three. The words are HTML in `dict.ts`, in Arabic and English.
 5. **The scene has one direction in both languages.** Time and the deal run from right to left, as in the captured pages, which are Arabic. Only the words turn.
 6. **The figures are sample data and the page says so.** They are the exception to "every number on a page comes from the API": a visitor has no company. They come from `wethaq-syn-v1`; where each one is from is in `frontend/README.md`. No customer, result or certificate is claimed.
-7. **Alexandria for the headlines** (`@fontsource-variable/alexandria`, OFL), loaded by this page only.
+7. **IBM Plex Sans Arabic for everything**, as in the app, so the page and the product look like one thing and no other font is downloaded. The texts are in plain standard Arabic, without dialect: a company buys the system.
 8. **Without WebGL2, and with reduced motion, it is a page to read** with a picture for each scene.
 
 ## Consequences

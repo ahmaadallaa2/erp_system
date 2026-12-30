@@ -44,3 +44,8 @@ test("the classes of the public page are its own", () => {
   const names = new Set([...css.matchAll(/(?:^|[\s,(>])\.([a-z][\w-]*)/gm)].map((m) => m[1]));
   expect([...names].filter((name) => !name.startsWith("land"))).toEqual([]);
 });
+
+test("the Arabic of the interface is standard Arabic, without dialect", () => {
+  const dialect = /(?<!\p{L})(اللي|ده|دي|ليه|ليش|إزاي|بتاع|عايز|مش|قدامك|شغلك|كده|لسه|دلوقتي|علشان|عشان)(?!\p{L})/u;
+  expect(Object.entries(DICT.ar).filter(([, text]) => dialect.test(String(text)))).toEqual([]);
+});

@@ -1,5 +1,4 @@
 /* The public page. Every class is prefixed land-; colours are in tokens.css. The words lie over one 3D stage (film.ts). */
-@import "@fontsource-variable/alexandria";
 
 :root:has(.land), body:has(.land) { background: var(--color-night); }
 /* No empty gutter here: it would cut a strip off the stage. */
@@ -10,7 +9,8 @@
  * pages. So the page is laid out from the right always, and only the words turn.
  */
 .land {
-  --land-display: "Alexandria Variable", var(--font-arabic);
+  /* The typeface of the app itself, so the page and the product speak with one voice. */
+  --land-display: var(--font-arabic);
   --land-text: var(--font-arabic);
   --land-edge: clamp(20px, 4.6vw, 88px);
   --land-way: to left;
@@ -18,7 +18,7 @@
 }
 :where(.land) :is(h1, h2, p) { margin: 0; }
 :where(.land) a { color: inherit; text-decoration: none; }
-.land[data-lang="en"] { --land-text: var(--font-latin); --land-way: to right; }
+.land[data-lang="en"] { --land-display: var(--font-latin); --land-text: var(--font-latin); --land-way: to right; }
 .land[data-lang="en"] :is(h1, h2, p, b, .land-marks span, .land-go, .land-plain) { direction: ltr; }
 .land-plain { display: inline-flex; align-items: center; min-height: var(--target-min); padding: 0 14px; border: 0; background: none; color: var(--color-paper); font: 500 16px/1 var(--land-text); white-space: nowrap; cursor: pointer; }
 .land-plain:hover { color: var(--color-thread); }
@@ -46,7 +46,7 @@
 .land-go--small { --cut: 10px; min-height: 46px; padding: 0 22px; font-size: 16px; }
 
 .land-hero { position: relative; z-index: 1; min-height: 100svh; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; padding: 120px var(--land-edge) 80px; }
-.land-hero__title { font: 700 clamp(56px, 7.35vw, 146px)/1.16 var(--land-display); letter-spacing: 0; }
+.land-hero__title { font: 700 clamp(60px, 8vw, 158px)/1.2 var(--land-display); letter-spacing: 0; }
 .land-hero__title span { display: block; width: fit-content; padding-block: .08em .2em; margin-block-end: -.14em; }
 /* The light crosses a line from the right. At 1 there is no mask left, so nothing can cut a letter. */
 [data-mode="intro"] [data-line] { --at: calc(var(--lit, 0) * 135% - 17%);
@@ -67,7 +67,7 @@
 .land-act__flat { display: none; }
 .land-act h2, h2.land-act { font: 700 clamp(46px, 5.1vw, 104px)/1.2 var(--land-display); }
 .land-act h2 span { display: block; width: fit-content; padding-block: .06em .2em; margin-block-end: -.14em; }
-.land-act p { font-size: clamp(17px, 1.4vw, 23px); line-height: 1.75; color: var(--color-paper-soft); max-width: 23em; margin-block-start: .7em; }
+.land-act p { font-size: clamp(17px, 1.4vw, 23px); line-height: 1.75; color: var(--color-paper-soft); max-width: 23em; margin-block-start: .7em; text-wrap: balance; }
 .land [data-lit] { --at: calc(var(--lit, 0) * 135% - 17%); -webkit-mask-image: linear-gradient(var(--land-way), black calc(var(--at) - 17%), transparent var(--at)); mask-image: linear-gradient(var(--land-way), black calc(var(--at) - 17%), transparent var(--at)); }
 
 .land-act--side { position: absolute; inset-inline-start: var(--land-edge); inset-block-start: 50%; translate: 0 -54%; width: 29vw; }
@@ -134,7 +134,7 @@
 
 @media (max-aspect-ratio: 85/100) {
   .land-hero { justify-content: flex-start; padding-block: 104px 0; }
-  .land-hero__title { font-size: clamp(40px, 13.1vw, 104px); }
+  .land-hero__title { font-size: clamp(44px, 14.6vw, 116px); }
   .land-hero__lead { margin-block: 12px 20px; font-size: clamp(16px, 4.3vw, 24px); line-height: 1.65; max-width: 21em; }
   .land-go { min-height: 58px; padding: 0 32px; font-size: 18px; }
   .land-go--small { min-height: 44px; padding: 0 18px; font-size: 15px; }

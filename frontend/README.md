@@ -136,7 +136,7 @@ frontend/
 
 `src/pages/landing/` at `/welcome` ([ADR-0021](../docs/adr/0021-public-page-one-thread.md)). One thread runs through the page and the scrollbar moves it.
 
-**Where "احجز عرض" leads:** `VITE_DEMO_URL` in `.env`, and nowhere else. Empty, it leads to the end of the page.
+**Where "احجز عرضًا" leads:** `VITE_DEMO_URL` in `.env`, and nowhere else. Empty, it leads to the end of the page.
 
 | Screens of scrolling | Scene |
 |---|---|
