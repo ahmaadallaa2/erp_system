@@ -234,6 +234,10 @@ def qr_of(document) -> str:
 # --- Linking the company -----------------------------------------------------
 
 
+# What linking writes. The place in the chain is not a part of it: a posting may take the next one at the same moment.
+LINK = ["private_key", "token", "secret", "certificate_expires", "linked_at", "updated_by", "updated_at"]
+
+
 def link(unit, otp, transport=None):
     """
     Links the company with a one-time code from its Fatoora account: a new key, a certificate for trying, the six
@@ -269,7 +273,7 @@ def link(unit, otp, transport=None):
     unit.token, unit.secret = seal(final["binarySecurityToken"]), seal(final["secret"])
     unit.certificate_expires = certificate.not_valid_after_utc
     unit.linked_at = timezone.now()
-    unit.save()
+    unit.save(update_fields=LINK)
     return unit
 
 
@@ -302,7 +306,7 @@ def unlink(unit):
     unit.linked_at = None
     unit.private_key = unit.token = unit.secret = ""
     unit.certificate_expires = None
-    unit.save()
+    unit.save(update_fields=LINK)
 
 
 # --- Sending -----------------------------------------------------------------

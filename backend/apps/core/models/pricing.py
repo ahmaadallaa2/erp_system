@@ -230,7 +230,8 @@ def reprice_drafts(company):
 
     for model in (SalesInvoice, PurchaseInvoice):
         # Locked: a draft that is being posted at this moment is left out once it is posted.
-        drafts = model.objects.select_for_update(no_key=True).filter(company=company, status="draft")
+        # By id, as a line that moves between two drafts locks them.
+        drafts = model.objects.select_for_update(no_key=True).filter(company=company, status="draft").order_by("pk")
         for invoice in drafts.iterator():
             invoice.company = company
             reprice(invoice)

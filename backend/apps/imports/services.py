@@ -165,9 +165,12 @@ class RecordImporter(Importer):
 
     def save(self):
         # In one order, so that two imports of the same records do not wait for each other.
-        known = [existing for _, _, existing, _ in self.ready if existing is not None]
-        for existing in sorted(known, key=lambda record: record.pk):
-            lock(existing)
+        known = [(number, existing) for number, _, existing, _ in self.ready if existing is not None]
+        for number, existing in sorted(known, key=lambda row: row[1].pk):
+            try:
+                lock(existing)
+            except ValidationError as exc:
+                raise ValidationError(f"Row {number}: this record was deleted meanwhile.") from exc
         # Codes from the file go in first, so that a code made for another row cannot be one of them.
         for number, code, existing, serializer in sorted(self.ready, key=lambda r: (not r[1], r[0])):
             try:

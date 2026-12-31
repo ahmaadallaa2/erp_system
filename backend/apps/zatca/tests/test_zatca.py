@@ -4,6 +4,7 @@ import json
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 from io import StringIO
+from unittest import mock
 
 import httpx
 from cryptography import x509
@@ -18,6 +19,7 @@ from apps.core.tests.erp import ErpAtOnceTestCase, ErpTestCase
 from apps.returns.models import InvoiceReturn
 from apps.users.roles import ROLE_ACCOUNTANT, ROLE_SALES_USER
 from apps.zatca import qr, services, signing
+from apps.zatca.api.serializers import UnitSerializer
 from apps.zatca.models import FIRST_HASH, EInvoice, ZatcaUnit
 from apps.zatca.secrets import SecretUnreadable, seal, unseal
 from apps.zatca.xml import CAC, CBC, INVOICE
@@ -138,6 +140,46 @@ class VatRateTests(Linked, ErpAtOnceTestCase):
         self.assertEqual((posted.status_code, changed.status_code), (200, 200))
         sale.refresh_from_db()
         self.assertEqual((sale.status, sale.tax_amount), ("posted", D("6.00")))
+
+
+class ChainTests(ZatcaTestCase):
+    """The unit is read, a sale is posted, and then the unit is saved."""
+
+    def setUp(self):
+        super().setUp()
+        self.link()
+
+    def _next_place_is_free(self):
+        self.zatca_unit.refresh_from_db()
+        self.assertEqual((self.zatca_unit.counter, self.zatca_unit.last_hash), (1, EInvoice.objects.get().hash))
+        if self.zatca_unit.linked_at:
+            self.sale()
+            self.assertEqual(sorted(EInvoice.objects.values_list("counter", flat=True)), [1, 2])
+
+    def test_a_change_of_the_address(self):
+        check = UnitSerializer.is_valid
+
+        def with_a_sale(serializer, **options):
+            result = check(serializer, **options)
+            self.sale()
+            return result
+
+        with mock.patch.object(UnitSerializer, "is_valid", with_a_sale):
+            reply = self.client.patch("/api/zatca/unit/", {"street": "Tahlia"}, format="json")
+        self.assertEqual((reply.status_code, reply.data["street"]), (200, "Tahlia"))
+        self._next_place_is_free()
+
+    def test_linking_again(self):
+        old = ZatcaUnit.objects.get(pk=self.zatca_unit.pk)
+        self.sale()
+        services.link(old, "123456", self.zatca.transport)
+        self._next_place_is_free()
+
+    def test_unlinking(self):
+        old = ZatcaUnit.objects.get(pk=self.zatca_unit.pk)
+        self.sale()
+        services.unlink(old)
+        self._next_place_is_free()
 
 
 class SigningTests(ZatcaTestCase):

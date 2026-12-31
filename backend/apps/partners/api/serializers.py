@@ -100,6 +100,12 @@ class PartnerSerializer(serializers.ModelSerializer):
             },
         }
 
+    def update(self, partner, values):
+        # A form or a file sends the limit back unchanged. It may have a new value by now, which is not theirs to put back.
+        if not has_erp_action_permission(self.context["request"].user, "partners.credit.edit"):
+            values.pop("credit_limit", None)
+        return super().update(partner, values)
+
     def validate_credit_limit(self, value):
         if value < 0:
             raise serializers.ValidationError("Ensure this value is greater than or equal to 0.")

@@ -16,6 +16,7 @@ from apps.accounting.models import Account, Expense, JournalEntry, Payment
 from apps.accounting.services.accounting_service import AccountingService
 from apps.accounting.services.entries import Line, journal, write_entry
 from apps.accounting.services.payment_allocation_service import PaymentAllocationService
+from apps.core.api.company import CompanySerializer
 from apps.core.models import Sequence
 from apps.core.tests.erp import ErpAtOnceTestCase, ErpTestCase
 from apps.inventory.api.serializers import ProductSerializer
@@ -25,7 +26,7 @@ from apps.owners.models import Distribution, Movement, Owner, ShareTable
 from apps.partners.api.serializers import PartnerSerializer
 from apps.partners.models import Partner
 from apps.payroll.models import Advance, Employee, PayrollRun
-from apps.users.roles import ROLE_ACCOUNTING_MANAGER, ROLE_SALES_USER
+from apps.users.roles import ROLE_ACCOUNTING_MANAGER, ROLE_COMPANY_ADMIN, ROLE_SALES_USER
 
 D = Decimal
 SALES = "/api/sales/invoices/"
@@ -35,8 +36,12 @@ STOCK = "/api/inventory/stock-transactions/"
 
 
 def products_file(rows):
+    return excel(["Code", "Name", "Unit"], rows)
+
+
+def excel(titles, rows):
     book = Workbook()
-    for row in (["Code", "Name", "Unit"], *rows):
+    for row in (titles, *rows):
         book.active.append(row)
     file = BytesIO()
     book.save(file)
@@ -448,6 +453,20 @@ class TwoDocumentsTests(AtOnceCase):
         entry = self.entry(JournalEntry.objects.get(sales_invoice=sale))
         self.assertEqual((sale.tax_amount, D(entry["1003"])), (D("6.00"), D("46.00")))
 
+    def test_a_line_that_moves_and_a_new_vat_rate_do_not_block_each_other(self):
+        type(self.company).objects.filter(pk=self.company.pk).update(vat_registered=True, tax_number="300000000000003")
+        self.company.refresh_from_db()
+        # Newest first is not the order of the ids.
+        low, high = sorted((self.sale(post=False), self.sale(post=False)), key=lambda sale: sale.pk)
+        type(high).objects.filter(pk=high.pk).update(date="2026-11-01")
+        line = low.items.get()
+        replies = self.at_once(
+            ("patch", f"/api/sales/invoice-items/{line.pk}/", {"invoice": str(high.pk)}),
+            ("patch", "/api/company/", {"vat_rate": "5"}),
+            hold=[low],
+        )  # fmt: skip
+        self.assertEqual([reply.status_code for reply in replies], [200, 200])
+
     def test_two_imports_in_another_order_do_not_block_each_other(self):
         products = sorted((self.new_product(name) for name in "ABC"), key=lambda product: product.pk)
 
@@ -520,20 +539,56 @@ class OldCopyTests(ErpTestCase):
         self.assertEqual((company.phone, str(company.books_closed_until)), ("0500000000", "2026-06-30"))
 
     def test_a_change_of_a_customer_does_not_put_an_old_credit_limit_back(self):
-        check, path = PartnerSerializer.is_valid, f"/api/partners/partners/{self.customer.pk}/"
+        path = f"/api/partners/partners/{self.customer.pk}/"
+        self._beside_a_new_limit("patch", path, {"phone": "0500000000", "credit_limit": str(self.customer.credit_limit)})
+
+    def test_an_import_does_not_put_an_old_credit_limit_back(self):
+        upload = excel(["Code", "Name", "Type", "Phone", "Credit limit"], [[self.customer.code, self.customer.name, "customer", "0500000000", "0"]])
+        self._beside_a_new_limit("post", "/api/imports/partners/", {"file": upload, "save": "true"}, "multipart")
+
+    def _beside_a_new_limit(self, method, path, body, form="json"):
+        check = PartnerSerializer.is_valid
 
         def with_a_new_limit(serializer, **options):
             result = check(serializer, **options)
             Partner.objects.filter(pk=self.customer.pk).update(credit_limit=D("700"))
             return result
 
-        old = str(self.customer.credit_limit)
         with mock.patch.object(PartnerSerializer, "is_valid", with_a_new_limit):
             seller = self.as_user(self.person("seller", ROLE_SALES_USER))
-            reply = seller.patch(path, {"phone": "0500000000", "credit_limit": old}, format="json")
+            reply = getattr(seller, method)(path, body, format=form)
         self.assertEqual(reply.status_code, 200, reply.data)
         self.customer.refresh_from_db()
         self.assertEqual((self.customer.phone, self.customer.credit_limit), ("0500000000", D("700")))
+
+    def test_a_product_that_was_deleted_while_its_file_was_read(self):
+        check = ProductSerializer.is_valid
+
+        def deleted(serializer, **options):
+            result = check(serializer, **options)
+            type(self.product).objects.filter(pk=self.product.pk).update(is_deleted=True)
+            return result
+
+        body = {"file": products_file([[self.product.sku, "Big pump", "Piece"]]), "save": "true"}
+        with mock.patch.object(ProductSerializer, "is_valid", deleted):
+            reply = self.client.post("/api/imports/products/", body, format="multipart")
+        self.assertEqual(reply.status_code, 400, reply.data)
+        self.assertIn("Row 2", str(reply.data))
+
+    def test_the_legal_name_is_compared_with_the_one_there_is_now(self):
+        """An admin of the company sends the old name back after the system admin has changed it."""
+        check, company = CompanySerializer.is_valid, self.admin.company
+
+        def renamed(serializer, **options):
+            result = check(serializer, **options)
+            type(company).objects.filter(pk=company.pk).update(name="New name")
+            return result
+
+        manager = self.as_user(self.person("boss", ROLE_COMPANY_ADMIN))
+        with mock.patch.object(CompanySerializer, "is_valid", renamed):
+            reply = manager.patch("/api/company/", {"name": company.name, "phone": "1"}, format="json")
+        self.assertEqual(reply.status_code, 403, reply.data)
+        self.assertEqual(type(company).objects.get(pk=company.pk).name, "New name")
 
     def test_a_line_that_moves_takes_its_value_along(self):
         first, second = self.sale((self.product, "1", "100"), (self.product, "1", "50"), post=False), self.sale(post=False)

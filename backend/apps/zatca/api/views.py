@@ -1,5 +1,6 @@
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404
+from django.db import transaction
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework import mixins, serializers, status, viewsets
@@ -11,6 +12,7 @@ from rest_framework.views import APIView
 
 from apps.core.api import lists
 from apps.core.api.exceptions import refused
+from apps.core.services.locks import lock
 from apps.core.api.pagination import DefaultPagination
 from apps.users.api.permissions import HasERPActionPermission, IsCompanyMember
 from apps.users.roles import has_erp_action_permission, scope_queryset_to_user_branch
@@ -53,7 +55,10 @@ class UnitAPIView(APIView):
     def patch(self, request):
         serializer = UnitSerializer(_unit(request.user.company), data=request.data, partial=True)
         serializer.is_valid(raise_exception=True)
-        serializer.save()
+        with transaction.atomic():
+            # Read again: a posting takes the next place in the chain on the same record.
+            lock(serializer.instance)
+            serializer.save()
         return Response(serializer.data)
 
 

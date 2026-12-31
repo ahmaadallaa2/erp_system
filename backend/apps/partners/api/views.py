@@ -24,7 +24,6 @@ from apps.partners.models import Partner
 from apps.accounting.models.entry import JournalItem
 from apps.partners.services.statement import statement
 from apps.users.api.permissions import HasERPResourcePermission, IsCompanyMember, report_branch
-from apps.users.roles import has_erp_action_permission
 from .serializers import PartnerSerializer
 from .statement import CanReadStatements, PeriodSerializer, StatementSerializer
 
@@ -144,9 +143,6 @@ class PartnerViewSet(viewsets.ModelViewSet):
     def perform_update(self, serializer):
         with transaction.atomic():
             lock(serializer.instance)
-            # The form sends the limit back unchanged. It may have a new value by now, which is not theirs to put back.
-            if not has_erp_action_permission(self.request.user, "partners.credit.edit"):
-                serializer.validated_data.pop("credit_limit", None)
             serializer.save()
 
     @extend_schema(
