@@ -170,7 +170,7 @@ class SalesInvoiceViewSet(viewsets.ModelViewSet):
         if self.action == "list":
             qs = lists.order(qs, params.get("ordering"), ORDERING)
         if self.action != "summary":
-            qs = qs.select_related("customer", "branch", "warehouse")
+            qs = qs.select_related("customer", "sales_rep", "branch", "warehouse")
             # One query for the lines of all invoices, with the names they show.
             qs = qs.prefetch_related("items__product__unit")
 

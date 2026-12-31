@@ -10,8 +10,10 @@ from django.utils import timezone
 from apps.core.models import SoftDeleteModel, Sequence
 from apps.core.models.pricing import PricedInvoice
 
+from .rep_field import HasSalesRep
 
-class SalesInvoice(PricedInvoice, SoftDeleteModel):
+
+class SalesInvoice(HasSalesRep, PricedInvoice, SoftDeleteModel):
     STATUS_CHOICES = [
         ('draft', _('مسودة')),
         ('posted', _('مرحلة')),

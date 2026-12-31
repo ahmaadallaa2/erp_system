@@ -29,6 +29,8 @@ KINDS = {
     "stock_count": ("inventory.StockCount", "number"),
     "transfer_request": ("inventory.TransferRequest", "number"),
     "partner": ("partners.Partner", "name"),
+    "sales_rep": ("sales.SalesRep", "name"),
+    "sales_target": ("sales.SalesTarget", "month"),
     "product": ("inventory.Product", "name"),
     "warehouse": ("inventory.Warehouse", "name"),
     "category": ("inventory.Category", "name"),

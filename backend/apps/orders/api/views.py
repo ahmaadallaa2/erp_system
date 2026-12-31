@@ -73,7 +73,7 @@ class OrderViewSet(mixins.RetrieveModelMixin, viewsets.GenericViewSet):
     def get_queryset(self):
         user = self.request.user
         rows = scope_queryset_to_user_branch(Order.objects.filter(company=user.company), user, "branch_id")
-        return rows.with_left().select_related("branch", "partner", "warehouse", "opened_by", "created_by")
+        return rows.with_left().select_related("branch", "partner", "sales_rep", "warehouse", "opened_by", "created_by")
 
     @extend_schema(
         summary="List quotations or purchase orders",

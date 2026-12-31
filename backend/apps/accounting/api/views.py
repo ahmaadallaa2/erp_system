@@ -410,7 +410,7 @@ class PaymentViewSet(viewsets.ModelViewSet):
         qs = Payment.objects.filter(
             is_deleted=False,
             company=user.company,
-        ).select_related("partner", "branch", "account").order_by("-date", "-created_at")
+        ).select_related("partner", "sales_rep", "branch", "account").order_by("-date", "-created_at")
         qs = scope_queryset_to_user_branch(qs, user, "branch_id")
         qs = qs.annotate(
             allocated_total=Coalesce(

@@ -48,6 +48,8 @@ def write(user, *, kind, invoice, date, reason, quantities, warehouse=None, exis
     else:
         draft = InvoiceReturn(company=user.company, branch=invoice.branch, kind=kind, created_by=user)
         setattr(draft, FIELD[kind], invoice)
+        # The rep who made the sale answers for what comes back.
+        draft.sales_rep = invoice.sales_rep if kind == SALES else None
     draft.date, draft.reason, draft.warehouse = date, reason, warehouse
     _check_invoice(draft.invoice)
     if date < _day(draft.invoice):

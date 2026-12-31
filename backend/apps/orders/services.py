@@ -152,7 +152,7 @@ def _new_invoice(order, user, warehouse):
         "created_by": user,
     }
     if order.kind == SALES:
-        return SalesInvoice.objects.create(customer=order.partner, date=today, **common)
+        return SalesInvoice.objects.create(customer=order.partner, sales_rep=order.sales_rep, date=today, **common)
     if warehouse is None:
         raise ValidationError({"warehouse": "Choose the warehouse that receives the goods."})
     return PurchaseInvoice.objects.create(supplier=order.partner, invoice_date=today, has_vat=order.has_vat, **common)

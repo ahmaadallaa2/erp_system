@@ -7,9 +7,10 @@ from django.utils.translation import gettext_lazy as _
 from django.utils import timezone
 
 from apps.core.models import SoftDeleteModel, Sequence
+from apps.sales.models.rep_field import HasSalesRep
 
 
-class Payment(SoftDeleteModel):
+class Payment(HasSalesRep, SoftDeleteModel):
     PAYMENT_TYPES = [
         ('inbound', _('سند قبض (من عميل)')),
         ('outbound', _('سند صرف (لمورد)')),
@@ -159,6 +160,11 @@ class Payment(SoftDeleteModel):
     def __str__(self):
         partner_name = self.partner.name if self.partner_id else "-"
         return f"{self.voucher_number or '-'} - {partner_name} - {self.amount}"
+
+    @property
+    def is_from_customer(self):
+        """Money of a customer: a receipt, or a refund that takes one back."""
+        return (self.payment_type == 'inbound') != self.is_refund
 
     @property
     def allocated_amount(self):
