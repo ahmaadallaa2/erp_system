@@ -580,7 +580,7 @@ class ReviewTests(PriceCase):
         name = str(price)
         self.send("delete", f"/api/sales/customer-prices/{price.pk}/", None, 204)
         steps = self.send("get", "/api/activity/?kind=customer_price")["rows"]
-        self.assertEqual([(step["action"], step["label"]) for step in steps], [("delete", name), ("create", name)])
+        self.assertEqual([(step["action"], step["name"]) for step in steps], [("delete", name), ("create", name)])
 
     def test_more_of_a_line_with_a_percentage_a_manager_gave(self):
         self.least("9.90")
