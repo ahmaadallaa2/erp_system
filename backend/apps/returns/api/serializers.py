@@ -2,6 +2,7 @@ from decimal import Decimal
 
 from rest_framework import serializers
 
+from apps.inventory.api.lot_fields import LotsField
 from apps.inventory.models import Warehouse
 from apps.returns.models import InvoiceReturn
 from apps.returns.services import FIELD, INVOICES, left_to_return
@@ -24,6 +25,7 @@ def invoice_of(user, kind, pk):
 class _NewLineSerializer(serializers.Serializer):
     item = serializers.UUIDField(help_text="The line of the invoice.")
     quantity = serializers.DecimalField(**QUANTITY, min_value=Decimal("0.01"))
+    lots = LotsField(default=list)
 
 
 class WriteReturnSerializer(serializers.Serializer):
@@ -45,13 +47,13 @@ class WriteReturnSerializer(serializers.Serializer):
                 raise serializers.ValidationError({"warehouse": "Selected warehouse is outside the user's branch access."})
             attrs["warehouse"] = warehouse
         items = {i.pk: i for i in invoice.items.select_related("product")}
-        quantities = {}
+        quantities, named = {}, {}
         for line in attrs.pop("lines"):
             item = items.get(line["item"])
             if item is None or item in quantities:
                 raise serializers.ValidationError({"lines": "Each line names one line of the invoice, once."})
-            quantities[item] = line["quantity"]
-        attrs["quantities"] = quantities
+            quantities[item], named[item] = line["quantity"], line["lots"]
+        attrs["quantities"], attrs["named"] = quantities, named
         return attrs
 
 
@@ -62,11 +64,17 @@ class ReturnableLineSerializer(serializers.Serializer):
     product_name = serializers.CharField(source="product.name")
     product_sku = serializers.CharField(source="product.sku")
     unit_name = serializers.CharField(source="product.unit.name", default="")
+    tracking = serializers.CharField(source="product.tracking")
+    lots = serializers.SerializerMethodField(help_text="The numbers of the invoice that can still come back.")
     is_service = serializers.SerializerMethodField()
     quantity = serializers.DecimalField(**QUANTITY)
     left = serializers.SerializerMethodField()
     line_total = serializers.DecimalField(**MONEY)
     tax_rate = serializers.DecimalField(max_digits=5, decimal_places=2)
+
+    def get_lots(self, item) -> list[dict]:
+        left = self.context.get("lots", {}).get(item.product_id, {})
+        return [{"number": number, "quantity": str(quantity)} for number, quantity in left.items()]
 
     def get_left(self, item) -> str:
         return str(left_to_return(item))
@@ -104,6 +112,8 @@ class _LineSerializer(serializers.Serializer):
     product_sku = serializers.CharField(source="product.sku")
     unit_name = serializers.CharField(source="product.unit.name", default="")
     quantity = serializers.DecimalField(**QUANTITY)
+    lots = serializers.JSONField()
+    tracking = serializers.CharField(source="product.tracking")
     net_amount = serializers.DecimalField(**MONEY)
     tax_category = serializers.CharField()
     tax_rate = serializers.DecimalField(max_digits=5, decimal_places=2)

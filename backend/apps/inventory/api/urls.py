@@ -3,6 +3,7 @@ from rest_framework.routers import DefaultRouter
 
 from .views.stock_counts import StockCountViewSet
 from .views.transfer_requests import TransferRequestViewSet
+from .views.lots import LotViewSet
 from .views.reports import (
     ProductMovementHistoryReportAPIView,
     WarehouseBalanceReportAPIView,
@@ -37,6 +38,7 @@ router.register("stock-transactions", StockTransactionViewSet, basename="stock-t
 router.register("stock-movements", StockMovementViewSet, basename="stock-movements")
 router.register("stock-counts", StockCountViewSet, basename="stock-counts")
 router.register("transfer-requests", TransferRequestViewSet, basename="transfer-requests")
+router.register("lots", LotViewSet, basename="lots")
 router.register("stock-balances", StockBalanceViewSet, basename="stock-balances")
 
 urlpatterns = [

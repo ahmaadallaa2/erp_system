@@ -31,6 +31,7 @@ class CompanySerializer(serializers.ModelSerializer):
             "enforce_credit_limit",
             "post_stock_entries",
             "lock_prices",
+            "expiry_notice_days",
             "vat_registered",
             "vat_rate",
             "currency",

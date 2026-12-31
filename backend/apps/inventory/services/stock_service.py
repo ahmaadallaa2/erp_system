@@ -6,18 +6,21 @@ from django.utils import timezone
 
 from apps.core.services.periods import refusal
 from apps.inventory.models import Product, StockBalance, StockMovement
+from apps.inventory.services import lots
 
 
 class StockService:
     @staticmethod
     @transaction.atomic
-    def post_transaction(transaction_obj, user=None):
+    def post_transaction(transaction_obj, user=None, *, as_it_was=False, fresh_on=None):
         """
         ترحيل الحركة المخزنية:
         - تحديث أرصدة المخزون
         - تحديث متوسط التكلفة عند الوارد
         - منع الصرف لو الكمية غير كافية
         - تحويل الحالة إلى posted
+
+        `as_it_was` and `fresh_on` are for the serial numbers and batches: see `lots.move`.
         """
 
         if transaction_obj.status != 'draft':
@@ -124,6 +127,8 @@ class StockService:
             else:
                 raise ValueError(f"Unsupported transaction type: {tx_type}")
 
+        lots.move(transaction_obj, items, as_it_was=as_it_was, fresh_on=fresh_on)
+
         transaction_obj.status = 'posted'
         transaction_obj.posted_by = user
         transaction_obj.posted_at = timezone.now()
@@ -134,7 +139,7 @@ class StockService:
         return transaction_obj
 
     @staticmethod
-    def create_movement(transaction_obj, product, quantity, unit_cost=None, note=None):
+    def create_movement(transaction_obj, product, quantity, unit_cost=None, note=None, lots=()):
         """
         إنشاء سطر حركة مخزنية أثناء كون المستند Draft.
         """
@@ -146,7 +151,8 @@ class StockService:
             product=product,
             quantity=quantity,
             unit_cost=unit_cost or Decimal("0.00"),
-            note=note
+            note=note,
+            lots=list(lots),
         )
 
     @staticmethod

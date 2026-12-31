@@ -10,6 +10,7 @@ from apps.accounting.services.entries import Line, journal, reverse_entry, write
 from apps.accounting.services.system_accounts import system_account
 from apps.core.services.locks import lock_by_id
 from apps.inventory.models import StockTransaction
+from apps.inventory.services import lots
 from apps.inventory.services.stock_service import StockService
 from apps.purchases.models import PurchaseInvoice
 from apps.sales.models import SalesInvoice
@@ -76,8 +77,8 @@ def cancel(pk, user, reason):
         reversal_of=document,
     )
     for item in document.items.select_related("product"):
-        StockService.create_movement(reversal, item.product, item.quantity, item.unit_cost)
-    StockService.post_transaction(reversal, user=user)
+        StockService.create_movement(reversal, item.product, item.quantity, item.unit_cost, lots=lots.moved(item))
+    StockService.post_transaction(reversal, user=user, as_it_was=True)
     if document.journal_entry:
         reversal.journal_entry = reverse_entry(
             document.journal_entry, reference=reversal.reference, notes=reversal.notes

@@ -4,6 +4,7 @@ from django.db.models import F, Q
 from django.utils.translation import gettext_lazy as _
 
 from apps.core.models import BaseModel, Sequence
+from apps.core.models.lots import NamesLots
 
 
 class TransferRequest(BaseModel):
@@ -71,7 +72,7 @@ class TransferRequest(BaseModel):
         super().save(*args, **kwargs)
 
 
-class TransferRequestLine(models.Model):
+class TransferRequestLine(NamesLots):
     request = models.ForeignKey(TransferRequest, on_delete=models.CASCADE, related_name="lines")
     position = models.PositiveSmallIntegerField()
     product = models.ForeignKey("inventory.Product", on_delete=models.PROTECT, related_name="+")

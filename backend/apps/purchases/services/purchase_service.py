@@ -9,6 +9,7 @@ from apps.accounting.models import JournalEntry, JournalItem
 from apps.accounting.services.accounting_service import AccountingService
 from apps.accounting.services.payment_allocation_service import PaymentAllocationService
 from apps.inventory.models import StockTransaction
+from apps.inventory.services import lots
 from apps.inventory.services.stock_service import StockService
 
 
@@ -88,7 +89,8 @@ class PurchaseService:
                 product=item.product,
                 quantity=item.quantity,
                 unit_cost=allocated_unit_costs[item.id],
-                note=f"From Purchase Invoice {invoice.invoice_number}"
+                note=f"From Purchase Invoice {invoice.invoice_number}",
+                lots=item.lots,
             )
 
         # =====================================
@@ -280,9 +282,10 @@ class PurchaseService:
                 quantity=original_item.quantity,
                 unit_cost=original_item.unit_cost,
                 note=f"Reversal of Purchase Invoice {invoice.invoice_number}",
+                lots=lots.moved(original_item),
             )
 
-        StockService.post_transaction(reversal_stock_tx, user=user)
+        StockService.post_transaction(reversal_stock_tx, user=user, as_it_was=True)
         return reversal_stock_tx
 
     @staticmethod

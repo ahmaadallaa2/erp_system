@@ -48,7 +48,7 @@ ADDED_LATER = {
     Account: {"system_role"},
     Company: {
         "enforce_credit_limit", "books_closed_until", "post_stock_entries", "vat_registered", "vat_rate", "currency",
-        "lock_prices",
+        "lock_prices", "expiry_notice_days",
     },
     JournalEntry: {"is_manual", "reversal_of"},
     Partner: {
@@ -58,18 +58,18 @@ ADDED_LATER = {
     Payment: {"is_refund", "sales_rep"},
     Product: {
         "tax_category", "tax_reason", "minimum_price", "maximum_stock", "part_number", "brand", "origin_country", "size", "color",
-        "main_supplier",
+        "main_supplier", "tracking", "tracked_on",
     },
-    StockMovement: {*IN_UNIT},
+    StockMovement: {*IN_UNIT, "lots"},
     PurchaseInvoice: {"due_date", "discount_amount", "tax_amount", "has_vat", "returned_amount", "returned_tax"},
     PurchaseInvoiceItem: {
         "discount_percent", "discount_share", "tax_category", "tax_rate", "returned_quantity", "returned_net",
-        *IN_UNIT, "entered_price",
+        *IN_UNIT, "entered_price", "lots",
     },
     SalesInvoice: {"due_date", "discount_amount", "tax_amount", "returned_amount", "returned_tax", "sales_rep"},
     SalesInvoiceItem: {
         "discount_percent", "discount_share", "tax_category", "tax_rate", "returned_quantity", "returned_net",
-        *IN_UNIT, "entered_price",
+        *IN_UNIT, "entered_price", "lots",
     },
     StockTransaction: {"reason", "reversal_of"},
 }

@@ -99,7 +99,7 @@ class ReturnViewSet(mixins.RetrieveModelMixin, viewsets.GenericViewSet):
         pk = serializers.UUIDField().run_validation(request.query_params.get("invoice"))
         invoice = invoice_of(request.user, request.query_params["kind"], pk)
         items = invoice.items.select_related("product__unit").order_by("created_at")
-        return Response(ReturnableLineSerializer(items, many=True).data)
+        return Response(ReturnableLineSerializer(items, many=True, context={"lots": services.lots_left(invoice, request.query_params["kind"] == "sales")}).data)
 
     @extend_schema(summary="Write a return as a draft", tags=TAGS, request=WriteReturnSerializer, responses={201: ReturnSerializer})
     def create(self, request):

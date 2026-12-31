@@ -11,6 +11,7 @@ from apps.inventory.models.attribute import ProductAttribute, ProductAttributeVa
 from apps.inventory.models.product_unit import ProductUnit
 from apps.inventory.models.unit import Unit
 from apps.inventory.models.warehouse import Warehouse
+from apps.inventory.services import lots
 from apps.partners.models import Partner
 from apps.users.api.cost import CostFieldsMixin
 from apps.users.roles import user_can_access_branch_id
@@ -175,6 +176,8 @@ class ProductSerializer(CostFieldsMixin, serializers.ModelSerializer):
             "sale_price",
             "minimum_price",
             "maximum_stock",
+            "tracking",
+            "tracked_on",
             "part_number",
             "brand",
             "origin_country",
@@ -209,6 +212,15 @@ class ProductSerializer(CostFieldsMixin, serializers.ModelSerializer):
             before = self.instance and (self.instance.sale_price, self.instance.minimum_price)
             if (sale, least) != before:
                 raise serializers.ValidationError({"minimum_price": "The lowest price is more than the sale price."})
+
+        def value(name):
+            return attrs[name] if name in attrs else getattr(self.instance, name, Product._meta.get_field(name).default)
+
+        if value("tracking") != Product.Tracking.NONE and value("product_type") == "service":
+            raise serializers.ValidationError({"tracking": "A service has no stock, so it has no numbers."})
+        changed = self.instance and any(attrs.get(name, getattr(self.instance, name)) != getattr(self.instance, name) for name in ("tracking", "tracked_on"))
+        if changed and not lots.may_change_tracking(self.instance):
+            raise serializers.ValidationError({"tracking": "There are numbers of this product in stock, so this does not change."})
         return attrs
 
     def validate_attributes(self, values):

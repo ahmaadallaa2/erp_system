@@ -34,6 +34,16 @@ class Product(SoftDeleteModel):
         ('consumable', _('مستهلك')),
     )
 
+    class Tracking(models.TextChoices):
+        NONE = "none", _("بدون تتبع")
+        SERIAL = "serial", _("رقم تسلسلي لكل قطعة")
+        BATCH = "batch", _("تشغيلة بتاريخ صلاحية")
+
+    class TrackedOn(models.TextChoices):
+        BOTH = "both", _("عند الدخول والخروج")
+        IN = "in", _("عند الدخول")
+        OUT = "out", _("عند الخروج")
+
     company = models.ForeignKey(
         Company,
         on_delete=models.CASCADE,
@@ -84,6 +94,9 @@ class Product(SoftDeleteModel):
         _("الحد الأقصى للمخزون"), max_digits=10, decimal_places=2, null=True, blank=True, validators=[MinValueValidator(0)]
     )
 
+    # Serial numbers, or batches with dates. `tracked_on` says when they have to be named.
+    tracking = models.CharField(_("التتبع"), max_length=10, choices=Tracking.choices, default=Tracking.NONE)
+    tracked_on = models.CharField(_("وقت التتبع"), max_length=10, choices=TrackedOn.choices, default=TrackedOn.BOTH)
     part_number = models.CharField(_("رقم القطعة"), max_length=100, blank=True, default="")
     brand = models.CharField(_("العلامة التجارية"), max_length=100, blank=True, default="")
     origin_country = models.CharField(_("بلد المنشأ"), max_length=100, blank=True, default="")

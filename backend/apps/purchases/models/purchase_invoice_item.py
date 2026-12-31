@@ -5,10 +5,11 @@ from django.core.exceptions import ValidationError
 from django.utils.translation import gettext_lazy as _
 
 from apps.core.models import BaseModel
+from apps.core.models.lots import NamesLots
 from apps.core.models.pricing import PricedLine
 
 
-class PurchaseInvoiceItem(PricedLine, BaseModel):
+class PurchaseInvoiceItem(PricedLine, NamesLots, BaseModel):
     invoice = models.ForeignKey(
         'purchases.PurchaseInvoice',
         on_delete=models.CASCADE,

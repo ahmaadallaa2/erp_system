@@ -2,6 +2,7 @@ from decimal import Decimal
 
 from rest_framework import serializers
 
+from apps.inventory.api.lot_fields import LotsField
 from apps.inventory.models import Category, StockCount, Warehouse
 from apps.inventory.services import stock_counts as service
 from apps.users.roles import has_erp_action_permission, user_can_access_branch_id
@@ -31,6 +32,7 @@ class NewStockCountSerializer(serializers.ModelSerializer):
 class CountedSerializer(serializers.Serializer):
     product = serializers.UUIDField()
     counted = serializers.DecimalField(**QUANTITY, min_value=Decimal("0"), allow_null=True)
+    lots = LotsField(help_text="The numbers that were found and are not in the books, or that are missing.")
 
 
 class CountedLinesSerializer(serializers.Serializer):
@@ -40,7 +42,7 @@ class CountedLinesSerializer(serializers.Serializer):
         company = self.context["request"].user.company
         products = {p.pk: p for p in service.products_of(company).filter(pk__in=[line["product"] for line in value])}
         try:
-            return {products[line["product"]]: line["counted"] for line in value}
+            return [(products[line["product"]], line["counted"], line.get("lots")) for line in value]
         except KeyError:
             raise serializers.ValidationError("A product was not found, or is a service.") from None
 
@@ -60,6 +62,8 @@ class _LineSerializer(serializers.Serializer):
     product_name = serializers.CharField(source="product.name")
     product_sku = serializers.CharField(source="product.sku")
     unit_name = serializers.CharField(source="product.unit.name", default="")
+    tracking = serializers.CharField(source="product.tracking")
+    lots = serializers.JSONField()
     counted = serializers.DecimalField(**QUANTITY, allow_null=True)
     expected = serializers.SerializerMethodField(help_text="Only for whoever posts the count.")
     difference = serializers.SerializerMethodField(help_text="Counted minus expected, for whoever posts the count.")

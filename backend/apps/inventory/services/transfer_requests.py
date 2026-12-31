@@ -86,7 +86,7 @@ def create_request(user, *, source_warehouse, destination_warehouse, lines, note
     )
     TransferRequestLine.objects.bulk_create(
         TransferRequestLine(
-            request=request, position=position, product=products[line["product"]], quantity=line["quantity"]
+            request=request, position=position, product=products[line["product"]], quantity=line["quantity"], lots=line.get("lots", [])
         )
         for position, line in enumerate(lines, start=1)
     )
@@ -99,8 +99,13 @@ def create_request(user, *, source_warehouse, destination_warehouse, lines, note
 
 
 @transaction.atomic
-def approve(pk, user) -> None:
-    _carry_out(_to_decide(pk, user), user)
+def approve(pk, user, named=None) -> None:
+    """`named`: {line id: serial numbers or batches}, from whoever takes the goods off the shelf."""
+    request = _to_decide(pk, user)
+    for line in request.lines.filter(pk__in=named or {}):
+        line.lots = named[line.pk]
+        line.save(update_fields=["lots"])
+    _carry_out(request, user)
 
 
 @transaction.atomic
@@ -159,7 +164,7 @@ def _carry_out(request, user) -> None:
         created_by=user,
     )
     for line in request.lines.select_related("product"):
-        StockService.create_movement(transfer, line.product, line.quantity)
+        StockService.create_movement(transfer, line.product, line.quantity, lots=line.lots)
     try:
         StockService.post_transaction(transfer, user=user)
     except ValueError as exc:

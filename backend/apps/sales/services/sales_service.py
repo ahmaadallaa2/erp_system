@@ -9,6 +9,7 @@ from apps.accounting.models import JournalEntry, JournalItem
 from apps.accounting.services.accounting_service import AccountingService
 from apps.accounting.services.payment_allocation_service import PaymentAllocationService
 from apps.inventory.models import StockTransaction
+from apps.inventory.services import lots
 from apps.inventory.services.stock_service import StockService
 from apps.zatca.services import issue
 
@@ -79,9 +80,10 @@ class SalesService:
                     quantity=item.quantity,
                     unit_cost=unit_cost,
                     note=f"From Sales Invoice {invoice.invoice_number}",
+                    lots=item.lots,
                 )
 
-            StockService.post_transaction(stock_tx, user=user)
+            StockService.post_transaction(stock_tx, user=user, fresh_on=invoice.date)
 
         journal_entry = AccountingService.create_sales_invoice_entry(invoice, cost_of_goods=cost_of_goods)
         invoice.journal_entry = journal_entry
@@ -202,9 +204,10 @@ class SalesService:
                 quantity=original_item.quantity,
                 unit_cost=original_item.unit_cost,
                 note=f"Reversal of Sales Invoice {invoice.invoice_number}",
+                lots=lots.moved(original_item),
             )
 
-        StockService.post_transaction(reversal_stock_tx, user=user)
+        StockService.post_transaction(reversal_stock_tx, user=user, as_it_was=True)
         return reversal_stock_tx
 
     @staticmethod

@@ -1,5 +1,6 @@
 from rest_framework import serializers
 
+from apps.inventory.api.lot_fields import LotsField
 from apps.inventory.api.unit_lines import UNIT_FIELDS, UnitLineMixin
 from apps.inventory.models.stock_movement import StockMovement
 from apps.inventory.models.stock_transaction import StockTransaction
@@ -9,6 +10,8 @@ from apps.users.roles import user_can_access_branch_id, user_can_access_branch_o
 
 
 class StockMovementSerializer(UnitLineMixin, CostFieldsMixin, serializers.ModelSerializer):
+    lots = LotsField()
+    tracking = serializers.CharField(source="product.tracking", read_only=True)
     cost_fields = ("unit_cost",)
     product_name = serializers.CharField(source="product.name", read_only=True)
     product_sku = serializers.CharField(source="product.sku", read_only=True)
@@ -25,6 +28,8 @@ class StockMovementSerializer(UnitLineMixin, CostFieldsMixin, serializers.ModelS
             "unit_name",
             "quantity",
             *UNIT_FIELDS,
+            "lots",
+            "tracking",
             "unit_cost",
             "note",
             "created_at",

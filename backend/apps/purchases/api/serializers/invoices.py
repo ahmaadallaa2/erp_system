@@ -1,5 +1,6 @@
 from rest_framework import serializers
 
+from apps.inventory.api.lot_fields import LotsField
 from apps.inventory.api.unit_lines import UNIT_FIELDS, UnitLineMixin
 from apps.core.api.due_dates import DueDateMixin
 from apps.purchases.models.purchase_invoice import PurchaseInvoice
@@ -9,6 +10,8 @@ from apps.users.roles import user_can_access_branch_id
 
 
 class PurchaseInvoiceItemSerializer(UnitLineMixin, serializers.ModelSerializer):
+    lots = LotsField()
+    tracking = serializers.CharField(source="product.tracking", read_only=True)
     price_field = "unit_price"
     # The names belong to the document: a role that reads invoices but not products (accounting) needs them.
     product_name = serializers.CharField(source="product.name", read_only=True)
@@ -29,6 +32,8 @@ class PurchaseInvoiceItemSerializer(UnitLineMixin, serializers.ModelSerializer):
             "quantity",
             "unit_price",
             *UNIT_FIELDS,
+            "lots",
+            "tracking",
             "entered_price",
             "discount_percent",
             "discount_share",
