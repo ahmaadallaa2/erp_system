@@ -9,7 +9,7 @@ import { currencyLabel } from "../../lib/format";
 import { useI18n } from "../../lib/i18n";
 import { inSaudi, useSession } from "../../lib/session";
 import { useVat } from "../../lib/vat";
-import { PARTNER_TYPES, type Partner, type PartnerType } from "./partner";
+import { PARTNER_TYPES, seesFigures, type Partner, type PartnerType } from "./partner";
 
 interface Props {
   /** The partner to change or to look at; null for a new one. */
@@ -73,8 +73,8 @@ export function PartnerDialog({ partner, start, readOnly, onSaved, onClose }: Pr
       {partner && (
         <dl className="facts fld--wide">
           <div><dt>{t("ui.code")}</dt><dd><span className="num">{partner.code}</span></dd></div>
-          <div><dt>{t("partners.balance")}</dt><dd><span className="num">{decimalText(partner.current_balance)}</span> {cur}</dd></div>
-          {can(user, "partners.statement.view") && <div><dt>{t("st.title")}</dt><dd><Link className="ref-link" to={`/partners/${partner.id}/statement`}>{t("st.open")}</Link></dd></div>}
+          {partner.current_balance !== null && <div><dt>{t("partners.balance")}</dt><dd><span className="num">{decimalText(partner.current_balance)}</span> {cur}</dd></div>}
+          {seesFigures(user, partner.partner_type) && <div><dt>{t("st.title")}</dt><dd><Link className="ref-link" to={`/partners/${partner.id}/statement`}>{t("st.open")}</Link></dd></div>}
         </dl>
       )}
       <TextField label={t("ui.name")} required maxLength={150} value={v.name} error={e.name} onChange={(name) => set({ name })} />

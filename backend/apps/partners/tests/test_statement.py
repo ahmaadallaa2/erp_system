@@ -1,11 +1,13 @@
+import tempfile
 from decimal import Decimal
 
+from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import override_settings
 
 from apps.accounting.models import Account, Payment
 from apps.core.models.company import Branch
 from apps.core.tests.erp import ErpTestCase
-from apps.users.roles import ROLE_INVENTORY_USER, ROLE_SALES_USER
+from apps.users.roles import ROLE_INVENTORY_USER, ROLE_PURCHASE_USER, ROLE_SALES_USER
 
 AGEING = "/api/partners/ageing/"
 
@@ -30,6 +32,30 @@ class StatementTests(ErpTestCase):
             reply = self.client.post(f"/api/accounting/payments/{payment.pk}/allocate/", body, format="json")
             self.assertEqual(reply.status_code, 201, reply.data)
         return payment
+
+    def test_the_figures_of_a_supplier_are_not_for_sales(self):
+        """The credit of a purchase over its quantity is what the goods cost."""
+        self.purchase()
+        seller = self.person("seller", ROLE_SALES_USER)
+        path = f"/api/partners/partners/{self.supplier.pk}/"
+        self.assertEqual(self.client.get(path).data["current_balance"], "100.00")
+        for user, code in ((seller, 403), (self.person("buyer", ROLE_PURCHASE_USER), 200)):
+            client = self.as_user(user)
+            self.assertEqual(client.get(path + "statement/").status_code, code)
+            self.assertEqual(client.get(AGEING, {"side": "supplier"}).status_code, code)
+        client = self.as_user(seller)
+        self.assertIsNone(client.get(path).data["current_balance"])
+        rows = client.get("/api/partners/partners/suppliers/").data
+        self.assertEqual({row["current_balance"] for row in rows}, {None})
+        self.assertEqual(client.get(f"/api/partners/partners/{self.customer.pk}/statement/").status_code, 200)
+        self.assertEqual(client.get(AGEING, {"side": "customer"}).status_code, 200)
+        file = SimpleUploadedFile("prices.pdf", b"%PDF-1.4\n")
+        self.client.force_authenticate(self.admin)
+        with override_settings(MEDIA_ROOT=tempfile.mkdtemp()):
+            body = {"on": "partner", "id": self.supplier.pk, "file": file}
+            self.assertEqual(self.client.post("/api/attachments/", body, format="multipart").status_code, 201)
+            found = self.as_user(seller).get("/api/attachments/", {"on": "partner", "id": self.supplier.pk})
+        self.assertEqual(found.status_code, 404)
 
     def test_a_customer(self):
         self.customer.initial_balance = Decimal("5")

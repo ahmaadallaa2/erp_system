@@ -1,5 +1,6 @@
 from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework import serializers
+from rest_framework.exceptions import PermissionDenied
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -7,10 +8,16 @@ from rest_framework.views import APIView
 from apps.core.services.dashboard import dashboard_today
 from apps.partners.services.statement import SIDES, ageing
 from apps.users.api.permissions import HasERPActionPermission, IsCompanyMember, report_branch
+from apps.users.roles import has_erp_action_permission
 
 
 class CanReadStatements(HasERPActionPermission):
     action = "partners.statement.view"
+
+
+def sees_supplier_figures(user) -> bool:
+    """What the company owes a supplier is the price of what it bought: it is for whoever reads purchase invoices."""
+    return has_erp_action_permission(user, "purchases.invoice.view")
 
 
 def _money(**options):
@@ -86,6 +93,8 @@ class AgeingAPIView(APIView):
     )
     def get(self, request):
         side = serializers.ChoiceField(choices=list(SIDES)).run_validation(request.query_params.get("side"))
+        if side == "supplier" and not sees_supplier_figures(request.user):
+            raise PermissionDenied()
         today = dashboard_today()
         report = ageing(request.user.company, side, today, report_branch(request.user))
         return Response(AgeingSerializer({"as_of": today, **report}).data)

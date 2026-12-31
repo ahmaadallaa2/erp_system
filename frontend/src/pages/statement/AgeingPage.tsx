@@ -15,6 +15,7 @@ import type { Session } from "../../lib/session";
 import { useListState } from "../../lib/useList";
 import { useRemote } from "../../lib/useRemote";
 import { isoDateText } from "../invoices/lib/data";
+import { seesFigures } from "../partners/partner";
 import type { Ageing } from "./statement";
 
 const SIDES = ["customer", "supplier"] as const;
@@ -24,7 +25,8 @@ const NONE: Ageing | null = null;
 /** Who owes the company, and whom it owes, by how late the invoices are. */
 export function AgeingPage({ session }: { session: Session }) {
   const { t, lang } = useI18n();
-  const [side, setSide] = useFilter<(typeof SIDES)[number]>("side", "customer", SIDES);
+  const sides = SIDES.filter((id) => seesFigures(session.user, id));
+  const [side, setSide] = useFilter<(typeof SIDES)[number]>("side", "customer", sides);
   const list = useListState();
   const remote = useRemote<Ageing | null>(useCallback(() => api.get<Ageing>("/partners/ageing/?side=" + side), [side]), NONE, true);
   const cur = currencyLabel(t);
@@ -44,7 +46,7 @@ export function AgeingPage({ session }: { session: Session }) {
     <PageShell session={session} active="ageing" title={t("nav.ageing")}>
       <p className="sales-intro__sub">{t("age.sub")}{remote.data && " " + t("age.asOf", { date: isoDateText(remote.data.as_of, lang) })}</p>
       <div className="sales-tabs">
-        <TabList id="ageing" label={t("nav.ageing")} tabs={SIDES.map((id) => ({ id, label: t(id === "customer" ? "partners.tab.customers" : "partners.tab.suppliers") }))} value={side} onChange={setSide} />
+        <TabList id="ageing" label={t("nav.ageing")} tabs={sides.map((id) => ({ id, label: t(id === "customer" ? "partners.tab.customers" : "partners.tab.suppliers") }))} value={side} onChange={setSide} />
       </div>
       {totals && (
         <dl className="facts facts--page">

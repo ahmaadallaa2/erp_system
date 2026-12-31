@@ -5,7 +5,7 @@ from django.db.models.functions import Coalesce
 
 from rest_framework import viewsets
 from rest_framework.permissions import SAFE_METHODS, IsAuthenticated
-from rest_framework.exceptions import ValidationError
+from rest_framework.exceptions import PermissionDenied, ValidationError
 from rest_framework.decorators import action
 from rest_framework.response import Response
 
@@ -23,7 +23,7 @@ from apps.accounting.models.entry import JournalItem
 from apps.partners.services.statement import statement
 from apps.users.api.permissions import HasERPResourcePermission, IsCompanyMember, report_branch
 from .serializers import PartnerSerializer
-from .statement import CanReadStatements, PeriodSerializer, StatementSerializer
+from .statement import CanReadStatements, PeriodSerializer, StatementSerializer, sees_supplier_figures
 
 
 def with_balance_totals(queryset):
@@ -191,5 +191,8 @@ class PartnerViewSet(viewsets.ModelViewSet):
         period.is_valid(raise_exception=True)
         branch = report_branch(request.user)
         dates = period.validated_data
-        body = statement(self.get_object(), dates.get("date_from"), dates.get("date_to"), branch)
+        partner = self.get_object()
+        if partner.partner_type == Partner.PartnerType.SUPPLIER and not sees_supplier_figures(request.user):
+            raise PermissionDenied()
+        body = statement(partner, dates.get("date_from"), dates.get("date_to"), branch)
         return Response(StatementSerializer({"branch_only": branch is not None, **body}).data)

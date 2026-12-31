@@ -141,7 +141,7 @@ The rules come from `ROLE_MODEL_PERMISSIONS` in `users/roles.py`. Login returns 
 | Link the company to ZATCA | `/api/zatca/unit/` | CompanyAdmin |
 | Read e-invoices | `GET /api/zatca/documents/` | CompanyAdmin, SalesManager, Accountant, AccountingManager, Auditor |
 | Send e-invoices | `POST /api/zatca/documents/{id}/send/`, `/send-waiting/` | CompanyAdmin, SalesManager, Accountant, AccountingManager |
-| Read a statement and the ages of debts | `GET /api/partners/partners/{id}/statement/`, `GET /api/partners/ageing/` | CompanyAdmin, BranchManager, sales, purchase and accounting roles, Auditor |
+| Read a statement and the ages of debts | `GET /api/partners/partners/{id}/statement/`, `GET /api/partners/ageing/` | CompanyAdmin, BranchManager, sales, purchase and accounting roles, Auditor. For suppliers: whoever reads purchase invoices, so not the sales roles |
 | Change a customer's credit limit | `PATCH /api/partners/partners/{id}/` | CompanyAdmin, SalesManager |
 | Post payment | `POST /api/accounting/payments/{id}/post/` | CompanyAdmin, Accountant, AccountingManager |
 | Cancel payment | `POST /api/accounting/payments/{id}/cancel/` | CompanyAdmin, AccountingManager |
@@ -396,7 +396,7 @@ Partner fields: `name` (required), `partner_type` (default `customer`), `phone`,
 
 ### Statement and ages
 
-`GET /api/partners/partners/{id}/statement/?date_from=&date_to=` returns the posted entries of the partner, oldest first: `opening`, `debit`, `credit`, `closing` and `rows` (`date`, `reference`, `source`, `description`, `debit`, `credit`, `balance`). The balance has the sign of `current_balance`: what a customer owes, or what a supplier is owed. For a user of one branch it holds the entries of the branch only, without the opening balance of the company, and `branch_only` is true.
+`GET /api/partners/partners/{id}/statement/?date_from=&date_to=` returns the posted entries of the partner, oldest first: `opening`, `debit`, `credit`, `closing` and `rows` (`date`, `reference`, `source`, `description`, `debit`, `credit`, `balance`). The balance has the sign of `current_balance`: what a customer owes, or what a supplier is owed. A statement or the ages of a supplier need `purchases.invoice.view` (`403` without it), and `current_balance` of a supplier is then `null`: what was bought and at what price is not for a sales user. For a user of one branch it holds the entries of the branch only, without the opening balance of the company, and `branch_only` is true.
 
 `GET /api/partners/ageing/?side=customer|supplier` returns the unpaid posted invoices by partner and by the days since they were due: `not_due`, `d30`, `d60`, `d90`, `older`, `total`, and `unallocated` (payments that no invoice has used yet), with `totals` and `as_of`. An invoice without a due date counts from its own date.
 

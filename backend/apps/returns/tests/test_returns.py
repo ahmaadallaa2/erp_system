@@ -210,3 +210,15 @@ class ReturnTests(ErpTestCase):
         self.as_user(self.person("far", ROLE_SALES_USER, branch=other))
         self.write(sale, "1", code=400)
         self.assertEqual(self.client.get(f"{RETURNS}{document['id']}/").status_code, 404)
+
+
+class KindTests(ErpTestCase):
+    def test_the_kind_that_is_written_decides(self):
+        purchase = self.purchase()
+        body = {
+            "kind": "purchases", "invoice": str(purchase.pk), "date": "2026-10-20", "reason": "x",
+            "warehouse": str(self.warehouse.pk), "lines": [{"item": str(purchase.items.get().pk), "quantity": "1"}],
+        }  # fmt: skip
+        client = self.as_user(self.person("vendor", ROLE_SALES_USER))
+        for path in ("/api/returns/?kind=sales", "/api/returns/"):
+            self.assertEqual(client.post(path, body, format="json").status_code, 403)

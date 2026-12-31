@@ -1,5 +1,6 @@
 from rest_framework import serializers
 from apps.partners.models import Partner
+from .statement import sees_supplier_figures
 from apps.users.roles import has_erp_action_permission
 
 
@@ -8,7 +9,7 @@ class PartnerSerializer(serializers.ModelSerializer):
         max_digits=12,
         decimal_places=2,
         read_only=True,
-        help_text="Calculated current balance for the partner.",
+        help_text="Calculated current balance for the partner. `null` for a supplier without `purchases.invoice.view`.",
     )
 
     class Meta:
@@ -99,6 +100,19 @@ class PartnerSerializer(serializers.ModelSerializer):
                 "help_text": "Responsible employee/user for this partner.",
             },
         }
+
+    def to_representation(self, partner):
+        data = super().to_representation(partner)
+        if partner.partner_type == Partner.PartnerType.SUPPLIER and not self._sees_suppliers():
+            data["current_balance"] = None
+        return data
+
+    def _sees_suppliers(self):
+        """Asked once for a whole list."""
+        if "sees_suppliers" not in self.context:
+            request = self.context.get("request")
+            self.context["sees_suppliers"] = request is None or sees_supplier_figures(request.user)
+        return self.context["sees_suppliers"]
 
     def validate_credit_limit(self, value):
         if value < 0:
