@@ -9,11 +9,13 @@ import { categoryChoices } from "../../lib/categories";
 import { decimalText, inputText, isDecimal } from "../../lib/decimal";
 import { currencyLabel } from "../../lib/format";
 import { useI18n } from "../../lib/i18n";
-import { inSaudi } from "../../lib/session";
-import { refList, type Category, type Unit } from "../../lib/refData";
+import { inSaudi, useSession, type Session } from "../../lib/session";
+import { refList, type Category, type Named, type Unit } from "../../lib/refData";
 import { useRemote } from "../../lib/useRemote";
 import { TAX_CATEGORIES, TAX_REASONS, useVat } from "../../lib/vat";
-import { PRODUCT_TYPES, type Product, type ProductType } from "./product";
+import { PartyField } from "../../components/documents/pickers";
+import { can } from "../../lib/access";
+import { DETAILS, PRODUCT_TYPES, type Product, type ProductType } from "./product";
 
 interface Props {
   product: Product | null;
@@ -28,10 +30,11 @@ export function ProductDialog({ product, startName, readOnly, onSaved, onClose }
   const toast = useToast();
   const cur = currencyLabel(t);
   const load = useCallback(async () => {
-    const [units, categories] = await Promise.all([refList("units"), refList("categories")]);
-    return { units, categories };
+    const [units, categories, details] = await Promise.all([refList("units"), refList("categories"), refList("productDetails")]);
+    return { units, categories, details };
   }, []);
-  const { data, status } = useRemote<{ units: Unit[]; categories: Category[] }>(load, { units: [], categories: [] });
+  const { data, status } = useRemote<{ units: Unit[]; categories: Category[]; details: Named[] }>(load, { units: [], categories: [], details: [] });
+  const session = useSession() as Session;
 
   const vat = useVat();
   const hidesCost = product !== null && product !== undefined && product.cost_price === null;
@@ -46,6 +49,14 @@ export function ProductDialog({ product, startName, readOnly, onSaved, onClose }
     cost_price: inputText(product?.cost_price ?? "0"),
     minimum_price: product?.minimum_price == null ? "" : inputText(product.minimum_price),
     reorder_point: inputText(product?.reorder_point ?? "0"),
+    maximum_stock: product?.maximum_stock == null ? "" : inputText(product.maximum_stock),
+    part_number: product?.part_number ?? "",
+    brand: product?.brand ?? "",
+    origin_country: product?.origin_country ?? "",
+    size: product?.size ?? "",
+    color: product?.color ?? "",
+    supplier: product?.main_supplier ? { id: product.main_supplier, name: product.main_supplier_name ?? "" } : null,
+    attributes: product?.attributes ?? {},
     units: unitRows(product?.units ?? []),
     tax_category: product?.tax_category ?? "S",
     tax_reason: product?.tax_reason ?? "",
@@ -62,13 +73,14 @@ export function ProductDialog({ product, startName, readOnly, onSaved, onClose }
     if (!v.name.trim()) e.name = t("srv.required");
     if (!v.unit) e.unit = t("products.unit.required");
     if (v.minimum_price && !isDecimal(v.minimum_price)) e.minimum_price = t("srv.number");
+    if (v.maximum_stock && !isDecimal(v.maximum_stock)) e.maximum_stock = t("srv.number");
     Object.assign(e, checkUnits(t, v.units, v.unit));
     for (const key of ["sale_price", "cost_price", "reorder_point"] as const) if (!isDecimal(v[key] || "0")) e[key] = t("srv.number");
     return e;
   });
   const { values: v, set, errors: e } = form;
 
-  const save = async ({ file, units, ...values }: typeof initial) => {
+  const save = async ({ file, units, supplier, attributes, ...values }: typeof initial) => {
     const body = {
       ...values,
       name: values.name.trim(),
@@ -78,6 +90,9 @@ export function ProductDialog({ product, startName, readOnly, onSaved, onClose }
       cost_price: hidesCost ? undefined : values.cost_price || "0",
       minimum_price: values.minimum_price || null,
       reorder_point: values.reorder_point || "0",
+      maximum_stock: values.maximum_stock || null,
+      main_supplier: supplier?.id ?? null,
+      attributes: Object.fromEntries(Object.entries(attributes).filter(([id, value]) => value !== (product?.attributes[id] ?? ""))),
     };
     const path = "/inventory/products/";
     let saved = made.current ? await api.patch<Product>(`${path}${made.current.id}/`, body) : await api.post<Product>(path, body);
@@ -115,8 +130,13 @@ export function ProductDialog({ product, startName, readOnly, onSaved, onClose }
       {!hidesCost && <NumberField label={t("products.cost")} suffix={cur} value={v.cost_price} error={e.cost_price} hint={t("products.cost.hint")} onChange={(cost_price) => set({ cost_price })} />}
       <TextField label={t("products.barcode")} maxLength={100} value={v.barcode} error={e.barcode} onChange={(barcode) => set({ barcode })} />
       {stocked && <NumberField label={t("products.reorder")} value={v.reorder_point} error={e.reorder_point} hint={t("products.reorder.hint")} onChange={(reorder_point) => set({ reorder_point })} />}
+      {stocked && <NumberField label={t("products.maximum")} value={v.maximum_stock} error={e.maximum_stock} hint={t("products.maximum.hint")} onChange={(maximum_stock) => set({ maximum_stock })} />}
       {vat.registered && <SelectField label={t("vat.category")} required value={v.tax_category} error={e.tax_category} options={TAX_CATEGORIES.map((x) => ({ value: x, label: t("vat.c." + x) }))} onChange={(tax_category) => set({ tax_category, tax_reason: "" })} />}
       {vat.registered && inSaudi() && (v.tax_category === "Z" || v.tax_category === "E") && <SelectField label={t("vat.why")} value={v.tax_reason} error={e.tax_reason} placeholder={v.tax_reason ? undefined : t("ui.choose")} hint={t("vat.why.hint")} options={TAX_REASONS[v.tax_category].map((x) => ({ value: x, label: t("vat.r." + x) }))} onChange={(tax_reason) => set({ tax_reason })} />}
+      <h3 className="panel__title fld--wide">{t("detail.many")}</h3>
+      {DETAILS.map((name) => <TextField key={name} label={t("detail." + name)} maxLength={name === "size" || name === "color" ? 50 : 100} value={v[name]} error={e[name]} onChange={(text) => set({ [name]: text })} />)}
+      {can(session.user, "partners.partner.view") && <div className="fld"><PartyField session={session} side="supplier" label={t("detail.main_supplier")} value={v.supplier} error={e.main_supplier} onPick={(p) => set({ supplier: { id: p.id, name: p.name } })} onClear={() => set({ supplier: null })} /></div>}
+      {data.details.filter((d) => d.is_active || v.attributes[d.id]).map((d) => <TextField key={d.id} label={d.name} maxLength={200} value={v.attributes[d.id] ?? ""} error={e.attributes} onChange={(text) => set({ attributes: { ...v.attributes, [d.id]: text } })} />)}
       <TextAreaField wide label={t("ui.description")} value={v.description} error={e.description} onChange={(description) => set({ description })} />
       <CheckField wide label={t("ui.active")} hint={t("products.active.hint")} checked={v.is_active} onChange={(is_active) => set({ is_active })} />
       {data.units.length > 1 && <UnitRows rows={v.units} units={data.units} own={v.unit} errors={e} onChange={(units) => set({ units })} />}

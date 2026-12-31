@@ -38,5 +38,22 @@ export interface Product {
   tax_category: string;
   tax_reason: string;
   reorder_point: string;
+  /** Null: no maximum. */
+  maximum_stock: string | null;
+  part_number: string;
+  brand: string;
+  origin_country: string;
+  size: string;
+  color: string;
+  main_supplier: string | null;
+  main_supplier_name: string | null;
+  /** What the company adds to its products: {id of the detail: value}. */
+  attributes: Record<string, string>;
   is_active: boolean;
 }
+
+/** The details that every company has. A company adds its own to them. */
+export const DETAILS = ["part_number", "brand", "origin_country", "size", "color"] as const;
+/** The details a list can be filtered by, as GET /api/inventory/products/values/ names them. */
+export const FILTERS = ["brand", "size", "color", "origin_country", "main_supplier"] as const;
+export type DetailValues = Record<string, { value: string; label: string }[]>;

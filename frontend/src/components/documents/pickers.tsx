@@ -19,25 +19,27 @@ interface PartyProps {
   side: Side;
   value: { id: string; name: string } | null;
   error?: string;
+  /** Instead of "Customer" or "Supplier". */
+  label?: string;
   onPick: (partner: Partner) => void;
   /** The field may stay empty; with a value it can be cleared. */
   onClear?: () => void;
 }
 
 /** Chooses a customer or a supplier by name, code or phone. Whoever may create partners can add one on the way. */
-export function PartyField({ session, side, value, error, onPick, onClear }: PartyProps) {
+export function PartyField({ session, side, value, error, label, onPick, onClear }: PartyProps) {
   const { t } = useI18n();
   const [adding, setAdding] = useState<string | null>(null);
   const search = useCallback(
     async (query: string): Promise<PickerOption<Partner>[]> => {
       const page = await apiPage<Partner>(`/partners/partners/${side}s/`, "", { search: query, is_active: "true" }, 1);
-      return page.results.map((p) => ({ id: p.id, label: p.name, hint: <span className="num">{[p.code, p.phone].filter(Boolean).join("  ")}</span>, data: p }));
+      return page.results.map((p) => ({ id: p.id, label: p.name, hint: <><span className="num">{[p.code, p.phone].filter(Boolean).join("  ")}</span>{side === "customer" && p.sales_stopped && <span>{t("stop.short")}</span>}</>, data: p }));
     },
-    [side]
+    [side, t]
   );
   return (
     <>
-      <Field label={t(`doc.${side}`)} required={!onClear} error={error}>
+      <Field label={label ?? t(`doc.${side}`)} required={!onClear} error={error}>
         {(a) => (
           <Picker
             id={a.id}

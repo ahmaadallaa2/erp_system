@@ -327,18 +327,20 @@ class ProductViewSet(viewsets.ModelViewSet):
     @extend_schema(
         summary="The values products have, to choose a filter from",
         tags=["Inventory - Master Data"],
-        responses={200: {"type": "object", "additionalProperties": {"type": "array", "items": {"type": "string"}}}},
+        responses={200: {"type": "object", "additionalProperties": {"type": "array", "items": {"type": "object"}}}},
     )
     @action(detail=False, methods=["get"], pagination_class=None)
     def values(self, request):
         products = Product.objects.filter(company=request.user.company, is_deleted=False).order_by()
         found = {
-            name: sorted(products.exclude(**{name: ""}).values_list(name, flat=True).distinct())
+            name: [{"value": value, "label": value} for value in sorted(products.exclude(**{name: ""}).values_list(name, flat=True).distinct())]
             for name in ("brand", "size", "color", "origin_country")
         }
+        suppliers = products.exclude(main_supplier=None).values_list("main_supplier", "main_supplier__name").distinct()
+        found["main_supplier"] = [{"value": str(pk), "label": name} for pk, name in sorted(suppliers, key=lambda row: row[1])]
         details = ProductAttributeValue.objects.filter(product__in=products).order_by()
         for attribute, value in sorted(details.values_list("attribute_id", "value").distinct(), key=lambda row: row[1]):
-            found.setdefault(str(attribute), []).append(value)
+            found.setdefault(str(attribute), []).append({"value": value, "label": value})
         return Response(found)
 
     @extend_schema(

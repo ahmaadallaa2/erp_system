@@ -1,0 +1,17 @@
+/* A label is black on white, on the page and on paper: it is a picture of what comes out of the printer. */
+.label { box-sizing: border-box; display: flex; flex-direction: column; align-items: stretch; justify-content: center; gap: 0.15em; overflow: hidden; padding: 1.2mm 1.5mm; background: var(--color-white); color: #000; text-align: center; line-height: 1.2; }
+.label p { margin: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.label__name { font-weight: 600; }
+.label__price { font-size: 1.25em; font-weight: 700; }
+.label__bars { flex: 1 1 0; min-block-size: 0; inline-size: 100%; display: block; }
+.label__digits { font-size: 0.9em; letter-spacing: 0.08em; }
+.label-preview { display: inline-block; max-inline-size: 100%; overflow: auto; border: 1px solid var(--color-border-card); }
+.label-options { display: flex; flex-wrap: wrap; gap: 8px 24px; margin-block-end: 20px; }
+
+@media print {
+  .label-sheet { line-height: 1.2; }
+  .label-sheet .label { break-inside: avoid; }
+  .label-sheet--roll .label { break-after: page; }
+  .label-sheet--roll .label:last-of-type { break-after: auto; }
+  .label-sheet--a4 { display: flex !important; flex-wrap: wrap; align-content: flex-start; gap: 2mm; }
+}

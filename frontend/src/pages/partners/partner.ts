@@ -30,8 +30,39 @@ export interface Partner {
   /** The rep that new documents of a customer start with. */
   sales_rep: string | null;
   sales_rep_name: string | null;
+  category: string | null;
+  category_name: string | null;
+  /** No new sales to them. They can still pay and return. */
+  sales_stopped: boolean;
+  sales_stopped_reason: string;
   price_level: string | null;
   price_level_name: string | null;
+}
+
+/** Where goods of a customer go: one of their branches. */
+export interface Place {
+  id: string;
+  partner: string;
+  name: string;
+  address: string;
+  city: string;
+  phone: string;
+  is_active: boolean;
+}
+
+/** A product that a customer bought, with its last sale. */
+export interface Bought {
+  product: string;
+  name: string;
+  sku: string;
+  last_price: string;
+  last_unit: string;
+  last_discount: string;
+  last_date: string;
+  last_invoice: string;
+  last_number: string;
+  quantity: string;
+  total: string;
 }
 
 /** What a customer owes the company; negative when the company owes them. */

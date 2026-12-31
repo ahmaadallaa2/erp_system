@@ -61,7 +61,7 @@ class ProductDetailTests(Case):
         self.assertEqual(self.read(PRODUCTS, attribute=f"{volts['id']}:110"), [])
         self.read(PRODUCTS, attribute="x", status=400)
         values = self.read(PRODUCTS + "values/")
-        self.assertEqual((values["brand"], values[volts["id"]]), (["Bosch"], ["220"]))
+        self.assertEqual([row["value"] for name in ("brand", volts["id"]) for row in values[name]], ["Bosch", "220"])
         self.assertEqual(self.send("patch", path, {"name": "Pump"})["attributes"], {volts["id"]: "220"})
         self.assertEqual(self.send("patch", path, {"attributes": {volts["id"]: ""}})["attributes"], {})
 

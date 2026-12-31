@@ -78,7 +78,18 @@ export interface PriceLevel {
   price_count: number;
 }
 
+/** A name that the company added: a detail of products, or a category of partners. */
+export interface Named {
+  id: string;
+  name: string;
+  is_active: boolean;
+  product_count?: number;
+  partner_count?: number;
+}
+
 interface Lists {
+  productDetails: Named[];
+  partnerCategories: Named[];
   branches: Branch[];
   warehouses: Warehouse[];
   units: Unit[];
@@ -89,6 +100,8 @@ interface Lists {
 }
 
 const PATHS: Record<keyof Lists, string> = {
+  productDetails: "/inventory/product-attributes/",
+  partnerCategories: "/partners/categories/",
   branches: "/branches/",
   warehouses: "/inventory/warehouses/",
   units: "/inventory/units/",
