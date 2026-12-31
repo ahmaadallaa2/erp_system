@@ -155,12 +155,15 @@ class AccountingService:
         receivable_account_code='1003',
         revenue_account_code='4001',
         cogs_account_code='5001',
-        inventory_account_code='1004'
+        inventory_account_code='1004',
+        cost_of_goods=None,
     ):
         """
         إنشاء قيد محاسبي لفاتورة مبيعات آجل:
         - مدين: العملاء
         - دائن: الإيرادات
+
+        cost_of_goods is the cost of the stock movements of the invoice. Without it, today's average cost is used.
         """
 
         if getattr(invoice, 'journal_entry_id', None):
@@ -193,13 +196,14 @@ class AccountingService:
         if total_sales_amount <= Decimal('0.00'):
             raise ValidationError("لا يمكن إنشاء قيد لفاتورة مبيعات بإجمالي صفر.")
 
-        total_cogs = Decimal('0.00')
-        for item in invoice.items.select_related('product'):
-            if item.product and item.product.product_type != 'service':
-                unit_cost = Decimal(item.product.average_cost or Decimal('0.00'))
-                quantity = Decimal(item.quantity or Decimal('0.00'))
-                total_cogs += quantity * unit_cost
-        total_cogs = total_cogs.quantize(Decimal('0.01'), rounding=ROUND_HALF_UP)
+        if cost_of_goods is None:
+            cost_of_goods = Decimal('0.00')
+            for item in invoice.items.select_related('product'):
+                if item.product and item.product.product_type != 'service':
+                    unit_cost = Decimal(item.product.average_cost or Decimal('0.00'))
+                    quantity = Decimal(item.quantity or Decimal('0.00'))
+                    cost_of_goods += quantity * unit_cost
+        total_cogs = cost_of_goods.quantize(Decimal('0.01'), rounding=ROUND_HALF_UP)
 
         entry = JournalEntry.objects.create(
             company=invoice.company,

@@ -1,5 +1,6 @@
 from decimal import Decimal
 
+from django.db import transaction
 from django.db.models import DecimalField, OuterRef, Subquery, Sum, Value
 from django.db.models.functions import Coalesce
 
@@ -18,6 +19,7 @@ from drf_spectacular.utils import (
 
 from apps.core.api import lists
 from apps.core.api.pagination import OptionalPagination
+from apps.core.services.locks import lock
 from apps.partners.models import Partner
 from apps.accounting.models.entry import JournalItem
 from apps.partners.services.statement import statement
@@ -137,6 +139,11 @@ class PartnerViewSet(viewsets.ModelViewSet):
             raise ValidationError("Authenticated user is not assigned to a company.")
 
         serializer.save(company=user.company)
+
+    def perform_update(self, serializer):
+        with transaction.atomic():
+            lock(serializer.instance)
+            serializer.save()
 
     @extend_schema(
         summary="List customers",

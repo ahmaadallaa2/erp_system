@@ -8,6 +8,7 @@ from django.db import transaction
 
 from apps.core.api.lists import fold
 from apps.core.models import Sequence
+from apps.core.services.locks import lock
 from apps.inventory.api.serializers.master_data import ProductSerializer
 from apps.inventory.models import Category, Product, StockMovement, StockTransaction, Unit
 from apps.partners.api.serializers import PartnerSerializer
@@ -163,6 +164,13 @@ class RecordImporter(Importer):
         return values
 
     def save(self):
+        # In one order, so that two imports of the same records do not wait for each other.
+        known = [(number, existing) for number, _, existing, _ in self.ready if existing is not None]
+        for number, existing in sorted(known, key=lambda row: row[1].pk):
+            try:
+                lock(existing)
+            except ValidationError as exc:
+                raise ValidationError(f"Row {number}: this record was deleted meanwhile.") from exc
         # Codes from the file go in first, so that a code made for another row cannot be one of them.
         for number, code, existing, serializer in sorted(self.ready, key=lambda r: (not r[1], r[0])):
             try:

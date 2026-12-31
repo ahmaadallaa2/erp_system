@@ -4,6 +4,7 @@ from django.db import transaction
 from django.utils import timezone
 
 from apps.core.models.pricing import cents, check_discount
+from apps.core.services.locks import lock
 from apps.accounting.models import JournalEntry, JournalItem
 from apps.accounting.services.accounting_service import AccountingService
 from apps.accounting.services.payment_allocation_service import PaymentAllocationService
@@ -24,6 +25,7 @@ class PurchaseService:
         - تغيير حالة الفاتورة إلى posted
         """
 
+        lock(invoice)
         if invoice.status != 'draft':
             raise ValueError("Only draft invoices can be posted.")
 
@@ -191,6 +193,7 @@ class PurchaseService:
     @staticmethod
     @transaction.atomic
     def cancel_invoice(invoice, user=None, reason=""):
+        lock(invoice)
         if invoice.status == "draft":
             raise ValueError("Draft purchase invoices cannot be cancelled.")
 

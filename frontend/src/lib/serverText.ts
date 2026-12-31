@@ -91,6 +91,10 @@ const KNOWN: [RegExp, string][] = [
   [/^ZATCA could not be reached/, "srv.zatca.down"],
   [/^An invoice was made from this document/, "srv.ord.invoiced"],
   [/^Only (.+) of '(.+)' is left/, "srv.ord.left"],
+  // Another request was first
+  [/^Row (\d+): this record was deleted/, "srv.row.deleted"],
+  [/^This document was deleted/, "srv.deleted"],
+  [/^This line was moved/, "srv.line.moved"],
   // Owners
   [/^The document has changed\. Refresh/, "srv.changed"],
   [/^There is an owner with this name/, "srv.own.name"],

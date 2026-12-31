@@ -261,7 +261,7 @@ After each feature: one short retrospective. A fault that happens twice becomes 
 | Exam | Built. **No run yet** |
 | Staging, backup, monitoring, browser tests | Not built. They need a decision or a new package, so they go through this process: ENG-05 to ENG-08 |
 
-**First steps, in this order:** the exam; `/verify` on a real pull request; `/fix` for ENG-01; then the first feature.
+**First steps, in this order:** the exam; `/verify` on a real pull request; then the first feature.
 
 **During an evaluation run** no backend is built on the server until its results are saved ([runbook](evaluation-runbook.md)).
 

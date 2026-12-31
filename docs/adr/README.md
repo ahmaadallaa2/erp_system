@@ -40,3 +40,4 @@ Status: Proposed | Accepted | Superseded by NNNN
 | [0020](0020-currency-of-a-company.md) | The currency belongs to a company | Accepted |
 | [0021](0021-public-page-one-thread.md) | The public page: one thread, moved by the scrollbar | Accepted |
 | [0022](0022-one-identity.md) | One identity, before and after signing in (dark by default, gold for the action) | Accepted |
+| [0023](0023-locks-of-documents.md) | A document is locked before its status is checked | Accepted |

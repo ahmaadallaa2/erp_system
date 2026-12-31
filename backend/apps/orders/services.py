@@ -9,6 +9,7 @@ from django.utils import timezone
 from apps.core.api.exceptions import Conflict
 from apps.core.models.pricing import ZERO, cents, check_discount, reprice
 from apps.core.services.clock import dashboard_today
+from apps.core.services.locks import lock_by_id
 from apps.purchases.models import PurchaseInvoice, PurchaseInvoiceItem
 from apps.sales.models import SalesInvoice, SalesInvoiceItem
 
@@ -19,7 +20,7 @@ Status = Order.Status
 
 
 def _locked(pk, *statuses) -> Order:
-    order = Order.objects.select_for_update().select_related("company").get(pk=pk)
+    order = lock_by_id(Order, pk)
     if order.status not in statuses:
         raise Conflict("The document has changed. Refresh the page.")
     return order

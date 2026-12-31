@@ -13,6 +13,7 @@ from apps.accounting.services.payment_allocation_service import PaymentAllocatio
 from apps.accounting.services.system_accounts import system_account
 from apps.core.api.exceptions import Conflict
 from apps.core.models.pricing import ZERO, cents
+from apps.core.services.locks import lock_by_id
 from apps.inventory.models import StockMovement, StockTransaction
 from apps.inventory.services.stock_service import StockService
 from apps.purchases.models import PurchaseInvoice
@@ -110,7 +111,7 @@ def _tax_of_goods(invoice, items):
 @transaction.atomic
 def post(pk, user):
     document = _draft(pk)
-    invoice = INVOICES[document.kind].objects.select_for_update().get(pk=document.invoice.pk)
+    invoice = lock_by_id(INVOICES[document.kind], document.invoice.pk)
     _check_invoice(invoice)
     lines = list(document.lines.select_related("product", "sales_item", "purchase_item"))
     if not lines:
@@ -247,7 +248,7 @@ def _check_invoice(invoice):
 
 
 def _draft(pk):
-    document = InvoiceReturn.objects.select_for_update().get(pk=pk)
+    document = lock_by_id(InvoiceReturn, pk)
     if document.status != InvoiceReturn.Status.DRAFT:
         raise Conflict()
     return document
