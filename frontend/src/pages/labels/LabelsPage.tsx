@@ -19,7 +19,7 @@ import { useRemote } from "../../lib/useRemote";
 import { useVat } from "../../lib/vat";
 import { PrinterIcon } from "../invoices/components/icons";
 import "../invoices/components/print.css";
-import type { Product } from "../products/product";
+import type { Product, ProductUnit } from "../products/product";
 import { Label } from "./Label";
 import { goodsOf, LIMITS, MAX_COPIES, MAX_LABELS, PARTS, readOptions, SIZES, withVat, type Goods, type Options } from "./label";
 
@@ -35,7 +35,7 @@ interface Row {
   copies: string;
 }
 let counter = 0;
-const newRow = (product: Product): Row => ({ key: ++counter, product, unit: "", copies: "1" });
+const newRow = (product: Product, unit?: ProductUnit): Row => ({ key: ++counter, product, unit: unit?.id ?? "", copies: "1" });
 
 const kept = () => {
   try {
@@ -92,9 +92,9 @@ export function LabelsPage({ session }: { session: Session }) {
   const problem = (goods: Goods) => {
     if (!bars) return null;
     const code = code128(goods.code);
-    return !code ? t("label.cannot") : (options.width - 3) / code.width < THINNEST ? t("label.narrow") : null;
+    return goods.borrowed ? t("label.borrowed", { unit: goods.unit }) : !code ? t("label.cannot") : (options.width - 3) / code.width < THINNEST ? t("label.narrow") : null;
   };
-  const ready = total > 0 && total <= MAX_LABELS && labels.every((l) => l.count);
+  const ready = options.parts.length > 0 && total > 0 && total <= MAX_LABELS && labels.every((l) => l.count);
 
   return (
     <PageShell session={session} active="labels" title={t("nav.labels")}>
@@ -140,7 +140,7 @@ export function LabelsPage({ session }: { session: Session }) {
             </table>
           </div>
         )}
-        <div className="form-grid"><div className="fld"><ProductPicker key={rows.length} session={session} value="" label={t("label.add")} price="sale_price" onPick={(p) => setRows((now) => [...now, newRow(p)])} /></div></div>
+        <div className="form-grid"><div className="fld"><ProductPicker key={rows.length} session={session} value="" label={t("label.add")} price="sale_price" onPick={(p, unit) => setRows((now) => [...now, newRow(p, unit)])} /></div></div>
         {total > MAX_LABELS && <p className="fld__error">{t("label.tooMany", { n: intText(MAX_LABELS) })}</p>}
       </section>
 

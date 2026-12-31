@@ -194,6 +194,7 @@ const KNOWN: [RegExp, string][] = [
   [/^'(.+)' is already here\. To change it, write its code: (.+)$/, "srv.imp.here"],
   [/^The same value is in row (\d+)/, "srv.imp.twice"],
   [/^There is no unit '(.+)'/, "srv.imp.unit"],
+  [/^There is no supplier '(.+)'/, "srv.imp.supplier"],
   [/^There is no category '(.+)'/, "srv.imp.category"],
   [/^There is no product with the code '(.+)'/, "srv.imp.code"],
   [/^There is no product named '(.+)'/, "srv.imp.name"],

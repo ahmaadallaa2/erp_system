@@ -41,6 +41,10 @@ export interface Goods {
   unit: string;
   /** Its own barcode, or its code when it has none. */
   code: string;
+  /** The code is not of this unit, so a scanner sells one of the product's own unit. */
+  borrowed: boolean;
+  /** Another unit than that of the product: the label says it beside the price. */
+  other: boolean;
   /** In cents, before VAT. */
   price: bigint;
 }
@@ -49,9 +53,9 @@ export interface Goods {
 export function goodsOf(product: Product, unit: string): Goods {
   const other = product.units.find((u) => u.id === unit);
   const base = { name: product.name, sku: product.sku };
-  if (!other) return { ...base, unit: product.unit_name, code: product.barcode || product.sku, price: toCents(product.sale_price) };
+  if (!other) return { ...base, unit: product.unit_name, code: product.barcode || product.sku, borrowed: false, other: false, price: toCents(product.sale_price) };
   const price = other.sale_price === null ? (toCents(product.sale_price) * toCents(other.factor) + 50n) / 100n : toCents(other.sale_price);
-  return { ...base, unit: other.unit_name, code: other.barcode || product.barcode || product.sku, price };
+  return { ...base, unit: other.unit_name, code: other.barcode || product.barcode || product.sku, borrowed: !other.barcode, other: true, price };
 }
 
 /** The price a buyer pays. `rate` in percent. */

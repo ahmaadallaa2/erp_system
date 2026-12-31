@@ -59,6 +59,8 @@ class PartnerCategoryViewSet(viewsets.ModelViewSet):
         try:
             with transaction.atomic():
                 log_change(instance, AuditLog.ACTION_DELETE, {"name": {"new": instance.name}})
+                # The list does not count deleted partners, so they do not hold a category either.
+                Partner.all_objects.filter(category=instance, is_deleted=True).update(category=None)
                 instance.delete()
         except ProtectedError as error:
             raise ValidationError("Partners have this category. Close the category instead.") from error

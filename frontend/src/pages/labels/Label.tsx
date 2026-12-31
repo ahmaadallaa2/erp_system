@@ -16,7 +16,7 @@ export function Label({ goods, price, company, options }: { goods: Goods; price:
   return (
     <div className="label" style={{ inlineSize: `${options.width}mm`, blockSize: `${options.height}mm`, fontSize: `${size.toFixed(2)}mm` }}>
       {has("company") && <p><bdi>{company}</bdi></p>}
-      {has("name") && <p className="label__name"><bdi>{goods.name}</bdi></p>}
+      {has("name") && <p className="label__name"><bdi>{goods.name}</bdi>{goods.other && !has("price") && <> / <bdi>{goods.unit}</bdi></>}</p>}
       {has("code") && <p className="num" dir="ltr">{goods.sku}</p>}
       {code && (
         <svg className="label__bars" viewBox={`0 0 ${code.width} 10`} preserveAspectRatio="none" shapeRendering="crispEdges" role="img" aria-label={goods.code}>
@@ -24,7 +24,7 @@ export function Label({ goods, price, company, options }: { goods: Goods; price:
         </svg>
       )}
       {has("digits") && <p className="label__digits num" dir="ltr">{goods.code}</p>}
-      {has("price") && <p className="label__price"><span className="num">{decimalText(price)}</span> {currencyLabel(t)}</p>}
+      {has("price") && <p className="label__price"><span className="num">{decimalText(price)}</span> {currencyLabel(t)}{goods.other && <> / <bdi>{goods.unit}</bdi></>}</p>}
     </div>
   );
 }

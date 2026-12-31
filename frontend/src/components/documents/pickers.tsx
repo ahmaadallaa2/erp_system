@@ -19,15 +19,13 @@ interface PartyProps {
   side: Side;
   value: { id: string; name: string } | null;
   error?: string;
-  /** Instead of "Customer" or "Supplier". */
-  label?: string;
   onPick: (partner: Partner) => void;
   /** The field may stay empty; with a value it can be cleared. */
   onClear?: () => void;
 }
 
 /** Chooses a customer or a supplier by name, code or phone. Whoever may create partners can add one on the way. */
-export function PartyField({ session, side, value, error, label, onPick, onClear }: PartyProps) {
+export function PartyField({ session, side, value, error, onPick, onClear }: PartyProps) {
   const { t } = useI18n();
   const [adding, setAdding] = useState<string | null>(null);
   const search = useCallback(
@@ -39,7 +37,7 @@ export function PartyField({ session, side, value, error, label, onPick, onClear
   );
   return (
     <>
-      <Field label={label ?? t(`doc.${side}`)} required={!onClear} error={error}>
+      <Field label={t(`doc.${side}`)} required={!onClear} error={error}>
         {(a) => (
           <Picker
             id={a.id}

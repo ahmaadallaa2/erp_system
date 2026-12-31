@@ -80,6 +80,7 @@ class AgeSerializer(_RowSerializer):
 class NotSoldSerializer(_RowSerializer):
     cost_fields = ("value",)
     last_sale = serializers.DateField(allow_null=True, help_text="In the branch of the warehouse. `null`: never.")
+    last_receipt = serializers.DateField(allow_null=True)
     idle_days = serializers.IntegerField(allow_null=True)
     value = serializers.DecimalField(**QUANTITY, allow_null=True)
 

@@ -2,7 +2,7 @@ import { UnitRows, checkUnits, saveUnits, unitRows } from "./UnitRows";
 import { useCallback, useRef } from "react";
 import { Link } from "react-router";
 import { PictureField } from "../../components/ui/pictures";
-import { CheckField, NumberField, SelectField, TextAreaField, TextField, useForm, type Errors } from "../../components/ui/form";
+import { CheckField, Field, NumberField, SelectField, TextAreaField, TextField, useForm, type Errors } from "../../components/ui/form";
 import { RecordDialog } from "../../components/ui/RecordDialog";
 import { useToast } from "../../components/ui/Toast";
 import { api } from "../../lib/api";
@@ -11,10 +11,11 @@ import { decimalText, inputText, isDecimal } from "../../lib/decimal";
 import { currencyLabel } from "../../lib/format";
 import { useI18n } from "../../lib/i18n";
 import { inSaudi, useSession, type Session } from "../../lib/session";
+import { queryString } from "../../lib/paged";
 import { refList, type Category, type Named, type Unit } from "../../lib/refData";
 import { useRemote } from "../../lib/useRemote";
 import { TAX_CATEGORIES, TAX_REASONS, useVat } from "../../lib/vat";
-import { PartyField } from "../../components/documents/pickers";
+import { Picker, type PickerOption } from "../../components/ui/Picker";
 import { can } from "../../lib/access";
 import { DETAILS, PRODUCT_TYPES, type Product, type ProductType } from "./product";
 
@@ -25,6 +26,10 @@ interface Props {
   onSaved: (product: Product) => void;
   onClose: () => void;
 }
+
+/** By name or code. Whoever changes products need not read the partners. */
+const findSuppliers = async (search: string): Promise<PickerOption<null>[]> =>
+  (await api.get<{ id: string; name: string; code: string }[]>("/inventory/products/suppliers/" + queryString({ search }))).map((s) => ({ id: s.id, label: s.name, hint: <span className="num">{s.code}</span>, data: null }));
 
 export function ProductDialog({ product, startName, readOnly, onSaved, onClose }: Props) {
   const { t } = useI18n();
@@ -40,7 +45,7 @@ export function ProductDialog({ product, startName, readOnly, onSaved, onClose }
   const vat = useVat();
   const hidesCost = product !== null && product !== undefined && product.cost_price === null;
 
-  const picksSupplier = can(session.user, "partners.partner.view") && !hidesCost;
+  const picksSupplier = can(session.user, "inventory.product.edit") && !hidesCost;
 
   const initial = {
     name: product?.name ?? startName ?? "",
@@ -96,7 +101,7 @@ export function ProductDialog({ product, startName, readOnly, onSaved, onClose }
       maximum_stock: values.maximum_stock || null,
       // Not sent by a user who cannot choose one.
       main_supplier: picksSupplier ? (supplier?.id ?? null) : undefined,
-      attributes: Object.fromEntries(Object.entries(attributes).filter(([id, value]) => value !== (product?.attributes[id] ?? ""))),
+      attributes: Object.fromEntries(Object.entries(attributes).filter(([id, value]) => value.trim() !== (made.current?.attributes[id] ?? ""))),
     };
     const path = "/inventory/products/";
     let saved = made.current ? await api.patch<Product>(`${path}${made.current.id}/`, body) : await api.post<Product>(path, body);
@@ -141,7 +146,14 @@ export function ProductDialog({ product, startName, readOnly, onSaved, onClose }
       {vat.registered && inSaudi() && (v.tax_category === "Z" || v.tax_category === "E") && <SelectField label={t("vat.why")} value={v.tax_reason} error={e.tax_reason} placeholder={v.tax_reason ? undefined : t("ui.choose")} hint={t("vat.why.hint")} options={TAX_REASONS[v.tax_category].map((x) => ({ value: x, label: t("vat.r." + x) }))} onChange={(tax_reason) => set({ tax_reason })} />}
       <h3 className="panel__title fld--wide">{t("detail.many")}</h3>
       {DETAILS.map((name) => <TextField key={name} label={t("detail." + name)} maxLength={name === "size" || name === "color" ? 50 : 100} value={v[name]} error={e[name]} onChange={(text) => set({ [name]: text })} />)}
-      {picksSupplier && <div className="fld"><PartyField session={session} side="supplier" label={t("detail.main_supplier")} value={v.supplier} error={e.main_supplier} onPick={(p) => set({ supplier: { id: p.id, name: p.name } })} onClear={() => set({ supplier: null })} /></div>}
+      {picksSupplier && (
+        <div className="fld">
+          <Field label={t("detail.main_supplier")} error={e.main_supplier}>
+            {(a) => <Picker id={a.id} value={v.supplier?.name ?? ""} search={findSuppliers} onPick={(o) => set({ supplier: { id: o.id, name: o.label } })} placeholder={t("doc.supplier.ph")} invalid={a.invalid} describedBy={a.describedBy} />}
+          </Field>
+          {v.supplier && !readOnly && <button type="button" className="link-btn" onClick={() => set({ supplier: null })}>{t("ui.clear")}</button>}
+        </div>
+      )}
       {data.details.filter((d) => d.is_active || v.attributes[d.id]).map((d) => <TextField key={d.id} label={d.name} maxLength={200} value={v.attributes[d.id] ?? ""} error={e.attributes} onChange={(text) => set({ attributes: { ...v.attributes, [d.id]: text } })} />)}
       <TextAreaField wide label={t("ui.description")} value={v.description} error={e.description} onChange={(description) => set({ description })} />
       <CheckField wide label={t("ui.active")} hint={t("products.active.hint")} checked={v.is_active} onChange={(is_active) => set({ is_active })} />

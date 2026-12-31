@@ -57,7 +57,7 @@ function Partners({ session, tab, setTab, tabs }: { session: Session; tab: ListT
   const [category, setCategory] = useFilter("category");
   const [stopped, setStopped] = useFilter("stopped");
   const { data: categories } = useRemote<Named[]>(useCallback(() => refList("partnerCategories"), []), []);
-  const params = useMemo(() => ({ is_active: active || undefined, category: category || undefined, sales_stopped: stopped || undefined }), [active, category, stopped]);
+  const params = useMemo(() => ({ is_active: active || undefined, category: category || undefined, sales_stopped: (tab !== "suppliers" && stopped) || undefined }), [active, category, stopped, tab]);
   const data = usePagedList<Partner>(PATHS[tab], params, list);
   /** The open form: a partner, or null for a new one. */
   const [open, setOpen] = useState<{ partner: Partner | null } | null>(null);

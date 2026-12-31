@@ -1,11 +1,11 @@
 from django.db import transaction
 from django.db.models.deletion import ProtectedError, RestrictedError
-from django.db.models import CharField, Count, Exists, OuterRef, StringAgg, Subquery, Value
+from django.db.models import CharField, Count, Exists, OuterRef, Q, StringAgg, Subquery, Value
 from rest_framework import viewsets
 from rest_framework.decorators import action
 from rest_framework.parsers import MultiPartParser
 from rest_framework.permissions import SAFE_METHODS, IsAuthenticated
-from rest_framework.exceptions import ValidationError
+from rest_framework.exceptions import PermissionDenied, ValidationError
 from rest_framework.response import Response
 
 from drf_spectacular.utils import (
@@ -27,9 +27,10 @@ from apps.core.models.base import log_change
 from apps.core.api.pagination import OptionalPagination
 from apps.core.api.pictures import PictureSerializer, PictureUrlSerializer, write_picture
 from apps.core.services.locks import lock
+from apps.partners.models import Partner
 from apps.users.api.cost import sees_cost
 from apps.users.api.permissions import HasERPResourcePermission, IsCompanyMember
-from apps.users.roles import user_can_access_branch_id
+from apps.users.roles import has_erp_action_permission, user_can_access_branch_id
 from ..serializers import CategorySerializer, ProductAttributeSerializer, ProductSerializer, ProductUnitSerializer, UnitSerializer, WarehouseSerializer
 
 MOST_IDS = 100
@@ -170,7 +171,7 @@ class ProductAttributeViewSet(viewsets.ModelViewSet):
 
     def get_queryset(self):
         rows = ProductAttribute.objects.filter(company=self.request.user.company)
-        return rows.annotate(product_count=Count("values")).order_by("name", "id")
+        return rows.annotate(product_count=Count("values", filter=Q(values__product__is_deleted=False))).order_by("name", "id")
 
     def perform_create(self, serializer):
         serializer.save(company=self.request.user.company)
@@ -343,13 +344,28 @@ class ProductViewSet(viewsets.ModelViewSet):
             name: [{"value": value, "label": value} for value in sorted(products.exclude(**{name: ""}).values_list(name, flat=True).distinct())]
             for name in ("brand", "size", "color", "origin_country")
         }
-        suppliers = products.exclude(main_supplier=None).values_list("main_supplier", "main_supplier__name").distinct()
+        suppliers = products.filter(main_supplier__is_deleted=False).values_list("main_supplier", "main_supplier__name").distinct()
         if sees_cost({"request": request}):
             found["main_supplier"] = [{"value": str(pk), "label": name} for pk, name in sorted(suppliers, key=lambda row: row[1])]
         details = ProductAttributeValue.objects.filter(product__in=products).order_by()
         for attribute, value in sorted(details.values_list("attribute_id", "value").distinct(), key=lambda row: row[1]):
             found.setdefault(str(attribute), []).append({"value": value, "label": value})
         return Response(found)
+
+    @extend_schema(
+        summary="Suppliers to choose the main one from",
+        description="Names only, for whoever may change products: they need not read the partners.",
+        tags=["Inventory - Master Data"],
+        parameters=[lists.SEARCH_PARAMETER],
+        responses={200: {"type": "array", "items": {"type": "object", "properties": {"id": {"type": "string"}, "name": {"type": "string"}, "code": {"type": "string"}}}}},
+    )
+    @action(detail=False, methods=["get"], pagination_class=None)
+    def suppliers(self, request):
+        if not has_erp_action_permission(request.user, "inventory.product.edit"):
+            raise PermissionDenied()
+        rows = Partner.objects.filter(company=request.user.company, partner_type__in=("supplier", "both"), is_active=True)
+        rows = lists.search(rows, request.query_params.get("search"), "name", "code").order_by("name", "id")
+        return Response(list(rows.values("id", "name", "code")[:25]))
 
     @extend_schema(
         summary="Set or remove the picture of a product",

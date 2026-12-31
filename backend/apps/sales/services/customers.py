@@ -1,7 +1,7 @@
 """What a company knows about a customer that decides on a sale."""
 
 from django.core.exceptions import ValidationError
-from django.db.models import Max, Sum
+from django.db.models import F, Max, Sum
 from django.db.models.functions import Coalesce
 
 from apps.core.models.pricing import LINE_NET, LINE_QUANTITY
@@ -18,9 +18,10 @@ def check_may_buy(customer):
 
 
 def bought(company, customer, branch=None) -> list[dict]:
-    """The products a customer bought, with the last price and the last day. Without what came back."""
+    """The products a customer bought and kept, with the last price and the last day. A line that came back whole is left out."""
     lines = SalesInvoiceItem.objects.filter(
-        invoice__company=company, invoice__customer=customer, invoice__status="posted", invoice__is_deleted=False
+        invoice__company=company, invoice__customer=customer, invoice__status="posted", invoice__is_deleted=False,
+        quantity__gt=F("returned_quantity"),
     )
     if branch is not None:
         lines = lines.filter(invoice__branch=branch)

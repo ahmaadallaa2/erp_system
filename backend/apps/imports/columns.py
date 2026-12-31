@@ -48,6 +48,7 @@ PRODUCTS = [
     Column("origin_country", "بلد المنشأ", "Country of origin"),
     Column("size", "المقاس", "Size"),
     Column("color", "اللون", "Colour"),
+    Column("main_supplier", "المورد الرئيسي", "Main supplier", hint_ar="باسمه أو كوده كما في صفحة الموردين.", hint_en="Its name or code, as on the suppliers page."),
     Column(
         "tax_category", "الضريبة", "VAT", CHOICE,
         choices={"S": ("خاضع للضريبة", "Standard"), "Z": ("ضريبة صفرية", "Zero-rated"), "E": ("معفى", "Exempt")},

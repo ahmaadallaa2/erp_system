@@ -43,7 +43,7 @@ export function PartnerDialog({ partner, start, readOnly, onSaved, onClose }: Pr
   const places = useRemote<Place[] | null>(useCallback(() => (partner ? api.get<Place[]>(`/partners/places/?partner=${partner.id}`) : Promise.resolve([])), [partner]), null).data;
   // A new customer that was saved while a place of theirs was refused: the next try changes them, and does not add them again.
   const made = useRef(partner);
-  const madePlaces = useRef(new Map<string, string>());
+  const knownPlaces = useRef<Map<string, Place> | null>(null);
   const initial = {
     name: partner?.name ?? start?.name ?? "",
     partner_type: partner?.partner_type ?? start?.partner_type ?? "customer",
@@ -96,7 +96,7 @@ export function PartnerDialog({ partner, start, readOnly, onSaved, onClose }: Pr
     const body = { ...fields, ...level, ...stop, category: values.category || null, ...(repChoices.length ? { sales_rep: values.partner_type === "supplier" ? null : sales_rep || null } : {}), name: values.name.trim(), credit_limit: values.credit_limit || "0", payment_days: values.payment_days ? Number(values.payment_days) : null, initial_balance: values.initial_balance || "0" };
     const saved = made.current ? await api.patch<Partner>(`/partners/partners/${made.current.id}/`, body) : await api.post<Partner>("/partners/partners/", body);
     made.current = saved;
-    if (customer && rows) await savePlaces(saved.id, places ?? [], rows, madePlaces.current);
+    if (customer && rows) await savePlaces(saved.id, rows, (knownPlaces.current ??= new Map((places ?? []).map((p) => [p.id, p]))));
     toast(t(partner ? "ui.saved" : "ui.created", { name: saved.name }));
     onSaved(saved);
   };

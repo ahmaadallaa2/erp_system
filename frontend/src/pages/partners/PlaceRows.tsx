@@ -26,16 +26,21 @@ export function checkPlaces(t: TFn, rows: PlaceRow[]): Errors {
   return errors;
 }
 
-/** Saves what changed. `ids` remembers the rows the server has made, so a second try does not make them again. */
-export async function savePlaces(partner: string, before: Place[], rows: PlaceRow[], ids: Map<string, string>): Promise<void> {
-  for (const old of before) if (!rows.some((r) => r.key === old.id)) await api.del(`${PATH}${old.id}/`).catch((e: unknown) => { if (!(e instanceof ApiError && e.status === 404)) throw e; });
+/**
+ * Saves what changed since the server last answered. `known` holds those answers by row, so a second try after a
+ * failure neither makes a row again nor forgets what was changed back.
+ */
+export async function savePlaces(partner: string, rows: PlaceRow[], known: Map<string, Place>): Promise<void> {
+  for (const [key, old] of [...known])
+    if (!rows.some((r) => r.key === key)) {
+      await api.del(`${PATH}${old.id}/`).catch((e: unknown) => { if (!(e instanceof ApiError && e.status === 404)) throw e; });
+      known.delete(key);
+    }
   for (const { key, ...row } of rows) {
-    const old = before.find((p) => p.id === key);
+    const old = known.get(key);
     if (old && FIELDS.every((f) => old[f] === row[f]) && old.is_active === row.is_active) continue;
-    const id = old?.id ?? ids.get(key);
     try {
-      const saved = id ? await api.patch<Place>(`${PATH}${id}/`, row) : await api.post<Place>(PATH, { ...row, partner });
-      ids.set(key, saved.id);
+      known.set(key, old ? await api.patch<Place>(`${PATH}${old.id}/`, row) : await api.post<Place>(PATH, { ...row, partner }));
     } catch (e) {
       if (!(e instanceof ApiError) || e.status !== 400) throw e;
       throw new ApiError(400, e.detail, Object.fromEntries(Object.entries(e.fields).map(([name, m]) => [`places.${key}.${name}`, m])));

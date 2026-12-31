@@ -13,7 +13,7 @@ from apps.inventory.models import Product, ProductAttribute, StockBalance, Stock
 from apps.inventory.services.stock_service import StockService
 from apps.partners.models import DeliveryPlace, Partner, PartnerCategory
 from apps.sales.models import SalesInvoice
-from apps.users.roles import ROLE_AUDITOR, ROLE_INVENTORY_USER, ROLE_SALES_MANAGER, ROLE_SALES_USER
+from apps.users.roles import ROLE_AUDITOR, ROLE_INVENTORY_MANAGER, ROLE_INVENTORY_USER, ROLE_SALES_MANAGER, ROLE_SALES_USER
 
 D = Decimal
 PRODUCTS, REPORTS = "/api/inventory/products/", "/api/inventory/reports/"
@@ -303,3 +303,71 @@ class SecurityTests(Case):
         self.assertEqual((rows["product_attribute"]["name"], rows["delivery_place"]["name"]), ("Voltage", "Olaya"))
         told = AuditLog.objects.filter(object_id=str(self.product.pk), changes__has_key="Voltage")
         self.assertEqual([row.changes["Voltage"] for row in told], [{"old": "", "new": "220"}])
+
+
+class ReviewTests(Case):
+    """What the code review of FEAT-006 found."""
+
+    def age(self, product):
+        rows = {row["product"]: row for row in self.read(REPORTS + "stock-age/")["results"]}
+        return rows[str(product.pk)]["d30"], rows[str(product.pk)]["older"]
+
+    def old_stock(self, name="Tube"):
+        """Ten pieces that came in on the first day of the year."""
+        product = self.new_product(name, cost="10")
+        self.purchase((product, "10", "10"), invoice_date="2026-01-01")
+        return product
+
+    def test_a_cancelled_document_does_not_make_old_stock_new(self):
+        product = self.old_stock()
+        self.assertEqual(self.age(product), ("0.00", "10.00"))
+        purchase = self.purchase((product, "10", "10"), invoice_date="2026-11-10")
+        self.assertEqual(self.age(product), ("10.00", "10.00"))
+        self.send("post", f"/api/purchases/invoices/{purchase.pk}/cancel/", {})
+        sale = self.sale((product, "10", "20"), date="2026-11-11")
+        self.send("post", f"/api/sales/invoices/{sale.pk}/cancel/", {})
+        self.assertEqual(self.age(product), ("0.00", "10.00"))
+        issue = StockTransaction.objects.create(company=self.company, transaction_type="OUT", source_warehouse=self.warehouse, date="2026-11-12")
+        StockService.create_movement(issue, product, D("10"))
+        self.send("post", f"/api/inventory/stock-transactions/{issue.pk}/post/")
+        self.send("post", f"/api/inventory/stock-transactions/{issue.pk}/cancel/", {}, 201)
+        self.assertEqual(self.age(product), ("0.00", "10.00"))
+
+    def test_goods_that_a_customer_brought_back_are_not_new(self):
+        product = self.old_stock()
+        sale = self.sale((product, "4", "20"), date="2026-11-11")
+        body = {"kind": "sales", "invoice": str(sale.pk), "date": "2026-11-12", "reason": "x", "warehouse": str(self.warehouse.pk), "lines": [{"item": str(sale.items.get().pk), "quantity": "4"}]}
+        pk = self.send("post", "/api/returns/", body, 201)["id"]
+        self.assertEqual(len(self.read(f"{PARTNERS}{self.customer.pk}/bought/")["results"]), 1)
+        self.send("post", f"/api/returns/{pk}/post/")
+        self.assertEqual(self.age(product), ("0.00", "10.00"))
+        # And they were not bought.
+        self.assertEqual(self.read(f"{PARTNERS}{self.customer.pk}/bought/")["results"], [])
+
+    def test_search_in_what_a_customer_bought(self):
+        self.sale()
+        path = f"{PARTNERS}{self.customer.pk}/bought/"
+        self.assertEqual([len(self.read(path, search=text)["results"]) for text in ("pump", "Customer")], [1, 0])
+
+    def test_new_goods_are_not_idle(self):
+        old, new = self.old_stock(), self.new_product("Fresh")
+        self.purchase((new, "5", "1"), invoice_date="2026-11-15")
+        rows = {row["name"]: row["last_receipt"] for row in self.read(REPORTS + "not-sold/", days="90")["results"]}
+        self.assertEqual((rows.get(old.name), "Fresh" in rows), ("2026-01-01", False))
+
+    def test_the_past_does_not_change_when_a_product_is_deleted(self):
+        product = self.old_stock()
+        self.sale((product, "10", "20"), date="2026-11-01")
+        Product.objects.filter(pk=product.pk).update(is_deleted=True)
+        self.assertIn(product.name, [row["name"] for row in self.read(REPORTS + "stock-at/", date="2026-10-15")["results"]])
+
+    def test_who_changes_products_chooses_the_supplier(self):
+        keeper = self.person("keeper", ROLE_INVENTORY_MANAGER)
+        self.assertEqual([row["name"] for row in self.read(PRODUCTS + "suppliers/", by=keeper, search="supp")], ["Supplier"])
+        self.assertEqual(self.read(PRODUCTS + "suppliers/", by=keeper, search="Customer"), [])
+        self.read(PRODUCTS + "suppliers/", by=self.seller, status=403)
+
+    def test_deleted_partners_hold_no_category(self):
+        shops = PartnerCategory.objects.create(company=self.company, name="Shops")
+        Partner.objects.filter(pk=self.customer.pk).update(category=shops, is_deleted=True)
+        self.send("delete", f"/api/partners/categories/{shops.pk}/", None, 204)

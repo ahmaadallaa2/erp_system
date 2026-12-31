@@ -130,6 +130,10 @@ class PartnerViewSet(viewsets.ModelViewSet):
             company=user.company,
         ).select_related("sales_rep", "price_level", "category").order_by("name", "id")
 
+        if self.detail:
+            # The filters are for lists: what is searched for among the products of a customer is not their name.
+            return with_balance_totals(qs) if self.request.method in SAFE_METHODS else qs
+
         partner_type = self.request.query_params.get("partner_type")
         if partner_type in ["customer", "supplier", "both"]:
             qs = qs.filter(partner_type=partner_type)

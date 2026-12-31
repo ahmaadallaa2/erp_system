@@ -35,6 +35,7 @@ interface Row extends Partial<Record<(typeof AGES)[number] | "maximum" | "excess
   quantity: string;
   oldest?: string | null;
   last_sale?: string | null;
+  last_receipt?: string | null;
   idle_days?: number | null;
   /** Null for a user who may not see cost. */
   value?: string | null;
@@ -72,10 +73,10 @@ function Report({ session, tab }: { session: Session; tab: Tab }) {
 
   const count = (key: keyof Row, header: string, more: Partial<Column<Row>> = {}): Column<Row> => ({ key, header, width: 130, end: true, cell: (r) => <span className="num" dir="ltr">{quantityText(String(r[key] ?? "0"))}</span>, ...more });
   const amount = (key: "value" | "old_value", header: string): Column<Row>[] => (can(session.user, "inventory.cost.view") ? [{ key, header: `${header} (${cur})`, width: 160, end: true, sort: key, cell: (r) => <span className="num">{decimalText(r[key] ?? "0")}</span> }] : []);
-  const day = (key: "oldest" | "last_sale", header: string, none: string): Column<Row> => ({ key, header, width: 170, sort: key, cell: (r) => { const value = r[key]; return value ? <span className="cell-date">{isoDateText(value, lang)}</span> : t(none); } });
+  const day = (key: "oldest" | "last_sale" | "last_receipt", header: string, none: string): Column<Row> => ({ key, header, width: 170, sort: key === "last_receipt" ? undefined : key, cell: (r) => { const value = r[key]; return value ? <span className="cell-date">{isoDateText(value, lang)}</span> : t(none); } });
   const own: Record<Tab, Column<Row>[]> = {
     "stock-age": [...AGES.map((age) => count(age, t("strep.age." + age), { width: 105, sort: age === "older" ? age : undefined })), day("oldest", t("strep.oldest"), "strep.unknown"), ...amount("value", t("strep.value")), ...amount("old_value", t("strep.oldValue")).map((c) => ({ ...c, extra: true }))],
-    "not-sold": [day("last_sale", t("strep.lastSale"), "strep.never"), { key: "idle_days", header: t("strep.idle"), width: 130, end: true, sort: "idle_days", cell: (r) => orBlank(r.idle_days != null && <span className="num">{intText(r.idle_days)}</span>) }, ...amount("value", t("strep.value"))],
+    "not-sold": [day("last_sale", t("strep.lastSale"), "strep.never"), day("last_receipt", t("strep.lastReceipt"), "strep.unknown"), { key: "idle_days", header: t("strep.idle"), width: 130, end: true, sort: "idle_days", cell: (r) => orBlank(r.idle_days != null && <span className="num">{intText(r.idle_days)}</span>) }, ...amount("value", t("strep.value"))],
     "over-maximum": [count("maximum", t("products.maximum")), count("excess", t("strep.excess"), { sort: "excess" }), ...amount("value", t("strep.excessValue"))],
     "stock-at": [],
     differences: [count("moved", t("strep.moved"), { width: 160 }), count("difference", t("strep.difference"), { sort: "difference" })],
