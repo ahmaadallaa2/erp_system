@@ -231,6 +231,11 @@ class ProductSerializer(CostFieldsMixin, serializers.ModelSerializer):
     def _with_details(product, details):
         before = {str(row.attribute_id): row.value for row in ProductAttributeValue.objects.filter(product=product)}
         changes = {pk: value.strip() for pk, value in details.items() if value.strip() != before.get(pk, "")}
+        # Locked, so that none of them is deleted meanwhile.
+        kept = ProductAttribute.objects.select_for_update(no_key=True).filter(pk__in=changes)
+        names = {str(pk): name for pk, name in kept.values_list("pk", "name")}
+        if len(names) < len(changes):
+            raise serializers.ValidationError({"attributes": "This detail was deleted."})
         for attribute, value in changes.items():
             if value:
                 ProductAttributeValue.objects.update_or_create(
@@ -239,7 +244,6 @@ class ProductSerializer(CostFieldsMixin, serializers.ModelSerializer):
             else:
                 ProductAttributeValue.objects.filter(product=product, attribute=attribute).delete()
         if changes:
-            names = {str(pk): name for pk, name in ProductAttribute.objects.filter(pk__in=changes).values_list("pk", "name")}
             # The company chose these names, so they are kept apart from those of fields.
             told = {f"{DETAIL}{names[pk]}": {"old": before.get(pk, ""), "new": value} for pk, value in changes.items()}
             log_change(product, AuditLog.ACTION_UPDATE, told)

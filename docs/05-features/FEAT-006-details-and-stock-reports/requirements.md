@@ -37,9 +37,9 @@ A company that fills nothing in sees empty fields, and gets the same documents a
 
 ## Decisions
 
-- **Age of the stock.** The stock is kept by average cost, not by lots, so the age is worked out: what came in last is taken to be there still, as when the oldest goods leave first. A transfer is a receipt of the warehouse it goes to. A document that was cancelled does not count, and goods that a customer brought back are as old as the stock they came from. Stock without any receipt counts as older than 180 days, with an unknown date.
+- **Age of the stock.** The stock is kept by average cost, not by lots, so the age is worked out: what came in last is taken to be there still, as when the oldest goods leave first. A transfer is a receipt of the warehouse it goes to. A document that was cancelled does not count, and goods that a customer brought back are as old as the stock they came from. The age is of one warehouse: goods that come back to another warehouse than the one that sold them have no receipt there, and count as older. Stock without any receipt counts as older than 180 days, with an unknown date.
 - **Stock on a past day has quantities only.** The average cost of that day is not kept, and a value at the cost of today would be wrong.
-- **Not sold** looks at the sales of the branch of the warehouse, because an invoice line does not name another warehouse. Goods that came for the first time within the days are new, and are not listed.
+- **Not sold** looks at the sales of the branch of the warehouse, because an invoice line does not name another warehouse. Goods that came to the branch for the first time within the days are new, and are not listed. Moving them between its warehouses does not make them new.
 - **The main supplier** is also the supplier filter of a change of many prices (FEAT-005). A product without one is still found by who it was bought from.
 - **Code 128** for every label. It holds letters and digits, and a code of digits only (as EAN-13) is read by a scanner as the same number. The page draws it itself, so there is no new package.
 - **The price on a label** is with VAT for a company that charges it, because that is what a buyer pays. It can be turned off.

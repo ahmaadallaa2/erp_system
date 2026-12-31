@@ -5,10 +5,12 @@ from decimal import Decimal
 from django.db import connection
 from django.test import override_settings
 from django.test.utils import CaptureQueriesContext
+from rest_framework.exceptions import ValidationError
 
 from apps.core.models.audit import AuditLog
 from apps.core.models.company import Branch, Company
 from apps.core.tests.erp import ErpTestCase
+from apps.inventory.api.serializers.master_data import ProductSerializer
 from apps.inventory.models import Product, ProductAttribute, StockBalance, StockTransaction, Warehouse
 from apps.inventory.services.stock_service import StockService
 from apps.partners.models import DeliveryPlace, Partner, PartnerCategory
@@ -172,9 +174,9 @@ class CustomerTests(Case):
 
 
 class StockReportTests(Case):
-    def document(self, kind, quantity, date, product=None, to=None, cost="10"):
+    def document(self, kind, quantity, date, product=None, to=None, cost="10", reference=""):
         document = StockTransaction.objects.create(
-            company=self.company, transaction_type=kind, source_warehouse=self.warehouse, destination_warehouse=to, date=date
+            company=self.company, transaction_type=kind, source_warehouse=self.warehouse, destination_warehouse=to, date=date, reference=reference
         )
         StockService.create_movement(document, product or self.goods, D(quantity), D(cost))
         StockService.post_transaction(document, user=self.admin)
@@ -232,6 +234,22 @@ class StockReportTests(Case):
         row = self.rows("not-sold", days="30")[0]
         self.assertEqual((row["last_sale"], row["idle_days"], row["quantity"]), ("2026-10-01", 50, "8.00"))
         self.read(f"{REPORTS}not-sold/", days="0", status=400)
+
+    def test_moving_idle_goods_in_the_branch_does_not_hide_them(self):
+        self.document("IN", "10", "2026-01-01")
+        self.document("TRANSFER", "10", "2026-11-10", to=self.second)
+        self.assertEqual([row["warehouse_name"] for row in self.rows("not-sold")], ["Second"])
+
+    def test_a_reference_that_a_person_wrote_is_no_cancellation(self):
+        self.document("IN", "5", "2026-11-10", reference="REV-2026/7")
+        self.assertEqual(self.rows("stock-age")[0]["d30"], "5.00")
+
+    def test_a_detail_that_was_deleted_meanwhile(self):
+        detail = self.send("post", "/api/inventory/product-attributes/", {"name": "Voltage"}, 201)["id"]
+        write = ProductSerializer._with_details
+        ProductAttribute.objects.filter(pk=detail).delete()
+        with self.assertRaises(ValidationError):
+            write(self.goods, {detail: "220"})
 
     def test_a_balance_that_is_not_its_movements(self):
         self.document("IN", "9", "2026-01-01")

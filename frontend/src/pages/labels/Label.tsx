@@ -24,7 +24,8 @@ export function Label({ goods, price, company, options }: { goods: Goods; price:
         </svg>
       )}
       {has("digits") && <p className="label__digits num" dir="ltr">{goods.code}</p>}
-      {has("price") && <p className="label__price"><span className="num">{decimalText(price)}</span> {currencyLabel(t)}{goods.other && <> / <bdi>{goods.unit}</bdi></>}</p>}
+      {has("price") && <p className="label__price"><span className="num">{decimalText(price)}</span> {currencyLabel(t)}</p>}
+      {has("price") && goods.other && <p className="label__unit"><bdi>{goods.unit}</bdi></p>}
     </div>
   );
 }

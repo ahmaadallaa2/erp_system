@@ -4,8 +4,7 @@ from collections import defaultdict
 from datetime import timedelta
 from decimal import Decimal
 
-from django.db.models import Case, DecimalField, Exists, F, Max, OuterRef, Q, Sum, Value, When
-from django.db.models.functions import Concat
+from django.db.models import Case, DecimalField, F, Max, Sum, When
 
 from apps.inventory.models import Product, StockBalance, StockMovement, StockTransaction, Warehouse
 from apps.sales.models import SalesInvoiceItem
@@ -14,6 +13,7 @@ ZERO = Decimal("0.00")
 # Days since the goods came in, up to and including.
 AGES = ("d30", 30), ("d60", 60), ("d90", 90), ("d180", 180)
 OLDER = "older"
+REVERSAL = "REV-"
 
 
 def _balances(company, branch, warehouse=None):
@@ -92,29 +92,45 @@ def differences(company, branch, warehouse=None) -> list[dict]:
     ]
 
 
-def _receipts(company, products, warehouse=None):
+def _cancelled(company):
     """
-    When goods came to a warehouse, the newest first: (product, warehouse, day, quantity). A document that was
-    cancelled and the one that cancels it are left out, and so are goods that a customer brought back: they are as old
-    as the stock they came from.
+    What cancels an invoice carries its number after "REV-", and has no other link to it. Returns what tells whether a
+    receipt was cancelled, or is itself the cancellation of a sale. A person may write "REV-" too: that says nothing.
     """
-    invoices = StockTransaction.objects.filter(
-        company=company, transaction_type="OUT", status="posted", source_warehouse=OuterRef("transaction__source_warehouse"),
-        reference=Concat(Value("REV-"), OuterRef("transaction__reference")),
-    )  # fmt: skip
+    posted = StockTransaction.objects.filter(company=company, status="posted").order_by()
+    columns = "transaction_type", "source_warehouse_id", "reference"
+    reversals = set(posted.filter(reference__startswith=REVERSAL).values_list(*columns))
+    sold = {reference.removeprefix(REVERSAL) for kind, _, reference in reversals if kind == "IN"}
+    sold = set(posted.filter(transaction_type="OUT", reference__in=sold).values_list("source_warehouse_id", "reference"))
+
+    def answer(warehouse, reference):
+        reference = reference or ""
+        taken_back = ("OUT", warehouse, REVERSAL + reference) in reversals
+        return taken_back or (reference.startswith(REVERSAL) and (warehouse, reference.removeprefix(REVERSAL)) in sold)
+
+    return answer
+
+
+def _receipts(company, products):
+    """
+    When goods came to a warehouse, the newest first: (product, warehouse, warehouse they left or None, day, quantity).
+    A document that was cancelled and the one that cancels it are left out, and so are goods that a customer brought
+    back: they are as old as the stock they came from.
+    """
     rows = StockMovement.objects.filter(
         transaction__transaction_type__in=("IN", "TRANSFER"), transaction__company=company, transaction__status="posted",
         transaction__reversal_of=None, transaction__reversed_by=None, transaction__invoice_return=None, product__in=products,
-    ).exclude(transaction__reference__startswith="REV-")  # fmt: skip
-    rows = rows.exclude(Exists(invoices))
-    if warehouse:
-        rows = rows.filter(Q(transaction__source_warehouse=warehouse) | Q(transaction__destination_warehouse=warehouse))
+    )  # fmt: skip
     rows = rows.order_by("-transaction__date").values_list(
         "product_id", "transaction__transaction_type", "transaction__source_warehouse_id", "transaction__destination_warehouse_id",
-        "transaction__date", "quantity",
+        "transaction__reference", "transaction__date", "quantity",
     )  # fmt: skip
-    for product, kind, source, destination, day, quantity in rows.iterator():
-        yield product, destination if kind == "TRANSFER" else source, day, quantity
+    cancelled = _cancelled(company)
+    for product, kind, source, destination, reference, day, quantity in rows.iterator():
+        if kind == "TRANSFER":
+            yield product, destination, source, day, quantity
+        elif not cancelled(source, reference):
+            yield product, source, None, day, quantity
 
 
 def stock_age(company, branch, today, warehouse=None) -> list[dict]:
@@ -124,7 +140,7 @@ def stock_age(company, branch, today, warehouse=None) -> list[dict]:
     """
     balances = list(_balances(company, branch, warehouse).filter(quantity__gt=0).select_related("product__unit", "warehouse"))
     receipts = defaultdict(list)
-    for product, place, day, quantity in _receipts(company, {b.product_id for b in balances}, warehouse):
+    for product, place, _, day, quantity in _receipts(company, {b.product_id for b in balances}):
         receipts[product, place].append((day, quantity))
 
     found = []
@@ -147,8 +163,8 @@ def stock_age(company, branch, today, warehouse=None) -> list[dict]:
 
 def not_sold(company, branch, today, days, warehouse=None) -> list[dict]:
     """
-    Goods in stock that nobody bought in the last days, in the branch of their warehouse. Goods that came for the first
-    time within these days are new, not idle.
+    Goods in stock that nobody bought in the last days, in the branch of their warehouse. Goods that came to the branch
+    for the first time within these days are new, not idle. Moving them between its warehouses does not make them new.
     """
     sales = SalesInvoiceItem.objects.filter(invoice__company=company, invoice__status="posted", invoice__is_deleted=False)
     if branch is not None:
@@ -160,15 +176,19 @@ def not_sold(company, branch, today, days, warehouse=None) -> list[dict]:
     since = today - timedelta(days=days)
     rows = _balances(company, branch, warehouse).filter(quantity__gt=0).select_related("product__unit", "warehouse")
     rows = list(rows)
-    came = defaultdict(list)
-    for product, place, day, _ in _receipts(company, {row.product_id for row in rows}, warehouse):
-        came[product, place].append(day)
+    branch_of = dict(Warehouse.all_objects.filter(company=company).values_list("pk", "branch_id"))
+    first, latest = {}, {}
+    for product, place, left, day, _ in _receipts(company, {row.product_id for row in rows}):
+        latest.setdefault((product, place), day)
+        if left is None or branch_of[left] != branch_of[place]:
+            first[product, branch_of[place]] = day  # the newest comes first, so the oldest stays
     found = []
     for row in rows:
-        day, days_in = last.get((row.product_id, row.warehouse.branch_id)), came[row.product_id, row.warehouse_id]
-        if day is None and days_in and min(days_in) > since:
+        here = row.product_id, row.warehouse.branch_id
+        day, came = last.get(here), first.get(here)
+        if day is None and came and came > since:
             continue
         if day is None or day < since:
             idle = (today - day).days if day else None
-            found.append(_row(row.product, row.warehouse, quantity=row.quantity, last_sale=day, last_receipt=max(days_in, default=None), idle_days=idle, value=row.quantity * row.product.average_cost))
+            found.append(_row(row.product, row.warehouse, quantity=row.quantity, last_sale=day, last_receipt=latest.get((row.product_id, row.warehouse_id)), idle_days=idle, value=row.quantity * row.product.average_cost))
     return found
