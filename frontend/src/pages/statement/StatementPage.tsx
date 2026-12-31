@@ -50,7 +50,7 @@ export function StatementPage({ session }: { session: Session }) {
   if (!can(session.user, "partners.statement.view")) return <NoAccessPage session={session} active="partners" />;
   const cur = currencyLabel(t);
   const amount = (value: string) => (toCents(value) === 0n ? orBlank("") : <span className="num">{decimalText(value)}</span>);
-  const owed = data && t(data.partner.partner_type === "customer" ? "st.closing.customer" : "st.closing.supplier");
+  const owed = data && t(data.partner.partner_type === "customer" || data.statement.sales_only ? "st.closing.customer" : "st.closing.supplier");
 
   return (
     <PageShell session={session} active="partners" title={data ? t("st.of", { name: data.partner.name }) : t("st.title")} back={{ to: "/partners", label: t("nav.partners") }}>
@@ -65,6 +65,7 @@ export function StatementPage({ session }: { session: Session }) {
             <button type="button" className="btn btn--outline" onClick={() => setPrinting(true)}>{t("print.button")}</button>
             {data.statement.rows.length > 0 && <ReportTools title={`${t("st.title")} ${data.partner.name}`} about={from || to ? [`${from ? isoDateText(from, lang) : "…"} – ${to ? isoDateText(to, lang) : "…"}`] : [t("st.whole")]} of={report} prints={false} />}
           </div>
+          {data.statement.sales_only && data.partner.partner_type !== "customer" && <p className="note note--in">{t("st.salesOnly")}</p>}
           {data.statement.branch_only && <p className="note note--in">{t("st.branchOnly")}</p>}
             <dl className="facts facts--page">
               <div><dt>{t("st.opening")}</dt><dd><Signed value={data.statement.opening} /> {cur}</dd></div>

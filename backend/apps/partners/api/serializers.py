@@ -9,7 +9,7 @@ class PartnerSerializer(serializers.ModelSerializer):
         max_digits=12,
         decimal_places=2,
         read_only=True,
-        help_text="Calculated current balance for the partner. `null` for a supplier without `purchases.invoice.view`.",
+        help_text="Calculated current balance for the partner. `null` for a supplier, or one who is both, without `purchases.invoice.view`.",
     )
 
     class Meta:
@@ -101,9 +101,16 @@ class PartnerSerializer(serializers.ModelSerializer):
             },
         }
 
+    def validate_partner_type(self, kind):
+        """As a customer, a supplier would open what was bought from them to whoever sells."""
+        before = getattr(self.instance, "partner_type", kind)
+        if before not in (kind, Partner.PartnerType.CUSTOMER) and not self._sees_suppliers():
+            raise serializers.ValidationError("Only a user who reads purchases can change the type of a supplier.")
+        return kind
+
     def to_representation(self, partner):
         data = super().to_representation(partner)
-        if partner.partner_type == Partner.PartnerType.SUPPLIER and not self._sees_suppliers():
+        if partner.partner_type != Partner.PartnerType.CUSTOMER and not self._sees_suppliers():
             data["current_balance"] = None
         return data
 

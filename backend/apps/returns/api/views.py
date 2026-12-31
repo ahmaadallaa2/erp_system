@@ -35,7 +35,8 @@ class MayReturn(BasePermission):
 
     def has_permission(self, request, view):
         # What is written decides, and not what the address says about it.
-        kind = request.data.get("kind") if view.action == "create" else request.query_params.get("kind")
+        written = request.data if isinstance(request.data, dict) else {}
+        kind = written.get("kind") if view.action == "create" else request.query_params.get("kind")
         if view.action in ("list", "create", "returnable"):
             return self._may(request, view, kind)
         return True  # decided on the record

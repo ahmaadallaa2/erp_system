@@ -51,6 +51,7 @@ class _RowSerializer(serializers.Serializer):
 
 
 class StatementSerializer(serializers.Serializer):
+    sales_only = serializers.BooleanField(help_text="The user does not read purchases, so what was bought is left out.")
     branch_only = serializers.BooleanField(help_text="The user reads one branch, so this is not the whole balance.")
     opening = _money()
     debit = _money()

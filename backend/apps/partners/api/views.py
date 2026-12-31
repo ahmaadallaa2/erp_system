@@ -192,7 +192,8 @@ class PartnerViewSet(viewsets.ModelViewSet):
         branch = report_branch(request.user)
         dates = period.validated_data
         partner = self.get_object()
-        if partner.partner_type == Partner.PartnerType.SUPPLIER and not sees_supplier_figures(request.user):
+        sales_only = not sees_supplier_figures(request.user)
+        if sales_only and partner.partner_type == Partner.PartnerType.SUPPLIER:
             raise PermissionDenied()
-        body = statement(partner, dates.get("date_from"), dates.get("date_to"), branch)
-        return Response(StatementSerializer({"branch_only": branch is not None, **body}).data)
+        body = statement(partner, dates.get("date_from"), dates.get("date_to"), branch, sales_only=sales_only)
+        return Response(StatementSerializer({"sales_only": sales_only, "branch_only": branch is not None, **body}).data)

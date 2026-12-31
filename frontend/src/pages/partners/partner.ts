@@ -33,9 +33,10 @@ export interface Partner {
   notes: string | null;
 }
 
-/** What a customer owes the company; negative when the company owes them. */
-export function owes(p: Pick<Partner, "partner_type" | "current_balance">): string {
-  const balance = p.current_balance ?? "0";
+/** What a customer owes the company; negative when the company owes them. Undefined when the user may not know. */
+export function owes(p: Pick<Partner, "partner_type" | "current_balance">): string | undefined {
+  const balance = p.current_balance;
+  if (balance === null) return undefined;
   return p.partner_type === "customer" ? balance : balance.startsWith("-") ? balance.slice(1) : "-" + balance;
 }
 
