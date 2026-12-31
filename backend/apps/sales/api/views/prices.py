@@ -11,6 +11,8 @@ from rest_framework.views import APIView
 
 from apps.core.api import lists
 from apps.core.api.pagination import DefaultPagination, OptionalPagination
+from apps.core.models.audit import AuditLog
+from apps.core.models.base import log_change
 from apps.core.services.locks import lock
 from apps.inventory.models import Product
 from apps.sales.models import CustomerPrice, PriceChange, PriceLevel, ProductPrice
@@ -39,9 +41,18 @@ class _PriceRecords(viewsets.ModelViewSet):
     erp_resource = "sales.price_list"
     http_method_names = ["get", "post", "patch", "delete", "head", "options"]
 
+    def perform_destroy(self, instance):
+        try:
+            with transaction.atomic():
+                log_change(instance, AuditLog.ACTION_DELETE, {self.named: {"new": str(getattr(instance, self.named))}})
+                instance.delete()
+        except ProtectedError as error:
+            raise ValidationError("Customers have this price level. Close the level instead.") from error
+
 
 @extend_schema(tags=TAGS)
 class PriceLevelViewSet(_PriceRecords):
+    named = "name"
     serializer_class = PriceLevelSerializer
     pagination_class = OptionalPagination
 
@@ -57,16 +68,12 @@ class PriceLevelViewSet(_PriceRecords):
     def perform_create(self, serializer):
         serializer.save(company=self.request.user.company)
 
-    def perform_destroy(self, instance):
-        try:
-            instance.delete()
-        except ProtectedError as error:
-            raise ValidationError("Customers have this price level. Close the level instead.") from error
-
 
 class _Prices(_PriceRecords):
     pagination_class = DefaultPagination
     model, owner = None, ""
+    # What the activity log calls a record.
+    named = "label"
 
     @transaction.atomic
     def perform_update(self, serializer):
@@ -125,7 +132,7 @@ class SuggestedPricesAPIView(APIView):
             {
                 "product": product.pk,
                 "units": [
-                    {"unit": unit and unit.pk, **vars(book.of(product, unit))}
+                    {"unit": unit and unit.pk, "factor": unit.factor if unit else 1, **vars(book.of(product, unit))}
                     for unit in (None, *(unit for unit in product.units.all() if unit.is_active))
                 ],
             }

@@ -39,6 +39,9 @@ class ProductUnit(BaseModel):
     def __str__(self):
         return f"{self.unit.name} = {self.factor} {self.product.unit.name}"
 
+    # What its name is made of.
+    LABEL_FROM = ("product__unit", "unit")
+
     @property
     def label(self):
         """Its name in the activity log."""

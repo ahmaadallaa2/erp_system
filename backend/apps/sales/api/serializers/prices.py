@@ -99,6 +99,7 @@ class CustomerPriceSerializer(_PriceSerializer):
 
 class SuggestedUnitSerializer(serializers.Serializer):
     unit = serializers.UUIDField(allow_null=True)
+    factor = serializers.DecimalField(max_digits=10, decimal_places=2, help_text="Of today: a saved line keeps its own.")
     price = serializers.DecimalField(**PRICE)
     source = serializers.ChoiceField(choices=["customer", "level", "product"])
     minimum = serializers.DecimalField(**PRICE, allow_null=True)

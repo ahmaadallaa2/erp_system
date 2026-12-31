@@ -16,6 +16,8 @@ from apps.sales.models import CustomerPrice, PriceChange, PriceChangeLine, Produ
 from apps.users.roles import has_erp_action_permission
 
 EDIT_PRICE, BELOW_MINIMUM = "sales.price.edit", "sales.price.below_minimum"
+# Names in one message.
+SHOWN = 10
 MOST_ROWS = 5000
 LARGEST = Decimal("99999999.99")
 
@@ -216,11 +218,9 @@ def _products(company, category, supplier):
     return products
 
 
-def _new_price(old, method, value, rounding, name):
+def _new_price(old, method, value, rounding):
     price = old * (1 + value / 100) if method == PriceChange.Method.PERCENT else old + value
     price = cents((price / rounding).quantize(Decimal("1"), rounding=ROUND_HALF_UP) * rounding)
-    if price == 0:
-        raise ValidationError({"value": f"The price of '{name}' would be zero. Choose a smaller rounding or change it apart."})
     if price < 0 or price > LARGEST:
         raise ValidationError({"value": "This change gives a price that is negative or too large."})
     return price
@@ -246,7 +246,7 @@ def plan(company, *, level, category, supplier, from_sale_price, method, value, 
         rows = ProductPrice.objects.filter(level=level, product__in=products)
         rows = rows.select_for_update(no_key=True).order_by("pk") if lock else rows
         on_level = {(row.product_id, row.unit_id): row for row in rows}
-    found = []
+    found, zero = [], []
     for product in products.values():
         units = [unit for unit in product.units.all() if unit.is_active]
         for unit in (None, *units):
@@ -261,11 +261,16 @@ def plan(company, *, level, category, supplier, from_sale_price, method, value, 
             # No price, or a price of zero, is not one to raise by a percentage.
             if not basis:
                 continue
-            new = _new_price(basis, method, value, rounding, product.name)
+            new = _new_price(basis, method, value, rounding)
+            if new == 0 and product.name not in zero:
+                zero.append(product.name)
             if new != old:
                 found.append(Row(product, unit, old, new, record))
     if len(products) > MOST_ROWS or len(found) > MOST_ROWS:
         raise ValidationError(f"This changes more than {MOST_ROWS} prices. Choose a category or a supplier.")
+    if zero:
+        names = ", ".join(sorted(zero)[:SHOWN]) + (f" (+{len(zero) - SHOWN})" if len(zero) > SHOWN else "")
+        raise ValidationError({"value": f"The price of '{names}' would be zero. Choose a smaller rounding or change it apart."})
     return sorted(found, key=lambda row: (row.product.name, row.unit.factor if row.unit else ZERO))
 
 

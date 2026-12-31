@@ -427,7 +427,7 @@ Reading and writing need a [role](#roles-and-permissions); units are readable by
 | GET / POST | `/api/inventory/units/` | List (query: `search`) / create units. |
 | GET / PUT / PATCH / DELETE | `/api/inventory/units/{id}/` | Unit detail. |
 | GET / POST | `/api/inventory/categories/` | List (query: `search`) / create categories. `DELETE` on one is refused with `400` while it has products or subcategories. |
-| GET / POST | `/api/inventory/products/` | List (query: `category`, `product_type` = `storable`/`service`/`consumable`, `search` in name, SKU and barcode, `is_active`) / create products. |
+| GET / POST | `/api/inventory/products/` | List (query: `category`, `product_type` = `storable`/`service`/`consumable`, `search` in name, SKU and barcode, `is_active`, `ids`: at most 100 with commas) / create products. |
 | GET / PUT / PATCH / DELETE | `/api/inventory/products/{id}/` | Product detail. |
 | GET / POST | `/api/inventory/warehouses/` | List (query: `branch`, `warehouse_type` = `main`/`sub`, `search`) / create warehouses. |
 | GET / PUT / PATCH / DELETE | `/api/inventory/warehouses/{id}/` | Warehouse detail. |
@@ -539,7 +539,7 @@ Sales, purchases, quotations, orders and stock documents ([ADR-0025](../adr/0025
 
 | Method | Path | Notes |
 | --- | --- | --- |
-| GET | `/api/sales/prices/?products=&customer=` | For each product (ids with commas) and each of its units: `price`, `source` (`customer`, `level`, `product`) and `minimum`. Needs `sales.price_list.view`, because it tells what was agreed with a customer |
+| GET | `/api/sales/prices/?products=&customer=` | For each product (ids with commas) and each of its units: `factor` (of today), `price`, `source` (`customer`, `level`, `product`) and `minimum`. Needs `sales.price_list.view`, because it tells what was agreed with a customer |
 | GET, POST, PATCH, DELETE | `/api/sales/price-levels/` | `name` (once), `is_active`. A level that customers have is closed, not deleted |
 | GET, POST, PATCH, DELETE | `/api/sales/product-prices/` | `level`, `product`, `unit` (`null`: that of the product), `price`. Query: `level`, `product`, `search`, `ordering`, `page` |
 | GET, POST, PATCH, DELETE | `/api/sales/customer-prices/` | The same for one `customer` |

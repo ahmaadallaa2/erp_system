@@ -57,6 +57,8 @@ class ProductPrice(_PriceOfUnit):
             )
         ]
 
+    LABEL_FROM = ("product", "level")
+
     def __str__(self):
         return f"{self.product.name} / {self.level.name}: {self.price}"
 
@@ -75,6 +77,8 @@ class CustomerPrice(_PriceOfUnit):
                 fields=["customer", "product", "unit"], nulls_distinct=False, name="one_price_per_customer_and_unit"
             )
         ]
+
+    LABEL_FROM = ("product", "customer")
 
     def __str__(self):
         return f"{self.product.name} / {self.customer.name}: {self.price}"

@@ -10,6 +10,8 @@ export interface Line {
   product: { id: string; name: string; stocked: boolean; tax?: string } | null;
   /** Another unit of the product. Null for its own one. `factor`: how many of the product's own unit are in it. */
   unit?: { id: string; name: string; factor: string } | null;
+  /** The unit the line was saved with. It keeps its factor, also when that of the product has changed since. */
+  saved?: Line["unit"];
   /** Of that unit, and so is the price. */
   quantity: string;
   /** The price of an invoice line or the cost of a stock line. */
@@ -50,11 +52,14 @@ export function inTypedOrder<T extends { created_at: string }>(lines: T[]): T[] 
   return [...lines].sort((a, b) => a.created_at.localeCompare(b.created_at));
 }
 
+const writtenIn = (i: ApiLine): Line["unit"] => (i.unit ? { id: i.unit, name: i.entered_unit_name ?? "", factor: i.unit_factor ?? "1" } : null);
+
 export function toLines<T extends ApiLine>(items: T[], price: (item: T) => string): Line[] {
   return inTypedOrder(items).map((i) => ({
     key: i.id,
     product: { id: i.product, name: i.product_name, stocked: i.product_type !== "service", tax: i.tax_category || undefined },
-    unit: i.unit ? { id: i.unit, name: i.entered_unit_name ?? "", factor: i.unit_factor ?? "1" } : null,
+    unit: writtenIn(i),
+    saved: writtenIn(i),
     quantity: inputText(i.entered_quantity ?? i.quantity),
     price: inputText(i.entered_price ?? price(i)),
     discount: i.discount_percent && Number(i.discount_percent) ? inputText(i.discount_percent) : "",

@@ -22,7 +22,7 @@ function open(start: Line[], { late = false, locked = false } = {}) {
   signIn();
   const calls = serve(({ path }) => {
     const url = new URL("http://x" + path);
-    if (url.pathname === "/sales/prices/") return [200, url.searchParams.get("products")!.split(",").map((id) => ({ product: id, units: [null, id + "-c"].map((unit, i) => ({ unit, price: AGREED[id][i], source: "customer", minimum: null })) }))];
+    if (url.pathname === "/sales/prices/") return [200, url.searchParams.get("products")!.split(",").map((id) => ({ product: id, units: [null, id + "-c"].map((unit, i) => ({ unit, factor: i ? "12.00" : "1.00", price: AGREED[id][i], source: "customer", minimum: null })) }))];
     if (url.searchParams.has("ids")) return [200, GOODS.filter((g) => url.searchParams.get("ids")!.split(",").includes(g.id))];
     if (url.pathname === "/inventory/products/") return [200, { count: 2, results: GOODS }];
     if (url.pathname === "/context/" || url.pathname === "/auth/context/") return [200, { company: { lock_prices: locked } }];
@@ -107,6 +107,18 @@ describe("the price of a line of a sale", () => {
     await new Promise((next) => setTimeout(next, 50));
     await unit("a-c");
     await waitFor(() => expect(price()).toBe("90"));
+  });
+  test("of a saved line counts with the factor of its day", async () => {
+    // Six pieces in the carton of the line, and twelve in the one of today.
+    const carton = { id: "a-c", name: "Carton", factor: "6.00" };
+    open([{ key: "saved", product: { id: "a", name: "Alpha", stocked: true }, unit: carton, saved: carton, quantity: "1", price: "45" }]);
+    await new Promise((next) => setTimeout(next, 50));
+    expect(price()).toBe("45");
+    await unit("");
+    await waitFor(() => expect(price()).toBe("8"));
+    await unit("a-c");
+    await waitFor(() => expect(price()).toBe("45"));
+    expect(lines[0].unit?.factor).toBe("6.00");
   });
   test("of a saved line stays when somebody gave another one", async () => {
     open([{ key: "saved", product: { id: "a", name: "Alpha", stocked: true }, quantity: "1", price: "6" }]);

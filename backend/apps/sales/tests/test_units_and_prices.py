@@ -572,7 +572,15 @@ class ReviewTests(PriceCase):
 
     def test_a_supplier_has_no_price_level(self):
         Partner.objects.filter(pk=self.customer.pk).update(price_level=self.wholesale)
-        self.assertIsNone(self.send("patch", f"/api/partners/partners/{self.customer.pk}/", {"partner_type": "supplier"})["price_level"])
+        path = f"/api/partners/partners/{self.customer.pk}/"
+        self.assertIsNone(self.send("patch", path, {"partner_type": "supplier"}, by=self.seller)["price_level"])
+
+    def test_what_was_deleted_is_in_the_activity_log_with_its_name(self):
+        price = CustomerPrice.objects.create(customer=self.customer, product=self.product, price=D("7"))
+        name = str(price)
+        self.send("delete", f"/api/sales/customer-prices/{price.pk}/", None, 204)
+        steps = self.send("get", "/api/activity/?kind=customer_price")["rows"]
+        self.assertEqual([(step["action"], step["label"]) for step in steps], [("delete", name), ("create", name)])
 
     def test_more_of_a_line_with_a_percentage_a_manager_gave(self):
         self.least("9.90")
@@ -587,6 +595,7 @@ class ReviewTests(PriceCase):
         self.assertEqual([row["id"] for row in found], [str(self.product.pk)])
         self.assertEqual(len(self.send("get", f"/api/inventory/products/?ids={self.product.pk},{other.pk}")), 2)
         self.send("get", "/api/inventory/products/?ids=x", None, 400)
+        self.send("get", "/api/inventory/products/?ids=" + ",".join([str(self.product.pk)] * 101), None, 400)
 
 
 class PricesAtOnceTests(ErpAtOnceTestCase):

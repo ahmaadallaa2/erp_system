@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { can } from "../../lib/access";
 import { api } from "../../lib/api";
 import { loadContext } from "../../lib/context";
-import { inputText } from "../../lib/decimal";
+import { decimalText, inputText, toCents } from "../../lib/decimal";
 import { queryString } from "../../lib/paged";
 import { refList, type PriceLevel } from "../../lib/refData";
 import type { Session } from "../../lib/session";
@@ -14,12 +14,15 @@ import type { Line } from "./lines";
 export interface Suggested {
   /** Null: the unit of the product. */
   unit: string | null;
+  /** Of today. A saved line keeps the one it was written with. */
+  factor: string;
   price: string;
   source: "customer" | "level" | "product";
   /** The lowest price that not everyone may go under. */
   minimum: string | null;
 }
 
+export const centsText = (cents: bigint): string => inputText(decimalText(cents).replace(/,/g, ""));
 const priceText = (price: string) => (Number(price) ? inputText(price) : "");
 
 const NO_LEVELS: PriceLevel[] = [];
@@ -103,7 +106,11 @@ export function useSuggestions(lines: Line[], sale: { customer: string | null } 
     }
   }, [missing, customer]);
 
-  const of = (line: Line) => (sale && line.product ? found.get(customer + line.product.id)?.find((s) => s.unit === (line.unit?.id ?? null)) : undefined);
+  const of = (line: Line) => {
+    const known = sale && line.product ? found.get(customer + line.product.id)?.find((s) => s.unit === (line.unit?.id ?? null)) : undefined;
+    const [mine, today] = [toCents(line.unit?.factor ?? "1"), toCents(known?.factor ?? "1")];
+    return known && mine !== today && today > 0n ? { ...known, price: centsText((toCents(known.price) * mine + today / 2n) / today) } : known;
+  };
   const before = useRef(customer);
   useEffect(() => {
     // With fixed prices nothing that was agreed with one customer stays for another.

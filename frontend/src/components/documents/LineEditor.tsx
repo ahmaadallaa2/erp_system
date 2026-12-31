@@ -1,5 +1,5 @@
 import { useEffect, useRef, type KeyboardEvent } from "react";
-import { decimalText, inputText, isDecimal, lineCents, quantityText, toCents } from "../../lib/decimal";
+import { decimalText, isDecimal, lineCents, quantityText, toCents } from "../../lib/decimal";
 import { currencyLabel } from "../../lib/format";
 import { useI18n } from "../../lib/i18n";
 import type { Session } from "../../lib/session";
@@ -10,9 +10,7 @@ import { TrashIcon } from "../ui/RowActions";
 import { baseQuantity, emptyLine, type Line } from "./lines";
 import { atOrBelowCost, lineValue } from "./money";
 import { ProductPicker } from "./pickers";
-import { usePricesFixed, useProducts, useSuggestions } from "./prices";
-
-const centsText = (cents: bigint): string => inputText(decimalText(cents).replace(/,/g, ""));
+import { centsText, usePricesFixed, useProducts, useSuggestions } from "./prices";
 
 interface Props {
   session: Session;
@@ -99,11 +97,12 @@ export function LineEditor({ session, lines, onChange, errors, priceLabel, price
 
   /** Another unit of the same product: the price goes with it. One that was not typed then becomes that of the price lists. */
   const pickUnit = (line: Line, id: string) => {
-    const unit = products.get(line.product?.id ?? "")?.units.find((u) => u.id === id);
+    const found = products.get(line.product?.id ?? "")?.units.find((u) => u.id === id);
+    const unit = line.saved?.id === id ? line.saved : found && { id: found.id, name: found.unit_name, factor: found.factor };
     const [from, to] = [toCents(line.unit?.factor ?? "1"), toCents(unit?.factor ?? "1")];
     const price = !priceOfBase && line.price && isDecimal(line.price) ? centsText((toCents(line.price) * to + from / 2n) / from) : line.price;
     if (fixed || suggested.isGiven(line)) suggested.give(line.key, price);
-    change(line.key, { unit: unit ? { id: unit.id, name: unit.unit_name, factor: unit.factor } : null, price });
+    change(line.key, { unit: unit ?? null, price });
   };
 
   const costs = new Map([...products].map(([id, p]) => [id, p.average_cost ?? "0"]));

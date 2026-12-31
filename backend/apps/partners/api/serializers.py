@@ -117,6 +117,8 @@ class PartnerSerializer(serializers.ModelSerializer):
             values.pop("credit_limit", None)
         if not has_erp_action_permission(self.context["request"].user, "sales.price.edit"):
             values.pop("price_level", None)
+        if values.get("partner_type", partner.partner_type) == Partner.PartnerType.SUPPLIER:
+            values["price_level"] = None
         return super().update(partner, values)
 
     def validate(self, attrs):
@@ -135,8 +137,6 @@ class PartnerSerializer(serializers.ModelSerializer):
             attrs["sales_rep"] = None
         if kind == Partner.PartnerType.SUPPLIER and attrs.get("price_level"):
             raise serializers.ValidationError({"price_level": "Only a customer has a price level."})
-        if kind == Partner.PartnerType.SUPPLIER and getattr(self.instance, "price_level_id", None):
-            attrs["price_level"] = None
         return attrs
 
     def validate_price_level(self, level):

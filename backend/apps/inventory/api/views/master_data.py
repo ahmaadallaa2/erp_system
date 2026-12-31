@@ -20,12 +20,16 @@ from apps.inventory.models.product_unit import ProductUnit
 from apps.inventory.models.unit import Unit
 from apps.inventory.models.warehouse import Warehouse
 from apps.core.api import lists
+from apps.core.models.audit import AuditLog
+from apps.core.models.base import log_change
 from apps.core.api.pagination import OptionalPagination
 from apps.core.api.pictures import PictureSerializer, PictureUrlSerializer, write_picture
 from apps.core.services.locks import lock
 from apps.users.api.permissions import HasERPResourcePermission, IsCompanyMember
 from apps.users.roles import user_can_access_branch_id
 from ..serializers import CategorySerializer, ProductSerializer, ProductUnitSerializer, UnitSerializer, WarehouseSerializer
+
+MOST_IDS = 100
 
 
 @extend_schema_view(
@@ -174,7 +178,9 @@ class ProductUnitViewSet(viewsets.ModelViewSet):
 
     def perform_destroy(self, instance):
         try:
-            instance.delete()
+            with transaction.atomic():
+                log_change(instance, AuditLog.ACTION_DELETE, {"label": {"new": instance.label}})
+                instance.delete()
         except (ProtectedError, RestrictedError) as error:
             raise ValidationError("This unit is on documents or price lists. Close the unit instead.") from error
 
@@ -264,7 +270,10 @@ class ProductViewSet(viewsets.ModelViewSet):
 
         ids = self.request.query_params.get("ids")
         if ids:
-            qs = qs.filter(pk__in=[lists.uuid_parameter("ids", pk) for pk in ids.split(",")[:100]])
+            ids = [lists.uuid_parameter("ids", pk) for pk in ids.split(",")]
+            if len(ids) > MOST_IDS:
+                raise ValidationError({"ids": f"Ask for at most {MOST_IDS} products at once."})
+            qs = qs.filter(pk__in=ids)
 
         qs = lists.active(qs, self.request.query_params.get("is_active"))
         qs = lists.search(qs.alias(unit_barcodes=UNIT_BARCODES), self.request.query_params.get("search"), "name", "sku", "barcode", "unit_barcodes")
