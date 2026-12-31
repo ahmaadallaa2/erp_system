@@ -87,13 +87,13 @@ export function ChangeTab({ session, onApplied }: { session: Session; onApplied:
       <form ref={form.formRef} className="panel" noValidate onSubmit={(ev) => { ev.preventDefault(); void look(); }}>
         <FormAlert text={form.formError} />
         <div className="form-grid form-grid--3">
-          <SelectField label={t("price.change.of")} value={v.level} error={e.level} options={[{ value: "", label: t("price.usual") }, ...levels.filter((l) => l.is_active).map((l) => ({ value: l.id, label: l.name }))]} onChange={(level) => set({ level })} />
+          <SelectField label={t("price.change.of")} required value={v.level} error={e.level} options={[{ value: "", label: t("price.usual") }, ...levels.filter((l) => l.is_active).map((l) => ({ value: l.id, label: l.name }))]} onChange={(level) => set({ level })} />
           <SelectField label={t("products.category")} value={v.category} error={e.category} placeholder={t("sales.all")} options={categoryChoices(categories, v.category)} onChange={(category) => set({ category })} />
           <PartyField session={session} side="supplier" value={v.supplier} error={e.supplier} onPick={(p) => set({ supplier: { id: p.id, name: p.name } })} onClear={() => set({ supplier: null })} />
-          <SelectField label={t("price.change.direction")} value={v.direction} options={[{ value: "up", label: t("price.up") }, { value: "down", label: t("price.down") }]} onChange={(direction) => set({ direction })} />
-          <SelectField label={t("price.change.method")} value={v.method} options={[{ value: "percent", label: t("price.percent") }, { value: "amount", label: t("price.amount") }]} onChange={(method) => set({ method })} />
+          <SelectField label={t("price.change.direction")} required value={v.direction} options={[{ value: "up", label: t("price.up") }, { value: "down", label: t("price.down") }]} onChange={(direction) => set({ direction })} />
+          <SelectField label={t("price.change.method")} required value={v.method} options={[{ value: "percent", label: t("price.percent") }, { value: "amount", label: t("price.amount") }]} onChange={(method) => set({ method })} />
           <NumberField label={t("price.change.value")} required suffix={v.method === "percent" ? "%" : cur} value={v.value} error={e.value} onChange={(value) => set({ value })} />
-          <SelectField label={t("price.rounding")} value={v.rounding} hint={t("price.rounding.hint")} options={ROUNDINGS.map((r) => ({ value: r, label: r }))} onChange={(rounding) => set({ rounding })} />
+          <SelectField label={t("price.rounding")} required value={v.rounding} hint={t("price.rounding.hint")} options={ROUNDINGS.map((r) => ({ value: r, label: r }))} onChange={(rounding) => set({ rounding })} />
           {v.level !== "" && <CheckField wide label={t("price.fromUsual")} hint={t("price.fromUsual.hint")} checked={v.from_sale_price} onChange={(from_sale_price) => set({ from_sale_price })} />}
         </div>
         <div className="actions actions--panel"><Submit label={t("price.preview")} busy={form.busy} /></div>

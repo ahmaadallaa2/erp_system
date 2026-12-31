@@ -155,7 +155,7 @@ export function LineEditor({ session, lines, onChange, errors, priceLabel, price
                     {priceOfBase && l.unit && product && <p className="fld__hint">{t("unit.costOf", { unit: product.unit_name })}</p>}
                     {error("price") && <p className="fld__error">{error("price")}</p>}
                     {!error("price") && under && <p className="warn-text" role="status">{t("price.under", { price: decimalText(least), cur })}</p>}
-                    {!error("price") && !under && loses(l) && <p className="warn-text" role="status">{t("cost.below", { cost: decimalText(costs.get(l.product?.id ?? "") ?? "0"), cur })}</p>}
+                    {!error("price") && !under && loses(l) && <p className="warn-text" role="status">{t("cost.below", { cost: decimalText((toCents(costs.get(l.product?.id ?? "") ?? "0") * toCents(l.unit?.factor ?? "1")) / 100n), cur })}</p>}
                   </td>
                 )}
                 {discounts && (
