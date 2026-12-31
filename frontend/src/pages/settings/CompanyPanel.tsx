@@ -16,12 +16,12 @@ const FIELDS = ["name", "tax_number", "commercial_record", "email", "phone", "we
 /** Rules a company turns on for itself. */
 const RULES = ["enforce_credit_limit", "lock_prices", "post_stock_entries"] as const;
 const SWITCHES = [...RULES, "vat_registered"] as const;
-type Company = { logo: string | null } & Record<(typeof FIELDS)[number], string> & Record<(typeof SWITCHES)[number], boolean> & { vat_rate: string };
-const NONE: Company = { logo: null, name: "", tax_number: "", commercial_record: "", email: "", phone: "", website: "", address: "", enforce_credit_limit: false, post_stock_entries: false, lock_prices: false, vat_registered: false, vat_rate: "15" };
+type Company = { logo: string | null } & Record<(typeof FIELDS)[number], string> & Record<(typeof SWITCHES)[number], boolean> & { vat_rate: string; expiry_notice_days: string };
+const NONE: Company = { logo: null, name: "", tax_number: "", commercial_record: "", email: "", phone: "", website: "", address: "", enforce_credit_limit: false, post_stock_entries: false, lock_prices: false, vat_registered: false, vat_rate: "15", expiry_notice_days: "30" };
 
 export async function loadCompany(): Promise<Company> {
   const company = await api.get<Record<string, string | boolean | null>>("/company/");
-  return { logo: company.logo ?? null, ...Object.fromEntries(FIELDS.map((f) => [f, company[f] ?? ""])), ...Object.fromEntries(SWITCHES.map((r) => [r, company[r] === true])), vat_rate: inputText(String(company.vat_rate ?? "15")) } as Company;
+  return { logo: company.logo ?? null, ...Object.fromEntries(FIELDS.map((f) => [f, company[f] ?? ""])), ...Object.fromEntries(SWITCHES.map((r) => [r, company[r] === true])), vat_rate: inputText(String(company.vat_rate ?? "15")), expiry_notice_days: String(company.expiry_notice_days ?? 30) } as Company;
 }
 
 /** The details that print on invoices. The legal ones (name, tax number, commercial record) are for system administrators. */
@@ -35,6 +35,7 @@ export function CompanyPanel({ session }: { session: Session }) {
     const e: Errors = {};
     if (!v.name.trim()) e.name = t("srv.required");
     if (!isDecimal(v.vat_rate) || Number(v.vat_rate) > 100) e.vat_rate = t("vat.percent.wrong");
+    if (!/^\d{1,3}$/.test(v.expiry_notice_days) || Number(v.expiry_notice_days) > 365) e.expiry_notice_days = t("lot.notice.wrong");
     return e;
   });
   const { values: v, set, errors: e, reset } = form;
@@ -100,6 +101,7 @@ export function CompanyPanel({ session }: { session: Session }) {
       <h2 className="panel__title">{t("company.rules")}</h2>
       <fieldset className="form-grid" disabled={!canEdit}>
         {RULES.map((rule) => <CheckField key={rule} wide label={t("rule." + rule)} hint={t(`rule.${rule}.hint`)} checked={v[rule]} onChange={(on) => set({ [rule]: on } as Partial<Company>)} />)}
+        <TextField label={t("lot.notice")} maxLength={3} value={v.expiry_notice_days} error={e.expiry_notice_days} hint={t("lot.notice.hint")} onChange={(expiry_notice_days) => set({ expiry_notice_days })} />
       </fieldset>
       {canEdit && <div className="actions actions--panel"><Submit label={t("ui.save")} busy={form.busy} disabled={!form.dirty} /></div>}
     </form>

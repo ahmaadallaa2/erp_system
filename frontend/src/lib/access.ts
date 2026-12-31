@@ -35,6 +35,7 @@ const NEEDS: Record<string, string[]> = {
   profit: ["sales.profit.view"],
   prices: ["sales.price_list.view"],
   products: ["inventory.product.view"],
+  serials: ["inventory.stock_balance.view"],
   labels: ["inventory.product.view"],
   stockReports: ["inventory.stock_balance.view"],
   warehouses: ["inventory.warehouse.view"],

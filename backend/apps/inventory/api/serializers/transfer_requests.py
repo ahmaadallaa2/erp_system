@@ -56,6 +56,7 @@ class _LineSerializer(serializers.Serializer):
     unit_name = serializers.CharField(source="product.unit.name", default="")
     quantity = serializers.DecimalField(max_digits=12, decimal_places=2)
     tracking = serializers.CharField(source="product.tracking")
+    tracked_on = serializers.CharField(source="product.tracked_on")
     lots = serializers.JSONField()
     available = serializers.SerializerMethodField(
         help_text="What the source warehouse can give now. Only for whoever decides the request."

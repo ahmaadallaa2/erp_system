@@ -1,3 +1,4 @@
+import type { LotEntry, TrackedOn, Tracking } from "../../components/documents/lots";
 import type { InvoiceKind } from "../invoices/lib/kind";
 
 export const RETURNS_PATH = "/returns/";
@@ -25,6 +26,9 @@ export interface ReturnLine {
   product_sku: string;
   unit_name: string;
   quantity: string;
+  lots: LotEntry[];
+  tracking: Tracking;
+  tracked_on: TrackedOn;
   /** After the discounts of the invoice, before VAT. */
   net_amount: string;
   tax_category: string;
@@ -60,6 +64,10 @@ export interface ReturnableLine {
   product_sku: string;
   unit_name: string;
   is_service: boolean;
+  /** The numbers of the invoice that can still come back. */
+  lots: LotEntry[];
+  tracking: Tracking;
+  tracked_on: TrackedOn;
   quantity: string;
   left: string;
   line_total: string;

@@ -63,6 +63,7 @@ class _LineSerializer(serializers.Serializer):
     product_sku = serializers.CharField(source="product.sku")
     unit_name = serializers.CharField(source="product.unit.name", default="")
     tracking = serializers.CharField(source="product.tracking")
+    tracked_on = serializers.CharField(source="product.tracked_on")
     lots = serializers.JSONField()
     counted = serializers.DecimalField(**QUANTITY, allow_null=True)
     expected = serializers.SerializerMethodField(help_text="Only for whoever posts the count.")
@@ -93,7 +94,7 @@ class StockCountSerializer(StockCountRowSerializer):
     class Meta(StockCountRowSerializer.Meta):
         fields = [
             *StockCountRowSerializer.Meta.fields,
-            "notes", "receipt", "issue", "posted_by_name", "posted_at", "lines", "summary",
+            "warehouse", "notes", "receipt", "issue", "posted_by_name", "posted_at", "lines", "summary",
         ]  # fmt: skip
 
     def _sees_balances(self, count):

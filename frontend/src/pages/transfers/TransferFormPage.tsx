@@ -1,7 +1,7 @@
 import { useCallback, useState } from "react";
 import { useNavigate } from "react-router";
 import { LineEditor } from "../../components/documents/LineEditor";
-import { checkLines, emptyLine } from "../../components/documents/lines";
+import { checkLines, emptyLine, withLots } from "../../components/documents/lines";
 import { useLeaveGuard } from "../../components/documents/useLeaveGuard";
 import { useStock } from "../../components/documents/useStock";
 import { NoAccessPage } from "../../components/NoAccessPage";
@@ -62,7 +62,7 @@ function TransferForm({ session, warehouses }: { session: Session; warehouses: W
   const submit = async () => {
     let id = "";
     const ok = await form.submit(async (x) => {
-      const lines = x.lines.filter((l) => l.product).map((l) => ({ product: l.product?.id, quantity: l.quantity }));
+      const lines = x.lines.filter((l) => l.product).map((l) => ({ product: l.product?.id, quantity: l.quantity, ...withLots(l) }));
       const saved = await api.post<TransferRequest>(TRANSFERS_PATH, { source_warehouse: x.source_warehouse, destination_warehouse: x.destination_warehouse, notes: x.notes, lines });
       toast(t(saved.status === "approved" ? "trq.done" : "trq.sent", { no: saved.number }));
       id = saved.id;
@@ -83,7 +83,7 @@ function TransferForm({ session, warehouses }: { session: Session; warehouses: W
       </div>
       <div className="panel">
         <h2 className="panel__title">{t("doc.lines")}</h2>
-        <LineEditor session={session} lines={v.lines} errors={e} stockedOnly available={stock} onChange={(lines) => set({ lines })} />
+        <LineEditor session={session} lines={v.lines} errors={e} stockedOnly available={stock} moves={decides ? { move: "TRANSFER", warehouse: v.source_warehouse } : undefined} onChange={(lines) => set({ lines })} />
         {e.lines && <p className="fld__error">{e.lines}</p>}
         <div className="doc-foot"><div className="doc-foot__notes"><TextAreaField label={t("ui.notes")} rows={3} value={v.notes} error={e.notes} onChange={(notes) => set({ notes })} /></div></div>
       </div>

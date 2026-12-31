@@ -12,6 +12,7 @@ from apps.users.roles import user_can_access_branch_id, user_can_access_branch_o
 class StockMovementSerializer(UnitLineMixin, CostFieldsMixin, serializers.ModelSerializer):
     lots = LotsField()
     tracking = serializers.CharField(source="product.tracking", read_only=True)
+    tracked_on = serializers.CharField(source="product.tracked_on", read_only=True)
     cost_fields = ("unit_cost",)
     product_name = serializers.CharField(source="product.name", read_only=True)
     product_sku = serializers.CharField(source="product.sku", read_only=True)
@@ -30,6 +31,7 @@ class StockMovementSerializer(UnitLineMixin, CostFieldsMixin, serializers.ModelS
             *UNIT_FIELDS,
             "lots",
             "tracking",
+            "tracked_on",
             "unit_cost",
             "note",
             "created_at",

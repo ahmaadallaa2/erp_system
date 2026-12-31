@@ -1,3 +1,7 @@
+import type { TrackedOn, Tracking } from "../../components/documents/lots";
+
+export const TRACKINGS: Tracking[] = ["none", "serial", "batch"];
+export const TRACKED_ON: TrackedOn[] = ["both", "in", "out"];
 export type ProductType = "storable" | "service" | "consumable";
 export const PRODUCT_TYPES: ProductType[] = ["storable", "consumable", "service"];
 
@@ -40,6 +44,8 @@ export interface Product {
   reorder_point: string;
   /** Null: no maximum. */
   maximum_stock: string | null;
+  tracking: Tracking;
+  tracked_on: TrackedOn;
   part_number: string;
   brand: string;
   origin_country: string;

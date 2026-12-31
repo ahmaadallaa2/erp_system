@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router";
 import { LineEditor } from "../../components/documents/LineEditor";
-import { checkLines, emptyLine, inUnit, nothingSaved, saveDocument, savedFrom, toLines, type Line, type Saved } from "../../components/documents/lines";
+import { checkLines, emptyLine, inUnit, nothingSaved, saveDocument, savedFrom, toLines, withLots, type Line, type Saved } from "../../components/documents/lines";
 import { useLeaveGuard } from "../../components/documents/useLeaveGuard";
 import { usePlaces } from "../../components/documents/usePlaces";
 import { useStock } from "../../components/documents/useStock";
@@ -67,7 +67,7 @@ function StockForm({ session, doc, type, places }: { session: Session; doc: Stoc
     lines: doc?.items.length ? toLines(doc.items, (i) => (Number(i.unit_cost) ? i.unit_cost : "")) : [emptyLine()],
   }));
   // Only a receipt brings a cost; what leaves goes at the average cost.
-  const bodyFor = (kind: StockType) => (l: Line) => ({ product: l.product?.id, ...inUnit(kind === "IN" ? l : { ...l, price: "0" }, "unit_cost") });
+  const bodyFor = (kind: StockType) => (l: Line) => ({ product: l.product?.id, ...inUnit(kind === "IN" ? l : { ...l, price: "0" }, "unit_cost"), ...withLots(l) });
   const saved = useRef<Saved | null>(null);
   saved.current ??= doc ? savedFrom(doc.id, doc.items.length ? initial.lines : [], bodyFor(doc.transaction_type)) : nothingSaved();
 
@@ -125,7 +125,7 @@ function StockForm({ session, doc, type, places }: { session: Session; doc: Stoc
       </div>
       <div className="panel">
         <h2 className="panel__title">{t("doc.lines")}</h2>
-        <LineEditor session={session} lines={v.lines} errors={e} units priceOfBase stockedOnly priceLabel={receipt ? t("stx.cost") : undefined} priceFrom={receipt ? "cost_price" : undefined} available={stock} onChange={(lines) => set({ lines })} />
+        <LineEditor session={session} lines={v.lines} errors={e} units priceOfBase stockedOnly priceLabel={receipt ? t("stx.cost") : undefined} priceFrom={receipt ? "cost_price" : undefined} available={stock} moves={{ move: v.transaction_type, warehouse: v.source_warehouse }} onChange={(lines) => set({ lines })} />
         {receipt && <p className="fld__hint">{t("stx.cost.hint")}</p>}
         <div className="doc-foot"><div className="doc-foot__notes"><TextAreaField label={t("ui.notes")} rows={3} value={v.notes} error={e.notes} onChange={(notes) => set({ notes })} /></div></div>
       </div>

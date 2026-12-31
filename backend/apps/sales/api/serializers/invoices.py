@@ -21,6 +21,7 @@ def refuse_stopped(customer):
 class SalesInvoiceItemSerializer(UnitLineMixin, serializers.ModelSerializer):
     lots = LotsField()
     tracking = serializers.CharField(source="product.tracking", read_only=True)
+    tracked_on = serializers.CharField(source="product.tracked_on", read_only=True)
     price_field = "unit_price"
     # The names belong to the document: a role that reads invoices but not products (accounting) needs them.
     product_name = serializers.CharField(source="product.name", read_only=True)
@@ -43,6 +44,7 @@ class SalesInvoiceItemSerializer(UnitLineMixin, serializers.ModelSerializer):
             *UNIT_FIELDS,
             "lots",
             "tracking",
+            "tracked_on",
             "entered_price",
             "discount_percent",
             "discount_share",

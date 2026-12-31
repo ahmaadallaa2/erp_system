@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router";
 import { LineEditor } from "../../components/documents/LineEditor";
-import { checkLines, emptyLine, inUnit, nothingSaved, saveDocument, savedFrom, toLines, type Line, type Saved } from "../../components/documents/lines";
+import { checkLines, emptyLine, inUnit, nothingSaved, saveDocument, savedFrom, toLines, withLots, type Line, type Saved } from "../../components/documents/lines";
 import { invoiceMoney } from "../../components/documents/money";
 import { usePricesFixed } from "../../components/documents/prices";
 import { PartyField } from "../../components/documents/pickers";
@@ -29,7 +29,7 @@ import { SIDE, loadInvoice, type InvoiceDetail } from "./lib/invoice";
 import type { InvoiceKind } from "./lib/kind";
 
 const takesStock = (lines: Line[]) => lines.some((l) => l.product?.stocked);
-const lineBody = (l: Line) => ({ product: l.product?.id, ...inUnit(l, "unit_price"), discount_percent: l.discount || "0" });
+const lineBody = (l: Line) => ({ product: l.product?.id, ...inUnit(l, "unit_price"), discount_percent: l.discount || "0", ...withLots(l) });
 
 /** Creates an invoice (/sales/new) or changes a draft (/sales/:id/edit). */
 export function InvoiceFormPage({ session, kind }: { session: Session; kind: InvoiceKind }) {
@@ -205,7 +205,7 @@ function InvoiceForm({ session, kind, invoice, places }: { session: Session; kin
 
       <div className="panel">
         <h2 className="panel__title">{t("doc.lines")}</h2>
-        <LineEditor session={session} lines={v.lines} errors={e} priceLabel={t("sales.dlg.c.price")} priceFrom={price} units sale={buying ? undefined : { customer: v.party?.id ?? null }} discounts={discounts} available={buying ? null : stock} belowCost={buying ? undefined : v.discount_amount} onChange={(lines) => set({ lines })} />
+        <LineEditor session={session} lines={v.lines} errors={e} priceLabel={t("sales.dlg.c.price")} priceFrom={price} units sale={buying ? undefined : { customer: v.party?.id ?? null }} discounts={discounts} available={buying ? null : stock} moves={{ move: buying ? "IN" : "OUT", warehouse: v.warehouse, freshOn: buying ? undefined : v.date }} belowCost={buying ? undefined : v.discount_amount} onChange={(lines) => set({ lines })} />
         <div className="doc-foot">
           <div className="doc-foot__notes">
             <TextAreaField label={t("ui.notes")} rows={3} value={v.notes} error={e.notes} onChange={(notes) => set({ notes })} />

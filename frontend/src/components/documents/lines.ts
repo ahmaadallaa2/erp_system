@@ -2,12 +2,15 @@ import { ApiError, api } from "../../lib/api";
 import { inputText, isDecimal, quantityText, toCents } from "../../lib/decimal";
 import type { TFn } from "../../lib/types";
 import type { Errors } from "../ui/form";
+import { isTracked, type LotEntry, type Tracked, type TrackedOn, type Tracking } from "./lots";
 
 /** One line while it is being written. */
 export interface Line {
   /** Identifies the row on the page; a line keeps it when it is saved. */
   key: string;
-  product: { id: string; name: string; stocked: boolean; tax?: string } | null;
+  product: ({ id: string; name: string; stocked: boolean; tax?: string } & Tracked) | null;
+  /** The serial numbers or batches of a tracked product. */
+  lots?: LotEntry[];
   /** Another unit of the product. Null for its own one. `factor`: how many of the product's own unit are in it. */
   unit?: { id: string; name: string; factor: string } | null;
   /** The unit the line was saved with. It keeps its factor, also when that of the product has changed since. */
@@ -40,6 +43,9 @@ export interface ApiLine {
   unit_factor?: string | null;
   entered_quantity?: string | null;
   entered_price?: string | null;
+  lots?: LotEntry[];
+  tracking?: Tracking;
+  tracked_on?: TrackedOn;
   created_at: string;
 }
 
@@ -57,7 +63,8 @@ const writtenIn = (i: ApiLine): Line["unit"] => (i.unit ? { id: i.unit, name: i.
 export function toLines<T extends ApiLine>(items: T[], price: (item: T) => string): Line[] {
   return inTypedOrder(items).map((i) => ({
     key: i.id,
-    product: { id: i.product, name: i.product_name, stocked: i.product_type !== "service", tax: i.tax_category || undefined },
+    product: { id: i.product, name: i.product_name, stocked: i.product_type !== "service", tax: i.tax_category || undefined, tracking: i.tracking, tracked_on: i.tracked_on },
+    lots: i.lots ?? [],
     unit: writtenIn(i),
     saved: writtenIn(i),
     quantity: inputText(i.entered_quantity ?? i.quantity),
@@ -65,6 +72,9 @@ export function toLines<T extends ApiLine>(items: T[], price: (item: T) => strin
     discount: i.discount_percent && Number(i.discount_percent) ? inputText(i.discount_percent) : "",
   }));
 }
+
+/** The numbers of a line, for a document that moves stock. */
+export const withLots = (l: Line) => (isTracked(l.product) ? { lots: l.lots ?? [] } : {});
 
 /** The quantity and the price of a line as the API takes them. */
 export const inUnit = (l: Line, price: string) => (l.unit ? { unit: l.unit.id, entered_quantity: l.quantity, [price === "unit_price" ? "entered_price" : price]: l.price || "0" } : { unit: null, quantity: l.quantity, [price]: l.price || "0" });

@@ -12,6 +12,7 @@ import "./bell.css";
 
 /** The record a message is about, by the start of its kind, and the menu icon of that page. */
 const ABOUT: [prefix: string, record: string, icon: string][] = [
+  ["lots_expire", "", "serials"],
   ["transfer_", "transfer", "transfers"],
   ["advance_", "advance", "advances"],
   ["payroll_", "payroll", "payroll"],
@@ -53,7 +54,7 @@ export function Bell({ session }: { session: Session }) {
             <ul>
               {rows.map((n) => {
                 const about = ABOUT.find(([prefix]) => n.kind.startsWith(prefix));
-                const href = about && recordHref(session.user, about[1], n.record_id);
+                const href = n.kind === "lots_expire" ? "/serials?state=expiring" : about && recordHref(session.user, about[1], n.record_id);
                 const inside = (
                   <>
                     <svg className="bell__icon" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" dangerouslySetInnerHTML={{ __html: ICONS[about?.[2] ?? "dashboard"] }} />

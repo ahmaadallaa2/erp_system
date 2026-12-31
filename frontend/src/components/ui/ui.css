@@ -434,3 +434,9 @@ fieldset.panel > legend + * { clear: both; }
 }
 @media (prefers-reduced-motion: reduce) { .bulk-bar { animation: none; } }
 @media print { .bulk-bar { display: none; } }
+
+/* The numbers of a line, under its quantity. */
+.lots-btn { display: block; margin-block-start: 6px; }
+.lots-text { overflow-wrap: anywhere; }
+.lots-find { flex: 1 1 220px; }
+.lots-place + .lots-place::before { content: "، "; }

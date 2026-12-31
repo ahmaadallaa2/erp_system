@@ -17,7 +17,8 @@ import { useRemote } from "../../lib/useRemote";
 import { TAX_CATEGORIES, TAX_REASONS, useVat } from "../../lib/vat";
 import { Picker, type PickerOption } from "../../components/ui/Picker";
 import { can } from "../../lib/access";
-import { DETAILS, PRODUCT_TYPES, type Product, type ProductType } from "./product";
+import type { TrackedOn, Tracking } from "../../components/documents/lots";
+import { DETAILS, PRODUCT_TYPES, TRACKED_ON, TRACKINGS, type Product, type ProductType } from "./product";
 
 interface Props {
   product: Product | null;
@@ -58,6 +59,8 @@ export function ProductDialog({ product, startName, readOnly, onSaved, onClose }
     minimum_price: product?.minimum_price == null ? "" : inputText(product.minimum_price),
     reorder_point: inputText(product?.reorder_point ?? "0"),
     maximum_stock: product?.maximum_stock == null ? "" : inputText(product.maximum_stock),
+    tracking: product?.tracking ?? "none",
+    tracked_on: product?.tracked_on ?? "both",
     part_number: product?.part_number ?? "",
     brand: product?.brand ?? "",
     origin_country: product?.origin_country ?? "",
@@ -102,6 +105,9 @@ export function ProductDialog({ product, startName, readOnly, onSaved, onClose }
       // Not sent by a user who cannot choose one.
       main_supplier: picksSupplier ? (supplier?.id ?? null) : undefined,
       attributes: Object.fromEntries(Object.entries(attributes).filter(([id, value]) => value.trim() !== (made.current?.attributes[id] ?? ""))),
+      tracking: values.product_type === "service" ? "none" : values.tracking,
+      main_supplier: supplier?.id ?? null,
+      attributes: Object.fromEntries(Object.entries(attributes).filter(([id, value]) => value !== (product?.attributes[id] ?? ""))),
     };
     const path = "/inventory/products/";
     let saved = made.current ? await api.patch<Product>(`${path}${made.current.id}/`, body) : await api.post<Product>(path, body);
@@ -142,6 +148,8 @@ export function ProductDialog({ product, startName, readOnly, onSaved, onClose }
       <TextField label={t("products.barcode")} maxLength={100} value={v.barcode} error={e.barcode} onChange={(barcode) => set({ barcode })} />
       {stocked && <NumberField label={t("products.reorder")} value={v.reorder_point} error={e.reorder_point} hint={t("products.reorder.hint")} onChange={(reorder_point) => set({ reorder_point })} />}
       {stocked && <NumberField label={t("products.maximum")} value={v.maximum_stock} error={e.maximum_stock} hint={t("products.maximum.hint")} onChange={(maximum_stock) => set({ maximum_stock })} />}
+      {stocked && <SelectField label={t("lot.tracking")} value={v.tracking} error={e.tracking} hint={t("lot.tracking.hint." + v.tracking)} options={TRACKINGS.map((x) => ({ value: x, label: t("lot.t." + x) }))} onChange={(x) => set({ tracking: x as Tracking })} />}
+      {stocked && v.tracking !== "none" && <SelectField label={t("lot.on")} value={v.tracked_on} error={e.tracked_on} hint={t("lot.on.hint." + v.tracked_on)} options={TRACKED_ON.map((x) => ({ value: x, label: t("lot.on." + x) }))} onChange={(x) => set({ tracked_on: x as TrackedOn })} />}
       {vat.registered && <SelectField label={t("vat.category")} required value={v.tax_category} error={e.tax_category} options={TAX_CATEGORIES.map((x) => ({ value: x, label: t("vat.c." + x) }))} onChange={(tax_category) => set({ tax_category, tax_reason: "" })} />}
       {vat.registered && inSaudi() && (v.tax_category === "Z" || v.tax_category === "E") && <SelectField label={t("vat.why")} value={v.tax_reason} error={e.tax_reason} placeholder={v.tax_reason ? undefined : t("ui.choose")} hint={t("vat.why.hint")} options={TAX_REASONS[v.tax_category].map((x) => ({ value: x, label: t("vat.r." + x) }))} onChange={(tax_reason) => set({ tax_reason })} />}
       <h3 className="panel__title fld--wide">{t("detail.many")}</h3>

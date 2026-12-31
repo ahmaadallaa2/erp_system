@@ -9,6 +9,8 @@ import { NumberInput, type Errors } from "../ui/form";
 import { TrashIcon } from "../ui/RowActions";
 import { baseQuantity, emptyLine, type Line } from "./lines";
 import { atOrBelowCost, lineValue } from "./money";
+import { isTracked, type Move } from "./lots";
+import { LotsField } from "./LotsField";
 import { ProductPicker } from "./pickers";
 import { centsText, usePricesFixed, useProducts, useSuggestions } from "./prices";
 
@@ -34,10 +36,12 @@ interface Props {
   priceOfBase?: boolean;
   /** A sale: its prices come from the price lists, for this customer. */
   sale?: { customer: string | null };
+  /** How the goods move, for the serial numbers and batches of tracked products. */
+  moves?: { move: Move; warehouse: string; freshOn?: string };
 }
 
 /** The lines of an invoice or a stock document. Enter goes to the next line and adds one after the last. */
-export function LineEditor({ session, lines, onChange, errors, priceLabel, priceFrom, stockedOnly, discounts, available, belowCost, units, priceOfBase, sale }: Props) {
+export function LineEditor({ session, lines, onChange, errors, priceLabel, priceFrom, stockedOnly, discounts, available, belowCost, units, priceOfBase, sale, moves }: Props) {
   const { t } = useI18n();
   const cur = currencyLabel(t);
   const table = useRef<HTMLDivElement>(null);
@@ -82,7 +86,8 @@ export function LineEditor({ session, lines, onChange, errors, priceLabel, price
     if (units) keep(p);
     change(line.key, {
       unit: unit ? { id: unit.id, name: unit.unit_name, factor: unit.factor } : null,
-      product: { id: p.id, name: p.name, stocked: p.product_type !== "service", tax: p.tax_category },
+      product: { id: p.id, name: p.name, stocked: p.product_type !== "service", tax: p.tax_category, tracking: p.tracking, tracked_on: p.tracked_on },
+      lots: p.id === line.product?.id ? line.lots : [],
       // A document in the unit of the product takes a scanned carton as its pieces.
       quantity: scanned && !units ? inputText(scanned.factor) : line.quantity || "1",
       price,
@@ -165,6 +170,8 @@ export function LineEditor({ session, lines, onChange, errors, priceLabel, price
                   )}
                   {base !== null && <p className="fld__hint">{t("unit.equals", { n: quantityText(decimalText(base).replace(/,/g, "")), unit: product?.unit_name ?? "" })}</p>}
                   {held !== null && <p className={short ? "warn-text" : "fld__hint"}>{t("doc.available", { n: quantityText(held) })}</p>}
+                  {moves && l.product && isTracked(l.product) && <LotsField product={l.product} {...moves} needed={baseQuantity(l) ?? 0n} lots={l.lots ?? []} onChange={(lots) => change(l.key, { lots })} />}
+                  {error("lots") && <p className="fld__error">{error("lots")}</p>}
                   {error("quantity") && <p className="fld__error">{error("quantity")}</p>}
                 </td>
                 {priceLabel && (

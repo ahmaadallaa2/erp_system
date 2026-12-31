@@ -83,7 +83,7 @@ function ReturnView({ session, doc, reload }: { session: Session; doc: InvoiceRe
       </div>
       <div className="panel">
         <h2 className="panel__title">{t("doc.lines")}</h2>
-        <LinesTable rows={doc.lines.map((l) => ({ id: l.item, name: l.product_name, code: l.product_sku, unit: l.unit_name, quantity: l.quantity, total: l.net_amount }))} />
+        <LinesTable rows={doc.lines.map((l) => ({ id: l.item, name: l.product_name, code: l.product_sku, unit: l.unit_name, quantity: l.quantity, lots: l.lots, tracking: l.tracking, total: l.net_amount }))} />
         <div className="doc-foot">
           <div />
           <div className="totals">
