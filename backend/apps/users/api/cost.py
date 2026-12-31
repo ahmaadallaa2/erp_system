@@ -18,6 +18,9 @@ class CostFieldsMixin:
 
     cost_fields = ()
 
+    def may_see_cost(self) -> bool:
+        return sees_cost(self.context)
+
     def to_representation(self, instance):
         data = super().to_representation(instance)
         if not sees_cost(self.context):

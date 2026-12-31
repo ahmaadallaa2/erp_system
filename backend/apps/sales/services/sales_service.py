@@ -13,6 +13,7 @@ from apps.inventory.services.stock_service import StockService
 from apps.zatca.services import issue
 
 from .credit import check_credit
+from .customers import check_may_buy
 
 
 class SalesService:
@@ -40,6 +41,7 @@ class SalesService:
         if invoice.total_amount <= Decimal("0.00"):
             raise ValueError("Invoice total must be greater than zero before posting.")
 
+        check_may_buy(invoice.customer)
         check_credit(invoice)
 
         stock_items = [

@@ -139,6 +139,19 @@ class Partner(SoftDeleteModel):
         help_text=_("The rep that a new document of this customer starts with."),
     )
 
+    category = models.ForeignKey(
+        'partners.PartnerCategory',
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name='partners',
+        verbose_name=_("التصنيف"),
+    )
+
+    # No new sales to this customer. What was sold stays, and they can still pay and return.
+    sales_stopped = models.BooleanField(default=False, verbose_name=_("موقوف عن البيع"))
+    sales_stopped_reason = models.CharField(max_length=200, blank=True, default="", verbose_name=_("سبب الإيقاف"))
+
     price_level = models.ForeignKey(
         'sales.PriceLevel',
         on_delete=models.PROTECT,

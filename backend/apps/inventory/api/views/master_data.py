@@ -1,11 +1,12 @@
 from django.db import transaction
-from django.db.models import CharField, OuterRef, StringAgg, Subquery, Value
 from django.db.models.deletion import ProtectedError, RestrictedError
+from django.db.models import CharField, Count, Exists, OuterRef, StringAgg, Subquery, Value
 from rest_framework import viewsets
 from rest_framework.decorators import action
 from rest_framework.parsers import MultiPartParser
 from rest_framework.permissions import SAFE_METHODS, IsAuthenticated
 from rest_framework.exceptions import ValidationError
+from rest_framework.response import Response
 
 from drf_spectacular.utils import (
     extend_schema_view,
@@ -16,6 +17,7 @@ from drf_spectacular.utils import (
 
 from apps.inventory.models.category import Category
 from apps.inventory.models.product import Product
+from apps.inventory.models.attribute import ProductAttribute, ProductAttributeValue
 from apps.inventory.models.product_unit import ProductUnit
 from apps.inventory.models.unit import Unit
 from apps.inventory.models.warehouse import Warehouse
@@ -27,7 +29,7 @@ from apps.core.api.pictures import PictureSerializer, PictureUrlSerializer, writ
 from apps.core.services.locks import lock
 from apps.users.api.permissions import HasERPResourcePermission, IsCompanyMember
 from apps.users.roles import user_can_access_branch_id
-from ..serializers import CategorySerializer, ProductSerializer, ProductUnitSerializer, UnitSerializer, WarehouseSerializer
+from ..serializers import CategorySerializer, ProductAttributeSerializer, ProductSerializer, ProductUnitSerializer, UnitSerializer, WarehouseSerializer
 
 MOST_IDS = 100
 
@@ -156,6 +158,24 @@ UNIT_BARCODES = Subquery(
 
 
 @extend_schema(tags=["Inventory - Master Data"])
+class ProductAttributeViewSet(viewsets.ModelViewSet):
+    """Details of products that the company added. Whoever may change products may change them."""
+
+    serializer_class = ProductAttributeSerializer
+    permission_classes = [IsAuthenticated, IsCompanyMember, HasERPResourcePermission]
+    erp_resource = "inventory.product"
+    erp_lines = True
+    http_method_names = ["get", "post", "patch", "delete", "head", "options"]
+
+    def get_queryset(self):
+        rows = ProductAttribute.objects.filter(company=self.request.user.company)
+        return rows.annotate(product_count=Count("values")).order_by("name", "id")
+
+    def perform_create(self, serializer):
+        serializer.save(company=self.request.user.company)
+
+
+@extend_schema(tags=["Inventory - Master Data"])
 class ProductUnitViewSet(viewsets.ModelViewSet):
     serializer_class = ProductUnitSerializer
     permission_classes = [IsAuthenticated, IsCompanyMember, HasERPResourcePermission]
@@ -264,6 +284,17 @@ class ProductViewSet(viewsets.ModelViewSet):
         if product_type in ["storable", "service", "consumable"]:
             qs = qs.filter(product_type=product_type)
 
+        params = self.request.query_params
+        for name in ("brand", "size", "color", "origin_country"):
+            if params.get(name):
+                qs = qs.filter(**{name: params[name]})
+        if params.get("main_supplier"):
+            qs = qs.filter(main_supplier=lists.uuid_parameter("main_supplier", params["main_supplier"]))
+        if params.get("attribute"):
+            pk, _, value = params["attribute"].partition(":")
+            pk = lists.uuid_parameter("attribute", pk)
+            qs = qs.filter(Exists(ProductAttributeValue.objects.filter(product=OuterRef("pk"), attribute=pk, value=value)))
+
         category_id = self.request.query_params.get("category")
         if category_id:
             qs = qs.filter(category_id=category_id)
@@ -276,8 +307,8 @@ class ProductViewSet(viewsets.ModelViewSet):
             qs = qs.filter(pk__in=ids)
 
         qs = lists.active(qs, self.request.query_params.get("is_active"))
-        qs = lists.search(qs.alias(unit_barcodes=UNIT_BARCODES), self.request.query_params.get("search"), "name", "sku", "barcode", "unit_barcodes")
-        return qs.select_related("unit").prefetch_related("units__unit")
+        qs = lists.search(qs.alias(unit_barcodes=UNIT_BARCODES), self.request.query_params.get("search"), "name", "sku", "barcode", "part_number", "brand", "unit_barcodes")
+        return qs.select_related("unit", "main_supplier").prefetch_related("units__unit", "attribute_values")
 
     def perform_create(self, serializer):
         user = self.request.user
@@ -292,6 +323,23 @@ class ProductViewSet(viewsets.ModelViewSet):
         # Read again: a purchase that was posted meanwhile has changed the average cost.
         lock(serializer.instance)
         serializer.save()
+
+    @extend_schema(
+        summary="The values products have, to choose a filter from",
+        tags=["Inventory - Master Data"],
+        responses={200: {"type": "object", "additionalProperties": {"type": "array", "items": {"type": "string"}}}},
+    )
+    @action(detail=False, methods=["get"], pagination_class=None)
+    def values(self, request):
+        products = Product.objects.filter(company=request.user.company, is_deleted=False).order_by()
+        found = {
+            name: sorted(products.exclude(**{name: ""}).values_list(name, flat=True).distinct())
+            for name in ("brand", "size", "color", "origin_country")
+        }
+        details = ProductAttributeValue.objects.filter(product__in=products).order_by()
+        for attribute, value in sorted(details.values_list("attribute_id", "value").distinct(), key=lambda row: row[1]):
+            found.setdefault(str(attribute), []).append(value)
+        return Response(found)
 
     @extend_schema(
         summary="Set or remove the picture of a product",

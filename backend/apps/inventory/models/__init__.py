@@ -1,6 +1,7 @@
 from .product import Product
 from .category import Category
 from .unit import Unit
+from .attribute import ProductAttribute, ProductAttributeValue
 from .product_unit import ProductUnit
 from .warehouse import Warehouse
 from .stock_balance import StockBalance
@@ -13,6 +14,8 @@ __all__ = [
     'Product',
     'Category',
     'Unit',
+    'ProductAttribute',
+    'ProductAttributeValue',
     'ProductUnit',
     'Warehouse',
     'StockBalance',

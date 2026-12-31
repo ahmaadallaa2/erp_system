@@ -51,9 +51,15 @@ ADDED_LATER = {
         "lock_prices",
     },
     JournalEntry: {"is_manual", "reversal_of"},
-    Partner: {"payment_days", "street", "building_number", "district", "postal_code", "sales_rep", "price_level"},
+    Partner: {
+        "payment_days", "street", "building_number", "district", "postal_code", "sales_rep", "price_level",
+        "category", "sales_stopped", "sales_stopped_reason",
+    },
     Payment: {"is_refund", "sales_rep"},
-    Product: {"tax_category", "tax_reason", "minimum_price"},
+    Product: {
+        "tax_category", "tax_reason", "minimum_price", "maximum_stock", "part_number", "brand", "origin_country", "size", "color",
+        "main_supplier",
+    },
     StockMovement: {*IN_UNIT},
     PurchaseInvoice: {"due_date", "discount_amount", "tax_amount", "has_vat", "returned_amount", "returned_tax"},
     PurchaseInvoiceItem: {

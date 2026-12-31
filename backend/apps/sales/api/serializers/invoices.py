@@ -1,3 +1,4 @@
+from django.core.exceptions import ValidationError as DjangoValidationError
 from rest_framework import serializers
 
 from apps.inventory.api.unit_lines import UNIT_FIELDS, UnitLineMixin
@@ -5,7 +6,15 @@ from apps.core.api.due_dates import DueDateMixin
 from apps.sales.api.rep_field import SalesRepMixin
 from apps.sales.models import SalesInvoice, SalesInvoiceItem
 from apps.users.api.branch_field import DocumentBranchMixin
+from apps.sales.services.customers import check_may_buy
 from apps.users.roles import user_can_access_branch_id
+
+
+def refuse_stopped(customer):
+    try:
+        check_may_buy(customer)
+    except DjangoValidationError as error:
+        raise serializers.ValidationError(error.messages) from error
 
 
 class SalesInvoiceItemSerializer(UnitLineMixin, serializers.ModelSerializer):
@@ -169,6 +178,9 @@ class SalesInvoiceSerializer(SalesRepMixin, DueDateMixin, DocumentBranchMixin, s
             raise serializers.ValidationError(
                 "Selected partner is not a customer."
             )
+
+        if self.instance is None or value != self.instance.customer:
+            refuse_stopped(value)
 
         return value
 

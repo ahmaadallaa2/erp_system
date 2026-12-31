@@ -6,7 +6,7 @@ from decimal import ROUND_HALF_UP, Decimal
 
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
-from django.db.models import prefetch_related_objects
+from django.db.models import Q, prefetch_related_objects
 
 from apps.core.api.exceptions import Conflict
 from apps.core.models.pricing import ZERO, cents
@@ -222,7 +222,8 @@ def _products(company, category, supplier):
         bought = PurchaseInvoiceItem.objects.filter(
             invoice__supplier=supplier, invoice__status="posted", invoice__is_deleted=False
         )
-        products = products.filter(pk__in=bought.values("product"))
+        # The main supplier decides; a product without one belongs to whoever it was bought from.
+        products = products.filter(Q(main_supplier=supplier) | Q(main_supplier=None, pk__in=bought.values("product")))
     return products
 
 

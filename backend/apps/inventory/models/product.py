@@ -79,6 +79,25 @@ class Product(SoftDeleteModel):
     )
     reorder_point = models.DecimalField(_("حد الطلب"), max_digits=10, decimal_places=2, default=Decimal("0.00"))
 
+    # Per warehouse, as the reorder point is. Empty: no maximum.
+    maximum_stock = models.DecimalField(
+        _("الحد الأقصى للمخزون"), max_digits=10, decimal_places=2, null=True, blank=True, validators=[MinValueValidator(0)]
+    )
+
+    part_number = models.CharField(_("رقم القطعة"), max_length=100, blank=True, default="")
+    brand = models.CharField(_("العلامة التجارية"), max_length=100, blank=True, default="")
+    origin_country = models.CharField(_("بلد المنشأ"), max_length=100, blank=True, default="")
+    size = models.CharField(_("المقاس"), max_length=50, blank=True, default="")
+    color = models.CharField(_("اللون"), max_length=50, blank=True, default="")
+    main_supplier = models.ForeignKey(
+        "partners.Partner",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="main_products",
+        verbose_name=_("المورّد الرئيسي"),
+    )
+
     tax_category = models.CharField(
         _("فئة الضريبة"),
         max_length=1,
@@ -122,6 +141,9 @@ class Product(SoftDeleteModel):
                 condition=Q(is_deleted=False),
                 name='unique_active_sku_per_company'
             )
+        ]
+        indexes = [
+            models.Index(fields=["company", "brand"], name="product_brand_idx"),
         ]
 
     def __str__(self):

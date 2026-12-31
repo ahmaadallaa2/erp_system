@@ -1,8 +1,12 @@
 from rest_framework import serializers
 from apps.partners.models import Partner
+from .details import PartnerCategoryField
 from apps.sales.api.price_field import PriceLevelField
 from apps.sales.api.rep_field import SalesRepField
 from apps.users.roles import has_company_wide_access, has_erp_action_permission
+
+
+STOP_FIELDS = ("sales_stopped", "sales_stopped_reason")
 
 
 class PartnerSerializer(serializers.ModelSerializer):
@@ -17,6 +21,9 @@ class PartnerSerializer(serializers.ModelSerializer):
     sales_rep_name = serializers.CharField(source="sales_rep.name", read_only=True, default=None)
     price_level = PriceLevelField(required=False, allow_null=True, help_text="The prices new sales of a customer start with.")
     price_level_name = serializers.CharField(source="price_level.name", read_only=True, default=None)
+
+    category = PartnerCategoryField(required=False, allow_null=True)
+    category_name = serializers.CharField(source="category.name", read_only=True, default=None)
 
     class Meta:
         model = Partner
@@ -48,6 +55,10 @@ class PartnerSerializer(serializers.ModelSerializer):
             "sales_rep_name",
             "price_level",
             "price_level_name",
+            "category",
+            "category_name",
+            "sales_stopped",
+            "sales_stopped_reason",
             "responsible",
             "created_at",
             "updated_at",
@@ -114,7 +125,8 @@ class PartnerSerializer(serializers.ModelSerializer):
     def update(self, partner, values):
         # A form or a file sends these back unchanged. They may have a new value by now, which is not theirs to put back.
         if not has_erp_action_permission(self.context["request"].user, "partners.credit.edit"):
-            values.pop("credit_limit", None)
+            for name in STOP_FIELDS + ("credit_limit",):
+                values.pop(name, None)
         if not has_erp_action_permission(self.context["request"].user, "sales.price.edit"):
             values.pop("price_level", None)
         if values.get("partner_type", partner.partner_type) == Partner.PartnerType.SUPPLIER:
@@ -139,6 +151,20 @@ class PartnerSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError({"price_level": "Only a customer has a price level."})
         return attrs
 
+    def validate_sales_stopped(self, stopped):
+        self._may_stop(stopped, "sales_stopped")
+        return stopped
+
+    def validate_sales_stopped_reason(self, reason):
+        self._may_stop(reason, "sales_stopped_reason")
+        return reason
+
+    def _may_stop(self, value, field):
+        """Whoever decides on the credit of a customer decides whether the company sells to them."""
+        before = getattr(self.instance, field, Partner._meta.get_field(field).default)
+        if value != before and not has_erp_action_permission(self.context["request"].user, "partners.credit.edit"):
+            raise serializers.ValidationError("User does not have permission to stop or allow sales to a customer.")
+
     def validate_price_level(self, level):
         if level == getattr(self.instance, "price_level", None):
             return level
@@ -157,3 +183,17 @@ class PartnerSerializer(serializers.ModelSerializer):
         if value != before and not has_erp_action_permission(self.context["request"].user, "partners.credit.edit"):
             raise serializers.ValidationError("User does not have permission to change the credit limit.")
         return value
+
+
+class BoughtSerializer(serializers.Serializer):
+    product = serializers.UUIDField()
+    name = serializers.CharField()
+    sku = serializers.CharField()
+    last_price = serializers.DecimalField(max_digits=12, decimal_places=2, help_text="For `last_unit`, before the discount.")
+    last_unit = serializers.CharField()
+    last_discount = serializers.DecimalField(max_digits=5, decimal_places=2)
+    last_date = serializers.DateField()
+    last_invoice = serializers.UUIDField()
+    last_number = serializers.CharField()
+    quantity = serializers.DecimalField(max_digits=20, decimal_places=2)
+    total = serializers.DecimalField(max_digits=20, decimal_places=2)

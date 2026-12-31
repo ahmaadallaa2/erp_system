@@ -12,6 +12,7 @@ from apps.core.services.clock import dashboard_today
 from apps.core.services.locks import lock_by_id
 from apps.purchases.models import PurchaseInvoice, PurchaseInvoiceItem
 from apps.sales.models import SalesInvoice, SalesInvoiceItem
+from apps.sales.services.customers import check_may_buy
 from apps.sales.services.prices import PriceGuard
 
 from .models import Order, OrderInvoice, OrderLine
@@ -36,6 +37,8 @@ def write(user, *, lines, existing=None, **fields) -> Order:
         order = Order(company=user.company, created_by=user)
     selling = fields.get("kind", order.kind) == SALES
     guard = PriceGuard(user, order, order.partner if existing else None, key="product_id") if selling else None
+    if guard and fields["partner"].pk != (order.partner_id if existing else None):
+        check_may_buy(fields["partner"])
     if existing:
         order.lines.all().delete()
     for name, value in fields.items():
@@ -66,6 +69,8 @@ def open_order(pk, user):
     order = _locked(pk, Status.DRAFT)
     if not order.lines.exists():
         raise ValidationError("Cannot send an empty document.")
+    if order.kind == SALES:
+        check_may_buy(order.partner)
     _reprice(order)
     order.status, order.opened_by, order.opened_at = Status.OPEN, user, timezone.now()
     order.save(update_fields=["status", "opened_by", "opened_at", "updated_at"])
@@ -162,6 +167,8 @@ def _share(line, quantity):
 
 
 def _new_invoice(order, user, warehouse):
+    if order.kind == SALES:
+        check_may_buy(order.partner)
     today = dashboard_today()
     days = order.partner.payment_days
     common = {

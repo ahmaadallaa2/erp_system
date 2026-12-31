@@ -1,11 +1,14 @@
+from django.db import transaction
 from rest_framework import serializers
 
 from apps.core.services.pictures import picture_url
 from apps.inventory.models.category import Category
 from apps.inventory.models.product import Product
+from apps.inventory.models.attribute import ProductAttribute, ProductAttributeValue
 from apps.inventory.models.product_unit import ProductUnit
 from apps.inventory.models.unit import Unit
 from apps.inventory.models.warehouse import Warehouse
+from apps.partners.models import Partner
 from apps.users.api.cost import CostFieldsMixin
 from apps.users.roles import user_can_access_branch_id
 
@@ -112,9 +115,36 @@ class ProductUnitSerializer(serializers.ModelSerializer):
         return attrs
 
 
+class ProductAttributeSerializer(serializers.ModelSerializer):
+    product_count = serializers.IntegerField(read_only=True, default=0)
+
+    class Meta:
+        model = ProductAttribute
+        fields = ["id", "name", "is_active", "product_count"]
+        validators = []
+
+    def validate_name(self, name):
+        others = ProductAttribute.objects.filter(company=self.context["request"].user.company_id, name=name)
+        if others.exclude(pk=getattr(self.instance, "pk", None)).exists():
+            raise serializers.ValidationError("A detail with this name already exists.")
+        return name
+
+
+class _SupplierField(serializers.PrimaryKeyRelatedField):
+    def get_queryset(self):
+        company = self.context["request"].user.company_id
+        return Partner.objects.filter(company=company, partner_type__in=("supplier", "both"), is_deleted=False)
+
+
 class ProductSerializer(CostFieldsMixin, serializers.ModelSerializer):
     cost_fields = ("cost_price", "average_cost")
     unit_name = serializers.CharField(source="unit.name", read_only=True)
+    main_supplier = _SupplierField(required=False, allow_null=True)
+    main_supplier_name = serializers.CharField(source="main_supplier.name", read_only=True, default=None)
+    attributes = serializers.DictField(
+        child=serializers.CharField(max_length=200, allow_blank=True), required=False, write_only=True,
+        help_text="{id of a detail: value}. An empty value takes it away; one that is not sent stays.",
+    )  # fmt: skip
     units = ProductUnitSerializer(many=True, read_only=True, help_text="Other units: `/api/inventory/product-units/`.")
     image = serializers.SerializerMethodField(help_text="Address for an <img>. Set it with `PUT …/{id}/picture/`.")
 
@@ -135,6 +165,15 @@ class ProductSerializer(CostFieldsMixin, serializers.ModelSerializer):
             "average_cost",
             "sale_price",
             "minimum_price",
+            "maximum_stock",
+            "part_number",
+            "brand",
+            "origin_country",
+            "size",
+            "color",
+            "main_supplier",
+            "main_supplier_name",
+            "attributes",
             "unit_name",
             "units",
             "tax_category",
@@ -162,6 +201,40 @@ class ProductSerializer(CostFieldsMixin, serializers.ModelSerializer):
             if (sale, least) != before:
                 raise serializers.ValidationError({"minimum_price": "The lowest price is more than the sale price."})
         return attrs
+
+    def validate_attributes(self, values):
+        known = {str(pk) for pk in ProductAttribute.objects.filter(company=self.context["request"].user.company_id).values_list("pk", flat=True)}
+        if not set(values) <= known:
+            raise serializers.ValidationError("Choose details of the company.")
+        return values
+
+    @transaction.atomic
+    def create(self, values):
+        details = values.pop("attributes", {})
+        return self._with_details(super().create(values), details)
+
+    @transaction.atomic
+    def update(self, product, values):
+        details = values.pop("attributes", {})
+        return self._with_details(super().update(product, values), details)
+
+    @staticmethod
+    def _with_details(product, details):
+        for attribute, value in details.items():
+            if value.strip():
+                ProductAttributeValue.objects.update_or_create(
+                    product=product, attribute_id=attribute, defaults={"value": value.strip()}
+                )
+            else:
+                ProductAttributeValue.objects.filter(product=product, attribute=attribute).delete()
+        if details:
+            getattr(product, "_prefetched_objects_cache", {}).pop("attribute_values", None)
+        return product
+
+    def to_representation(self, product):
+        data = super().to_representation(product)
+        data["attributes"] = {str(row.attribute_id): row.value for row in product.attribute_values.all()}
+        return data
 
     def validate_barcode(self, barcode):
         others = ProductUnit.objects.filter(product__company=self.context["request"].user.company_id, product__is_deleted=False)
