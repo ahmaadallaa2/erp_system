@@ -3,6 +3,7 @@
 from django.core.exceptions import ValidationError as DjangoValidationError
 from rest_framework import serializers
 
+from apps.core.models.pricing import cents
 from apps.core.models.units import to_base
 from apps.inventory.models import ProductUnit
 
@@ -16,10 +17,11 @@ class ProductUnitField(serializers.PrimaryKeyRelatedField):
         return ProductUnit.objects.filter(product__company=self.context["request"].user.company_id).select_related("unit")
 
 
-def read_line(values, before=None, price=None):
+def read_line(values, before=None, price=None, written=None):
     """
     Checks what a request says about the quantity and, with `price`, the price of a line, and returns the fields to
-    save. With a `unit` these are `entered_quantity` and `entered_price`, and the rest is worked out.
+    save. With a `unit` these are `entered_quantity` and `entered_price`, and the rest is worked out. `written`: the same
+    line as it is saved, when all lines are sent again.
     """
 
     def value(name):
@@ -43,17 +45,20 @@ def read_line(values, before=None, price=None):
     product = value("product")
     if unit.product_id != product.pk:
         raise serializers.ValidationError({"unit": "This unit belongs to another product."})
-    same = before is not None and before.unit_id == unit.pk
+    saved = before or written
+    same = saved is not None and saved.unit_id == unit.pk
     if not same and not unit.is_active:
         raise serializers.ValidationError({"unit": "This unit is closed."})
     # A line that keeps its unit keeps the factor it was written with.
-    factor = before.unit_factor if same else unit.factor
+    factor = saved.unit_factor if same else unit.factor
     try:
         quantity = to_base(value("entered_quantity"), factor)
     except DjangoValidationError as error:
         raise serializers.ValidationError(error.message_dict) from error
-    saved = {name: field for name, field in values.items() if name not in plain}
-    return {**saved, "unit": unit, "unit_factor": factor, "quantity": quantity}
+    if price and value("entered_price") and cents(value("entered_price") / factor) == 0:
+        raise serializers.ValidationError({"entered_price": "This is less than 0.01 for one unit of the product."})
+    fields = {name: field for name, field in values.items() if name not in plain}
+    return {**fields, "unit": unit, "unit_factor": factor, "quantity": quantity}
 
 
 class UnitLineMixin(metaclass=serializers.SerializerMetaclass):

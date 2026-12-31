@@ -4,13 +4,15 @@ import { currencyLabel } from "../../lib/format";
 import { useI18n } from "../../lib/i18n";
 import type { Session } from "../../lib/session";
 import { PlusIcon } from "../../pages/invoices/components/icons";
-import type { Product } from "../../pages/products/product";
+import type { Product, ProductUnit } from "../../pages/products/product";
 import { NumberInput, type Errors } from "../ui/form";
 import { TrashIcon } from "../ui/RowActions";
 import { baseQuantity, emptyLine, type Line } from "./lines";
 import { atOrBelowCost, lineValue } from "./money";
 import { ProductPicker } from "./pickers";
 import { usePricesFixed, useProducts, useSuggestions } from "./prices";
+
+const centsText = (cents: bigint): string => inputText(decimalText(cents).replace(/,/g, ""));
 
 interface Props {
   session: Session;
@@ -57,8 +59,8 @@ export function LineEditor({ session, lines, onChange, errors, priceLabel, price
     onChange(now.current);
   };
   const { products, keep } = useProducts(session, lines, Boolean(units) || belowCost !== undefined);
-  const suggested = useSuggestions(lines, sale, (key, price) => change(key, { price }));
   const fixed = usePricesFixed(session) && sale !== undefined;
+  const suggested = useSuggestions(lines, sale, fixed, (key, price) => change(key, { price }));
   const add = () => {
     const line = emptyLine();
     focusRow.current = line.key;
@@ -71,14 +73,19 @@ export function LineEditor({ session, lines, onChange, errors, priceLabel, price
     focusRow.current = next[Math.min(i, next.length - 1)].key;
     onChange(next);
   };
-  const pick = (line: Line, p: Product) => {
-    const price = (priceFrom && p[priceFrom]) || "";
+  const pick = (line: Line, p: Product, unit?: ProductUnit) => {
+    const own = (priceFrom && p[priceFrom]) || "";
+    const cents = toCents(unit ? (priceFrom === "sale_price" && unit.sale_price) || own || "0" : own || "0");
+    const each = unit && !priceOfBase && !(priceFrom === "sale_price" && unit.sale_price) ? (cents * toCents(unit.factor) + 50n) / 100n : cents;
+    // The price of another product does not stay on the row, unless somebody typed it and this product has none.
+    const price = each ? centsText(each) : suggested.isGiven(line) ? "" : line.price;
+    suggested.give(line.key, price);
     if (units) keep(p);
     change(line.key, {
-      unit: null,
+      unit: unit ? { id: unit.id, name: unit.unit_name, factor: unit.factor } : null,
       product: { id: p.id, name: p.name, stocked: p.product_type !== "service", tax: p.tax_category },
       quantity: line.quantity || "1",
-      price: Number(price) ? price.replace(/\.?0+$/, "") : line.price,
+      price,
     });
     window.setTimeout(() => table.current?.querySelector<HTMLInputElement>(`[data-row="${line.key}"] .line-qty`)?.focus(), 0);
   };
@@ -90,11 +97,12 @@ export function LineEditor({ session, lines, onChange, errors, priceLabel, price
     else add();
   };
 
-  /** Another unit of the same product: the price goes with it. A sale then takes the one of the price lists. */
+  /** Another unit of the same product: the price goes with it. One that was not typed then becomes that of the price lists. */
   const pickUnit = (line: Line, id: string) => {
     const unit = products.get(line.product?.id ?? "")?.units.find((u) => u.id === id);
     const [from, to] = [toCents(line.unit?.factor ?? "1"), toCents(unit?.factor ?? "1")];
-    const price = !priceOfBase && line.price && isDecimal(line.price) && !(line.key.startsWith("new-") && suggested(line)) ? inputText(decimalText((toCents(line.price) * to + from / 2n) / from).replace(/,/g, "")) : line.price;
+    const price = !priceOfBase && line.price && isDecimal(line.price) ? centsText((toCents(line.price) * to + from / 2n) / from) : line.price;
+    if (fixed || suggested.isGiven(line)) suggested.give(line.key, price);
     change(line.key, { unit: unit ? { id: unit.id, name: unit.unit_name, factor: unit.factor } : null, price });
   };
 
@@ -127,13 +135,13 @@ export function LineEditor({ session, lines, onChange, errors, priceLabel, price
             const product = products.get(l.product?.id ?? "");
             const others = units ? (product?.units.filter((u) => u.is_active || u.id === l.unit?.id) ?? []) : [];
             const base = l.unit ? baseQuantity(l) : null;
-            const least = suggested(l)?.minimum;
+            const least = suggested.of(l)?.minimum;
             const under = least && isDecimal(l.price) && total !== null && l.quantity && total < (lineCents(l.quantity, least) ?? 0n);
             const short = held !== null && l.product !== null && (wanted.get(l.product.id) ?? 0n) > toCents(held);
             return (
               <tr key={l.key} data-row={l.key} onKeyDown={(e) => onKey(e, l)}>
                 <td data-label={t("sales.dlg.c.product")} className="lines__product">
-                  <ProductPicker session={session} value={l.product?.name ?? ""} label={t("doc.line.product", { n })} invalid={Boolean(error("product"))} stockedOnly={stockedOnly} price={priceFrom} available={available} onPick={(p) => pick(l, p)} />
+                  <ProductPicker session={session} value={l.product?.name ?? ""} label={t("doc.line.product", { n })} invalid={Boolean(error("product"))} stockedOnly={stockedOnly} price={priceFrom} available={available} onPick={(p, unit) => pick(l, p, units ? unit : undefined)} />
                   {error("product") && <p className="fld__error">{error("product")}</p>}
                 </td>
                 <td data-label={t("sales.dlg.c.qty")}>

@@ -9,6 +9,8 @@ export interface LineRow {
   unit: string;
   quantity: string;
   price?: string;
+  /** The unit the price is for, when it is not that of the quantity. */
+  priceOf?: string;
   /** Percent off. */
   off?: string;
   total?: string;
@@ -38,7 +40,7 @@ export function LinesTable({ rows, priceLabel }: { rows: LineRow[]; priceLabel?:
             <tr key={r.id}>
               <th scope="row"><bdi className="lines__name">{r.name}</bdi> <span className="lines__code num">{r.code}</span></th>
               <td data-label={t("sales.dlg.c.qty")} className="num-col"><span><span className="num">{quantityText(r.quantity)}</span> <bdi className="lines__unit">{r.unit}</bdi></span></td>
-              {priceLabel && <td data-label={priceLabel} className="num-col"><span className="num">{decimalText(r.price ?? "0")}</span></td>}
+              {priceLabel && <td data-label={priceLabel} className="num-col"><span className="num">{decimalText(r.price ?? "0")}</span>{r.priceOf && <p className="fld__hint">{t("unit.costOf", { unit: r.priceOf })}</p>}</td>}
               {offs && <td data-label={t("vat.off")} className="num-col"><span className="num">{Number(r.off ?? "0") ? quantityText(r.off ?? "0") + "%" : "—"}</span></td>}
               {totals && <td data-label={t("sales.dlg.c.total")} className="num-col"><span className="num">{decimalText(r.total ?? "0")}</span></td>}
             </tr>

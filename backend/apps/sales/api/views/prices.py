@@ -1,3 +1,4 @@
+from django.db import transaction
 from django.db.models import Count, Q
 from django.db.models.deletion import ProtectedError
 from drf_spectacular.utils import OpenApiParameter, extend_schema, extend_schema_view
@@ -10,6 +11,7 @@ from rest_framework.views import APIView
 
 from apps.core.api import lists
 from apps.core.api.pagination import DefaultPagination, OptionalPagination
+from apps.core.services.locks import lock
 from apps.inventory.models import Product
 from apps.sales.models import CustomerPrice, PriceChange, PriceLevel, ProductPrice
 from apps.sales.services import prices
@@ -65,6 +67,12 @@ class PriceLevelViewSet(_PriceRecords):
 class _Prices(_PriceRecords):
     pagination_class = DefaultPagination
     model, owner = None, ""
+
+    @transaction.atomic
+    def perform_update(self, serializer):
+        # A change of many prices that runs now ends first, so its history stays true.
+        lock(serializer.instance)
+        serializer.save()
 
     def get_queryset(self):
         params, owner = self.request.query_params, self.owner

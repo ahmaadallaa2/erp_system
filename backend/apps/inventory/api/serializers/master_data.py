@@ -93,6 +93,9 @@ class ProductUnitSerializer(serializers.ModelSerializer):
             return attrs[name] if name in attrs else getattr(self.instance, name, None)
 
         product, unit, others = value("product"), value("unit"), ProductUnit.objects.all()
+        if self.instance and unit.pk != self.instance.unit_id:
+            # It would rename the unit on documents that are printed already.
+            raise serializers.ValidationError({"unit": "This does not change. Close the unit and add another one."})
         if self.instance:
             others = others.exclude(pk=self.instance.pk)
         if unit.pk == product.unit_id:

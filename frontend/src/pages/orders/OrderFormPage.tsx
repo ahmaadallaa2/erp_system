@@ -6,6 +6,7 @@ import { invoiceMoney } from "../../components/documents/money";
 import { PartyField } from "../../components/documents/pickers";
 import { RepField, repBody, useReps, type RepChoice } from "../../components/documents/RepField";
 import { useLeaveGuard } from "../../components/documents/useLeaveGuard";
+import { usePricesFixed } from "../../components/documents/prices";
 import { usePlaces } from "../../components/documents/usePlaces";
 import { NoAccessPage } from "../../components/NoAccessPage";
 import { Submit } from "../../components/ui/Dialog";
@@ -99,6 +100,7 @@ function OrderForm({ session, kind, order, places }: { session: Session; kind: I
   });
   const { values: v, set, errors: e } = form;
   const reps = useReps(session, !buying);
+  const fixed = usePricesFixed(session) && !buying;
   const [discounts, setDiscounts] = useState(() => initial.discount_amount !== "" || initial.lines.some((l) => l.discount));
   const guard = useLeaveGuard(form.dirty);
   const warehouses = places.warehouses.filter((w) => w.branch === v.branch);
@@ -151,7 +153,7 @@ function OrderForm({ session, kind, order, places }: { session: Session; kind: I
           <div className="doc-foot__notes"><TextAreaField label={t("ord.notes." + kind)} hint={t("ord.notes.hint")} rows={3} value={v.notes} error={e.notes} onChange={(notes) => set({ notes })} /></div>
           <div className="totals">
             {(discounts || taxed) && row(t("doc.goods"), money.goods)}
-            {discounts ? (
+            {fixed && !discounts ? null : discounts ? (
               <NumberField label={t("vat.discount")} suffix={cur} value={v.discount_amount} error={e.discount_amount} onChange={(discount_amount) => set({ discount_amount })} />
             ) : (
               <button type="button" className="link-btn totals__add" onClick={() => setDiscounts(true)}>{t("vat.discount.add")}</button>

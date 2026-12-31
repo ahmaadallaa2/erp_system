@@ -135,6 +135,8 @@ class PartnerSerializer(serializers.ModelSerializer):
             attrs["sales_rep"] = None
         if kind == Partner.PartnerType.SUPPLIER and attrs.get("price_level"):
             raise serializers.ValidationError({"price_level": "Only a customer has a price level."})
+        if kind == Partner.PartnerType.SUPPLIER and getattr(self.instance, "price_level_id", None):
+            attrs["price_level"] = None
         return attrs
 
     def validate_price_level(self, level):

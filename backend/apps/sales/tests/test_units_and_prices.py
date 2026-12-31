@@ -6,7 +6,7 @@ from django.test import override_settings
 
 from apps.accounting.models import JournalEntry
 from apps.core.models.company import Company
-from apps.core.tests.erp import ErpTestCase
+from apps.core.tests.erp import ErpAtOnceTestCase, ErpTestCase
 from apps.inventory.models import Category, Product, ProductUnit, StockMovement, StockTransaction, Unit
 from apps.orders.models import Order
 from apps.partners.models import Partner
@@ -469,8 +469,10 @@ class GuardTests(PriceCase):
         path = f"{ITEMS}{line['id']}/"
         self.send("patch", path, {"entered_quantity": "5", "entered_price": "60"}, 400, by=self.seller)
         self.assertEqual(self.send("patch", path, {"entered_quantity": "5"}, by=self.seller)["quantity"], "60.00")
-        ProductUnit.objects.filter(pk=self.carton.pk).update(factor=D("24"))
-        self.quote(400, order=order, unit=str(self.carton.pk), entered_quantity="1", entered_price="120")
+        # A quotation that is saved again keeps the factor it was written with, also when the unit is closed.
+        ProductUnit.objects.filter(pk=self.carton.pk).update(factor=D("24"), is_active=False)
+        saved = self.quote(200, order=order, unit=str(self.carton.pk), entered_quantity="3", entered_price="120", notes="x")
+        self.assertEqual((saved["lines"][0]["quantity"], saved["lines"][0]["unit_factor"]), ("36.00", "12.00"))
 
     def test_a_discount_of_a_manager_on_what_is_left(self):
         self.lock()
@@ -506,3 +508,75 @@ class GuardTests(PriceCase):
     def test_who_reads_the_price_of_a_customer(self):
         buyer = self.person("buyer", ROLE_PURCHASE_USER)
         self.send("get", f"/api/sales/prices/?products={self.product.pk}&customer={self.friend.pk}", None, 403, by=buyer)
+
+
+class ReviewTests(PriceCase):
+    """Faults that the code review found."""
+
+    def test_rounding_never_gives_a_price_of_zero(self):
+        Product.objects.filter(pk=self.product.pk).update(sale_price=D("2"))
+        body = {"method": "percent", "value": "5", "rounding": "5.00"}
+        self.assertIn("would be zero", str(self.send("post", f"{CHANGES}preview/", body, 400)["value"]))
+
+    def test_the_history_keeps_the_name_of_a_unit_that_was_deleted(self):
+        ProductUnit.objects.filter(pk=self.carton.pk).update(sale_price=D("115"))
+        body = {"method": "percent", "value": "10"}
+        shown = self.send("post", f"{CHANGES}preview/", body)
+        change = self.send("post", CHANGES, {**body, "token": shown["token"]}, 201)["id"]
+        self.send("delete", f"{UNITS}{self.carton.pk}/", None, 204)
+        names = [line["unit_name"] for line in self.send("get", f"{CHANGES}{change}/")["lines"]]
+        self.assertEqual(names, ["Piece", "Carton"])
+
+    def test_a_unit_with_a_price_on_a_level_is_closed_and_not_deleted(self):
+        ProductPrice.objects.create(level=self.wholesale, product=self.product, unit=self.carton, price=D("100"))
+        self.send("delete", f"{UNITS}{self.carton.pk}/", None, 400)
+        self.assertTrue(ProductPrice.objects.filter(unit=self.carton).exists())
+
+    def test_a_unit_does_not_become_another_one(self):
+        self.assertIn("unit", self.send("patch", f"{UNITS}{self.carton.pk}/", {"unit": str(self.half.pk)}, 400))
+        self.send("patch", f"{UNITS}{self.carton.pk}/", {"unit": str(self.box.pk), "barcode": "NEW"})
+
+    def test_a_price_that_does_not_fit_the_unit_of_the_product(self):
+        small = ProductUnit.objects.create(product=self.product, unit=self.half, factor=D("0.01"))
+        order = {
+            "kind": "purchases", "partner": str(self.supplier.pk), "branch": str(self.branch.pk), "date": "2026-11-20",
+            "warehouse": str(self.warehouse.pk),
+            "lines": [{"product": str(self.product.pk), "unit": str(small.pk), "entered_quantity": "100", "entered_price": "99999999"}],
+        }  # fmt: skip
+        self.send("post", "/api/orders/", order, 400)
+        invoice = self.draft()
+        self.assertIn("entered_price", self.cartons(invoice, "10", "0.04", 400))
+        self.cartons(invoice, "10", "0")
+
+    def test_a_supplier_has_no_price_level(self):
+        Partner.objects.filter(pk=self.customer.pk).update(price_level=self.wholesale)
+        self.assertIsNone(self.send("patch", f"/api/partners/partners/{self.customer.pk}/", {"partner_type": "supplier"})["price_level"])
+
+    def test_more_of_a_line_with_a_percentage_a_manager_gave(self):
+        self.least("9.90")
+        invoice = self.draft(by=self.head)
+        line = self.line(invoice, by=self.head, quantity="1", unit_price="10", discount_percent="3.33")
+        self.send("patch", f"{ITEMS}{line['id']}/", {"quantity": "2"}, by=self.seller)
+        self.send("patch", f"{ITEMS}{line['id']}/", {"discount_percent": "4"}, 400, by=self.seller)
+
+    def test_products_by_their_ids(self):
+        other = self.new_product("Other", stock="1", cost="1")
+        found = self.send("get", f"/api/inventory/products/?ids={self.product.pk}")
+        self.assertEqual([row["id"] for row in found], [str(self.product.pk)])
+        self.assertEqual(len(self.send("get", f"/api/inventory/products/?ids={self.product.pk},{other.pk}")), 2)
+        self.send("get", "/api/inventory/products/?ids=x", None, 400)
+
+
+class PricesAtOnceTests(ErpAtOnceTestCase):
+    def test_a_unit_that_is_saved_during_a_change_of_many_prices(self):
+        box = Unit.objects.create(name="Carton", short_name="ctn")
+        carton = ProductUnit.objects.create(product=self.product, unit=box, factor=D("12"), sale_price=D("100"))
+        body = {"method": "percent", "value": "10"}
+        self.client.force_authenticate(self.admin)
+        shown = self.client.post(f"{CHANGES}preview/", body, format="json").data
+        replies = self.at_once(
+            ("post", CHANGES, {**body, "token": shown["token"]}), ("patch", f"{UNITS}{carton.pk}/", {"barcode": "NEW"}), hold=[carton]
+        )
+        self.assertEqual([reply.status_code for reply in replies], [201, 200])
+        carton.refresh_from_db()
+        self.assertEqual((carton.sale_price, carton.barcode), (D("110"), "NEW"))

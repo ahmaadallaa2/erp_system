@@ -148,12 +148,9 @@ class ChangeRowSerializer(serializers.Serializer):
     product = serializers.UUIDField(source="product.pk")
     product_name = serializers.CharField(source="product.name")
     product_sku = serializers.CharField(source="product.sku")
-    unit_name = serializers.SerializerMethodField()
+    unit_name = serializers.CharField()
     old_price = serializers.DecimalField(**PRICE, allow_null=True)
     new_price = serializers.DecimalField(**PRICE)
-
-    def get_unit_name(self, row) -> str:
-        return (row.unit.unit if row.unit else row.product.unit).name
 
 
 class PlannedRowSerializer(ChangeRowSerializer):

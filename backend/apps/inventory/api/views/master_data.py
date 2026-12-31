@@ -1,6 +1,6 @@
 from django.db import transaction
 from django.db.models import CharField, OuterRef, StringAgg, Subquery, Value
-from django.db.models.deletion import ProtectedError
+from django.db.models.deletion import ProtectedError, RestrictedError
 from rest_framework import viewsets
 from rest_framework.decorators import action
 from rest_framework.parsers import MultiPartParser
@@ -166,11 +166,17 @@ class ProductUnitViewSet(viewsets.ModelViewSet):
             rows = rows.filter(product=lists.uuid_parameter("product", product))
         return rows.select_related("product__unit", "unit").order_by("product__name", "factor", "id")
 
+    @transaction.atomic
+    def perform_update(self, serializer):
+        # Read again: a change of many prices may have been applied meanwhile.
+        lock(serializer.instance)
+        serializer.save()
+
     def perform_destroy(self, instance):
         try:
             instance.delete()
-        except ProtectedError as error:
-            raise ValidationError("This unit is on documents. Close the unit instead.") from error
+        except (ProtectedError, RestrictedError) as error:
+            raise ValidationError("This unit is on documents or price lists. Close the unit instead.") from error
 
 
 @extend_schema_view(
@@ -255,6 +261,10 @@ class ProductViewSet(viewsets.ModelViewSet):
         category_id = self.request.query_params.get("category")
         if category_id:
             qs = qs.filter(category_id=category_id)
+
+        ids = self.request.query_params.get("ids")
+        if ids:
+            qs = qs.filter(pk__in=[lists.uuid_parameter("ids", pk) for pk in ids.split(",")[:100]])
 
         qs = lists.active(qs, self.request.query_params.get("is_active"))
         qs = lists.search(qs.alias(unit_barcodes=UNIT_BARCODES), self.request.query_params.get("search"), "name", "sku", "barcode", "unit_barcodes")

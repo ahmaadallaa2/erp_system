@@ -45,6 +45,8 @@ def write(user, *, lines, existing=None, **fields) -> Order:
     for item in items:
         item.take_unit()
         item.price()
+        # `bulk_create` does not check: a large price for a small unit is refused here.
+        item.clean_fields(exclude=("order", "product", "unit"))
     check_discount(order, items)
     OrderLine.objects.bulk_create(items)
     order.recalculate()

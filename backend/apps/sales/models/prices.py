@@ -30,7 +30,7 @@ class _PriceOfUnit(BaseModel):
     """A price of a product in one of its units. `unit` is empty for the unit of the product."""
 
     product = models.ForeignKey("inventory.Product", on_delete=models.CASCADE, related_name="+")
-    unit = models.ForeignKey("inventory.ProductUnit", on_delete=models.CASCADE, null=True, blank=True, related_name="+")
+    unit = models.ForeignKey("inventory.ProductUnit", on_delete=models.RESTRICT, null=True, blank=True, related_name="+")
     price = models.DecimalField(_("السعر"), **PRICE)
 
     class Meta:
@@ -110,6 +110,8 @@ class PriceChangeLine(models.Model):
     change = models.ForeignKey(PriceChange, on_delete=models.CASCADE, related_name="lines")
     product = models.ForeignKey("inventory.Product", on_delete=models.CASCADE, related_name="+")
     unit = models.ForeignKey("inventory.ProductUnit", on_delete=models.SET_NULL, null=True, related_name="+")
+    # Of the day of the change: the unit may be deleted later.
+    unit_name = models.CharField(max_length=50)
     # Empty: there was no price on this level.
     old_price = models.DecimalField(max_digits=12, decimal_places=2, null=True)
     new_price = models.DecimalField(max_digits=12, decimal_places=2)

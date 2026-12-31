@@ -78,8 +78,9 @@ def _written(line):
     return line.product_id, line.unit_id, line.unit_factor, price, line.discount_percent
 
 
-def _per_unit(line):
-    return line.line_total / line.quantity
+def _off(line):
+    """The part of the discount of the document that is on the line, and what it is taken from."""
+    return line.discount_share, line.value_after_own_discount
 
 
 class PriceGuard:
@@ -103,7 +104,7 @@ class PriceGuard:
         self.before, self.discount, self.goods = {}, ZERO, ZERO
         if customer is not None and (self.locked or self.limited):
             lines = self._lines()
-            self.before = {getattr(line, key): (_written(line), _per_unit(line)) for line in lines}
+            self.before = {getattr(line, key): (_written(line), _off(line)) for line in lines}
             self.discount, self.goods = document.discount_amount, self._value(lines)
 
     def _lines(self):
@@ -150,8 +151,11 @@ class PriceGuard:
             minimum = line.product.minimum_price
             if minimum is None or line.line_total >= cents(minimum * line.quantity):
                 continue
-            if self._is_kept(line) and _per_unit(line) >= self.before[getattr(line, self.key)][1]:
-                continue
+            if self._is_kept(line):
+                (share, goods), (was, of) = _off(line), self.before[getattr(line, self.key)][1]
+                # A share is rounded, so it may be a cent more.
+                if (share - Decimal("0.01")) * of <= was * goods:
+                    continue
             # A price agreed with the customer was written by somebody who may go under the lowest one.
             if self._is_agreed(line) and not line.discount_share and self.book.for_line(line).source != "product":
                 continue
@@ -180,6 +184,10 @@ class Row:
     record: object
     """What holds the price: a product, a unit of it, or a price of a level. None when it has to be made."""
 
+    @property
+    def unit_name(self):
+        return (self.unit or self.product).unit.name
+
 
 def _products(company, category, supplier):
     products = Product.objects.filter(company=company, is_deleted=False, is_active=True)
@@ -197,9 +205,11 @@ def _products(company, category, supplier):
     return products
 
 
-def _new_price(old, method, value, rounding):
+def _new_price(old, method, value, rounding, name):
     price = old * (1 + value / 100) if method == PriceChange.Method.PERCENT else old + value
     price = cents((price / rounding).quantize(Decimal("1"), rounding=ROUND_HALF_UP) * rounding)
+    if price == 0:
+        raise ValidationError({"value": f"The price of '{name}' would be zero. Choose a smaller rounding or change it apart."})
     if price < 0 or price > LARGEST:
         raise ValidationError({"value": "This change gives a price that is negative or too large."})
     return price
@@ -240,7 +250,7 @@ def plan(company, *, level, category, supplier, from_sale_price, method, value, 
             # No price, or a price of zero, is not one to raise by a percentage.
             if not basis:
                 continue
-            new = _new_price(basis, method, value, rounding)
+            new = _new_price(basis, method, value, rounding, product.name)
             if new != old:
                 found.append(Row(product, unit, old, new, record))
     if len(products) > MOST_ROWS or len(found) > MOST_ROWS:
@@ -291,6 +301,6 @@ def apply(user, shown, **chosen) -> PriceChange:
     for (model, field), records in changed.items():
         model.objects.bulk_update(records, [field], batch_size=500)
     PriceChangeLine.objects.bulk_create(
-        PriceChangeLine(change=change, product=row.product, unit=row.unit, old_price=row.old, new_price=row.new) for row in rows
+        PriceChangeLine(change=change, product=row.product, unit=row.unit, unit_name=row.unit_name, old_price=row.old, new_price=row.new) for row in rows
     )
     return change

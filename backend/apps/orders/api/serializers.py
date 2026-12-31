@@ -69,7 +69,11 @@ class WriteOrderSerializer(SalesRepMixin, DocumentBranchMixin, serializers.Seria
         products = Product.objects.filter(company=company).in_bulk([line["product"] for line in attrs["lines"]])
         if len(products) != len(attrs["lines"]):
             raise serializers.ValidationError({"lines": "Each product appears once, and belongs to the company."})
-        attrs["lines"] = [read_line({**line, "product": products[line["product"]]}, price="unit_price") for line in attrs["lines"]]
+        written = {line.product_id: line for line in self.instance.lines.all()} if self.instance else {}
+        attrs["lines"] = [
+            read_line({**line, "product": products[line["product"]]}, price="unit_price", written=written.get(line["product"]))
+            for line in attrs["lines"]
+        ]
         return attrs
 
 

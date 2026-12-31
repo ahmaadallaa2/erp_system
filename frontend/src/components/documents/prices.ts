@@ -50,52 +50,76 @@ export function useProducts(session: Session, lines: Line[], wanted: boolean): {
   }, []);
   const ids = reads ? lines.flatMap((l) => (l.product ? [l.product.id] : [])).join() : "";
   useEffect(() => {
-    for (const id of ids.split(",")) {
-      if (!id || asked.current.has(id)) continue;
-      asked.current.add(id);
-      api.get<Product>(`/inventory/products/${id}/`).then(keep, () => asked.current.delete(id));
+    for (const part of inParts(ids.split(",").filter((id) => id && !asked.current.has(id)))) {
+      part.forEach((id) => asked.current.add(id));
+      api.get<Product[]>("/inventory/products/" + queryString({ ids: part.join() })).then(
+        (found) => found.forEach(keep),
+        () => part.forEach((id) => asked.current.delete(id))
+      );
     }
   }, [ids, keep]);
   return { products, keep };
 }
 
+/** Ids in one address: a longer one is refused by the server that is in front of the application. */
+const AT_ONCE = 40;
+const inParts = (ids: string[]): string[][] => Array.from({ length: Math.ceil(ids.length / AT_ONCE) }, (_, i) => ids.slice(i * AT_ONCE, (i + 1) * AT_ONCE));
+
+export interface Suggestions {
+  of: (line: Line) => Suggested | undefined;
+  /** The price of the row was not typed: it came from the product or from a suggestion. */
+  isGiven: (line: Line) => boolean;
+  /** The row takes this price by itself. The suggestion for it, once it is known, takes its place. */
+  give: (key: string, price: string) => void;
+}
+
+/** What a row does with a suggestion: takes it, already has it, or keeps what somebody typed. */
+export function follow(price: string, given: string | undefined, suggested: string): "take" | "has" | "keep" {
+  if (!suggested) return "keep";
+  if (price === suggested) return "has";
+  return price === given ? "take" : "keep";
+}
+
 /**
  * The price each line of a sale starts with, for its customer. A price somebody typed stays; one that was suggested
- * follows the customer and the unit. `sale` is undefined for a document that is not a sale.
+ * follows the customer, the product and the unit. `sale` is undefined for a document that is not a sale.
  */
-export function useSuggestions(lines: Line[], sale: { customer: string | null } | undefined, setPrice: (key: string, price: string) => void): (line: Line) => Suggested | undefined {
+export function useSuggestions(lines: Line[], sale: { customer: string | null } | undefined, fixed: boolean, setPrice: (key: string, price: string) => void): Suggestions {
   const [found, setFound] = useState<ReadonlyMap<string, Suggested[]>>(new Map());
   const asked = useRef(new Set<string>());
-  // The price each row was given by the last suggestion, to know whether somebody has typed another one since.
+  // The price each row was given, to know whether somebody has typed another one since.
   const given = useRef(new Map<string, string>());
   const customer = sale?.customer ?? "";
   const missing = sale ? [...new Set(lines.flatMap((l) => (l.product ? [l.product.id] : [])))].filter((id) => !asked.current.has(customer + id)).join() : "";
   useEffect(() => {
     if (!missing) return;
-    const ids = missing.split(",");
-    ids.forEach((id) => asked.current.add(customer + id));
-    api.get<{ product: string; units: Suggested[] }[]>("/sales/prices/" + queryString({ customer: customer || undefined, products: missing })).then(
-      (rows) => setFound((now) => new Map([...now, ...rows.map((r) => [customer + r.product, r.units] as const)])),
-      () => ids.forEach((id) => asked.current.delete(customer + id))
-    );
+    for (const ids of inParts(missing.split(","))) {
+      ids.forEach((id) => asked.current.add(customer + id));
+      api.get<{ product: string; units: Suggested[] }[]>("/sales/prices/" + queryString({ customer: customer || undefined, products: ids.join() })).then(
+        (rows) => setFound((now) => new Map([...now, ...rows.map((r) => [customer + r.product, r.units] as const)])),
+        // Asked again when the lines or the customer change.
+        () => ids.forEach((id) => asked.current.delete(customer + id))
+      );
+    }
   }, [missing, customer]);
 
   const of = (line: Line) => (sale && line.product ? found.get(customer + line.product.id)?.find((s) => s.unit === (line.unit?.id ?? null)) : undefined);
+  const before = useRef(customer);
   useEffect(() => {
-    if (!sale) return;
+    // With fixed prices nothing that was agreed with one customer stays for another.
+    if (before.current !== customer && fixed) for (const line of lines) given.current.set(line.key, line.price);
+    before.current = customer;
     for (const line of lines) {
-      const suggested = of(line);
-      if (!suggested) continue;
-      const where = `${customer} ${line.product?.id} ${line.unit?.id ?? ""}`;
-      const last = given.current.get(line.key);
-      const price = priceText(suggested.price);
-      if (last === where + "=" + price) continue;
-      const before = last?.slice(last.indexOf("=") + 1);
-      given.current.set(line.key, where + "=" + price);
-      // A saved line that was not suggested here keeps its price. A new one was filled in from its product.
-      const mine = before === undefined ? line.key.startsWith("new-") : line.price === before;
-      if (mine && line.price !== price && price) setPrice(line.key, price);
+      const suggested = priceText(of(line)?.price ?? "0");
+      const next = follow(line.price, given.current.get(line.key), suggested);
+      if (next === "keep") continue;
+      given.current.set(line.key, suggested);
+      if (next === "take") setPrice(line.key, suggested);
     }
   });
-  return of;
+  return {
+    of,
+    isGiven: (line) => given.current.get(line.key) === line.price,
+    give: (key, price) => void given.current.set(key, price),
+  };
 }

@@ -89,7 +89,7 @@ function StockView({ session, doc, warehouses, reload }: Data & { session: Sessi
       </div>
       <div className="panel">
         <h2 className="panel__title">{t("doc.lines")}</h2>
-        <LinesTable rows={inTypedOrder(doc.items).map((i) => ({ id: i.id, name: i.product_name, code: i.product_sku, ...asWritten(i), price: i.unit_cost }))} priceLabel={receipt ? t("stx.cost") : undefined} />
+        <LinesTable rows={inTypedOrder(doc.items).map((i) => ({ id: i.id, name: i.product_name, code: i.product_sku, ...asWritten(i), price: i.unit_cost, priceOf: i.unit ? i.unit_name : undefined }))} priceLabel={receipt ? t("stx.cost") : undefined} />
         {doc.notes && <><h3 className="fld__label detail__notes">{t("ui.notes")}</h3><p className="doc-notes" dir="auto">{doc.notes}</p></>}
       </div>
       <DocumentFoot on="stock_transaction" id={doc.id} canAdd={can(session.user, "inventory.stock_transaction.create")} />
