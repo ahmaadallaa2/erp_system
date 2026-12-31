@@ -153,7 +153,7 @@ function ReturnForm({ session, start, places }: { session: Session; start: Start
                   <td data-label={t("ret.quantity")}>
                     <NumberInput className="line-qty" aria-label={t("ret.quantity.of", { name: l.product_name })} aria-invalid={e["q." + l.item] ? true : undefined} disabled={toCents(l.left) === 0n} value={v.quantities[l.item]} onChange={(q) => put(l.item, q)} />
                     {e["q." + l.item] && <p className="fld__error">{e["q." + l.item]}</p>}
-                    {v.moves && isTracked(l) && isDecimal(v.quantities[l.item] || "0") && toCents(v.quantities[l.item] || "0") > 0n && <LotsField product={{ ...l, id: l.item, name: l.product_name }} move={kind === "sales" ? "IN" : "OUT"} warehouse={v.warehouse} needed={toCents(v.quantities[l.item])} lots={v.lots[l.item] ?? []} from={l.lots.length ? l.lots : undefined} onChange={(lots) => set({ lots: { ...v.lots, [l.item]: lots } })} />}
+                    {v.moves && isTracked(l) && isDecimal(v.quantities[l.item] || "0") && toCents(v.quantities[l.item] || "0") > 0n && <LotsField product={{ ...l, id: l.product, name: l.product_name }} move={kind === "sales" ? "IN" : "OUT"} warehouse={v.warehouse} needed={toCents(v.quantities[l.item])} lots={v.lots[l.item] ?? []} from={l.lots.length ? l.lots : undefined} onChange={(lots) => set({ lots: { ...v.lots, [l.item]: lots } })} />}
                   </td>
                 </tr>
               ))}

@@ -11,13 +11,18 @@ from decimal import Decimal
 from types import SimpleNamespace
 
 from django.db import transaction
-from django.db.models import Case, F, Q, Sum, When
+from django.db.models import Case, Count, F, Q, Sum, When
+from django.db.models.functions import Upper
 
-from apps.inventory.models import LotBalance, MovementLot, Product, StockBalance, StockLot
+from apps.core.models.audit import AuditLog
+from apps.core.models.base import log_change
+from apps.inventory.models import LotBalance, MovementLot, Product, StockBalance, StockLot, StockMovement
 from apps.notifications.models import Notification
 from apps.notifications.services import people_who_may, tell
 
 ZERO, ONE = Decimal("0.00"), Decimal("1.00")
+MOST_IN_DOCUMENT = 5000
+STEPS_SHOWN = 200
 Tracking, On = Product.Tracking, Product.TrackedOn
 NAMES_NEEDED = {"IN": (On.BOTH, On.IN), "OUT": (On.BOTH, On.OUT), "TRANSFER": (On.BOTH, On.IN)}
 
@@ -35,6 +40,11 @@ def _entries(lots):
     for entry in lots:
         made, expires = (entry.get(name) and date.fromisoformat(entry[name]) for name in ("made_on", "expires_on"))
         yield entry["number"], Decimal(entry.get("quantity") or ONE), made, expires
+
+
+def key(number: str) -> str:
+    """`sn-1` and `SN-1` are one number."""
+    return number.upper()
 
 
 def entry(lot, quantity) -> dict:
@@ -57,123 +67,164 @@ def move(document, items, *, as_it_was=False, fresh_on=None):
     Moves the lots that the lines name. `as_it_was`: a cancelled document takes back what it moved, also when it named
     nothing. `fresh_on`: a sale on this day gives no batch that has expired.
     """
+    # Read again now that the balances are locked: the tracking may have changed since (see `change_tracking`).
+    ways = {pk: way for pk, *way in Product.all_objects.filter(pk__in={i.product_id for i in items}).values_list("pk", "tracking", "tracked_on")}
+    for item in items:
+        item.product.tracking, item.product.tracked_on = ways[item.product_id]
+    items = [item for item in items if is_tracked(item.product)]
+    if sum(len(item.lots) for item in items) > MOST_IN_DOCUMENT:
+        raise ValueError(f"One document names at most {MOST_IN_DOCUMENT} numbers.")
     seen = defaultdict(set)
     rows = []
     for item in items:
-        if not is_tracked(item.product):
-            continue
-        for lot, quantity in _move_line(document, item, seen[item.product_id], as_it_was, fresh_on):
-            rows.append(MovementLot(movement=item, lot=lot, quantity=quantity))
-    MovementLot.objects.bulk_create(rows)
+        found = _move_line(document, item, seen[item.product_id], as_it_was, fresh_on)
+        rows += [MovementLot(movement=item, lot=lot, quantity=quantity) for lot, quantity in found]
+        if found and not item.lots:
+            # Whoever hands over the goods sees which batch was taken for them.
+            item.lots = [entry(lot, quantity) for lot, quantity in found]
+            StockMovement.objects.filter(pk=item.pk).update(lots=item.lots)
+    MovementLot.objects.bulk_create(rows, batch_size=1000)
 
 
 def _move_line(document, item, seen, as_it_was, fresh_on):
     product, kind, name = item.product, document.transaction_type, item.product.name
+    serial, source = product.tracking == Tracking.SERIAL, document.source_warehouse
     named = list(_entries(item.lots))
-    if not named and not as_it_was and kind != "IN" and not must_name(product, kind) and product.tracking == Tracking.BATCH:
+    if not named and not as_it_was and kind != "IN" and not must_name(product, kind) and not serial:
         # Nobody has to say which batch: the one that expires first goes.
-        named = [
-            (lot.number, quantity, None, None)
-            for lot, quantity in first_to_expire(product, document.source_warehouse, item.quantity, fresh_on)
-        ]
+        named = [(lot.number, quantity, None, None) for lot, quantity in first_to_expire(product, source, item.quantity, fresh_on)]
     total = sum((quantity for _, quantity, _, _ in named), ZERO)
     if total > item.quantity or (total < item.quantity and must_name(product, kind) and not as_it_was):
-        what = "serial numbers" if product.tracking == Tracking.SERIAL else "batches"
-        raise ValueError(f"The {what} of '{name}' are for {total}, and the quantity is {item.quantity}.")
-    found = []
-    for number, quantity, made, expires in named:
-        if number in seen:
+        raise ValueError(f"The {'serial numbers' if serial else 'batches'} of '{name}' are for {total}, and the quantity is {item.quantity}.")
+    # A batch may be on two lines, one of them free of charge. A piece is there once.
+    before = seen if serial else set()
+    for number, *_ in named:
+        if key(number) in before:
             raise ValueError(f"'{number}' of '{name}' is on the document twice.")
-        seen.add(number)
-        if product.tracking == Tracking.SERIAL and quantity != ONE:
-            raise ValueError(f"The serial number '{number}' of '{name}' is for one piece.")
-        lot = _lot(product, kind, number, made, expires)
+        before.add(key(number))
+    lots = _lots(product, kind, named)
+    for lot in lots.values():
         if fresh_on and lot.expires_on and lot.expires_on < fresh_on:
-            raise ValueError(f"The batch '{number}' of '{name}' expired on {lot.expires_on}.")
-        if product.tracked_on == On.OUT:
-            _issue_only(lot, kind, quantity, name)
-        else:
-            if kind != "IN":
-                _take(lot, document.source_warehouse, quantity, name)
-            if kind != "OUT":
-                _put(lot, document.destination_warehouse if kind == "TRANSFER" else document.source_warehouse, quantity, name)
-        found.append((lot, quantity))
-    if product.tracked_on == On.BOTH and kind != "IN" and total < item.quantity:
-        _check_unnamed(product, document.source_warehouse)
+            raise ValueError(f"The batch '{lot.number}' of '{name}' expired on {lot.expires_on}.")
+    found = [(lots[key(number)], quantity) for number, quantity, _, _ in named]
+    if product.tracked_on == On.OUT:
+        if serial and kind != "TRANSFER":
+            _check_issues(found, kind, name)
+        return found
+    if kind != "IN":
+        _take(found, source, name)
+    if kind != "OUT":
+        _put(found, document.destination_warehouse if kind == "TRANSFER" else source, name)
+    if kind != "IN" and total < item.quantity:
+        _check_unnamed(product, source, fresh_on)
     return found
 
 
-def _lot(product, kind, number, made, expires) -> StockLot:
-    lot = StockLot.objects.filter(product=product, number=number).first()
-    if lot is None:
+def _lots(product, kind, named) -> dict:
+    """{key of the number: lot} for what a line names. A receipt makes those that are new, and may add a date that was missing."""
+    serial = product.tracking == Tracking.SERIAL
+    for number, quantity, _, _ in named:
+        if serial and quantity != ONE:
+            raise ValueError(f"The serial number '{number}' of '{product.name}' is for one piece.")
+    rows = StockLot.objects.annotate(same=Upper("number")).filter(product=product, same__in=[key(number) for number, *_ in named])
+    known = {key(lot.number): lot for lot in rows}
+    new = [each for each in named if key(each[0]) not in known]
+    if new:
         if kind != "IN" and product.tracked_on != On.OUT:
-            raise ValueError(f"'{number}' of '{product.name}' is not known.")
-        lot, _ = StockLot.objects.get_or_create(
-            product=product, number=number,
-            defaults={"company_id": product.company_id, "is_serial": product.tracking == Tracking.SERIAL, "made_on": made, "expires_on": expires},
+            raise ValueError(f"'{new[0][0]}' of '{product.name}' is not known.")
+        # Another document may write the same number now: the database keeps the first, and both read it.
+        StockLot.objects.bulk_create(
+            [
+                StockLot(company_id=product.company_id, product=product, number=number, is_serial=serial, made_on=made, expires_on=expires)
+                for number, _, made, expires in new
+            ],
+            batch_size=1000, ignore_conflicts=True,
         )  # fmt: skip
-        return lot
-    if kind == "IN":
-        for field, value in (("made_on", made), ("expires_on", expires)):
-            known = getattr(lot, field)
-            if value and known and value != known:
-                raise ValueError(f"'{number}' of '{product.name}' is known with another date: {known}.")
-            if value and not known:
-                setattr(lot, field, value)
-                lot.save(update_fields=[field, "updated_at"])
-    return lot
+        known = {key(lot.number): lot for lot in rows.all()}
+    for number, _, made, expires in named:
+        lot = known[key(number)]
+        if lot.is_serial != serial:
+            raise ValueError(f"'{number}' of '{product.name}' is known as {'a serial number' if lot.is_serial else 'a batch'}.")
+        if kind == "IN":
+            _dates(lot, product, made, expires)
+    return known
 
 
-def _balance(lot, warehouse) -> LotBalance:
-    return LotBalance.objects.select_for_update(no_key=True).get_or_create(
-        lot=lot, warehouse=warehouse, defaults={"is_serial": lot.is_serial}
-    )[0]
+def _dates(lot, product, made, expires):
+    changed = []
+    for field, value in (("made_on", made), ("expires_on", expires)):
+        known = getattr(lot, field)
+        if value and known and value != known:
+            raise ValueError(f"'{lot.number}' of '{product.name}' is known with another date.")
+        if value and not known:
+            setattr(lot, field, value)
+            changed.append(field)
+    if lot.made_on and lot.expires_on and lot.expires_on < lot.made_on:
+        raise ValueError(f"The expiry date of '{lot.number}' of '{product.name}' is before its production date.")
+    if changed:
+        lot.save(update_fields=[*changed, "updated_at"])
 
 
-def _take(lot, warehouse, quantity, name):
-    balance = _balance(lot, warehouse)
-    if balance.quantity < quantity:
-        if lot.is_serial:
-            raise ValueError(f"The serial number '{lot.number}' of '{name}' is not in '{warehouse.name}'.")
-        raise ValueError(f"Only {balance.quantity} of the batch '{lot.number}' of '{name}' is in '{warehouse.name}'.")
-    balance.quantity -= quantity
-    balance.save(update_fields=["quantity"])
+def _balances(found, warehouse) -> dict:
+    rows = LotBalance.objects.select_for_update(no_key=True).filter(warehouse=warehouse, lot__in=[lot for lot, _ in found])
+    return {row.lot_id: row for row in rows.order_by("lot_id")}
 
 
-def _put(lot, warehouse, quantity, name):
-    if lot.is_serial:
-        there = lot.balances.filter(quantity__gt=0).select_related("warehouse").first()
-        if there:
-            raise ValueError(f"The serial number '{lot.number}' of '{name}' is already in '{there.warehouse.name}'.")
-    balance = _balance(lot, warehouse)
-    balance.quantity += quantity
-    balance.save(update_fields=["quantity"])
+def _add(found, balances, sign):
+    """Every serial number moves one piece, so one statement does for all of them."""
+    same = defaultdict(list)
+    for lot, quantity in found:
+        same[quantity].append(balances[lot.pk].pk)
+    for quantity, rows in same.items():
+        LotBalance.objects.filter(pk__in=rows).update(quantity=F("quantity") + sign * quantity)
 
 
-def _issue_only(lot, kind, quantity, name):
+def _take(found, warehouse, name):
+    balances = _balances(found, warehouse)
+    for lot, quantity in found:
+        held = balances[lot.pk].quantity if lot.pk in balances else ZERO
+        if held < quantity:
+            if lot.is_serial:
+                raise ValueError(f"The serial number '{lot.number}' of '{name}' is not in '{warehouse.name}'.")
+            raise ValueError(f"Only {held} of the batch '{lot.number}' of '{name}' is in '{warehouse.name}'.")
+    _add(found, balances, -1)
+
+
+def _put(found, warehouse, name):
+    serials = [lot for lot, _ in found if lot.is_serial]
+    there = serials and LotBalance.objects.filter(lot__in=serials, quantity__gt=0).select_related("lot").first()
+    if there:
+        # Where it is may be a branch that this user does not see.
+        raise ValueError(f"The serial number '{there.lot.number}' of '{name}' is in stock already.")
+    LotBalance.objects.bulk_create(
+        [LotBalance(lot=lot, warehouse=warehouse, is_serial=lot.is_serial) for lot, _ in found], batch_size=1000, ignore_conflicts=True
+    )
+    _add(found, _balances(found, warehouse), 1)
+
+
+def _check_issues(found, kind, name):
     """The company writes the numbers only when the goods leave, so no warehouse holds them. One still leaves once."""
-    if not lot.is_serial or kind == "TRANSFER":
-        return
-    StockLot.objects.select_for_update(no_key=True).get(pk=lot.pk)
-    net = _net(lot)
-    if kind == "OUT" and net < 0:
-        raise ValueError(f"The serial number '{lot.number}' of '{name}' has left already.")
-    if kind == "IN" and net >= 0:
-        raise ValueError(f"The serial number '{lot.number}' of '{name}' has not left, so it cannot come back.")
-
-
-def _net(lot) -> Decimal:
+    lots = [lot for lot, _ in found]
+    list(StockLot.objects.select_for_update(no_key=True).filter(pk__in=[lot.pk for lot in lots]).order_by("pk"))
     signed = Case(
         When(movement__transaction__transaction_type="IN", then=F("quantity")),
         When(movement__transaction__transaction_type="OUT", then=-F("quantity")),
         default=ZERO,
     )
-    return lot.movements.aggregate(net=Sum(signed))["net"] or ZERO
+    net = dict(MovementLot.objects.filter(lot__in=lots).order_by().values_list("lot").annotate(net=Sum(signed)))
+    for lot in lots:
+        if kind == "OUT" and net.get(lot.pk, ZERO) < 0:
+            raise ValueError(f"The serial number '{lot.number}' of '{name}' has left already.")
+        if kind == "IN" and net.get(lot.pk, ZERO) >= 0:
+            raise ValueError(f"The serial number '{lot.number}' of '{name}' has not left, so it cannot come back.")
 
 
-def _check_unnamed(product, warehouse):
+def _check_unnamed(product, warehouse, fresh_on):
     """Goods left without a number: there must be enough of them that have none."""
     if unnamed(product, warehouse) < 0:
+        expired = fresh_on and LotBalance.objects.filter(lot__product=product, warehouse=warehouse, quantity__gt=0, lot__expires_on__lt=fresh_on)
+        if expired and expired.exists():
+            raise ValueError(f"What is left of '{product.name}' in '{warehouse.name}' has expired.")
         raise ValueError(f"Name the numbers of '{product.name}': what is left in '{warehouse.name}' has numbers.")
 
 
@@ -194,11 +245,15 @@ def name_stock(product, warehouse, lots):
     named = list(_entries(lots))
     total, free = sum((quantity for _, quantity, _, _ in named), ZERO), unnamed(product, warehouse)
     if total > free:
-        raise ValueError(f"Only {free} of '{product.name}' in '{warehouse.name}' has no number.")
-    for number, quantity, made, expires in named:
-        if product.tracking == Tracking.SERIAL and quantity != ONE:
-            raise ValueError(f"The serial number '{number}' of '{product.name}' is for one piece.")
-        _put(_lot(product, "IN", number, made, expires), warehouse, quantity, product.name)
+        raise ValueError(f"Only {max(free, ZERO)} of '{product.name}' in '{warehouse.name}' has no number.")
+    known = _lots(product, "IN", named)
+    moved_before = MovementLot.objects.filter(lot__in=[lot for lot in known.values() if lot.is_serial]).select_related("lot").first()
+    if moved_before:
+        # It left, or it is somewhere: only a document brings it back.
+        raise ValueError(f"The serial number '{moved_before.lot.number}' of '{product.name}' has moved with a document already.")
+    _put([(known[key(number)], quantity) for number, quantity, _, _ in named], warehouse, product.name)
+    told = ", ".join(f"{number} ({quantity})" if quantity != ONE else number for number, quantity, _, _ in named)
+    log_change(product, AuditLog.ACTION_UPDATE, {"numbered_stock": {"old": None, "new": f"{warehouse.name}: {told}"[:2000]}})
 
 
 # --- Reading -----------------------------------------------------------------
@@ -223,47 +278,66 @@ def first_to_expire(product, warehouse, quantity, fresh_on=None) -> list[tuple[S
     return chosen
 
 
-def of_document(document) -> dict:
-    """{product id: {number: quantity}} that a posted stock document moved."""
+def of_documents(documents) -> dict:
+    """{product id: {number: quantity}} that posted stock documents moved, all together."""
     found = defaultdict(dict)
-    for row in MovementLot.objects.filter(movement__transaction=document).select_related("lot"):
+    for row in MovementLot.objects.filter(movement__transaction__in=documents).select_related("lot"):
         numbers = found[row.lot.product_id]
         numbers[row.lot.number] = numbers.get(row.lot.number, ZERO) + row.quantity
     return found
 
 
 def history(lot, branch=None):
-    """Every posted document that moved it, the newest first."""
+    """The last posted documents that moved it, the newest first."""
     rows = MovementLot.objects.filter(lot=lot, movement__transaction__status="posted").select_related(
         "movement__transaction__source_warehouse", "movement__transaction__destination_warehouse",
         "movement__transaction__invoice_return__sales_invoice__customer", "movement__transaction__invoice_return__purchase_invoice__supplier",
+        "movement__transaction__sales_invoice__customer", "movement__transaction__purchase_invoice__supplier",
     )
     if branch is not None:
         rows = rows.filter(
             Q(movement__transaction__source_warehouse__branch=branch) | Q(movement__transaction__destination_warehouse__branch=branch)
         )
-    return rows.order_by("-movement__transaction__posted_at", "-pk")
+    return rows.order_by("-movement__transaction__posted_at", "-pk")[:STEPS_SHOWN]
 
 
-def may_change_tracking(product) -> bool:
-    return not LotBalance.objects.filter(lot__product=product, quantity__gt=0).exists()
+def refuse_tracking(product, tracking, tracked_on) -> str | None:
+    """Why this product cannot be tracked in another way, or None. What its numbers did so far has to keep its meaning."""
+    lots = StockLot.objects.filter(product=product)
+    if LotBalance.objects.filter(lot__product=product, quantity__gt=0).exists():
+        return "There are numbers of this product in stock, so this does not change."
+    if tracking != Tracking.NONE and lots.exclude(is_serial=tracking == Tracking.SERIAL).exists():
+        return "This product has numbers of the other kind on its documents. Make a new product."
+    if tracked_on == On.OUT and product.tracked_on != On.OUT and lots.exists():
+        return "This product has numbers that were written on receipt. They are needed on receipt from now on."
+    return None
+
+
+def lock_for_tracking(product):
+    """
+    Before the tracking changes. A posting holds the balances, or adds a row that names the product, until it is done;
+    one that comes later waits here and reads the new way.
+    """
+    list(StockBalance.objects.select_for_update().filter(product=product).order_by("pk"))
+    return Product.objects.select_for_update().get(pk=product.pk)
 
 
 # --- Every day ---------------------------------------------------------------
 
 
 def tell_what_expires(company, today):
-    """One message for each warehouse that holds batches which expire soon. A batch is told about once."""
+    """
+    One message for each warehouse that holds batches which expire soon, on a day when there is another one. It counts
+    those from before too, because it takes the place of a message that nobody read.
+    """
     rows = LotBalance.objects.filter(
-        lot__company=company, lot__told_on=None, quantity__gt=0,
-        lot__expires_on__lte=today + timedelta(days=company.expiry_notice_days),
-    ).select_related("lot__product", "warehouse")  # fmt: skip
-    places = defaultdict(list)
-    for row in rows.order_by("lot__expires_on", "lot__number"):
-        places[row.warehouse].append(row.lot)
-    for warehouse, lots in places.items():
-        first = lots[0]
-        about = SimpleNamespace(pk=warehouse.pk, number=str(len(lots)))
-        people = people_who_may(company, "inventory.stock_transaction.create", warehouse.branch_id)
-        tell(people, Notification.Kind.LOTS_EXPIRE, about, detail=f"{warehouse.name}: {first.product.name}, {first.expires_on}")
-    StockLot.objects.filter(pk__in={lot.pk for lots in places.values() for lot in lots}).update(told_on=today)
+        lot__company=company, quantity__gt=0, lot__expires_on__lte=today + timedelta(days=company.expiry_notice_days)
+    )
+    new = Count("pk", filter=Q(told_on=None))
+    for place, count in rows.order_by().values_list("warehouse").annotate(count=Count("pk"), new=new).filter(new__gt=0).values_list("warehouse", "count"):
+        there = rows.filter(warehouse=place)
+        first = there.select_related("lot__product", "warehouse").order_by("lot__expires_on", "lot__number").first()
+        about = SimpleNamespace(pk=place, number=str(count))
+        people = people_who_may(company, "inventory.stock_transaction.create", first.warehouse.branch_id)
+        tell(people, Notification.Kind.LOTS_EXPIRE, about, detail=f"{first.warehouse.name}: {first.lot.product.name}, {first.lot.expires_on}")
+    LotBalance.objects.filter(pk__in=rows.filter(told_on=None).order_by().values("pk")).update(told_on=today)

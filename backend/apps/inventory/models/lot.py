@@ -1,5 +1,6 @@
 from django.db import models
 from django.db.models import F, Q
+from django.db.models.functions import Upper
 from django.utils.translation import gettext_lazy as _
 
 from apps.core.models import BaseModel
@@ -14,15 +15,13 @@ class StockLot(BaseModel):
     is_serial = models.BooleanField(default=False)
     made_on = models.DateField(_("تاريخ الإنتاج"), null=True, blank=True)
     expires_on = models.DateField(_("تاريخ الانتهاء"), null=True, blank=True)
-    # When people were told that it expires soon.
-    told_on = models.DateField(null=True, blank=True, editable=False)
 
     class Meta:
         verbose_name = _("رقم تتبع")
         verbose_name_plural = _("أرقام التتبع")
         ordering = ["number"]
         constraints = [
-            models.UniqueConstraint(fields=["product", "number"], name="unique_lot_number_per_product"),
+            models.UniqueConstraint("product", Upper("number"), name="unique_lot_number_per_product"),
             models.CheckConstraint(
                 condition=Q(made_on=None) | Q(expires_on=None) | Q(expires_on__gte=F("made_on")), name="lot_expires_after_it_was_made"
             ),
@@ -40,6 +39,8 @@ class LotBalance(models.Model):
     warehouse = models.ForeignKey("inventory.Warehouse", on_delete=models.PROTECT, related_name="lot_balances")
     is_serial = models.BooleanField(default=False)
     quantity = models.DecimalField(max_digits=12, decimal_places=2, default=0)
+    # When the people of this warehouse were told that it expires soon.
+    told_on = models.DateField(null=True, blank=True, editable=False)
 
     class Meta:
         constraints = [

@@ -10,6 +10,7 @@ from apps.accounting.services.accounting_service import AccountingService
 from apps.accounting.services.payment_allocation_service import PaymentAllocationService
 from apps.inventory.models import StockTransaction
 from apps.inventory.services import lots
+from apps.inventory.services.invoice_stock import stock_document
 from apps.inventory.services.stock_service import StockService
 
 
@@ -72,6 +73,7 @@ class PurchaseService:
         # 1. إنشاء StockTransaction
         # =====================================
         stock_tx = StockTransaction.objects.create(
+            purchase_invoice=invoice,
             company=invoice.company,
             transaction_type='IN',
             source_warehouse=invoice.warehouse,
@@ -241,21 +243,7 @@ class PurchaseService:
 
     @staticmethod
     def _get_original_stock_transaction(invoice):
-        stock_tx = (
-            StockTransaction.objects
-            .filter(
-                company=invoice.company,
-                transaction_type="IN",
-                status="posted",
-                reference=invoice.invoice_number,
-                # Invoice numbers repeat across branches; the warehouse belongs to one.
-                source_warehouse=invoice.warehouse,
-            )
-            .prefetch_related("items__product")
-            .order_by("-created_at")
-            .first()
-        )
-
+        stock_tx = stock_document(invoice)
         if not stock_tx:
             raise ValueError("Original posted stock transaction was not found.")
 
@@ -264,6 +252,7 @@ class PurchaseService:
     @staticmethod
     def _create_reversal_stock_transaction(invoice, original_stock_tx, user=None):
         reversal_stock_tx = StockTransaction.objects.create(
+            purchase_invoice=invoice,
             company=invoice.company,
             transaction_type="OUT",
             source_warehouse=original_stock_tx.source_warehouse,

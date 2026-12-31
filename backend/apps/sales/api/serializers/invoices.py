@@ -1,7 +1,7 @@
 from django.core.exceptions import ValidationError as DjangoValidationError
 from rest_framework import serializers
 
-from apps.inventory.api.lot_fields import LotsField
+from apps.inventory.api.lot_fields import LineWithLots, LotsField
 from apps.inventory.api.unit_lines import UNIT_FIELDS, UnitLineMixin
 from apps.core.api.due_dates import DueDateMixin
 from apps.sales.api.rep_field import SalesRepMixin
@@ -18,7 +18,7 @@ def refuse_stopped(customer):
         raise serializers.ValidationError(error.messages) from error
 
 
-class SalesInvoiceItemSerializer(UnitLineMixin, serializers.ModelSerializer):
+class SalesInvoiceItemSerializer(LineWithLots, UnitLineMixin, serializers.ModelSerializer):
     lots = LotsField()
     tracking = serializers.CharField(source="product.tracking", read_only=True)
     tracked_on = serializers.CharField(source="product.tracked_on", read_only=True)

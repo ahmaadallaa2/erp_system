@@ -15,6 +15,7 @@ from apps.core.api.exceptions import Conflict
 from apps.core.models.pricing import ZERO, cents
 from apps.core.services.locks import lock_by_id
 from apps.inventory.models import StockMovement, StockTransaction
+from apps.inventory.services.invoice_stock import stock_document
 from apps.inventory.services import lots
 from apps.inventory.services.stock_service import StockService
 from apps.purchases.models import PurchaseInvoice
@@ -167,7 +168,7 @@ def _move_stock(document, lines, user):
     if not goods or document.warehouse is None:
         return ZERO
     selling = document.kind == SALES
-    original = _stock_document(document.invoice, selling)
+    original = stock_document(document.invoice)
     costs = dict(original.items.values_list("product", "unit_cost")) if selling and original else {}
     _check_lots(document, goods, original)
     movement = StockTransaction.objects.create(
@@ -190,27 +191,16 @@ def _move_stock(document, lines, user):
     return cents(value)
 
 
-def _stock_document(invoice, selling):
-    return StockTransaction.objects.filter(
-        company=invoice.company,
-        transaction_type="OUT" if selling else "IN",
-        status="posted",
-        reference=invoice.invoice_number,
-        source_warehouse=invoice.warehouse,
-    ).first()
-
-
 def lots_left(invoice, selling) -> dict:
     """{product id: {number: quantity}} of the invoice that did not come back yet."""
-    original = _stock_document(invoice, selling)
-    left = lots.of_document(original) if original else {}
+    original = stock_document(invoice)
+    left = lots.of_documents([original]) if original else {}
     earlier = InvoiceReturn.objects.filter(**{FIELD[SALES if selling else InvoiceReturn.Kind.PURCHASES]: invoice}, status="posted")
-    for document in earlier.exclude(stock_transaction=None).select_related("stock_transaction"):
-        for product, numbers in lots.of_document(document.stock_transaction).items():
-            for number, quantity in numbers.items():
-                if number in left.get(product, {}):
-                    left[product][number] -= quantity
-    return {product: {n: q for n, q in numbers.items() if q > 0} for product, numbers in left.items()}
+    back = lots.of_documents(earlier.exclude(stock_transaction=None).values("stock_transaction")) if left else {}
+    return {
+        product: {number: quantity - back.get(product, {}).get(number, ZERO) for number, quantity in numbers.items() if quantity > back.get(product, {}).get(number, ZERO)}
+        for product, numbers in left.items()
+    }
 
 
 def _check_lots(document, goods, original):
@@ -220,7 +210,7 @@ def _check_lots(document, goods, original):
     left = lots_left(document.invoice, document.kind == SALES)
     for line in goods:
         numbers = left.get(line.product_id)
-        if numbers is None:
+        if numbers is None or not lots.is_tracked(line.product):
             continue
         named = {entry["number"]: Decimal(entry["quantity"]) for entry in line.lots}
         for number, quantity in named.items():

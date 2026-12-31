@@ -507,16 +507,16 @@ Posting adds the difference between what was counted and the balance when the co
 
 ### Serial numbers and batches
 
-A product has `tracking` (`none`, `serial`, `batch`) and `tracked_on` (`both`, `in`, `out`: when people write the numbers). Neither changes while numbers of the product are in stock. ADR-0026.
+A product has `tracking` (`none`, `serial`, `batch`) and `tracked_on` (`both`, `in`, `out`: when people write the numbers; a serial number is not `in`). Neither changes while numbers of the product are in stock, nor into a way that its history does not fit. ADR-0026.
 
-A line of a sale, a purchase, a return, a stock document, a transfer request or a stock count takes `lots`: `[{"number", "quantity", "made_on", "expires_on"}]`, at most 2,000. `quantity` is in the unit of the product, and `1` for a serial number. The dates are for goods that come in. A draft may name fewer; posting answers `400` when the numbers do not fit the quantity, a serial number is somewhere else, or a batch expired before the day of the sale. A transfer request takes them on `approve/`: `{"lines": [{"line", "lots"}]}`.
+A line of a sale, a purchase, a return, a stock document, a transfer request or a stock count takes `lots`: `[{"number", "quantity", "made_on", "expires_on"}]`, at most 2,000. `quantity` is in the unit of the product, and `1` for a serial number. `lots` is not in the lists of documents. The dates are for goods that come in. A draft may name fewer; posting answers `400` when the numbers do not fit the quantity, a serial number is somewhere else, or a batch expired before the day of the sale. A transfer request takes them on `approve/`: `{"lines": [{"line", "lots"}]}`.
 
 | Method | Path | Notes |
 | --- | --- | --- |
 | GET | `/api/inventory/lots/` | Pages. `product`, `warehouse`, `state` (`in_stock`, `expiring`, `expired`, `gone`), `search` in number, product and SKU, `ordering` |
 | GET | `/api/inventory/lots/{id}/` | One number with `history`: every posted document that moved it. `source` is null for a user who may not read that invoice |
-| PATCH | `/api/inventory/lots/{id}/` | `made_on`, `expires_on` only. Needs `inventory.stock_balance.edit` |
-| GET | `/api/inventory/lots/available/` | `product`, `warehouse` (both required), `quantity`, `fresh_on`. What expires first is first, with how much of it is `suggested` |
+| PATCH | `/api/inventory/lots/{id}/` | `made_on`, `expires_on` only. Needs `inventory.stock_balance.edit`, and a user of one branch gets `400` while another branch holds some of it |
+| GET | `/api/inventory/lots/available/` | `product`, `warehouse` (both required), `quantity`, `fresh_on`, `search`. What expires first is first, with how much of it is `suggested` |
 | GET | `/api/inventory/lots/unnamed/` | `product`, `warehouse`. `{"quantity"}` in stock without a number |
 | POST | `/api/inventory/lots/name-stock/` | `{"product", "warehouse", "lots"}`: numbers for those goods. Nothing moves. Needs `inventory.stock_balance.edit` |
 

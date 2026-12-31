@@ -1,0 +1,60 @@
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { useState } from "react";
+import { beforeEach, describe, expect, test } from "vitest";
+import { fill, mustName, readNumbers, sameNumber, type LotEntry, type Tracked } from "../src/components/documents/lots";
+import { LotsField } from "../src/components/documents/LotsField";
+import { LangProvider } from "../src/lib/i18n";
+import { serve, signIn } from "./helpers";
+
+const HELD: LotEntry[] = [{ number: "SN-1", quantity: "1.00" }, { number: "SN-2", quantity: "1.00" }];
+let named: LotEntry[] = [];
+
+/** The field of a line that sells two phones, or gives them back. */
+function open(tracking: "serial" | "batch", from?: LotEntry[]) {
+  signIn();
+  const calls = serve(({ path }) => [200, path.includes("/lots/available/") ? HELD : {}]);
+  const Page = () => {
+    const [lots, setLots] = useState<LotEntry[]>([]);
+    named = lots;
+    return <LotsField product={{ id: "phone", name: "Phone", tracking, tracked_on: "both" }} move="OUT" warehouse="main" needed={200n} lots={lots} onChange={setLots} from={from} />;
+  };
+  render(<LangProvider><Page /></LangProvider>);
+  fireEvent.click(screen.getByRole("button", { name: /Phone/ }));
+  return calls;
+}
+
+beforeEach(() => localStorage.setItem("wethaq.lang", "en"));
+
+describe("the numbers of a line", () => {
+  test("a scanned number is ticked, whatever its letters", async () => {
+    const calls = open("serial");
+    const find = await screen.findByPlaceholderText(/scan/i);
+    for (const number of ["sn-2", "SN-1"]) {
+      fireEvent.change(find, { target: { value: number } });
+      fireEvent.keyDown(find, { key: "Enter" });
+    }
+    fireEvent.click(screen.getByRole("button", { name: "Done" }));
+    await waitFor(() => expect(named.map((l) => l.number)).toEqual(["SN-2", "SN-1"]));
+    // It asks for the product and the warehouse of the line.
+    expect(calls.map((c) => c.path).find((p) => p.includes("available"))).toMatch(/product=phone&warehouse=main/);
+  });
+
+  test("goods that come back are chosen from the invoice, and nothing is suggested", async () => {
+    const calls = open("serial", [HELD[1]]);
+    expect(await screen.findByRole("checkbox", { name: "SN-2" })).toBeTruthy();
+    expect(screen.queryByRole("checkbox", { name: "SN-1" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Choose for me" })).toBeNull();
+    expect(calls.some((c) => c.path.includes("available"))).toBe(false);
+  });
+
+  test("pasted numbers are there once, and a batch fills what is needed", () => {
+    expect(readNumbers("A1, a1\nB2،C3")).toEqual(["a1", "B2", "C3"]);
+    expect(sameNumber(" sn-1", "SN-1")).toBe(true);
+    expect(fill([{ number: "M1", quantity: "3.00" }, { number: "M2", quantity: "5.00" }], 400n).map((l) => [l.number, l.quantity])).toEqual([["M1", "3.00"], ["M2", "1.00"]]);
+  });
+
+  test("when a number must be written", () => {
+    const p = (tracked_on: Tracked["tracked_on"]): Tracked => ({ tracking: "batch", tracked_on });
+    expect([mustName(p("in"), "OUT"), mustName(p("in"), "IN"), mustName(p("out"), "OUT"), mustName({}, "OUT")]).toEqual([false, true, true, false]);
+  });
+});

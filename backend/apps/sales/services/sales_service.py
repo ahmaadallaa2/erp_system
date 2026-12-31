@@ -8,13 +8,23 @@ from apps.core.services.locks import lock
 from apps.accounting.models import JournalEntry, JournalItem
 from apps.accounting.services.accounting_service import AccountingService
 from apps.accounting.services.payment_allocation_service import PaymentAllocationService
-from apps.inventory.models import StockTransaction
+from apps.inventory.models import StockMovement, StockTransaction
 from apps.inventory.services import lots
+from apps.inventory.services.invoice_stock import stock_document
 from apps.inventory.services.stock_service import StockService
 from apps.zatca.services import issue
 
 from .credit import check_credit
 from .customers import check_may_buy
+
+
+def _tell_batches(items, moved):
+    """Writes on the lines which batches were taken, where nobody had to choose one."""
+    taken = dict(StockMovement.objects.filter(pk__in=[row.pk for row in moved.values()]).exclude(lots=[]).values_list("pk", "lots"))
+    for item in items:
+        numbers = taken.get(moved[item.pk].pk)
+        if numbers and not item.lots:
+            type(item).objects.filter(pk=item.pk).update(lots=numbers)
 
 
 class SalesService:
@@ -61,6 +71,7 @@ class SalesService:
                 )
 
             stock_tx = StockTransaction.objects.create(
+                sales_invoice=invoice,
                 company=invoice.company,
                 transaction_type="OUT",
                 source_warehouse=invoice.warehouse,
@@ -69,12 +80,13 @@ class SalesService:
                 notes=f"Sales Invoice: {invoice.invoice_number}",
             )
 
+            moved = {}
             for item in stock_items:
                 product = item.product
                 unit_cost = product.average_cost or Decimal("0.00")
                 cost_of_goods += item.quantity * unit_cost
 
-                StockService.create_movement(
+                moved[item.pk] = StockService.create_movement(
                     transaction_obj=stock_tx,
                     product=product,
                     quantity=item.quantity,
@@ -84,6 +96,7 @@ class SalesService:
                 )
 
             StockService.post_transaction(stock_tx, user=user, fresh_on=invoice.date)
+            _tell_batches(stock_items, moved)
 
         journal_entry = AccountingService.create_sales_invoice_entry(invoice, cost_of_goods=cost_of_goods)
         invoice.journal_entry = journal_entry
@@ -163,21 +176,7 @@ class SalesService:
 
     @staticmethod
     def _get_original_stock_transaction(invoice):
-        stock_tx = (
-            StockTransaction.objects
-            .filter(
-                company=invoice.company,
-                transaction_type="OUT",
-                status="posted",
-                reference=invoice.invoice_number,
-                # Invoice numbers repeat across branches; the warehouse belongs to one.
-                source_warehouse=invoice.warehouse,
-            )
-            .prefetch_related("items__product")
-            .order_by("-created_at")
-            .first()
-        )
-
+        stock_tx = stock_document(invoice)
         if not stock_tx:
             raise ValueError("Original posted stock transaction was not found.")
 
@@ -186,6 +185,7 @@ class SalesService:
     @staticmethod
     def _create_reversal_stock_transaction(invoice, original_stock_tx, user=None):
         reversal_stock_tx = StockTransaction.objects.create(
+            sales_invoice=invoice,
             company=invoice.company,
             transaction_type="IN",
             source_warehouse=original_stock_tx.source_warehouse,

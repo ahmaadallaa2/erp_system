@@ -218,10 +218,19 @@ class ProductSerializer(CostFieldsMixin, serializers.ModelSerializer):
 
         if value("tracking") != Product.Tracking.NONE and value("product_type") == "service":
             raise serializers.ValidationError({"tracking": "A service has no stock, so it has no numbers."})
-        changed = self.instance and any(attrs.get(name, getattr(self.instance, name)) != getattr(self.instance, name) for name in ("tracking", "tracked_on"))
-        if changed and not lots.may_change_tracking(self.instance):
-            raise serializers.ValidationError({"tracking": "There are numbers of this product in stock, so this does not change."})
+        if value("tracking") == Product.Tracking.SERIAL and value("tracked_on") == Product.TrackedOn.IN:
+            # A piece that leaves without its number would stay in stock on paper, and could be sold again.
+            raise serializers.ValidationError({"tracked_on": "A serial number is written when the goods leave, too."})
+        if self.instance:
+            self._check_tracking(self.instance, attrs)
         return attrs
+
+    @staticmethod
+    def _check_tracking(product, values):
+        way = [values.get(name, getattr(product, name)) for name in ("tracking", "tracked_on")]
+        refusal = way != [product.tracking, product.tracked_on] and lots.refuse_tracking(product, *way)
+        if refusal:
+            raise serializers.ValidationError({"tracking": refusal})
 
     def validate_attributes(self, values):
         known = {str(pk) for pk in ProductAttribute.objects.filter(company=self.context["request"].user.company_id).values_list("pk", flat=True)}
@@ -237,6 +246,8 @@ class ProductSerializer(CostFieldsMixin, serializers.ModelSerializer):
     @transaction.atomic
     def update(self, product, values):
         details = values.pop("attributes", {})
+        if any(name in values and values[name] != getattr(product, name) for name in ("tracking", "tracked_on")):
+            self._check_tracking(lots.lock_for_tracking(product), values)
         return self._with_details(super().update(product, values), details)
 
     @staticmethod

@@ -60,6 +60,7 @@ export interface InvoiceReturn extends ReturnRow {
 /** A line of the invoice, and what of it can still be returned. */
 export interface ReturnableLine {
   item: string;
+  product: string;
   product_name: string;
   product_sku: string;
   unit_name: string;

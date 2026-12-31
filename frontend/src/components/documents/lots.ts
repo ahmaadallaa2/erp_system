@@ -24,7 +24,11 @@ export const mustName = (p: Tracked, move: Move): boolean => isTracked(p) && NEE
 export const namedCents = (lots: LotEntry[]): bigint => lots.reduce((sum, l) => sum + toCents(l.quantity || "0"), 0n);
 
 /** Serial numbers as they are scanned or pasted: one on each line, or with commas. Each once. */
-export const readNumbers = (text: string): string[] => [...new Set(text.split(/[\n,;،؛\t]+/).map((s) => s.trim()).filter(Boolean))];
+export const readNumbers = (text: string): string[] => [...new Map(text.split(/[\n,;،؛\t]+/).map((s) => s.trim()).filter(Boolean).map((s) => [s.toUpperCase(), s])).values()];
+/** `sn-1` and `SN-1` are one number, as on the server. */
+export const sameNumber = (a: string, b: string): boolean => a.trim().toUpperCase() === b.trim().toUpperCase();
+/** The server gives this many of what a warehouse holds. With more, it does the searching. */
+export const MOST_GIVEN = 2000;
 
 /** Fills what is needed from the top of the list, where the server puts what expires first. */
 export function fill(held: LotEntry[], needed: bigint): LotEntry[] {

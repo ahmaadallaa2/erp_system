@@ -61,6 +61,7 @@ class ReturnableLineSerializer(serializers.Serializer):
     """A line of the invoice, and what of it can still be returned."""
 
     item = serializers.UUIDField(source="pk")
+    product = serializers.UUIDField(source="product_id")
     product_name = serializers.CharField(source="product.name")
     product_sku = serializers.CharField(source="product.sku")
     unit_name = serializers.CharField(source="product.unit.name", default="")

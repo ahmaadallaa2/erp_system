@@ -71,7 +71,7 @@ ADDED_LATER = {
         "discount_percent", "discount_share", "tax_category", "tax_rate", "returned_quantity", "returned_net",
         *IN_UNIT, "entered_price", "lots",
     },
-    StockTransaction: {"reason", "reversal_of"},
+    StockTransaction: {"reason", "reversal_of", "sales_invoice", "purchase_invoice"},
 }
 
 # Fixed order: it is part of the fingerprint definition.

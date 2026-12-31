@@ -1,6 +1,6 @@
 from rest_framework import serializers
 
-from apps.inventory.api.lot_fields import LotsField
+from apps.inventory.api.lot_fields import LineWithLots, LotsField
 from apps.inventory.api.unit_lines import UNIT_FIELDS, UnitLineMixin
 from apps.core.api.due_dates import DueDateMixin
 from apps.purchases.models.purchase_invoice import PurchaseInvoice
@@ -9,7 +9,7 @@ from apps.users.api.branch_field import DocumentBranchMixin
 from apps.users.roles import user_can_access_branch_id
 
 
-class PurchaseInvoiceItemSerializer(UnitLineMixin, serializers.ModelSerializer):
+class PurchaseInvoiceItemSerializer(LineWithLots, UnitLineMixin, serializers.ModelSerializer):
     lots = LotsField()
     tracking = serializers.CharField(source="product.tracking", read_only=True)
     tracked_on = serializers.CharField(source="product.tracked_on", read_only=True)

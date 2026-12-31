@@ -8,6 +8,7 @@ from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework import mixins, serializers, status, viewsets
 from rest_framework.decorators import action
+from rest_framework.exceptions import ValidationError
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 
@@ -19,8 +20,6 @@ from apps.core.services.locks import lock
 from apps.inventory.api.lot_fields import LotsField
 from apps.inventory.models import LotBalance, MovementLot, Product, StockLot, Warehouse
 from apps.inventory.services import lots
-from apps.purchases.models import PurchaseInvoice
-from apps.sales.models import SalesInvoice
 from apps.users.api.permissions import HasERPResourcePermission, IsCompanyMember, report_branch
 from apps.users.roles import has_erp_action_permission, user_can_access_branch_id
 
@@ -102,8 +101,13 @@ class _WhereSerializer(serializers.Serializer):
 
 
 class AvailableQuerySerializer(_WhereSerializer):
+    def validate_warehouse(self, warehouse):
+        # The keeper of a warehouse of another branch decides on its transfer requests.
+        return warehouse if warehouse.keeper_id == self.context["request"].user.pk else super().validate_warehouse(warehouse)
+
     quantity = serializers.DecimalField(**QUANTITY, required=False, min_value=Decimal("0"), help_text="How much is needed, to suggest from what expires first.")
     fresh_on = serializers.DateField(required=False, help_text="Leaves out what has expired before this day.")
+    search = serializers.CharField(required=False, allow_blank=True, default="", max_length=100, help_text="A part of the number. The first 2,000 are given.")
 
 
 class AvailableSerializer(serializers.Serializer):
@@ -156,7 +160,7 @@ class LotViewSet(mixins.ListModelMixin, mixins.UpdateModelMixin, viewsets.Generi
             lists.ordering_parameter(ORDERING),
             OpenApiParameter("product", OpenApiTypes.UUID),
             OpenApiParameter("warehouse", OpenApiTypes.UUID),
-            OpenApiParameter("state", str, enum=STATES, description="`expiring`: in stock, and within the notice of the company."),
+            OpenApiParameter("state", str, enum=STATES, description="`expiring`: in stock, and expired or within the notice of the company."),
         ],
     )
     def list(self, request):
@@ -165,7 +169,9 @@ class LotViewSet(mixins.ListModelMixin, mixins.UpdateModelMixin, viewsets.Generi
             rows = rows.filter(product=lists.uuid_parameter("product", params["product"]))
         if params.get("warehouse"):
             place = lists.uuid_parameter("warehouse", params["warehouse"])
-            rows = rows.filter(Exists(LotBalance.objects.filter(lot=OuterRef("pk"), warehouse=place, quantity__gt=0)))
+            there = LotBalance.objects.filter(lot=OuterRef("pk"), warehouse=place, quantity__gt=0)
+            branch = report_branch(request.user)
+            rows = rows.filter(Exists(there if branch is None else there.filter(warehouse__branch=branch)))
         today, state = dashboard_today(), params.get("state")
         if state == "gone":
             rows = rows.filter(held=0)
@@ -175,7 +181,7 @@ class LotViewSet(mixins.ListModelMixin, mixins.UpdateModelMixin, viewsets.Generi
                 rows = rows.filter(expires_on__lt=today)
             if state == "expiring":
                 soon = today + timedelta(days=request.user.company.expiry_notice_days)
-                rows = rows.filter(expires_on__gte=today, expires_on__lte=soon)
+                rows = rows.filter(expires_on__lte=soon)
         rows = lists.search(rows, params.get("search"), "number", "product__name", "product__sku")
         page = self.paginate_queryset(lists.order(rows, params.get("ordering") or "number", ORDERING))
         return self.get_paginated_response(LotSerializer(page, many=True).data)
@@ -190,8 +196,13 @@ class LotViewSet(mixins.ListModelMixin, mixins.UpdateModelMixin, viewsets.Generi
         lot = lock(self.get_object())
         serializer = LotSerializer(lot, data=request.data, partial=True, context=self.get_serializer_context())
         serializer.is_valid(raise_exception=True)
-        # Another date may be one to tell about again.
-        serializer.save(**({"told_on": None} if "expires_on" in serializer.validated_data else {}))
+        branch = report_branch(request.user)
+        if branch is not None and lot.balances.filter(quantity__gt=0).exclude(warehouse__branch=branch).exists():
+            raise ValidationError("Another branch holds this batch too. Ask someone who sees every branch.")
+        serializer.save()
+        if "expires_on" in serializer.validated_data:
+            # Another date may be one to tell about again.
+            lot.balances.update(told_on=None)
         return self._reply(pk)
 
     @extend_schema(
@@ -204,7 +215,7 @@ class LotViewSet(mixins.ListModelMixin, mixins.UpdateModelMixin, viewsets.Generi
     def available(self, request):
         asked = self._read(AvailableQuerySerializer, request.query_params)
         left, rows = asked.get("quantity", Decimal("0.00")), []
-        for row in lots.available(asked["product"], asked["warehouse"], asked.get("fresh_on"))[:2000]:
+        for row in lots.available(asked["product"], asked["warehouse"], asked.get("fresh_on")).filter(lot__number__icontains=asked["search"])[:2000]:
             row.suggested = min(left, row.quantity)
             left -= row.suggested
             rows.append(row)
@@ -249,40 +260,27 @@ class LotViewSet(mixins.ListModelMixin, mixins.UpdateModelMixin, viewsets.Generi
     def _steps(self, lot):
         user = self.request.user
         rows = list(lots.history(lot, report_branch(user)))
-        documents = [row.movement.transaction for row in rows]
-        found = _invoices_of(user, documents)
-        for row, document in zip(rows, documents):
+        for row in rows:
+            document = row.movement.transaction
             yield {
                 "date": document.date,
                 "kind": document.transaction_type,
                 "quantity": row.quantity,
                 "warehouse_name": document.source_warehouse.name,
                 "destination_name": document.destination_warehouse and document.destination_warehouse.name,
-                "source": _source(user, document, found),
+                "source": _source(user, document),
             }
 
 
-def _invoices_of(user, documents) -> dict:
-    """{(number, warehouse): source} of the invoices these stock documents belong to, for a user who reads invoices."""
-    numbers = {(document.reference or "").removeprefix("REV-") for document in documents} - {""}
-    found = {}
-    for model, kind, partner, needs in (
-        (SalesInvoice, "sales_invoice", "customer", "sales.invoice.view"),
-        (PurchaseInvoice, "purchase_invoice", "supplier", "purchases.invoice.view"),
+def _source(user, document) -> dict:
+    """What moved the goods, for a user who may read it. The name of a partner is told only with their document."""
+    back, sale, bill = getattr(document, "invoice_return", None), document.sales_invoice, document.purchase_invoice
+    for kind, found, needs in (
+        ("return", back, back and f"{back.kind}.return.view"),
+        ("sales_invoice", sale, "sales.invoice.view"),
+        ("purchase_invoice", bill, "purchases.invoice.view"),
     ):
-        if not has_erp_action_permission(user, needs):
-            continue
-        rows = model.objects.filter(company=user.company_id, invoice_number__in=numbers).exclude(status="draft")
-        for pk, number, warehouse, name in rows.values_list("pk", "invoice_number", "warehouse", f"{partner}__name"):
-            found[number, warehouse] = {"type": kind, "id": pk, "number": number, "partner_name": name}
-    return found
-
-
-def _source(user, document, found) -> dict:
-    back = getattr(document, "invoice_return", None)
-    if back and has_erp_action_permission(user, f"{back.kind}.return.view"):
-        return {"type": "return", "id": back.pk, "number": back.number, "partner_name": back.partner.name}
-    number = (document.reference or "").removeprefix("REV-")
-    return found.get((number, document.source_warehouse_id)) or {
-        "type": "stock_transaction", "id": document.pk, "number": document.code, "partner_name": None,
-    }  # fmt: skip
+        if found and has_erp_action_permission(user, needs) and user_can_access_branch_id(user, found.branch_id):
+            partner = back.partner if back else sale.customer if sale else bill.supplier
+            return {"type": kind, "id": found.pk, "number": found.number if back else found.invoice_number, "partner_name": partner.name}
+    return {"type": "stock_transaction", "id": document.pk, "number": document.code, "partner_name": None}

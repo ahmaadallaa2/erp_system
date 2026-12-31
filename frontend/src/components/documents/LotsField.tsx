@@ -11,7 +11,7 @@ import { Actions, Modal } from "../ui/Dialog";
 import { NumberInput } from "../ui/form";
 import { TrashIcon } from "../ui/RowActions";
 import { ErrorState, LoadingCard } from "../ui/states";
-import { fill, mustName, namedCents, readNumbers, type LotEntry, type Move, type Tracked } from "./lots";
+import { fill, MOST_GIVEN, mustName, namedCents, readNumbers, sameNumber, type LotEntry, type Move, type Tracked } from "./lots";
 
 interface Props {
   product: Tracked & { id: string; name: string };
@@ -52,7 +52,7 @@ function LotsDialog(p: Props & { serial: boolean; onClose: () => void }) {
   // Goods that come in get new numbers, and so do goods whose number is only written when they leave.
   const typed = !p.from && (p.move === "IN" || p.product.tracked_on === "out");
   const named = namedCents(lots);
-  const bad = lots.some((l) => !l.number.trim() || !isDecimal(l.quantity) || toCents(l.quantity) === 0n || Boolean(l.made_on && l.expires_on && l.expires_on < l.made_on)) || new Set(lots.map((l) => l.number.trim())).size !== lots.length;
+  const bad = lots.some((l) => !l.number.trim() || !isDecimal(l.quantity) || toCents(l.quantity) === 0n || Boolean(l.made_on && l.expires_on && l.expires_on < l.made_on)) || new Set(lots.map((l) => l.number.trim().toUpperCase())).size !== lots.length;
   return (
     <Modal title={`${t(p.serial ? "lot.serials" : "lot.batches")}: ${p.product.name}`} onClose={p.onClose} size={p.serial && typed ? "md" : "lg"}>
       {/* React sends the keys of the dialog to the line that opened it, too. */}
@@ -118,9 +118,11 @@ const SHOWN = 200;
 function Choice({ product, warehouse, needed, lots, from, freshOn, serial, onChange }: Props & { serial: boolean }) {
   const { t, lang } = useI18n();
   const [query, setQuery] = useState("");
+  const [asked, setAsked] = useState("");
   const { data, status, forbidden, reload } = useRemote<LotEntry[]>(
-    useCallback(async () => from ?? (warehouse ? api.get<LotEntry[]>("/inventory/lots/available/" + queryString({ product: product.id, warehouse, fresh_on: freshOn })) : []), [from, product.id, warehouse, freshOn]),
-    []
+    useCallback(async () => from ?? (warehouse ? api.get<LotEntry[]>("/inventory/lots/available/" + queryString({ product: product.id, warehouse, fresh_on: freshOn, search: asked })) : []), [from, product.id, warehouse, freshOn, asked]),
+    [],
+    true,
   );
   if (!from && !warehouse) return <p className="fld__hint">{t("lot.noWarehouse")}</p>;
   if (status === "loading") return <LoadingCard />;
@@ -130,7 +132,8 @@ function Choice({ product, warehouse, needed, lots, from, freshOn, serial, onCha
   const rows = [...data, ...lots.filter((l) => !data.some((d) => d.number === l.number)).map((l) => ({ ...l, quantity: "0" }))];
   const put = (l: LotEntry, quantity: string) => onChange([...lots.filter((x) => x.number !== l.number), ...(quantity ? [{ number: l.number, quantity, made_on: l.made_on ?? null, expires_on: l.expires_on ?? null }] : [])]);
   const scan = (text: string) => {
-    const hit = serial && rows.find((l) => l.number === text.trim());
+    const hit = serial && rows.find((l) => sameNumber(l.number, text));
+    if (!hit && (asked || data.length >= MOST_GIVEN)) setAsked(text.trim());
     if (hit && !chosen.has(hit.number)) {
       put(hit, "1");
       setQuery("");
