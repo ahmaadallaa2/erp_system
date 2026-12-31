@@ -98,7 +98,7 @@ class ProfitLinesAPIView(_ProfitView):
         responses=ProfitLineSerializer(many=True),
     )
     def get(self, request):
-        _, chosen, lines = self.read(request)
+        scope, chosen, lines = self.read(request)
         problem = chosen["problem"]
         # A line that came back whole is not a sale any more.
         lines = [line for line in lines if line.quantity > 0]
@@ -116,4 +116,5 @@ class ProfitLinesAPIView(_ProfitView):
             for line in lines
         ]
         found = rows.search(found, request.query_params.get("search"), "number", "customer_name", "product_name", "sku")
-        return self.page(rows.order(found, request.query_params.get("ordering") or "-date", LINE_ORDER, tie="number"), ProfitLineSerializer)
+        found = rows.order(found, request.query_params.get("ordering") or "-date", LINE_ORDER, tie="number")
+        return self.page(found, ProfitLineSerializer, start_date=scope.start, end_date=scope.end)

@@ -155,7 +155,7 @@ function Targets({ session, tabs, panel }: ViewProps) {
           page={list.page}
           onPage={list.setPage}
           retry={data.reload}
-          filtered={list.query !== "" || of !== "" || month !== "all"}
+          filtered={list.query !== "" || of !== "" || !["all", monthOf(serverDay())].includes(month)}
           onClear={() => { list.setQuery(""); setOf(""); setMonth("all"); }}
           sort={sort}
           onSort={(key) => setSort((s) => nextSort(s, key, "desc"))}
@@ -200,7 +200,7 @@ function CollectionsTab({ session, tabs, panel }: ViewProps) {
         </dl>
       )}
       <div className="sales-filters">
-        <SearchBox value={list.query} onChange={list.setQuery} label={t("rep.search")} />
+        <SearchBox value={list.query} onChange={list.setQuery} label={t("collect.search")} />
         <DateRange value={{ from: range.from || remote.data?.start_date || "", to: range.to || remote.data?.end_date || "" }} onChange={setRange} />
       </div>
       <div {...panel}>

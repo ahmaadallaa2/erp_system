@@ -29,7 +29,7 @@
 | `sales.target.view` | CompanyAdmin, BranchManager, SalesManager, AccountingManager, Auditor |
 | `sales.target.create`, `edit`, `delete` | CompanyAdmin, SalesManager |
 | `sales.collection.view` | CompanyAdmin, BranchManager, SalesManager, Accountant, AccountingManager, Auditor |
-| `inventory.cost.view` | Every role that reads products, except SalesUser |
+| `inventory.cost.view` | Every role that reads products, except SalesUser. Also Accountant and AccountingManager, who see cost in the profit report |
 | `sales.profit.view` | CompanyAdmin, BranchManager, SalesManager, Accountant, AccountingManager, Auditor |
 
 A user of one branch sees the reps of the branch and those who belong to no branch, and the figures of the branch only. They write only reps of their branch, and targets of those reps: a rep of every branch and the target of a customer belong to the whole company.

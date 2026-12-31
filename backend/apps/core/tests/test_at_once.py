@@ -600,6 +600,13 @@ class OldCopyTests(ErpTestCase):
         self.assertEqual((first.total_amount, second.total_amount), (D("100"), D("90")))
 
 
+class SameRecordTests(ErpAtOnceTestCase):
+    def test_the_same_name_twice_at_one_moment(self):
+        body = {"name": "Rep"}
+        replies = self.at_once(("post", "/api/sales/reps/", body), ("post", "/api/sales/reps/", body), hold=[self.company])
+        self.assertEqual(sorted(reply.status_code for reply in replies), [201, 409])
+
+
 class CostTests(ErpTestCase):
     def test_a_product_twice_on_one_receipt(self):
         """The second line starts from the cost that the first one left, not from the one before the document."""

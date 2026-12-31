@@ -44,7 +44,7 @@ export function RepDialog({ session, rep, onSaved, onClose }: { session: Session
     <RecordDialog title={rep ? rep.name : t("rep.new")} form={form} onSave={save} onClose={onClose}>
       <TextField label={t("ui.name")} required maxLength={150} value={v.name} error={e.name} onChange={(name) => set({ name })} />
       <TextField label={t("ui.phone")} type="tel" maxLength={20} value={v.phone} error={e.phone} onChange={(phone) => set({ phone })} />
-      <SelectField disabled={!whole} label={t("ui.branch")} value={v.branch} error={e.branch} hint={t("rep.branch.hint")} placeholder={t("branch.all")} options={branches.filter((b) => b.is_active || b.id === rep?.branch).map((b) => ({ value: b.id, label: b.name }))} onChange={(branch) => set({ branch })} />
+      <SelectField disabled={!whole} label={t("ui.branch")} value={v.branch} error={e.branch} hint={t(v.branch ? "rep.branch.hint" : "rep.branch.hint.all")} placeholder={t("branch.all")} options={branches.filter((b) => b.is_active || b.id === rep?.branch).map((b) => ({ value: b.id, label: b.name }))} onChange={(branch) => set({ branch })} />
       {readsUsers && <SelectField label={t("rep.user")} value={v.user} error={e.user} hint={t("rep.user.hint")} placeholder={t("rep.user.none")} options={people.filter((p) => p.is_active || p.id === rep?.user).map((p) => ({ value: p.id, label: p.full_name }))} onChange={(user) => set({ user })} />}
       <CheckField wide label={t("ui.active")} hint={t("rep.active.hint")} checked={v.is_active} onChange={(is_active) => set({ is_active })} />
     </RecordDialog>

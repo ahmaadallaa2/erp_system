@@ -53,6 +53,9 @@ export function PartnerDialog({ partner, start, readOnly, onSaved, onClose }: Pr
     notes: partner?.notes ?? "",
     is_active: partner?.is_active ?? true,
   };
+  const repChoices = reps.filter((r) => r.is_active || r.id === partner?.sales_rep).map((r) => ({ value: r.id, label: r.name }));
+  // A rep of another branch is not on the list of this user, and is still the one of the customer.
+  if (partner?.sales_rep && !repChoices.some((r) => r.value === partner.sales_rep)) repChoices.push({ value: partner.sales_rep, label: partner.sales_rep_name ?? "" });
   const form = useForm(initial, (v) => {
     const e: Errors = {};
     if (!v.name.trim()) e.name = t("srv.required");
@@ -67,7 +70,7 @@ export function PartnerDialog({ partner, start, readOnly, onSaved, onClose }: Pr
 
   const save = async (values: typeof initial) => {
     const { sales_rep, ...fields } = values;
-    const body = { ...fields, ...(reps.length ? { sales_rep: values.partner_type === "supplier" ? null : sales_rep || null } : {}), name: values.name.trim(), credit_limit: values.credit_limit || "0", payment_days: values.payment_days ? Number(values.payment_days) : null, initial_balance: values.initial_balance || "0" };
+    const body = { ...fields, ...(repChoices.length ? { sales_rep: values.partner_type === "supplier" ? null : sales_rep || null } : {}), name: values.name.trim(), credit_limit: values.credit_limit || "0", payment_days: values.payment_days ? Number(values.payment_days) : null, initial_balance: values.initial_balance || "0" };
     const saved = partner ? await api.patch<Partner>(`/partners/partners/${partner.id}/`, body) : await api.post<Partner>("/partners/partners/", body);
     toast(t(partner ? "ui.saved" : "ui.created", { name: saved.name }));
     onSaved(saved);
@@ -100,8 +103,8 @@ export function PartnerDialog({ partner, start, readOnly, onSaved, onClose }: Pr
           <TextField label={t("zatca.f.postal_code")} maxLength={5} value={v.postal_code} error={e.postal_code} onChange={(postal_code) => set({ postal_code })} />
         </>
       )}
-      {reps.length > 0 && v.partner_type !== "supplier" && (
-        <SelectField label={t("rep.one")} value={v.sales_rep} error={e.sales_rep} hint={t("rep.usual.hint")} placeholder={t("rep.none")} options={reps.filter((r) => r.is_active || r.id === partner?.sales_rep).map((r) => ({ value: r.id, label: r.name }))} onChange={(sales_rep) => set({ sales_rep })} />
+      {repChoices.length > 0 && v.partner_type !== "supplier" && (
+        <SelectField label={t("rep.one")} value={v.sales_rep} error={e.sales_rep} hint={t("rep.usual.hint")} placeholder={t("rep.none")} options={repChoices} onChange={(sales_rep) => set({ sales_rep })} />
       )}
       <NumberField label={t("partners.limit")} suffix={cur} value={v.credit_limit} error={e.credit_limit} hint={t(canSetLimit ? "partners.limit.hint" : "credit.limit.who")} disabled={!canSetLimit} onChange={(credit_limit) => set({ credit_limit })} />
       <TextField label={t("credit.days")} maxLength={3} value={v.payment_days} error={e.payment_days} hint={t("credit.days.hint")} onChange={(payment_days) => set({ payment_days })} />

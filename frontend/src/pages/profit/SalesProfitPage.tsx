@@ -26,6 +26,9 @@ const NONE: ProfitPage | null = null;
 const WHOLE = 5000;
 const loses = (amount: string) => toCents(amount) < 0n;
 
+/** The name of a file and of a printed sheet says which days it is about. */
+const titleOf = (title: string, { from, to }: { from: string; to: string }, lang: "ar" | "en") => (from && to ? `${title} ${isoDateText(from, lang)} – ${isoDateText(to, lang)}` : title);
+
 /** What sales earned: by product, invoice, customer..., from the cost each sale had. */
 export function SalesProfitPage({ session }: { session: Session }) {
   const { t } = useI18n();
@@ -75,7 +78,10 @@ function Report({ session, filters, tabs, more, clear, range, filtered }: ViewPr
   const load = useCallback(() => apiPage<ProfitRow>(PROFIT_PATH, "", { ...params, search: search.trim() }, list.page) as Promise<ProfitPage>, [params, search, list.page]);
   const { data, ...remote } = useRemote<ProfitPage | null>(load, NONE, true);
   const cur = currencyLabel(t);
-  const totals = data?.totals;
+  // What is on the page belongs to the dates above it, or is not there.
+  const now = remote.status === "error" ? null : data;
+  const totals = now?.totals;
+  const period = { from: range.from || now?.start_date || "", to: range.to || now?.end_date || "" };
 
   const nameOf = (r: ProfitRow) => (by === "month" ? r.date.slice(0, 7) : r.name || t(by === "rep" ? "rep.none" : "profit.none"));
   const href = (r: ProfitRow) => {
@@ -98,7 +104,7 @@ function Report({ session, filters, tabs, more, clear, range, filtered }: ViewPr
     amount("sales"),
     amount("cost"),
     amount("profit"),
-    { key: "margin", header: t("profit.c.margin"), width: 110, end: true, sort: "margin", cell: (r) => orBlank(r.margin && <span className={"num" + (loses(r.margin + "0") ? " warn-text" : "")} dir="ltr">{r.margin}%</span>) },
+    { key: "margin", header: t("profit.c.margin"), width: 110, end: true, sort: "margin", out: (r) => (r.margin ? r.margin + "%" : ""), cell: (r) => orBlank(r.margin && <span className={"num" + (loses(r.margin + "0") ? " warn-text" : "")} dir="ltr">{r.margin}%</span>) },
     amount("sales_without_cost"),
   ];
 
@@ -118,7 +124,7 @@ function Report({ session, filters, tabs, more, clear, range, filtered }: ViewPr
       <div className="sales-filters">
         <SearchBox value={list.query} onChange={list.setQuery} label={t("profit.search")} />
         <Select value={by} label={t("profit.by") + ":"} options={GROUPS.map((g) => ({ value: g, label: t("profit.by." + g) }))} onChange={(g) => setBy(g as Group)} />
-        {more({ from: range.from || data?.start_date || "", to: range.to || data?.end_date || "" })}
+        {more(period)}
       </div>
       <div role="tabpanel" id={tabPanelId("profit")} aria-labelledby="profit-tab-report">
         <DataTable
@@ -126,7 +132,7 @@ function Report({ session, filters, tabs, more, clear, range, filtered }: ViewPr
           rows={data?.results ?? []}
           total={data?.count ?? 0}
           every={() => everyPage<ProfitRow>(PROFIT_PATH, { ...params, search: search.trim() }, WHOLE)}
-          label={t("nav.profit")}
+          label={titleOf(t("nav.profit"), period, lang)}
           columns={columns}
           rowKey={(r) => r.id ?? "none"}
           page={list.page}
@@ -139,7 +145,7 @@ function Report({ session, filters, tabs, more, clear, range, filtered }: ViewPr
           empty={{ title: t("profit.empty.title"), body: t("profit.empty.body") }}
         />
       </div>
-      {data?.ledger && <Ledger page={data} />}
+      {now?.ledger && <Ledger page={now} />}
     </>
   );
 }
@@ -181,6 +187,8 @@ function Lines({ session, view, filters, tabs, more, clear, range, filtered }: V
   const [sort, setSort] = useSort(priced ? "profit" : "date", priced ? "asc" : "desc");
   const params = useMemo(() => ({ ...filters, problem: view, ordering: (sort.dir === "desc" ? "-" : "") + sort.key }), [filters, view, sort]);
   const data = usePagedList<ProfitLine>(LINES_PATH, params, list);
+  const dates = data.answer as unknown as { start_date?: string; end_date?: string };
+  const period = { from: range.from || dates.start_date || "", to: range.to || dates.end_date || "" };
   const cur = currencyLabel(t);
   const opens = can(session.user, "sales.invoice.view");
   const money = (value: string) => <span className={"num" + (loses(value) ? " warn-text" : "")} dir="ltr">{decimalText(value)}</span>;
@@ -202,13 +210,13 @@ function Lines({ session, view, filters, tabs, more, clear, range, filtered }: V
       <p className="note">{t("profit.lines." + view)}</p>
       <div className="sales-filters">
         <SearchBox value={list.query} onChange={list.setQuery} label={t("profit.search.lines")} />
-        {more(range)}
+        {more(period)}
       </div>
       <div role="tabpanel" id={tabPanelId("profit")} aria-labelledby={"profit-tab-" + view}>
         <DataTable
           {...data}
           every={() => everyPage<ProfitLine>(LINES_PATH, { ...params, search: list.query.trim() }, WHOLE)}
-          label={t("profit.v." + view)}
+          label={titleOf(t("profit.v." + view), period, lang)}
           columns={columns}
           rowKey={(r) => r.id}
           page={list.page}

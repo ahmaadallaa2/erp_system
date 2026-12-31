@@ -33,6 +33,20 @@ First verdict: CHANGES NEEDED. Second, after the answers below: PASS.
 | S5 | Minor | A rep of another branch could be given to a customer | Fixed, tested |
 | S6 | Minor | Deleting a rep or a target left no trace | Fixed, tested. The targets that go with a rep are named too |
 
+## QA (stage 7)
+
+Verdict: PASS. By real requests and in Chrome, on a small dataset with its own documents. Profit was worked out by hand for eight kinds of sale and equals the report, in all seven groups. A company that uses nothing of this feature got the same figures as on `main` in 35 lists and reports.
+
+| ID | Severity | Finding | State |
+| --- | --- | --- | --- |
+| QA-1 | Minor | The same rep or target twice at one moment answered 500 | Fixed for every record of the API: 409, tested |
+| QA-2 | Minor | A rep of another branch was shown as "No sales rep" on the customer | Fixed |
+| QA-3 | Minor | The three lists of lines did not show their dates | Fixed |
+| QA-4 | Minor | Old totals stayed under new dates when a load failed | Fixed |
+| QA-5 to QA-9 | Note | Texts of an empty list, a search and a hint; dates and % on paper; the access table | Fixed. The printed list has no totals |
+
+An invoice that came back whole still counts as one in a target.
+
 ## Not checked
 
 The migrations on a large live database, and the report with several users at once.
