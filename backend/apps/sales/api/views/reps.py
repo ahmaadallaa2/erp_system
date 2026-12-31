@@ -83,6 +83,8 @@ class SalesRepViewSet(_LoggedDelete, viewsets.ModelViewSet):
 
     @transaction.atomic
     def perform_destroy(self, instance):
+        for target in instance.targets.all():
+            log_change(target, AuditLog.ACTION_DELETE)
         try:
             super().perform_destroy(instance)
         except ProtectedError as error:

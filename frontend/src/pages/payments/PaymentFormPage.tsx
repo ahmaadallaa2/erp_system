@@ -52,8 +52,8 @@ export function PaymentFormPage({ session }: { session: Session }) {
       partnerId ? api.get<Partner>(`/partners/partners/${partnerId}/`) : null,
       refList("accounts"),
     ]);
-    // An invoice from before the company had reps: its receipt takes the rep of the customer.
-    const customer = invoice && kind === "sales" && !invoice.rep ? await api.get<Partner>(`/partners/partners/${invoice.party.id}/`).catch(() => null) : partner;
+    // A receipt takes the rep of its invoice. Without one, or when they are closed by now, that of the customer.
+    const customer = invoice && kind === "sales" ? await api.get<Partner>(`/partners/partners/${invoice.party.id}/`).catch(() => null) : partner;
     return { payment, invoice, partner: customer, accounts: accounts.filter(isMoney) };
   }, [id, invoiceId, partnerId, kind]);
   const remote = useRemote<Start | null>(load, null);
@@ -80,13 +80,13 @@ export function PaymentFormPage({ session }: { session: Session }) {
       ) : places.branches.length === 0 ? (
         <ErrorState message="doc.noBranch" />
       ) : (
-        <PaymentForm key={type} session={session} type={type} refund={refund} amount={params.get("amount") ?? ""} branch={params.get("branch") ?? ""} start={start} places={places} />
+        <PaymentForm key={type} session={session} type={type} refund={refund} amount={params.get("amount") ?? ""} branch={params.get("branch") ?? ""} rep={params.get("rep") ?? undefined} start={start} places={places} />
       )}
     </PageShell>
   );
 }
 
-function PaymentForm({ session, type, refund, amount, branch, start, places }: { session: Session; type: PaymentType; refund: boolean; amount: string; branch: string; start: Start; places: ReturnType<typeof usePlaces> }) {
+function PaymentForm({ session, type, refund, amount, branch, rep, start, places }: { session: Session; type: PaymentType; refund: boolean; amount: string; branch: string; rep?: string; start: Start; places: ReturnType<typeof usePlaces> }) {
   const { t } = useI18n();
   const navigate = useNavigate();
   const toast = useToast();
@@ -100,7 +100,7 @@ function PaymentForm({ session, type, refund, amount, branch, start, places }: {
     {
       branch: payment?.branch ?? invoice?.branch.id ?? (branch || places.defaultBranch),
       partner: payment ? { id: payment.partner, name: payment.partner_name } : (invoice?.party ?? start.partner),
-      ...({ sales_rep: payment ? (payment.sales_rep ?? "") : (invoice?.rep?.id ?? null), usual_rep: start.partner?.sales_rep } as RepChoice),
+      ...({ sales_rep: payment ? (payment.sales_rep ?? "") : null, usual_rep: start.partner?.sales_rep, document_rep: invoice?.rep?.id ?? rep } as RepChoice),
       payment_method: payment?.payment_method ?? ("cash" as "cash" | "bank"),
       account: payment?.account ?? accountFor("cash"),
       amount: inputText(payment?.amount ?? invoice?.due ?? amount),
@@ -124,8 +124,8 @@ function PaymentForm({ session, type, refund, amount, branch, start, places }: {
 
   const submit = async (thenPost: boolean) => {
     let id = payment?.id ?? "";
-    const ok = await form.submit(async ({ branch, partner, sales_rep, usual_rep, ...values }) => {
-      const body = { ...values, ...(side === "customer" ? repBody(reps, { sales_rep, usual_rep }, branch, payment?.sales_rep) : {}), partner: partner?.id, payment_type: type, is_refund: refund, ...(payment ? {} : { branch }) };
+    const ok = await form.submit(async ({ branch, partner, sales_rep, usual_rep, document_rep, ...values }) => {
+      const body = { ...values, ...(side === "customer" ? repBody(reps, { sales_rep, usual_rep, document_rep }, branch, payment?.sales_rep) : {}), partner: partner?.id, payment_type: type, is_refund: refund, ...(payment ? {} : { branch }) };
       id = (payment ? await api.patch<Payment>(`/accounting/payments/${id}/`, body) : await api.post<Payment>("/accounting/payments/", body)).id;
     });
     if (!ok) return;
@@ -141,7 +141,7 @@ function PaymentForm({ session, type, refund, amount, branch, start, places }: {
         {refund && <p className="note note--in">{t("pay.refund.note." + type)}</p>}
         {invoice && <p className="note note--in">{t("pay.forInvoice", { no: invoice.number, due: decimalText(invoice.due), cur })}</p>}
         <div className="form-grid">
-          <PartyField session={session} side={side} value={v.partner} error={e.partner} onPick={(p) => set({ partner: { id: p.id, name: p.name }, sales_rep: null, usual_rep: p.sales_rep })} />
+          <PartyField session={session} side={side} value={v.partner} error={e.partner} onPick={(p) => set({ partner: { id: p.id, name: p.name }, sales_rep: null, usual_rep: p.sales_rep, document_rep: undefined })} />
           <NumberField label={t("pay.amount")} required suffix={cur} value={v.amount} error={e.amount} onChange={(amount) => set({ amount })} />
           <SelectField
             label={t("pay.method")}

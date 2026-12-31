@@ -22,6 +22,10 @@ describe("the rep of a document", () => {
     expect(repBody(REPS, choice, "J")).toEqual({ sales_rep: "jeddah" });
     expect(usualRep(REPS, "closed", "R")).toBe("");
   });
+  it("is that of the invoice or the return, unless they are closed by now", () => {
+    expect(repBody(REPS, { sales_rep: null, usual_rep: "all", document_rep: "jeddah" }, "J")).toEqual({ sales_rep: "jeddah" });
+    expect(repBody(REPS, { sales_rep: null, usual_rep: "all", document_rep: "closed" }, "J")).toEqual({ sales_rep: "all" });
+  });
   it("stays on a saved document after the rep was closed", () => {
     expect(repBody(REPS, { sales_rep: "closed" }, "R", "closed")).toEqual({ sales_rep: "closed" });
     expect(repBody(REPS, { sales_rep: "closed" }, "R")).toEqual({ sales_rep: null });

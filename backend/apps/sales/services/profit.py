@@ -10,7 +10,7 @@ Profit by line of a posted sale (ADR-0024).
 """
 
 from dataclasses import dataclass
-from datetime import timedelta
+from datetime import UTC, datetime
 from decimal import ROUND_HALF_UP, Decimal
 
 from django.db.models import F, OuterRef, Q, Subquery, Sum, Value
@@ -137,7 +137,9 @@ def _costs_of(line, issues) -> dict:
     found = issues.get((line.number, line.warehouse, line.date), [])
     if len(found) < 2 or line.posted_at is None:
         return found[0][1] if found else {}
-    return min(found, key=lambda issue: abs(issue[0] - line.posted_at) if issue[0] else timedelta.max)[1]
+    # The posting writes the stock document just before the invoice, so it is the last one that is not after it.
+    before = [issue for issue in found if issue[0] and issue[0] <= line.posted_at]
+    return max(before or found, key=lambda issue: issue[0] or datetime.min.replace(tzinfo=UTC))[1]
 
 
 def _by(rows, key):

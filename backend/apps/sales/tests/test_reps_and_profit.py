@@ -210,6 +210,9 @@ class RepAndTargetApiTests(RepsCase):
         for path, pk in ((TARGETS, target.pk), (REPS, self.sami.pk)):
             self.send("delete", f"{path}{pk}/", None, 204)
             self.assertTrue(AuditLog.objects.filter(object_id=str(pk), action="delete").exists())
+        target = SalesTarget.objects.create(company=self.company, sales_rep=self.huda, month="2026-10-01", amount=D("5"))
+        self.send("delete", f"{REPS}{self.huda.pk}/", None, 204)
+        self.assertTrue(AuditLog.objects.filter(object_id=str(target.pk), action="delete").exists())
 
     def test_the_rep_of_a_customer_is_one_the_user_sees(self):
         path = f"/api/partners/partners/{self.customer.pk}/"

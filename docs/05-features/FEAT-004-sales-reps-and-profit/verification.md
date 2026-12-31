@@ -8,7 +8,7 @@ The fingerprint of the dataset is unchanged, and `verify_tools` finds 138,991 eq
 
 ## Review (stage 6)
 
-First verdict: CHANGES NEEDED.
+First verdict: CHANGES NEEDED. Second, after the answers below: PASS.
 
 | ID | Severity | Finding | State |
 | --- | --- | --- | --- |
@@ -22,7 +22,7 @@ First verdict: CHANGES NEEDED.
 
 ## Security (stage 8)
 
-First verdict: CHANGES NEEDED.
+First verdict: CHANGES NEEDED. Second, after the answers below: PASS.
 
 | ID | Severity | Finding | State |
 | --- | --- | --- | --- |
@@ -31,7 +31,7 @@ First verdict: CHANGES NEEDED.
 | S3 | Major, older | A sales user could work out the purchase price from a supplier's statement | Its own branch: `fix/purchase-figures-of-suppliers` |
 | S4 | Minor, older | `?kind=sales` opened purchase returns to a sales user | The same branch |
 | S5 | Minor | A rep of another branch could be given to a customer | Fixed, tested |
-| S6 | Minor | Deleting a rep or a target left no trace | Fixed, tested |
+| S6 | Minor | Deleting a rep or a target left no trace | Fixed, tested. The targets that go with a rep are named too |
 
 ## Not checked
 

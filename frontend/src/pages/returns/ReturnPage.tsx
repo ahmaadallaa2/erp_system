@@ -59,7 +59,7 @@ function ReturnView({ session, doc, reload }: { session: Session; doc: InvoiceRe
         <div className="doc-head__badges"><StatusBadge voucher status={doc.status} /></div>
         <div className="doc-head__actions">
           {draft && may("post") && <button type="button" className="btn btn--primary" onClick={() => setOpen("post")}>{t("sales.post")}</button>}
-          {!draft && toCents(doc.refundable) > 0n && can(session.user, "accounting.payment.create") && <Link className="btn btn--outline" to={`/payments/new?type=${kind === "sales" ? "outbound" : "inbound"}&refund=1&partner=${doc.partner}&amount=${doc.refundable}&branch=${doc.branch}`}>{t("pay.refund.make." + kind)}</Link>}
+          {!draft && toCents(doc.refundable) > 0n && can(session.user, "accounting.payment.create") && <Link className="btn btn--outline" to={`/payments/new?type=${kind === "sales" ? "outbound" : "inbound"}&refund=1&partner=${doc.partner}&amount=${doc.refundable}&branch=${doc.branch}${doc.sales_rep ? "&rep=" + doc.sales_rep : ""}`}>{t("pay.refund.make." + kind)}</Link>}
           <button type="button" className="btn btn--outline" onClick={() => setPrinting(true)}>{t("print.button")}</button>
           {draft && may("create") && <Link className="btn btn--outline" to={`/returns/${doc.id}/edit`}>{t("ui.edit")}</Link>}
           {draft && may("create") && <button type="button" className="btn btn--outline btn--outline-danger" onClick={() => setOpen("delete")}>{t("ui.delete")}</button>}
