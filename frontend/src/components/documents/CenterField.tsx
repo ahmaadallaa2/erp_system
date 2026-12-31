@@ -22,9 +22,9 @@ export function centerOptions(centers: CostCenter[], chosen: string): { value: s
 }
 
 /** Chooses the cost center of a document. It is not there for a company without cost centers. */
-export function CenterField({ centers, value, error, onChange }: { centers: CostCenter[]; value: string; error?: string; onChange: (center: string) => void }) {
+export function CenterField({ centers, value, error, required, onChange }: { centers: CostCenter[]; value: string; error?: string; required?: boolean; onChange: (center: string) => void }) {
   const { t } = useI18n();
   const options = centerOptions(centers, value);
   if (options.length === 0) return null;
-  return <SelectField label={t("cc.one")} value={value} error={error} placeholder={t("cc.none")} options={options} onChange={onChange} />;
+  return <SelectField label={t("cc.one")} value={value} error={error} required={required} placeholder={t("cc.none")} options={options} onChange={onChange} />;
 }
