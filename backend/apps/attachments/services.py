@@ -60,6 +60,9 @@ TYPES = {
 
 def may(user, record, kind, verb):
     """The attachments of a document follow the permissions of the document."""
+    # The files of a supplier are price lists and contracts.
+    if kind == "partner" and record.partner_type != "customer" and not has_erp_action_permission(user, "purchases.invoice.view"):
+        return False
     resource = KINDS[kind].resource.format(kind=getattr(record, "kind", ""))
     return has_erp_action_permission(user, f"{resource}.{verb}")
 

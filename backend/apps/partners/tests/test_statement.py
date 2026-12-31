@@ -1,11 +1,14 @@
+import tempfile
 from decimal import Decimal
 
+from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import override_settings
 
 from apps.accounting.models import Account, Payment
 from apps.core.models.company import Branch
 from apps.core.tests.erp import ErpTestCase
-from apps.users.roles import ROLE_INVENTORY_USER, ROLE_SALES_USER
+from apps.partners.models import Partner
+from apps.users.roles import ROLE_INVENTORY_USER, ROLE_PURCHASE_USER, ROLE_SALES_USER
 
 AGEING = "/api/partners/ageing/"
 
@@ -30,6 +33,58 @@ class StatementTests(ErpTestCase):
             reply = self.client.post(f"/api/accounting/payments/{payment.pk}/allocate/", body, format="json")
             self.assertEqual(reply.status_code, 201, reply.data)
         return payment
+
+    def test_the_figures_of_a_supplier_are_not_for_sales(self):
+        """The credit of a purchase over its quantity is what the goods cost."""
+        self.purchase()
+        seller = self.person("seller", ROLE_SALES_USER)
+        path = f"/api/partners/partners/{self.supplier.pk}/"
+        self.assertEqual(self.client.get(path).data["current_balance"], "100.00")
+        for user, code in ((seller, 403), (self.person("buyer", ROLE_PURCHASE_USER), 200)):
+            client = self.as_user(user)
+            self.assertEqual(client.get(path + "statement/").status_code, code)
+            self.assertEqual(client.get(AGEING, {"side": "supplier"}).status_code, code)
+        client = self.as_user(seller)
+        self.assertIsNone(client.get(path).data["current_balance"])
+        rows = client.get("/api/partners/partners/suppliers/").data
+        self.assertEqual({row["current_balance"] for row in rows}, {None})
+        self.assertEqual(client.get(f"/api/partners/partners/{self.customer.pk}/statement/").status_code, 200)
+        self.assertEqual(client.get(AGEING, {"side": "customer"}).status_code, 200)
+        file = SimpleUploadedFile("prices.pdf", b"%PDF-1.4\n")
+        self.client.force_authenticate(self.admin)
+        with override_settings(MEDIA_ROOT=tempfile.mkdtemp()):
+            body = {"on": "partner", "id": self.supplier.pk, "file": file}
+            self.assertEqual(self.client.post("/api/attachments/", body, format="multipart").status_code, 201)
+            found = self.as_user(seller).get("/api/attachments/", {"on": "partner", "id": self.supplier.pk})
+        self.assertEqual(found.status_code, 404)
+
+    def test_sales_cannot_open_a_supplier_by_changing_the_type(self):
+        self.purchase()
+        path = f"/api/partners/partners/{self.supplier.pk}/"
+        seller = self.as_user(self.person("seller", ROLE_SALES_USER))
+        for kind in ("both", "customer"):
+            self.assertEqual(seller.patch(path, {"partner_type": kind}, format="json").status_code, 400)
+        self.assertEqual(seller.patch(path, {"partner_type": "supplier", "phone": "1"}, format="json").status_code, 200)
+
+    def test_one_who_is_both_shows_sales_only_what_they_owe(self):
+        Partner.objects.filter(pk=self.supplier.pk).update(partner_type="both", initial_balance=5)
+        self.supplier.refresh_from_db()
+        self.purchase()
+        self.sale(customer=self.supplier)
+        path = f"/api/partners/partners/{self.supplier.pk}/"
+        whole = self.client.get(path + "statement/").data
+        self.assertEqual((len(whole["rows"]), whole["sales_only"]), (2, False))
+        seller = self.as_user(self.person("seller", ROLE_SALES_USER))
+        mine = seller.get(path + "statement/").data
+        self.assertEqual((len(mine["rows"]), mine["opening"], mine["closing"], mine["sales_only"]), (1, "0.00", "40.00", True))
+        self.assertIsNone(seller.get(path).data["current_balance"])
+        sale = self.supplier.sales_invoices.get()
+        body = {
+            "kind": "sales", "invoice": str(sale.pk), "date": "2026-10-20", "reason": "x", "warehouse": None,
+            "lines": [{"item": str(sale.items.get().pk), "quantity": "2"}],
+        }  # fmt: skip
+        self.assertEqual(seller.post("/api/returns/", body, format="json").data["refundable"], "0.00")
+        self.assertEqual(self.as_user(self.admin).post("/api/returns/", body, format="json").data["refundable"], "40.00")
 
     def test_a_customer(self):
         self.customer.initial_balance = Decimal("5")

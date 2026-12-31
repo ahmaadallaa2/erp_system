@@ -22,21 +22,28 @@ SIDES = {
     "supplier": (PurchaseInvoice, "invoice_date", "outbound"),
 }
 
+# What customers owe.
+RECEIVABLE = "1003"
 
-def statement(partner, start=None, end=None, branch=None):
+
+def statement(partner, start=None, end=None, branch=None, *, sales_only=False):
     """
     The posted entries of the partner, oldest first, with a running balance.
 
     The balance has the sign of `Partner.current_balance`: what a customer owes the company, and what the company owes
     a supplier. For a user of one branch it holds the entries of the branch, without the opening balance of the
-    company.
+    company. With `sales_only` it holds what they owe as a customer, and nothing about what was bought from them.
     """
     items = JournalItem.objects.filter(partner=partner, entry__status="posted", entry__is_deleted=False)
     if branch:
         items = items.filter(branch_entry_q(branch, "entry__"))
-    sign = 1 if partner.partner_type == Partner.PartnerType.CUSTOMER else -1
+    if sales_only:
+        items = items.filter(account__code=RECEIVABLE)
+    customer = partner.partner_type == Partner.PartnerType.CUSTOMER
+    sign = 1 if customer or sales_only else -1
 
-    balance = ZERO if branch else partner.initial_balance or ZERO
+    # The opening balance of one who is both is of the two sides together.
+    balance = ZERO if branch or (sales_only and not customer) else partner.initial_balance or ZERO
     if start:
         before = items.filter(entry__date__lt=start).aggregate(debit=_sum("debit"), credit=_sum("credit"))
         balance += sign * (before["debit"] - before["credit"])

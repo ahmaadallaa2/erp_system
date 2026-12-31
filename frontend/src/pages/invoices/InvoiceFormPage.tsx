@@ -179,7 +179,7 @@ function InvoiceForm({ session, kind, invoice, places }: { session: Session; kin
       <div className="panel">
         <FormAlert text={form.formError} />
         <div className="form-grid form-grid--3">
-          <PartyField session={session} side={side} value={v.party} error={e.party} onPick={(p) => set({ ...(buying && !invoice ? { has_vat: Boolean(p.tax_number) } : {}), party: { id: p.id, name: p.name, days: p.payment_days, limit: p.credit_limit, owes: owes(p) }, due_date: dueFrom(v.date, p.payment_days) })} />
+          <PartyField session={session} side={side} value={v.party} error={e.party} onPick={(p) => set({ ...(buying && !invoice ? { has_vat: Boolean(p.tax_number) } : {}), party: { id: p.id, name: p.name, days: p.payment_days, limit: owes(p) === undefined ? "0" : p.credit_limit, owes: owes(p) }, due_date: dueFrom(v.date, p.payment_days) })} />
           {(pickBranch || invoice) && (
             <SelectField label={t("ui.branch")} required disabled={!pickBranch || saved.current.id !== null} value={v.branch} error={e.branch} placeholder={v.branch ? undefined : t("ui.choose")} hint={saved.current.id ? t("doc.branch.fixed") : undefined} options={invoice ? [{ value: invoice.branch.id, label: invoice.branch.name }] : places.branches.map((b) => ({ value: b.id, label: b.name }))} onChange={(branch) => set({ branch, warehouse: places.defaultWarehouse(branch) })} />
           )}

@@ -13,6 +13,8 @@ export interface StatementRow {
 export interface Statement {
   /** The user reads one branch, so this is not the whole balance. */
   branch_only: boolean;
+  /** What was bought from them is left out: the user does not read purchases. */
+  sales_only: boolean;
   opening: string;
   debit: string;
   credit: string;

@@ -53,7 +53,7 @@ export function PartnersPage({ session }: { session: Session }) {
     { key: "tax", header: t("partners.tax"), extra: true, cell: (p) => p.tax_number },
     { key: "city", header: t("partners.city"), extra: true, cell: (p) => p.city },
     { key: "address", header: t("ui.address"), extra: true, cell: (p) => p.address },
-    { key: "balance", header: `${t("partners.balance")} (${currencyLabel(t)})`, width: 170, end: true, cell: (p) => <span className="num">{decimalText(p.current_balance)}</span> },
+    { key: "balance", header: `${t("partners.balance")} (${currencyLabel(t)})`, width: 170, end: true, cell: (p) => orBlank(p.current_balance !== null && <span className="num">{decimalText(p.current_balance)}</span>) },
     { key: "active", header: t("sales.c.status"), width: 130, cell: (p) => <ActiveBadge active={p.is_active} /> },
   ];
   const add = canCreate && (

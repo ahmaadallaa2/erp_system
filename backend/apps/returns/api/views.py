@@ -34,7 +34,9 @@ class MayReturn(BasePermission):
     message = "User does not have permission to perform this ERP action."
 
     def has_permission(self, request, view):
-        kind = request.query_params.get("kind") or (request.data.get("kind") if request.method == "POST" else None)
+        # What is written decides, and not what the address says about it.
+        written = request.data if isinstance(request.data, dict) else {}
+        kind = written.get("kind") if view.action == "create" else request.query_params.get("kind")
         if view.action in ("list", "create", "returnable"):
             return self._may(request, view, kind)
         return True  # decided on the record
