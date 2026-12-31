@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router";
 import { LineEditor } from "../../components/documents/LineEditor";
-import { checkLines, emptyLine, nothingSaved, saveDocument, savedFrom, toLines, type Line, type Saved } from "../../components/documents/lines";
+import { checkLines, emptyLine, inUnit, nothingSaved, saveDocument, savedFrom, toLines, type Line, type Saved } from "../../components/documents/lines";
 import { invoiceMoney } from "../../components/documents/money";
+import { usePricesFixed } from "../../components/documents/prices";
 import { PartyField } from "../../components/documents/pickers";
+import { RepField, repBody, useReps, type RepChoice } from "../../components/documents/RepField";
 import { useLeaveGuard } from "../../components/documents/useLeaveGuard";
 import { usePlaces } from "../../components/documents/usePlaces";
 import { useStock } from "../../components/documents/useStock";
@@ -27,7 +29,7 @@ import { SIDE, loadInvoice, type InvoiceDetail } from "./lib/invoice";
 import type { InvoiceKind } from "./lib/kind";
 
 const takesStock = (lines: Line[]) => lines.some((l) => l.product?.stocked);
-const lineBody = (l: Line) => ({ product: l.product?.id, quantity: l.quantity, unit_price: l.price, discount_percent: l.discount || "0" });
+const lineBody = (l: Line) => ({ product: l.product?.id, ...inUnit(l, "unit_price"), discount_percent: l.discount || "0" });
 
 /** Creates an invoice (/sales/new) or changes a draft (/sales/:id/edit). */
 export function InvoiceFormPage({ session, kind }: { session: Session; kind: InvoiceKind }) {
@@ -97,6 +99,7 @@ function InvoiceForm({ session, kind, invoice, places }: { session: Session; kin
     return {
       branch,
       party: (invoice?.party ?? null) as Party | null,
+      ...({ sales_rep: invoice ? (invoice?.rep?.id ?? "") : null } as RepChoice),
       warehouse: invoice ? (invoice.warehouse?.id ?? "") : places.defaultWarehouse(branch),
       date: invoice?.date ?? serverDay(),
       due_date: invoice?.dueDate ?? "",
@@ -130,7 +133,9 @@ function InvoiceForm({ session, kind, invoice, places }: { session: Session; kin
     return e;
   });
   const { values: v, set, errors: e } = form;
+  const reps = useReps(session, !buying);
   const vat = useVat();
+  const fixed = usePricesFixed(session) && !buying;
   const [discounts, setDiscounts] = useState(() => initial.discount_amount !== "" || initial.lines.some((l) => l.discount));
   const guard = useLeaveGuard(form.dirty);
   const stock = useStock(session, buying ? "" : v.warehouse);
@@ -144,6 +149,7 @@ function InvoiceForm({ session, kind, invoice, places }: { session: Session; kin
       warehouse: values.warehouse || null,
       [dateField]: values.date,
       due_date: values.due_date || null,
+      ...(buying ? {} : repBody(reps, values, values.branch, invoice?.rep?.id)),
       notes: values.notes,
       discount_amount: values.discount_amount || "0",
       ...(buying ? { vendor_bill_number: values.vendor_bill_number, shipping_cost: values.shipping_cost || "0", clearance_cost: values.clearance_cost || "0", ...(vat.registered ? { has_vat: values.has_vat } : {}) } : {}),
@@ -179,12 +185,13 @@ function InvoiceForm({ session, kind, invoice, places }: { session: Session; kin
       <div className="panel">
         <FormAlert text={form.formError} />
         <div className="form-grid form-grid--3">
-          <PartyField session={session} side={side} value={v.party} error={e.party} onPick={(p) => set({ ...(buying && !invoice ? { has_vat: Boolean(p.tax_number) } : {}), party: { id: p.id, name: p.name, days: p.payment_days, limit: p.credit_limit, owes: owes(p) }, due_date: dueFrom(v.date, p.payment_days) })} />
+          <PartyField session={session} side={side} value={v.party} error={e.party} onPick={(p) => set({ ...(buying && !invoice ? { has_vat: Boolean(p.tax_number) } : {}), party: { id: p.id, name: p.name, days: p.payment_days, limit: p.credit_limit, owes: owes(p) }, sales_rep: null, usual_rep: p.sales_rep, due_date: dueFrom(v.date, p.payment_days) })} />
           {(pickBranch || invoice) && (
             <SelectField label={t("ui.branch")} required disabled={!pickBranch || saved.current.id !== null} value={v.branch} error={e.branch} placeholder={v.branch ? undefined : t("ui.choose")} hint={saved.current.id ? t("doc.branch.fixed") : undefined} options={invoice ? [{ value: invoice.branch.id, label: invoice.branch.name }] : places.branches.map((b) => ({ value: b.id, label: b.name }))} onChange={(branch) => set({ branch, warehouse: places.defaultWarehouse(branch) })} />
           )}
           <SelectField label={t(buying ? "doc.warehouse.in" : "doc.warehouse.out")} required={buying || takesStock(v.lines)} value={v.warehouse} error={e.warehouse} disabled={!v.branch} placeholder={v.branch ? t("ui.choose") : t("doc.warehouse.branchFirst")} hint={v.branch && warehouses.length === 0 ? t("doc.warehouse.none") : undefined} options={warehouses.map((w) => ({ value: w.id, label: w.name }))} onChange={(warehouse) => set({ warehouse })} />
           <TextField label={t("sales.c.date")} type="date" required value={v.date} error={e.date} onChange={(date) => set(v.due_date === dueFrom(v.date, v.party?.days) ? { date, due_date: dueFrom(date, v.party?.days) } : { date })} />
+          {!buying && <RepField reps={reps} branch={v.branch} choice={v} before={invoice?.rep} error={e.sales_rep} onChange={(sales_rep) => set({ sales_rep })} />}
           <TextField label={t("credit.due")} type="date" value={v.due_date} error={e.due_date} onChange={(due_date) => set({ due_date })} />
           {buying && <TextField label={t("doc.supplierNumber")} maxLength={100} value={v.vendor_bill_number} error={e.vendor_bill_number} onChange={(vendor_bill_number) => set({ vendor_bill_number })} />}
         </div>
@@ -198,14 +205,14 @@ function InvoiceForm({ session, kind, invoice, places }: { session: Session; kin
 
       <div className="panel">
         <h2 className="panel__title">{t("doc.lines")}</h2>
-        <LineEditor session={session} lines={v.lines} errors={e} priceLabel={t("sales.dlg.c.price")} priceFrom={price} discounts={discounts} available={buying ? null : stock} onChange={(lines) => set({ lines })} />
+        <LineEditor session={session} lines={v.lines} errors={e} priceLabel={t("sales.dlg.c.price")} priceFrom={price} units sale={buying ? undefined : { customer: v.party?.id ?? null }} discounts={discounts} available={buying ? null : stock} belowCost={buying ? undefined : v.discount_amount} onChange={(lines) => set({ lines })} />
         <div className="doc-foot">
           <div className="doc-foot__notes">
             <TextAreaField label={t("ui.notes")} rows={3} value={v.notes} error={e.notes} onChange={(notes) => set({ notes })} />
           </div>
           <div className="totals">
             {(buying || discounts || taxed) && row(t("doc.goods"), money.goods)}
-            {discounts ? (
+            {fixed && !discounts ? null : discounts ? (
               <NumberField label={t("vat.discount")} suffix={cur} value={v.discount_amount} error={e.discount_amount} onChange={(discount_amount) => set({ discount_amount })} />
             ) : (
               <button type="button" className="link-btn totals__add" onClick={() => setDiscounts(true)}>{t("vat.discount.add")}</button>

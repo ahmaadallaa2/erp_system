@@ -28,6 +28,9 @@ export const ICONS: Record<string, string> = {
   inventory: '<path d="M3 6.5l7-3.5 7 3.5-7 3.5-7-3.5zM3 6.5V14l7 3.5 7-3.5V6.5M10 10v7.5"/>',
   transfers: '<path d="M3 7h12.5M12.5 4l3 3-3 3M17 13H4.5M7.5 10l-3 3 3 3"/>',
   partners: '<circle cx="7.5" cy="7" r="2.8"/><path d="M2.5 16c.4-2.9 2.4-4.4 5-4.4s4.6 1.5 5 4.4"/><path d="M12.5 4.6a2.6 2.6 0 0 1 0 4.8M14.5 12c1.7.6 2.7 1.9 3 4"/>',
+  reps: '<circle cx="7" cy="6.5" r="2.8"/><path d="M2.5 16.5c.4-3.2 2-4.8 4.5-4.8s4.1 1.6 4.5 4.8"/><path d="M13 8.5h4.5M13 11.5h4.5M14.5 14.5h3"/>',
+  prices: '<path d="M10.5 3H16a1 1 0 011 1v5.5L9.5 17 3 10.5z"/><circle cx="13.6" cy="6.4" r="1.1"/>',
+  profit: '<path d="M3 15l4.5-5 3.2 3L17 5.5"/><path d="M12.8 5.5H17v4.2"/>',
   owners: '<path d="M10 3a7 7 0 1 0 7 7h-7V3z"/><path d="M12.5 2.8a7 7 0 0 1 4.7 4.7h-4.7V2.8z"/>',
   ownerMoves: '<path d="M6 16V5M3 8l3-3 3 3M14 4v11M11 12l3 3 3-3"/>',
   profitSplit: '<circle cx="10" cy="10" r="7"/><path d="M10 3v7l5 4.9M10 10l-6.4 2.8"/>',
@@ -89,6 +92,9 @@ const MODULES: NavModule[] = [
       { labelKey: "nav.einvoices", href: "/e-invoices", page: "einvoices" },
       { labelKey: "partners.tab.customers", href: "/partners?tab=customers", page: "partners", needs: [SALES] },
       { labelKey: "nav.l.receipts", href: "/payments?type=inbound", page: "payments", needs: [SALES] },
+      { labelKey: "nav.reps", href: "/reps", page: "reps" },
+      { labelKey: "nav.prices", href: "/prices", page: "prices" },
+      { labelKey: "nav.profit", href: "/profit", page: "profit" },
     ],
   },
   {
@@ -157,6 +163,7 @@ const MODULES: NavModule[] = [
       { labelKey: "acc.tab.ledger", href: "/accounting?report=ledger", page: "accounting" },
       { labelKey: "nav.vat", href: "/vat", page: "vat" },
       { labelKey: "nav.ageing", href: "/ageing", page: "ageing" },
+      { labelKey: "nav.profit", href: "/profit", page: "profit" },
     ],
   },
   {

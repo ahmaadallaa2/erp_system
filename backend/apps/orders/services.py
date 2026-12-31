@@ -9,8 +9,10 @@ from django.utils import timezone
 from apps.core.api.exceptions import Conflict
 from apps.core.models.pricing import ZERO, cents, check_discount, reprice
 from apps.core.services.clock import dashboard_today
+from apps.core.services.locks import lock_by_id
 from apps.purchases.models import PurchaseInvoice, PurchaseInvoiceItem
 from apps.sales.models import SalesInvoice, SalesInvoiceItem
+from apps.sales.services.prices import PriceGuard
 
 from .models import Order, OrderInvoice, OrderLine
 
@@ -19,7 +21,7 @@ Status = Order.Status
 
 
 def _locked(pk, *statuses) -> Order:
-    order = Order.objects.select_for_update().select_related("company").get(pk=pk)
+    order = lock_by_id(Order, pk)
     if order.status not in statuses:
         raise Conflict("The document has changed. Refresh the page.")
     return order
@@ -30,18 +32,26 @@ def write(user, *, lines, existing=None, **fields) -> Order:
     """Saves a draft. `lines`: dicts of product, quantity, unit_price and discount_percent. Written whole each time."""
     if existing:
         order = _locked(existing, Status.DRAFT)
-        order.lines.all().delete()
     else:
         order = Order(company=user.company, created_by=user)
+    selling = fields.get("kind", order.kind) == SALES
+    guard = PriceGuard(user, order, order.partner if existing else None, key="product_id") if selling else None
+    if existing:
+        order.lines.all().delete()
     for name, value in fields.items():
         setattr(order, name, value)
     order.save()
     items = [OrderLine(order=order, **line) for line in lines]
     for item in items:
+        item.take_unit()
         item.price()
+        # `bulk_create` does not check: a large price for a small unit is refused here.
+        item.clean_fields(exclude=("order", "product", "unit"))
     check_discount(order, items)
     OrderLine.objects.bulk_create(items)
     order.recalculate()
+    if guard:
+        guard.check(order.partner)
     return order
 
 
@@ -102,7 +112,7 @@ def make_invoice(pk, user, quantities, warehouse=None):
     the VAT is that of today. The user goes on from the draft as from any other.
     """
     order = _locked(pk, Status.OPEN)
-    lines = list(order.lines.with_invoiced().select_related("product"))
+    lines = list(order.lines.with_invoiced().select_related("product", "unit__unit"))
     unknown = set(quantities) - {line.pk for line in lines}
     if unknown or not quantities:
         raise ValidationError({"lines": "Choose what goes on the invoice."})
@@ -117,9 +127,9 @@ def make_invoice(pk, user, quantities, warehouse=None):
         model(
             invoice=invoice,
             product=line.product,
-            quantity=quantities[line.pk],
             unit_price=line.unit_price,
             discount_percent=line.discount_percent,
+            **_quantity_of(line, quantities[line.pk]),
         )
         for line in chosen
     ]
@@ -133,6 +143,18 @@ def make_invoice(pk, user, quantities, warehouse=None):
     field = "sales_invoice" if order.kind == SALES else "purchase_invoice"
     OrderInvoice.objects.create(order=order, **{field: invoice})
     return invoice
+
+
+def _quantity_of(line, quantity):
+    """The quantity of an order line for its invoice line, in the unit and with the factor of the order."""
+    if line.unit_id is None:
+        return {"quantity": quantity}
+    entered = cents(quantity / line.unit_factor)
+    if entered * line.unit_factor != quantity:
+        raise ValidationError({"lines": f"'{line.product.name}' is ordered by {line.unit.unit.name}: choose a quantity that fits it."})
+    return {
+        "unit": line.unit, "unit_factor": line.unit_factor, "entered_quantity": entered, "entered_price": line.entered_price,
+    }  # fmt: skip
 
 
 def _share(line, quantity):
@@ -151,7 +173,7 @@ def _new_invoice(order, user, warehouse):
         "created_by": user,
     }
     if order.kind == SALES:
-        return SalesInvoice.objects.create(customer=order.partner, date=today, **common)
+        return SalesInvoice.objects.create(customer=order.partner, sales_rep=order.sales_rep, date=today, **common)
     if warehouse is None:
         raise ValidationError({"warehouse": "Choose the warehouse that receives the goods."})
     return PurchaseInvoice.objects.create(supplier=order.partner, invoice_date=today, has_vat=order.has_vat, **common)

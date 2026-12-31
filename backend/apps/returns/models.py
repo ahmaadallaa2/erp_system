@@ -7,9 +7,10 @@ from django.utils.translation import gettext_lazy as _
 
 from apps.core.models import BaseModel, Sequence
 from apps.core.models.pricing import ZERO, TaxCategory, cents
+from apps.sales.models.rep_field import HasSalesRep
 
 
-class InvoiceReturn(BaseModel):
+class InvoiceReturn(HasSalesRep, BaseModel):
     """
     Goods of a posted invoice that go back, all or some: a credit note to a customer, or a return to a supplier.
 

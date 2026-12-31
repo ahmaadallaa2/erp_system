@@ -6,6 +6,8 @@ from django.db import models
 from django.db.models import F, Q
 from django.utils.translation import gettext_lazy as _
 
+from apps.core.models.units import InUnit
+
 ZERO = Decimal("0.00")
 CENT = Decimal("0.01")
 
@@ -143,8 +145,17 @@ class PricedInvoice(PricedDocument):
         return "paid" if self.amount_due <= ZERO else "partially_paid"
 
 
-class PricedDocumentLine(models.Model):
-    """The money of a line: line_total = quantity x price - its own discount - its share of the invoice's."""
+class PricedDocumentLine(InUnit):
+    """
+    The money of a line: line_total = quantity x price - its own discount - its share of the invoice's.
+
+    A line in another unit keeps the price of that unit too. Its value comes from what was typed, because 100 for a
+    carton of 12 is no price in cents for a piece: `unit_price` is then the nearest one, for showing.
+    """
+
+    entered_price = models.DecimalField(
+        max_digits=10, decimal_places=2, null=True, blank=True, validators=[MinValueValidator(ZERO)]
+    )
 
     discount_percent = models.DecimalField(
         _("نسبة الخصم"),
@@ -172,6 +183,8 @@ class PricedDocumentLine(models.Model):
 
     @property
     def gross_value(self):
+        if self.unit_id:
+            return cents(self.entered_quantity * self.entered_price)
         return cents((self.quantity or ZERO) * (self.unit_price or ZERO))
 
     @property
@@ -182,6 +195,15 @@ class PricedDocumentLine(models.Model):
     def tax_amount(self) -> Decimal:
         """The VAT of the line alone, to show beside it. The VAT of the invoice is worked out on the sum."""
         return cents(self.line_total * self.tax_rate / 100)
+
+    def take_unit(self):
+        super().take_unit()
+        if self.unit_id is None:
+            self.entered_price = None
+        elif self.entered_price is None:
+            raise ValidationError({"entered_price": "Enter the price of the unit."})
+        else:
+            self.unit_price = cents(self.entered_price / self.unit_factor)
 
     def set_tax(self):
         company = self.invoice.company
@@ -229,7 +251,10 @@ def reprice_drafts(company):
     from apps.sales.models import SalesInvoice
 
     for model in (SalesInvoice, PurchaseInvoice):
-        for invoice in model.objects.filter(company=company, status="draft").iterator():
+        # Locked: a draft that is being posted at this moment is left out once it is posted.
+        # By id, as a line that moves between two drafts locks them.
+        drafts = model.objects.select_for_update(no_key=True).filter(company=company, status="draft").order_by("pk")
+        for invoice in drafts.iterator():
             invoice.company = company
             reprice(invoice)
 

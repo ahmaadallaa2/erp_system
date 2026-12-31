@@ -9,6 +9,7 @@ from .views.reports import (
 )
 from .views import (
     CategoryViewSet,
+    ProductUnitViewSet,
     ProductViewSet,
     UnitViewSet,
     WarehouseViewSet,
@@ -20,6 +21,7 @@ from .views import (
 router = DefaultRouter()
 router.register("units", UnitViewSet, basename="units")
 router.register("categories", CategoryViewSet, basename="categories")
+router.register("product-units", ProductUnitViewSet, basename="product-units")
 router.register("products", ProductViewSet, basename="products")
 router.register("warehouses", WarehouseViewSet, basename="warehouses")
 router.register("stock-transactions", StockTransactionViewSet, basename="stock-transactions")

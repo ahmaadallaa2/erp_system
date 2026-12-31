@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useState } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router";
 import { LineEditor } from "../../components/documents/LineEditor";
-import { checkLines, emptyLine, toLines } from "../../components/documents/lines";
+import { checkLines, emptyLine, inUnit, toLines } from "../../components/documents/lines";
 import { invoiceMoney } from "../../components/documents/money";
 import { PartyField } from "../../components/documents/pickers";
+import { RepField, repBody, useReps, type RepChoice } from "../../components/documents/RepField";
 import { useLeaveGuard } from "../../components/documents/useLeaveGuard";
+import { usePricesFixed } from "../../components/documents/prices";
 import { usePlaces } from "../../components/documents/usePlaces";
 import { NoAccessPage } from "../../components/NoAccessPage";
 import { Submit } from "../../components/ui/Dialog";
@@ -69,6 +71,7 @@ function OrderForm({ session, kind, order, places }: { session: Session; kind: I
     const branch = order?.branch ?? places.defaultBranch;
     return {
       branch,
+      ...({ sales_rep: order ? (order?.sales_rep ?? "") : null } as RepChoice),
       party: order ? { id: order.partner, name: order.partner_name } : (null as { id: string; name: string } | null),
       warehouse: order ? (order.warehouse ?? "") : places.defaultWarehouse(branch),
       date: order?.date ?? serverDay(),
@@ -96,6 +99,8 @@ function OrderForm({ session, kind, order, places }: { session: Session; kind: I
     return e;
   });
   const { values: v, set, errors: e } = form;
+  const reps = useReps(session, !buying);
+  const fixed = usePricesFixed(session) && !buying;
   const [discounts, setDiscounts] = useState(() => initial.discount_amount !== "" || initial.lines.some((l) => l.discount));
   const guard = useLeaveGuard(form.dirty);
   const warehouses = places.warehouses.filter((w) => w.branch === v.branch);
@@ -111,13 +116,14 @@ function OrderForm({ session, kind, order, places }: { session: Session; kind: I
         kind,
         ...(order ? {} : { branch: x.branch }),
         partner: x.party?.id,
+        ...(buying ? {} : repBody(reps, x, x.branch, order?.sales_rep)),
         warehouse: x.warehouse || null,
         date: x.date,
         until: x.until || null,
         has_vat: x.has_vat,
         discount_amount: x.discount_amount || "0",
         notes: x.notes,
-        lines: x.lines.filter((l) => l.product).map((l) => ({ product: l.product?.id, quantity: l.quantity, unit_price: l.price, discount_percent: l.discount || "0" })),
+        lines: x.lines.filter((l) => l.product).map((l) => ({ product: l.product?.id, ...inUnit(l, "unit_price"), discount_percent: l.discount || "0" })),
       };
       id = (order ? await api.put<Order>(`${ORDERS_PATH}${id}/`, body) : await api.post<Order>(ORDERS_PATH, body)).id;
     });
@@ -132,21 +138,22 @@ function OrderForm({ session, kind, order, places }: { session: Session; kind: I
       <div className="panel">
         <FormAlert text={form.formError} />
         <div className="form-grid form-grid--3">
-          <PartyField session={session} side={side} value={v.party} error={e.party ?? e.partner} onPick={(p) => set({ party: { id: p.id, name: p.name }, ...(buying && !order ? { has_vat: Boolean(p.tax_number) } : {}) })} />
+          <PartyField session={session} side={side} value={v.party} error={e.party ?? e.partner} onPick={(p) => set({ party: { id: p.id, name: p.name }, sales_rep: null, usual_rep: p.sales_rep, ...(buying && !order ? { has_vat: Boolean(p.tax_number) } : {}) })} />
           {(pickBranch || order) && <SelectField label={t("ui.branch")} required disabled={!pickBranch} value={v.branch} error={e.branch} placeholder={v.branch ? undefined : t("ui.choose")} options={order ? [{ value: order.branch, label: order.branch_name }] : places.branches.map((b) => ({ value: b.id, label: b.name }))} onChange={(branch) => set({ branch, warehouse: places.defaultWarehouse(branch) })} />}
           <SelectField label={t(buying ? "doc.warehouse.in" : "doc.warehouse.out")} value={v.warehouse} error={e.warehouse} disabled={!v.branch} placeholder={t("ui.choose")} options={warehouses.map((w) => ({ value: w.id, label: w.name }))} onChange={(warehouse) => set({ warehouse })} />
           <TextField label={t("sales.c.date")} type="date" required value={v.date} error={e.date} onChange={(date) => set({ date })} />
+          {!buying && <RepField reps={reps} branch={v.branch} choice={v} before={order?.sales_rep ? { id: order.sales_rep, name: order.sales_rep_name ?? "" } : null} error={e.sales_rep} onChange={(sales_rep) => set({ sales_rep })} />}
           <TextField label={t("ord.until." + kind)} type="date" value={v.until} error={e.until} onChange={(until) => set({ until })} />
         </div>
       </div>
       <div className="panel">
         <h2 className="panel__title">{t("doc.lines")}</h2>
-        <LineEditor session={session} lines={v.lines} errors={e} priceLabel={t("sales.dlg.c.price")} priceFrom={price} discounts={discounts} onChange={(lines) => set({ lines })} />
+        <LineEditor session={session} lines={v.lines} errors={e} priceLabel={t("sales.dlg.c.price")} priceFrom={price} units sale={buying ? undefined : { customer: v.party?.id ?? null }} discounts={discounts} belowCost={buying ? undefined : v.discount_amount} onChange={(lines) => set({ lines })} />
         <div className="doc-foot">
           <div className="doc-foot__notes"><TextAreaField label={t("ord.notes." + kind)} hint={t("ord.notes.hint")} rows={3} value={v.notes} error={e.notes} onChange={(notes) => set({ notes })} /></div>
           <div className="totals">
             {(discounts || taxed) && row(t("doc.goods"), money.goods)}
-            {discounts ? (
+            {fixed && !discounts ? null : discounts ? (
               <NumberField label={t("vat.discount")} suffix={cur} value={v.discount_amount} error={e.discount_amount} onChange={(discount_amount) => set({ discount_amount })} />
             ) : (
               <button type="button" className="link-btn totals__add" onClick={() => setDiscounts(true)}>{t("vat.discount.add")}</button>

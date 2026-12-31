@@ -5,11 +5,12 @@ from django.core.exceptions import ValidationError
 from django.utils.translation import gettext_lazy as _
 
 from apps.core.models import BaseModel
+from apps.core.models.units import InUnit
 from .product import Product
 from .stock_transaction import StockTransaction
 
 
-class StockMovement(BaseModel):
+class StockMovement(InUnit, BaseModel):
     """
     سطر حركة مخزنية تابع لمستند مخزني.
     يمثل المنتج والكمية والتكلفة داخل StockTransaction.
@@ -78,6 +79,7 @@ class StockMovement(BaseModel):
         if not self._state.adding and self.transaction.status == 'posted':
             raise ValidationError(_("لا يمكن تعديل سطور الحركة المخزنية بعد ترحيل المستند."))
 
+        self.take_unit()
         self.full_clean()
         super().save(*args, **kwargs)
 

@@ -1,5 +1,5 @@
 import { ApiError, api } from "../../lib/api";
-import { inputText, isDecimal, toCents } from "../../lib/decimal";
+import { inputText, isDecimal, quantityText, toCents } from "../../lib/decimal";
 import type { TFn } from "../../lib/types";
 import type { Errors } from "../ui/form";
 
@@ -8,6 +8,11 @@ export interface Line {
   /** Identifies the row on the page; a line keeps it when it is saved. */
   key: string;
   product: { id: string; name: string; stocked: boolean; tax?: string } | null;
+  /** Another unit of the product. Null for its own one. `factor`: how many of the product's own unit are in it. */
+  unit?: { id: string; name: string; factor: string } | null;
+  /** The unit the line was saved with. It keeps its factor, also when that of the product has changed since. */
+  saved?: Line["unit"];
+  /** Of that unit, and so is the price. */
   quantity: string;
   /** The price of an invoice line or the cost of a stock line. */
   price: string;
@@ -27,7 +32,14 @@ export interface ApiLine {
   /** Empty when the company was not registered for VAT. */
   tax_category?: string;
   unit_name: string;
+  /** In the unit of the product. */
   quantity: string;
+  /** What was typed, when the line is in another unit of the product. */
+  unit?: string | null;
+  entered_unit_name?: string | null;
+  unit_factor?: string | null;
+  entered_quantity?: string | null;
+  entered_price?: string | null;
   created_at: string;
 }
 
@@ -40,15 +52,39 @@ export function inTypedOrder<T extends { created_at: string }>(lines: T[]): T[] 
   return [...lines].sort((a, b) => a.created_at.localeCompare(b.created_at));
 }
 
+const writtenIn = (i: ApiLine): Line["unit"] => (i.unit ? { id: i.unit, name: i.entered_unit_name ?? "", factor: i.unit_factor ?? "1" } : null);
+
 export function toLines<T extends ApiLine>(items: T[], price: (item: T) => string): Line[] {
   return inTypedOrder(items).map((i) => ({
     key: i.id,
     product: { id: i.product, name: i.product_name, stocked: i.product_type !== "service", tax: i.tax_category || undefined },
-    quantity: inputText(i.quantity),
-    price: inputText(price(i)),
+    unit: writtenIn(i),
+    saved: writtenIn(i),
+    quantity: inputText(i.entered_quantity ?? i.quantity),
+    price: inputText(i.entered_price ?? price(i)),
     discount: i.discount_percent && Number(i.discount_percent) ? inputText(i.discount_percent) : "",
   }));
 }
+
+/** The quantity and the price of a line as the API takes them. */
+export const inUnit = (l: Line, price: string) => (l.unit ? { unit: l.unit.id, entered_quantity: l.quantity, [price === "unit_price" ? "entered_price" : price]: l.price || "0" } : { unit: null, quantity: l.quantity, [price]: l.price || "0" });
+
+/** The quantity in the unit of the product, in hundredths. Null while it is not a number, or when it has more than two decimals. */
+export function baseQuantity(l: Line): bigint | null {
+  if (!isDecimal(l.quantity, 8)) return null;
+  const quantity = toCents(l.quantity);
+  if (!l.unit) return quantity;
+  const product = quantity * toCents(l.unit.factor);
+  return product % 100n === 0n ? product / 100n : null;
+}
+
+/** A saved line as it is read: in the unit it was written in, with the quantity in the unit of the product beside it. */
+export function asWritten(i: Omit<ApiLine, "id" | "created_at"> & { unit_price?: string }): { quantity: string; unit: string; price: string } {
+  if (!i.unit) return { quantity: i.quantity, unit: i.unit_name, price: i.unit_price ?? "" };
+  return { quantity: i.entered_quantity ?? "0", unit: `${i.entered_unit_name} (${quantityText(i.quantity)} ${i.unit_name})`, price: i.entered_price ?? i.unit_price ?? "" };
+}
+
+const PLACES: Record<string, string> = { entered_quantity: "quantity", unit: "quantity", entered_price: "price" };
 
 /** What is wrong with the lines, keyed `lines.<key>.<field>`. Rows left empty do not count. */
 export function checkLines(t: TFn, lines: Line[], price: "required" | "optional" | "none"): Errors {
@@ -59,6 +95,7 @@ export function checkLines(t: TFn, lines: Line[], price: "required" | "optional"
     const at = (field: string) => `lines.${l.key}.${field}`;
     if (!l.product) errors[at("product")] = t("doc.product.required");
     if (!isDecimal(l.quantity, 8) || toCents(l.quantity) === 0n) errors[at("quantity")] = t("srv.quantity");
+    else if (baseQuantity(l) === null) errors[at("quantity")] = t("unit.doesNotFit");
     if (price !== "none" && !(price === "optional" && l.price === "") && !isDecimal(l.price, 8)) errors[at("price")] = t("doc.price.required");
     if (l.discount && (!isDecimal(l.discount) || Number(l.discount) > 100)) errors[at("discount")] = t("vat.percent.wrong");
   }
@@ -120,8 +157,8 @@ export async function saveDocument({ path, header, linesPath, parent, lines, bod
       saved.lines.set(l.key, { id: line.id, sent });
     } catch (e) {
       if (!(e instanceof ApiError) || e.status !== 400) throw e;
-      const fields = Object.fromEntries(Object.entries(e.fields).map(([name, m]) => [`lines.${l.key}.${name === priceField ? "price" : name}`, m]));
-      throw new ApiError(400, e.detail, Object.keys(fields).length ? fields : { [`lines.${l.key}.quantity`]: e.detail ?? "" });
+      const fields = Object.fromEntries(Object.entries(e.fields).map(([name, m]) => [`lines.${l.key}.${name === priceField ? "price" : (PLACES[name] ?? name)}`, m]));
+      throw new ApiError(400, e.detail, Object.keys(fields).length ? fields : { [`lines.${l.key}.${/^The price of|^You may not give a discount/.test(e.detail ?? "") ? "price" : "quantity"}`]: e.detail ?? "" });
     }
   }
   return id;

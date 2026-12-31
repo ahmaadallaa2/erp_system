@@ -8,7 +8,7 @@ def check_credit(invoice) -> None:
     if not invoice.company.enforce_credit_limit:
         return
     # Locked, so two invoices posted at the same moment cannot both fit under the limit.
-    customer = Partner.objects.select_for_update().get(pk=invoice.customer_id)
+    customer = Partner.objects.select_for_update(no_key=True).get(pk=invoice.customer_id)
     if customer.credit_limit <= 0:
         return
     owed = customer.owes

@@ -181,6 +181,7 @@ class ContextAPIView(APIView):
                 "id": str(request.user.company.id),
                 "name": request.user.company.name,
                 "vat_registered": request.user.company.vat_registered,
+                "lock_prices": request.user.company.lock_prices,
                 "vat_rate": str(request.user.company.vat_rate),
                 "logo": picture_url(request.user.company.logo),
             }

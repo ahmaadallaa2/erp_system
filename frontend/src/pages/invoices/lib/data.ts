@@ -8,6 +8,8 @@ export interface Invoice {
   date: string;
   /** Name of the customer (sales) or supplier (purchases). The API has one name, used in both languages. */
   partyName: string;
+  /** Sales only. */
+  rep: string;
   status: InvoiceStatus;
   /** Amounts as the API writes them. */
   total: string;

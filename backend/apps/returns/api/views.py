@@ -57,7 +57,7 @@ class ReturnViewSet(mixins.RetrieveModelMixin, viewsets.GenericViewSet):
         user = self.request.user
         rows = scope_queryset_to_user_branch(InvoiceReturn.objects.filter(company=user.company), user, "branch_id")
         return rows.select_related(
-            "branch", "warehouse", "posted_by", "sales_invoice__customer", "purchase_invoice__supplier"
+            "branch", "warehouse", "posted_by", "sales_rep", "sales_invoice__customer", "purchase_invoice__supplier"
         ).prefetch_related("lines__product__unit")
 
     @extend_schema(

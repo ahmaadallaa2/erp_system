@@ -29,6 +29,12 @@ KINDS = {
     "stock_count": ("inventory.StockCount", "number"),
     "transfer_request": ("inventory.TransferRequest", "number"),
     "partner": ("partners.Partner", "name"),
+    "sales_rep": ("sales.SalesRep", "name"),
+    "sales_target": ("sales.SalesTarget", "month"),
+    "price_level": ("sales.PriceLevel", "name"),
+    "product_price": ("sales.ProductPrice", "label"),
+    "customer_price": ("sales.CustomerPrice", "label"),
+    "product_unit": ("inventory.ProductUnit", "label"),
     "product": ("inventory.Product", "name"),
     "warehouse": ("inventory.Warehouse", "name"),
     "category": ("inventory.Category", "name"),
@@ -54,7 +60,7 @@ OF_AN_INVOICE = r"^(SINV|PINV|CN|DN|REV)-"
 HIDDEN = {
     "id", "company_id", "created_at", "updated_at", "created_by_id", "updated_by_id", "is_deleted", "deleted_at",
     "deleted_by_id", "journal_entry_id", "average_cost", "current_balance", "post_attempts", "stock_transaction_id",
-    "payment_entry_id", "last_login", "date_joined",
+    "payment_entry_id", "last_login", "date_joined", "label",
 }  # fmt: skip
 
 
@@ -152,7 +158,8 @@ def _name_records(steps):
         model = apps.get_model(model)
         manager = getattr(model, "all_objects", model.objects)
         mine = [step for step in steps if step.kind == kind]
-        found = {str(row.pk): row for row in manager.filter(pk__in={step.object_id for step in mine})}
+        rows = manager.select_related(*getattr(model, "LABEL_FROM", ())).filter(pk__in={step.object_id for step in mine})
+        found = {str(row.pk): row for row in rows}
         for step in mine:
             record = found.get(step.object_id)
             if record is not None:

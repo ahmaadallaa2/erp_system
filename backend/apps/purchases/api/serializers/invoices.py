@@ -1,5 +1,6 @@
 from rest_framework import serializers
 
+from apps.inventory.api.unit_lines import UNIT_FIELDS, UnitLineMixin
 from apps.core.api.due_dates import DueDateMixin
 from apps.purchases.models.purchase_invoice import PurchaseInvoice
 from apps.purchases.models.purchase_invoice_item import PurchaseInvoiceItem
@@ -7,7 +8,8 @@ from apps.users.api.branch_field import DocumentBranchMixin
 from apps.users.roles import user_can_access_branch_id
 
 
-class PurchaseInvoiceItemSerializer(serializers.ModelSerializer):
+class PurchaseInvoiceItemSerializer(UnitLineMixin, serializers.ModelSerializer):
+    price_field = "unit_price"
     # The names belong to the document: a role that reads invoices but not products (accounting) needs them.
     product_name = serializers.CharField(source="product.name", read_only=True)
     product_sku = serializers.CharField(source="product.sku", read_only=True)
@@ -26,6 +28,8 @@ class PurchaseInvoiceItemSerializer(serializers.ModelSerializer):
             "unit_name",
             "quantity",
             "unit_price",
+            *UNIT_FIELDS,
+            "entered_price",
             "discount_percent",
             "discount_share",
             "tax_category",
@@ -39,6 +43,7 @@ class PurchaseInvoiceItemSerializer(serializers.ModelSerializer):
         ]
         read_only_fields = [
             "id",
+            "unit_factor",
             "discount_share",
             "tax_category",
             "tax_rate",
@@ -48,6 +53,7 @@ class PurchaseInvoiceItemSerializer(serializers.ModelSerializer):
             "created_at",
             "updated_at",
         ]
+        extra_kwargs = {"quantity": {"required": False}, "unit_price": {"required": False}}
 
     def validate_invoice(self, value):
         request = self.context["request"]

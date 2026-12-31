@@ -41,6 +41,8 @@ export interface OrderLine extends Omit<ApiLine, "id" | "created_at"> {
 
 /** A quotation to a customer, or a purchase order to a supplier. */
 export interface Order extends OrderRow {
+  sales_rep: string | null;
+  sales_rep_name: string | null;
   warehouse: string | null;
   warehouse_name: string | null;
   has_vat: boolean;
@@ -69,6 +71,7 @@ export const asInvoice = (order: Order): InvoiceDetail => ({
   dueDate: null,
   overdue: false,
   party: { id: order.partner, name: order.partner_name },
+  rep: null,
   branch: { id: order.branch, name: order.branch_name },
   warehouse: null,
   discount: order.discount_amount,

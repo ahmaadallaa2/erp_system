@@ -11,6 +11,7 @@ from django.utils import timezone
 from rest_framework.exceptions import PermissionDenied, ValidationError
 
 from apps.core.api.exceptions import Conflict
+from apps.core.services.locks import lock_by_id
 from apps.inventory.models import Product, StockTransaction, TransferRequest, TransferRequestLine
 from apps.notifications.services import Kind, people_who_may, settled, tell
 from apps.users.roles import (
@@ -130,7 +131,7 @@ def _products(company, ids) -> dict:
 
 
 def _locked(pk) -> TransferRequest:
-    request = TransferRequest.objects.select_for_update().get(pk=pk)
+    request = lock_by_id(TransferRequest, pk)
     if request.status != Status.PENDING:
         raise Conflict()
     return request

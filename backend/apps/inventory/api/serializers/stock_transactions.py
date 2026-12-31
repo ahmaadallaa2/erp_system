@@ -1,12 +1,15 @@
 from rest_framework import serializers
 
+from apps.inventory.api.unit_lines import UNIT_FIELDS, UnitLineMixin
 from apps.inventory.models.stock_movement import StockMovement
 from apps.inventory.models.stock_transaction import StockTransaction
 from apps.inventory.services.documents import why_not_cancel
+from apps.users.api.cost import CostFieldsMixin
 from apps.users.roles import user_can_access_branch_id, user_can_access_branch_object
 
 
-class StockMovementSerializer(serializers.ModelSerializer):
+class StockMovementSerializer(UnitLineMixin, CostFieldsMixin, serializers.ModelSerializer):
+    cost_fields = ("unit_cost",)
     product_name = serializers.CharField(source="product.name", read_only=True)
     product_sku = serializers.CharField(source="product.sku", read_only=True)
     unit_name = serializers.CharField(source="product.unit.name", read_only=True)
@@ -21,6 +24,7 @@ class StockMovementSerializer(serializers.ModelSerializer):
             "product_sku",
             "unit_name",
             "quantity",
+            *UNIT_FIELDS,
             "unit_cost",
             "note",
             "created_at",
@@ -28,9 +32,11 @@ class StockMovementSerializer(serializers.ModelSerializer):
         ]
         read_only_fields = [
             "id",
+            "unit_factor",
             "created_at",
             "updated_at",
         ]
+        extra_kwargs = {"quantity": {"required": False}}
 
     def validate_transaction(self, value):
         user = self.context["request"].user

@@ -1,12 +1,15 @@
 from rest_framework import serializers
 
+from apps.inventory.api.unit_lines import UNIT_FIELDS, UnitLineMixin
 from apps.core.api.due_dates import DueDateMixin
+from apps.sales.api.rep_field import SalesRepMixin
 from apps.sales.models import SalesInvoice, SalesInvoiceItem
 from apps.users.api.branch_field import DocumentBranchMixin
 from apps.users.roles import user_can_access_branch_id
 
 
-class SalesInvoiceItemSerializer(serializers.ModelSerializer):
+class SalesInvoiceItemSerializer(UnitLineMixin, serializers.ModelSerializer):
+    price_field = "unit_price"
     # The names belong to the document: a role that reads invoices but not products (accounting) needs them.
     product_name = serializers.CharField(source="product.name", read_only=True)
     product_sku = serializers.CharField(source="product.sku", read_only=True)
@@ -25,6 +28,8 @@ class SalesInvoiceItemSerializer(serializers.ModelSerializer):
             "unit_name",
             "quantity",
             "unit_price",
+            *UNIT_FIELDS,
+            "entered_price",
             "discount_percent",
             "discount_share",
             "tax_category",
@@ -38,6 +43,7 @@ class SalesInvoiceItemSerializer(serializers.ModelSerializer):
         ]
         read_only_fields = [
             "id",
+            "unit_factor",
             "discount_share",
             "tax_category",
             "tax_rate",
@@ -47,6 +53,7 @@ class SalesInvoiceItemSerializer(serializers.ModelSerializer):
             "created_at",
             "updated_at",
         ]
+        extra_kwargs = {"quantity": {"required": False}, "unit_price": {"required": False}}
 
     def validate_invoice(self, value):
         request = self.context["request"]
@@ -81,7 +88,7 @@ class SalesInvoiceItemSerializer(serializers.ModelSerializer):
         return value
 
 
-class SalesInvoiceSerializer(DueDateMixin, DocumentBranchMixin, serializers.ModelSerializer):
+class SalesInvoiceSerializer(SalesRepMixin, DueDateMixin, DocumentBranchMixin, serializers.ModelSerializer):
     items = SalesInvoiceItemSerializer(many=True, read_only=True)
     customer_name = serializers.CharField(source="customer.name", read_only=True)
     branch_name = serializers.CharField(source="branch.name", read_only=True)
@@ -101,6 +108,8 @@ class SalesInvoiceSerializer(DueDateMixin, DocumentBranchMixin, serializers.Mode
             "invoice_number",
             "customer",
             "customer_name",
+            "sales_rep",
+            "sales_rep_name",
             "warehouse",
             "warehouse_name",
             "date",

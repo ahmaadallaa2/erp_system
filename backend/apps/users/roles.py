@@ -165,6 +165,69 @@ ROLE_ACTIONS = {
     "payroll.run.create": {ROLE_COMPANY_ADMIN, ROLE_ACCOUNTING_MANAGER, ROLE_ACCOUNTANT},
     "payroll.run.approve": {ROLE_COMPANY_ADMIN},
     "payroll.run.pay": {ROLE_COMPANY_ADMIN, ROLE_ACCOUNTING_MANAGER, ROLE_ACCOUNTANT},
+    # Who sells, what they should sell, and what they collected.
+    "sales.rep.view": {
+        ROLE_COMPANY_ADMIN,
+        ROLE_BRANCH_MANAGER,
+        ROLE_SALES_USER,
+        ROLE_SALES_MANAGER,
+        ROLE_ACCOUNTANT,
+        ROLE_ACCOUNTING_MANAGER,
+        ROLE_AUDITOR,
+    },
+    "sales.rep.create": {ROLE_COMPANY_ADMIN, ROLE_SALES_MANAGER},
+    "sales.target.view": {
+        ROLE_COMPANY_ADMIN,
+        ROLE_BRANCH_MANAGER,
+        ROLE_SALES_MANAGER,
+        ROLE_ACCOUNTING_MANAGER,
+        ROLE_AUDITOR,
+    },
+    "sales.target.create": {ROLE_COMPANY_ADMIN, ROLE_SALES_MANAGER},
+    "sales.collection.view": {
+        ROLE_COMPANY_ADMIN,
+        ROLE_BRANCH_MANAGER,
+        ROLE_SALES_MANAGER,
+        ROLE_ACCOUNTANT,
+        ROLE_ACCOUNTING_MANAGER,
+        ROLE_AUDITOR,
+    },
+    # Price levels, special prices and changing many at once. Whoever reads products reads the prices.
+    "sales.price_list.view": {
+        ROLE_COMPANY_ADMIN,
+        ROLE_BRANCH_MANAGER,
+        ROLE_SALES_USER,
+        ROLE_SALES_MANAGER,
+        ROLE_INVENTORY_MANAGER,
+        ROLE_ACCOUNTANT,
+        ROLE_ACCOUNTING_MANAGER,
+        ROLE_AUDITOR,
+    },
+    "sales.price_list.create": {ROLE_COMPANY_ADMIN, ROLE_SALES_MANAGER},
+    # On a sale: another price than the suggested one when the company locks its prices, and one under the lowest.
+    "sales.price.edit": {ROLE_COMPANY_ADMIN, ROLE_BRANCH_MANAGER, ROLE_SALES_MANAGER},
+    "sales.price.below_minimum": {ROLE_COMPANY_ADMIN, ROLE_SALES_MANAGER},
+    # What goods cost, and what a sale earned. A sales user gets neither, in no reply of the API.
+    "inventory.cost.view": {
+        ROLE_COMPANY_ADMIN,
+        ROLE_BRANCH_MANAGER,
+        ROLE_SALES_MANAGER,
+        ROLE_PURCHASE_USER,
+        ROLE_PURCHASE_MANAGER,
+        ROLE_INVENTORY_USER,
+        ROLE_INVENTORY_MANAGER,
+        ROLE_ACCOUNTANT,
+        ROLE_ACCOUNTING_MANAGER,
+        ROLE_AUDITOR,
+    },
+    "sales.profit.view": {
+        ROLE_COMPANY_ADMIN,
+        ROLE_BRANCH_MANAGER,
+        ROLE_SALES_MANAGER,
+        ROLE_ACCOUNTANT,
+        ROLE_ACCOUNTING_MANAGER,
+        ROLE_AUDITOR,
+    },
     "partners.statement.view": {
         ROLE_COMPANY_ADMIN,
         ROLE_BRANCH_MANAGER,
@@ -394,6 +457,9 @@ for _resource in (
     "payroll.employee",
     "payroll.advance",
     "payroll.run",
+    "sales.rep",
+    "sales.target",
+    "sales.price_list",
 ):
     for _verb in ("edit", "delete"):
         ROLE_ACTIONS[f"{_resource}.{_verb}"] = set(ROLE_ACTIONS[f"{_resource}.create"])

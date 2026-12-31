@@ -179,7 +179,7 @@ class LowStockRowSerializer(ProductSerializer):
 
 
 class NotSoldRowSerializer(ProductSerializer):
-    value = amount()
+    value = amount(allow_null=True, help_text="Null without `inventory.cost.view`.")
     last_sale = serializers.DateField(allow_null=True)
 
 
@@ -192,7 +192,7 @@ class NotSoldSerializer(serializers.Serializer):
     days = serializers.IntegerField()
     since = serializers.DateField()
     count = serializers.IntegerField()
-    value = amount()
+    value = amount(allow_null=True, help_text="Null without `inventory.cost.view`.")
     products = NotSoldRowSerializer(many=True)
 
 
@@ -238,7 +238,7 @@ class NetProfitSerializer(serializers.Serializer):
 
 
 class InventoryFiguresSerializer(serializers.Serializer):
-    value = amount()
+    value = amount(allow_null=True, help_text="Null without `inventory.cost.view`.")
     items = serializers.IntegerField()
     low_stock_count = serializers.IntegerField()
 
@@ -301,10 +301,10 @@ class PurchasesDashboardSerializer(DashboardViewSerializer):
 
 
 class InventoryDashboardSerializer(DashboardViewSerializer):
-    value = amount()
+    value = amount(allow_null=True, help_text="Null without `inventory.cost.view`.")
     items = serializers.IntegerField()
-    warehouses = ShareRowSerializer(many=True)
-    categories = ShareRowSerializer(many=True)
+    warehouses = ShareRowSerializer(many=True, allow_null=True)
+    categories = ShareRowSerializer(many=True, allow_null=True)
     low_stock = LowStockSerializer()
     monthly = StockMonthSerializer(many=True, allow_null=True)
     not_sold = NotSoldSerializer(allow_null=True)

@@ -27,6 +27,8 @@ export interface InvoiceDetail {
   dueDate: string | null;
   overdue: boolean;
   party: { id: string; name: string };
+  /** Sales only. */
+  rep: { id: string; name: string } | null;
   branch: { id: string; name: string };
   warehouse: { id: string; name: string } | null;
   /** On the whole invoice, before VAT. */
@@ -64,6 +66,8 @@ interface ApiInvoice {
   is_overdue: boolean;
   customer?: string;
   customer_name?: string;
+  sales_rep?: string | null;
+  sales_rep_name?: string | null;
   supplier?: string;
   supplier_name?: string;
   branch: string;
@@ -99,6 +103,7 @@ function toDetail(i: ApiInvoice): InvoiceDetail {
     dueDate: i.due_date,
     overdue: i.is_overdue,
     party: { id: i.customer ?? i.supplier ?? "", name: i.customer_name ?? i.supplier_name ?? "" },
+    rep: i.sales_rep ? { id: i.sales_rep, name: i.sales_rep_name ?? "" } : null,
     branch: { id: i.branch, name: i.branch_name },
     warehouse: i.warehouse ? { id: i.warehouse, name: i.warehouse_name ?? "" } : null,
     discount: i.discount_amount,

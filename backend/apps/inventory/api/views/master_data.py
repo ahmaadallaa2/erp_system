@@ -1,3 +1,6 @@
+from django.db import transaction
+from django.db.models import CharField, OuterRef, StringAgg, Subquery, Value
+from django.db.models.deletion import ProtectedError, RestrictedError
 from rest_framework import viewsets
 from rest_framework.decorators import action
 from rest_framework.parsers import MultiPartParser
@@ -13,14 +16,20 @@ from drf_spectacular.utils import (
 
 from apps.inventory.models.category import Category
 from apps.inventory.models.product import Product
+from apps.inventory.models.product_unit import ProductUnit
 from apps.inventory.models.unit import Unit
 from apps.inventory.models.warehouse import Warehouse
 from apps.core.api import lists
+from apps.core.models.audit import AuditLog
+from apps.core.models.base import log_change
 from apps.core.api.pagination import OptionalPagination
 from apps.core.api.pictures import PictureSerializer, PictureUrlSerializer, write_picture
+from apps.core.services.locks import lock
 from apps.users.api.permissions import HasERPResourcePermission, IsCompanyMember
 from apps.users.roles import user_can_access_branch_id
-from ..serializers import CategorySerializer, ProductSerializer, UnitSerializer, WarehouseSerializer
+from ..serializers import CategorySerializer, ProductSerializer, ProductUnitSerializer, UnitSerializer, WarehouseSerializer
+
+MOST_IDS = 100
 
 
 @extend_schema_view(
@@ -139,6 +148,43 @@ class CategoryViewSet(viewsets.ModelViewSet):
         instance.delete()
 
 
+# All the barcodes of the units of a product in one text, so that a search finds the product once.
+UNIT_BARCODES = Subquery(
+    ProductUnit.objects.filter(product=OuterRef("pk")).order_by().values("product").annotate(all=StringAgg("barcode", Value(" "))).values("all"),
+    output_field=CharField(),
+)
+
+
+@extend_schema(tags=["Inventory - Master Data"])
+class ProductUnitViewSet(viewsets.ModelViewSet):
+    serializer_class = ProductUnitSerializer
+    permission_classes = [IsAuthenticated, IsCompanyMember, HasERPResourcePermission]
+    erp_resource = "inventory.product"
+    erp_lines = True
+    http_method_names = ["get", "post", "patch", "delete", "head", "options"]
+
+    def get_queryset(self):
+        rows = ProductUnit.objects.filter(product__company=self.request.user.company, product__is_deleted=False)
+        product = self.request.query_params.get("product")
+        if product:
+            rows = rows.filter(product=lists.uuid_parameter("product", product))
+        return rows.select_related("product__unit", "unit").order_by("product__name", "factor", "id")
+
+    @transaction.atomic
+    def perform_update(self, serializer):
+        # Read again: a change of many prices may have been applied meanwhile.
+        lock(serializer.instance)
+        serializer.save()
+
+    def perform_destroy(self, instance):
+        try:
+            with transaction.atomic():
+                log_change(instance, AuditLog.ACTION_DELETE, {"label": {"new": instance.label}})
+                instance.delete()
+        except (ProtectedError, RestrictedError) as error:
+            raise ValidationError("This unit is on documents or price lists. Close the unit instead.") from error
+
+
 @extend_schema_view(
     list=extend_schema(
         summary="List products",
@@ -222,8 +268,16 @@ class ProductViewSet(viewsets.ModelViewSet):
         if category_id:
             qs = qs.filter(category_id=category_id)
 
+        ids = self.request.query_params.get("ids")
+        if ids:
+            ids = [lists.uuid_parameter("ids", pk) for pk in ids.split(",")]
+            if len(ids) > MOST_IDS:
+                raise ValidationError({"ids": f"Ask for at most {MOST_IDS} products at once."})
+            qs = qs.filter(pk__in=ids)
+
         qs = lists.active(qs, self.request.query_params.get("is_active"))
-        return lists.search(qs, self.request.query_params.get("search"), "name", "sku", "barcode")
+        qs = lists.search(qs.alias(unit_barcodes=UNIT_BARCODES), self.request.query_params.get("search"), "name", "sku", "barcode", "unit_barcodes")
+        return qs.select_related("unit").prefetch_related("units__unit")
 
     def perform_create(self, serializer):
         user = self.request.user
@@ -232,6 +286,12 @@ class ProductViewSet(viewsets.ModelViewSet):
             raise ValidationError("Authenticated user is not assigned to a company.")
 
         serializer.save(company=user.company)
+
+    @transaction.atomic
+    def perform_update(self, serializer):
+        # Read again: a purchase that was posted meanwhile has changed the average cost.
+        lock(serializer.instance)
+        serializer.save()
 
     @extend_schema(
         summary="Set or remove the picture of a product",

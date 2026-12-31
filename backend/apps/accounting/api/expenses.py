@@ -1,3 +1,4 @@
+from django.db import transaction
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import OpenApiParameter, extend_schema, extend_schema_view
 from rest_framework import serializers, viewsets
@@ -10,6 +11,7 @@ from apps.accounting.models import Expense
 from apps.accounting.services import expenses as service
 from apps.core.api import lists
 from apps.core.api.pagination import DefaultPagination
+from apps.core.services.locks import lock
 from apps.users.api.branch_field import DocumentBranchMixin
 from apps.users.api.permissions import HasBranchAccess, HasERPResourcePermission, IsCompanyMember
 from apps.users.roles import scope_queryset_to_user_branch
@@ -83,10 +85,12 @@ class ExpenseViewSet(viewsets.ModelViewSet):
         rows = lists.search(rows, params.get("search"), "number", "payee", "reference", "account__name")
         return lists.order(rows, params.get("ordering") or "-date", ORDERING)
 
+    @transaction.atomic
     def perform_update(self, serializer):
         self._only_draft(serializer.instance)
         serializer.save()
 
+    @transaction.atomic
     def perform_destroy(self, instance):
         self._only_draft(instance)
         instance.delete()
@@ -107,7 +111,7 @@ class ExpenseViewSet(viewsets.ModelViewSet):
 
     @staticmethod
     def _only_draft(expense):
-        if expense.status != "draft":
+        if lock(expense).status != "draft":
             raise ValidationError("Only draft expenses can be changed or deleted.")
 
 
