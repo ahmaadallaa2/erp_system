@@ -2,6 +2,7 @@ from decimal import Decimal
 
 from rest_framework import serializers
 
+from apps.partners.api.statement import sees_supplier_figures
 from apps.inventory.models import Warehouse
 from apps.returns.models import InvoiceReturn
 from apps.returns.services import FIELD, INVOICES, left_to_return
@@ -128,7 +129,11 @@ class ReturnSerializer(ReturnRowSerializer):
         ]  # fmt: skip
 
     def get_refundable(self, document) -> str:
-        owes = document.partner.owes
+        partner = document.partner
+        # The balance of one who is also a supplier holds what was bought from them.
+        if partner.partner_type != "customer" and not sees_supplier_figures(self.context["request"].user):
+            return "0.00"
+        owes = partner.owes
         return str(max(Decimal("0.00"), min(document.total_amount, -owes if document.kind == "sales" else owes)))
 
     def get_partner(self, document) -> str:

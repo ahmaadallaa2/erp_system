@@ -78,6 +78,13 @@ class StatementTests(ErpTestCase):
         mine = seller.get(path + "statement/").data
         self.assertEqual((len(mine["rows"]), mine["opening"], mine["closing"], mine["sales_only"]), (1, "0.00", "40.00", True))
         self.assertIsNone(seller.get(path).data["current_balance"])
+        sale = self.supplier.sales_invoices.get()
+        body = {
+            "kind": "sales", "invoice": str(sale.pk), "date": "2026-10-20", "reason": "x", "warehouse": None,
+            "lines": [{"item": str(sale.items.get().pk), "quantity": "2"}],
+        }  # fmt: skip
+        self.assertEqual(seller.post("/api/returns/", body, format="json").data["refundable"], "0.00")
+        self.assertEqual(self.as_user(self.admin).post("/api/returns/", body, format="json").data["refundable"], "40.00")
 
     def test_a_customer(self):
         self.customer.initial_balance = Decimal("5")
