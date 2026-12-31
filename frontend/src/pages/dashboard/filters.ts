@@ -28,7 +28,7 @@ function startOf(period: Period): string | undefined {
 }
 
 /** Why a custom range cannot be asked for, as a dictionary key. */
-export function rangeProblem(from: string, to: string): string | null {
+function rangeProblem(from: string, to: string): string | null {
   if (!ISO.test(from) || !ISO.test(to)) return "dv.range.both";
   if (from > to) return "dv.range.order";
   const [a, b] = [from, to].map((d) => Number(d.slice(0, 4)) * 12 + Number(d.slice(5, 7)));

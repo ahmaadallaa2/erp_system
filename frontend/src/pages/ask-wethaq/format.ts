@@ -12,14 +12,14 @@ export function known(t: TFn, key: string, fallback: string): string {
 
 export const toolText = (t: TFn, name: string): string => known(t, "askpage.tool." + name, name);
 
-export function metricText(f: AnswerFacts, t: TFn): string {
+function metricText(f: AnswerFacts, t: TFn): string {
   if (!f.tool) return t("askpage.f.unknown");
   // A report has no metric parameter: the title of the value axis says which of its figures this is.
   if (!f.metric) return f.metricTitle ? t("askpage.f.pair", { a: f.metricTitle, b: toolText(t, f.tool) }) : toolText(t, f.tool);
   return known(t, `askpage.metric.${f.tool}.${f.metric}`, toolText(t, f.tool) + " (" + f.metric + ")");
 }
 
-export function groupText(f: AnswerFacts, t: TFn): string {
+function groupText(f: AnswerFacts, t: TFn): string {
   if (f.groupBy) return known(t, "askpage.group." + f.groupBy, f.groupBy);
   return f.groupTitle ?? t("askpage.group.none");
 }

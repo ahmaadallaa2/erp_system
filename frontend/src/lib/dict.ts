@@ -117,7 +117,7 @@ export const DICT: Record<"ar" | "en", Record<string, string>> = {
       "inv.err.title": "تعذّر تحميل بيانات المخزون", "inv.err.body": "حدث خطأ أثناء جلب البيانات. حاول مرة أخرى.",
       "sales.err.title": "تعذّر تحميل الفواتير", "sales.err.body": "حدث خطأ أثناء جلب البيانات، ولم يتغير شيء في فواتيرك. تحقق من الاتصال ثم حاول مرة أخرى.",
       "sales.search.clear": "مسح البحث", "sales.k.oldest": "أقدم مسودة", "sales.k.noDrafts": "لا توجد مسودات", "sales.dlg.final": "لا يمكن التراجع عن الترحيل من هذه الشاشة.", "sales.c.actions": "الإجراءات", "a11y.skip": "تخطَّ إلى المحتوى",
-      "sales.k.draftsGo": "— عرض المسودات", "sales.chip.search": "بحث:", "sales.err.retry": "إعادة المحاولة",
+      "sales.k.draftsGo": "— عرض المسودات", "sales.err.retry": "إعادة المحاولة",
 
       /* The dashboard views */
       "chart.sum.range": "من {from} إلى {to}.",
@@ -397,7 +397,6 @@ export const DICT: Record<"ar" | "en", Record<string, string>> = {
       "askpage.fail.busy.body": "سؤالك محفوظ. انتظر دقيقة ثم حاول مرة أخرى.",
       "askpage.fail.server.title": "تعذّرت الإجابة عن السؤال.",
       "askpage.fail.server.body": "حدث خطأ على الخادم، ولم يُعرض أي رقم. سؤالك محفوظ، ويمكنك المحاولة مرة أخرى.",
-      "sales.title": "المبيعات مقابل المشتريات",
 
 
       "fu.title": "قائمة المتابعة", "fu.subtitle": "عناصر تحتاج إلى إجراء منك",
@@ -2557,7 +2556,7 @@ export const DICT: Record<"ar" | "en", Record<string, string>> = {
       "inv.err.title": "Couldn't load inventory data", "inv.err.body": "Something went wrong while fetching the data. Please try again.",
       "sales.err.title": "Couldn't load invoices", "sales.err.body": "Something went wrong while fetching data. Nothing was changed in your invoices. Check your connection and try again.",
       "sales.search.clear": "Clear search", "sales.k.oldest": "Oldest draft", "sales.k.noDrafts": "No drafts", "sales.dlg.final": "Posting can't be undone from this screen.", "sales.c.actions": "Actions", "a11y.skip": "Skip to content",
-      "sales.k.draftsGo": "- show drafts", "sales.chip.search": "Search:", "sales.err.retry": "Try again",
+      "sales.k.draftsGo": "- show drafts", "sales.err.retry": "Try again",
 
       /* The dashboard views */
       "chart.sum.range": "From {from} to {to}.",
@@ -2837,7 +2836,6 @@ export const DICT: Record<"ar" | "en", Record<string, string>> = {
       "askpage.fail.busy.body": "Your question is kept. Wait a minute and try again.",
       "askpage.fail.server.title": "The question couldn't be answered.",
       "askpage.fail.server.body": "Something failed on the server, so no number is shown. Your question is kept; you can try again.",
-      "sales.title": "Sales vs purchases",
 
 
       "fu.title": "Follow-ups", "fu.subtitle": "Items that need your action",

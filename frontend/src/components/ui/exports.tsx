@@ -106,7 +106,7 @@ const CHUNK = 400;
  * Rows as a table of the page shows them, words and formats alike: `draw` draws a part of them outside the page, and it is
  * read back. So a list needs nothing of its own to be exported.
  */
-export async function drawnTable<T>(rows: T[], draw: (part: T[]) => ReactNode): Promise<Table> {
+async function drawnTable<T>(rows: T[], draw: (part: T[]) => ReactNode): Promise<Table> {
   const host = document.createElement("div");
   const root = createRoot(host);
   const money = new Set<number>();

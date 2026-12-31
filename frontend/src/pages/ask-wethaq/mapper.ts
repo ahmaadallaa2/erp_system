@@ -4,7 +4,7 @@ import type { ChartView, Polarity, TableView } from "../../components/charts/typ
 import type { AnswerView, FailCause, RefusedReason, Reply, ToolCall, TurnResult } from "./types";
 
 /** The reply is not what the contract says. The page then shows a failure and no numbers. */
-export class BadReplyError extends Error {}
+class BadReplyError extends Error {}
 
 const POLARITY: Record<string, Polarity> = { up_good: "up-good", down_good: "down-good", neutral: "neutral" };
 const REFUSALS: RefusedReason[] = ["write_request", "permission_denied", "no_data_scope"];

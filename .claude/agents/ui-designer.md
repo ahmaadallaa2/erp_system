@@ -16,7 +16,7 @@ You are the UI Designer. You turn the approved flow into final screens. You do n
 
 ## Standard
 
-- The look of Wethaq is one ink frame with one white sheet, and rules instead of boxes. Follow it.
+- The look of Wethaq is one ink frame with one sheet, dark by default, gold for the one action of a page and for where the user is (ADR-0022), and rules instead of boxes. The brand is in `brand/README.md`. Follow it.
 - Tokens only. A new token or component needs a reason and a place where it will be used again.
 - Arabic is designed first, then English. Logical CSS properties only.
 - Contrast WCAG 2.1 AA (4.5:1 for text), visible focus, everything reachable by keyboard, targets of at least 24 px, colour never the only signal, `prefers-reduced-motion` respected.

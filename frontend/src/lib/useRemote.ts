@@ -4,7 +4,7 @@ import { ApiError } from "./api";
 export type LoadStatus = "loading" | "ready" | "error";
 
 /** Development only: ?preview=loading | empty | error shows the loading, empty and error frames of a page. */
-export function previewState(): "loading" | "empty" | "error" | null {
+function previewState(): "loading" | "empty" | "error" | null {
   if (!import.meta.env.DEV) return null;
   const p = new URLSearchParams(window.location.search).get("preview");
   return p === "loading" || p === "empty" || p === "error" ? p : null;
