@@ -1,7 +1,7 @@
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db import transaction
 
-from rest_framework import status, viewsets
+from rest_framework import serializers, status, viewsets
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.exceptions import ValidationError
 from rest_framework.decorators import action
@@ -67,6 +67,7 @@ ORDERING = {
                 required=False,
                 description="Filter invoices by customer ID.",
             ),
+            OpenApiParameter("sales_rep", OpenApiTypes.UUID, description="Filter invoices by sales rep."),
             lists.UNPAID_PARAMETER,
             OVERDUE_PARAMETER,
             OpenApiParameter(
@@ -158,6 +159,9 @@ class SalesInvoiceViewSet(viewsets.ModelViewSet):
         customer_id = self.request.query_params.get("customer")
         if customer_id:
             qs = qs.filter(customer_id=customer_id)
+
+        if params.get("sales_rep"):
+            qs = qs.filter(sales_rep=serializers.UUIDField().run_validation(params["sales_rep"]))
 
         date_from = self.request.query_params.get("date_from")
         if date_from:

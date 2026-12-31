@@ -33,6 +33,7 @@ export interface ReturnLine {
 
 /** Goods of an invoice that go back: a credit note to a customer, or a return to a supplier. */
 export interface InvoiceReturn extends ReturnRow {
+  sales_rep_name: string | null;
   partner: string;
   branch: string;
   /** Null when the goods did not move, as when they are damaged. */

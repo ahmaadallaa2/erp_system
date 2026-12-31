@@ -27,6 +27,9 @@ export interface Partner {
   current_balance: string;
   is_active: boolean;
   notes: string | null;
+  /** The rep that new documents of a customer start with. */
+  sales_rep: string | null;
+  sales_rep_name: string | null;
 }
 
 /** What a customer owes the company; negative when the company owes them. */

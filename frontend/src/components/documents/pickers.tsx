@@ -80,7 +80,8 @@ export function ProductPicker({ session, value, label, invalid, stockedOnly, pri
         .filter((p) => !stockedOnly || p.product_type !== "service")
         .map((p) => {
           const hints: ReactNode[] = [<span className="num" key="sku">{p.sku}</span>];
-          if (price && Number(p[price])) hints.push(<span key="price"><span className="num">{decimalText(p[price])}</span> {currencyLabel(t)}</span>);
+          const amount = (price && p[price]) || "";
+          if (Number(amount)) hints.push(<span key="price"><span className="num">{decimalText(amount)}</span> {currencyLabel(t)}</span>);
           if (available && p.product_type !== "service") hints.push(<span key="stock">{t("doc.available", { n: quantityText(available.get(p.id) ?? "0") })}</span>);
           return { id: p.id, label: p.name, hint: hints, data: p };
         });

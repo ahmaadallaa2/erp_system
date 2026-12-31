@@ -69,6 +69,7 @@ function ReturnView({ session, doc, reload }: { session: Session; doc: InvoiceRe
       <div className="panel">
         <dl className="detail">
           <div><dt>{t(`doc.${side}`)}</dt><dd><bdi>{doc.partner_name}</bdi></dd></div>
+          {doc.sales_rep_name && <div><dt>{t("rep.one")}</dt><dd><bdi>{doc.sales_rep_name}</bdi></dd></div>}
           <div><dt>{t("ret.invoice")}</dt><dd><Link className="ref-link" to={`${nav}/${doc.invoice}`}><span className="num">{doc.invoice_number}</span></Link></dd></div>
           <div><dt>{t("ret.date")}</dt><dd>{isoDateText(doc.date, lang)}</dd></div>
           <div><dt>{t("ui.branch")}</dt><dd><bdi>{doc.branch_name}</bdi></dd></div>

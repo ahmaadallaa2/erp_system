@@ -9,7 +9,7 @@ from rest_framework.views import APIView
 
 from apps.core.api import lists, rows
 from apps.core.api.analytics import DashboardFilterSerializer, read_scope
-from apps.core.api.pagination import DefaultPagination
+from apps.core.api.pagination import DefaultPagination, OptionalPagination
 from apps.sales.models import SalesRep, SalesTarget
 from apps.sales.services.reps import collections, with_achieved
 from apps.users.api.permissions import HasERPActionPermission, HasERPResourcePermission, IsCompanyMember, report_branch
@@ -21,9 +21,12 @@ TAGS = ["Sales reps"]
 
 
 def of_branch(user, path=""):
-    """Reps of the branch of the user, and those who sell for every branch."""
+    """
+    Reps of the branch of the user, and those who sell for every branch. With a `path`, also the rows without a rep.
+    """
     if has_company_wide_access(user):
         return Q()
+    # True for no rep as well: a rep that is not there has no branch.
     return Q(**{f"{path}branch__isnull": True}) | Q(**{f"{path}branch": user.branch_id})
 
 
@@ -42,7 +45,7 @@ class SalesRepViewSet(viewsets.ModelViewSet):
     serializer_class = SalesRepSerializer
     permission_classes = [IsAuthenticated, IsCompanyMember, HasERPResourcePermission]
     erp_resource = "sales.rep"
-    pagination_class = DefaultPagination
+    pagination_class = OptionalPagination
     http_method_names = ["get", "post", "patch", "delete", "head", "options"]
 
     def get_queryset(self):
@@ -91,9 +94,8 @@ class SalesTargetViewSet(viewsets.ModelViewSet):
         filters = _TargetFilterSerializer(data=params)
         filters.is_valid(raise_exception=True)
         chosen = filters.validated_data
-        targets = SalesTarget.objects.filter(
-            Q(sales_rep__isnull=True) | of_branch(user, "sales_rep__"), company=user.company
-        ).select_related("sales_rep", "customer")
+        targets = SalesTarget.objects.filter(of_branch(user, "sales_rep__"), company=user.company)
+        targets = targets.select_related("sales_rep", "customer")
         if "month" in chosen:
             targets = targets.filter(month=chosen["month"].replace(day=1))
         if "of" in chosen:

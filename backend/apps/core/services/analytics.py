@@ -423,6 +423,7 @@ def _movements(scope):
 def _not_sold(scope, balances):
     """Products in stock that no posted invoice of the scope sold in the last 90 days."""
     since = scope.today - timedelta(days=NOT_SOLD_DAYS)
+    sees_cost = scope.may("inventory.cost.view")
     sales = scope.documents(
         SalesInvoiceItem.objects.filter(invoice__status="posted", invoice__is_deleted=False),
         "invoice__branch_id",
@@ -434,7 +435,8 @@ def _not_sold(scope, balances):
     rows = list(
         left.values("product_id", name=F("product__name"), sku=F("product__sku"), unit=F("product__unit__name"))
         .annotate(stock=Sum("quantity"), value=Sum(_VALUE))
-        .order_by("-value", "product_id")[:TOP]
+        # The order would give the values away.
+        .order_by("-value" if sees_cost else "-stock", "product_id")[:TOP]
     )
     last = dict(
         sales.filter(product_id__in=[row["product_id"] for row in rows])
@@ -446,7 +448,7 @@ def _not_sold(scope, balances):
         "days": NOT_SOLD_DAYS,
         "since": since,
         "count": whole["count"],
-        "value": whole["value"] or ZERO,
+        "value": (whole["value"] or ZERO) if sees_cost else None,
         "products": [
             {
                 "id": row["product_id"],
@@ -454,7 +456,7 @@ def _not_sold(scope, balances):
                 "sku": row["sku"],
                 "unit": row["unit"],
                 "quantity": row["stock"],
-                "value": row["value"],
+                "value": row["value"] if sees_cost else None,
                 "last_sale": last.get(row["product_id"]),
             }
             for row in rows
@@ -506,13 +508,16 @@ def inventory_dashboard(scope):
 
     # Which products do not sell can be read from the invoices or from the movements, so one of them is needed.
     reads_sales = scope.may("sales.invoice.view") or scope.may("inventory.stock_transaction.view")
+    sees_cost = scope.may("inventory.cost.view")
     return {
-        "value": whole,
+        "value": whole if sees_cost else None,
         "items": stock["items"],
-        "warehouses": warehouses,
+        "warehouses": warehouses if sees_cost else None,
         "categories": _by_top_category(
             ((cell["product__category_id"], cell["value"]) for cell in cells), scope.company, whole
-        ),
+        )
+        if sees_cost
+        else None,
         "low_stock": {"count": low.count(), "products": list(low_rows)},
         "monthly": movements,
         "not_sold": _not_sold(scope, balances) if reads_sales else None,
@@ -645,7 +650,8 @@ def finance_dashboard(scope):
 def _overview_inventory(scope):
     balances = _balances(scope)
     stock = _stock_value(balances)
-    return {"value": stock["value"] or ZERO, "items": stock["items"], "low_stock_count": low_stock(balances).count()}
+    value = (stock["value"] or ZERO) if scope.may("inventory.cost.view") else None
+    return {"value": value, "items": stock["items"], "low_stock_count": low_stock(balances).count()}
 
 
 def overview_dashboard(scope):

@@ -79,7 +79,7 @@ function ProductsPanel({ session }: { session: Session }) {
     { key: "category", header: t("products.category"), width: 160, text: (p) => names.get(p.category ?? "") ?? "", cell: (p) => orBlank(names.get(p.category ?? "")) },
     { key: "type", header: t("products.type"), width: 110, cell: (p) => t("products.t." + p.product_type) },
     { key: "sale", header: `${t("products.sale")} (${cur})`, width: 140, end: true, cell: (p) => <span className="num">{decimalText(p.sale_price)}</span> },
-    { key: "average", header: `${t("products.average")} (${cur})`, width: 160, end: true, cell: (p) => (p.product_type === "service" ? orBlank("") : <span className="num">{decimalText(p.average_cost)}</span>) },
+    ...(can(session.user, "inventory.cost.view") ? [{ key: "average", header: `${t("products.average")} (${cur})`, width: 160, end: true, cell: (p) => (p.product_type === "service" ? orBlank("") : <span className="num">{decimalText(p.average_cost ?? "0")}</span>) } satisfies Column<Product>] : []),
     { key: "active", header: t("sales.c.status"), width: 120, cell: (p) => <ActiveBadge active={p.is_active} /> },
   ];
   const add = can(session.user, "inventory.product.create") && (

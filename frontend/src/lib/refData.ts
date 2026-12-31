@@ -53,12 +53,27 @@ export interface Account {
   is_system: boolean;
 }
 
+/** Who sells to a customer. */
+export interface Rep {
+  id: string;
+  name: string;
+  phone: string;
+  user: string | null;
+  user_name: string | null;
+  /** Null: sells for every branch. */
+  branch: string | null;
+  branch_name: string | null;
+  is_active: boolean;
+  customer_count: number;
+}
+
 interface Lists {
   branches: Branch[];
   warehouses: Warehouse[];
   units: Unit[];
   categories: Category[];
   accounts: Account[];
+  reps: Rep[];
 }
 
 const PATHS: Record<keyof Lists, string> = {
@@ -67,6 +82,7 @@ const PATHS: Record<keyof Lists, string> = {
   units: "/inventory/units/",
   categories: "/inventory/categories/",
   accounts: "/accounting/accounts/",
+  reps: "/sales/reps/",
 };
 
 const kept = new Map<string, Promise<unknown>>();

@@ -95,6 +95,13 @@ const KNOWN: [RegExp, string][] = [
   [/^Row (\d+): this record was deleted/, "srv.row.deleted"],
   [/^This document was deleted/, "srv.deleted"],
   [/^This line was moved/, "srv.line.moved"],
+  // Sales reps
+  [/^This sales rep belongs to another branch/, "srv.rep.branch"],
+  [/^This sales rep is closed/, "srv.rep.closed"],
+  [/^A sales rep with this name/, "srv.rep.name"],
+  [/^This user is already a sales rep/, "srv.rep.user"],
+  [/^This sales rep is on documents/, "srv.rep.used"],
+  [/^There is a target for this month/, "srv.target.twice"],
   // Owners
   [/^The document has changed\. Refresh/, "srv.changed"],
   [/^There is an owner with this name/, "srv.own.name"],

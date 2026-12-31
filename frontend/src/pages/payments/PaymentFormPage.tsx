@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router";
 import { PartyField } from "../../components/documents/pickers";
+import { RepField, repBody, usualRep, useReps } from "../../components/documents/RepField";
 import { useLeaveGuard } from "../../components/documents/useLeaveGuard";
 import { usePlaces } from "../../components/documents/usePlaces";
 import { NoAccessPage } from "../../components/NoAccessPage";
@@ -90,12 +91,14 @@ function PaymentForm({ session, type, refund, amount, branch, start, places }: {
   const { payment, invoice, accounts } = start;
   const side = sideOf(type, refund);
   const cur = currencyLabel(t);
+  const reps = useReps(session, side === "customer");
   const accountFor = (method: "cash" | "bank") => accounts.find((a) => a.code === USUAL[method])?.id ?? "";
 
   const form = useForm(
     {
       branch: payment?.branch ?? invoice?.branch.id ?? (branch || places.defaultBranch),
       partner: payment ? { id: payment.partner, name: payment.partner_name } : (invoice?.party ?? start.partner),
+      sales_rep: payment?.sales_rep ?? invoice?.rep?.id ?? "",
       payment_method: payment?.payment_method ?? ("cash" as "cash" | "bank"),
       account: payment?.account ?? accountFor("cash"),
       amount: inputText(payment?.amount ?? invoice?.due ?? amount),
@@ -119,8 +122,8 @@ function PaymentForm({ session, type, refund, amount, branch, start, places }: {
 
   const submit = async (thenPost: boolean) => {
     let id = payment?.id ?? "";
-    const ok = await form.submit(async ({ branch, partner, ...values }) => {
-      const body = { ...values, partner: partner?.id, payment_type: type, is_refund: refund, ...(payment ? {} : { branch }) };
+    const ok = await form.submit(async ({ branch, partner, sales_rep, ...values }) => {
+      const body = { ...values, ...(side === "customer" ? repBody(reps, sales_rep, branch, payment?.sales_rep) : {}), partner: partner?.id, payment_type: type, is_refund: refund, ...(payment ? {} : { branch }) };
       id = (payment ? await api.patch<Payment>(`/accounting/payments/${id}/`, body) : await api.post<Payment>("/accounting/payments/", body)).id;
     });
     if (!ok) return;
@@ -136,7 +139,7 @@ function PaymentForm({ session, type, refund, amount, branch, start, places }: {
         {refund && <p className="note note--in">{t("pay.refund.note." + type)}</p>}
         {invoice && <p className="note note--in">{t("pay.forInvoice", { no: invoice.number, due: decimalText(invoice.due), cur })}</p>}
         <div className="form-grid">
-          <PartyField session={session} side={side} value={v.partner} error={e.partner} onPick={(p) => set({ partner: { id: p.id, name: p.name } })} />
+          <PartyField session={session} side={side} value={v.partner} error={e.partner} onPick={(p) => set({ partner: { id: p.id, name: p.name }, sales_rep: usualRep(reps, p.sales_rep, v.branch) })} />
           <NumberField label={t("pay.amount")} required suffix={cur} value={v.amount} error={e.amount} onChange={(amount) => set({ amount })} />
           <SelectField
             label={t("pay.method")}
@@ -151,6 +154,7 @@ function PaymentForm({ session, type, refund, amount, branch, start, places }: {
             }}
           />
           <SelectField label={t(type === "inbound" ? "pay.account.in" : "pay.account.out")} required value={v.account} error={e.account} placeholder={v.account ? undefined : t("ui.choose")} options={accounts.map((a) => ({ value: a.id, label: `${a.code} ${a.name}` }))} onChange={(account) => set({ account })} />
+          {side === "customer" && <RepField reps={reps} branch={v.branch} value={v.sales_rep} before={payment?.sales_rep ? { id: payment.sales_rep, name: payment.sales_rep_name ?? "" } : null} error={e.sales_rep} onChange={(sales_rep) => set({ sales_rep })} />}
           {pickBranch && <SelectField label={t("ui.branch")} required value={v.branch} error={e.branch} placeholder={v.branch ? undefined : t("ui.choose")} options={places.branches.map((b) => ({ value: b.id, label: b.name }))} onChange={(branch) => set({ branch })} />}
           <TextField label={t("sales.c.date")} type="date" required value={v.date} error={e.date} onChange={(date) => set({ date })} />
           <TextField label={t("pay.reference")} maxLength={100} value={v.reference} error={e.reference} hint={t("pay.reference.hint")} onChange={(reference) => set({ reference })} />
