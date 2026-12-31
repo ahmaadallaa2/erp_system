@@ -437,7 +437,7 @@ Key payloads:
 - **Unit:** `name` (required), `short_name` (required), `is_active`.
 - **Category:** `name` (required, unique under the same parent), `parent` (category UUID or null), `description`, `is_active`.
 - **Product:** `name` (required), `unit` (required UUID), `category`, `barcode`, `product_type` (default `storable`), `description`, `cost_price`, `sale_price`, `reorder_point`, `income_account`, `expense_account`, `is_active`. Read-only: `id`, `company`, `sku` (generated). `average_cost` is recalculated automatically when inbound stock is posted. `cost_price` and `average_cost` are `null` for a user without `inventory.cost.view`. `minimum_price` (or `null`) is the lowest price for one unit of the product, after every discount. `units` has the other units; `search` finds their barcodes too.
-- **Units of a product** — `/api/inventory/product-units/?product=`: `product`, `unit`, `factor` (how many of the product's own unit are in it, two decimals), `barcode` (on one product or unit of the company), `sale_price` (`null`: the price of the product times the factor), `is_active`. Whoever may change the product may change them. A unit that is on a document is closed, not deleted.
+- **Units of a product** — `/api/inventory/product-units/?product=`: `product`, `unit`, `factor` (how many of the product's own unit are in it, two decimals, at most 100,000), `barcode` (on one product or unit of the company), `sale_price` (`null`: the price of the product times the factor), `is_active`. Whoever may change the product may change them. A unit that is on a document is closed, not deleted.
 - **Warehouse:** `name` (required), `branch` (required UUID; a branch user can only write warehouses of the own branch), `warehouse_type` (`main`/`sub`), `keeper` (user UUID), `address`, `is_active`. Read-only: `code`.
 
 ### Stock transactions
@@ -539,7 +539,7 @@ Sales, purchases, quotations, orders and stock documents ([ADR-0025](../adr/0025
 
 | Method | Path | Notes |
 | --- | --- | --- |
-| GET | `/api/sales/prices/?products=&customer=` | For each product (ids with commas) and each of its units: `price`, `source` (`customer`, `level`, `product`) and `minimum`. For whoever reads products |
+| GET | `/api/sales/prices/?products=&customer=` | For each product (ids with commas) and each of its units: `price`, `source` (`customer`, `level`, `product`) and `minimum`. Needs `sales.price_list.view`, because it tells what was agreed with a customer |
 | GET, POST, PATCH, DELETE | `/api/sales/price-levels/` | `name` (once), `is_active`. A level that customers have is closed, not deleted |
 | GET, POST, PATCH, DELETE | `/api/sales/product-prices/` | `level`, `product`, `unit` (`null`: that of the product), `price`. Query: `level`, `product`, `search`, `ordering`, `page` |
 | GET, POST, PATCH, DELETE | `/api/sales/customer-prices/` | The same for one `customer` |
@@ -547,7 +547,7 @@ Sales, purchases, quotations, orders and stock documents ([ADR-0025](../adr/0025
 | POST | `/api/sales/price-changes/` | The same body with the `token`. `409` when a price has changed since. At most 5,000 prices |
 | GET | `/api/sales/price-changes/`, `/{id}/` | The history, and one change with its prices before and after |
 
-With `lock_prices` on (`PATCH /api/company/`), a sales line of a user without `sales.price.edit` has to carry the suggested price and no discount. When they change the customer of a draft, the lines take the prices of the new one.
+With `lock_prices` on (`PATCH /api/company/`), a sales line of a user without `sales.price.edit` has to carry the suggested price and no discount. When they change the customer of a draft, the lines take the prices of the new one. What somebody with the right wrote stays only for the same product, unit, factor, price and customer, and a discount may not become a larger part of the goods.
 
 ### Sales reps, targets and collections
 

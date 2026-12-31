@@ -19,14 +19,16 @@ Related: [FEAT-005](../05-features/FEAT-005-units-and-prices/requirements.md) ·
 4. **A conversion that needs more than two decimals is refused**, because the stock cannot hold it.
 5. **Returns, counts and transfers are in the unit of the product.** Part of a carton can come back, and a count is of pieces.
 6. **The server suggests the price**: the one agreed with the customer, then that of their level, then the usual price of the unit, then that of the product times the factor. In each step the price of the unit itself comes first.
-7. **Two rules, and both are off until they are used.** `lock_prices` of the company keeps everyone without `sales.price.edit` at the suggested price and without a discount. `minimum_price` of a product, after every discount, stops who has no `sales.price.below_minimum`. What somebody with the right wrote on a draft stays when another user goes on with it. A price level is a price for everything a customer buys, so giving one needs `sales.price.edit` too.
+7. **Two rules, and both are off until they are used.** `lock_prices` of the company keeps everyone without `sales.price.edit` at the suggested price and without a discount. `minimum_price` of a product, after every discount, stops who has no `sales.price.below_minimum`. What somebody with the right wrote on a draft stays when another user goes on with it, for the same goods and the same customer: another product, unit, factor, price or customer is checked as a new line, and a discount may not become a larger part of the goods. A price agreed with a customer or a level may be under the lowest price, because giving it needs the right to go under it or to edit price lists. A price level is a price for everything a customer buys, so giving one needs `sales.price.edit` too.
 8. **Changing many prices has a preview and a history.** The preview returns the rows and a token that names exactly them. Applying works the rows out again under a lock and answers `409` when they differ. The record of the change keeps every old and new price, and is not changed or deleted.
 
 ## Consequences
 
 - A report that shows a unit price of a line in cartons must show `entered_price`, not `unit_price`.
 - The rules are checked when a line, a discount or a customer is written, not when the invoice is posted: a price that a manager gave would otherwise be refused at the till.
-- The activity log has no line for each price that a big change touches. The page Prices has them.
+- The activity log has no line for each price that a big change touches. The page Prices has them. A single price, a special price and a unit are in the log.
+- A price that a manager gave stays when the seller raises the quantity. Who does not want that writes a special price for the customer.
+- A user who may post an invoice is not told that a price on it broke a rule, because the rules are checked while it is written.
 - A supplier in the filter of a big change means "bought from them before". FEAT-006 adds the main supplier of a product.
 
 ## Alternatives considered

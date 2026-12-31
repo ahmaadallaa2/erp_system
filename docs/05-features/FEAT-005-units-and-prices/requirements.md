@@ -23,7 +23,7 @@
 
 | Permission | Roles |
 | --- | --- |
-| Units of a product | Whoever may change the product |
+| Units of a product, and its lowest price | Whoever may change the product: CompanyAdmin, InventoryManager |
 | `sales.price_list.view` | CompanyAdmin, BranchManager, SalesUser, SalesManager, InventoryManager, Accountant, AccountingManager, Auditor |
 | `sales.price_list.create`, `edit`, `delete` | CompanyAdmin, SalesManager |
 | `sales.price.edit` | CompanyAdmin, BranchManager, SalesManager |
