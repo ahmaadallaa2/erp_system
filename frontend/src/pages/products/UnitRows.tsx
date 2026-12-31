@@ -81,7 +81,7 @@ export function UnitRows({ rows, units, own, errors, onChange }: { rows: UnitRow
                 const text = (field: string) => error(field) && <p className="fld__error">{error(field)}</p>;
                 return (
                   <tr key={r.key}>
-                    <td data-label={t("products.unit")}>
+                    <td data-label={t("products.unit")} className="lines__product">
                       <select className="inp" aria-label={t("unit.row", { n })} aria-invalid={error("unit") ? true : undefined} value={r.unit} disabled={!r.key.startsWith("new-")} onChange={(e) => set(r.key, { unit: e.target.value })}>
                         <option value="">{t("ui.choose")}</option>
                         {units.filter((u) => u.id !== own && (u.is_active || u.id === r.unit)).map((u) => <option key={u.id} value={u.id}>{u.name}</option>)}

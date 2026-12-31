@@ -26,6 +26,7 @@ Related: [FEAT-005](../05-features/FEAT-005-units-and-prices/requirements.md) ·
 
 - The unit of a unit record does not change once it is saved, and one with documents or prices is closed, not deleted.
 - The unit cost of very cheap goods has two decimals: a price that is under 0.01 for the unit of the product is refused.
+- A new barcode is on one product or unit. Before, two products could share one, and those that do keep it.
 - A report that shows a unit price of a line in cartons must show `entered_price`, not `unit_price`.
 - The rules are checked when a line, a discount or a customer is written, not when the invoice is posted: a price that a manager gave would otherwise be refused at the till.
 - The activity log has no line for each price that a big change touches. The page Prices has them. A single price, a special price and a unit are in the log.

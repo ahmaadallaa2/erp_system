@@ -169,13 +169,13 @@ function ChangeDialog({ change, title, onClose }: { change: PriceChange; title: 
         {remote.status === "loading" ? <LoadingCard /> : remote.status === "error" ? <ErrorState forbidden={remote.forbidden} retry={remote.reload} /> : (
           <div className="lines lines--read">
             <table aria-label={title}>
-              <thead><tr><th scope="col">{t("sales.dlg.c.product")}</th><th scope="col" className="lines__qty">{t("products.unit")}</th><th scope="col" className="num-col lines__price">{t("price.old")} ({cur})</th><th scope="col" className="num-col lines__price">{t("price.new.short")} ({cur})</th></tr></thead>
+              <thead><tr><th scope="col">{t("sales.dlg.c.product")}</th><th scope="col" className="lines__qty">{t("products.unit")}</th><th scope="col" className="num-col lines__price">{t("price.before")} ({cur})</th><th scope="col" className="num-col lines__price">{t("price.new.short")} ({cur})</th></tr></thead>
               <tbody>
                 {remote.data.map((r, i) => (
                   <tr key={i}>
                     <th scope="row"><bdi className="lines__name">{r.product_name}</bdi> <span className="lines__code num">{r.product_sku}</span></th>
                     <td data-label={t("products.unit")}><bdi>{r.unit_name}</bdi></td>
-                    <td data-label={t("price.old")} className="num-col">{orBlank(r.old_price && <span className="num">{decimalText(r.old_price)}</span>)}</td>
+                    <td data-label={t("price.before")} className="num-col">{orBlank(r.old_price && <span className="num">{decimalText(r.old_price)}</span>)}</td>
                     <td data-label={t("price.new.short")} className="num-col"><span className="num">{decimalText(r.new_price)}</span></td>
                   </tr>
                 ))}

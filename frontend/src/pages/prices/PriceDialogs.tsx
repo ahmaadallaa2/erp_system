@@ -83,7 +83,7 @@ export function PriceDialog({ session, owner, row, start, onSaved, onClose }: { 
             <PartyField session={session} side="customer" value={v.customer} error={e.customer} onPick={(p) => set({ customer: { id: p.id, name: p.name } })} />
           )}
           <Field label={t("sales.dlg.c.product")} required error={e.product}>
-            {(a) => <ProductPicker session={session} value={v.product?.name ?? ""} label={t("sales.dlg.c.product")} invalid={a.invalid} price="sale_price" onPick={(p) => { setProduct(p); set({ product: { id: p.id, name: p.name }, unit: "" }); }} />}
+            {(a) => <ProductPicker session={session} value={v.product?.name ?? ""} label={t("sales.dlg.c.product")} invalid={a.invalid} price="sale_price" onPick={(p, unit) => { setProduct(p); set({ product: { id: p.id, name: p.name }, unit: unit?.id ?? "" }); }} />}
           </Field>
           {units.length > 0 && <SelectField label={t("products.unit")} value={v.unit} error={e.unit} options={[{ value: "", label: product?.unit_name ?? "" }, ...units.map((u) => ({ value: u.id, label: u.unit_name }))]} onChange={(unit) => set({ unit })} />}
         </>

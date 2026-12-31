@@ -157,6 +157,7 @@ class ChangeRowSerializer(serializers.Serializer):
 class PlannedRowSerializer(ChangeRowSerializer):
     old_price = serializers.DecimalField(source="old", **PRICE, allow_null=True)
     new_price = serializers.DecimalField(source="new", **PRICE)
+    under_minimum = serializers.BooleanField(help_text="Under the lowest price of the product.")
 
 
 class PreviewSerializer(serializers.Serializer):

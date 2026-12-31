@@ -154,8 +154,22 @@ class ProductSerializer(CostFieldsMixin, serializers.ModelSerializer):
             "updated_at",
         ]
 
+    def validate(self, attrs):
+        attrs = super().validate(attrs)
+        sale, least = (attrs.get(name, getattr(self.instance, name, None)) for name in ("sale_price", "minimum_price"))
+        if {"sale_price", "minimum_price"} & set(attrs) and sale and least and least > sale:
+            before = self.instance and (self.instance.sale_price, self.instance.minimum_price)
+            if (sale, least) != before:
+                raise serializers.ValidationError({"minimum_price": "The lowest price is more than the sale price."})
+        return attrs
+
     def validate_barcode(self, barcode):
         others = ProductUnit.objects.filter(product__company=self.context["request"].user.company_id, product__is_deleted=False)
+        # Products that share one from before keep it: only a new one is refused.
+        if barcode and barcode != getattr(self.instance, "barcode", None):
+            others_too = Product.objects.filter(company=self.context["request"].user.company_id, barcode=barcode, is_deleted=False)
+            if others_too.exclude(pk=getattr(self.instance, "pk", None)).exists():
+                raise serializers.ValidationError("This barcode is on another product or unit.")
         if barcode and others.filter(barcode=barcode).exists():
             raise serializers.ValidationError("This barcode is on another product or unit.")
         return barcode

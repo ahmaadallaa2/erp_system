@@ -18,7 +18,7 @@ const AGREED: Record<string, [string, string]> = { a: ["8.00", "90.00"], b: ["15
 let lines: Line[] = [];
 let answer = () => {};
 
-function open(start: Line[], { late = false, locked = false } = {}) {
+function open(start: Line[], { late = false, locked = false, units = true } = {}) {
   signIn();
   const calls = serve(({ path }) => {
     const url = new URL("http://x" + path);
@@ -40,17 +40,17 @@ function open(start: Line[], { late = false, locked = false } = {}) {
   const Page = () => {
     const [now, set] = useState(start);
     lines = now;
-    return <LineEditor session={session} lines={now} onChange={set} errors={{}} priceLabel="Price" priceFrom="sale_price" units sale={{ customer: "c" }} />;
+    return <LineEditor session={session} lines={now} onChange={set} errors={{}} priceLabel="Price" priceFrom="sale_price" units={units} sale={{ customer: "c" }} />;
   };
   const router = createMemoryRouter([{ path: "*", element: <Page /> }]);
   render(<LangProvider><ToastProvider><RouterProvider router={router} /></ToastProvider></LangProvider>);
   return calls;
 }
-const pick = async (name: string) => {
+const pick = async (name: string, typed = name) => {
   const box = screen.getAllByRole("combobox")[0];
   fireEvent.focus(box);
   fireEvent.click(box);
-  fireEvent.change(box, { target: { value: name } });
+  fireEvent.change(box, { target: { value: typed } });
   const option = await screen.findByRole("option", { name: new RegExp(name) });
   fireEvent.mouseDown(option);
   fireEvent.click(option);
@@ -92,6 +92,13 @@ describe("the price of a line of a sale", () => {
     await unit("");
     expect(price()).toBe("5");
   });
+  test("is the typed one again when the unit goes back", async () => {
+    open([{ key: "saved", product: { id: "a", name: "Alpha", stocked: true }, unit: { id: "a-c", name: "Carton", factor: "12.00" }, saved: { id: "a-c", name: "Carton", factor: "12.00" }, quantity: "2", price: "88" }]);
+    await unit("");
+    expect(price()).toBe("7.33");
+    await unit("a-c");
+    expect(price()).toBe("88");
+  });
   test("stays when it was typed before the server answered", async () => {
     open([emptyLine()], { late: true });
     await pick("Alpha");
@@ -125,6 +132,13 @@ describe("the price of a line of a sale", () => {
     await new Promise((next) => setTimeout(next, 50));
     expect(price()).toBe("6");
   });
+});
+
+test("a scanned carton counts as pieces where a document has no units", async () => {
+  open([emptyLine()], { units: false });
+  await pick("Alpha", "CTN-a");
+  await waitFor(() => expect(lines[0].quantity).toBe("12"));
+  expect(lines[0].unit).toBeNull();
 });
 
 test("many products are read in a few requests", async () => {

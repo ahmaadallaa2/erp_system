@@ -1,4 +1,4 @@
-import { useRef, type KeyboardEvent, type ReactNode } from "react";
+import { useEffect, useRef, type KeyboardEvent, type ReactNode } from "react";
 import { useSlidingMark } from "../lib/useSlidingMark";
 
 export interface TabItem<T extends string> {
@@ -26,6 +26,11 @@ export const tabPanelId = (id: string) => `${id}-panel`;
 export function TabList<T extends string>({ id, label, tabs, value, onChange, inert }: Props<T>) {
   const list = useRef<HTMLDivElement>(null);
   useSlidingMark(id, list, '[aria-selected="true"]', ["::after"], value);
+  // The open tab may be off the screen of a phone.
+  useEffect(() => {
+    const tab = list.current?.querySelector('[aria-selected="true"]');
+    if (list.current && list.current.scrollWidth > list.current.clientWidth) tab?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }, [value]);
   const onKey = (e: KeyboardEvent<HTMLButtonElement>, i: number) => {
     const rtl = document.documentElement.dir === "rtl";
     const step = e.key === "ArrowRight" ? (rtl ? -1 : 1) : e.key === "ArrowLeft" ? (rtl ? 1 : -1) : 0;

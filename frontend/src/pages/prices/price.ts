@@ -34,6 +34,8 @@ export interface ChangeRow {
   /** Null: there was no price on the level. */
   old_price: string | null;
   new_price: string;
+  /** Only in a preview: under the lowest price of the product. */
+  under_minimum?: boolean;
 }
 
 export interface PriceChange {

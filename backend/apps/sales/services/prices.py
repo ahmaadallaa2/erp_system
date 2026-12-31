@@ -168,7 +168,9 @@ class PriceGuard:
             # A price agreed with the customer was written by somebody who may go under the lowest one.
             if self._is_agreed(line) and not discount and self.book.for_line(line).source != "product":
                 continue
-            raise ValidationError(f"The price of '{line.product.name}' is under its lowest price ({minimum:f}).")
+            # In the unit the seller sees.
+            least = cents(minimum * line.unit_factor) if line.unit_id else minimum
+            raise ValidationError(f"The price of '{line.product.name}' is under its lowest price ({least:f}).")
 
     def _was_under(self, line, minimum):
         price = self.before[getattr(line, self.key)][1]
@@ -196,6 +198,12 @@ class Row:
     new: Decimal
     record: object
     """What holds the price: a product, a unit of it, or a price of a level. None when it has to be made."""
+
+    @property
+    def under_minimum(self):
+        """The new price is one that a seller without the right may not give."""
+        minimum = self.product.minimum_price
+        return minimum is not None and self.new < minimum * (self.unit.factor if self.unit else 1)
 
     @property
     def unit_name(self):

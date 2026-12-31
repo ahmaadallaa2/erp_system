@@ -588,6 +588,25 @@ class ReviewTests(PriceCase):
         self.send("patch", f"{ITEMS}{line['id']}/", {"quantity": "2"}, by=self.seller)
         self.send("patch", f"{ITEMS}{line['id']}/", {"discount_percent": "4"}, 400, by=self.seller)
 
+    def test_a_barcode_names_one_product(self):
+        body = {"name": "A", "unit": str(self.unit.pk), "barcode": "628"}
+        first = self.send("post", "/api/inventory/products/", body, 201)
+        self.assertIn("barcode", self.send("post", "/api/inventory/products/", {**body, "name": "B"}, 400))
+        # Two that share one from before can still be saved.
+        Product.objects.filter(pk=self.product.pk).update(barcode="628")
+        self.send("patch", f"/api/inventory/products/{first['id']}/", {"barcode": "628", "name": "A2"})
+
+    def test_a_lowest_price_over_the_sale_price(self):
+        path = f"/api/inventory/products/{self.product.pk}/"
+        self.assertIn("minimum_price", self.send("patch", path, {"minimum_price": "12"}, 400))
+        self.send("patch", path, {"minimum_price": "8"})
+        self.assertIn("minimum_price", self.send("patch", path, {"sale_price": "7"}, 400))
+        body = {"method": "percent", "value": "-30"}
+        rows = self.send("post", f"{CHANGES}preview/", body)["rows"]
+        self.assertEqual([row["under_minimum"] for row in rows], [True])
+        # The seller is told the lowest price of the unit he writes.
+        self.assertIn("(96.00)", str(self.cartons(self.draft(by=self.seller), "1", "90", 400, by=self.seller)))
+
     def test_products_by_their_ids(self):
         other = self.new_product("Other", stock="1", cost="1")
         found = self.send("get", f"/api/inventory/products/?ids={self.product.pk}")

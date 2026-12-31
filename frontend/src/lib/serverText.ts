@@ -37,6 +37,7 @@ const KNOWN: [RegExp, string][] = [
   [/^This quantity is too large/, "srv.quantity.large"],
   [/^The price of '(.+)' is ([\d.]+), and you may not change it/, "srv.price.locked"],
   [/^The price of '(.+)' is under its lowest price \(([\d.]+)\)/, "srv.price.minimum"],
+  [/^The lowest price is more than/, "srv.minimum.over"],
   [/^You may not give a discount/, "srv.price.discount"],
   [/^Prices have changed since the preview/, "srv.price.stale"],
   [/^No price changes/, "srv.price.none"],

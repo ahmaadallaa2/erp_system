@@ -158,7 +158,7 @@ export async function saveDocument({ path, header, linesPath, parent, lines, bod
     } catch (e) {
       if (!(e instanceof ApiError) || e.status !== 400) throw e;
       const fields = Object.fromEntries(Object.entries(e.fields).map(([name, m]) => [`lines.${l.key}.${name === priceField ? "price" : (PLACES[name] ?? name)}`, m]));
-      throw new ApiError(400, e.detail, Object.keys(fields).length ? fields : { [`lines.${l.key}.quantity`]: e.detail ?? "" });
+      throw new ApiError(400, e.detail, Object.keys(fields).length ? fields : { [`lines.${l.key}.${/^The price of|^You may not give a discount/.test(e.detail ?? "") ? "price" : "quantity"}`]: e.detail ?? "" });
     }
   }
   return id;

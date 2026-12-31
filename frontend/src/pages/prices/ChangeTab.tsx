@@ -102,6 +102,7 @@ export function ChangeTab({ session, onApplied }: { session: Session; onApplied:
         <section className="panel">
           <h2 className="panel__title">{t("price.preview.title", { n: intText(rows.length) })}</h2>
           <p className="note">{t(rows.length ? "price.preview.note" : "price.preview.none")}</p>
+          {rows.some((r) => r.under_minimum) && <p className="alert" role="status">{t("price.preview.under", { n: intText(rows.filter((r) => r.under_minimum).length) })}</p>}
           {rows.length > 0 && (
             <>
               <DataTable status="ready" forbidden={false} rows={rows.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)} total={rows.length} every={() => Promise.resolve(rows)} label={t("price.preview")} columns={columns} rowKey={(r) => r.product + r.unit_name} page={page} onPage={setPage} retry={() => undefined} filtered={false} onClear={() => undefined} empty={{ title: t("price.preview.none"), body: "" }} />
