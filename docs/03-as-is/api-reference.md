@@ -535,11 +535,11 @@ Requirements: [FEAT-004](../05-features/FEAT-004-sales-reps-and-profit/requireme
 
 - `sales_rep` is optional on sales invoices, quotations and receipts, with the read-only `sales_rep_name`. A new document that does not send it takes the rep of the customer, if that rep is active and sells for the branch. `null` leaves it empty. A quotation gives its rep to its invoices, and an invoice to its returns.
 - `achieved_amount` and `achieved_count` of a target are the net sales, after returns, and the number of the posted invoices of that month. `amount_percent` and `count_percent` are `null` when the target does not ask for them.
-- A user of one branch sees the reps of the branch and those of every branch, and the figures of the branch.
+- A user of one branch sees the reps of the branch and those of every branch, and the figures of the branch. They change only reps of the branch and targets of those reps (`can_edit`); the rest answers `403`.
 
 ### Profit of sales
 
-Decision: [ADR-0024](../adr/0024-profit-from-the-cost-of-the-sale.md). Posted invoices by the day of the invoice, without VAT, after discounts and returns, with the cost of their stock document. Needs `sales.profit.view`. Both take `start_date`, `end_date`, `branch` (as the views of the dashboard), `customer`, `sales_rep`, `product`, `category`, `search`, `ordering` and `page`.
+Decision: [ADR-0024](../adr/0024-profit-from-the-cost-of-the-sale.md). Posted invoices by the day of the invoice, without VAT, after discounts and returns, with the cost of their stock document. Needs `sales.profit.view`. Both take `start_date`, `end_date`, `branch` (as the views of the dashboard), `customer`, `sales_rep`, `product`, `category`, `search`, `ordering`, `page` and `page_size` (at most 5,000, for a file).
 
 | Method | Path | Notes |
 | --- | --- | --- |

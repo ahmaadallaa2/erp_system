@@ -51,6 +51,7 @@ class ProfitPageSerializer(serializers.Serializer):
 
 
 class ProfitLineSerializer(serializers.Serializer):
+    id = serializers.UUIDField()
     invoice = serializers.UUIDField()
     number = serializers.CharField()
     date = serializers.DateField()

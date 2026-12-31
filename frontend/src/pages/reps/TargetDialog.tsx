@@ -3,6 +3,7 @@ import { PartyField } from "../../components/documents/pickers";
 import { Field, NumberField, SelectField, TextField, useForm, type Errors } from "../../components/ui/form";
 import { RecordDialog } from "../../components/ui/RecordDialog";
 import { useToast } from "../../components/ui/Toast";
+import { seesWholeCompany } from "../../lib/access";
 import { api } from "../../lib/api";
 import { inputText, isDecimal, toCents } from "../../lib/decimal";
 import { currencyLabel } from "../../lib/format";
@@ -54,9 +55,9 @@ export function TargetDialog({ session, target, reps, start, onSaved, onClose }:
   };
   return (
     <RecordDialog title={t(target ? "target.edit" : "target.new")} form={form} onSave={save} onClose={onClose}>
-      <SelectField label={t("target.of")} required value={of} options={[{ value: "rep", label: t("rep.one") }, { value: "customer", label: t("doc.customer") }]} onChange={(x) => setOf(x as Of)} />
+      <SelectField label={t("target.of")} required value={of} options={[{ value: "rep", label: t("rep.one") }, ...(seesWholeCompany(session) ? [{ value: "customer", label: t("doc.customer") }] : [])]} onChange={(x) => setOf(x as Of)} />
       {of === "rep" ? (
-        <SelectField label={t("rep.one")} required value={v.sales_rep} error={e.sales_rep} placeholder={t("ui.choose")} options={reps.filter((r) => r.is_active || r.id === target?.sales_rep).map((r) => ({ value: r.id, label: r.name }))} onChange={(sales_rep) => set({ sales_rep })} />
+        <SelectField label={t("rep.one")} required value={v.sales_rep} error={e.sales_rep} placeholder={t("ui.choose")} options={reps.filter((r) => (r.is_active && r.can_edit) || r.id === target?.sales_rep).map((r) => ({ value: r.id, label: r.name }))} onChange={(sales_rep) => set({ sales_rep })} />
       ) : (
         <PartyField session={session} side="customer" value={v.customer} error={e.customer} onPick={(p) => set({ customer: { id: p.id, name: p.name } })} />
       )}

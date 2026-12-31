@@ -13,13 +13,13 @@ Related: [FEAT-004](../05-features/FEAT-004-sales-reps-and-profit/requirements.m
 
 ## Decision
 
-1. **The cost of a line is `unit_cost` of the stock document of its invoice**, for old invoices too. The document is found by the invoice number, the warehouse, and the note that the posting writes, because a person may write the number of an invoice on an issue of their own.
+1. **The cost of a line is `unit_cost` of the stock document of its invoice**, for old invoices too. The document is found by the invoice number, the warehouse, the day and the note that the posting writes. When more than one fits (a warehouse moved to another branch, whose numbers repeat, or a person copied the note), the one that was posted with the invoice is taken. What moved stock is goods, whatever the product has become since.
 2. **The report is worked out when it is read.** Nothing new is stored on an invoice, so invoices posted before this change have a profit, and there is no second copy of a figure that could differ from the books.
 3. **Returned goods take their cost off** at the cost they came back with. Goods that did not come back into the stock keep it: the company has lost them.
 4. **A line without a known cost stands apart.** A service, or goods that left at a cost of zero, counts as a sale and stays out of the cost, the profit and the margin. Otherwise it would look like a profit of 100%.
 5. **Costs are rounded per document**, as its entry is, and the largest line takes what rounding leaves. So the lines add up to the ledger to the cent.
 6. **The report compares itself with the ledger** and shows what stands between them: returns and cancellations, which the ledger counts on their own day (ADR-0009), and entries written by hand on the same accounts. What is left has to be zero, and the page warns when it is not.
-7. **Two permissions.** `inventory.cost.view` is for what goods cost, `sales.profit.view` for the report. A user without the first gets `null` in place of a cost in every reply, and a sales user has neither.
+7. **Two permissions.** `inventory.cost.view` is for what goods cost, `sales.profit.view` for the report. A user without the first gets `null` in place of a cost in the replies of products, balances, movements and dashboards, and a sales user has neither. **One exception is left:** the inventory tool of Ask Wethaq gives the value of the stock to whoever reads balances, so a sales user who is also an AI user can work out the average cost of a product. The tools were not a part of this work; the leader decides about it (ENG-11).
 
 ## Consequences
 

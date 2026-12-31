@@ -48,6 +48,7 @@ export interface ProfitPage extends ApiPage<ProfitRow> {
 }
 
 export interface ProfitLine {
+  id: string;
   invoice: string;
   number: string;
   date: string;

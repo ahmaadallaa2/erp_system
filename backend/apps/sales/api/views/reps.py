@@ -1,19 +1,21 @@
+from django.db import transaction
 from django.db.models import Count, Q
 from django.db.models.deletion import ProtectedError
 from drf_spectacular.utils import OpenApiParameter, extend_schema, extend_schema_view
 from rest_framework import serializers, viewsets
 from rest_framework.exceptions import ValidationError
-from rest_framework.permissions import IsAuthenticated
+from rest_framework.permissions import SAFE_METHODS, BasePermission, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.core.api import lists, rows
 from apps.core.api.analytics import DashboardFilterSerializer, read_scope
 from apps.core.api.pagination import DefaultPagination, OptionalPagination
+from apps.core.models import AuditLog
+from apps.core.models.base import log_change
 from apps.sales.models import SalesRep, SalesTarget
 from apps.sales.services.reps import collections, with_achieved
 from apps.users.api.permissions import HasERPActionPermission, HasERPResourcePermission, IsCompanyMember, report_branch
-from apps.users.roles import has_company_wide_access
 
 from ..serializers.reps import CollectionSerializer, SalesRepSerializer, SalesTargetSerializer
 
@@ -24,10 +26,30 @@ def of_branch(user, path=""):
     """
     Reps of the branch of the user, and those who sell for every branch. With a `path`, also the rows without a rep.
     """
-    if has_company_wide_access(user):
+    branch = report_branch(user)  # refuses who has neither the whole company nor a branch
+    if branch is None:
         return Q()
     # True for no rep as well: a rep that is not there has no branch.
-    return Q(**{f"{path}branch__isnull": True}) | Q(**{f"{path}branch": user.branch_id})
+    return Q(**{f"{path}branch__isnull": True}) | Q(**{f"{path}branch": branch})
+
+
+class _OfOwnBranch(BasePermission):
+    """Reads may show what the whole company shares. A user of one branch writes only what belongs to that branch."""
+
+    message = "This belongs to the whole company. A user who sees every branch can change it."
+
+    def has_permission(self, request, view):
+        report_branch(request.user)
+        return True
+
+    def has_object_permission(self, request, view, record):
+        return request.method in SAFE_METHODS or view.get_serializer().get_can_edit(record)
+
+
+class _LoggedDelete:
+    def perform_destroy(self, instance):
+        log_change(instance, AuditLog.ACTION_DELETE)
+        instance.delete()
 
 
 @extend_schema_view(
@@ -41,9 +63,9 @@ def of_branch(user, path=""):
     partial_update=extend_schema(summary="Update a sales rep", tags=TAGS),
     destroy=extend_schema(summary="Delete a sales rep who is on no document and no customer", tags=TAGS),
 )
-class SalesRepViewSet(viewsets.ModelViewSet):
+class SalesRepViewSet(_LoggedDelete, viewsets.ModelViewSet):
     serializer_class = SalesRepSerializer
-    permission_classes = [IsAuthenticated, IsCompanyMember, HasERPResourcePermission]
+    permission_classes = [IsAuthenticated, IsCompanyMember, HasERPResourcePermission, _OfOwnBranch]
     erp_resource = "sales.rep"
     pagination_class = OptionalPagination
     http_method_names = ["get", "post", "patch", "delete", "head", "options"]
@@ -59,9 +81,10 @@ class SalesRepViewSet(viewsets.ModelViewSet):
     def perform_create(self, serializer):
         serializer.save(company=self.request.user.company)
 
+    @transaction.atomic
     def perform_destroy(self, instance):
         try:
-            instance.delete()
+            super().perform_destroy(instance)
         except ProtectedError as error:
             raise ValidationError("This sales rep is on documents or customers. Close the rep instead.") from error
 
@@ -82,9 +105,9 @@ class _TargetFilterSerializer(serializers.Serializer):
     partial_update=extend_schema(summary="Update a target", tags=TAGS),
     destroy=extend_schema(summary="Delete a target", tags=TAGS),
 )
-class SalesTargetViewSet(viewsets.ModelViewSet):
+class SalesTargetViewSet(_LoggedDelete, viewsets.ModelViewSet):
     serializer_class = SalesTargetSerializer
-    permission_classes = [IsAuthenticated, IsCompanyMember, HasERPResourcePermission]
+    permission_classes = [IsAuthenticated, IsCompanyMember, HasERPResourcePermission, _OfOwnBranch]
     erp_resource = "sales.target"
     pagination_class = DefaultPagination
     http_method_names = ["get", "post", "patch", "delete", "head", "options"]

@@ -18,6 +18,7 @@ export interface Target {
   /** Null when the target does not ask for it. */
   amount_percent: string | null;
   count_percent: string | null;
+  can_edit: boolean;
 }
 
 /** Money of customers that a rep collected. `id` is null for receipts without a rep. */

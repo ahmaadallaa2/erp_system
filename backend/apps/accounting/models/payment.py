@@ -162,11 +162,6 @@ class Payment(HasSalesRep, SoftDeleteModel):
         return f"{self.voucher_number or '-'} - {partner_name} - {self.amount}"
 
     @property
-    def is_from_customer(self):
-        """Money of a customer: a receipt, or a refund that takes one back."""
-        return (self.payment_type == 'inbound') != self.is_refund
-
-    @property
     def allocated_amount(self):
         # Querysets may pre-compute this as an `allocated_total` annotation.
         annotated = getattr(self, "allocated_total", None)

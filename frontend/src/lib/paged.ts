@@ -37,8 +37,9 @@ export const MAX_ROWS = 20000;
 const AT_ONCE = 4;
 
 /** All pages of a list. Throws a RangeError when there are more than MAX_ROWS rows. */
-export async function everyPage<T>(path: string, params: Record<string, string | number | undefined>): Promise<T[]> {
-  const read = (page: number) => apiRequest<ApiPage<T>>(path + queryString({ ...params, page, page_size: 100 }), "");
+/** `size`: larger for a report that is worked out as a whole for every page. */
+export async function everyPage<T>(path: string, params: Record<string, string | number | undefined>, size = 100): Promise<T[]> {
+  const read = (page: number) => apiRequest<ApiPage<T>>(path + queryString({ ...params, page, page_size: size }), "");
   const first = await read(1);
   if (first.count > MAX_ROWS) throw new RangeError(String(first.count));
   const pages = [first.results];

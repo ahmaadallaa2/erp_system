@@ -20,7 +20,8 @@ _TABLE = str.maketrans(_FROM, _TO, _DROPPED)
 
 
 def fold(text):
-    return text.lower().translate(_TABLE).strip()
+    # PostgreSQL has no text with a NUL in it.
+    return text.lower().replace("\0", "").translate(_TABLE).strip()
 
 
 def folded(column):

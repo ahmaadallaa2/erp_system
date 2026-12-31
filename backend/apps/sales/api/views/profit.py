@@ -21,6 +21,12 @@ ROW_ORDER = ["name", "date", "sales", "cost", "profit", "margin", "sales_without
 LINE_ORDER = ["number", "date", "sales", "profit"]
 
 
+class _ReportPagination(DefaultPagination):
+    """The whole report is worked out for every page, so a file asks for a few large ones."""
+
+    max_page_size = 5000
+
+
 class CanViewProfit(HasERPActionPermission):
     action = "sales.profit.view"
 
@@ -44,7 +50,7 @@ class _ProfitView(APIView):
         return scope, chosen, lines
 
     def page(self, found, serializer_class, **more):
-        paginator = DefaultPagination()
+        paginator = _ReportPagination()
         page = paginator.paginate_queryset(found, self.request, view=self)
         reply = paginator.get_paginated_response(serializer_class(page, many=True).data)
         reply.data.update(more)
@@ -102,6 +108,7 @@ class ProfitLinesAPIView(_ProfitView):
             lines = [line for line in lines if line.without_cost == problem]
         found = [
             {
+                "id": line.item,
                 **{name: getattr(line, name) for name in ("invoice", "number", "date", "customer_name", "product", "product_name", "sku", "quantity", "unit_cost", "sales")},
                 "unit_price": cents(line.line_total / line.sold),
                 "profit": None if line.without_cost else line.sales - line.cost,

@@ -22,6 +22,8 @@ import { isoDateText } from "../invoices/lib/data";
 import { GROUPS, LINES_PATH, PROFIT_PATH, VIEWS, type Group, type ProfitLine, type ProfitPage, type ProfitRow, type View } from "./profit";
 
 const NONE: ProfitPage | null = null;
+/** The server works the whole report out for each page, so a file asks for large ones. */
+const WHOLE = 5000;
 const loses = (amount: string) => toCents(amount) < 0n;
 
 /** What sales earned: by product, invoice, customer..., from the cost each sale had. */
@@ -123,7 +125,7 @@ function Report({ session, filters, tabs, more, clear, range, filtered }: ViewPr
           {...remote}
           rows={data?.results ?? []}
           total={data?.count ?? 0}
-          every={() => everyPage<ProfitRow>(PROFIT_PATH, { ...params, search: search.trim() })}
+          every={() => everyPage<ProfitRow>(PROFIT_PATH, { ...params, search: search.trim() }, WHOLE)}
           label={t("nav.profit")}
           columns={columns}
           rowKey={(r) => r.id ?? "none"}
@@ -205,9 +207,10 @@ function Lines({ session, view, filters, tabs, more, clear, range, filtered }: V
       <div role="tabpanel" id={tabPanelId("profit")} aria-labelledby={"profit-tab-" + view}>
         <DataTable
           {...data}
+          every={() => everyPage<ProfitLine>(LINES_PATH, { ...params, search: list.query.trim() }, WHOLE)}
           label={t("profit.v." + view)}
           columns={columns}
-          rowKey={(r) => r.invoice + r.product + r.unit_price + r.quantity}
+          rowKey={(r) => r.id}
           page={list.page}
           onPage={list.setPage}
           retry={data.reload}

@@ -65,6 +65,8 @@ export interface Rep {
   branch_name: string | null;
   is_active: boolean;
   customer_count: number;
+  /** Reps of every branch are changed by whoever sees every branch. */
+  can_edit: boolean;
 }
 
 interface Lists {

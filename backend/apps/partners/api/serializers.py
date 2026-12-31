@@ -1,7 +1,7 @@
 from rest_framework import serializers
 from apps.partners.models import Partner
 from apps.sales.api.rep_field import SalesRepField
-from apps.users.roles import has_erp_action_permission
+from apps.users.roles import has_company_wide_access, has_erp_action_permission
 
 
 class PartnerSerializer(serializers.ModelSerializer):
@@ -120,6 +120,10 @@ class PartnerSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError({"sales_rep": "Only a customer has a sales rep."})
         if rep and not rep.is_active and rep.pk != getattr(self.instance, "sales_rep_id", None):
             raise serializers.ValidationError({"sales_rep": "This sales rep is closed."})
+        if rep and rep.pk != getattr(self.instance, "sales_rep_id", None):
+            user = self.context["request"].user
+            if not has_company_wide_access(user) and rep.branch_id not in (None, user.branch_id):
+                raise serializers.ValidationError({"sales_rep": "This sales rep belongs to another branch."})
         if kind == Partner.PartnerType.SUPPLIER and getattr(self.instance, "sales_rep_id", None):
             attrs["sales_rep"] = None
         return attrs

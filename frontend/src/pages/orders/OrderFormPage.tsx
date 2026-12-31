@@ -4,7 +4,7 @@ import { LineEditor } from "../../components/documents/LineEditor";
 import { checkLines, emptyLine, toLines } from "../../components/documents/lines";
 import { invoiceMoney } from "../../components/documents/money";
 import { PartyField } from "../../components/documents/pickers";
-import { RepField, repBody, usualRep, useReps } from "../../components/documents/RepField";
+import { RepField, repBody, useReps, type RepChoice } from "../../components/documents/RepField";
 import { useLeaveGuard } from "../../components/documents/useLeaveGuard";
 import { usePlaces } from "../../components/documents/usePlaces";
 import { NoAccessPage } from "../../components/NoAccessPage";
@@ -70,7 +70,7 @@ function OrderForm({ session, kind, order, places }: { session: Session; kind: I
     const branch = order?.branch ?? places.defaultBranch;
     return {
       branch,
-      sales_rep: order?.sales_rep ?? "",
+      ...({ sales_rep: order ? (order?.sales_rep ?? "") : null } as RepChoice),
       party: order ? { id: order.partner, name: order.partner_name } : (null as { id: string; name: string } | null),
       warehouse: order ? (order.warehouse ?? "") : places.defaultWarehouse(branch),
       date: order?.date ?? serverDay(),
@@ -114,7 +114,7 @@ function OrderForm({ session, kind, order, places }: { session: Session; kind: I
         kind,
         ...(order ? {} : { branch: x.branch }),
         partner: x.party?.id,
-        ...(buying ? {} : repBody(reps, x.sales_rep, x.branch, order?.sales_rep)),
+        ...(buying ? {} : repBody(reps, x, x.branch, order?.sales_rep)),
         warehouse: x.warehouse || null,
         date: x.date,
         until: x.until || null,
@@ -136,11 +136,11 @@ function OrderForm({ session, kind, order, places }: { session: Session; kind: I
       <div className="panel">
         <FormAlert text={form.formError} />
         <div className="form-grid form-grid--3">
-          <PartyField session={session} side={side} value={v.party} error={e.party ?? e.partner} onPick={(p) => set({ party: { id: p.id, name: p.name }, sales_rep: usualRep(reps, p.sales_rep, v.branch), ...(buying && !order ? { has_vat: Boolean(p.tax_number) } : {}) })} />
+          <PartyField session={session} side={side} value={v.party} error={e.party ?? e.partner} onPick={(p) => set({ party: { id: p.id, name: p.name }, sales_rep: null, usual_rep: p.sales_rep, ...(buying && !order ? { has_vat: Boolean(p.tax_number) } : {}) })} />
           {(pickBranch || order) && <SelectField label={t("ui.branch")} required disabled={!pickBranch} value={v.branch} error={e.branch} placeholder={v.branch ? undefined : t("ui.choose")} options={order ? [{ value: order.branch, label: order.branch_name }] : places.branches.map((b) => ({ value: b.id, label: b.name }))} onChange={(branch) => set({ branch, warehouse: places.defaultWarehouse(branch) })} />}
           <SelectField label={t(buying ? "doc.warehouse.in" : "doc.warehouse.out")} value={v.warehouse} error={e.warehouse} disabled={!v.branch} placeholder={t("ui.choose")} options={warehouses.map((w) => ({ value: w.id, label: w.name }))} onChange={(warehouse) => set({ warehouse })} />
           <TextField label={t("sales.c.date")} type="date" required value={v.date} error={e.date} onChange={(date) => set({ date })} />
-          {!buying && <RepField reps={reps} branch={v.branch} value={v.sales_rep} before={order?.sales_rep ? { id: order.sales_rep, name: order.sales_rep_name ?? "" } : null} error={e.sales_rep} onChange={(sales_rep) => set({ sales_rep })} />}
+          {!buying && <RepField reps={reps} branch={v.branch} choice={v} before={order?.sales_rep ? { id: order.sales_rep, name: order.sales_rep_name ?? "" } : null} error={e.sales_rep} onChange={(sales_rep) => set({ sales_rep })} />}
           <TextField label={t("ord.until." + kind)} type="date" value={v.until} error={e.until} onChange={(until) => set({ until })} />
         </div>
       </div>

@@ -41,6 +41,7 @@ Found while the environment was built (2026-12-29). The order is a proposal; the
 | ENG-07 | Error monitoring | We know of a fault before the client calls. Adds a package to the backend, so it needs an ADR | Open |
 | ENG-08 | Browser tests of the main cycle | From the invoice to the report, by role, in Arabic and English. Adds a package to the frontend, so it needs an ADR | Open |
 | ENG-09 | A linter for the frontend | TypeScript is strict already; rules for hooks and accessibility are missing | Open |
+| ENG-11 | Cost in the inventory tool of Ask Wethaq | A user with the roles SalesUser and AIUser gets the value of the stock, and so the average cost of a product. The tool may not change while the evaluation runs. Found in the review of FEAT-004 and tried | Waits for the leader |
 | ENG-10 | Lock the closing day while a document is posted | A document that passed the check can be saved just after the books were closed. The window is some milliseconds. Found in the review of ENG-01 by reading, not tried | Open |
 
 ### ENG-01: what was tried before the fix

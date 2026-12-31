@@ -11,7 +11,7 @@ import { DeleteDialog } from "../../components/ui/DeleteDialog";
 import { PageShell } from "../../components/ui/PageShell";
 import { RowActions } from "../../components/ui/RowActions";
 import { SearchBox } from "../../components/ui/SearchBox";
-import { can } from "../../lib/access";
+import { can, seesWholeCompany } from "../../lib/access";
 import { api } from "../../lib/api";
 import { decimalText, toCents } from "../../lib/decimal";
 import { useFilter, useRange, useSort } from "../../lib/filters";
@@ -70,7 +70,7 @@ function Reps({ session, tabs, panel }: ViewProps) {
     void data.reload();
   };
   const columns: Column<Rep>[] = [
-    { key: "name", header: t("ui.name"), sort: "name", text: (r) => r.name, cell: (r) => (edits ? <button type="button" className="row-link" onClick={() => setOpen({ rep: r })}>{r.name}</button> : r.name) },
+    { key: "name", header: t("ui.name"), sort: "name", text: (r) => r.name, cell: (r) => (edits && r.can_edit ? <button type="button" className="row-link" onClick={() => setOpen({ rep: r })}>{r.name}</button> : r.name) },
     { key: "phone", header: t("ui.phone"), width: 160, cell: (r) => orBlank(r.phone && <span className="num">{r.phone}</span>) },
     { key: "branch", header: t("ui.branch"), width: 170, sort: "branch", cell: (r) => (r.branch_name ? <bdi>{r.branch_name}</bdi> : t("branch.all")) },
     { key: "user", header: t("rep.user"), width: 190, cell: (r) => orBlank(r.user_name && <bdi>{r.user_name}</bdi>) },
@@ -100,7 +100,7 @@ function Reps({ session, tabs, panel }: ViewProps) {
           sort={sort}
           onSort={(key) => setSort((s) => nextSort(s, key, "asc"))}
           empty={{ title: t("rep.empty.title"), body: t("rep.empty.body"), action: add }}
-          actions={edits || removes ? (r) => <RowActions name={r.name} onEdit={edits ? () => setOpen({ rep: r }) : undefined} onDelete={removes ? () => setRemoving(r) : undefined} /> : undefined}
+          actions={edits || removes ? (r) => r.can_edit && <RowActions name={r.name} onEdit={edits ? () => setOpen({ rep: r }) : undefined} onDelete={removes ? () => setRemoving(r) : undefined} /> : undefined}
         />
       </div>
       {open && <RepDialog session={session} rep={open.rep} onSaved={changed} onClose={() => setOpen(null)} />}
@@ -126,7 +126,7 @@ function Targets({ session, tabs, panel }: ViewProps) {
   const nameOf = (x: Target) => x.sales_rep_name ?? x.customer_name ?? "";
   const percent = (value: string | null) => orBlank(value && <span className={"num" + (Number(value) >= 100 ? " good-text" : "")}>{value}%</span>);
   const columns: Column<Target>[] = [
-    { key: "name", header: t("ui.name"), text: nameOf, cell: (x) => (edits ? <button type="button" className="row-link" onClick={() => setOpen({ target: x })}>{nameOf(x)}</button> : nameOf(x)) },
+    { key: "name", header: t("ui.name"), text: nameOf, cell: (x) => (edits && x.can_edit ? <button type="button" className="row-link" onClick={() => setOpen({ target: x })}>{nameOf(x)}</button> : nameOf(x)) },
     { key: "of", header: t("target.of"), width: 120, cell: (x) => t(x.sales_rep ? "rep.one" : "doc.customer") },
     { key: "month", header: t("target.month"), width: 110, sort: "month", cell: (x) => <span className="num" dir="ltr">{monthOf(x.month)}</span> },
     { key: "amount", header: `${t("target.short")} (${cur})`, width: 150, end: true, sort: "amount", cell: (x) => (toCents(x.amount) ? <span className="num">{decimalText(x.amount)}</span> : orBlank("")) },
@@ -160,10 +160,10 @@ function Targets({ session, tabs, panel }: ViewProps) {
           sort={sort}
           onSort={(key) => setSort((s) => nextSort(s, key, "desc"))}
           empty={{ title: t("target.none.title"), body: t("target.none.body"), action: add }}
-          actions={edits || removes ? (x) => <RowActions name={nameOf(x)} onEdit={edits ? () => setOpen({ target: x }) : undefined} onDelete={removes ? () => setRemoving(x) : undefined} /> : undefined}
+          actions={edits || removes ? (x) => x.can_edit && <RowActions name={nameOf(x)} onEdit={edits ? () => setOpen({ target: x }) : undefined} onDelete={removes ? () => setRemoving(x) : undefined} /> : undefined}
         />
       </div>
-      {open && <TargetDialog session={session} target={open.target} reps={reps} start={of === "customer" || reps.length === 0 ? "customer" : "rep"} onSaved={() => void data.reload()} onClose={() => setOpen(null)} />}
+      {open && <TargetDialog session={session} target={open.target} reps={reps} start={seesWholeCompany(session) && (of === "customer" || reps.length === 0) ? "customer" : "rep"} onSaved={() => void data.reload()} onClose={() => setOpen(null)} />}
       {removing && <DeleteDialog path={`${TARGETS_PATH}${removing.id}/`} name={`${nameOf(removing)} ${monthOf(removing.month)}`} body={t("target.delete.body")} onDone={() => void data.reload()} onClose={() => setRemoving(null)} />}
     </>
   );

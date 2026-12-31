@@ -18,7 +18,7 @@
 | R07 | list the lines sold at or below cost, and those without a cost | |
 | R08 | warn on the sales form when a price is at or below cost, without blocking it | Only users who may see cost get the warning |
 | R09 | report collections by rep: receipts, refunds and what is left | |
-| R10 | guard cost with `inventory.cost.view` and profit with `sales.profit.view` | No reply of the API gives a sales user a cost |
+| R10 | guard cost with `inventory.cost.view` and profit with `sales.profit.view` | No reply of the API gives a sales user a cost, except the inventory tool of Ask Wethaq (ENG-11) |
 
 ## Access
 
@@ -32,7 +32,7 @@
 | `inventory.cost.view` | Every role that reads products, except SalesUser |
 | `sales.profit.view` | CompanyAdmin, BranchManager, SalesManager, Accountant, AccountingManager, Auditor |
 
-A user of one branch sees the reps of the branch and those who belong to no branch, and the figures of the branch only.
+A user of one branch sees the reps of the branch and those who belong to no branch, and the figures of the branch only. They write only reps of their branch, and targets of those reps: a rep of every branch and the target of a customer belong to the whole company.
 
 ## Out of scope
 

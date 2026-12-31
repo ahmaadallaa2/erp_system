@@ -1,7 +1,6 @@
 from decimal import Decimal
 
 from django.conf import settings
-from django.core.exceptions import ValidationError
 from django.core.validators import MinValueValidator
 from django.db import models
 from django.db.models import Q
@@ -93,9 +92,3 @@ class SalesTarget(BaseModel):
 
     def __str__(self):
         return f"{self.sales_rep or self.customer} {self.month:%Y-%m}"
-
-    def clean(self):
-        super().clean()
-        for party in (self.sales_rep, self.customer):
-            if party and party.company_id != self.company_id:
-                raise ValidationError(_("The target belongs to another company."))

@@ -9,11 +9,12 @@ from django.test.utils import CaptureQueriesContext
 from django.utils import timezone
 
 from apps.accounting.models import Account, Payment
+from apps.core.models import AuditLog
 from apps.core.models.company import Branch, Company
 from apps.core.tests.erp import ErpTestCase
 from apps.inventory.models import StockMovement, StockTransaction, Warehouse
 from apps.partners.models import Partner
-from apps.sales.models import SalesInvoice, SalesRep, SalesTarget
+from apps.sales.models import SalesInvoice, SalesInvoiceItem, SalesRep, SalesTarget
 from apps.users.roles import (
     ROLE_ACCOUNTANT,
     ROLE_AUDITOR,
@@ -174,6 +175,54 @@ class RepAndTargetApiTests(RepsCase):
         self.send("patch", f"{REPS}{self.sami.pk}/", {"is_active": False})
         self.send("delete", f"{REPS}{self.huda.pk}/", status=204)
 
+    def test_a_user_without_a_branch_writes_nothing(self):
+        lost = self.person("lost", ROLE_SALES_MANAGER)
+        type(lost).objects.filter(pk=lost.pk).update(branch=None)
+        lost.refresh_from_db()
+        target = SalesTarget.objects.create(company=self.company, customer=self.customer, month="2026-10-01", amount=D("5"))
+        body = {"month": "2026-11-01", "customer": str(self.customer.pk), "amount": "9"}
+        for method, path, data in (
+            ("get", REPS, None), ("post", REPS, {"name": "New"}), ("get", TARGETS, None), ("post", TARGETS, body),
+            ("patch", f"{TARGETS}{target.pk}/", {"amount": "777"}), ("delete", f"{TARGETS}{target.pk}/", None),
+        ):  # fmt: skip
+            self.send(method, path, data, 403, by=lost)
+        self.assertEqual([t.amount for t in SalesTarget.objects.all()], [D("5")])
+        self.assertFalse(SalesRep.objects.filter(name="New").exists())
+
+    def test_a_user_of_one_branch_writes_only_what_is_of_the_branch(self):
+        """Sami sells for every branch. Moving or closing him here would take him away from the others."""
+        shared = self.read(f"{REPS}{self.sami.pk}/", user=self.head)
+        self.assertFalse(shared["can_edit"])
+        self.send("patch", f"{REPS}{self.sami.pk}/", {"branch": str(self.branch.pk)}, 403, by=self.head)
+        self.send("delete", f"{REPS}{self.sami.pk}/", None, 403, by=self.head)
+        self.assertIn("branch", self.send("post", REPS, {"name": "Nora"}, 400, by=self.head))
+        nora = self.send("post", REPS, {"name": "Nora", "branch": str(self.branch.pk)}, 201, by=self.head)
+        self.assertTrue(nora["can_edit"])
+        self.assertIn("branch", self.send("patch", f"{REPS}{nora['id']}/", {"branch": None}, 400, by=self.head))
+        target = {"month": "2026-10-01", "amount": "9"}
+        self.assertIn("customer", self.send("post", TARGETS, {**target, "customer": str(self.customer.pk)}, 400, by=self.head))
+        self.assertIn("sales_rep", self.send("post", TARGETS, {**target, "sales_rep": str(self.sami.pk)}, 400, by=self.head))
+        made = self.send("post", TARGETS, {**target, "sales_rep": nora["id"]}, 201, by=self.head)
+        self.send("patch", f"{TARGETS}{made['id']}/", {"amount": "10"}, by=self.head)
+
+    def test_a_deleted_rep_or_target_is_in_the_log(self):
+        target = SalesTarget.objects.create(company=self.company, sales_rep=self.sami, month="2026-10-01", amount=D("5"))
+        for path, pk in ((TARGETS, target.pk), (REPS, self.sami.pk)):
+            self.send("delete", f"{path}{pk}/", None, 204)
+            self.assertTrue(AuditLog.objects.filter(object_id=str(pk), action="delete").exists())
+
+    def test_the_rep_of_a_customer_is_one_the_user_sees(self):
+        path = f"/api/partners/partners/{self.customer.pk}/"
+        self.assertIn("another branch", str(self.send("patch", path, {"sales_rep": str(self.huda.pk)}, 400, by=self.seller)))
+        self.send("patch", path, {"sales_rep": str(self.huda.pk)})
+        self.send("patch", path, {"sales_rep": str(self.huda.pk), "phone": "0500000000"}, by=self.seller)
+
+    def test_a_tiny_target_and_a_search_that_no_text_can_hold(self):
+        self.sale((self.product, "1", "90000000"))
+        SalesTarget.objects.create(company=self.company, customer=self.customer, month="2026-10-01", amount=D("0.01"))
+        self.assertEqual(self.read(TARGETS)["results"][0]["amount_percent"], "900000000000.0")
+        self.read(REPS, search="\0")
+
     def test_a_target_and_what_was_achieved(self):
         target = self.send("post", TARGETS, {"month": "2026-10-15", "sales_rep": str(self.sami.pk), "amount": "200", "invoice_count": 4}, 201)
         self.assertEqual((target["month"], target["achieved_amount"], target["achieved_count"]), ("2026-10-01", "0.00", 0))
@@ -290,6 +339,31 @@ class ProfitTests(RepsCase):
 
     def lines(self, problem, **params):
         return self.read(f"{PROFIT}lines/", **{**YEAR, "problem": problem, **params})["results"]
+
+    def test_a_product_that_became_a_service_keeps_the_cost_of_its_sales(self):
+        invoice = self.sale((self.product, "2", "20"))
+        self.give_back(invoice, "1")
+        before = self.read(PROFIT, **YEAR)
+        type(self.product).objects.filter(pk=self.product.pk).update(product_type="service")
+        after = self.read(PROFIT, **YEAR)
+        self.assertEqual(after["totals"], before["totals"])
+        self.assertEqual(after["ledger"]["cost"]["difference"], "0.00")
+
+    def test_a_warehouse_that_moved_to_another_branch(self):
+        """Then two invoices have the same number, warehouse and day, and each keeps its own cost."""
+        first = self.sale((self.product, "2", "20"))
+        type(self.warehouse).objects.filter(pk=self.warehouse.pk).update(branch=self.jeddah)
+        near = self.person("near", ROLE_BRANCH_MANAGER)
+        self.assertEqual(self.read(PROFIT, user=near, **YEAR)["totals"]["cost"], "20.00")
+        type(self.product).objects.filter(pk=self.product.pk).update(average_cost=D("15"))
+        second = SalesInvoice.objects.create(
+            company=self.company, branch=self.jeddah, warehouse=self.warehouse, customer=self.customer, date=first.date
+        )
+        SalesInvoiceItem.objects.create(invoice=second, product=self.product, quantity=D("2"), unit_price=D("20"))
+        self.assertEqual(second.invoice_number, first.invoice_number)
+        self._posted(second, "sales", True)
+        rows = {row["id"]: row["cost"] for row in self.read(PROFIT, by="invoice", **YEAR)["results"]}
+        self.assertEqual(rows, {str(first.pk): "20.00", str(second.pk): "30.00"})
 
     def test_lines_at_or_below_cost(self):
         self.sale((self.product, "2", "10"))

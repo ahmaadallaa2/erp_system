@@ -5,10 +5,10 @@ from apps.partners.models import Partner
 from apps.sales.api.rep_field import SalesRepField
 from apps.sales.models import SalesRep, SalesTarget
 from apps.users.models import User
-from apps.users.roles import user_can_access_branch_id
+from apps.users.roles import has_company_wide_access
 
 MONEY = {"max_digits": 20, "decimal_places": 2}
-PERCENT = {"max_digits": 12, "decimal_places": 1, "allow_null": True}
+PERCENT = {"max_digits": 24, "decimal_places": 1, "allow_null": True}
 
 
 class _OfCompany(serializers.PrimaryKeyRelatedField):
@@ -22,7 +22,24 @@ class _OfCompany(serializers.PrimaryKeyRelatedField):
         return self.model.objects.filter(company=self.context["request"].user.company_id)
 
 
-class SalesRepSerializer(serializers.ModelSerializer):
+def _own_branch(user, branch):
+    """A rep of every branch is a matter of the whole company, so a user of one branch writes only reps of that one."""
+    if not has_company_wide_access(user) and (branch is None or branch.pk != user.branch_id):
+        raise serializers.ValidationError({"branch": "Selected branch is outside the user's branch access."})
+
+
+class _CanEditMixin(metaclass=serializers.SerializerMetaclass):
+    can_edit = serializers.SerializerMethodField(help_text="False: it is of the whole company, and the user of one branch.")
+
+    def get_can_edit(self, record) -> bool:
+        user = self.context["request"].user
+        rep = record if isinstance(record, SalesRep) else record.sales_rep
+        if "whole" not in self.context:  # asked once for a whole list
+            self.context["whole"] = has_company_wide_access(user)
+        return self.context["whole"] or bool(rep and rep.branch_id and rep.branch_id == user.branch_id)
+
+
+class SalesRepSerializer(_CanEditMixin, serializers.ModelSerializer):
     user = _OfCompany(User, required=False, allow_null=True, help_text="The account of the rep, if there is one.")
     branch = _OfCompany(Branch, required=False, allow_null=True, help_text="`null`: sells for every branch.")
     user_name = serializers.CharField(source="user.full_name", read_only=True, default=None)
@@ -31,19 +48,13 @@ class SalesRepSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = SalesRep
-        fields = ["id", "name", "phone", "user", "user_name", "branch", "branch_name", "is_active", "customer_count"]
+        fields = ["id", "name", "phone", "user", "user_name", "branch", "branch_name", "is_active", "customer_count", "can_edit"]
         validators = []
-
-    def validate_branch(self, branch):
-        user = self.context["request"].user
-        if branch and not user_can_access_branch_id(user, branch.pk):
-            raise serializers.ValidationError("Selected branch is outside the user's branch access.")
-        return branch
 
     def validate(self, attrs):
         user = self.context["request"].user
-        if not user_can_access_branch_id(user, attrs.get("branch") and attrs["branch"].pk):
-            raise serializers.ValidationError({"branch": "Selected branch is outside the user's branch access."})
+        if self.instance is None or "branch" in attrs:
+            _own_branch(user, attrs.get("branch"))
         others = SalesRep.objects.filter(company=user.company_id)
         if self.instance:
             others = others.exclude(pk=self.instance.pk)
@@ -54,7 +65,7 @@ class SalesRepSerializer(serializers.ModelSerializer):
         return attrs
 
 
-class SalesTargetSerializer(serializers.ModelSerializer):
+class SalesTargetSerializer(_CanEditMixin, serializers.ModelSerializer):
     sales_rep = SalesRepField(required=False, allow_null=True)
     customer = _OfCompany(Partner, required=False, allow_null=True)
     sales_rep_name = serializers.CharField(source="sales_rep.name", read_only=True, default=None)
@@ -68,7 +79,7 @@ class SalesTargetSerializer(serializers.ModelSerializer):
         model = SalesTarget
         fields = [
             "id", "month", "sales_rep", "sales_rep_name", "customer", "customer_name", "amount", "invoice_count",
-            "achieved_amount", "achieved_count", "amount_percent", "count_percent",
+            "achieved_amount", "achieved_count", "amount_percent", "count_percent", "can_edit",
         ]  # fmt: skip
         validators = []
 
@@ -84,8 +95,10 @@ class SalesTargetSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError({"sales_rep": "Choose a sales rep or a customer, one of them."})
         if customer and customer.partner_type not in ("customer", "both"):
             raise serializers.ValidationError({"customer": "Selected partner is not a customer."})
-        if rep and not user_can_access_branch_id(self.context["request"].user, rep.branch_id):
-            raise serializers.ValidationError({"sales_rep": "This sales rep belongs to another branch."})
+        user = self.context["request"].user
+        if not has_company_wide_access(user) and (rep is None or rep.branch_id != user.branch_id):
+            field = "sales_rep" if rep else "customer"
+            raise serializers.ValidationError({field: "A user of one branch sets targets for the reps of that branch only."})
         if not value("amount") and not value("invoice_count"):
             raise serializers.ValidationError({"amount": "Enter a value or a number of invoices."})
         same = SalesTarget.objects.filter(sales_rep=rep, customer=customer, month=month)

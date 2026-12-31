@@ -47,7 +47,8 @@ class ProductMovementHistoryFilterSerializer(serializers.Serializer):
         return attrs
 
 
-class ProductMovementHistoryRowSerializer(serializers.Serializer):
+class ProductMovementHistoryRowSerializer(CostFieldsMixin, serializers.Serializer):
+    cost_fields = ("unit_cost",)
     date = serializers.DateField()
     transaction_id = serializers.UUIDField()
     transaction_number = serializers.CharField(allow_blank=True, allow_null=True)
