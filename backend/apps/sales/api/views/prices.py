@@ -17,6 +17,7 @@ from apps.core.services.locks import lock
 from apps.inventory.models import Product
 from apps.sales.models import CustomerPrice, PriceChange, PriceLevel, ProductPrice
 from apps.sales.services import prices
+from apps.users.api.cost import sees_cost
 from apps.users.api.permissions import HasERPActionPermission, HasERPResourcePermission, IsCompanyMember
 
 from ..serializers.prices import (
@@ -156,7 +157,8 @@ class PriceChangeViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, views
         rows = PriceChange.objects.filter(company=self.request.user.company).select_related("created_by")
         rows = rows.annotate(count=Count("lines"))
         params = self.request.query_params
-        rows = lists.search(rows, params.get("search"), "level_name", "category_name", "supplier_name", "created_by__full_name")
+        by_supplier = ("supplier_name",) if sees_cost({"request": self.request}) else ()
+        rows = lists.search(rows, params.get("search"), "level_name", "category_name", "created_by__full_name", *by_supplier)
         return lists.order(rows, params.get("ordering") or "-date", {"date": "created_at"})
 
     def retrieve(self, request, pk=None):

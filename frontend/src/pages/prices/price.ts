@@ -44,7 +44,8 @@ export interface PriceChange {
   created_by_name: string | null;
   level_name: string;
   category_name: string;
-  supplier_name: string;
+  /** Null for a user who is not told who supplies a product. */
+  supplier_name: string | null;
   from_sale_price: boolean;
   method: "percent" | "amount";
   value: string;

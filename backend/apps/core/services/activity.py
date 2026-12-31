@@ -59,6 +59,9 @@ KINDS = {
 # The goods of an invoice or a return, which the system moves.
 OF_AN_INVOICE = r"^(SINV|PINV|CN|DN|REV)-"
 
+# Before the name of a detail that a company gave to its products. A field has no colon.
+DETAIL = "detail:"
+
 # Written by the system beside the real change, or without a meaning for a reader.
 HIDDEN = {
     "id", "company_id", "created_at", "updated_at", "created_by_id", "updated_by_id", "is_deleted", "deleted_at",
@@ -191,7 +194,7 @@ def _name_values(steps):
         # A new record is told by its name: its first values are on its page.
         for name, value in ({} if step.action == "create" else step.changes).items():
             f = by_attname.get(name)
-            row = {"field": name.removesuffix("_id"), "label": str(f.verbose_name) if f else name, "old": _clean(value.get("old")), "new": _clean(value.get("new"))}
+            row = {"field": name.removesuffix("_id"), "label": str(f.verbose_name) if f else name.removeprefix(DETAIL), "old": _clean(value.get("old")), "new": _clean(value.get("new"))}
             if row["old"] == row["new"] and name != "password":
                 continue
             if f is not None and f.is_relation:

@@ -28,7 +28,7 @@ A company that fills nothing in sees empty fields, and gets the same documents a
 | --- | --- |
 | Details of products, and the names of the company's own ones | Whoever may change products |
 | Choosing the main supplier, from a list of names | Whoever may change products |
-| Who supplies a product, and the filter by it | `inventory.cost.view`: every role that reads products, except SalesUser |
+| Who supplies a product, the filter by it, and the supplier of a change of many prices | `inventory.cost.view`: every role that reads products, except SalesUser |
 | Categories and delivery branches of partners | Whoever may change partners |
 | Stop or allow sales to a customer | `partners.credit.edit`: CompanyAdmin, SalesManager |
 | What a customer bought | `sales.invoice.view` |

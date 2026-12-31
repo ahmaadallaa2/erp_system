@@ -6,6 +6,7 @@ from apps.inventory.models.category import Category
 from apps.inventory.models.product import Product
 from apps.core.models.audit import AuditLog
 from apps.core.models.base import log_change
+from apps.core.services.activity import DETAIL
 from apps.inventory.models.attribute import ProductAttribute, ProductAttributeValue
 from apps.inventory.models.product_unit import ProductUnit
 from apps.inventory.models.unit import Unit
@@ -239,7 +240,8 @@ class ProductSerializer(CostFieldsMixin, serializers.ModelSerializer):
                 ProductAttributeValue.objects.filter(product=product, attribute=attribute).delete()
         if changes:
             names = {str(pk): name for pk, name in ProductAttribute.objects.filter(pk__in=changes).values_list("pk", "name")}
-            told = {names[pk]: {"old": before.get(pk, ""), "new": value} for pk, value in changes.items()}
+            # The company chose these names, so they are kept apart from those of fields.
+            told = {f"{DETAIL}{names[pk]}": {"old": before.get(pk, ""), "new": value} for pk, value in changes.items()}
             log_change(product, AuditLog.ACTION_UPDATE, told)
         if details:
             getattr(product, "_prefetched_objects_cache", {}).pop("attribute_values", None)

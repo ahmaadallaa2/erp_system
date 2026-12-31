@@ -3,6 +3,7 @@ from decimal import Decimal
 from rest_framework import serializers
 
 from apps.inventory.api.unit_lines import ProductUnitField
+from apps.users.api.cost import CostFieldsMixin
 from apps.inventory.models import Category, Product
 from apps.partners.models import Partner
 from apps.sales.api.price_field import PriceLevelField as LevelField
@@ -165,7 +166,9 @@ class PreviewSerializer(serializers.Serializer):
     rows = PlannedRowSerializer(many=True)
 
 
-class PriceChangeSerializer(serializers.ModelSerializer):
+class PriceChangeSerializer(CostFieldsMixin, serializers.ModelSerializer):
+    # Who supplies the products of a change.
+    cost_fields = ("supplier_name",)
     created_by_name = serializers.CharField(source="created_by.full_name", default=None)
     count = serializers.IntegerField()
 

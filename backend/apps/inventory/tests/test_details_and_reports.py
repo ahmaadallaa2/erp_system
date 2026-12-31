@@ -12,7 +12,7 @@ from apps.core.tests.erp import ErpTestCase
 from apps.inventory.models import Product, ProductAttribute, StockBalance, StockTransaction, Warehouse
 from apps.inventory.services.stock_service import StockService
 from apps.partners.models import DeliveryPlace, Partner, PartnerCategory
-from apps.sales.models import SalesInvoice
+from apps.sales.models import PriceChange, SalesInvoice
 from apps.users.roles import ROLE_AUDITOR, ROLE_INVENTORY_MANAGER, ROLE_INVENTORY_USER, ROLE_SALES_MANAGER, ROLE_SALES_USER
 
 D = Decimal
@@ -301,8 +301,8 @@ class SecurityTests(Case):
         self.client.delete(f"/api/partners/places/{place}/")
         rows = {row["kind"]: row for row in self.read("/api/activity/")["rows"]}
         self.assertEqual((rows["product_attribute"]["name"], rows["delivery_place"]["name"]), ("Voltage", "Olaya"))
-        told = AuditLog.objects.filter(object_id=str(self.product.pk), changes__has_key="Voltage")
-        self.assertEqual([row.changes["Voltage"] for row in told], [{"old": "", "new": "220"}])
+        told = AuditLog.objects.filter(object_id=str(self.product.pk), changes__has_key="detail:Voltage")
+        self.assertEqual([row.changes["detail:Voltage"] for row in told], [{"old": "", "new": "220"}])
 
 
 class ReviewTests(Case):
@@ -371,3 +371,25 @@ class ReviewTests(Case):
         shops = PartnerCategory.objects.create(company=self.company, name="Shops")
         Partner.objects.filter(pk=self.customer.pk).update(category=shops, is_deleted=True)
         self.send("delete", f"/api/partners/categories/{shops.pk}/", None, 204)
+
+
+class NamesOfDetailsTests(Case):
+    """A company names its details freely: also like a field of the product."""
+
+    def test_they_hide_nothing_in_the_activity_log(self):
+        path = f"{PRODUCTS}{self.product.pk}/"
+        # A record from long ago, so that its changes are told.
+        AuditLog.objects.filter(object_id=str(self.product.pk)).delete()
+        names = {name: self.send("post", "/api/inventory/product-attributes/", {"name": name}, 201)["id"] for name in ("sale_price", "unit_id", "average_cost", "label")}
+        self.send("patch", path, {"sale_price": "1.00", "attributes": {names["sale_price"]: "20.00", names["unit_id"]: "220", names["average_cost"]: "5", names["label"]: "x"}})
+        row = next(row for row in self.read("/api/activity/", kind="product")["rows"])
+        told = {(change["field"], change["label"]): change["new"] for change in row["changes"]}
+        self.assertEqual(told[("sale_price", str(Product._meta.get_field("sale_price").verbose_name))], "1.00")
+        self.assertEqual({label for field, label in told if field.startswith("detail:")}, set(names))
+
+    def test_the_supplier_of_a_change_of_prices(self):
+        change = PriceChange.objects.create(company=self.company, supplier_name="Supplier", method="percent", value=1, rounding=1)
+        path = "/api/sales/price-changes/"
+        self.assertEqual(self.read(path, search="supplier")["results"][0]["supplier_name"], "Supplier")
+        self.assertIsNone(self.read(f"{path}{change.pk}/", by=self.seller)["supplier_name"])
+        self.assertEqual(self.read(path, by=self.seller, search="supplier")["count"], 0)
