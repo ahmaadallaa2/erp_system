@@ -7,7 +7,6 @@ its own.
 from django.db import transaction
 
 from apps.accounting.models import Account
-from apps.core.models import Company
 
 # role: (name, code of its group)
 ROLES = {
@@ -29,13 +28,13 @@ def system_account(company, role):
     found = Account.objects.filter(company=company, system_role=role, is_deleted=False).first()
     if found:
         return found
-    # Two documents that need it first at the same moment make it once. `no_key`: see core/services/locks.
-    Company.objects.select_for_update(no_key=True).get(pk=company.pk)
+    name, group_code = ROLES[role]
+    # Two documents that need it first at the same moment make it once. The group is locked and not the company: a
+    # change of the VAT rate holds the company and waits for the drafts, one of which may be the document here.
+    group = Account.objects.select_for_update(no_key=True).get(company=company, code=group_code, is_deleted=False)
     found = Account.objects.filter(company=company, system_role=role, is_deleted=False).first()
     if found:
         return found
-    name, group_code = ROLES[role]
-    group = Account.objects.get(company=company, code=group_code, is_deleted=False)
     taken = set(Account.objects.filter(company=company).values_list("code", flat=True))
     code = int(group_code) + 1
     while str(code) in taken:

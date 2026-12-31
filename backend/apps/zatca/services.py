@@ -72,8 +72,8 @@ def issue(document):
     unit = linked_unit(document.company)
     if unit is None:
         return None
-    # One at a time: each document holds the hash of the one before it.
-    unit = ZatcaUnit.objects.select_for_update().select_related("company").get(pk=unit.pk)
+    # One at a time: each document holds the hash of the one before it. The company is read and not locked.
+    unit = ZatcaUnit.objects.select_for_update(of=("self",), no_key=True).select_related("company").get(pk=unit.pk)
     customer = document.partner if isinstance(document, InvoiceReturn) else document.customer
     missing = missing_for_customer(customer)
     if missing:

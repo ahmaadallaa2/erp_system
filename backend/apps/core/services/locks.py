@@ -29,7 +29,7 @@ def lock(document):
 
 
 def lock_by_id(model, pk):
-    """The same for a service that gets the id of a document."""
+    """The same for a service that gets the id of a document. The caller has already checked whose it is."""
     document = model.objects.select_for_update(of=("self",), no_key=True).filter(pk=pk).first()
     if document is None:
         raise ValidationError(DELETED)

@@ -121,9 +121,9 @@ class ErpAtOnceTestCase(Erp, APITransactionTestCase):
         self.setUpTestData()
         super().setUp()
 
-    def at_once(self, *requests, hold):
+    def at_once(self, *requests, hold, by=None):
         """Each request is (method, path) or (method, path, body). Returns their replies in the same order."""
-        workers = [_Request(self.admin, *request) for request in requests]
+        workers = [_Request(by or self.admin, *request) for request in requests]
         with transaction.atomic():
             for row in hold:
                 type(row)._base_manager.select_for_update().get(pk=row.pk)
@@ -158,7 +158,9 @@ class _Request(Thread):
             # A fault answers 500, as on a server, and does not end the thread.
             client = APIClient(raise_request_exception=False)
             client.force_authenticate(self.user)
-            self.reply = getattr(client, self.method)(self.path, self.body or {}, format="json")
+            body = self.body or {}
+            has_file = any(hasattr(value, "read") for value in body.values())
+            self.reply = getattr(client, self.method)(self.path, body, format="multipart" if has_file else "json")
         finally:
             connection.close()
 

@@ -22,14 +22,25 @@ from apps.inventory.api.serializers import ProductSerializer
 from apps.inventory.models import StockBalance, StockCount, StockMovement, StockTransaction, TransferRequest, Warehouse
 from apps.inventory.services.stock_service import StockService
 from apps.owners.models import Distribution, Movement, Owner, ShareTable
+from apps.partners.api.serializers import PartnerSerializer
 from apps.partners.models import Partner
 from apps.payroll.models import Advance, Employee, PayrollRun
+from apps.users.roles import ROLE_ACCOUNTING_MANAGER, ROLE_SALES_USER
 
 D = Decimal
 SALES = "/api/sales/invoices/"
 PURCHASES = "/api/purchases/invoices/"
 PAYMENTS = "/api/accounting/payments/"
 STOCK = "/api/inventory/stock-transactions/"
+
+
+def products_file(rows):
+    book = Workbook()
+    for row in (["Code", "Name", "Unit"], *rows):
+        book.active.append(row)
+    file = BytesIO()
+    book.save(file)
+    return SimpleUploadedFile("products.xlsx", file.getvalue())
 
 
 @override_settings(ANALYTICS_FIXED_TODAY="2026-11-20")
@@ -425,6 +436,40 @@ class TwoDocumentsTests(AtOnceCase):
         replies = self.at_once(*(("post", f"{SALES}{i.pk}/post/") for i in invoices), hold=[self.customer])
         self.assertEqual(sorted(reply.status_code for reply in replies), [200, 400])
 
+    def test_a_new_vat_rate_and_a_posting_do_not_block_each_other(self):
+        type(self.company).objects.filter(pk=self.company.pk).update(vat_registered=True, tax_number="300000000000003")
+        self.company.refresh_from_db()
+        sale = self.sale(post=False)
+        posted, changed = self.at_once(
+            ("post", f"{SALES}{sale.pk}/post/"), ("patch", "/api/company/", {"vat_rate": "5"}), hold=[sale]
+        )
+        self.assertEqual((posted.status_code, changed.status_code), (200, 200))
+        sale.refresh_from_db()
+        entry = self.entry(JournalEntry.objects.get(sales_invoice=sale))
+        self.assertEqual((sale.tax_amount, D(entry["1003"])), (D("6.00"), D("46.00")))
+
+    def test_two_imports_in_another_order_do_not_block_each_other(self):
+        products = sorted((self.new_product(name) for name in "ABC"), key=lambda product: product.pk)
+
+        def request(order, name):
+            rows = [[product.sku, f"{product.name} {name}", "Piece"] for product in order]
+            return ("post", "/api/imports/products/", {"file": products_file(rows), "save": "true"})
+
+        # Each of them has the first product of its file, and waits for the one in the middle.
+        replies = self.at_once(request(products, "one"), request(products[::-1], "two"), hold=[products[1]])
+        self.assertEqual([(reply.status_code, reply.data["error_count"]) for reply in replies], [(200, 0), (200, 0)])
+
+    def test_books_that_were_just_closed_are_not_opened_by_who_may_not(self):
+        manager = self.person("manager", ROLE_ACCOUNTING_MANAGER)
+        replies = self.at_once(
+            ("post", "/api/accounting/closing/", {"closed_until": "2026-09-30"}),
+            ("post", "/api/accounting/closing/", {"closed_until": "2026-06-30"}),
+            hold=[self.company], by=manager,
+        )  # fmt: skip
+        self.assertEqual([reply.status_code for reply in replies], [200, 403])
+        self.company.refresh_from_db()
+        self.assertEqual(str(self.company.books_closed_until), "2026-09-30")
+
     def test_the_first_number_of_a_kind_is_given_once(self):
         """Nobody has made the counter yet, and another request makes it just before this one does."""
         make = Sequence.objects.create
@@ -450,12 +495,7 @@ class OldCopyTests(ErpTestCase):
         self._beside_a_purchase("patch", f"/api/inventory/products/{self.product.pk}/", {"name": "Big pump"})
 
     def test_an_import_keeps_the_new_average_cost(self):
-        book = Workbook()
-        book.active.append(["Code", "Name", "Unit"])
-        book.active.append([self.product.sku, "Big pump", "Piece"])
-        file = BytesIO()
-        book.save(file)
-        upload = SimpleUploadedFile("products.xlsx", file.getvalue())
+        upload = products_file([[self.product.sku, "Big pump", "Piece"]])
         self._beside_a_purchase("post", "/api/imports/products/", {"file": upload, "save": "true"}, "multipart")
 
     def _beside_a_purchase(self, method, path, body, form="json"):
@@ -478,6 +518,22 @@ class OldCopyTests(ErpTestCase):
         self.assertEqual(self.client.patch("/api/company/", {"phone": "0500000000"}, format="json").status_code, 200)
         company = type(company).objects.get(pk=company.pk)
         self.assertEqual((company.phone, str(company.books_closed_until)), ("0500000000", "2026-06-30"))
+
+    def test_a_change_of_a_customer_does_not_put_an_old_credit_limit_back(self):
+        check, path = PartnerSerializer.is_valid, f"/api/partners/partners/{self.customer.pk}/"
+
+        def with_a_new_limit(serializer, **options):
+            result = check(serializer, **options)
+            Partner.objects.filter(pk=self.customer.pk).update(credit_limit=D("700"))
+            return result
+
+        old = str(self.customer.credit_limit)
+        with mock.patch.object(PartnerSerializer, "is_valid", with_a_new_limit):
+            seller = self.as_user(self.person("seller", ROLE_SALES_USER))
+            reply = seller.patch(path, {"phone": "0500000000", "credit_limit": old}, format="json")
+        self.assertEqual(reply.status_code, 200, reply.data)
+        self.customer.refresh_from_db()
+        self.assertEqual((self.customer.phone, self.customer.credit_limit), ("0500000000", D("700")))
 
     def test_a_line_that_moves_takes_its_value_along(self):
         first, second = self.sale((self.product, "1", "100"), (self.product, "1", "50"), post=False), self.sale(post=False)

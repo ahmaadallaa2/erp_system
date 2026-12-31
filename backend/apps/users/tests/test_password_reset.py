@@ -58,7 +58,7 @@ class PasswordResetTests(ErpTestCase):
 
     def test_a_wrong_link_and_a_weak_password(self):
         uid, token = self.link()
-        for pair in ((uid, "x-y"), ("AAAA", token), ("%%", token), (uid, token[:-1] + "0")):
+        for pair in ((uid, "x-y"), ("AAAA", token), ("%%", token), (uid, token[:-1] + ("1" if token[-1] == "0" else "0"))):
             self.assertEqual(self.reset(*pair).status_code, 400)
         self.assertIn("new_password", self.reset(uid, token, "1234").data)
         self.assertEqual(self.reset(uid, token).status_code, 204)  # the link still works after a weak try

@@ -68,6 +68,6 @@ def replace_picture(record, field, content):
     old = getattr(record, field)
     storage, old_name = old.storage, old.name
     setattr(record, field, content)
-    record.save(update_fields=[field, "updated_at"])
+    record.save(update_fields=[field, "updated_by", "updated_at"])
     if old_name:
         storage.delete(old_name)

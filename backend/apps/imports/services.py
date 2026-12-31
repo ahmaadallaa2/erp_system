@@ -164,13 +164,15 @@ class RecordImporter(Importer):
         return values
 
     def save(self):
+        # In one order, so that two imports of the same records do not wait for each other.
+        known = [existing for _, _, existing, _ in self.ready if existing is not None]
+        for existing in sorted(known, key=lambda record: record.pk):
+            lock(existing)
         # Codes from the file go in first, so that a code made for another row cannot be one of them.
         for number, code, existing, serializer in sorted(self.ready, key=lambda r: (not r[1], r[0])):
             try:
                 with transaction.atomic():
                     if existing is not None:
-                        # Read again: a purchase may have changed the average cost since the file was checked.
-                        lock(existing)
                         serializer.save()
                         continue
                     if code:

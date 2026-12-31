@@ -67,18 +67,18 @@ class CompanyAPIView(generics.RetrieveUpdateAPIView):
         return self.request.user.company
 
     def perform_update(self, serializer):
-        # A form may send every field back; only a real change is refused.
-        changed = [
-            field
-            for field in LEGAL_FIELDS
-            if field in serializer.validated_data
-            and (serializer.validated_data[field] or None) != (getattr(serializer.instance, field) or None)
-        ]
-        if changed and not has_erp_action_permission(self.request.user, "core.company.edit_legal"):
-            raise PermissionDenied(f"Only a system administrator can change: {', '.join(changed)}.")
         with transaction.atomic():
             # Read again: closing the books writes on the same record.
             lock(serializer.instance)
+            # A form may send every field back; only a real change is refused.
+            changed = [
+                field
+                for field in LEGAL_FIELDS
+                if field in serializer.validated_data
+                and (serializer.validated_data[field] or None) != (getattr(serializer.instance, field) or None)
+            ]
+            if changed and not has_erp_action_permission(self.request.user, "core.company.edit_legal"):
+                raise PermissionDenied(f"Only a system administrator can change: {', '.join(changed)}.")
             before = (serializer.instance.vat_registered, serializer.instance.vat_rate)
             company = serializer.save()
             if before != (company.vat_registered, company.vat_rate):

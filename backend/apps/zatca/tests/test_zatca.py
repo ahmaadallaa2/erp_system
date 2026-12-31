@@ -14,7 +14,7 @@ from django.core.management import call_command
 from django.test import SimpleTestCase, override_settings
 from lxml import etree
 
-from apps.core.tests.erp import ErpTestCase
+from apps.core.tests.erp import ErpAtOnceTestCase, ErpTestCase
 from apps.returns.models import InvoiceReturn
 from apps.users.roles import ROLE_ACCOUNTANT, ROLE_SALES_USER
 from apps.zatca import qr, services, signing
@@ -78,8 +78,9 @@ class FakeZatca:
         return httpx.Response(status, json=answer)
 
 
-@override_settings(ANALYTICS_FIXED_TODAY="2026-11-15")
-class ZatcaTestCase(ErpTestCase):
+class Linked:
+    """What a linked company needs. For a TestCase of `apps.core.tests.erp`."""
+
     @classmethod
     def setUpTestData(cls):
         super().setUpTestData()
@@ -118,6 +119,25 @@ class ZatcaTestCase(ErpTestCase):
         reply = self.client.post(f"/api/returns/{made['id']}/post/")
         self.assertEqual(reply.status_code, 200, reply.data)
         return InvoiceReturn.objects.get(pk=made["id"])
+
+
+@override_settings(ANALYTICS_FIXED_TODAY="2026-11-15")
+class ZatcaTestCase(Linked, ErpTestCase):
+    pass
+
+
+@override_settings(ANALYTICS_FIXED_TODAY="2026-11-15")
+class VatRateTests(Linked, ErpAtOnceTestCase):
+    def test_a_new_rate_and_a_posting_do_not_block_each_other(self):
+        self.link()
+        self.sale()  # makes the VAT account, so that only the chain of ZATCA is left to wait for
+        sale = self.sale(post=False)
+        posted, changed = self.at_once(
+            ("post", f"/api/sales/invoices/{sale.pk}/post/"), ("patch", "/api/company/", {"vat_rate": "5"}), hold=[sale]
+        )
+        self.assertEqual((posted.status_code, changed.status_code), (200, 200))
+        sale.refresh_from_db()
+        self.assertEqual((sale.status, sale.tax_amount), ("posted", D("6.00")))
 
 
 class SigningTests(ZatcaTestCase):
