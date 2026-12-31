@@ -8,7 +8,6 @@
   --color-green-fill: #116a43;     /* green with white on it: a step that is done, a bar */
   --color-ink-fill: #0b1829;       /* ink on the sheet: a tooltip, a chosen chip */
   --color-gold: #c8a45d;           /* headline accent on dark */
-  --color-orange: #d97706;         /* pill dot */
   --color-mark-green: #3fb68b;     /* the green stroke of the mark (shared/assets/wethaq-mark.svg) */
   --color-brand-gold: #e9bc6e;     /* the one gold of the brand, on ink: the diamond of the mark, the thread, the gold button */
   --color-brand-gold-hover: #f1cb86;
@@ -46,8 +45,6 @@
   --text-sm: 14px;      /* line 20 */
   --text-md: 15px;      /* line 22 */
   --text-lg: 17px;      /* line 28 */
-  --text-title: 36px;   /* line 44 */
-  --text-display: 52px; /* line 60 */
 
   /* Shape and spacing */
   --radius-control: 12px;

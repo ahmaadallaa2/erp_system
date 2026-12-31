@@ -35,9 +35,7 @@ export function Icon({ name }: { name: IconName }) {
 
 /** Raw markup for the sidebar and chat glyphs that use their own stroke settings. */
 export const SPARKLE_FILLED = '<path d="M10 3l1.4 4.1L15.5 8.5l-4.1 1.4L10 14l-1.4-4.1L4.5 8.5l4.1-1.4L10 3z" fill="currentColor"/>';
-export const SPARKLE_OUTLINE = '<path d="M10 3l1.4 4.1L15.5 8.5l-4.1 1.4L10 14l-1.4-4.1L4.5 8.5l4.1-1.4L10 3z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>';
 export const SEND_PATH = '<path d="M17 3L3 9.5l5 2 2 5L17 3z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>';
-export const CLOSE_PATH = '<path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>';
 
 export function Glyph({ markup, size, className }: { markup: string; size?: number; className?: string }) {
   return (

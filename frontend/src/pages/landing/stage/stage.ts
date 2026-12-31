@@ -32,7 +32,7 @@ export interface State {
   asked: number;
 }
 
-export const atRest = (): State => ({ shape: 1, head: 1, sealZ: 0, sealTurn: 0, sealShow: 0, gleam: 0, crack: 0, heat: 0, broken: 1, shock: 0, shake: 0, place: 0, view: 0, reach: 0, mess: 0, pull: 0, b0: 0, b1: 0, b2: 0, b3: 0, b4: 0, b5: 0, dash: 1, hum: 0, veil: 0, beads: 0, asked: 0 });
+const atRest = (): State => ({ shape: 1, head: 1, sealZ: 0, sealTurn: 0, sealShow: 0, gleam: 0, crack: 0, heat: 0, broken: 1, shock: 0, shake: 0, place: 0, view: 0, reach: 0, mess: 0, pull: 0, b0: 0, b1: 0, b2: 0, b3: 0, b4: 0, b5: 0, dash: 1, hum: 0, veil: 0, beads: 0, asked: 0 });
 
 const nextFrame = () => new Promise<void>((done) => { requestAnimationFrame(() => done()); setTimeout(done, 100); });
 

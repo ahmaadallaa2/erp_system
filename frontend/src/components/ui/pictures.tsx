@@ -6,7 +6,7 @@ import { useRemote } from "../../lib/useRemote";
 import "./ui.css";
 
 /** The API sends the address of a picture from the root of the server, with a signature that opens it for a day or two. */
-export const pictureSrc = (path: string): string => new URL(path, new URL(API_BASE, window.location.href)).href;
+const pictureSrc = (path: string): string => new URL(path, new URL(API_BASE, window.location.href)).href;
 
 /** A small picture beside a name; without one, the first letter of the name. */
 export function Thumb({ path, name }: { path: string | null | undefined; name: string }) {

@@ -20,7 +20,7 @@ interface ApiInvoices {
   latest: ApiInvoice[];
 }
 
-export const PAYROLL_STEPS = ["runs_to_approve", "advances_to_approve", "runs_to_pay", "advances_to_pay"] as const;
+const PAYROLL_STEPS = ["runs_to_approve", "advances_to_approve", "runs_to_pay", "advances_to_pay"] as const;
 export type PayrollStep = (typeof PAYROLL_STEPS)[number];
 
 /** GET /api/dashboard/ (backend/apps/core/services/dashboard.py): a section the user's roles do not read is null. */

@@ -9,25 +9,12 @@ export function intText(n: number): string {
   return Math.round(n).toLocaleString("en-US");
 }
 
-export function pctText(n: number, signed = true, digits = 1): string {
-  return (signed && n > 0 ? "+" : "") + n.toFixed(digits) + "%";
-}
-
 /** The currency the server says; falls back to the ISO code when the dictionary has no entry. */
 export function currencyLabel(t: TFn): string {
   const code = currencyCode();
   const key = "cur." + code;
   const label = t(key);
   return label === key ? code : label;
-}
-
-export function compactText(n: number, t: TFn): string {
-  const a = Math.abs(n);
-  const sign = n < 0 ? "-" : "";
-  const trim = (v: number) => (Math.round(v * 10) / 10).toString();
-  if (a >= 1000000) return sign + Math.round(a / 10000) / 100 + " " + t("unit.m");
-  if (a >= 1000) return sign + trim(a / 1000) + " " + t("unit.k");
-  return String(n);
 }
 
 export interface Scale {
@@ -52,7 +39,7 @@ export function niceScale(maxV: number, minV = 0, count = 4): Scale {
 }
 
 /** Lower-cases and folds Arabic letter variants so keyword matching ignores spelling differences. */
-export function normalizeAr(s: string): string {
+function normalizeAr(s: string): string {
   return s
     .toLowerCase()
     .replace(/[ً-ْـ]/g, "")

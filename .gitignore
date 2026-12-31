@@ -17,3 +17,10 @@ backend/evaluation/results/stub*/
 # Claude Code: diffs for the reviewers, and settings of one person
 .claude/work/
 .claude/settings.local.json
+
+# Python and Node outside backend/ and frontend/ (brand/source/)
+__pycache__/
+node_modules/
+
+# Files that the Claude desktop app saves here
+docs/Claude outputs/

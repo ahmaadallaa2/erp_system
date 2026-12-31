@@ -62,6 +62,7 @@ backend/            Django 6 project (Python 3.12)
   apps/             core, users, partners, inventory, sales, purchases, orders, returns, zatca, imports, attachments, notifications, accounting, owners, payroll, ai_assistant, analytics_agent, purchase_decisions
   evaluation/       synthetic data generator, benchmark with gold answers, harness (each has a README)
 frontend/           React 19 + TypeScript + Vite UI, Arabic (RTL) and English; start with frontend/README.md
+brand/              the brand: guidelines, logo, colours, templates, and the scripts that make them
 docs/               all documentation (see docs/README.md)
 scripts/            check.mjs: every automatic check on this computer
 .claude/            the AI engineering team: agents, commands, guard, exam
@@ -144,12 +145,12 @@ curl http://localhost:9000/health/
 
 ## Working rules
 
-- **Never commit to `main` directly.** Create a branch (`feat/…`, `fix/…`, `docs/…`, `chore/…`), open a PR with `gh pr create`, and squash-merge.
+- **Never commit to `main` directly.** Create a branch (`feat/…`, `fix/…`, `docs/…`, `chore/…`), and open a PR with `gh pr create`, always with `main` as its base. A PR on top of another branch does not reach `main` when it is merged. The branch goes after the merge.
 - Conventional commit messages: `feat(analytics): …`, `fix(core): …`, `docs: …`.
 - Keep fixes to existing ERP code in **separate PRs** from analytics-agent work, so the contribution boundary stays visible.
 - The ERP grows beside the evaluation of Ask Wethaq (leader's decision, 2026-12-26, ADR-0007): an addition is off until a company uses it, and never changes the figures of `wethaq-syn-v1`. Such a feature may bring its backend and its pages in one PR.
 - Keep other frontend work in separate PRs from backend changes. If a page needs something the API does not return, add it to `frontend/docs/backend-fixes.md`; do not work around it with invented data.
-- Frontend: the code is the design (leader's decision, 2026-12-27, ADR-0013). The look is one ink frame with one white sheet, rules instead of boxes, and the tokens in `frontend/shared/css/tokens.css`. Build pages from the shared components in `frontend/src/components/ui/`. Pages and buttons follow the `permissions` of the signed-in user, never role names. Every number on a page comes from the API. Every user-facing string goes in `src/lib/dict.ts`, in Arabic and in English. Use logical CSS properties, so both directions work.
+- Frontend: the code is the design (leader's decision, 2026-12-27, ADR-0013). The look is one ink frame with one sheet, dark by default, gold for the one action of a page (ADR-0022), rules instead of boxes, and the tokens in `frontend/shared/css/tokens.css`. Build pages from the shared components in `frontend/src/components/ui/`. Pages and buttons follow the `permissions` of the signed-in user, never role names. Every number on a page comes from the API. Every user-facing string goes in `src/lib/dict.ts`, in Arabic and in English. Use logical CSS properties, so both directions work.
 - The Ask Wethaq page calls `POST /api/analytics/ask/`. Its sample replies are for the development preview only. The agreed reply: `frontend/docs/ask-api-contract.md`.
 - There is no Django admin (ADR-0019). What a system admin sets has a page in the web app (`/system`) and an endpoint under `/api/system/`.
 - Every model change comes with its migration. Before a PR, `makemigrations --check --dry-run` must report no changes and the tests must pass.

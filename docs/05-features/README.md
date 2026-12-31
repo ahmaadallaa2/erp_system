@@ -18,7 +18,7 @@ Found while the environment was built (2026-12-29). The order is a proposal; the
 | --- | --- | --- | --- |
 | ENG-01 | **Lock the invoice and the payment before their status is checked** | Two requests at the same moment post or cancel one document twice. **Reproduced, see below** | Open, `/fix`, first |
 | ENG-02 | Update the packages with known faults | `pip-audit` on 2026-12-29 reports six of the pinned packages: Django 6.0.2, Django REST framework 3.16.1, Pillow 12.1.0, PyJWT 2.11.0, sqlparse 0.5.5, python-dotenv 1.2.1. Which of them reach this code was not checked. Afterwards the check in CI may stop a merge | Open, after the evaluation |
-| ENG-03 | GitHub Actions starts again | A payment or spending limit of the account. Until then `node scripts/check.mjs` is the check | Waits for the leader |
+| ENG-03 | GitHub Actions starts again | It was stopped by a payment or spending limit of the account | Done: it runs again since 2026-12-30 |
 | ENG-04 | Protection of `main` | A rule that GitHub enforces: pull request, green checks. The repository is public, so it is free | Waits for the leader |
 | ENG-05 | Staging | A second stack with its own database, where a client accepts a feature before the release | Open |
 | ENG-06 | Backup with a tried restore | The database and the `media` volume. Needed before the first real company | Open |

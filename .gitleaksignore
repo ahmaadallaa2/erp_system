@@ -1,5 +1,7 @@
-# Checked on 2026-12-29: names of texts for the interface (key: "stock.oil5w30"), not secrets.
+# Checked on 2026-12-29: names of texts for the interface, not secrets.
 5a473eb947c34c048b6503fa8135383acf9dd8e4:frontend/pages/dashboard/dashboard_v2.js:generic-api-key:151
 5a473eb947c34c048b6503fa8135383acf9dd8e4:frontend/src/pages/dashboard/lib/data.ts:generic-api-key:130
 fc2841da95ae274e0a6364e793a81ed01ddd32e1:frontend/pages/dashboard/dashboard_v2.js:generic-api-key:151
 fc2841da95ae274e0a6364e793a81ed01ddd32e1:frontend/src/pages/dashboard/lib/data.ts:generic-api-key:130
+# The first line of this file, as it was written on 2026-12-29: it quoted the name of such a text.
+26e32613e30c7c2abea8fb303241eb4023346e71:.gitleaksignore:generic-api-key:1
