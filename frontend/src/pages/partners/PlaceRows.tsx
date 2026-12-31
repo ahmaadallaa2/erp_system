@@ -72,7 +72,7 @@ export function PlaceRows({ rows, errors, onChange }: { rows: PlaceRow[]; errors
                   {FIELDS.map((f) => {
                     const error = errors[`places.${r.key}.${f}`];
                     return (
-                      <td key={f} data-label={t("place." + f)}>
+                      <td key={f} data-label={t("place." + f)} className={f === "name" ? "lines__product" : undefined}>
                         <input className="inp" type={f === "phone" ? "tel" : "text"} dir={f === "phone" ? "ltr" : undefined} maxLength={LONGEST[f]} aria-label={`${t("place." + f)} ${i + 1}`} aria-invalid={error ? true : undefined} value={r[f]} onChange={(e) => set(r.key, { [f]: e.target.value })} />
                         {error && <p className="fld__error">{error}</p>}
                       </td>
