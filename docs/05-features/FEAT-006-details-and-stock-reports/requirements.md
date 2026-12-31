@@ -27,10 +27,11 @@ A company that fills nothing in sees empty fields, and gets the same documents a
 | Action | Permission |
 | --- | --- |
 | Details of products, and the names of the company's own ones | Whoever may change products |
+| Who supplies a product, and the filter by it | `inventory.cost.view`: every role that reads products, except SalesUser |
 | Categories and delivery branches of partners | Whoever may change partners |
 | Stop or allow sales to a customer | `partners.credit.edit`: CompanyAdmin, SalesManager |
 | What a customer bought | `sales.invoice.view` |
-| The stock reports | `inventory.stock_balance.view`; the differences also need `inventory.stock_transaction.view` |
+| The stock reports | `inventory.stock_balance.view`; the differences need `inventory.stock_transaction.view`. So a sales user can see how a quantity changed between two days |
 | Labels | `inventory.product.view` |
 
 ## Decisions

@@ -4,6 +4,8 @@ from rest_framework import serializers
 from apps.core.services.pictures import picture_url
 from apps.inventory.models.category import Category
 from apps.inventory.models.product import Product
+from apps.core.models.audit import AuditLog
+from apps.core.models.base import log_change
 from apps.inventory.models.attribute import ProductAttribute, ProductAttributeValue
 from apps.inventory.models.product_unit import ProductUnit
 from apps.inventory.models.unit import Unit
@@ -133,11 +135,17 @@ class ProductAttributeSerializer(serializers.ModelSerializer):
 class _SupplierField(serializers.PrimaryKeyRelatedField):
     def get_queryset(self):
         company = self.context["request"].user.company_id
-        return Partner.objects.filter(company=company, partner_type__in=("supplier", "both"), is_deleted=False)
+        suppliers = Partner.objects.filter(company=company, partner_type__in=("supplier", "both"))
+        product = getattr(self.parent, "instance", None)
+        if isinstance(product, Product) and product.main_supplier_id:
+            # One that was deleted or became a customer since stays, or the product could not be saved any more.
+            return suppliers | Partner.all_objects.filter(pk=product.main_supplier_id)
+        return suppliers
 
 
 class ProductSerializer(CostFieldsMixin, serializers.ModelSerializer):
-    cost_fields = ("cost_price", "average_cost")
+    # Who supplies a product is told to the same people as its cost.
+    cost_fields = ("cost_price", "average_cost", "main_supplier", "main_supplier_name")
     unit_name = serializers.CharField(source="unit.name", read_only=True)
     main_supplier = _SupplierField(required=False, allow_null=True)
     main_supplier_name = serializers.CharField(source="main_supplier.name", read_only=True, default=None)
@@ -220,13 +228,19 @@ class ProductSerializer(CostFieldsMixin, serializers.ModelSerializer):
 
     @staticmethod
     def _with_details(product, details):
-        for attribute, value in details.items():
-            if value.strip():
+        before = {str(row.attribute_id): row.value for row in ProductAttributeValue.objects.filter(product=product)}
+        changes = {pk: value.strip() for pk, value in details.items() if value.strip() != before.get(pk, "")}
+        for attribute, value in changes.items():
+            if value:
                 ProductAttributeValue.objects.update_or_create(
-                    product=product, attribute_id=attribute, defaults={"value": value.strip()}
+                    product=product, attribute_id=attribute, defaults={"value": value}
                 )
             else:
                 ProductAttributeValue.objects.filter(product=product, attribute=attribute).delete()
+        if changes:
+            names = {str(pk): name for pk, name in ProductAttribute.objects.filter(pk__in=changes).values_list("pk", "name")}
+            told = {names[pk]: {"old": before.get(pk, ""), "new": value} for pk, value in changes.items()}
+            log_change(product, AuditLog.ACTION_UPDATE, told)
         if details:
             getattr(product, "_prefetched_objects_cache", {}).pop("attribute_values", None)
         return product

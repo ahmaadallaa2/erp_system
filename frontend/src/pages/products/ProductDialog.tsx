@@ -40,6 +40,8 @@ export function ProductDialog({ product, startName, readOnly, onSaved, onClose }
   const vat = useVat();
   const hidesCost = product !== null && product !== undefined && product.cost_price === null;
 
+  const picksSupplier = can(session.user, "partners.partner.view") && !hidesCost;
+
   const initial = {
     name: product?.name ?? startName ?? "",
     unit: product?.unit ?? "",
@@ -92,7 +94,8 @@ export function ProductDialog({ product, startName, readOnly, onSaved, onClose }
       minimum_price: values.minimum_price || null,
       reorder_point: values.reorder_point || "0",
       maximum_stock: values.maximum_stock || null,
-      main_supplier: supplier?.id ?? null,
+      // Not sent by a user who cannot choose one.
+      main_supplier: picksSupplier ? (supplier?.id ?? null) : undefined,
       attributes: Object.fromEntries(Object.entries(attributes).filter(([id, value]) => value !== (product?.attributes[id] ?? ""))),
     };
     const path = "/inventory/products/";
@@ -119,6 +122,7 @@ export function ProductDialog({ product, startName, readOnly, onSaved, onClose }
         <dl className="facts fld--wide">
           <div><dt>{t("products.sku")}</dt><dd><span className="num">{product.sku}</span></dd></div>
           {product.product_type !== "service" && product.average_cost !== null && <div><dt>{t("products.average")}</dt><dd><span className="num">{decimalText(product.average_cost)}</span> {cur}</dd></div>}
+          {!picksSupplier && product.main_supplier_name && <div><dt>{t("detail.main_supplier")}</dt><dd><bdi>{product.main_supplier_name}</bdi></dd></div>}
           <div><dt>{t("nav.labels")}</dt><dd><Link className="ref-link" to={`/labels?product=${product.id}`}>{t("label.one")}</Link></dd></div>
         </dl>
       )}
@@ -137,7 +141,7 @@ export function ProductDialog({ product, startName, readOnly, onSaved, onClose }
       {vat.registered && inSaudi() && (v.tax_category === "Z" || v.tax_category === "E") && <SelectField label={t("vat.why")} value={v.tax_reason} error={e.tax_reason} placeholder={v.tax_reason ? undefined : t("ui.choose")} hint={t("vat.why.hint")} options={TAX_REASONS[v.tax_category].map((x) => ({ value: x, label: t("vat.r." + x) }))} onChange={(tax_reason) => set({ tax_reason })} />}
       <h3 className="panel__title fld--wide">{t("detail.many")}</h3>
       {DETAILS.map((name) => <TextField key={name} label={t("detail." + name)} maxLength={name === "size" || name === "color" ? 50 : 100} value={v[name]} error={e[name]} onChange={(text) => set({ [name]: text })} />)}
-      {can(session.user, "partners.partner.view") && <div className="fld"><PartyField session={session} side="supplier" label={t("detail.main_supplier")} value={v.supplier} error={e.main_supplier} onPick={(p) => set({ supplier: { id: p.id, name: p.name } })} onClear={() => set({ supplier: null })} /></div>}
+      {picksSupplier && <div className="fld"><PartyField session={session} side="supplier" label={t("detail.main_supplier")} value={v.supplier} error={e.main_supplier} onPick={(p) => set({ supplier: { id: p.id, name: p.name } })} onClear={() => set({ supplier: null })} /></div>}
       {data.details.filter((d) => d.is_active || v.attributes[d.id]).map((d) => <TextField key={d.id} label={d.name} maxLength={200} value={v.attributes[d.id] ?? ""} error={e.attributes} onChange={(text) => set({ attributes: { ...v.attributes, [d.id]: text } })} />)}
       <TextAreaField wide label={t("ui.description")} value={v.description} error={e.description} onChange={(description) => set({ description })} />
       <CheckField wide label={t("ui.active")} hint={t("products.active.hint")} checked={v.is_active} onChange={(is_active) => set({ is_active })} />

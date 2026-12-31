@@ -11,7 +11,8 @@ from apps.sales.models import SalesInvoiceItem
 
 def check_may_buy(customer):
     """Refuses a new sale to a customer whom the company stopped selling to. It is asked again when a draft is posted."""
-    stopped = Partner.objects.filter(pk=customer.pk, sales_stopped=True).values_list("sales_stopped_reason", flat=True).first()
+    # Deleted ones too: deleting a customer does not allow selling to them again.
+    stopped = Partner.all_objects.filter(pk=customer.pk, sales_stopped=True).values_list("sales_stopped_reason", flat=True).first()
     if stopped is not None:
         raise ValidationError(f"Sales to '{customer.name}' are stopped." + (f" {stopped}" if stopped else ""))
 

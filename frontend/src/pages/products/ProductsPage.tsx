@@ -96,7 +96,7 @@ function ProductsPanel({ session }: { session: Session }) {
     { key: "sale", header: `${t("products.sale")} (${cur})`, width: 140, end: true, cell: (p) => <span className="num">{decimalText(p.sale_price)}</span> },
     ...(can(session.user, "inventory.cost.view") ? [{ key: "average", header: `${t("products.average")} (${cur})`, width: 160, end: true, cell: (p) => (p.product_type === "service" ? orBlank("") : <span className="num">{decimalText(p.average_cost ?? "0")}</span>) } satisfies Column<Product>] : []),
     ...DETAILS.map((name): Column<Product> => ({ key: name, header: t("detail." + name), extra: true, cell: (p) => p[name] })),
-    { key: "supplier", header: t("detail.main_supplier"), extra: true, cell: (p) => p.main_supplier_name },
+    ...(can(session.user, "inventory.cost.view") ? [{ key: "supplier", header: t("detail.main_supplier"), extra: true, cell: (p) => p.main_supplier_name } satisfies Column<Product>] : []),
     { key: "maximum", header: t("products.maximum"), extra: true, end: true, cell: (p) => (p.maximum_stock === null ? "" : <span className="num">{quantityText(p.maximum_stock)}</span>) },
     ...own.map((d): Column<Product> => ({ key: "d-" + d.id, header: d.name, extra: true, cell: (p) => p.attributes[d.id] ?? "" })),
     { key: "active", header: t("sales.c.status"), width: 120, cell: (p) => <ActiveBadge active={p.is_active} /> },

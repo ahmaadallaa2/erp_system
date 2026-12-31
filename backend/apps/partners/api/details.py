@@ -1,3 +1,4 @@
+from django.db import transaction
 from django.db.models import Count, Q
 from django.db.models.deletion import ProtectedError
 from drf_spectacular.utils import extend_schema
@@ -7,6 +8,8 @@ from rest_framework.permissions import IsAuthenticated
 
 from apps.core.api import lists
 from apps.core.api.pagination import OptionalPagination
+from apps.core.models.audit import AuditLog
+from apps.core.models.base import log_change
 from apps.partners.models import DeliveryPlace, Partner, PartnerCategory
 from apps.users.api.permissions import HasERPResourcePermission, IsCompanyMember
 
@@ -54,7 +57,9 @@ class PartnerCategoryViewSet(viewsets.ModelViewSet):
 
     def perform_destroy(self, instance):
         try:
-            instance.delete()
+            with transaction.atomic():
+                log_change(instance, AuditLog.ACTION_DELETE, {"name": {"new": instance.name}})
+                instance.delete()
         except ProtectedError as error:
             raise ValidationError("Partners have this category. Close the category instead.") from error
 
@@ -94,3 +99,8 @@ class DeliveryPlaceViewSet(viewsets.ModelViewSet):
         rows = DeliveryPlace.objects.filter(partner__company=self.request.user.company, partner__is_deleted=False)
         partner = self.request.query_params.get("partner")
         return rows.filter(partner=lists.uuid_parameter("partner", partner)) if partner else rows
+
+    @transaction.atomic
+    def perform_destroy(self, instance):
+        log_change(instance, AuditLog.ACTION_DELETE, {"name": {"new": instance.name}})
+        instance.delete()

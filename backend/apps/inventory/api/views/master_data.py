@@ -27,6 +27,7 @@ from apps.core.models.base import log_change
 from apps.core.api.pagination import OptionalPagination
 from apps.core.api.pictures import PictureSerializer, PictureUrlSerializer, write_picture
 from apps.core.services.locks import lock
+from apps.users.api.cost import sees_cost
 from apps.users.api.permissions import HasERPResourcePermission, IsCompanyMember
 from apps.users.roles import user_can_access_branch_id
 from ..serializers import CategorySerializer, ProductAttributeSerializer, ProductSerializer, ProductUnitSerializer, UnitSerializer, WarehouseSerializer
@@ -174,6 +175,11 @@ class ProductAttributeViewSet(viewsets.ModelViewSet):
     def perform_create(self, serializer):
         serializer.save(company=self.request.user.company)
 
+    @transaction.atomic
+    def perform_destroy(self, instance):
+        log_change(instance, AuditLog.ACTION_DELETE, {"name": {"new": instance.name}})
+        instance.delete()
+
 
 @extend_schema(tags=["Inventory - Master Data"])
 class ProductUnitViewSet(viewsets.ModelViewSet):
@@ -284,11 +290,12 @@ class ProductViewSet(viewsets.ModelViewSet):
         if product_type in ["storable", "service", "consumable"]:
             qs = qs.filter(product_type=product_type)
 
-        params = self.request.query_params
+        # PostgreSQL holds no NUL in a text, so nothing has one.
+        params = {name: value.replace("\0", "") for name, value in self.request.query_params.items()}
         for name in ("brand", "size", "color", "origin_country"):
             if params.get(name):
                 qs = qs.filter(**{name: params[name]})
-        if params.get("main_supplier"):
+        if params.get("main_supplier") and sees_cost({"request": self.request}):
             qs = qs.filter(main_supplier=lists.uuid_parameter("main_supplier", params["main_supplier"]))
         if params.get("attribute"):
             pk, _, value = params["attribute"].partition(":")
@@ -337,7 +344,8 @@ class ProductViewSet(viewsets.ModelViewSet):
             for name in ("brand", "size", "color", "origin_country")
         }
         suppliers = products.exclude(main_supplier=None).values_list("main_supplier", "main_supplier__name").distinct()
-        found["main_supplier"] = [{"value": str(pk), "label": name} for pk, name in sorted(suppliers, key=lambda row: row[1])]
+        if sees_cost({"request": request}):
+            found["main_supplier"] = [{"value": str(pk), "label": name} for pk, name in sorted(suppliers, key=lambda row: row[1])]
         details = ProductAttributeValue.objects.filter(product__in=products).order_by()
         for attribute, value in sorted(details.values_list("attribute_id", "value").distinct(), key=lambda row: row[1]):
             found.setdefault(str(attribute), []).append({"value": value, "label": value})

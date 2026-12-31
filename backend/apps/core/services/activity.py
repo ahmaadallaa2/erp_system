@@ -36,6 +36,8 @@ KINDS = {
     "customer_price": ("sales.CustomerPrice", "label"),
     "product_unit": ("inventory.ProductUnit", "label"),
     "partner_category": ("partners.PartnerCategory", "name"),
+    "delivery_place": ("partners.DeliveryPlace", "name"),
+    "product_attribute": ("inventory.ProductAttribute", "name"),
     "product": ("inventory.Product", "name"),
     "warehouse": ("inventory.Warehouse", "name"),
     "category": ("inventory.Category", "name"),

@@ -73,7 +73,7 @@ export function LabelsPage({ session }: { session: Session }) {
   useEffect(() => {
     if (!first) return;
     let here = true;
-    api.get<Product>(`/inventory/products/${first}/`).then((p) => here && setRows([newRow(p)]), (e: unknown) => here && toast(errorText(t, e), "error"));
+    api.get<Product>(`/inventory/products/${encodeURIComponent(first)}/`).then((p) => here && setRows([newRow(p)]), (e: unknown) => here && toast(errorText(t, e), "error"));
     return () => {
       here = false;
     };

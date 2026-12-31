@@ -6,6 +6,7 @@ from django.db import connection
 from django.test import override_settings
 from django.test.utils import CaptureQueriesContext
 
+from apps.core.models.audit import AuditLog
 from apps.core.models.company import Branch, Company
 from apps.core.tests.erp import ErpTestCase
 from apps.inventory.models import Product, ProductAttribute, StockBalance, StockTransaction, Warehouse
@@ -257,3 +258,48 @@ class StockReportTests(Case):
                 self.assertEqual(self.rows(report, by=away, **params), [])
                 self.assertEqual(self.read(f"{REPORTS}{report}/", by=stranger, **params)["count"], 0)
                 self.read(f"{REPORTS}{report}/", by=away, status=400, warehouse=str(self.warehouse.pk), **params)
+
+
+class SecurityTests(Case):
+    """What the security review of FEAT-006 found."""
+
+    def test_who_is_told_who_supplies_a_product(self):
+        Product.objects.filter(pk=self.product.pk).update(main_supplier=self.supplier)
+        seller = self.person("vendor", ROLE_SALES_USER)
+        path = f"{PRODUCTS}{self.product.pk}/"
+        self.assertEqual(self.read(path)["main_supplier_name"], "Supplier")
+        seen = self.read(path, by=seller)
+        self.assertEqual((seen["main_supplier"], seen["main_supplier_name"]), (None, None))
+        self.assertNotIn("main_supplier", self.read(PRODUCTS + "values/", by=seller))
+        self.new_product("Tape")
+        self.assertEqual(len(self.read(PRODUCTS, by=seller, main_supplier=str(self.supplier.pk))), 2)
+
+    def test_a_customer_who_was_stopped_and_deleted(self):
+        draft = self.sale(post=False)
+        Partner.objects.filter(pk=self.customer.pk).update(sales_stopped=True, is_deleted=True)
+        self.assertEqual(self.client.post(f"/api/sales/invoices/{draft.pk}/post/").status_code, 400)
+
+    def test_a_supplier_who_was_deleted_does_not_block_the_product(self):
+        Product.objects.filter(pk=self.product.pk).update(main_supplier=self.supplier)
+        Partner.objects.filter(pk=self.supplier.pk).update(is_deleted=True)
+        path, body = f"{PRODUCTS}{self.product.pk}/", {"name": "Pump 2", "main_supplier": str(self.supplier.pk)}
+        self.assertEqual(self.client.patch(path, body, format="json").status_code, 200)
+        other = self.new_product("Other")
+        self.assertEqual(self.client.patch(f"{PRODUCTS}{other.pk}/", body, format="json").status_code, 400)
+
+    def test_a_value_with_a_nul(self):
+        for name in ("brand", "size", "color", "origin_country"):
+            self.assertEqual(self.client.get(f"{PRODUCTS}?{name}=a%00b").status_code, 200)
+
+    def test_details_are_in_the_activity_log(self):
+        detail = self.client.post("/api/inventory/product-attributes/", {"name": "Voltage"}).data["id"]
+        path = f"{PRODUCTS}{self.product.pk}/"
+        self.client.patch(path, {"attributes": {detail: "220"}}, format="json")
+        self.client.patch(path, {"attributes": {detail: "220"}}, format="json")
+        self.client.delete(f"/api/inventory/product-attributes/{detail}/")
+        place = self.client.post("/api/partners/places/", {"partner": str(self.customer.pk), "name": "Olaya"}).data["id"]
+        self.client.delete(f"/api/partners/places/{place}/")
+        rows = {row["kind"]: row for row in self.read("/api/activity/")["rows"]}
+        self.assertEqual((rows["product_attribute"]["name"], rows["delivery_place"]["name"]), ("Voltage", "Olaya"))
+        told = AuditLog.objects.filter(object_id=str(self.product.pk), changes__has_key="Voltage")
+        self.assertEqual([row.changes["Voltage"] for row in told], [{"old": "", "new": "220"}])
