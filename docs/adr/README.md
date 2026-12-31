@@ -44,3 +44,4 @@ Status: Proposed | Accepted | Superseded by NNNN
 | [0024](0024-profit-from-the-cost-of-the-sale.md) | The profit of a sale uses the cost that the sale had | Accepted |
 | [0025](0025-units-and-prices.md) | A line keeps the unit it was written in, and counts in the unit of the product | Accepted |
 | [0026](0026-serial-numbers-and-batches.md) | Posting the stock document is what moves a serial number or a batch; a step once a day without a scheduler | Accepted |
+| [0027](0027-cost-centers.md) | A cost center is on the journal line, and a document gives its own to the whole entry | Accepted |

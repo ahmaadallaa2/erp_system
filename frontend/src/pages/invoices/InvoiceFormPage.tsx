@@ -5,6 +5,7 @@ import { checkLines, emptyLine, inUnit, nothingSaved, saveDocument, savedFrom, t
 import { invoiceMoney } from "../../components/documents/money";
 import { usePricesFixed } from "../../components/documents/prices";
 import { PartyField } from "../../components/documents/pickers";
+import { CenterField, useCenters } from "../../components/documents/CenterField";
 import { RepField, repBody, useReps, type RepChoice } from "../../components/documents/RepField";
 import { useLeaveGuard } from "../../components/documents/useLeaveGuard";
 import { usePlaces } from "../../components/documents/usePlaces";
@@ -107,6 +108,7 @@ function InvoiceForm({ session, kind, invoice, places }: { session: Session; kin
       shipping_cost: inputText(invoice?.shipping ?? "0"),
       clearance_cost: inputText(invoice?.clearance ?? "0"),
       discount_amount: invoice && toCents(invoice.discount) ? inputText(invoice.discount) : "",
+      cost_center: invoice?.center?.id ?? "",
       has_vat: invoice?.hasVat ?? true,
       notes: invoice?.notes ?? "",
       lines: invoice?.items.length ? toLines(invoice.items, (i) => i.unit_price) : [emptyLine()],
@@ -134,6 +136,7 @@ function InvoiceForm({ session, kind, invoice, places }: { session: Session; kin
   });
   const { values: v, set, errors: e } = form;
   const reps = useReps(session, !buying);
+  const centers = useCenters(session);
   const vat = useVat();
   const fixed = usePricesFixed(session) && !buying;
   const [discounts, setDiscounts] = useState(() => initial.discount_amount !== "" || initial.lines.some((l) => l.discount));
@@ -150,6 +153,7 @@ function InvoiceForm({ session, kind, invoice, places }: { session: Session; kin
       [dateField]: values.date,
       due_date: values.due_date || null,
       ...(buying ? {} : repBody(reps, values, values.branch, invoice?.rep?.id)),
+      ...(centers.length ? { cost_center: values.cost_center || null } : {}),
       notes: values.notes,
       discount_amount: values.discount_amount || "0",
       ...(buying ? { vendor_bill_number: values.vendor_bill_number, shipping_cost: values.shipping_cost || "0", clearance_cost: values.clearance_cost || "0", ...(vat.registered ? { has_vat: values.has_vat } : {}) } : {}),
@@ -193,6 +197,7 @@ function InvoiceForm({ session, kind, invoice, places }: { session: Session; kin
           <TextField label={t("sales.c.date")} type="date" required value={v.date} error={e.date} onChange={(date) => set(v.due_date === dueFrom(v.date, v.party?.days) ? { date, due_date: dueFrom(date, v.party?.days) } : { date })} />
           {!buying && <RepField reps={reps} branch={v.branch} choice={v} before={invoice?.rep} error={e.sales_rep} onChange={(sales_rep) => set({ sales_rep })} />}
           <TextField label={t("credit.due")} type="date" value={v.due_date} error={e.due_date} onChange={(due_date) => set({ due_date })} />
+          <CenterField centers={centers} value={v.cost_center} error={e.cost_center} onChange={(cost_center) => set({ cost_center })} />
           {buying && <TextField label={t("doc.supplierNumber")} maxLength={100} value={v.vendor_bill_number} error={e.vendor_bill_number} onChange={(vendor_bill_number) => set({ vendor_bill_number })} />}
         </div>
       </div>

@@ -51,6 +51,18 @@ export interface Account {
   is_active: boolean;
   /** A feature posts to it by itself (VAT, advances, owners): people do not choose it for money. */
   is_system: boolean;
+  /** Whoever writes something for this account chooses a cost center. */
+  requires_cost_center: boolean;
+}
+
+/** A project, a department or a shop whose income and expenses are seen apart. */
+export interface CostCenter {
+  id: string;
+  code: string;
+  name: string;
+  parent: string | null;
+  parent_name: string | null;
+  is_active: boolean;
 }
 
 /** Who sells to a customer. */
@@ -95,6 +107,7 @@ interface Lists {
   units: Unit[];
   categories: Category[];
   accounts: Account[];
+  costCenters: CostCenter[];
   reps: Rep[];
   priceLevels: PriceLevel[];
 }
@@ -107,6 +120,7 @@ const PATHS: Record<keyof Lists, string> = {
   units: "/inventory/units/",
   categories: "/inventory/categories/",
   accounts: "/accounting/accounts/",
+  costCenters: "/accounting/cost-centers/",
   reps: "/sales/reps/",
   priceLevels: "/sales/price-levels/",
 };

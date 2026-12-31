@@ -3,6 +3,7 @@ import { useSearchParams } from "react-router";
 import { useI18n } from "../../lib/i18n";
 import { useTitle } from "../../lib/useTitle";
 import type { Session } from "../../lib/session";
+import { centerName, useCenters } from "../../components/documents/CenterField";
 import { Sidebar } from "../../components/Sidebar";
 import { PageTopbar } from "../../components/PageTopbar";
 import { Select } from "../../components/Select";
@@ -83,10 +84,24 @@ export function AccountingPage({ session }: { session: Session }) {
     else next.set("report", id);
     setUrl(next, { replace: true });
   };
-  const [period, setPeriod] = useState<Period>(() => periodOf(serverDate()));
+  // A link may name the period: the report by cost center does.
+  const [period, setPeriod] = useState<Period>(() => periodOptions().find((p) => p === url.get("period")) ?? periodOf(serverDate()));
   const access = session.access;
+  // In the address too: the report by cost center links here.
+  const centers = useCenters(session);
+  const ofCenter = tab === "income" || tab === "ledger";
+  const center = (ofCenter && url.get("center")) || "";
+  const setCenter = (id: string) => {
+    const next = new URLSearchParams(url);
+    if (id) next.set("center", id);
+    else next.delete("center");
+    setUrl(next, { replace: true });
+    setAccount("all");
+    setPartner("all");
+  };
+  const centerChoices = [{ value: "", label: t("sales.all") }, ...centers.map((c) => ({ value: c.id, label: centerName(c) })), { value: "none", label: t("cc.without") }];
   // The four reports of the chosen period load together; picking another period loads them again.
-  const load = useCallback(() => (previewUnbalanced() ? Promise.resolve(UNBALANCED) : loadReports(access, period)), [access, period]);
+  const load = useCallback(() => (previewUnbalanced() ? Promise.resolve(UNBALANCED) : loadReports(access, period, center)), [access, period, center]);
   const { status, data: reports, forbidden, reload } = useRemote(load, EMPTY_REPORTS);
   const [account, setAccount] = useState("all");
   const [partner, setPartner] = useState("all");
@@ -258,7 +273,7 @@ export function AccountingPage({ session }: { session: Session }) {
           loading={loading}
         />
       );
-    return <LedgerTable groups={loading ? null : groups} loading={loading} showRunning={partner === "all"} />;
+    return <LedgerTable groups={loading ? null : groups} loading={loading} showRunning={partner === "all" && !center} />;
   })();
 
   return (
@@ -295,6 +310,7 @@ export function AccountingPage({ session }: { session: Session }) {
               label={t(tab === "balance" ? "acc.asof" : "acc.period")}
               ariaLabel={t(tab === "balance" ? "acc.asof" : "acc.period")}
             />
+            {ofCenter && (centers.length > 0 || center) && <Select value={center} options={centerChoices} onChange={setCenter} label={t("cc.one")} ariaLabel={t("cc.one")} />}
             {tab === "ledger" && !empty && (
               <>
                 <Select value={account} options={accountOptions} onChange={(v) => { setAccount(v); if (v !== "all" && partner !== "all" && !reports.ledger.some((r) => r.account === v && partnerKey(r) === partner)) setPartner("all"); }} label={t("acc.account")} ariaLabel={t("acc.account")} />
@@ -306,6 +322,7 @@ export function AccountingPage({ session }: { session: Session }) {
                 title={t("acc.tab." + tab)}
                 about={[
                   tab === "balance" ? periodEndLabel(period, lang) : periodLabel(period, lang),
+                  ...(center ? [centerChoices.find((o) => o.value === center)?.label ?? ""] : []),
                   ...(tab === "ledger" ? [[account, accountOptions] as const, [partner, partnerOptions] as const].filter(([value]) => value !== "all").map(([value, options]) => options.find((o) => o.value === value)?.label ?? "") : []),
                 ]}
                 of={report}

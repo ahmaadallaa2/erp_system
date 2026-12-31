@@ -111,6 +111,7 @@ function Invoice({ session, kind, invoice, reload }: { session: Session; kind: I
         <dl className="detail">
           <div><dt>{t(`doc.${side}`)}</dt><dd><bdi>{invoice.party.name}</bdi></dd></div>
           <div><dt>{t("sales.c.date")}</dt><dd>{isoDateText(invoice.date, lang)}</dd></div>
+          {invoice.center && <div><dt>{t("cc.one")}</dt><dd><bdi>{invoice.center.name}</bdi></dd></div>}
           {invoice.rep && <div><dt>{t("rep.one")}</dt><dd><bdi>{invoice.rep.name}</bdi></dd></div>}
           {invoice.dueDate && <div><dt>{t("credit.due")}</dt><dd>{isoDateText(invoice.dueDate, lang)}</dd></div>}
           <div><dt>{t("ui.branch")}</dt><dd><bdi>{invoice.branch.name}</bdi></dd></div>

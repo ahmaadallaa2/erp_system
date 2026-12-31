@@ -75,6 +75,7 @@ function Voucher({ session, payment, reload }: { session: Session; payment: Paym
         <dl className="detail">
           <div><dt>{t("doc." + side)}</dt><dd><bdi>{payment.partner_name}</bdi></dd></div>
           <div><dt>{t("sales.c.date")}</dt><dd>{isoDateText(payment.date, lang)}</dd></div>
+          {payment.cost_center_name && <div><dt>{t("cc.one")}</dt><dd><bdi>{payment.cost_center_name}</bdi></dd></div>}
           {payment.sales_rep_name && <div><dt>{t("rep.one")}</dt><dd><bdi>{payment.sales_rep_name}</bdi></dd></div>}
           <div><dt>{t("ui.branch")}</dt><dd><bdi>{payment.branch_name}</bdi></dd></div>
           <div><dt>{t("pay.method")}</dt><dd>{t("pay.m." + payment.payment_method)}</dd></div>

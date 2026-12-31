@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router";
+import { CenterField, useCenters } from "../../components/documents/CenterField";
 import { useLeaveGuard } from "../../components/documents/useLeaveGuard";
 import { usePlaces } from "../../components/documents/usePlaces";
 import { NoAccessPage } from "../../components/NoAccessPage";
@@ -81,6 +82,7 @@ function ExpenseForm({ session, start, places }: { session: Session; start: Star
       date: expense?.date ?? serverDay(),
       payee: expense?.payee ?? "",
       reference: expense?.reference ?? "",
+      cost_center: expense?.cost_center ?? "",
       has_vat: expense?.has_vat ?? false,
       notes: expense?.notes ?? "",
     },
@@ -91,10 +93,12 @@ function ExpenseForm({ session, start, places }: { session: Session; start: Star
       if (!v.paid_from) e.paid_from = t("srv.cashAccount");
       if (!isDecimal(v.amount) || toCents(v.amount) === 0n) e.amount = t("srv.amount");
       if (!v.date) e.date = t("srv.date");
+      if (!v.cost_center && accounts.find((a) => a.id === v.account)?.requires_cost_center) e.cost_center = t("cc.needed");
       return e;
     }
   );
   const { values: v, set, errors: e } = form;
+  const centers = useCenters(session);
   const vat = useVat();
   const guard = useLeaveGuard(form.dirty);
   const pickBranch = !expense && seesWholeCompany(session) && (places.branches.length > 1 || !v.branch);
@@ -102,7 +106,8 @@ function ExpenseForm({ session, start, places }: { session: Session; start: Star
 
   const submit = async (thenPost: boolean) => {
     let id = expense?.id ?? "";
-    const ok = await form.submit(async ({ branch, ...values }) => {
+    const ok = await form.submit(async ({ branch, cost_center, ...rest }) => {
+      const values = { ...rest, ...(centers.length ? { cost_center: cost_center || null } : {}) };
       id = (expense ? await api.patch<Expense>(`${EXPENSES_PATH}${id}/`, values) : await api.post<Expense>(EXPENSES_PATH, { ...values, branch })).id;
     });
     if (!ok) return;
@@ -123,6 +128,7 @@ function ExpenseForm({ session, start, places }: { session: Session; start: Star
           <TextField label={t("sales.c.date")} type="date" required value={v.date} error={e.date} onChange={(date) => set({ date })} />
           <TextField label={t("exp.payee")} maxLength={255} value={v.payee} error={e.payee} onChange={(payee) => set({ payee })} />
           <TextField label={t("pay.reference")} maxLength={100} value={v.reference} error={e.reference} hint={t("exp.reference.hint")} onChange={(reference) => set({ reference })} />
+          <CenterField centers={centers} value={v.cost_center} error={e.cost_center} onChange={(cost_center) => set({ cost_center })} />
           {vat.registered && <CheckField wide label={t("vat.expense")} hint={t("vat.expense.hint", { rate: quantityText(vat.rate) })} checked={v.has_vat} onChange={(has_vat) => set({ has_vat })} />}
           <TextAreaField wide label={t("ui.notes")} value={v.notes} error={e.notes} onChange={(notes) => set({ notes })} />
         </div>

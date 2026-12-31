@@ -66,6 +66,7 @@ Sign-in and the Sales list need the backend running, `http://localhost:5173` all
 | `/partners` | Customers and suppliers: list, create, edit, delete | Backend | `src/pages/partners/` |
 | `/products` | Products and units: list, create, edit, delete | Backend | `src/pages/products/` |
 | `/warehouses` | Warehouses: list, create, edit, delete | Backend | `src/pages/warehouses/` |
+| `/cost-centers` | What each cost center earned and cost, and the tree of centers | Backend | `src/pages/cost-centers/`; on documents `src/components/documents/CenterField.tsx` |
 | `/journal`, `/journal/:id` | Journal entries, read only, linked to their document | Backend | `src/pages/journal/` |
 | `/accounts` | Chart of accounts, read only | Backend | `src/pages/accounts/` |
 | `/profile` | The signed-in user: roles, own name and phone, password, light or dark | Backend | `src/pages/profile/` |

@@ -20,6 +20,7 @@ export function AccountDialog({ account, groups, onSaved, onClose }: { account: 
     code: account?.code ?? "",
     parent: account?.parent ?? groups.find((g) => g.account_type === "expense")?.id ?? "",
     is_active: account?.is_active ?? true,
+    requires_cost_center: account?.requires_cost_center ?? false,
   };
   const form = useForm(initial, (v) => {
     const e: Errors = {};
@@ -30,7 +31,7 @@ export function AccountDialog({ account, groups, onSaved, onClose }: { account: 
   });
   const { values: v, set, errors: e } = form;
   const save = async (values: typeof initial) => {
-    if (account) await api.patch(`/accounting/accounts/${account.id}/`, fixed ? { name: values.name } : values);
+    if (account) await api.patch(`/accounting/accounts/${account.id}/`, fixed ? { name: values.name, requires_cost_center: values.requires_cost_center } : values);
     else await api.post("/accounting/accounts/", values);
     toast(t(account ? "ui.saved" : "ui.created", { name: values.name }));
     onSaved();
@@ -42,6 +43,7 @@ export function AccountDialog({ account, groups, onSaved, onClose }: { account: 
       <TextField wide label={t("ui.name")} required maxLength={255} value={v.name} error={e.name} onChange={(name) => set({ name })} />
       <TextField label={t("ui.code")} required maxLength={50} disabled={fixed} value={v.code} error={e.code} onChange={(code) => set({ code })} />
       <SelectField label={t("coa.parent")} required disabled={fixed} value={v.parent} error={e.parent} placeholder={v.parent ? undefined : fixed ? "—" : t("ui.choose")} options={choices.map((g) => ({ value: g.id, label: `${g.code} ${g.name}` }))} onChange={(parent) => set({ parent })} />
+      {(!account || account.is_postable) && <CheckField wide label={t("cc.require")} hint={t("cc.require.hint")} checked={v.requires_cost_center} onChange={(requires_cost_center) => set({ requires_cost_center })} />}
       {account && !fixed && <CheckField wide label={t("ui.active")} hint={t("coa.active.hint")} checked={v.is_active} onChange={(is_active) => set({ is_active })} />}
     </RecordDialog>
   );

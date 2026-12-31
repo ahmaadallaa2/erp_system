@@ -24,6 +24,8 @@ export interface Entry extends EntryRow {
     account_name: string;
     partner_id?: string;
     partner_name?: string;
+    cost_center: string | null;
+    cost_center_name: string | null;
     debit: string;
     credit: string;
     description: string | null;

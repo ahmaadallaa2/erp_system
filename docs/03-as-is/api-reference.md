@@ -828,6 +828,16 @@ These steps are only for an entry with `is_manual: true`. The entry of a documen
 
 `POST …/{id}/post/` debits the expense account and credits `paid_from`; it is refused when the account does not hold the amount. `POST …/{id}/cancel/` `{ "cancellation_reason" }` posts the reversal. A branch manager records the expenses of the branch and does not post them.
 
+### Cost centers
+
+| Method | Path | Notes |
+| --- | --- | --- |
+| GET, POST | `/api/accounting/cost-centers/` | `code` (once), `name`, `parent` (or null), `is_active`. Query: `search`, `ordering` (`code`, `name`); pages when `page` is sent. Writing needs `accounting.cost_center.edit` |
+| GET, PATCH, DELETE | `/api/accounting/cost-centers/{id}/` | One that is used, or has others under it, is not deleted: `400` |
+| GET | `/api/accounting/reports/cost-centers/` | `start_date`, `end_date`. `rows` in the order of the tree with `level`, `own` and `total` (`income`, `expenses`, `net`), `without_center`, and `total`, which is the income statement of these days |
+
+Sales and purchase invoices, expenses and payments take `cost_center` (or null), and so does each line of a manual entry. Posting gives it to every line of the entry. An account with `requires_cost_center` refuses them without one (`400`). `cost_center=<id>` or `cost_center=none` filters the ledger and the income statement; a center includes those under it. ADR-0027.
+
 ### Closing a period
 
 `GET /api/accounting/closing/` (report readers) returns `closed_until` (a date or `null`). With `until=YYYY-MM-DD` it also counts the drafts up to that day in `drafts`: `sales`, `purchases`, `payments`, `expenses`, `stock_transactions`, `journal_entries`, `owners`, `payroll`.

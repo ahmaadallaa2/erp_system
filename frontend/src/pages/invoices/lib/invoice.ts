@@ -29,6 +29,8 @@ export interface InvoiceDetail {
   party: { id: string; name: string };
   /** Sales only. */
   rep: { id: string; name: string } | null;
+  /** The cost center its income and expenses belong to. */
+  center: { id: string; name: string } | null;
   branch: { id: string; name: string };
   warehouse: { id: string; name: string } | null;
   /** On the whole invoice, before VAT. */
@@ -68,6 +70,8 @@ interface ApiInvoice {
   customer_name?: string;
   sales_rep?: string | null;
   sales_rep_name?: string | null;
+  cost_center?: string | null;
+  cost_center_name?: string | null;
   supplier?: string;
   supplier_name?: string;
   branch: string;
@@ -104,6 +108,7 @@ function toDetail(i: ApiInvoice): InvoiceDetail {
     overdue: i.is_overdue,
     party: { id: i.customer ?? i.supplier ?? "", name: i.customer_name ?? i.supplier_name ?? "" },
     rep: i.sales_rep ? { id: i.sales_rep, name: i.sales_rep_name ?? "" } : null,
+    center: i.cost_center ? { id: i.cost_center, name: i.cost_center_name ?? "" } : null,
     branch: { id: i.branch, name: i.branch_name },
     warehouse: i.warehouse ? { id: i.warehouse, name: i.warehouse_name ?? "" } : null,
     discount: i.discount_amount,

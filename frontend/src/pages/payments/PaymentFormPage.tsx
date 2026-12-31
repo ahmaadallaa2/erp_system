@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router";
 import { PartyField } from "../../components/documents/pickers";
+import { CenterField, useCenters } from "../../components/documents/CenterField";
 import { RepField, repBody, useReps, type RepChoice } from "../../components/documents/RepField";
 import { useLeaveGuard } from "../../components/documents/useLeaveGuard";
 import { usePlaces } from "../../components/documents/usePlaces";
@@ -94,12 +95,14 @@ function PaymentForm({ session, type, refund, amount, branch, rep, start, places
   const side = sideOf(type, refund);
   const cur = currencyLabel(t);
   const reps = useReps(session, side === "customer");
+  const centers = useCenters(session);
   const accountFor = (method: "cash" | "bank") => accounts.find((a) => a.code === USUAL[method])?.id ?? "";
 
   const form = useForm(
     {
       branch: payment?.branch ?? invoice?.branch.id ?? (branch || places.defaultBranch),
       partner: payment ? { id: payment.partner, name: payment.partner_name } : (invoice?.party ?? start.partner),
+      cost_center: payment?.cost_center ?? "",
       ...({ sales_rep: payment ? (payment.sales_rep ?? "") : null, usual_rep: start.partner?.sales_rep, document_rep: invoice?.rep?.id ?? rep } as RepChoice),
       payment_method: payment?.payment_method ?? ("cash" as "cash" | "bank"),
       account: payment?.account ?? accountFor("cash"),
@@ -124,8 +127,8 @@ function PaymentForm({ session, type, refund, amount, branch, rep, start, places
 
   const submit = async (thenPost: boolean) => {
     let id = payment?.id ?? "";
-    const ok = await form.submit(async ({ branch, partner, sales_rep, usual_rep, document_rep, ...values }) => {
-      const body = { ...values, ...(side === "customer" ? repBody(reps, { sales_rep, usual_rep, document_rep }, branch, payment?.sales_rep) : {}), partner: partner?.id, payment_type: type, is_refund: refund, ...(payment ? {} : { branch }) };
+    const ok = await form.submit(async ({ branch, partner, sales_rep, usual_rep, document_rep, cost_center, ...values }) => {
+      const body = { ...values, ...(side === "customer" ? repBody(reps, { sales_rep, usual_rep, document_rep }, branch, payment?.sales_rep) : {}), ...(centers.length ? { cost_center: cost_center || null } : {}), partner: partner?.id, payment_type: type, is_refund: refund, ...(payment ? {} : { branch }) };
       id = (payment ? await api.patch<Payment>(`/accounting/payments/${id}/`, body) : await api.post<Payment>("/accounting/payments/", body)).id;
     });
     if (!ok) return;
@@ -156,6 +159,7 @@ function PaymentForm({ session, type, refund, amount, branch, rep, start, places
             }}
           />
           <SelectField label={t(type === "inbound" ? "pay.account.in" : "pay.account.out")} required value={v.account} error={e.account} placeholder={v.account ? undefined : t("ui.choose")} options={accounts.map((a) => ({ value: a.id, label: `${a.code} ${a.name}` }))} onChange={(account) => set({ account })} />
+          <CenterField centers={centers} value={v.cost_center} error={e.cost_center} onChange={(cost_center) => set({ cost_center })} />
           {side === "customer" && <RepField reps={reps} branch={v.branch} choice={v} before={payment?.sales_rep ? { id: payment.sales_rep, name: payment.sales_rep_name ?? "" } : null} error={e.sales_rep} onChange={(sales_rep) => set({ sales_rep })} />}
           {pickBranch && <SelectField label={t("ui.branch")} required value={v.branch} error={e.branch} placeholder={v.branch ? undefined : t("ui.choose")} options={places.branches.map((b) => ({ value: b.id, label: b.name }))} onChange={(branch) => set({ branch })} />}
           <TextField label={t("sales.c.date")} type="date" required value={v.date} error={e.date} onChange={(date) => set({ date })} />

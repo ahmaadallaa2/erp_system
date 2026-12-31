@@ -71,7 +71,7 @@ export const asInvoice = (order: Order): InvoiceDetail => ({
   dueDate: null,
   overdue: false,
   party: { id: order.partner, name: order.partner_name },
-  rep: null,
+  rep: null, center: null,
   branch: { id: order.branch, name: order.branch_name },
   warehouse: null,
   discount: order.discount_amount,

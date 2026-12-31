@@ -15,6 +15,8 @@ export interface Expense {
   account_name: string;
   paid_from: string;
   paid_from_name: string;
+  cost_center: string | null;
+  cost_center_name: string | null;
   amount: string;
   /** The amount includes VAT, and this much of it is VAT. */
   has_vat: boolean;

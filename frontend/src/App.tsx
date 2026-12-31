@@ -82,6 +82,7 @@ const BoughtPage = later(async () => (await import("./pages/partners/BoughtPage"
 const PricesPage = later(async () => (await import("./pages/prices/PricesPage")).PricesPage);
 const SalesProfitPage = later(async () => (await import("./pages/profit/SalesProfitPage")).SalesProfitPage);
 const VatPage = later(async () => (await import("./pages/vat/VatPage")).VatPage);
+const CostCentersPage = later(async () => (await import("./pages/cost-centers/CostCentersPage")).CostCentersPage);
 const ReturnsPage = later(async () => (await import("./pages/returns/ReturnsPage")).ReturnsPage);
 const ReturnFormPage = later(async () => (await import("./pages/returns/ReturnFormPage")).ReturnFormPage);
 const ReturnPage = later(async () => (await import("./pages/returns/ReturnPage")).ReturnPage);
@@ -235,6 +236,7 @@ const router = createBrowserRouter(
       <Route path="/products" element={page("products", (s) => <ProductsPage session={s} />)} />
       <Route path="/warehouses" element={page("warehouses", (s) => <WarehousesPage session={s} />)} />
       <Route path="/accounting" element={page("accounting", (s) => <AccountingPage session={s} />)} />
+      <Route path="/cost-centers" element={page("costCenters", (s) => <CostCentersPage session={s} />)} />
       <Route path="/journal" element={page("journal", (s) => <JournalPage session={s} />)} />
       <Route path="/journal/:id" element={page("journal", (s) => <EntryPage session={s} />)} />
       <Route path="/accounts" element={page("accounts", (s) => <AccountsPage session={s} />)} />

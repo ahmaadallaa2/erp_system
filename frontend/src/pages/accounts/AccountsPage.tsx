@@ -54,6 +54,7 @@ export function AccountsPage({ session }: { session: Session }) {
     { key: "type", header: t("inv.c.type"), width: 180, cell: (a) => t("coa.t." + a.account_type) },
     { key: "side", header: t("coa.side"), width: 150, cell: (a) => t(a.normal_balance === "debit" ? "acc.c.debit" : "acc.c.credit") },
     { key: "use", header: t("coa.use"), width: 200, cell: (a) => t(a.is_postable ? "coa.postable" : "coa.group") },
+    { key: "center", header: t("cc.require"), width: 200, extra: true, cell: (a) => t(a.requires_cost_center ? "cc.yes" : "cc.no") },
     { key: "active", header: t("sales.c.status"), width: 130, cell: (a) => <ActiveBadge active={a.is_active} /> },
   ];
 
