@@ -78,9 +78,10 @@ def _written(line):
     return line.product_id, line.unit_id, line.unit_factor, price, line.discount_percent
 
 
-def _off(line):
-    """The part of the discount of the document that is on the line, and what it is taken from."""
-    return line.discount_share, line.value_after_own_discount
+def _price_of_piece(line):
+    """For one of the unit of the product, after the discount of the line. Not rounded: a cent counts on a small line."""
+    price = line.entered_price / line.unit_factor if line.unit_id else line.unit_price
+    return price * (100 - line.discount_percent) / 100
 
 
 class PriceGuard:
@@ -104,7 +105,7 @@ class PriceGuard:
         self.before, self.discount, self.goods = {}, ZERO, ZERO
         if customer is not None and (self.locked or self.limited):
             lines = self._lines()
-            self.before = {getattr(line, key): (_written(line), _off(line)) for line in lines}
+            self.before = {getattr(line, key): (_written(line), _price_of_piece(line)) for line in lines}
             self.discount, self.goods = document.discount_amount, self._value(lines)
 
     def _lines(self):
@@ -140,26 +141,36 @@ class PriceGuard:
             if not self._is_kept(line) and not self._is_agreed(line):
                 price = self.book.for_line(line).price
                 raise ValidationError(f"The price of '{line.product.name}' is {price:f}, and you may not change it.")
-        # As a part of the goods: 9 off 200 is not 9 off what is left of them.
-        discount = self.document.discount_amount
-        if discount and (not self.goods or discount * self.goods > self.discount * self._value(lines)):
-            raise ValidationError("You may not give a discount.")
+        if self.document.discount_amount and self._discount_grew(lines):
+            raise ValidationError("You may not give a discount, or make one a larger part of the goods.")
+
+    def _discount_grew(self, lines):
+        """As a part of the goods: 9 off 200 is not 9 off what is left of them."""
+        if not self.goods:
+            return self.document.discount_amount > 0
+        return self.document.discount_amount * self.goods > self.discount * self._value(lines)
 
     def _check_minimum(self, lines):
         """After every discount. A discount of the document lowers the other lines too, so all of them are looked at."""
+        goods, discount = self._value(lines), self.document.discount_amount
+        grew = self._discount_grew(lines)
         for line in lines:
             minimum = line.product.minimum_price
-            if minimum is None or line.line_total >= cents(minimum * line.quantity):
+            if minimum is None or (goods and _price_of_piece(line) * (goods - discount) >= minimum * goods):
                 continue
-            if self._is_kept(line):
-                (share, goods), (was, of) = _off(line), self.before[getattr(line, self.key)][1]
-                # A share is rounded, so it may be a cent more.
-                if (share - Decimal("0.01")) * of <= was * goods:
-                    continue
+            if goods == 0 and _price_of_piece(line) >= minimum:
+                continue  # a quantity so small that it is worth nothing yet
+            # It was under the lowest price already, by somebody who may do that, and is not lower now.
+            if self._is_kept(line) and not grew and self._was_under(line, minimum):
+                continue
             # A price agreed with the customer was written by somebody who may go under the lowest one.
-            if self._is_agreed(line) and not line.discount_share and self.book.for_line(line).source != "product":
+            if self._is_agreed(line) and not discount and self.book.for_line(line).source != "product":
                 continue
             raise ValidationError(f"The price of '{line.product.name}' is under its lowest price ({minimum:f}).")
+
+    def _was_under(self, line, minimum):
+        price = self.before[getattr(line, self.key)][1]
+        return not self.goods or price * (self.goods - self.discount) < minimum * self.goods
 
 
 def follow_customer(invoice, customer):

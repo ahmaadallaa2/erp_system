@@ -498,6 +498,28 @@ class GuardTests(PriceCase):
         self.header(moved, 200, customer=str(self.customer.pk))
         self.assertEqual(SalesInvoice.objects.get(pk=moved).total_amount, D("10"))
 
+    def test_a_small_quantity_hides_no_low_price(self):
+        """On a line that is worth a few cents, rounding is a large part of the price."""
+        self.least("8")
+        invoice = self.draft(by=self.seller)
+        self.line(invoice, 400, by=self.seller, quantity="0.01", unit_price="7.50")
+        self.line(invoice, 400, by=self.seller, quantity="0.01", unit_price="0")
+        self.quote(400, quantity="0.01", unit_price="7.50")
+        line = self.line(invoice, by=self.seller, quantity="0.01", unit_price="8")
+        self.header(invoice, discount_amount="0.01")
+        self.header(invoice, discount_amount="8000")
+        self.send("patch", f"{ITEMS}{line['id']}/", {"quantity": "1000"}, by=self.seller)
+        self.header(invoice, discount_amount="0.01")
+
+    def test_a_low_price_of_a_manager_does_not_go_lower_cent_by_cent(self):
+        self.least("8")
+        invoice = self.draft(by=self.head)
+        self.line(invoice, by=self.head, quantity="1", unit_price="7")
+        self.header(invoice, 200, by=self.head, discount_amount="1")
+        self.header(invoice, discount_amount="1.01")
+        self.header(invoice, 200, discount_amount="0.50")
+        self.header(invoice, discount_amount="0.51")
+
     def test_a_large_factor(self):
         body = {"product": str(self.product.pk), "unit": str(self.half.pk), "factor": "99999999"}
         self.assertIn("factor", self.send("post", UNITS, body, 400))
