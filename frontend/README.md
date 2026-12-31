@@ -39,6 +39,9 @@ Sign-in and the Sales list need the backend running, `http://localhost:5173` all
 | `/journal/new`, `/journal/:id/edit` | Writes a manual journal entry | Backend | `src/pages/journal/EntryFormPage.tsx` |
 | `/stock-counts`, `/stock-counts/:id` | Stock counts: what a warehouse really holds, and posting the differences | Backend | `src/pages/counts/` |
 | `/partners/:id/statement` | Statement of a customer or a supplier, and its print sheet | Backend | `src/pages/statement/` |
+| `/partners/:id/bought` | What a customer bought, with the last price and date | Backend | `src/pages/partners/BoughtPage.tsx` |
+| `/stock-reports` | Age of the stock, goods that do not sell, over the maximum, stock on a past day, and balances that are not the sum of their movements | Backend | `src/pages/stock-reports/` |
+| `/labels` | Barcode labels, drawn and printed by the browser (Code 128, `src/lib/barcode.ts`) | Backend | `src/pages/labels/` |
 | `/ageing` | Unpaid invoices by partner and age | Backend | `src/pages/statement/AgeingPage.tsx` |
 | `/reps` | Sales reps, their targets with what was achieved, and what each collected | Backend | `src/pages/reps/` |
 | `/prices` | Price levels, their prices, prices of one customer, changing many at once with a preview, and the history | Backend | `src/pages/prices/` |

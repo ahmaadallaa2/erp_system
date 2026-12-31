@@ -414,6 +414,18 @@ Partner fields: `name` (required), `partner_type` (default `customer`), `phone`,
 
 Both need `partners.statement.view`: every role that sells, buys, manages a branch, or works in accounting, and the auditor.
 
+### Categories, delivery branches and what a customer bought
+
+Requirements: [FEAT-006](../05-features/FEAT-006-details-and-stock-reports/requirements.md).
+
+| Method | Path | Notes |
+| --- | --- | --- |
+| GET, POST, PATCH, DELETE | `/api/partners/categories/` | `name` (once), `is_active`; `partner_count` is read only. One that partners have is closed, not deleted |
+| GET, POST, PATCH, DELETE | `/api/partners/places/?partner=` | Where goods of a customer go: `partner`, `name` (once for a customer), `address`, `city`, `phone`, `is_active` |
+| GET | `/api/partners/partners/{id}/bought/` | What a customer bought on posted invoices, without what came back: `last_price` (for `last_unit`, before the discount), `last_discount`, `last_date`, `last_invoice`, `quantity`, `total` (before VAT). Query: `search`, `ordering`, `page`. Needs `sales.invoice.view` |
+
+A partner has `category`, `sales_stopped` and `sales_stopped_reason`, and the list takes `category` and `sales_stopped`. With `sales_stopped` on, a new invoice or quotation for the customer, sending or invoicing a quotation, and posting a draft answer `400` with the reason. Changing it needs `partners.credit.edit`.
+
 ---
 
 ## Inventory
@@ -427,8 +439,10 @@ Reading and writing need a [role](#roles-and-permissions); units are readable by
 | GET / POST | `/api/inventory/units/` | List (query: `search`) / create units. |
 | GET / PUT / PATCH / DELETE | `/api/inventory/units/{id}/` | Unit detail. |
 | GET / POST | `/api/inventory/categories/` | List (query: `search`) / create categories. `DELETE` on one is refused with `400` while it has products or subcategories. |
-| GET / POST | `/api/inventory/products/` | List (query: `category`, `product_type` = `storable`/`service`/`consumable`, `search` in name, SKU and barcode, `is_active`, `ids`: at most 100 with commas) / create products. |
+| GET / POST | `/api/inventory/products/` | List (query: `category`, `product_type` = `storable`/`service`/`consumable`, `search` in name, SKU, barcode, part number and brand, `is_active`, `brand`, `size`, `color`, `origin_country`, `main_supplier`, `attribute=<id>:<value>`, `ids`: at most 100 with commas) / create products. |
 | GET / PUT / PATCH / DELETE | `/api/inventory/products/{id}/` | Product detail. |
+| GET | `/api/inventory/products/values/` | The values products have for each detail, to choose a filter from: `{detail: [{value, label}]}` |
+| GET, POST, PATCH, DELETE | `/api/inventory/product-attributes/` | Details that the company adds to its products: `name` (once), `is_active`. Whoever may change products may change them |
 | GET / POST | `/api/inventory/warehouses/` | List (query: `branch`, `warehouse_type` = `main`/`sub`, `search`) / create warehouses. |
 | GET / PUT / PATCH / DELETE | `/api/inventory/warehouses/{id}/` | Warehouse detail. |
 
@@ -437,6 +451,7 @@ Key payloads:
 - **Unit:** `name` (required), `short_name` (required), `is_active`.
 - **Category:** `name` (required, unique under the same parent), `parent` (category UUID or null), `description`, `is_active`.
 - **Product:** `name` (required), `unit` (required UUID), `category`, `barcode`, `product_type` (default `storable`), `description`, `cost_price`, `sale_price`, `reorder_point`, `income_account`, `expense_account`, `is_active`. Read-only: `id`, `company`, `sku` (generated). `average_cost` is recalculated automatically when inbound stock is posted. `cost_price` and `average_cost` are `null` for a user without `inventory.cost.view`. `minimum_price` (or `null`) is the lowest price for one unit of the product, after every discount. `units` has the other units; `search` finds their barcodes too.
+- **Details of a product:** `part_number`, `brand`, `origin_country`, `size`, `color`, `main_supplier`, `maximum_stock` (or `null`) and `attributes`, `{id of the detail: value}`. An empty value takes a detail away, and one that is not sent stays.
 - **Units of a product** — `/api/inventory/product-units/?product=`: `product`, `unit`, `factor` (how many of the product's own unit are in it, two decimals, at most 100,000), `barcode` (on one product or unit of the company), `sale_price` (`null`: the price of the product times the factor), `is_active`. Whoever may change the product may change them. A unit that is on a document is closed, not deleted.
 - **Warehouse:** `name` (required), `branch` (required UUID; a branch user can only write warehouses of the own branch), `warehouse_type` (`main`/`sub`), `keeper` (user UUID), `address`, `is_active`. Read-only: `code`.
 
@@ -501,8 +516,15 @@ See [roles](#roles-and-permissions); branch users only see their branch's wareho
 | PATCH | `/api/inventory/stock-balances/{id}/` | — | `reorder_point` (0 or more) and `location` only. **Roles:** CompanyAdmin, InventoryManager (`inventory.stock_balance.edit`) |
 | GET | `/api/inventory/reports/warehouse-balances/` | `warehouse`, `product`, `low_stock` (bool) | `warehouse_id`, `warehouse_name`, `product_id`, `product_name`, `product_code`, `quantity`, `reorder_point`, `is_low_stock`, `average_cost`, `estimated_value` |
 | GET | `/api/inventory/reports/product-movements/` | `product`, `warehouse`, `start_date`, `end_date`, `transaction_type` (`IN`/`OUT`/`TRANSFER`) | `date`, `transaction_id`, `transaction_number`, `reference`, `transaction_type`, `product_id`, `product_name`, `warehouse_id`, `warehouse_name`, `quantity_in`, `quantity_out`, `unit_cost`, `notes` |
+| GET | `/api/inventory/reports/over-maximum/` | `warehouse` | `quantity`, `maximum`, `excess`, `value` of the excess |
+| GET | `/api/inventory/reports/stock-at/` | `date` (required), `warehouse` | `quantity` at the end of that day, from the movements |
+| GET | `/api/inventory/reports/stock-age/` | `warehouse` | `d30`, `d60`, `d90`, `d180`, `older`, `oldest`, `value`, `old_value` |
+| GET | `/api/inventory/reports/not-sold/` | `days` (default 90), `warehouse` | `last_sale`, `idle_days`, `value` |
+| GET | `/api/inventory/reports/differences/` | `warehouse` | `quantity`, `moved`, `difference`. Needs `inventory.stock_transaction.view` too |
 
-Both reports are limited to the user's branch, unless the user has company-wide access. A user with neither gets `403`.
+The last five also have `product`, `name`, `sku`, `unit`, `warehouse` and `warehouse_name`, and take `search`, `ordering` and `page`. A value is `null` without `inventory.cost.view`.
+
+All of them are limited to the user's branch, unless the user has company-wide access. A user with neither gets `403`.
 
 ---
 

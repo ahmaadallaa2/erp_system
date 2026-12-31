@@ -1,5 +1,6 @@
 import { UnitRows, checkUnits, saveUnits, unitRows } from "./UnitRows";
 import { useCallback, useRef } from "react";
+import { Link } from "react-router";
 import { PictureField } from "../../components/ui/pictures";
 import { CheckField, NumberField, SelectField, TextAreaField, TextField, useForm, type Errors } from "../../components/ui/form";
 import { RecordDialog } from "../../components/ui/RecordDialog";
@@ -118,6 +119,7 @@ export function ProductDialog({ product, startName, readOnly, onSaved, onClose }
         <dl className="facts fld--wide">
           <div><dt>{t("products.sku")}</dt><dd><span className="num">{product.sku}</span></dd></div>
           {product.product_type !== "service" && product.average_cost !== null && <div><dt>{t("products.average")}</dt><dd><span className="num">{decimalText(product.average_cost)}</span> {cur}</dd></div>}
+          <div><dt>{t("nav.labels")}</dt><dd><Link className="ref-link" to={`/labels?product=${product.id}`}>{t("label.one")}</Link></dd></div>
         </dl>
       )}
       <PictureField label={t("products.picture")} path={product?.image} value={v.file} error={e.file} disabled={readOnly} onChange={(file) => set({ file })} />
