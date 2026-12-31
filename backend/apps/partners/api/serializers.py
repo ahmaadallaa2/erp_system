@@ -112,9 +112,11 @@ class PartnerSerializer(serializers.ModelSerializer):
         }
 
     def update(self, partner, values):
-        # A form or a file sends the limit back unchanged. It may have a new value by now, which is not theirs to put back.
+        # A form or a file sends these back unchanged. They may have a new value by now, which is not theirs to put back.
         if not has_erp_action_permission(self.context["request"].user, "partners.credit.edit"):
             values.pop("credit_limit", None)
+        if not has_erp_action_permission(self.context["request"].user, "sales.price.edit"):
+            values.pop("price_level", None)
         return super().update(partner, values)
 
     def validate(self, attrs):
