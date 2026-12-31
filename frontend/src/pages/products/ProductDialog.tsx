@@ -106,8 +106,6 @@ export function ProductDialog({ product, startName, readOnly, onSaved, onClose }
       main_supplier: picksSupplier ? (supplier?.id ?? null) : undefined,
       attributes: Object.fromEntries(Object.entries(attributes).filter(([id, value]) => value.trim() !== (made.current?.attributes[id] ?? ""))),
       tracking: values.product_type === "service" ? "none" : values.tracking,
-      main_supplier: supplier?.id ?? null,
-      attributes: Object.fromEntries(Object.entries(attributes).filter(([id, value]) => value !== (product?.attributes[id] ?? ""))),
     };
     const path = "/inventory/products/";
     let saved = made.current ? await api.patch<Product>(`${path}${made.current.id}/`, body) : await api.post<Product>(path, body);
