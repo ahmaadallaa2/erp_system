@@ -1,5 +1,6 @@
 from uuid import UUID
 
+from django.db import transaction
 from django.db.models import ProtectedError
 from drf_spectacular.utils import OpenApiParameter, extend_schema, extend_schema_view
 from rest_framework import mixins, status, viewsets
@@ -11,6 +12,7 @@ from rest_framework.response import Response
 from apps.core.api import lists
 from apps.core.api.exceptions import Conflict
 from apps.core.api.pagination import DefaultPagination
+from apps.core.services.locks import lock
 from apps.notifications.services import forget
 from apps.owners import services
 from apps.owners.models import Distribution, Movement, Owner, ShareTable
@@ -137,10 +139,12 @@ class MovementViewSet(viewsets.ModelViewSet, _CompanyView):
     def perform_create(self, serializer):
         services.movement_sent(serializer.save(), self.request.user)
 
+    @transaction.atomic
     def perform_update(self, serializer):
         _only_draft(serializer.instance)
         serializer.save()
 
+    @transaction.atomic
     def perform_destroy(self, instance):
         _only_draft(instance)
         forget(instance)
@@ -212,6 +216,7 @@ class DistributionViewSet(mixins.RetrieveModelMixin, _CompanyView):
         return Response(self._read(self._write(self.get_object().pk)))
 
     @extend_schema(summary="Delete one that waits", tags=TAGS)
+    @transaction.atomic
     def destroy(self, request, pk=None):
         document = self.get_object()
         _only_draft(document)
@@ -242,7 +247,7 @@ class DistributionViewSet(mixins.RetrieveModelMixin, _CompanyView):
 
 
 def _only_draft(document):
-    if document.status != "draft":
+    if lock(document).status != "draft":
         raise Conflict("The document has changed. Refresh the page.")
 
 

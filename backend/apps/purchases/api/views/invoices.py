@@ -23,7 +23,7 @@ from apps.core.api.lists import statuses
 from apps.core.api.pagination import OptionalPagination
 from apps.core.models.pricing import reprice
 from apps.core.services.due_dates import overdue
-from apps.core.services.locks import lock, lock_documents_of
+from apps.core.services.locks import lock, lock_line
 from apps.users.api.permissions import (
     CanCancelPurchaseInvoice,
     CanPostPurchaseInvoice,
@@ -370,16 +370,22 @@ class PurchaseInvoiceItemViewSet(viewsets.ModelViewSet):
 
     @transaction.atomic
     def perform_update(self, serializer):
-        if any(invoice.status != "draft" for invoice in lock_documents_of(serializer, "invoice")):
+        item = serializer.instance
+        invoices = lock_line(item, "invoice", serializer.validated_data.get("invoice"))
+        if any(invoice.status != "draft" for invoice in invoices.values()):
             raise ValidationError(
                 "Only items of draft purchase invoices can be updated."
             )
 
+        left = item.invoice_id
         serializer.save()
+        if item.invoice_id != left:
+            # A line that moves takes its value out of the invoice it leaves.
+            invoices[left].recalculate()
 
     @transaction.atomic
     def perform_destroy(self, instance):
-        if lock(instance.invoice).status != "draft":
+        if any(invoice.status != "draft" for invoice in lock_line(instance, "invoice").values()):
             raise ValidationError(
                 "Only items of draft purchase invoices can be deleted."
             )

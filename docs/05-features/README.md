@@ -41,6 +41,7 @@ Found while the environment was built (2026-12-29). The order is a proposal; the
 | ENG-07 | Error monitoring | We know of a fault before the client calls. Adds a package to the backend, so it needs an ADR | Open |
 | ENG-08 | Browser tests of the main cycle | From the invoice to the report, by role, in Arabic and English. Adds a package to the frontend, so it needs an ADR | Open |
 | ENG-09 | A linter for the frontend | TypeScript is strict already; rules for hooks and accessibility are missing | Open |
+| ENG-10 | Lock the closing day while a document is posted | A document that passed the check can be saved just after the books were closed. The window is some milliseconds. Found in the review of ENG-01 by reading, not tried | Open |
 
 ### ENG-01: what was tried before the fix
 
@@ -63,11 +64,13 @@ On 2026-12-29, on `c370ffa` with PostgreSQL 16: two requests at the same moment 
 
 **The fix (2026-12-31)** covers more than the table, because the same cause was found in other places. Each of these failed in a test before it was corrected (`backend/apps/core/tests/test_at_once.py`):
 
-- a draft, or a line of it, changed or deleted while it was being posted: invoices, payments, expenses and stock documents. The posted document became a draft again, and a posted stock document could disappear;
+- a draft, or a line of it, changed or deleted while it was being posted or approved: invoices, payments, expenses, stock documents, movements and distributions of owners, advances and payrolls. The posted document became a draft again or disappeared, and its entry stayed;
 - an invoice and its payment cancelled together: `amount_paid` went below zero;
 - two payments that spent the same cash, and two refunds of the same credit;
 - two receipts of one product: the average cost forgot one of them;
-- deadlocks between different documents, for example a receipt and an expense of one cash account;
-- **without any second request:** a product twice on one purchase or receipt got a wrong average cost.
+- deadlocks between different documents: a receipt and an expense of one cash account, a transfer and the transfer back, a stock count and a sale;
+- a draft that was deleted just before it was posted answered 500;
+- an old copy that was saved after a posting: the import or a change of a product put the average cost of before back, and a change of the company could open closed books;
+- **without any second request:** a product twice on one purchase or receipt got a wrong average cost, and a sales line that moved to another invoice stayed in the total of the first one.
 
 Expenses, returns, stock documents, counts, transfer requests, manual entries, owners and payroll were tried too: posting or cancelling them twice was already refused.

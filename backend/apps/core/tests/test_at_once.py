@@ -2,12 +2,15 @@
 
 from datetime import date
 from decimal import Decimal
+from io import BytesIO
 from threading import Thread
 from unittest import mock
 from uuid import UUID
 
+from django.core.files.uploadedfile import SimpleUploadedFile
 from django.db import connection
 from django.test import override_settings
+from openpyxl import Workbook
 
 from apps.accounting.models import Account, Expense, JournalEntry, Payment
 from apps.accounting.services.accounting_service import AccountingService
@@ -15,11 +18,12 @@ from apps.accounting.services.entries import Line, journal, write_entry
 from apps.accounting.services.payment_allocation_service import PaymentAllocationService
 from apps.core.models import Sequence
 from apps.core.tests.erp import ErpAtOnceTestCase, ErpTestCase
+from apps.inventory.api.serializers import ProductSerializer
 from apps.inventory.models import StockBalance, StockCount, StockMovement, StockTransaction, TransferRequest, Warehouse
 from apps.inventory.services.stock_service import StockService
-from apps.owners.models import Movement, Owner
+from apps.owners.models import Distribution, Movement, Owner, ShareTable
 from apps.partners.models import Partner
-from apps.payroll.models import PayrollRun
+from apps.payroll.models import Advance, Employee, PayrollRun
 
 D = Decimal
 SALES = "/api/sales/invoices/"
@@ -60,10 +64,11 @@ class AtOnceCase(ErpAtOnceTestCase):
             payment.refresh_from_db()
         return payment
 
-    def stock_document(self, kind="IN", quantity="5", cost="10", product=None, warehouse=None):
+    def stock_document(self, kind="IN", quantity="5", cost="10", product=None, warehouse=None, **fields):
         document = StockTransaction.objects.create(
-            company=self.company, transaction_type=kind, source_warehouse=warehouse or self.warehouse, date="2026-10-12"
-        )
+            company=self.company, transaction_type=kind, source_warehouse=warehouse or self.warehouse, date="2026-10-12",
+            **fields,
+        )  # fmt: skip
         StockMovement.objects.create(
             transaction=document, product=product or self.product, quantity=D(quantity), unit_cost=D(cost)
         )
@@ -76,7 +81,9 @@ class AtOnceCase(ErpAtOnceTestCase):
         )  # fmt: skip
 
     def owner_movement(self, kind="withdrawal"):
-        owner = Owner.objects.create(company=self.company, name="Ali", agreed_capital=D("6000"), opening_capital=D("6000"))
+        owner, _ = Owner.objects.get_or_create(
+            company=self.company, name="Ali", defaults={"agreed_capital": D("6000"), "opening_capital": D("6000")}
+        )
         body = {
             "owner": str(owner.pk), "kind": kind, "amount": "100", "date": "2026-10-02",
             "account": str(self.accounts["1002"].pk),
@@ -84,6 +91,43 @@ class AtOnceCase(ErpAtOnceTestCase):
         reply = self.client.post("/api/owners/movements/", body, format="json")
         assert reply.status_code == 201, reply.data
         return Movement.objects.get(pk=reply.data["id"])
+
+    def distribution(self):
+        """A part of the profit of a sale, for one owner."""
+        self.sale((self.service, "1", "9000"))
+        owner = Owner.objects.create(company=self.company, name="Sara", agreed_capital=D("1"))
+        ShareTable.objects.filter(company=self.company).delete()
+        share = {"owner": str(owner.pk), "ownership": "100", "profit": "100"}
+        self.client.post("/api/owners/shares/", {"effective_from": "2026-01-01", "shares": [share]}, format="json")
+        body = {"date": "2026-10-31", "period_start": "2026-10-01", "period_end": "2026-10-31", "amount": "50"}
+        reply = self.client.post("/api/owners/distributions/", body, format="json")
+        assert reply.status_code == 201, reply.data
+        return Distribution.objects.get(pk=reply.data["id"])
+
+    def employee(self):
+        known = Employee.objects.filter(company=self.company).first()
+        if known:
+            return str(known.pk)
+        salary = {"effective_from": "2025-01-01", "basic": "1000"}
+        body = {"name": "Ali", "branch": str(self.branch.pk), "hired_on": "2025-01-01", "salary": salary}
+        reply = self.client.post("/api/payroll/employees/", body, format="json")
+        assert reply.status_code == 201, reply.data
+        return reply.data["id"]
+
+    def advance(self):
+        body = {
+            "employee": self.employee(), "date": "2026-10-02", "amount": "100", "instalment": "50",
+            "first_month": "2026-11-01", "reason": "Rent",
+        }  # fmt: skip
+        reply = self.client.post("/api/payroll/advances/", body, format="json")
+        assert reply.status_code == 201, reply.data
+        return Advance.objects.get(pk=reply.data["id"])
+
+    def payroll(self):
+        self.employee()
+        reply = self.client.post("/api/payroll/runs/", {"branch": str(self.branch.pk), "month": "2026-10-01"}, format="json")
+        assert reply.status_code == 201, reply.data
+        return PayrollRun.objects.get(pk=reply.data["id"])
 
     def entries(self, reference):
         return JournalEntry.objects.filter(company=self.company, reference=reference).count()
@@ -189,11 +233,7 @@ class SameDocumentTwiceTests(AtOnceCase):
         self.assertEqual((self.entries(movement.number), self.accounts["1002"].current_balance), (1, D("5000")))
 
     def test_approve_and_pay_a_payroll(self):
-        salary = {"effective_from": "2025-01-01", "basic": "1000"}
-        employee = {"name": "Ali", "branch": str(self.branch.pk), "hired_on": "2025-01-01", "salary": salary}
-        self.assertEqual(self.client.post("/api/payroll/employees/", employee, format="json").status_code, 201)
-        body = {"branch": str(self.branch.pk), "month": "2026-10-01"}
-        run = PayrollRun.objects.get(pk=self.client.post("/api/payroll/runs/", body, format="json").data["id"])
+        run = self.payroll()
         for step in ("submit", "approve"):
             self.twice(f"/api/payroll/runs/{run.pk}/{step}/", hold=run)
         pay = {"account": str(self.accounts["1002"].pk), "date": "2026-11-02"}
@@ -202,32 +242,31 @@ class SameDocumentTwiceTests(AtOnceCase):
 
 
 class PostingAgainstAnotherStepTests(AtOnceCase):
-    def test_a_draft_that_is_being_posted_is_not_changed(self):
+    def test_a_draft_that_is_being_posted_is_not_changed_or_deleted(self):
         """The change was read as a draft. Saved after the posting, it would make the document a draft again."""
         cases = [
-            (SALES, self.sale(post=False), {"notes": "Late"}),
-            (PURCHASES, self.purchase(post=False), {"notes": "Late"}),
-            (PAYMENTS, self.payment(), {"amount": "900"}),
-            (STOCK, self.stock_document(), {"notes": "Late"}),
+            (SALES, "post", lambda: self.sale(post=False), {"notes": "Late"}),
+            (PURCHASES, "post", lambda: self.purchase(post=False), {"notes": "Late"}),
+            (PAYMENTS, "post", self.payment, {"notes": "Late"}),
+            (STOCK, "post", self.stock_document, {"notes": "Late"}),
+            ("/api/accounting/expenses/", "post", self.expense, {"notes": "Late"}),
+            ("/api/owners/movements/", "approve", self.owner_movement, {"notes": "Late"}),
+            ("/api/payroll/advances/", "approve", self.advance, {"reason": "Late"}),
+            ("/api/payroll/runs/", "approve", self.payroll, None),
+            ("/api/owners/distributions/", "approve", self.distribution, None),
         ]
-        for url, document, change in cases:
-            for method in ("patch", "delete"):
+        for url, step, write, change in cases:
+            for method in ("patch", "delete") if change else ("delete",):
                 with self.subTest(url=url, method=method):
+                    document = write()
                     posted, changed = self.at_once(
-                        ("post", f"{url}{document.pk}/post/"), (method, f"{url}{document.pk}/", change), hold=[document]
+                        ("post", f"{url}{document.pk}/{step}/"), (method, f"{url}{document.pk}/", change), hold=[document]
                     )
+                    self.assertEqual(posted.status_code, 200, posted.data)
+                    self.assertIn(changed.status_code, (400, 409), getattr(changed, "data", ""))
                     document.refresh_from_db()
-                    self.assertEqual((changed.status_code, document.status), (400, "posted"))
-                    if method == "patch":
-                        self.assertEqual(posted.status_code, 200, posted.data)
-                        self.assertNotEqual(getattr(document, "notes", ""), "Late")
-
-    def test_an_expense_that_is_being_posted_is_not_changed(self):
-        expense = self.expense()
-        url = f"/api/accounting/expenses/{expense.pk}/"
-        _, changed = self.at_once(("post", f"{url}post/"), ("patch", url, {"amount": "900"}), hold=[expense])
-        expense.refresh_from_db()
-        self.assertEqual((changed.status_code, expense.status, expense.amount), (400, "posted", D("70")))
+                    self.assertIn(document.status, ("posted", "approved"))
+                    self.assertNotIn("Late", (getattr(document, "notes", ""), getattr(document, "reason", "")))
 
     def test_the_lines_of_a_document_that_is_being_posted_do_not_change(self):
         def cases():
@@ -249,12 +288,24 @@ class PostingAgainstAnotherStepTests(AtOnceCase):
                     self.assertEqual([item.quantity for item in document.items.all()], [line.quantity])
 
     def test_a_draft_that_was_deleted_meanwhile_is_not_posted(self):
-        invoice = self.sale(post=False)
-        deleted, posted = self.at_once(
-            ("delete", f"{SALES}{invoice.pk}/"), ("post", f"{SALES}{invoice.pk}/post/"), hold=[invoice]
-        )
-        self.assertEqual((deleted.status_code, posted.status_code), (204, 400))
-        self.assertEqual(self.entries(invoice.invoice_number), 0)
+        for url, document in (
+            (SALES, self.sale(post=False)),
+            (STOCK, self.stock_document()),
+            ("/api/accounting/expenses/", self.expense()),
+        ):
+            with self.subTest(url=url):
+                deleted, posted = self.at_once(
+                    ("delete", f"{url}{document.pk}/"), ("post", f"{url}{document.pk}/post/"), hold=[document]
+                )
+                self.assertEqual((deleted.status_code, posted.status_code), (204, 400))
+
+    def test_a_line_that_was_moved_meanwhile_is_not_deleted(self):
+        first, second = self.sale(post=False), self.sale(post=False)
+        path = f"/api/sales/invoice-items/{first.items.get().pk}/"
+        moved, deleted = self.at_once(("patch", path, {"invoice": str(second.pk)}), ("delete", path), hold=[first])
+        self.assertEqual((moved.status_code, deleted.status_code), (200, 400))
+        second.refresh_from_db()
+        self.assertEqual((second.items.count(), second.total_amount), (2, D("80")))
 
     def test_a_line_that_was_deleted_meanwhile_does_not_come_back(self):
         invoice = self.sale(post=False)
@@ -314,6 +365,33 @@ class TwoDocumentsTests(AtOnceCase):
         replies = self.at_once(*(("post", f"{STOCK}{d.pk}/post/") for d in documents), hold=[balance])
         self.assertEqual([reply.status_code for reply in replies], [200, 200])
 
+    def test_a_transfer_and_the_transfer_back_do_not_block_each_other(self):
+        other = Warehouse.objects.create(company=self.company, branch=self.branch, name="Second")
+        StockBalance.objects.create(company=self.company, warehouse=other, product=self.product, quantity=D("50"))
+        there, back = sorted((self.warehouse, other), key=lambda place: place.pk)
+        documents = []
+        for source, destination in ((there, back), (back, there)):
+            document = self.stock_document("TRANSFER", "3", warehouse=source, destination_warehouse=destination)
+            documents.append(document)
+        # Both wait for this balance. The second one would already hold the other balance, which the first one needs next.
+        first = StockBalance.objects.get(product=self.product, warehouse=there)
+        replies = self.at_once(*(("post", f"{STOCK}{d.pk}/post/") for d in documents), hold=[first])
+        self.assertEqual([reply.status_code for reply in replies], [200, 200])
+
+    def test_a_stock_count_and_a_sale_do_not_block_each_other(self):
+        found, lost = self.product, self.new_product("Valve", stock="100", cost="10")
+        body = {"warehouse": str(self.warehouse.pk), "date": "2026-10-12"}
+        count = self.client.post("/api/inventory/stock-counts/", body, format="json").data["id"]
+        lines = [{"product": str(found.pk), "counted": "101"}, {"product": str(lost.pk), "counted": "99"}]
+        self.client.put(f"/api/inventory/stock-counts/{count}/lines/", {"lines": lines}, format="json")
+        sale = self.sale(post=False)
+        balance = StockBalance.objects.get(product=found)
+        replies = self.at_once(
+            ("post", f"/api/inventory/stock-counts/{count}/post/"), ("post", f"{SALES}{sale.pk}/post/"), hold=[balance]
+        )
+        self.assertEqual([reply.status_code for reply in replies], [200, 200])
+        self.assertEqual((self.stock_of(found), self.stock_of(lost)), (D("99"), D("99")))
+
     def test_the_first_account_of_a_kind_and_another_document_do_not_block_each_other(self):
         """
         The first withdrawal of an owner makes an account and holds the company, then waits for the next entry number.
@@ -363,6 +441,52 @@ class TwoDocumentsTests(AtOnceCase):
 
         with mock.patch.object(Sequence.objects, "create", side_effect=late):
             self.assertEqual(Sequence.next_number("first_of_all", prefix="N-", padding=3), "N-002")
+
+
+class OldCopyTests(ErpTestCase):
+    """A form that was read before a posting saves its own fields, and not the cost or the closing day of before."""
+
+    def test_a_change_of_a_product_keeps_the_new_average_cost(self):
+        self._beside_a_purchase("patch", f"/api/inventory/products/{self.product.pk}/", {"name": "Big pump"})
+
+    def test_an_import_keeps_the_new_average_cost(self):
+        book = Workbook()
+        book.active.append(["Code", "Name", "Unit"])
+        book.active.append([self.product.sku, "Big pump", "Piece"])
+        file = BytesIO()
+        book.save(file)
+        upload = SimpleUploadedFile("products.xlsx", file.getvalue())
+        self._beside_a_purchase("post", "/api/imports/products/", {"file": upload, "save": "true"}, "multipart")
+
+    def _beside_a_purchase(self, method, path, body, form="json"):
+        check = ProductSerializer.is_valid
+
+        def with_a_purchase(serializer, **options):
+            result = check(serializer, **options)
+            type(self.product).objects.filter(pk=self.product.pk).update(average_cost=D("15"))
+            return result
+
+        with mock.patch.object(ProductSerializer, "is_valid", with_a_purchase):
+            reply = getattr(self.client, method)(path, body, format=form)
+        self.assertEqual(reply.status_code, 200, reply.data)
+        self.product.refresh_from_db()
+        self.assertEqual((self.product.name, self.product.average_cost), ("Big pump", D("15")))
+
+    def test_a_change_of_the_company_does_not_open_closed_books(self):
+        company = self.admin.company
+        type(company).objects.filter(pk=company.pk).update(books_closed_until="2026-06-30")
+        self.assertEqual(self.client.patch("/api/company/", {"phone": "0500000000"}, format="json").status_code, 200)
+        company = type(company).objects.get(pk=company.pk)
+        self.assertEqual((company.phone, str(company.books_closed_until)), ("0500000000", "2026-06-30"))
+
+    def test_a_line_that_moves_takes_its_value_along(self):
+        first, second = self.sale((self.product, "1", "100"), (self.product, "1", "50"), post=False), self.sale(post=False)
+        line = first.items.get(unit_price=D("50"))
+        reply = self.client.patch(f"/api/sales/invoice-items/{line.pk}/", {"invoice": str(second.pk)}, format="json")
+        self.assertEqual(reply.status_code, 200, reply.data)
+        first.refresh_from_db()
+        second.refresh_from_db()
+        self.assertEqual((first.total_amount, second.total_amount), (D("100"), D("90")))
 
 
 class CostTests(ErpTestCase):

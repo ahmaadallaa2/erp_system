@@ -13,6 +13,7 @@ from apps.accounting.models import JournalEntry
 from apps.core.api.docs import docs_link
 from apps.core.models import Branch, Company, FiscalYear
 from apps.core.services import system
+from apps.core.services.locks import lock
 from apps.users.api.permissions import HasERPActionPermission
 from apps.users.api.serializers import UserAdminSerializer
 from apps.zatca.models import ZatcaUnit
@@ -136,6 +137,12 @@ class CompanyDetailView(_SystemView, generics.RetrieveUpdateAPIView):
 
     def get_queryset(self):
         return _companies()
+
+    @transaction.atomic
+    def perform_update(self, serializer):
+        # Read again: the company itself may be closing its books on the same record.
+        lock(serializer.instance)
+        serializer.save()
 
 
 class FiscalYearSerializer(serializers.ModelSerializer):

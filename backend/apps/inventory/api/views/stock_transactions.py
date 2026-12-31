@@ -19,7 +19,7 @@ from apps.inventory.services import documents
 from apps.core.api import lists
 from apps.core.api.exceptions import refused
 from apps.core.api.pagination import OptionalPagination
-from apps.core.services.locks import lock, lock_documents_of
+from apps.core.services.locks import lock, lock_line
 from apps.users.api.permissions import (
     CanPostStockTransaction,
     HasBranchAccess,
@@ -308,14 +308,15 @@ class StockMovementViewSet(viewsets.ModelViewSet):
 
     @transaction.atomic
     def perform_update(self, serializer):
-        if any(document.status != "draft" for document in lock_documents_of(serializer, "transaction")):
+        documents = lock_line(serializer.instance, "transaction", serializer.validated_data.get("transaction"))
+        if any(document.status != "draft" for document in documents.values()):
             raise ValidationError("Cannot update items after posting.")
 
         serializer.save()
 
     @transaction.atomic
     def perform_destroy(self, instance):
-        if lock(instance.transaction).status != "draft":
+        if any(document.status != "draft" for document in lock_line(instance, "transaction").values()):
             raise ValidationError("Cannot delete items after posting.")
 
         instance.delete()

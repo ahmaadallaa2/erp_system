@@ -8,6 +8,7 @@ from django.db import transaction
 
 from apps.core.api.lists import fold
 from apps.core.models import Sequence
+from apps.core.services.locks import lock
 from apps.inventory.api.serializers.master_data import ProductSerializer
 from apps.inventory.models import Category, Product, StockMovement, StockTransaction, Unit
 from apps.partners.api.serializers import PartnerSerializer
@@ -168,6 +169,8 @@ class RecordImporter(Importer):
             try:
                 with transaction.atomic():
                     if existing is not None:
+                        # Read again: a purchase may have changed the average cost since the file was checked.
+                        lock(existing)
                         serializer.save()
                         continue
                     if code:

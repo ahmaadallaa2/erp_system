@@ -93,15 +93,20 @@ class StockService:
                 if not destination_warehouse:
                     raise ValueError("Destination warehouse is required for transfer transactions.")
 
-                source_balance, _ = StockBalance.objects.select_for_update().get_or_create(
-                    company=company,
-                    product=product,
-                    warehouse=source_warehouse,
-                    defaults={
-                        'quantity': Decimal("0.00"),
-                        'reserved_quantity': Decimal("0.00"),
-                    }
-                )
+                # Always in the same order, so that a transfer back at the same moment does not wait in a circle.
+                balances = {}
+                for warehouse in sorted((source_warehouse, destination_warehouse), key=lambda place: place.pk):
+                    balances[warehouse.pk], _ = StockBalance.objects.select_for_update().get_or_create(
+                        company=company,
+                        product=product,
+                        warehouse=warehouse,
+                        defaults={
+                            'quantity': Decimal("0.00"),
+                            'reserved_quantity': Decimal("0.00"),
+                        }
+                    )
+                source_balance = balances[source_warehouse.pk]
+                destination_balance = balances[destination_warehouse.pk]
 
                 available_qty = source_balance.quantity - source_balance.reserved_quantity
                 if available_qty < quantity:
@@ -109,16 +114,6 @@ class StockService:
                         f"Insufficient stock for product '{product}' in source warehouse. "
                         f"Available: {available_qty}, Required: {quantity}"
                     )
-
-                destination_balance, _ = StockBalance.objects.select_for_update().get_or_create(
-                    company=company,
-                    product=product,
-                    warehouse=destination_warehouse,
-                    defaults={
-                        'quantity': Decimal("0.00"),
-                        'reserved_quantity': Decimal("0.00"),
-                    }
-                )
 
                 source_balance.quantity -= quantity
                 destination_balance.quantity += quantity
@@ -168,6 +163,8 @@ class StockService:
             .values_list('average_cost', flat=True)
             .get(pk=product.pk)
         ) or Decimal("0.00")
+        # What the log says the cost was before.
+        product._original_state["average_cost"] = old_avg_cost
 
         total_qty = (
             StockBalance.objects.filter(product=product, company=product.company)

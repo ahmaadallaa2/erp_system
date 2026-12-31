@@ -13,17 +13,19 @@ Related: ENG-01 in [`05-features/README.md`](../05-features/README.md) · `backe
 
 ## Decision
 
-1. **The order is always: open a transaction, lock the document, check its status.** It holds for posting, cancelling, changing and deleting, and for the lines of a draft. `lock(document)` in `core/services/locks.py` does it and reads the row again.
+1. **The order is always: open a transaction, lock the document, check its status.** It holds for posting, approving, cancelling, changing and deleting, and for the lines of a draft. `core/services/locks.py` has `lock` for a document that was read before, `lock_by_id` for a service that gets an id, and `lock_line` for a line.
 2. **Locks leave room for foreign keys** (`FOR NO KEY UPDATE`, `no_key=True`), on documents and on what they share: the cash account, the partner, the company, the product.
 3. **What a check adds up is locked too.** A payment that leaves an account locks the account, and a refund locks the partner, so two documents cannot spend the same money.
-4. **One order for several rows.** A stock document moves its products in the order of their ids, and a cancelled payment frees its invoices in the order of theirs.
+4. **One order for several rows.** A stock document moves its products in the order of their ids, a transfer locks its two balances in the order of the warehouses, a stock count takes its numbers and then all its balances before it posts, and a cancelled payment frees its invoices in one order.
 5. **The cost of a sale is taken once** and goes to the stock movement and to the entry. The average cost of a product is read again under its lock for each receipt.
-6. **The tests run real requests at the same moment** (`ErpAtOnceTestCase`): the test holds the rows, starts the requests, and lets go when each of them waits. The result does not depend on luck.
+6. **A form does not save what it did not change.** Products and the company are read again under their lock before a change is saved: a purchase writes the average cost on the same row, and closing the books writes the closing day.
+7. **The tests run real requests at the same moment** (`ErpAtOnceTestCase`): the test holds the rows, starts the requests, and lets go when each of them waits. The result does not depend on luck.
 
 ## Consequences
 
 - The request that comes second answers `400` with the reason that a second click gets today.
 - A product that stands twice on one receipt or purchase now gets the right average cost. Before, the second line forgot the first one.
+- The posting still reads the closing day without a lock. A document that passed the check can be saved just after the books were closed (ENG-10).
 - Documents of a new feature use `lock`, and their steps get a case in `core/tests/test_at_once.py`.
 
 ## Alternatives considered

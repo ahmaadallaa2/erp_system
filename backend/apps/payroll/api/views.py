@@ -1,5 +1,6 @@
 from uuid import UUID
 
+from django.db import transaction
 from django.db.models import Count, F, ProtectedError, Sum
 from django.db.models.functions import Coalesce
 from drf_spectacular.utils import OpenApiParameter, extend_schema, extend_schema_view
@@ -13,6 +14,7 @@ from apps.core.api import lists
 from apps.core.api.exceptions import Conflict
 from apps.core.api.pagination import DefaultPagination
 from apps.core.services.clock import dashboard_today
+from apps.core.services.locks import lock
 from apps.notifications.services import forget
 from apps.payroll import services
 from apps.payroll.models import ZERO, Advance, Employee, PayrollRun
@@ -238,10 +240,12 @@ class AdvanceViewSet(viewsets.ModelViewSet, _BranchView):
         services.advance_asked(advance, self.request.user)
         serializer.instance = self.get_queryset().get(pk=advance.pk)
 
+    @transaction.atomic
     def perform_update(self, serializer):
         _only(serializer.instance, "requested")
         serializer.save()
 
+    @transaction.atomic
     def perform_destroy(self, instance):
         _only(instance, "requested")
         forget(instance)
@@ -337,6 +341,7 @@ class PayrollRunViewSet(_BranchView):
         return self._answer(status.HTTP_201_CREATED)
 
     @extend_schema(summary="Delete a draft", tags=TAGS)
+    @transaction.atomic
     def destroy(self, request, pk=None):
         run = self.get_object()
         _only(run, "draft")
@@ -402,7 +407,7 @@ class PayrollRunViewSet(_BranchView):
 
 
 def _only(document, wanted):
-    if document.status != wanted:
+    if lock(document).status != wanted:
         raise Conflict("The document has changed. Refresh the page.")
 
 

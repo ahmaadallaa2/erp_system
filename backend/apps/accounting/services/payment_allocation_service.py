@@ -45,7 +45,7 @@ class PaymentAllocationService:
         amount = PaymentAllocationService._parse_amount(amount)
 
         # Lock payment before invoice; release_for_payment uses the same order.
-        payments = Payment.objects.select_for_update()
+        payments = Payment.objects.select_for_update(no_key=True)
         if company is not None:
             payments = payments.filter(company=company)
         try:
@@ -54,7 +54,7 @@ class PaymentAllocationService:
             raise ValidationError({"payment": "Payment not found."})
 
         invoice_model = apps.get_model(config["model"])
-        invoices = invoice_model.objects.select_for_update()
+        invoices = invoice_model.objects.select_for_update(no_key=True)
         if company is not None:
             invoices = invoices.filter(company=company)
         if branch is not None:
@@ -118,7 +118,7 @@ class PaymentAllocationService:
         # One order, so two payments of the same invoices never wait for each other in a circle.
         for allocation in payment.allocations.select_related("invoice_content_type").order_by("invoice_object_id"):
             invoice_model = allocation.invoice_content_type.model_class()
-            invoice = invoice_model.objects.select_for_update().get(pk=allocation.invoice_object_id)
+            invoice = invoice_model.objects.select_for_update(no_key=True).get(pk=allocation.invoice_object_id)
             # While this waited, the invoice may have been cancelled or returned and have freed the amount itself.
             allocation = payment.allocations.filter(pk=allocation.pk).first()
             if allocation is None:
@@ -130,7 +130,7 @@ class PaymentAllocationService:
     @staticmethod
     def release_for_invoice(invoice):
         """Undo every allocation to an invoice, e.g. when it is cancelled."""
-        locked = type(invoice).objects.select_for_update().get(pk=invoice.pk)
+        locked = type(invoice).objects.select_for_update(no_key=True).get(pk=invoice.pk)
         allocations = list(locked.allocations.all())
         if not allocations:
             return

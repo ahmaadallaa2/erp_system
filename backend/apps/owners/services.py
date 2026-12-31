@@ -23,6 +23,7 @@ from apps.accounting.services.system_accounts import system_account
 from apps.core.api.exceptions import Conflict
 from apps.core.models import Company
 from apps.core.services.clock import dashboard_today
+from apps.core.services.locks import lock_by_id
 from apps.notifications.services import Kind as Notice
 from apps.notifications.services import people_who_may, settled, tell
 
@@ -79,7 +80,7 @@ def write_shares(user, *, effective_from, notes, shares) -> ShareTable:
 
 @transaction.atomic
 def delete_shares(pk):
-    table = ShareTable.objects.select_for_update().get(pk=pk)
+    table = lock_by_id(ShareTable, pk)
     if table.distributions.exists():
         raise ValidationError("Profit was divided with these shares, so they stay.")
     table.delete()
@@ -117,7 +118,7 @@ def current_balance(owner):
 
 
 def _locked(model, pk, *statuses):
-    row = model.objects.select_for_update().get(pk=pk)
+    row = lock_by_id(model, pk)
     if row.status not in statuses:
         raise Conflict("The document has changed. Refresh the page.")
     return row
@@ -127,7 +128,7 @@ def _locked(model, pk, *statuses):
 def approve_movement(pk, user) -> Movement:
     """Posts it: the money moves between the owner and the cash or bank account."""
     movement = _locked(Movement, pk, Movement.Status.DRAFT)
-    owner = Owner.objects.select_for_update().get(pk=movement.owner_id)
+    owner = lock_by_id(Owner, movement.owner_id)
     company, amount, kind = movement.company, movement.amount, movement.kind
     check_money_account(company, movement.account)
     money = lock_account(movement.account)
@@ -168,7 +169,7 @@ def movement_sent(movement, user):
 @transaction.atomic
 def cancel_movement(pk, user, reason) -> Movement:
     movement = _locked(Movement, pk, Movement.Status.POSTED)
-    owner = Owner.objects.select_for_update().get(pk=movement.owner_id)
+    owner = lock_by_id(Owner, movement.owner_id)
     if movement.kind == Kind.CAPITAL_IN and paid_capital(owner) - movement.amount < 0:
         raise ValidationError("Part of this capital was paid back. Cancel that first.")
     _cancel(movement, user, reason)
