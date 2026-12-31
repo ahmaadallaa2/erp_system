@@ -114,6 +114,7 @@ class _LineSerializer(serializers.Serializer):
 
 class ReturnSerializer(ReturnRowSerializer):
     partner = serializers.SerializerMethodField()
+    sales_rep_name = serializers.CharField(source="sales_rep.name", default=None)
     warehouse_name = serializers.CharField(source="warehouse.name", default=None)
     net_amount = serializers.DecimalField(**MONEY)
     refundable = serializers.SerializerMethodField(help_text="What the partner can be refunded, or can refund, now.")
@@ -123,7 +124,7 @@ class ReturnSerializer(ReturnRowSerializer):
     class Meta(ReturnRowSerializer.Meta):
         fields = [
             *ReturnRowSerializer.Meta.fields,
-            "partner", "branch", "warehouse", "warehouse_name", "reason", "net_amount", "tax_amount", "journal_entry",
+            "partner", "sales_rep", "sales_rep_name", "branch", "warehouse", "warehouse_name", "reason", "net_amount", "tax_amount", "journal_entry",
             "stock_transaction", "refundable", "posted_by_name", "posted_at", "created_at", "lines",
         ]  # fmt: skip
 

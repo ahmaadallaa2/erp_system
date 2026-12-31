@@ -8,6 +8,7 @@ from django.utils import timezone
 from apps.accounting.models import Account
 from apps.accounting.services.entries import Line, journal, reverse_entry, write_entry
 from apps.accounting.services.system_accounts import system_account
+from apps.core.services.locks import lock_by_id
 from apps.inventory.models import StockTransaction
 from apps.inventory.services.stock_service import StockService
 from apps.purchases.models import PurchaseInvoice
@@ -106,4 +107,4 @@ def why_not_cancel(document):
 
 
 def _locked(pk):
-    return StockTransaction.objects.select_for_update(of=("self",)).select_related("company").get(pk=pk)
+    return lock_by_id(StockTransaction, pk)

@@ -6,6 +6,7 @@ from apps.core.services.clock import dashboard_today
 from apps.inventory.models import Product, Warehouse
 from apps.orders.models import Order
 from apps.partners.models import Partner
+from apps.sales.api.rep_field import SalesRepMixin
 from apps.users.api.branch_field import DocumentBranchMixin
 from apps.users.roles import user_can_access_branch_id
 
@@ -31,7 +32,7 @@ def _warehouse(user, pk):
     return warehouse
 
 
-class WriteOrderSerializer(DocumentBranchMixin, serializers.Serializer):
+class WriteOrderSerializer(SalesRepMixin, DocumentBranchMixin, serializers.Serializer):
     kind = serializers.ChoiceField(choices=KINDS, help_text="`sales`: a quotation. `purchases`: a purchase order.")
     partner = serializers.UUIDField(help_text="The customer or the supplier.")
     warehouse = serializers.UUIDField(allow_null=True, default=None, help_text="The warehouse of its invoices.")
@@ -45,12 +46,19 @@ class WriteOrderSerializer(DocumentBranchMixin, serializers.Serializer):
     def validate_warehouse(self, value):
         return value and _warehouse(self.context["request"].user, value)
 
+    def validate_partner(self, value):
+        partner = Partner.objects.filter(company=self.context["request"].user.company, pk=value).first()
+        if partner is None:
+            raise serializers.ValidationError("Choose a customer or a supplier of the company.")
+        return partner
+
+    def rep_customer(self, attrs):
+        return attrs["partner"] if attrs["kind"] == Order.Kind.SALES else None
+
     def validate(self, attrs):
         attrs = super().validate(attrs)
         company = self.context["request"].user.company
-        partners = Partner.objects.filter(company=company, partner_type__in=PARTNERS[attrs["kind"]])
-        attrs["partner"] = partners.filter(pk=attrs["partner"]).first()
-        if attrs["partner"] is None:
+        if attrs["partner"].partner_type not in PARTNERS[attrs["kind"]]:
             raise serializers.ValidationError({"partner": "Choose a customer or a supplier of the company."})
         if attrs["until"] and attrs["until"] < attrs["date"]:
             raise serializers.ValidationError({"until": "This day is before the date of the document."})
@@ -135,6 +143,7 @@ class _InvoiceSerializer(serializers.Serializer):
 
 
 class OrderSerializer(OrderRowSerializer):
+    sales_rep_name = serializers.CharField(source="sales_rep.name", default=None)
     warehouse_name = serializers.CharField(source="warehouse.name", default=None)
     net_amount = serializers.DecimalField(**MONEY)
     opened_by_name = serializers.CharField(source="opened_by.full_name", default=None)
@@ -145,7 +154,7 @@ class OrderSerializer(OrderRowSerializer):
     class Meta(OrderRowSerializer.Meta):
         fields = [
             *OrderRowSerializer.Meta.fields,
-            "warehouse", "warehouse_name", "has_vat", "discount_amount", "net_amount", "tax_amount", "notes",
+            "sales_rep", "sales_rep_name", "warehouse", "warehouse_name", "has_vat", "discount_amount", "net_amount", "tax_amount", "notes",
             "created_by_name", "opened_by_name", "opened_at", "closed_at", "closing_reason", "lines", "invoices",
         ]  # fmt: skip
 

@@ -129,6 +129,16 @@ class Partner(SoftDeleteModel):
         verbose_name=_("ملاحظات داخلية")
     )
 
+    sales_rep = models.ForeignKey(
+        'sales.SalesRep',
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name='customers',
+        verbose_name=_("مندوب المبيعات"),
+        help_text=_("The rep that a new document of this customer starts with."),
+    )
+
     responsible = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.SET_NULL,

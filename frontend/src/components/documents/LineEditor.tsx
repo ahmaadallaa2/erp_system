@@ -1,4 +1,6 @@
-import { useEffect, useRef, type KeyboardEvent } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { can } from "../../lib/access";
+import { api } from "../../lib/api";
 import { decimalText, quantityText, toCents, isDecimal } from "../../lib/decimal";
 import { currencyLabel } from "../../lib/format";
 import { useI18n } from "../../lib/i18n";
@@ -8,7 +10,7 @@ import type { Product } from "../../pages/products/product";
 import { NumberInput, type Errors } from "../ui/form";
 import { TrashIcon } from "../ui/RowActions";
 import { emptyLine, type Line } from "./lines";
-import { lineValue } from "./money";
+import { atOrBelowCost, lineValue } from "./money";
 import { ProductPicker } from "./pickers";
 
 interface Props {
@@ -25,10 +27,12 @@ interface Props {
   discounts?: boolean;
   /** What the warehouse holds; a line that takes more is marked. */
   available?: Map<string, string> | null;
+  /** The discount on the whole document. With it, whoever may see cost is warned of a price at or below it. */
+  belowCost?: string;
 }
 
 /** The lines of an invoice or a stock document. Enter goes to the next line and adds one after the last. */
-export function LineEditor({ session, lines, onChange, errors, priceLabel, priceFrom, stockedOnly, discounts, available }: Props) {
+export function LineEditor({ session, lines, onChange, errors, priceLabel, priceFrom, stockedOnly, discounts, available, belowCost }: Props) {
   const { t } = useI18n();
   const cur = currencyLabel(t);
   const table = useRef<HTMLDivElement>(null);
@@ -54,7 +58,7 @@ export function LineEditor({ session, lines, onChange, errors, priceLabel, price
     onChange(next);
   };
   const pick = (line: Line, p: Product) => {
-    const price = priceFrom ? p[priceFrom] : "";
+    const price = (priceFrom && p[priceFrom]) || "";
     change(line.key, {
       product: { id: p.id, name: p.name, stocked: p.product_type !== "service", tax: p.tax_category },
       quantity: line.quantity || "1",
@@ -69,6 +73,9 @@ export function LineEditor({ session, lines, onChange, errors, priceLabel, price
     if (next) table.current?.querySelector<HTMLElement>(`[data-row="${next.key}"] input`)?.focus();
     else add();
   };
+
+  const costs = useCosts(session, belowCost === undefined ? [] : lines);
+  const loses = belowCost === undefined ? () => false : atOrBelowCost(lines, belowCost, costs);
 
   // The same product may be on several lines: what counts is their sum.
   const wanted = new Map<string, bigint>();
@@ -109,6 +116,7 @@ export function LineEditor({ session, lines, onChange, errors, priceLabel, price
                   <td data-label={priceLabel}>
                     <NumberInput aria-label={t("doc.line.price", { n })} aria-invalid={error("price") ? true : undefined} value={l.price} onChange={(price) => change(l.key, { price })} />
                     {error("price") && <p className="fld__error">{error("price")}</p>}
+                    {!error("price") && loses(l) && <p className="warn-text" role="status">{t("cost.below", { cost: decimalText(costs.get(l.product?.id ?? "") ?? "0"), cur })}</p>}
                   </td>
                 )}
                 {discounts && (
@@ -129,4 +137,21 @@ export function LineEditor({ session, lines, onChange, errors, priceLabel, price
       <button type="button" className="btn btn--outline lines__add" onClick={add}><PlusIcon />{t("doc.line.add")}</button>
     </div>
   );
+}
+
+/** The average cost of the goods on the lines, for whoever may see it. Read once for each product. */
+function useCosts(session: Session, lines: Line[]): ReadonlyMap<string, string> {
+  const sees = can(session.user, "inventory.cost.view") && can(session.user, "inventory.product.view");
+  const [costs, setCosts] = useState<ReadonlyMap<string, string>>(new Map());
+  const asked = useRef(new Set<string>());
+  const wanted = sees ? lines.flatMap((l) => (l.product?.stocked ? [l.product.id] : [])).join() : "";
+  useEffect(() => {
+    for (const id of wanted.split(",")) {
+      if (!id || asked.current.has(id)) continue;
+      asked.current.add(id);
+      // Only a warning: without an answer there is none.
+      api.get<Product>(`/inventory/products/${id}/`).then((p) => setCosts((now) => new Map(now).set(id, p.average_cost ?? "0")), () => asked.current.delete(id));
+    }
+  }, [wanted]);
+  return costs;
 }

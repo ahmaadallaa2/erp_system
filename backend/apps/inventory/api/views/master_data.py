@@ -1,3 +1,4 @@
+from django.db import transaction
 from rest_framework import viewsets
 from rest_framework.decorators import action
 from rest_framework.parsers import MultiPartParser
@@ -18,6 +19,7 @@ from apps.inventory.models.warehouse import Warehouse
 from apps.core.api import lists
 from apps.core.api.pagination import OptionalPagination
 from apps.core.api.pictures import PictureSerializer, PictureUrlSerializer, write_picture
+from apps.core.services.locks import lock
 from apps.users.api.permissions import HasERPResourcePermission, IsCompanyMember
 from apps.users.roles import user_can_access_branch_id
 from ..serializers import CategorySerializer, ProductSerializer, UnitSerializer, WarehouseSerializer
@@ -232,6 +234,12 @@ class ProductViewSet(viewsets.ModelViewSet):
             raise ValidationError("Authenticated user is not assigned to a company.")
 
         serializer.save(company=user.company)
+
+    @transaction.atomic
+    def perform_update(self, serializer):
+        # Read again: a purchase that was posted meanwhile has changed the average cost.
+        lock(serializer.instance)
+        serializer.save()
 
     @extend_schema(
         summary="Set or remove the picture of a product",

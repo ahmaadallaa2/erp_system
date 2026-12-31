@@ -1,3 +1,4 @@
+from django.db import transaction
 from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework import serializers
 from rest_framework.exceptions import PermissionDenied, ValidationError
@@ -7,6 +8,7 @@ from rest_framework.views import APIView
 
 from apps.core.models import Company
 from apps.core.services.dashboard import dashboard_today
+from apps.core.services.locks import lock_by_id
 from apps.core.services.periods import drafts_until
 from apps.users.api.permissions import CanViewAccountingReports, HasERPActionPermission, IsCompanyMember
 from apps.users.roles import has_erp_action_permission
@@ -65,15 +67,17 @@ class ClosingAPIView(APIView):
         serializer = CloseSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         day = serializer.validated_data["closed_until"]
-        company = Company.objects.get(pk=request.user.company_id)
         if day and day > dashboard_today():
             raise ValidationError({"closed_until": ["A day in the future cannot be closed."]})
-        before = company.books_closed_until
-        opens = before is not None and (day is None or day < before)
-        if opens and not has_erp_action_permission(request.user, "accounting.period.reopen"):
-            raise PermissionDenied("Only a company admin can open a closed period again.")
-        company.books_closed_until = day
-        company.save(update_fields=["books_closed_until", "updated_at"])
+        with transaction.atomic():
+            # Locked first: a day that somebody else has just closed is not opened again by a request without the right.
+            company = lock_by_id(Company, request.user.company_id)
+            before = company.books_closed_until
+            opens = before is not None and (day is None or day < before)
+            if opens and not has_erp_action_permission(request.user, "accounting.period.reopen"):
+                raise PermissionDenied("Only a company admin can open a closed period again.")
+            company.books_closed_until = day
+            company.save(update_fields=["books_closed_until", "updated_at"])
         return self._reply(company, None)
 
     @staticmethod

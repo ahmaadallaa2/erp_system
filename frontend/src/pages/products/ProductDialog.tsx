@@ -33,6 +33,7 @@ export function ProductDialog({ product, startName, readOnly, onSaved, onClose }
   const { data, status } = useRemote<{ units: Unit[]; categories: Category[] }>(load, { units: [], categories: [] });
 
   const vat = useVat();
+  const hidesCost = product !== null && product !== undefined && product.cost_price === null;
 
   const initial = {
     name: product?.name ?? startName ?? "",
@@ -67,7 +68,8 @@ export function ProductDialog({ product, startName, readOnly, onSaved, onClose }
       name: values.name.trim(),
       category: values.category || null,
       sale_price: values.sale_price || "0",
-      cost_price: values.cost_price || "0",
+      // Unknown to a user who may not see cost: it is not sent back as zero.
+      cost_price: hidesCost ? undefined : values.cost_price || "0",
       reorder_point: values.reorder_point || "0",
     };
     const path = "/inventory/products/";
@@ -91,7 +93,7 @@ export function ProductDialog({ product, startName, readOnly, onSaved, onClose }
       {product && (
         <dl className="facts fld--wide">
           <div><dt>{t("products.sku")}</dt><dd><span className="num">{product.sku}</span></dd></div>
-          {product.product_type !== "service" && <div><dt>{t("products.average")}</dt><dd><span className="num">{decimalText(product.average_cost)}</span> {cur}</dd></div>}
+          {product.product_type !== "service" && product.average_cost !== null && <div><dt>{t("products.average")}</dt><dd><span className="num">{decimalText(product.average_cost)}</span> {cur}</dd></div>}
         </dl>
       )}
       <PictureField label={t("products.picture")} path={product?.image} value={v.file} error={e.file} disabled={readOnly} onChange={(file) => set({ file })} />
@@ -100,7 +102,7 @@ export function ProductDialog({ product, startName, readOnly, onSaved, onClose }
       <SelectField label={t("products.unit")} required value={v.unit} error={e.unit} placeholder={status === "loading" ? t("ui.loading") : t("ui.choose")} hint={status === "ready" && units.length === 0 ? t("products.unit.none") : undefined} options={units.map((u) => ({ value: u.id, label: u.name }))} onChange={(unit) => set({ unit })} />
       <SelectField label={t("products.category")} value={v.category} error={e.category} placeholder={t("products.category.none")} options={categoryChoices(data.categories, v.category)} onChange={(category) => set({ category })} />
       <NumberField label={t("products.sale")} suffix={cur} value={v.sale_price} error={e.sale_price} hint={t("products.sale.hint")} onChange={(sale_price) => set({ sale_price })} />
-      <NumberField label={t("products.cost")} suffix={cur} value={v.cost_price} error={e.cost_price} hint={t("products.cost.hint")} onChange={(cost_price) => set({ cost_price })} />
+      {!hidesCost && <NumberField label={t("products.cost")} suffix={cur} value={v.cost_price} error={e.cost_price} hint={t("products.cost.hint")} onChange={(cost_price) => set({ cost_price })} />}
       <TextField label={t("products.barcode")} maxLength={100} value={v.barcode} error={e.barcode} onChange={(barcode) => set({ barcode })} />
       {stocked && <NumberField label={t("products.reorder")} value={v.reorder_point} error={e.reorder_point} hint={t("products.reorder.hint")} onChange={(reorder_point) => set({ reorder_point })} />}
       {vat.registered && <SelectField label={t("vat.category")} required value={v.tax_category} error={e.tax_category} options={TAX_CATEGORIES.map((x) => ({ value: x, label: t("vat.c." + x) }))} onChange={(tax_category) => set({ tax_category, tax_reason: "" })} />}

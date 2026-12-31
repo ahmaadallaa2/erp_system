@@ -1,6 +1,7 @@
 from rest_framework import serializers
 from apps.partners.models import Partner
-from apps.users.roles import has_erp_action_permission
+from apps.sales.api.rep_field import SalesRepField
+from apps.users.roles import has_company_wide_access, has_erp_action_permission
 
 
 class PartnerSerializer(serializers.ModelSerializer):
@@ -10,6 +11,9 @@ class PartnerSerializer(serializers.ModelSerializer):
         read_only=True,
         help_text="Calculated current balance for the partner.",
     )
+
+    sales_rep = SalesRepField(required=False, allow_null=True, help_text="The rep of a customer's new documents.")
+    sales_rep_name = serializers.CharField(source="sales_rep.name", read_only=True, default=None)
 
     class Meta:
         model = Partner
@@ -37,6 +41,8 @@ class PartnerSerializer(serializers.ModelSerializer):
             "current_balance",
             "is_active",
             "notes",
+            "sales_rep",
+            "sales_rep_name",
             "responsible",
             "created_at",
             "updated_at",
@@ -99,6 +105,28 @@ class PartnerSerializer(serializers.ModelSerializer):
                 "help_text": "Responsible employee/user for this partner.",
             },
         }
+
+    def update(self, partner, values):
+        # A form or a file sends the limit back unchanged. It may have a new value by now, which is not theirs to put back.
+        if not has_erp_action_permission(self.context["request"].user, "partners.credit.edit"):
+            values.pop("credit_limit", None)
+        return super().update(partner, values)
+
+    def validate(self, attrs):
+        attrs = super().validate(attrs)
+        rep = attrs.get("sales_rep")
+        kind = attrs.get("partner_type") or getattr(self.instance, "partner_type", Partner.PartnerType.CUSTOMER)
+        if rep and kind == Partner.PartnerType.SUPPLIER:
+            raise serializers.ValidationError({"sales_rep": "Only a customer has a sales rep."})
+        if rep and not rep.is_active and rep.pk != getattr(self.instance, "sales_rep_id", None):
+            raise serializers.ValidationError({"sales_rep": "This sales rep is closed."})
+        if rep and rep.pk != getattr(self.instance, "sales_rep_id", None):
+            user = self.context["request"].user
+            if not has_company_wide_access(user) and rep.branch_id not in (None, user.branch_id):
+                raise serializers.ValidationError({"sales_rep": "This sales rep belongs to another branch."})
+        if kind == Partner.PartnerType.SUPPLIER and getattr(self.instance, "sales_rep_id", None):
+            attrs["sales_rep"] = None
+        return attrs
 
     def validate_credit_limit(self, value):
         if value < 0:

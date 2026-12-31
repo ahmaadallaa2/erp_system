@@ -13,6 +13,7 @@ from apps.accounting.services.payment_allocation_service import (
     PaymentAllocationService,
 )
 from apps.accounting.services.chart_of_accounts_seed import STANDARD_CHART_OF_ACCOUNTS
+from apps.sales.api.rep_field import SalesRepMixin
 from apps.users.api.branch_field import DocumentBranchMixin
 
 
@@ -220,7 +221,8 @@ class JournalEntryDetailSerializer(serializers.ModelSerializer):
         return None
 
 
-class PaymentSerializer(DocumentBranchMixin, serializers.ModelSerializer):
+class PaymentSerializer(SalesRepMixin, DocumentBranchMixin, serializers.ModelSerializer):
+    rep_customer_field = "partner"
     journal_entry_id = serializers.UUIDField(read_only=True)
     partner_name = serializers.CharField(source="partner.name", read_only=True)
     branch_name = serializers.CharField(source="branch.name", read_only=True)
@@ -238,6 +240,8 @@ class PaymentSerializer(DocumentBranchMixin, serializers.ModelSerializer):
             "voucher_number",
             "partner",
             "partner_name",
+            "sales_rep",
+            "sales_rep_name",
             "payment_type",
             "is_refund",
             "payment_method",
@@ -289,6 +293,15 @@ class PaymentSerializer(DocumentBranchMixin, serializers.ModelSerializer):
             )
 
         return super().validate(attrs)
+
+    def rep_customer(self, attrs):
+        """Only the money of a customer has a rep: a receipt, or a refund that takes one back."""
+
+        def value(name, default=None):
+            return attrs[name] if name in attrs else getattr(self.instance, name, default)
+
+        from_customer = (value("payment_type") == "inbound") != bool(value("is_refund", False))
+        return super().rep_customer(attrs) if from_customer else None
 
     def validate_partner(self, value):
         request = self.context["request"]

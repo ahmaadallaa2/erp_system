@@ -47,8 +47,10 @@ def check_money_account(company, account, field="account"):
 
 
 def lock_account(account):
-    """Two documents that spend from one account at the same moment must see each other."""
-    return Account.objects.select_for_update().get(pk=account.pk)
+    """
+    Two documents that spend from one account at the same moment must see each other. `no_key`: see core/services/locks.
+    """
+    return Account.objects.select_for_update(no_key=True).get(pk=account.pk)
 
 
 @transaction.atomic

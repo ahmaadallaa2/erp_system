@@ -4,6 +4,7 @@ from django.db import transaction
 from django.utils import timezone
 
 from apps.core.api.exceptions import Conflict
+from apps.core.services.locks import lock_by_id
 from apps.inventory.models import (
     Category,
     Product,
@@ -72,8 +73,17 @@ def post(pk, user):
         raise ValueError("Enter the counted quantities first.")
     over = [(line.product, line.counted - line.expected) for line in lines if line.counted > line.expected]
     under = [(line.product, line.expected - line.counted) for line in lines if line.counted < line.expected]
-    count.receipt = _correct(count, "IN", StockTransaction.Reason.SURPLUS, over, user)
-    count.issue = _correct(count, "OUT", StockTransaction.Reason.SHORTAGE, under, user)
+    count.receipt = _document(count, "IN", StockTransaction.Reason.SURPLUS, over)
+    count.issue = _document(count, "OUT", StockTransaction.Reason.SHORTAGE, under)
+    # Both have their numbers, and now the balances, in the order in which every stock document takes them. Posting one
+    # after the other would hold some of them while it waits for the rest.
+    products = [product.pk for product, _ in over + under]
+    balances = StockBalance.objects.filter(warehouse=count.warehouse, product__in=products).order_by("product_id")
+    list(balances.select_for_update().values_list("pk"))
+    for document in (count.receipt, count.issue):
+        if document:
+            documents.post(document.pk, user)
+            document.refresh_from_db()
     count.status = StockCount.Status.POSTED
     count.posted_by = user
     count.posted_at = timezone.now()
@@ -81,7 +91,7 @@ def post(pk, user):
     return count
 
 
-def _correct(count, kind, reason, differences, user):
+def _document(count, kind, reason, differences):
     if not differences:
         return None
     document = StockTransaction.objects.create(
@@ -97,7 +107,7 @@ def _correct(count, kind, reason, differences, user):
         # What is found comes in at the average cost, so the average does not change.
         cost = product.average_cost if kind == "IN" else ZERO
         StockMovement.objects.create(transaction=document, product=product, quantity=quantity, unit_cost=cost)
-    return documents.post(document.pk, user)
+    return document
 
 
 @transaction.atomic
@@ -125,7 +135,7 @@ def products_of(company):
 
 
 def _draft(pk):
-    count = StockCount.objects.select_for_update().get(pk=pk)
+    count = lock_by_id(StockCount, pk)
     if count.status != StockCount.Status.DRAFT:
         raise Conflict()
     return count

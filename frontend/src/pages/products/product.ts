@@ -13,8 +13,9 @@ export interface Product {
   barcode: string | null;
   product_type: ProductType;
   description: string | null;
-  cost_price: string;
-  average_cost: string;
+  /** Null for a user who may not see cost. */
+  cost_price: string | null;
+  average_cost: string | null;
   sale_price: string;
   /** The VAT category: standard, zero-rated or exempt. */
   tax_category: string;

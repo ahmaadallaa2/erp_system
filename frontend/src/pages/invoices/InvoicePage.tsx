@@ -111,6 +111,7 @@ function Invoice({ session, kind, invoice, reload }: { session: Session; kind: I
         <dl className="detail">
           <div><dt>{t(`doc.${side}`)}</dt><dd><bdi>{invoice.party.name}</bdi></dd></div>
           <div><dt>{t("sales.c.date")}</dt><dd>{isoDateText(invoice.date, lang)}</dd></div>
+          {invoice.rep && <div><dt>{t("rep.one")}</dt><dd><bdi>{invoice.rep.name}</bdi></dd></div>}
           {invoice.dueDate && <div><dt>{t("credit.due")}</dt><dd>{isoDateText(invoice.dueDate, lang)}</dd></div>}
           <div><dt>{t("ui.branch")}</dt><dd><bdi>{invoice.branch.name}</bdi></dd></div>
           <div><dt>{t(kind === "purchases" ? "doc.warehouse.in" : "doc.warehouse.out")}</dt><dd>{invoice.warehouse ? <bdi>{invoice.warehouse.name}</bdi> : t("doc.warehouse.notSet")}</dd></div>

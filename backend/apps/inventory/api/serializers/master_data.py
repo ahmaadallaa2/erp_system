@@ -5,6 +5,7 @@ from apps.inventory.models.category import Category
 from apps.inventory.models.product import Product
 from apps.inventory.models.unit import Unit
 from apps.inventory.models.warehouse import Warehouse
+from apps.users.api.cost import CostFieldsMixin
 from apps.users.roles import user_can_access_branch_id
 
 
@@ -69,7 +70,8 @@ class CategorySerializer(serializers.ModelSerializer):
         return attrs
 
 
-class ProductSerializer(serializers.ModelSerializer):
+class ProductSerializer(CostFieldsMixin, serializers.ModelSerializer):
+    cost_fields = ("cost_price", "average_cost")
     image = serializers.SerializerMethodField(help_text="Address for an <img>. Set it with `PUT …/{id}/picture/`.")
 
     class Meta:

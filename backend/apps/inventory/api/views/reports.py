@@ -47,7 +47,7 @@ class ProductMovementHistoryReportAPIView(APIView):
             branch=report_branch(request.user),
             **filter_serializer.validated_data,
         )
-        response_serializer = ProductMovementHistoryRowSerializer(rows, many=True)
+        response_serializer = ProductMovementHistoryRowSerializer(rows, many=True, context={"request": request})
         return Response(response_serializer.data)
 
 
@@ -76,5 +76,5 @@ class WarehouseBalanceReportAPIView(APIView):
             branch=report_branch(request.user),
             **filter_serializer.validated_data,
         )
-        response_serializer = WarehouseBalanceRowSerializer(rows, many=True)
+        response_serializer = WarehouseBalanceRowSerializer(rows, many=True, context={"request": request})
         return Response(response_serializer.data)

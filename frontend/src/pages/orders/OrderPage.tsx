@@ -89,6 +89,7 @@ function OrderView({ session, order, reload }: { session: Session; order: Order;
         <dl className="detail">
           <div><dt>{t(`doc.${side}`)}</dt><dd><bdi>{order.partner_name}</bdi></dd></div>
           <div><dt>{t("sales.c.date")}</dt><dd>{isoDateText(order.date, lang)}</dd></div>
+          {order.sales_rep_name && <div><dt>{t("rep.one")}</dt><dd><bdi>{order.sales_rep_name}</bdi></dd></div>}
           {order.until && <div><dt>{t("ord.until." + kind)}</dt><dd>{isoDateText(order.until, lang)}</dd></div>}
           <div><dt>{t("ui.branch")}</dt><dd><bdi>{order.branch_name}</bdi></dd></div>
           {order.warehouse_name && <div><dt>{t(kind === "sales" ? "doc.warehouse.out" : "doc.warehouse.in")}</dt><dd><bdi>{order.warehouse_name}</bdi></dd></div>}
