@@ -41,6 +41,7 @@ Sign-in and the Sales list need the backend running, `http://localhost:5173` all
 | `/partners/:id/statement` | Statement of a customer or a supplier, and its print sheet | Backend | `src/pages/statement/` |
 | `/ageing` | Unpaid invoices by partner and age | Backend | `src/pages/statement/AgeingPage.tsx` |
 | `/reps` | Sales reps, their targets with what was achieved, and what each collected | Backend | `src/pages/reps/` |
+| `/prices` | Price levels, their prices, prices of one customer, changing many at once with a preview, and the history | Backend | `src/pages/prices/` |
 | `/profit` | Profit of sales by product, invoice, customer, rep…, compared with the ledger, and the lines sold at or below cost | Backend | `src/pages/profit/` |
 | `/vat` | The figures of the VAT return | Backend | `src/pages/vat/` |
 | `/orders`, `/orders/new`, `/orders/:id`, `/orders/:id/edit` | Quotations (`?kind=sales`) and purchase orders (`?kind=purchases`), and making their invoices | Backend | `src/pages/orders/` |
@@ -94,7 +95,7 @@ In `src/components/ui/`. Use them for a new page instead of writing the same thi
 | `Toast` | "Saved" after an action |
 | `Picker` | one record from a long list, searched on the server |
 
-`src/components/documents/` holds what invoices, payments and stock documents share: the partner and product pickers, the line editor, the saved lines, and `saveDocument`. `RepField.tsx` is the sales rep of a document. It is there only when the company has reps. The API saves a document in several calls (the header, then each line), so `saveDocument` remembers what the server already has: after a refused line the next save sends only the rest. The total shown while typing is counted in cents with the server's rounding; the saved total always comes from the API.
+`src/components/documents/` holds what invoices, payments and stock documents share: the partner and product pickers, the line editor, the saved lines, and `saveDocument`. `prices.ts` has the suggested price of a line, the products of the lines (units, cost) and whether this user may change a price. A line shows what was typed: use `asWritten`, not `quantity` and `unit_price`. `RepField.tsx` is the sales rep of a document. It is there only when the company has reps. The API saves a document in several calls (the header, then each line), so `saveDocument` remembers what the server already has: after a refused line the next save sends only the rest. The total shown while typing is counted in cents with the server's rounding; the saved total always comes from the API.
 
 
 

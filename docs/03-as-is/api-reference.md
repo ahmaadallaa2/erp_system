@@ -145,6 +145,10 @@ The rules come from `ROLE_MODEL_PERMISSIONS` in `users/roles.py`. Login returns 
 | Read a statement and the ages of debts | `GET /api/partners/partners/{id}/statement/`, `GET /api/partners/ageing/` | CompanyAdmin, BranchManager, sales, purchase and accounting roles, Auditor |
 | Read sales reps | `GET /api/sales/reps/` | CompanyAdmin, BranchManager, sales and accounting roles, Auditor |
 | Write sales reps and targets | `/api/sales/reps/`, `/api/sales/targets/` | CompanyAdmin, SalesManager |
+| Read price levels, prices and their history | `GET /api/sales/price-levels/`, `/product-prices/`, `/customer-prices/`, `/price-changes/` | CompanyAdmin, BranchManager, SalesUser, SalesManager, InventoryManager, Accountant, AccountingManager, Auditor |
+| Write them, and change many prices | the same addresses | CompanyAdmin, SalesManager |
+| Give another price than the suggested one when `lock_prices` is on, and a price level to a customer (`sales.price.edit`) | sales invoices, quotations, partners | CompanyAdmin, BranchManager, SalesManager |
+| Sell under `minimum_price` (`sales.price.below_minimum`) | sales invoices, quotations | CompanyAdmin, SalesManager |
 | Read targets | `GET /api/sales/targets/` | CompanyAdmin, BranchManager, SalesManager, AccountingManager, Auditor |
 | Read collections by rep, and the profit of sales | `GET /api/sales/collections/`, `/api/sales/profit/` | CompanyAdmin, BranchManager, SalesManager, Accountant, AccountingManager, Auditor |
 | See what goods cost (`inventory.cost.view`) | `cost_price`, `average_cost`, `estimated_value` and the value of the stock | Every role that reads products, except SalesUser: they get `null` |
@@ -398,6 +402,7 @@ Customers and suppliers. See [roles](#roles-and-permissions).
 Partner fields: `name` (required), `partner_type` (default `customer`), `phone`, `mobile`, `email`, `website`, `address`, `city`, `tax_number`, `commercial_record`, `credit_limit`, `initial_balance`, `is_active`, `notes`, `responsible` (user UUID). Read-only: `id`, `company`, `code` (generated: `CUST-`, `SUP-`, `PRT-`), `current_balance`, `created_at`, `updated_at`.
 
 - `credit_limit` is changed by CompanyAdmin and SalesManager (`partners.credit.edit`). Others may send it back unchanged.
+- `price_level` (or `null`): the prices new sales of the customer start with; read-only `price_level_name`. Changing it needs `sales.price.edit`.
 - `sales_rep` (or `null`): the rep whom new documents of the customer start with; read-only `sales_rep_name`. A supplier has none.
 - `payment_days` (or `null`): a new invoice of the partner that does not send `due_date` is due that many days after its date.
 
@@ -431,7 +436,8 @@ Key payloads:
 
 - **Unit:** `name` (required), `short_name` (required), `is_active`.
 - **Category:** `name` (required, unique under the same parent), `parent` (category UUID or null), `description`, `is_active`.
-- **Product:** `name` (required), `unit` (required UUID), `category`, `barcode`, `product_type` (default `storable`), `description`, `cost_price`, `sale_price`, `reorder_point`, `income_account`, `expense_account`, `is_active`. Read-only: `id`, `company`, `sku` (generated). `average_cost` is recalculated automatically when inbound stock is posted. `cost_price` and `average_cost` are `null` for a user without `inventory.cost.view`.
+- **Product:** `name` (required), `unit` (required UUID), `category`, `barcode`, `product_type` (default `storable`), `description`, `cost_price`, `sale_price`, `reorder_point`, `income_account`, `expense_account`, `is_active`. Read-only: `id`, `company`, `sku` (generated). `average_cost` is recalculated automatically when inbound stock is posted. `cost_price` and `average_cost` are `null` for a user without `inventory.cost.view`. `minimum_price` (or `null`) is the lowest price for one unit of the product, after every discount. `units` has the other units; `search` finds their barcodes too.
+- **Units of a product** — `/api/inventory/product-units/?product=`: `product`, `unit`, `factor` (how many of the product's own unit are in it, two decimals), `barcode` (on one product or unit of the company), `sale_price` (`null`: the price of the product times the factor), `is_active`. Whoever may change the product may change them. A unit that is on a document is closed, not deleted.
 - **Warehouse:** `name` (required), `branch` (required UUID; a branch user can only write warehouses of the own branch), `warehouse_type` (`main`/`sub`), `keeper` (user UUID), `address`, `is_active`. Read-only: `code`.
 
 ### Stock transactions
@@ -520,6 +526,28 @@ Credit sales invoices. See [roles](#roles-and-permissions).
 - **Invoice payload:** `customer` (required), `warehouse` (required before posting when the invoice has stock items), `date`, `notes`.
 - **Invoice response adds (read-only):** `id`, `invoice_number`, `customer_name`, `company`, `branch`, `branch_name`, `warehouse_name`, `status`, `total_amount`, `amount_paid`, `amount_due`, `payment_status` (`unpaid`, `partially_paid`, `paid`), `journal_entry_id`, `posted_by`, `posted_at`, `cancelled_by`, `cancelled_at`, `cancellation_reason`, `items[]`.
 - **Item payload:** `invoice` (required), `product` (required), `quantity` (required), `unit_price` (required), `notes`. Read-only: `line_total`, `product_name`, `product_sku`, `product_type`, `unit_name`.
+
+### Lines in another unit
+
+Sales, purchases, quotations, orders and stock documents ([ADR-0025](../adr/0025-units-and-prices.md)). A line without `unit` works as before.
+
+- Send `unit` (the id of a unit of that product), `entered_quantity` and `entered_price` in place of `quantity` and `unit_price`. A stock line sends `unit`, `entered_quantity` and `unit_cost`, which stays the cost of one unit of the product.
+- The reply has all of them: `quantity` and `unit_price` for the unit of the product, and `unit`, `entered_unit_name`, `unit_factor`, `entered_quantity`, `entered_price`. They are `null` on a line in the unit of the product.
+- `400` when the conversion needs more than two decimals, or the unit is closed or belongs to another product. A line keeps the factor it was written with. `unit: null` goes back to the unit of the product and needs `quantity` and `unit_price` again.
+
+### Prices
+
+| Method | Path | Notes |
+| --- | --- | --- |
+| GET | `/api/sales/prices/?products=&customer=` | For each product (ids with commas) and each of its units: `price`, `source` (`customer`, `level`, `product`) and `minimum`. For whoever reads products |
+| GET, POST, PATCH, DELETE | `/api/sales/price-levels/` | `name` (once), `is_active`. A level that customers have is closed, not deleted |
+| GET, POST, PATCH, DELETE | `/api/sales/product-prices/` | `level`, `product`, `unit` (`null`: that of the product), `price`. Query: `level`, `product`, `search`, `ordering`, `page` |
+| GET, POST, PATCH, DELETE | `/api/sales/customer-prices/` | The same for one `customer` |
+| POST | `/api/sales/price-changes/preview/` | `level` (`null`: the usual prices), `category` (with those inside it), `supplier` (bought from them), `method` (`percent`, `amount`), `value`, `rounding`, `from_sale_price` (work out the level from the usual prices). Returns `rows` and a `token`. Saves nothing |
+| POST | `/api/sales/price-changes/` | The same body with the `token`. `409` when a price has changed since. At most 5,000 prices |
+| GET | `/api/sales/price-changes/`, `/{id}/` | The history, and one change with its prices before and after |
+
+With `lock_prices` on (`PATCH /api/company/`), a sales line of a user without `sales.price.edit` has to carry the suggested price and no discount. When they change the customer of a draft, the lines take the prices of the new one.
 
 ### Sales reps, targets and collections
 

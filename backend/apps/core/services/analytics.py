@@ -264,7 +264,7 @@ def _top_products(lines, whole):
             "product_id",
             name=F("product__name"),
             sku=F("product__sku"),
-            unit=F("product__unit__name"),
+            unit_name=F("product__unit__name"),
         )
         .annotate(total=Sum(LINE_NET), sold=Sum(LINE_QUANTITY))
         .order_by("-total", "product_id")[:TOP]
@@ -274,7 +274,7 @@ def _top_products(lines, whole):
             "id": row["product_id"],
             "name": row["name"],
             "sku": row["sku"],
-            "unit": row["unit"],
+            "unit": row["unit_name"],
             "quantity": row["sold"],
             "total": row["total"],
             "share": share(row["total"], whole),

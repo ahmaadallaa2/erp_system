@@ -16,6 +16,7 @@ from django.test import SimpleTestCase, override_settings
 from lxml import etree
 
 from apps.core.tests.erp import ErpAtOnceTestCase, ErpTestCase
+from apps.inventory.models import ProductUnit, Unit
 from apps.returns.models import InvoiceReturn
 from apps.users.roles import ROLE_ACCOUNTANT, ROLE_SALES_USER
 from apps.zatca import qr, services, signing
@@ -140,6 +141,24 @@ class VatRateTests(Linked, ErpAtOnceTestCase):
         self.assertEqual((posted.status_code, changed.status_code), (200, 200))
         sale.refresh_from_db()
         self.assertEqual((sale.status, sale.tax_amount), ("posted", D("6.00")))
+
+
+class UnitTests(ZatcaTestCase):
+    def test_a_line_in_cartons_is_issued_as_it_was_written(self):
+        """100.00 for a carton of 12 is no price in cents for a piece: 12 x 8.33 is not 100."""
+        self.link()
+        carton = ProductUnit.objects.create(product=self.product, unit=Unit.objects.create(name="Carton", short_name="ctn"), factor=12)
+        sale = self.sale(post=False)
+        sale.items.all().delete()
+        body = {
+            "invoice": str(sale.pk), "product": str(self.product.pk), "unit": str(carton.pk), "entered_quantity": "2", "entered_price": "100",
+        }  # fmt: skip
+        self.assertEqual(self.client.post("/api/sales/invoice-items/", body, format="json").status_code, 201)
+        self.assertEqual(self.client.post(f"/api/sales/invoices/{sale.pk}/post/").status_code, 200)
+        issued = EInvoice.objects.get()
+        line = etree.fromstring(issued.xml.encode()).find(".//cac:InvoiceLine", NS)
+        found = [line.findtext(path, namespaces=NS) for path in ("cbc:InvoicedQuantity", "cbc:LineExtensionAmount", "cac:Price/cbc:PriceAmount")]
+        self.assertEqual([D(value) for value in found], [D("2"), D("200"), D("100")])
 
 
 class ChainTests(ZatcaTestCase):
