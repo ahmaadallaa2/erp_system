@@ -3,6 +3,7 @@ from rest_framework import serializers
 from apps.core.services.pictures import picture_url
 from apps.inventory.models.category import Category
 from apps.inventory.models.product import Product
+from apps.inventory.models.product_unit import ProductUnit
 from apps.inventory.models.unit import Unit
 from apps.inventory.models.warehouse import Warehouse
 from apps.users.api.cost import CostFieldsMixin
@@ -70,8 +71,48 @@ class CategorySerializer(serializers.ModelSerializer):
         return attrs
 
 
+class ProductUnitSerializer(serializers.ModelSerializer):
+    """Another unit of a product. Whoever may change the product may change its units."""
+
+    unit_name = serializers.CharField(source="unit.name", read_only=True)
+
+    class Meta:
+        model = ProductUnit
+        fields = ["id", "product", "unit", "unit_name", "factor", "barcode", "sale_price", "is_active"]
+        validators = []
+
+    def validate_product(self, product):
+        if product.company_id != self.context["request"].user.company_id:
+            raise serializers.ValidationError("Selected product does not belong to the user's company.")
+        if self.instance and product != self.instance.product:
+            raise serializers.ValidationError("A unit stays with its product.")
+        return product
+
+    def validate(self, attrs):
+        def value(name):
+            return attrs[name] if name in attrs else getattr(self.instance, name, None)
+
+        product, unit, others = value("product"), value("unit"), ProductUnit.objects.all()
+        if self.instance:
+            others = others.exclude(pk=self.instance.pk)
+        if unit.pk == product.unit_id:
+            raise serializers.ValidationError({"unit": "This is the unit of the product itself."})
+        if others.filter(product=product, unit=unit).exists():
+            raise serializers.ValidationError({"unit": "The product has this unit already."})
+        barcode = value("barcode")
+        if barcode and "barcode" in attrs:
+            # A scanner has to find one thing.
+            products = Product.objects.filter(company=product.company_id, barcode=barcode, is_deleted=False)
+            units = others.filter(product__company=product.company_id, product__is_deleted=False, barcode=barcode)
+            if products.exists() or units.exists():
+                raise serializers.ValidationError({"barcode": "This barcode is on another product or unit."})
+        return attrs
+
+
 class ProductSerializer(CostFieldsMixin, serializers.ModelSerializer):
     cost_fields = ("cost_price", "average_cost")
+    unit_name = serializers.CharField(source="unit.name", read_only=True)
+    units = ProductUnitSerializer(many=True, read_only=True, help_text="Other units: `/api/inventory/product-units/`.")
     image = serializers.SerializerMethodField(help_text="Address for an <img>. Set it with `PUT …/{id}/picture/`.")
 
     class Meta:
@@ -90,6 +131,9 @@ class ProductSerializer(CostFieldsMixin, serializers.ModelSerializer):
             "cost_price",
             "average_cost",
             "sale_price",
+            "minimum_price",
+            "unit_name",
+            "units",
             "tax_category",
             "tax_reason",
             "reorder_point",
@@ -106,6 +150,18 @@ class ProductSerializer(CostFieldsMixin, serializers.ModelSerializer):
             "created_at",
             "updated_at",
         ]
+
+    def validate_barcode(self, barcode):
+        others = ProductUnit.objects.filter(product__company=self.context["request"].user.company_id, product__is_deleted=False)
+        if barcode and others.filter(barcode=barcode).exists():
+            raise serializers.ValidationError("This barcode is on another product or unit.")
+        return barcode
+
+    def validate_unit(self, unit):
+        # The factors of the other units, and the stock, are counted in this one.
+        if self.instance and unit.pk != self.instance.unit_id and self.instance.units.exists():
+            raise serializers.ValidationError("The product has other units, so its own unit cannot change.")
+        return unit
 
     def get_image(self, product) -> str | None:
         return picture_url(product.image)

@@ -3,6 +3,7 @@ from decimal import Decimal
 from rest_framework import serializers
 
 from apps.core.services.clock import dashboard_today
+from apps.inventory.api.unit_lines import ProductUnitField, read_line
 from apps.inventory.models import Product, Warehouse
 from apps.orders.models import Order
 from apps.partners.models import Partner
@@ -18,8 +19,11 @@ PARTNERS = {"sales": ("customer", "both"), "purchases": ("supplier", "both")}
 
 class _NewLineSerializer(serializers.Serializer):
     product = serializers.UUIDField()
-    quantity = serializers.DecimalField(**QUANTITY, min_value=Decimal("0.01"))
-    unit_price = serializers.DecimalField(**QUANTITY, min_value=Decimal("0"))
+    quantity = serializers.DecimalField(**QUANTITY, min_value=Decimal("0.01"), required=False)
+    unit_price = serializers.DecimalField(**QUANTITY, min_value=Decimal("0"), required=False)
+    unit = ProductUnitField(required=False, allow_null=True, default=None, help_text="`null`: the unit of the product.")
+    entered_quantity = serializers.DecimalField(**QUANTITY, min_value=Decimal("0.01"), required=False, allow_null=True)
+    entered_price = serializers.DecimalField(**QUANTITY, min_value=Decimal("0"), required=False, allow_null=True)
     discount_percent = serializers.DecimalField(
         max_digits=5, decimal_places=2, min_value=Decimal("0"), max_value=Decimal("100"), default=Decimal("0")
     )
@@ -65,8 +69,7 @@ class WriteOrderSerializer(SalesRepMixin, DocumentBranchMixin, serializers.Seria
         products = Product.objects.filter(company=company).in_bulk([line["product"] for line in attrs["lines"]])
         if len(products) != len(attrs["lines"]):
             raise serializers.ValidationError({"lines": "Each product appears once, and belongs to the company."})
-        for line in attrs["lines"]:
-            line["product"] = products[line["product"]]
+        attrs["lines"] = [read_line({**line, "product": products[line["product"]]}, price="unit_price") for line in attrs["lines"]]
         return attrs
 
 
@@ -120,6 +123,11 @@ class _LineSerializer(serializers.Serializer):
     product_type = serializers.CharField(source="product.product_type")
     unit_name = serializers.CharField(source="product.unit.name", default="")
     quantity = serializers.DecimalField(**QUANTITY)
+    unit = serializers.UUIDField(source="unit_id")
+    entered_unit_name = serializers.CharField(source="unit.unit.name", default=None)
+    unit_factor = serializers.DecimalField(**QUANTITY)
+    entered_quantity = serializers.DecimalField(**QUANTITY)
+    entered_price = serializers.DecimalField(**QUANTITY)
     invoiced = serializers.DecimalField(**MONEY)
     left = serializers.DecimalField(**MONEY)
     unit_price = serializers.DecimalField(**QUANTITY)
@@ -159,7 +167,7 @@ class OrderSerializer(OrderRowSerializer):
         ]  # fmt: skip
 
     def get_lines(self, order) -> _LineSerializer(many=True):
-        lines = order.lines.with_invoiced().select_related("product__unit")
+        lines = order.lines.with_invoiced().select_related("product__unit", "unit__unit")
         return _LineSerializer(lines, many=True).data
 
     def get_invoices(self, order) -> _InvoiceSerializer(many=True):

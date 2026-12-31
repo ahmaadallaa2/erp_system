@@ -52,6 +52,14 @@ def order(queryset, value, allowed):
     return queryset.order_by(column.desc() if value.startswith("-") else column.asc(), "-id")
 
 
+def uuid_parameter(name, value):
+    """An id from the address. Anything else is refused with the name of the parameter."""
+    try:
+        return serializers.UUIDField().run_validation(value)
+    except serializers.ValidationError as error:
+        raise ValidationError({name: error.detail}) from error
+
+
 def statuses(value, allowed=("draft", "posted", "cancelled")):
     """`draft,posted` as a list; unknown names are ignored."""
     return [status for status in (value or "").split(",") if status in allowed]

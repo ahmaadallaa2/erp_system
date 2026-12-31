@@ -5,6 +5,7 @@ from decimal import Decimal
 from django.db import models
 from django.db.models import Q
 from django.core.exceptions import ValidationError
+from django.core.validators import MinValueValidator
 from django.utils.translation import gettext_lazy as _
 
 from apps.core.models.base import SoftDeleteModel
@@ -72,6 +73,10 @@ class Product(SoftDeleteModel):
     )
     average_cost = models.DecimalField(_("متوسط التكلفة"), max_digits=12, decimal_places=2, default=Decimal("0.00"))
     sale_price = models.DecimalField(_("سعر البيع الافتراضي"), max_digits=12, decimal_places=2, default=Decimal("0.00"))
+    # For the unit of the product, after the discounts of the line and of the invoice. Empty: no limit.
+    minimum_price = models.DecimalField(
+        _("أقل سعر بيع"), max_digits=10, decimal_places=2, null=True, blank=True, validators=[MinValueValidator(0)]
+    )
     reorder_point = models.DecimalField(_("حد الطلب"), max_digits=10, decimal_places=2, default=Decimal("0.00"))
 
     tax_category = models.CharField(

@@ -184,7 +184,7 @@ class PurchaseInvoiceViewSet(viewsets.ModelViewSet):
         if self.action != "summary":
             qs = qs.select_related("supplier", "branch", "warehouse")
             # One query for the lines of all invoices, with the names they show.
-            qs = qs.prefetch_related("items__product__unit")
+            qs = qs.prefetch_related("items__product__unit", "items__unit__unit")
 
         return qs
 

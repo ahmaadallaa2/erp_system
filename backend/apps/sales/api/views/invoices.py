@@ -15,6 +15,7 @@ from drf_spectacular.utils import (
 )
 
 from apps.sales.models import SalesInvoice, SalesInvoiceItem
+from apps.sales.services.prices import PriceGuard, follow_customer
 from apps.sales.services.sales_service import SalesService
 from apps.core.api import lists
 from apps.core.api.due_dates import OVERDUE_PARAMETER
@@ -176,7 +177,7 @@ class SalesInvoiceViewSet(viewsets.ModelViewSet):
         if self.action != "summary":
             qs = qs.select_related("customer", "sales_rep", "branch", "warehouse")
             # One query for the lines of all invoices, with the names they show.
-            qs = qs.prefetch_related("items__product__unit")
+            qs = qs.prefetch_related("items__product__unit", "items__unit__unit")
 
         return qs
 
@@ -207,8 +208,15 @@ class SalesInvoiceViewSet(viewsets.ModelViewSet):
         if lock(serializer.instance).status != "draft":
             raise ValidationError("Only draft invoices can be updated.")
 
+        invoice = serializer.instance
+        guard, customer = PriceGuard(self.request.user, invoice), invoice.customer_id
+        serializer.save()
+        if guard.locked and invoice.customer_id != customer:
+            follow_customer(invoice, invoice.customer)
+            guard = PriceGuard(self.request.user, invoice)
         # A discount on the invoice changes every line.
-        reprice(serializer.save())
+        reprice(invoice)
+        guard.check(invoice.customer)
 
     @transaction.atomic
     def perform_destroy(self, instance):
@@ -333,7 +341,7 @@ class SalesInvoiceItemViewSet(viewsets.ModelViewSet):
 
         qs = SalesInvoiceItem.objects.filter(
             invoice__company=user.company
-        ).select_related("invoice", "product").order_by("id")
+        ).select_related("invoice", "product__unit", "unit__unit").order_by("id")
         qs = scope_queryset_to_user_branch(qs, user, "invoice__branch_id")
 
         invoice_id = self.request.query_params.get("invoice")
@@ -355,7 +363,9 @@ class SalesInvoiceItemViewSet(viewsets.ModelViewSet):
         if invoice.status != "draft":
             raise ValidationError("Items can only be added to draft invoices.")
 
+        guard = PriceGuard(user, invoice)
         serializer.save()
+        guard.check(invoice.customer)
 
     @transaction.atomic
     def perform_update(self, serializer):
@@ -365,14 +375,19 @@ class SalesInvoiceItemViewSet(viewsets.ModelViewSet):
             raise ValidationError("Only items of draft invoices can be updated.")
 
         left = item.invoice_id
+        guards = [PriceGuard(self.request.user, invoice) for invoice in invoices.values()]
         serializer.save()
         if item.invoice_id != left:
             # A line that moves takes its value out of the invoice it leaves.
             invoices[left].recalculate()
+        for guard in guards:
+            guard.check(guard.document.customer)
 
     @transaction.atomic
     def perform_destroy(self, instance):
         if any(invoice.status != "draft" for invoice in lock_line(instance, "invoice").values()):
             raise ValidationError("Only items of draft invoices can be deleted.")
 
+        guard = PriceGuard(self.request.user, instance.invoice)
         instance.delete()
+        guard.check(instance.invoice.customer)

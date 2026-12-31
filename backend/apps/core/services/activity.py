@@ -31,6 +31,7 @@ KINDS = {
     "partner": ("partners.Partner", "name"),
     "sales_rep": ("sales.SalesRep", "name"),
     "sales_target": ("sales.SalesTarget", "month"),
+    "price_level": ("sales.PriceLevel", "name"),
     "product": ("inventory.Product", "name"),
     "warehouse": ("inventory.Warehouse", "name"),
     "category": ("inventory.Category", "name"),

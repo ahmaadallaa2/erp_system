@@ -167,7 +167,7 @@ def _items(document, returned):
 def _lines(document, returned):
     lines = []
     for item in _items(document, returned):
-        net = item.net_amount if returned else item.line_total
+        net, quantity = (item.net_amount if returned else item.line_total), item.quantity
         if returned:
             # The price after the discounts of the invoice, so that quantity x price is what goes back.
             price = cents(net / item.quantity)
@@ -177,10 +177,13 @@ def _lines(document, returned):
                 gross = cents(price * item.quantity)
         else:
             price, gross = item.unit_price, item.gross_value
+            if item.unit_id:
+                # As it is written on the invoice: price x quantity has to give the value of the line.
+                price, quantity = item.entered_price, item.entered_quantity
         lines.append(
             xml.Line(
                 name=item.product.name,
-                quantity=item.quantity,
+                quantity=quantity,
                 unit_price=price,
                 gross=gross,
                 net=net,

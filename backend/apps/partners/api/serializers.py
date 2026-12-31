@@ -1,5 +1,6 @@
 from rest_framework import serializers
 from apps.partners.models import Partner
+from apps.sales.api.price_field import PriceLevelField
 from apps.sales.api.rep_field import SalesRepField
 from apps.users.roles import has_company_wide_access, has_erp_action_permission
 
@@ -14,6 +15,8 @@ class PartnerSerializer(serializers.ModelSerializer):
 
     sales_rep = SalesRepField(required=False, allow_null=True, help_text="The rep of a customer's new documents.")
     sales_rep_name = serializers.CharField(source="sales_rep.name", read_only=True, default=None)
+    price_level = PriceLevelField(required=False, allow_null=True, help_text="The prices new sales of a customer start with.")
+    price_level_name = serializers.CharField(source="price_level.name", read_only=True, default=None)
 
     class Meta:
         model = Partner
@@ -43,6 +46,8 @@ class PartnerSerializer(serializers.ModelSerializer):
             "notes",
             "sales_rep",
             "sales_rep_name",
+            "price_level",
+            "price_level_name",
             "responsible",
             "created_at",
             "updated_at",
@@ -126,7 +131,19 @@ class PartnerSerializer(serializers.ModelSerializer):
                 raise serializers.ValidationError({"sales_rep": "This sales rep belongs to another branch."})
         if kind == Partner.PartnerType.SUPPLIER and getattr(self.instance, "sales_rep_id", None):
             attrs["sales_rep"] = None
+        if kind == Partner.PartnerType.SUPPLIER and attrs.get("price_level"):
+            raise serializers.ValidationError({"price_level": "Only a customer has a price level."})
         return attrs
+
+    def validate_price_level(self, level):
+        if level == getattr(self.instance, "price_level", None):
+            return level
+        # Another level is another price for everything the customer buys.
+        if not has_erp_action_permission(self.context["request"].user, "sales.price.edit"):
+            raise serializers.ValidationError("User does not have permission to change the price level.")
+        if level and not level.is_active:
+            raise serializers.ValidationError("This price level is closed.")
+        return level
 
     def validate_credit_limit(self, value):
         if value < 0:

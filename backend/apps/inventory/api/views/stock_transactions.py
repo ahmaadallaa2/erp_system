@@ -146,7 +146,7 @@ class StockTransactionViewSet(viewsets.ModelViewSet):
             qs = lists.order(qs, self.request.query_params.get("ordering"), ORDERING)
 
         # One query for the lines of all transactions, with the names they show.
-        return qs.select_related("reversed_by").prefetch_related("items__product__unit")
+        return qs.select_related("reversed_by").prefetch_related("items__product__unit", "items__unit__unit")
 
     def perform_create(self, serializer):
         user = self.request.user

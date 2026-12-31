@@ -78,6 +78,7 @@ class SalesInvoiceItem(PricedLine, BaseModel):
             raise ValidationError(_("لا يمكن تعديل سطور فاتورة المبيعات بعد ترحيلها."))
 
     def save(self, *args, **kwargs):
+        self.take_unit()
         self.price()
 
         self.full_clean()

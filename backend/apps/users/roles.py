@@ -192,6 +192,21 @@ ROLE_ACTIONS = {
         ROLE_ACCOUNTING_MANAGER,
         ROLE_AUDITOR,
     },
+    # Price levels, special prices and changing many at once. Whoever reads products reads the prices.
+    "sales.price_list.view": {
+        ROLE_COMPANY_ADMIN,
+        ROLE_BRANCH_MANAGER,
+        ROLE_SALES_USER,
+        ROLE_SALES_MANAGER,
+        ROLE_INVENTORY_MANAGER,
+        ROLE_ACCOUNTANT,
+        ROLE_ACCOUNTING_MANAGER,
+        ROLE_AUDITOR,
+    },
+    "sales.price_list.create": {ROLE_COMPANY_ADMIN, ROLE_SALES_MANAGER},
+    # On a sale: another price than the suggested one when the company locks its prices, and one under the lowest.
+    "sales.price.edit": {ROLE_COMPANY_ADMIN, ROLE_BRANCH_MANAGER, ROLE_SALES_MANAGER},
+    "sales.price.below_minimum": {ROLE_COMPANY_ADMIN, ROLE_SALES_MANAGER},
     # What goods cost, and what a sale earned. A sales user gets neither, in no reply of the API.
     "inventory.cost.view": {
         ROLE_COMPANY_ADMIN,
@@ -444,6 +459,7 @@ for _resource in (
     "payroll.run",
     "sales.rep",
     "sales.target",
+    "sales.price_list",
 ):
     for _verb in ("edit", "delete"):
         ROLE_ACTIONS[f"{_resource}.{_verb}"] = set(ROLE_ACTIONS[f"{_resource}.create"])

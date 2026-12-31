@@ -118,7 +118,7 @@ class PartnerViewSet(viewsets.ModelViewSet):
         qs = Partner.objects.filter(
             is_deleted=False,
             company=user.company,
-        ).select_related("sales_rep").order_by("name", "id")
+        ).select_related("sales_rep", "price_level").order_by("name", "id")
 
         partner_type = self.request.query_params.get("partner_type")
         if partner_type in ["customer", "supplier", "both"]:

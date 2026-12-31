@@ -139,6 +139,15 @@ class Partner(SoftDeleteModel):
         help_text=_("The rep that a new document of this customer starts with."),
     )
 
+    price_level = models.ForeignKey(
+        'sales.PriceLevel',
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name='customers',
+        verbose_name=_("مستوى الأسعار"),
+    )
+
     responsible = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.SET_NULL,

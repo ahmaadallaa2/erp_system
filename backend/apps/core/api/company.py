@@ -30,6 +30,7 @@ class CompanySerializer(serializers.ModelSerializer):
             "address",
             "enforce_credit_limit",
             "post_stock_entries",
+            "lock_prices",
             "vat_registered",
             "vat_rate",
             "currency",
