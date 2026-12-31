@@ -9,7 +9,7 @@ from apps.sales.api.price_field import PriceLevelField as LevelField
 from apps.sales.models import CustomerPrice, PriceChange, PriceLevel, ProductPrice
 from apps.sales.services.prices import PriceBook
 
-PRICE = {"max_digits": 12, "decimal_places": 2}
+PRICE = {"max_digits": 24, "decimal_places": 2}
 ROUNDING = ["0.01", "0.05", "0.10", "0.25", "0.50", "1.00", "5.00", "10.00"]
 
 

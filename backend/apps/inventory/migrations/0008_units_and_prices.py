@@ -70,7 +70,8 @@ class Migration(migrations.Migration):
                         decimal_places=2,
                         max_digits=10,
                         validators=[
-                            django.core.validators.MinValueValidator(Decimal("0.01"))
+                            django.core.validators.MinValueValidator(Decimal("0.01")),
+                            django.core.validators.MaxValueValidator(Decimal("100000")),
                         ],
                         verbose_name="المعامل",
                     ),

@@ -89,7 +89,8 @@ class CustomerPriceViewSet(_Prices):
 
 
 class CanReadPrices(HasERPActionPermission):
-    action = "inventory.product.view"
+    # It tells what was agreed with a customer.
+    action = "sales.price_list.view"
 
 
 class SuggestedPricesAPIView(APIView):

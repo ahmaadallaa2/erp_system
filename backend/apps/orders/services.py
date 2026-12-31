@@ -34,7 +34,8 @@ def write(user, *, lines, existing=None, **fields) -> Order:
         order = _locked(existing, Status.DRAFT)
     else:
         order = Order(company=user.company, created_by=user)
-    guard = PriceGuard(user, order, key="product_id") if fields.get("kind", order.kind) == SALES else None
+    selling = fields.get("kind", order.kind) == SALES
+    guard = PriceGuard(user, order, order.partner if existing else None, key="product_id") if selling else None
     if existing:
         order.lines.all().delete()
     for name, value in fields.items():

@@ -36,6 +36,11 @@ class _PriceOfUnit(BaseModel):
     class Meta:
         abstract = True
 
+    @property
+    def label(self):
+        """Its name in the activity log."""
+        return str(self)
+
 
 class ProductPrice(_PriceOfUnit):
     """The price of a product on a level."""

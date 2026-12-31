@@ -1,6 +1,6 @@
 from decimal import Decimal
 
-from django.core.validators import MinValueValidator
+from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.db.models import Q
 from django.utils.translation import gettext_lazy as _
@@ -16,7 +16,10 @@ class ProductUnit(BaseModel):
 
     product = models.ForeignKey("inventory.Product", on_delete=models.CASCADE, related_name="units")
     unit = models.ForeignKey("inventory.Unit", on_delete=models.PROTECT, related_name="+")
-    factor = models.DecimalField(_("المعامل"), max_digits=10, decimal_places=2, validators=[MinValueValidator(Decimal("0.01"))])
+    factor = models.DecimalField(
+        _("المعامل"), max_digits=10, decimal_places=2,
+        validators=[MinValueValidator(Decimal("0.01")), MaxValueValidator(Decimal("100000"))],
+    )  # fmt: skip
     barcode = models.CharField(_("باركود"), max_length=100, blank=True, default="")
     # Empty: the price of the product times the factor.
     sale_price = models.DecimalField(
@@ -35,3 +38,8 @@ class ProductUnit(BaseModel):
 
     def __str__(self):
         return f"{self.unit.name} = {self.factor} {self.product.unit.name}"
+
+    @property
+    def label(self):
+        """Its name in the activity log."""
+        return str(self)

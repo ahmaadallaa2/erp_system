@@ -14,7 +14,7 @@ from apps.purchases.models import PurchaseInvoice
 from apps.sales.models import CustomerPrice, PriceChange, PriceLevel, ProductPrice, SalesInvoice
 from apps.sales.services.profit import add_up, sale_lines
 from apps.users.models import User
-from apps.users.roles import ROLE_ACCOUNTANT, ROLE_BRANCH_MANAGER, ROLE_SALES_MANAGER, ROLE_SALES_USER
+from apps.users.roles import ROLE_ACCOUNTANT, ROLE_BRANCH_MANAGER, ROLE_PURCHASE_USER, ROLE_SALES_MANAGER, ROLE_SALES_USER
 
 D = Decimal
 INVOICES, ITEMS = "/api/sales/invoices/", "/api/sales/invoice-items/"
@@ -202,7 +202,7 @@ class UnitTests(Case):
         self.assertIn("product", self.send("post", UNITS, {"product": str(far.pk), "unit": str(self.half.pk), "factor": "2"}, 400))
 
 
-class PriceTests(Case):
+class PriceCase(Case):
     @classmethod
     def setUpTestData(cls):
         super().setUpTestData()
@@ -226,6 +226,8 @@ class PriceTests(Case):
     def least(self, price):
         Product.objects.filter(pk=self.product.pk).update(minimum_price=D(price))
 
+
+class PriceTests(PriceCase):
     def test_which_price_a_sale_starts_with(self):
         self.assertEqual(self.suggest(self.customer), {"piece": ("10.00", "product"), "carton": ("120.00", "product")})
         ProductUnit.objects.filter(pk=self.carton.pk).update(sale_price=D("110"))
@@ -405,3 +407,102 @@ class PriceTests(Case):
         for user in (self.seller, self.person("accountant", ROLE_ACCOUNTANT), self.person("branch", ROLE_BRANCH_MANAGER)):
             self.send("post", f"{CHANGES}preview/", {"method": "percent", "value": "5"}, 403, by=user)
             self.send("post", CHANGES, {"method": "percent", "value": "5", "token": "x"}, 403, by=user)
+
+
+class GuardTests(PriceCase):
+    """Ways around the rules that the security review found. All of them are of a user without the rights."""
+
+    @classmethod
+    def setUpTestData(cls):
+        super().setUpTestData()
+        cls.cheap = cls.new_product("Screw", stock="500", cost="0.10")
+        Product.objects.filter(pk=cls.cheap.pk).update(sale_price=D("1"))
+        cls.friend = Partner.objects.create(company=cls.company, name="Friend", partner_type="customer")
+        CustomerPrice.objects.create(customer=cls.friend, product=cls.product, price=D("4"))
+
+    def header(self, invoice, status=400, by=None, **fields):
+        return self.send("patch", f"{INVOICES}{invoice}/", fields, status, by=by or self.seller)
+
+    def quote(self, status, by=None, order=None, partner=None, **line):
+        body = {
+            "kind": "sales", "partner": str((partner or self.customer).pk), "branch": str(self.branch.pk), "date": "2026-11-20",
+            "warehouse": str(self.warehouse.pk), "lines": [{"product": str(self.product.pk), **line}],
+        }  # fmt: skip
+        method, path = ("put", f"/api/orders/{order}/") if order else ("post", "/api/orders/")
+        return self.send(method, path, body, status, by=by or self.seller)
+
+    def test_a_discount_on_a_new_invoice(self):
+        self.lock()
+        body = {"customer": str(self.customer.pk), "warehouse": str(self.warehouse.pk), "branch": str(self.branch.pk), "discount_amount": "9"}
+        self.send("post", INVOICES, body, 400, by=self.seller)
+        self.assertFalse(SalesInvoice.objects.filter(discount_amount=9).exists())
+        # Not either on one that a manager left without lines.
+        empty = self.draft(by=self.head, discount_amount="9")
+        self.line(empty, 400, by=self.seller, quantity="1", unit_price="10")
+
+    def test_a_new_customer_and_a_discount_together(self):
+        for rule in (self.lock, lambda: self.least("8")):
+            rule()
+            invoice = self.draft(by=self.seller)
+            self.line(invoice, by=self.seller, quantity="1", unit_price="10")
+            other = Partner.objects.create(company=self.company, name=f"Other {invoice}", partner_type="customer")
+            self.header(invoice, customer=str(other.pk), discount_amount="9.5")
+
+    def test_another_product_on_the_same_line(self):
+        for rule in (self.lock, lambda: self.least("8")):
+            rule()
+            line = self.line(self.draft(by=self.seller), by=self.seller, product=str(self.cheap.pk), quantity="1", unit_price="1")
+            self.send("patch", f"{ITEMS}{line['id']}/", {"product": str(self.product.pk), "quantity": "50"}, 400, by=self.seller)
+
+    def test_the_price_of_a_friend_for_somebody_else(self):
+        self.lock()
+        order = self.quote(201, partner=self.friend, quantity="1", unit_price="4")["id"]
+        self.quote(400, order=order, quantity="50", unit_price="4")
+        self.quote(200, order=order, quantity="50", unit_price="10")
+
+    def test_a_factor_that_changed(self):
+        self.lock()
+        invoice = self.draft(by=self.seller)
+        line = self.cartons(invoice, "1", "120", by=self.seller)
+        order = self.quote(201, unit=str(self.carton.pk), entered_quantity="1", entered_price="120")["id"]
+        ProductUnit.objects.filter(pk=self.carton.pk).update(factor=D("6"))
+        path = f"{ITEMS}{line['id']}/"
+        self.send("patch", path, {"entered_quantity": "5", "entered_price": "60"}, 400, by=self.seller)
+        self.assertEqual(self.send("patch", path, {"entered_quantity": "5"}, by=self.seller)["quantity"], "60.00")
+        ProductUnit.objects.filter(pk=self.carton.pk).update(factor=D("24"))
+        self.quote(400, order=order, unit=str(self.carton.pk), entered_quantity="1", entered_price="120")
+
+    def test_a_discount_of_a_manager_on_what_is_left(self):
+        self.lock()
+        invoice = self.draft(by=self.seller)
+        self.line(invoice, by=self.seller, quantity="1", unit_price="10")
+        large = self.line(invoice, by=self.seller, product=str(self.cheap.pk), quantity="200", unit_price="1")
+        self.header(invoice, 200, by=self.head, discount_amount="9")
+        self.send("delete", f"{ITEMS}{large['id']}/", None, 400, by=self.seller)
+        self.send("patch", f"{ITEMS}{large['id']}/", {"quantity": "1"}, 400, by=self.seller)
+        self.send("patch", f"{ITEMS}{large['id']}/", {"quantity": "300"}, by=self.seller)
+
+    def test_an_agreed_price_may_be_under_the_lowest_one(self):
+        """It was written by somebody who may go under it. A discount on top is not a part of it."""
+        self.lock()
+        self.least("8")
+        body = {"customer": str(self.friend.pk), "warehouse": str(self.warehouse.pk), "branch": str(self.branch.pk)}
+        direct = self.send("post", INVOICES, body, 201, by=self.seller)["id"]
+        line = self.line(direct, by=self.seller, quantity="1", unit_price="4")
+        self.send("patch", f"{ITEMS}{line['id']}/", {"discount_percent": "1"}, 400, by=self.seller)
+        moved = self.draft(by=self.seller)
+        self.line(moved, by=self.seller, quantity="1", unit_price="10")
+        self.header(moved, 200, customer=str(self.friend.pk))
+        self.header(moved, 200, customer=str(self.customer.pk))
+        self.assertEqual(SalesInvoice.objects.get(pk=moved).total_amount, D("10"))
+
+    def test_a_large_factor(self):
+        body = {"product": str(self.product.pk), "unit": str(self.half.pk), "factor": "99999999"}
+        self.assertIn("factor", self.send("post", UNITS, body, 400))
+        self.send("post", UNITS, {**body, "factor": "100000"}, 201)
+        Product.objects.filter(pk=self.product.pk).update(sale_price=D("9000000000"))
+        self.suggest()
+
+    def test_who_reads_the_price_of_a_customer(self):
+        buyer = self.person("buyer", ROLE_PURCHASE_USER)
+        self.send("get", f"/api/sales/prices/?products={self.product.pk}&customer={self.friend.pk}", None, 403, by=buyer)

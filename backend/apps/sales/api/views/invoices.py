@@ -201,7 +201,9 @@ class SalesInvoiceViewSet(viewsets.ModelViewSet):
         if not user.company:
             raise ValidationError("Authenticated user is not assigned to a company.")
 
-        serializer.save(company=user.company)
+        with transaction.atomic():
+            invoice = serializer.save(company=user.company)
+            PriceGuard(user, invoice).check(invoice.customer)
 
     @transaction.atomic
     def perform_update(self, serializer):
@@ -209,11 +211,10 @@ class SalesInvoiceViewSet(viewsets.ModelViewSet):
             raise ValidationError("Only draft invoices can be updated.")
 
         invoice = serializer.instance
-        guard, customer = PriceGuard(self.request.user, invoice), invoice.customer_id
+        guard, customer = PriceGuard(self.request.user, invoice, invoice.customer), invoice.customer_id
         serializer.save()
         if guard.locked and invoice.customer_id != customer:
             follow_customer(invoice, invoice.customer)
-            guard = PriceGuard(self.request.user, invoice)
         # A discount on the invoice changes every line.
         reprice(invoice)
         guard.check(invoice.customer)
@@ -363,7 +364,7 @@ class SalesInvoiceItemViewSet(viewsets.ModelViewSet):
         if invoice.status != "draft":
             raise ValidationError("Items can only be added to draft invoices.")
 
-        guard = PriceGuard(user, invoice)
+        guard = PriceGuard(user, invoice, invoice.customer)
         serializer.save()
         guard.check(invoice.customer)
 
@@ -375,7 +376,7 @@ class SalesInvoiceItemViewSet(viewsets.ModelViewSet):
             raise ValidationError("Only items of draft invoices can be updated.")
 
         left = item.invoice_id
-        guards = [PriceGuard(self.request.user, invoice) for invoice in invoices.values()]
+        guards = [PriceGuard(self.request.user, invoice, invoice.customer) for invoice in invoices.values()]
         serializer.save()
         if item.invoice_id != left:
             # A line that moves takes its value out of the invoice it leaves.
@@ -388,6 +389,6 @@ class SalesInvoiceItemViewSet(viewsets.ModelViewSet):
         if any(invoice.status != "draft" for invoice in lock_line(instance, "invoice").values()):
             raise ValidationError("Only items of draft invoices can be deleted.")
 
-        guard = PriceGuard(self.request.user, instance.invoice)
+        guard = PriceGuard(self.request.user, instance.invoice, instance.invoice.customer)
         instance.delete()
         guard.check(instance.invoice.customer)

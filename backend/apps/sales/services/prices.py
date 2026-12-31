@@ -5,11 +5,12 @@ from dataclasses import dataclass
 from decimal import ROUND_HALF_UP, Decimal
 
 from django.core.exceptions import ValidationError
-from django.db import transaction
+from django.db import IntegrityError, transaction
+from django.db.models import prefetch_related_objects
 
 from apps.core.api.exceptions import Conflict
 from apps.core.models.pricing import ZERO, cents
-from apps.inventory.models import Category, Product
+from apps.inventory.models import Category, Product, ProductUnit
 from apps.purchases.models import PurchaseInvoiceItem
 from apps.sales.models import CustomerPrice, PriceChange, PriceChangeLine, ProductPrice
 from apps.users.roles import has_erp_action_permission
@@ -60,12 +61,21 @@ class PriceBook:
         return Suggested(cents(product.sale_price * factor), "product", minimum)
 
 
+    def for_line(self, line) -> Suggested:
+        """For the factor the line was written with, when that of the unit has changed since."""
+        found = self.of(line.product, line.unit)
+        if line.unit_id and line.unit_factor != line.unit.factor:
+            found.price = cents(found.price * line.unit_factor / line.unit.factor)
+        return found
+
+
 # --- Who may change it -------------------------------------------------------
 
 
-def _typed(line):
-    """What the user wrote: the unit, its price and the discount of the line."""
-    return line.unit_id, line.entered_price if line.unit_id else line.unit_price, line.discount_percent
+def _written(line):
+    """Everything that decides on the price of a line. When one of these is another one, it is another price."""
+    price = line.entered_price if line.unit_id else line.unit_price
+    return line.product_id, line.unit_id, line.unit_factor, price, line.discount_percent
 
 
 def _per_unit(line):
@@ -76,42 +86,62 @@ class PriceGuard:
     """
     Refuses a price the user may not give. Two rules, and both are off until the company uses them: `lock_prices` keeps
     everyone without `sales.price.edit` at the suggested price, and `minimum_price` of a product stops who has no
-    `sales.price.below_minimum`. What somebody with the right wrote before stays.
+    `sales.price.below_minimum`.
 
-    Made before the change, with the lines there are, and asked after it. `key` names a line in both: a quotation is
-    written whole each time, and has a product once.
+    What somebody with the right wrote before stays, for the same goods and the same customer: another product, unit,
+    factor, price or customer is checked as a new line, and a discount does not grow into a larger part of the goods.
+
+    Made **before** the document changes, and asked after it. `key` names a line in both: a quotation is written whole
+    each time, and has a product once.
     """
 
-    def __init__(self, user, document, key="pk"):
-        self.user, self.document, self.key = user, document, key
+    def __init__(self, user, document, customer=None, key="pk"):
+        """`customer`: whom the document is for now. None for a new document."""
+        self.document, self.key, self.customer = document, key, customer
         self.locked = document.company.lock_prices and not has_erp_action_permission(user, EDIT_PRICE)
         self.limited = not has_erp_action_permission(user, BELOW_MINIMUM)
-        self.before, self.discount = {}, ZERO
-        if document.pk and (self.locked or self.limited):
-            self.discount = document.discount_amount
-            self.before = {getattr(line, key): (_typed(line), _per_unit(line)) for line in self._lines()}
+        self.before, self.discount, self.goods = {}, ZERO, ZERO
+        if customer is not None and (self.locked or self.limited):
+            lines = self._lines()
+            self.before = {getattr(line, key): (_written(line), _per_unit(line)) for line in lines}
+            self.discount, self.goods = document.discount_amount, self._value(lines)
 
     def _lines(self):
         related = self.document.lines if hasattr(self.document, "lines") else self.document.items
-        return related.model.objects.filter(**{related.field.name: self.document}).select_related("product", "unit")
+        return list(related.model.objects.filter(**{related.field.name: self.document}).select_related("product", "unit"))
+
+    @staticmethod
+    def _value(lines):
+        return sum((line.value_after_own_discount for line in lines), ZERO)
 
     def check(self, customer):
         if not (self.locked or self.limited):
             return
-        lines = list(self._lines())
+        if self.customer is None or customer.pk != self.customer.pk:
+            self.before = {}
+            self.discount = self.goods = ZERO
+        lines = self._lines()
+        self.book = PriceBook([line.product_id for line in lines], customer)
         if self.locked:
-            self._check_locked(lines, customer)
+            self._check_locked(lines)
         if self.limited:
             self._check_minimum(lines)
 
-    def _check_locked(self, lines, customer):
-        lines = [line for line in lines if self.before.get(getattr(line, self.key), (None,))[0] != _typed(line)]
-        book = PriceBook([line.product_id for line in lines], customer)
+    def _is_kept(self, line):
+        return self.before.get(getattr(line, self.key), (None,))[0] == _written(line)
+
+    def _is_agreed(self, line):
+        """The price of the price lists, as it is."""
+        return _written(line)[3] == self.book.for_line(line).price and not line.discount_percent
+
+    def _check_locked(self, lines):
         for line in lines:
-            suggested = book.of(line.product, line.unit).price
-            if _typed(line)[1] != suggested or line.discount_percent:
-                raise ValidationError(f"The price of '{line.product.name}' is {suggested:f}, and you may not change it.")
-        if self.document.discount_amount > self.discount:
+            if not self._is_kept(line) and not self._is_agreed(line):
+                price = self.book.for_line(line).price
+                raise ValidationError(f"The price of '{line.product.name}' is {price:f}, and you may not change it.")
+        # As a part of the goods: 9 off 200 is not 9 off what is left of them.
+        discount = self.document.discount_amount
+        if discount and (not self.goods or discount * self.goods > self.discount * self._value(lines)):
             raise ValidationError("You may not give a discount.")
 
     def _check_minimum(self, lines):
@@ -120,9 +150,12 @@ class PriceGuard:
             minimum = line.product.minimum_price
             if minimum is None or line.line_total >= cents(minimum * line.quantity):
                 continue
-            before = self.before.get(getattr(line, self.key))
-            if before is None or _per_unit(line) < before[1]:
-                raise ValidationError(f"The price of '{line.product.name}' is under its lowest price ({minimum:f}).")
+            if self._is_kept(line) and _per_unit(line) >= self.before[getattr(line, self.key)][1]:
+                continue
+            # A price agreed with the customer was written by somebody who may go under the lowest one.
+            if self._is_agreed(line) and not line.discount_share and self.book.for_line(line).source != "product":
+                continue
+            raise ValidationError(f"The price of '{line.product.name}' is under its lowest price ({minimum:f}).")
 
 
 def follow_customer(invoice, customer):
@@ -130,7 +163,8 @@ def follow_customer(invoice, customer):
     items = list(invoice.items.select_related("product", "unit"))
     book = PriceBook([item.product_id for item in items], customer)
     for item in items:
-        setattr(item, "entered_price" if item.unit_id else "unit_price", book.of(item.product, item.unit).price)
+        setattr(item, "entered_price" if item.unit_id else "unit_price", book.for_line(item).price)
+        item.discount_percent = ZERO
         item.save()
 
 
@@ -181,8 +215,15 @@ def plan(company, *, level, category, supplier, from_sale_price, method, value, 
         products = products.select_for_update(of=("self",), no_key=True)
     products = {product.pk: product for product in products[: MOST_ROWS + 1]}
     on_level = {}
+    if lock:
+        # The prices of units are read below with `units`, after this lock.
+        list(ProductUnit.objects.select_for_update(no_key=True).filter(product__in=products).order_by("pk"))
+        for product in products.values():
+            product._prefetched_objects_cache = {}
+        prefetch_related_objects(list(products.values()), "units__unit")
     if level:
         rows = ProductPrice.objects.filter(level=level, product__in=products)
+        rows = rows.select_for_update(no_key=True).order_by("pk") if lock else rows
         on_level = {(row.product_id, row.unit_id): row for row in rows}
     found = []
     for product in products.values():
@@ -241,7 +282,11 @@ def apply(user, shown, **chosen) -> PriceChange:
         field = "sale_price" if level is None else "price"
         setattr(row.record, field, row.new)
         changed.setdefault((type(row.record), field), []).append(row.record)
-    ProductPrice.objects.bulk_create(made)
+    try:
+        with transaction.atomic():
+            ProductPrice.objects.bulk_create(made)
+    except IntegrityError as error:
+        raise Conflict("Prices have changed since the preview. Look at the preview again.") from error
     # The history of these prices is the record of the change, not one line of the activity log for each.
     for (model, field), records in changed.items():
         model.objects.bulk_update(records, [field], batch_size=500)
