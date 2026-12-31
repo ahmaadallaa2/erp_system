@@ -41,6 +41,7 @@ Sign-in and the Sales list need the backend running, `http://localhost:5173` all
 | `/partners/:id/statement` | Statement of a customer or a supplier, and its print sheet | Backend | `src/pages/statement/` |
 | `/partners/:id/bought` | What a customer bought, with the last price and date | Backend | `src/pages/partners/BoughtPage.tsx` |
 | `/stock-reports` | Age of the stock, goods that do not sell, over the maximum, stock on a past day, and balances that are not the sum of their movements | Backend | `src/pages/stock-reports/` |
+| `/serials` | Serial numbers and batches: where each one is, when it expires, what moved it, and numbers for stock that has none | Backend | `src/pages/serials/`; on documents `src/components/documents/LotsField.tsx` |
 | `/labels` | Barcode labels, drawn and printed by the browser (Code 128, `src/lib/barcode.ts`) | Backend | `src/pages/labels/` |
 | `/ageing` | Unpaid invoices by partner and age | Backend | `src/pages/statement/AgeingPage.tsx` |
 | `/reps` | Sales reps, their targets with what was achieved, and what each collected | Backend | `src/pages/reps/` |

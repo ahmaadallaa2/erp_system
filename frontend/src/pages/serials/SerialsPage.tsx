@@ -78,7 +78,7 @@ export function SerialsPage({ session }: { session: Session }) {
     { key: "expires", header: t("lot.expires"), width: 160, sort: "expires_on", cell: (l) => orBlank(l.expires_on && <span className={"cell-date" + (toCents(l.quantity) && l.expires_on < today ? " warn-text" : "")}>{isoDateText(l.expires_on, lang)}</span>) },
   ];
   return (
-    <PageShell session={session} active="serials" title={t("nav.serials")}>
+    <PageShell session={session} active="serials" title={t("lot.page")}>
       <div className="sales-intro">
         <p className="sales-intro__sub">{t("lot.sub")}</p>
         {edits && <button type="button" className="btn btn--outline" onClick={() => setNaming(true)}>{t("lot.nameStock")}</button>}
@@ -88,7 +88,7 @@ export function SerialsPage({ session }: { session: Session }) {
         <Select value={state} label={t("inv.status")} options={[{ value: "", label: t("sales.all") }, ...STATES.map((s) => ({ value: s, label: t("lot.s." + s) }))]} onChange={(s) => setState(s as typeof state)} />
         {warehouses.length > 1 && <Select value={warehouse} label={t("inv.branch")} options={[{ value: "", label: t("sales.all") }, ...warehouses.map((w) => ({ value: w.id, label: w.name }))]} onChange={setWarehouse} />}
       </div>
-      <DataTable {...data} label={t("nav.serials")} columns={columns} rowKey={(l) => l.id} page={list.page} onPage={list.setPage} retry={data.reload} filtered={list.query !== "" || state !== "" || warehouse !== ""} onClear={() => { list.setQuery(""); setState(""); setWarehouse(""); }} sort={sort} onSort={(key) => setSort((s) => nextSort(s, key, key === "quantity" ? "desc" : "asc"))} empty={{ title: t("lot.empty.title"), body: t("lot.empty.body") }} />
+      <DataTable {...data} label={t("lot.page")} columns={columns} rowKey={(l) => l.id} page={list.page} onPage={list.setPage} retry={data.reload} filtered={list.query !== "" || state !== "" || warehouse !== ""} onClear={() => { list.setQuery(""); setState(""); setWarehouse(""); }} sort={sort} onSort={(key) => setSort((s) => nextSort(s, key, key === "quantity" ? "desc" : "asc"))} empty={{ title: t("lot.empty.title"), body: t("lot.empty.body") }} />
       {open && <LotDialog session={session} lot={open} edits={edits && !open.is_serial} onSaved={() => void data.reload()} onClose={() => setOpen(null)} />}
       {naming && <NameStockDialog session={session} warehouses={warehouses} onSaved={() => void data.reload()} onClose={() => setNaming(false)} />}
     </PageShell>

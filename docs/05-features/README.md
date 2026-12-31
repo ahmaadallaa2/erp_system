@@ -11,7 +11,7 @@ The leader approved the idea and the scope of these on 2026-12-31 and wants them
 | [FEAT-004](FEAT-004-sales-reps-and-profit/requirements.md) | Sales reps, targets and detailed profit | 1 | Pull request open, waits for the leader to merge |
 | [FEAT-005](FEAT-005-units-and-prices/requirements.md) | Several units of a product, price levels, changing many prices | 2 | Pull request open, waits for the leader to merge |
 | [FEAT-006](FEAT-006-details-and-stock-reports/requirements.md) | Details of products and customers, stock reports, barcode labels | 3 | In review: branch `feat/FEAT-006-details-and-stock-reports` |
-| FEAT-007 | Serial numbers and expiry dates | 4 | Not started |
+| [FEAT-007](FEAT-007-serials-and-expiry/requirements.md) | Serial numbers and expiry dates | 4 | In review: branch `feat/FEAT-007-serials-and-expiry` |
 | FEAT-008 | Cost centers | 5 | Not started |
 | FEAT-009 | Foreign currencies and cheques | 6 | Not started |
 | FEAT-010 | Offers and installments | 7 | Not started |

@@ -439,4 +439,5 @@ fieldset.panel > legend + * { clear: both; }
 .lots-btn { display: block; margin-block-start: 6px; }
 .lots-text { overflow-wrap: anywhere; }
 .lots-find { flex: 1 1 220px; }
+.sales-filters:has(> .lots-find) { margin-block-end: 14px; }
 .lots-place + .lots-place::before { content: "، "; }

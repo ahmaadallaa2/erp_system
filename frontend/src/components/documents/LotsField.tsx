@@ -141,7 +141,7 @@ function Choice({ product, warehouse, needed, lots, from, freshOn, serial, onCha
     <>
       <div className="sales-filters">
         <input className="inp lots-find" dir="ltr" data-autofocus aria-label={t("lot.find")} placeholder={t("lot.find")} value={query} onChange={(e) => setQuery(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); scan(query); } }} />
-        <button type="button" className="btn btn--outline" onClick={() => onChange(fill(data, needed))}>{t("lot.first")}</button>
+        {!from && <button type="button" className="btn btn--outline" onClick={() => onChange(fill(data, needed))}>{t(serial ? "lot.auto" : "lot.first")}</button>}
       </div>
       {found.length === 0 ? <p className="fld__hint">{t(rows.length ? "lot.noMatch" : "lot.none")}</p> : (
         <div className="lines lines--read">
