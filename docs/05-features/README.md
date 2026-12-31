@@ -8,7 +8,7 @@ The leader approved the idea and the scope of these on 2026-12-31 and wants them
 
 | ID | Feature | Phase | State |
 | --- | --- | --- | --- |
-| FEAT-004 | Sales reps, targets and detailed profit | 1 | Next |
+| [FEAT-004](FEAT-004-sales-reps-and-profit/requirements.md) | Sales reps, targets and detailed profit | 1 | In review: branch `feat/FEAT-004-sales-reps-and-profit` |
 | FEAT-005 | Several units of a product, price levels, changing many prices | 2 | Not started |
 | FEAT-006 | Details of products and customers, stock reports, barcode labels | 3 | Not started |
 | FEAT-007 | Serial numbers and expiry dates | 4 | Not started |

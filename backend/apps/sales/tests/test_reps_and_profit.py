@@ -101,6 +101,13 @@ class RepOnDocumentsTests(RepsCase):
         kept = self.send("patch", f"{INVOICES}{invoice['id']}/", {"sales_rep": str(self.sami.pk), "notes": "x"})
         self.assertEqual(kept["sales_rep_name"], "Sami")
 
+    def test_the_invoices_of_one_rep(self):
+        mine = self.invoice(sales_rep=str(self.sami.pk))
+        self.invoice()
+        found = self.read(INVOICES, sales_rep=str(self.sami.pk), page=1)["results"]
+        self.assertEqual([row["id"] for row in found], [mine["id"]])
+        self.read(INVOICES, sales_rep="x", status=400)
+
     def test_a_posted_invoice_does_not_change_its_rep(self):
         invoice = self.sale(sales_rep=self.sami)
         self.send("patch", f"{INVOICES}{invoice.pk}/", {"sales_rep": None}, 400)

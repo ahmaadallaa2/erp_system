@@ -41,3 +41,4 @@ Status: Proposed | Accepted | Superseded by NNNN
 | [0021](0021-public-page-one-thread.md) | The public page: one thread, moved by the scrollbar | Accepted |
 | [0022](0022-one-identity.md) | One identity, before and after signing in (dark by default, gold for the action) | Accepted |
 | [0023](0023-locks-of-documents.md) | A document is locked before its status is checked | Accepted |
+| [0024](0024-profit-from-the-cost-of-the-sale.md) | The profit of a sale uses the cost that the sale had | Accepted |
