@@ -175,6 +175,13 @@ class ChainTests(ZatcaTestCase):
         services.link(old, "123456", self.zatca.transport)
         self._next_place_is_free()
 
+    def test_the_environment_belongs_to_the_certificates(self):
+        old = ZatcaUnit.objects.get(pk=self.zatca_unit.pk)
+        ZatcaUnit.objects.filter(pk=old.pk).update(environment="production" if old.environment != "production" else "simulation")
+        services.link(old, "123456", self.zatca.transport)
+        self.zatca_unit.refresh_from_db()
+        self.assertEqual(self.zatca_unit.environment, old.environment)
+
     def test_unlinking(self):
         old = ZatcaUnit.objects.get(pk=self.zatca_unit.pk)
         self.sale()

@@ -273,7 +273,8 @@ def link(unit, otp, transport=None):
     unit.token, unit.secret = seal(final["binarySecurityToken"]), seal(final["secret"])
     unit.certificate_expires = certificate.not_valid_after_utc
     unit.linked_at = timezone.now()
-    unit.save(update_fields=LINK)
+    # The certificates are for this environment, whatever was chosen while ZATCA was asked.
+    unit.save(update_fields=[*LINK, "environment"])
     return unit
 
 
