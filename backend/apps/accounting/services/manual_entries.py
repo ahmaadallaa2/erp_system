@@ -4,7 +4,7 @@ from django.core.exceptions import ValidationError
 from django.db import transaction
 
 from apps.accounting.models import JournalEntry
-from apps.accounting.services import entries
+from apps.accounting.services import cost_centers, entries
 from apps.core.services.locks import lock_by_id
 
 
@@ -34,6 +34,7 @@ def rewrite(pk, *, lines, **fields):
 @transaction.atomic
 def post(pk):
     entry = _draft(pk)
+    cost_centers.check(entry)
     entry.post()
     return entry
 

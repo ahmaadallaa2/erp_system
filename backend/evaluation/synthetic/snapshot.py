@@ -45,7 +45,7 @@ EXCLUDED_FIELDS = {"id", "created_at", "updated_at", "password", "last_login", "
 # fingerprint does not cover them: with them, the frozen database would no longer match its own manifest.
 IN_UNIT = ("unit", "unit_factor", "entered_quantity")
 ADDED_LATER = {
-    Account: {"system_role"},
+    Account: {"system_role", "requires_cost_center"},
     Company: {
         "enforce_credit_limit", "books_closed_until", "post_stock_entries", "vat_registered", "vat_rate", "currency",
         "lock_prices", "expiry_notice_days",
@@ -55,18 +55,19 @@ ADDED_LATER = {
         "payment_days", "street", "building_number", "district", "postal_code", "sales_rep", "price_level",
         "category", "sales_stopped", "sales_stopped_reason",
     },
-    Payment: {"is_refund", "sales_rep"},
+    JournalItem: {"cost_center"},
+    Payment: {"is_refund", "sales_rep", "cost_center"},
     Product: {
         "tax_category", "tax_reason", "minimum_price", "maximum_stock", "part_number", "brand", "origin_country", "size", "color",
         "main_supplier", "tracking", "tracked_on",
     },
     StockMovement: {*IN_UNIT, "lots"},
-    PurchaseInvoice: {"due_date", "discount_amount", "tax_amount", "has_vat", "returned_amount", "returned_tax"},
+    PurchaseInvoice: {"due_date", "discount_amount", "tax_amount", "has_vat", "returned_amount", "returned_tax", "cost_center"},
     PurchaseInvoiceItem: {
         "discount_percent", "discount_share", "tax_category", "tax_rate", "returned_quantity", "returned_net",
         *IN_UNIT, "entered_price", "lots",
     },
-    SalesInvoice: {"due_date", "discount_amount", "tax_amount", "returned_amount", "returned_tax", "sales_rep"},
+    SalesInvoice: {"due_date", "discount_amount", "tax_amount", "returned_amount", "returned_tax", "sales_rep", "cost_center"},
     SalesInvoiceItem: {
         "discount_percent", "discount_share", "tax_category", "tax_rate", "returned_quantity", "returned_net",
         *IN_UNIT, "entered_price", "lots",

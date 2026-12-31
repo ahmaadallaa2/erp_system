@@ -2,6 +2,7 @@ from django.core.exceptions import ValidationError as DjangoValidationError
 from rest_framework import serializers
 
 from apps.inventory.api.lot_fields import LineWithLots, LotsField
+from apps.accounting.api.cost_center_field import CostCenterMixin
 from apps.inventory.api.unit_lines import UNIT_FIELDS, UnitLineMixin
 from apps.core.api.due_dates import DueDateMixin
 from apps.sales.api.rep_field import SalesRepMixin
@@ -104,7 +105,7 @@ class SalesInvoiceItemSerializer(LineWithLots, UnitLineMixin, serializers.ModelS
         return value
 
 
-class SalesInvoiceSerializer(SalesRepMixin, DueDateMixin, DocumentBranchMixin, serializers.ModelSerializer):
+class SalesInvoiceSerializer(SalesRepMixin, CostCenterMixin, DueDateMixin, DocumentBranchMixin, serializers.ModelSerializer):
     items = SalesInvoiceItemSerializer(many=True, read_only=True)
     customer_name = serializers.CharField(source="customer.name", read_only=True)
     branch_name = serializers.CharField(source="branch.name", read_only=True)
@@ -126,6 +127,8 @@ class SalesInvoiceSerializer(SalesRepMixin, DueDateMixin, DocumentBranchMixin, s
             "customer_name",
             "sales_rep",
             "sales_rep_name",
+            "cost_center",
+            "cost_center_name",
             "warehouse",
             "warehouse_name",
             "date",

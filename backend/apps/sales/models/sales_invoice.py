@@ -7,13 +7,14 @@ from django.core.exceptions import ValidationError
 from django.utils.translation import gettext_lazy as _
 from django.utils import timezone
 
+from apps.accounting.models.cost_center import HasCostCenter
 from apps.core.models import SoftDeleteModel, Sequence
 from apps.core.models.pricing import PricedInvoice
 
 from .rep_field import HasSalesRep
 
 
-class SalesInvoice(HasSalesRep, PricedInvoice, SoftDeleteModel):
+class SalesInvoice(HasSalesRep, HasCostCenter, PricedInvoice, SoftDeleteModel):
     STATUS_CHOICES = [
         ('draft', _('مسودة')),
         ('posted', _('مرحلة')),

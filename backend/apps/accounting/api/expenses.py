@@ -7,6 +7,7 @@ from rest_framework.exceptions import ValidationError
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 
+from apps.accounting.api.cost_center_field import CostCenterMixin
 from apps.accounting.models import Expense
 from apps.accounting.services import expenses as service
 from apps.core.api import lists
@@ -20,7 +21,7 @@ TAGS = ["Expenses"]
 ORDERING = {"number": "number", "date": "date", "amount": "amount", "account": "account__name"}
 
 
-class ExpenseSerializer(DocumentBranchMixin, serializers.ModelSerializer):
+class ExpenseSerializer(CostCenterMixin, DocumentBranchMixin, serializers.ModelSerializer):
     branch_name = serializers.CharField(source="branch.name", read_only=True)
     account_name = serializers.CharField(source="account.name", read_only=True)
     paid_from_name = serializers.CharField(source="paid_from.name", read_only=True)
@@ -29,7 +30,7 @@ class ExpenseSerializer(DocumentBranchMixin, serializers.ModelSerializer):
         model = Expense
         fields = [
             "id", "number", "date", "status", "branch", "branch_name", "account", "account_name", "paid_from",
-            "paid_from_name", "amount", "has_vat", "tax_amount", "payee", "reference", "notes", "journal_entry", "posted_at", "cancelled_at",
+            "paid_from_name", "amount", "has_vat", "tax_amount", "payee", "reference", "notes", "cost_center", "cost_center_name", "journal_entry", "posted_at", "cancelled_at",
             "cancellation_reason",
         ]  # fmt: skip
         read_only_fields = ["number", "status", "tax_amount", "journal_entry", "posted_at", "cancelled_at", "cancellation_reason"]
@@ -72,7 +73,7 @@ class ExpenseViewSet(viewsets.ModelViewSet):
     def get_queryset(self):
         user, params = self.request.user, self.request.query_params
         rows = Expense.objects.filter(company=user.company, is_deleted=False)
-        rows = scope_queryset_to_user_branch(rows, user, "branch_id").select_related("branch", "account", "paid_from")
+        rows = scope_queryset_to_user_branch(rows, user, "branch_id").select_related("branch", "account", "paid_from", "cost_center")
         if self.action != "list":
             return rows
         filters = _FilterSerializer(data=params)

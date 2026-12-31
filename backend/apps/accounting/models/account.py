@@ -108,6 +108,12 @@ class Account(SoftDeleteModel):
         verbose_name=_('نشط')
     )
 
+    requires_cost_center = models.BooleanField(
+        default=False,
+        verbose_name=_('يتطلب مركز تكلفة'),
+        help_text=_('Whoever writes a document or an entry for this account has to choose a cost center.')
+    )
+
     system_role = models.CharField(
         max_length=30,
         blank=True,

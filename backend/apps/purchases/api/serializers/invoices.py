@@ -1,6 +1,7 @@
 from rest_framework import serializers
 
 from apps.inventory.api.lot_fields import LineWithLots, LotsField
+from apps.accounting.api.cost_center_field import CostCenterMixin
 from apps.inventory.api.unit_lines import UNIT_FIELDS, UnitLineMixin
 from apps.core.api.due_dates import DueDateMixin
 from apps.purchases.models.purchase_invoice import PurchaseInvoice
@@ -95,7 +96,7 @@ class PurchaseInvoiceItemSerializer(LineWithLots, UnitLineMixin, serializers.Mod
         return value
 
 
-class PurchaseInvoiceSerializer(DueDateMixin, DocumentBranchMixin, serializers.ModelSerializer):
+class PurchaseInvoiceSerializer(CostCenterMixin, DueDateMixin, DocumentBranchMixin, serializers.ModelSerializer):
     date_field = "invoice_date"
     party_field = "supplier"
 
@@ -123,6 +124,8 @@ class PurchaseInvoiceSerializer(DueDateMixin, DocumentBranchMixin, serializers.M
             "status",
             "invoice_date",
             "due_date",
+            "cost_center",
+            "cost_center_name",
             "is_overdue",
             "vendor_bill_number",
             "discount_amount",

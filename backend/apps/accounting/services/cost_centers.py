@@ -1,0 +1,101 @@
+"""Cost centers (FEAT-008, ADR-0027): which one a journal line belongs to, and what each of them earned and cost."""
+
+from collections import defaultdict
+from decimal import Decimal
+
+from django.core.exceptions import ValidationError
+from django.db.models import Q, Sum
+
+from apps.accounting.models import CostCenter
+
+ZERO = Decimal("0.00")
+# In a filter: the lines that belong to no center.
+NONE = "none"
+
+
+def charge(entry, center):
+    """The whole entry of a document belongs to the center of the document. Before the entry is posted."""
+    if center is not None:
+        entry.items.update(cost_center=center)
+    check(entry)
+
+
+def check(entry):
+    """Refuses a line without a center on an account for which the company asks for one."""
+    line = entry.items.filter(cost_center=None, account__requires_cost_center=True).select_related("account").first()
+    if line:
+        raise ValidationError(f"The account '{line.account.name}' needs a cost center.")
+
+
+def with_children(center) -> set:
+    """The ids of the center and of everything under it."""
+    under = defaultdict(list)
+    for pk, parent in CostCenter.objects.filter(company=center.company_id).values_list("pk", "parent_id"):
+        under[parent].append(pk)
+    found, waiting = set(), [center.pk]
+    while waiting:
+        pk = waiting.pop()
+        if pk not in found:
+            found.add(pk)
+            waiting += under[pk]
+    return found
+
+
+def lines_of(center) -> Q:
+    """For a query of journal lines. `None`: all of them. `NONE`: those without a center."""
+    if center is None:
+        return Q()
+    return Q(cost_center=None) if center == NONE else Q(cost_center__in=with_children(center))
+
+
+def report(company, start_date=None, end_date=None, branch=None) -> dict:
+    """
+    What each center earned and cost. `own` is what was charged to the center itself, `total` adds those under it.
+    All of `own` and the lines without a center add up to the income statement of the same days.
+    """
+    from apps.accounting.services.reports import FinancialReportService
+
+    sums = defaultdict(lambda: {"income": ZERO, "expenses": ZERO})
+    items = FinancialReportService.posted_items(("income", "expense"), company, start_date, end_date, branch)
+    for row in items.values("cost_center", "account__account_type").annotate(d=Sum("debit"), c=Sum("credit")).order_by():
+        if row["account__account_type"] == "income":
+            sums[row["cost_center"]]["income"] += row["c"] - row["d"]
+        else:
+            sums[row["cost_center"]]["expenses"] += row["d"] - row["c"]
+
+    centers = list(CostCenter.objects.filter(company=company).order_by("code", "pk"))
+    known = {center.pk for center in centers}
+    under = defaultdict(list)
+    for center in centers:
+        under[center.parent_id if center.parent_id in known else None].append(center)
+
+    rows = []
+
+    def add(center, level):
+        """Writes the center and what is under it, in the order of the tree. Returns its total."""
+        row = {"id": center.pk, "code": center.code, "name": center.name, "level": level, "is_active": center.is_active}
+        rows.append(row)
+        own, total = sums[center.pk], dict(sums[center.pk])
+        for child in under[center.pk]:
+            part = add(child, level + 1)
+            total = {name: total[name] + part[name] for name in total}
+        row.update(own=_with_net(own), total=_with_net(total), used=any(total.values()))
+        return total
+
+    everything = {"income": ZERO, "expenses": ZERO}
+    for center in under[None]:
+        part = add(center, 0)
+        everything = {name: everything[name] + part[name] for name in everything}
+    without = sums[None]
+    return {
+        "start_date": start_date,
+        "end_date": end_date,
+        # A closed center is shown for as long as it has figures.
+        "rows": [row for row in rows if row["is_active"] or row["used"]],
+        "without_center": _with_net(without),
+        "total": _with_net({name: everything[name] + without[name] for name in everything}),
+    }
+
+
+def _with_net(sums) -> dict:
+    return {**sums, "net": sums["income"] - sums["expenses"]}

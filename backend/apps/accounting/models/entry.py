@@ -240,6 +240,15 @@ class JournalItem(BaseModel):
         verbose_name=_("الشريك (عميل / مورد)")
     )
 
+    cost_center = models.ForeignKey(
+        'accounting.CostCenter',
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name='journal_items',
+        verbose_name=_("مركز التكلفة")
+    )
+
     description = models.CharField(
         max_length=255,
         verbose_name=_("البيان")
@@ -289,6 +298,9 @@ class JournalItem(BaseModel):
 
         if self.debit == Decimal('0.00') and self.credit == Decimal('0.00'):
             raise ValidationError(_('لا يمكن حفظ سطر بقيمتين صفريتين.'))
+
+        if self.cost_center_id and self.entry_id and self.cost_center.company_id != self.entry.company_id:
+            raise ValidationError(_('مركز التكلفة لا يتبع نفس شركة القيد.'))
 
         if self.account_id:
             if not self.account.is_postable:

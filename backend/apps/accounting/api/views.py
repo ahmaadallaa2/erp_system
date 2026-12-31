@@ -225,7 +225,7 @@ class JournalEntryViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, view
             qs = self.filter_list(qs).annotate(debit_sum=_entry_total("debit"), credit_sum=_entry_total("credit"))
         else:
             qs = qs.select_related("sales_invoice", "purchase_invoice", "linked_payment", "expense", "stock_transaction", "invoice_return", "reversed_by")
-            qs = qs.prefetch_related("items__account", "items__partner")
+            qs = qs.prefetch_related("items__account", "items__partner", "items__cost_center")
         # Entries carry their branch (F-02), reversal entries included; the
         # source-document paths still cover entries without one.
         return scope_queryset_to_user_branch(
@@ -410,7 +410,7 @@ class PaymentViewSet(viewsets.ModelViewSet):
         qs = Payment.objects.filter(
             is_deleted=False,
             company=user.company,
-        ).select_related("partner", "sales_rep", "branch", "account").order_by("-date", "-created_at")
+        ).select_related("partner", "sales_rep", "cost_center", "branch", "account").order_by("-date", "-created_at")
         qs = scope_queryset_to_user_branch(qs, user, "branch_id")
         qs = qs.annotate(
             allocated_total=Coalesce(

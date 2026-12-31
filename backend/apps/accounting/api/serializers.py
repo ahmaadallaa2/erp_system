@@ -3,6 +3,7 @@ from decimal import Decimal
 from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
+from apps.accounting.api.cost_center_field import CostCenterMixin
 from apps.accounting.models.entry import JournalEntry, JournalItem
 from apps.accounting.models.journal import Journal
 from apps.accounting.models.account import Account
@@ -34,6 +35,7 @@ class AccountLookupSerializer(serializers.ModelSerializer):
             "is_postable",
             "is_active",
             "is_system",
+            "requires_cost_center",
         ]
         read_only_fields = fields
 
@@ -52,7 +54,7 @@ class AccountEditSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Account
-        fields = ["id", "code", "name", "parent", "is_active"]
+        fields = ["id", "code", "name", "parent", "is_active", "requires_cost_center"]
 
     def validate_parent(self, value):
         if value is None or value.company_id != self.context["request"].user.company_id or value.is_postable:
@@ -111,6 +113,7 @@ class JournalItemLineSerializer(serializers.ModelSerializer):
     account_name = serializers.CharField(source="account.name", read_only=True)
     partner_id = serializers.UUIDField(source="partner.id", read_only=True)
     partner_name = serializers.CharField(source="partner.name", read_only=True)
+    cost_center_name = serializers.CharField(source="cost_center.name", read_only=True, default=None)
 
     class Meta:
         model = JournalItem
@@ -121,6 +124,8 @@ class JournalItemLineSerializer(serializers.ModelSerializer):
             "account_name",
             "partner_id",
             "partner_name",
+            "cost_center",
+            "cost_center_name",
             "debit",
             "credit",
             "description",
@@ -221,7 +226,7 @@ class JournalEntryDetailSerializer(serializers.ModelSerializer):
         return None
 
 
-class PaymentSerializer(SalesRepMixin, DocumentBranchMixin, serializers.ModelSerializer):
+class PaymentSerializer(SalesRepMixin, CostCenterMixin, DocumentBranchMixin, serializers.ModelSerializer):
     rep_customer_field = "partner"
     journal_entry_id = serializers.UUIDField(read_only=True)
     partner_name = serializers.CharField(source="partner.name", read_only=True)
@@ -242,6 +247,8 @@ class PaymentSerializer(SalesRepMixin, DocumentBranchMixin, serializers.ModelSer
             "partner_name",
             "sales_rep",
             "sales_rep_name",
+            "cost_center",
+            "cost_center_name",
             "payment_type",
             "is_refund",
             "payment_method",

@@ -26,6 +26,8 @@ def post(pk, user):
         date=expense.date,
         reference=expense.number,
         notes=about,
+        center=expense.cost_center,
+        ask_center=True,
         lines=[
             Line(expense.account, expense.amount - expense.tax_amount, about),
             *([Line(system_account(expense.company, "vat_input"), expense.tax_amount, about)] if expense.tax_amount else []),

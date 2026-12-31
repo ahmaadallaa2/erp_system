@@ -17,6 +17,7 @@ from .report_serializers import (
     BalanceSheetSerializer,
     GeneralLedgerFilterSerializer,
     GeneralLedgerRowSerializer,
+    IncomeStatementFilterSerializer,
     IncomeStatementSerializer,
     ReportDateRangeFilterSerializer,
     TrialBalanceSerializer,
@@ -61,9 +62,10 @@ class GeneralLedgerReportAPIView(AccountingReportAPIView):
 class FinancialReportAPIView(AccountingReportAPIView):
     report_name = None
     response_serializer_class = None
+    filter_serializer_class = ReportDateRangeFilterSerializer
 
     def get(self, request):
-        filter_serializer = ReportDateRangeFilterSerializer(data=request.query_params)
+        filter_serializer = self.filter_serializer_class(data=request.query_params, context={"request": request})
         filter_serializer.is_valid(raise_exception=True)
 
         build_report = getattr(FinancialReportService, self.report_name)
@@ -96,6 +98,7 @@ class TrialBalanceReportAPIView(FinancialReportAPIView):
 class IncomeStatementReportAPIView(FinancialReportAPIView):
     report_name = "income_statement"
     response_serializer_class = IncomeStatementSerializer
+    filter_serializer_class = IncomeStatementFilterSerializer
 
     @extend_schema(
         summary="Income statement",
@@ -104,7 +107,7 @@ class IncomeStatementReportAPIView(FinancialReportAPIView):
             "resulting net profit (negative for a loss)."
         ),
         tags=["Accounting Reports"],
-        parameters=[ReportDateRangeFilterSerializer],
+        parameters=[IncomeStatementFilterSerializer],
         responses={200: IncomeStatementSerializer},
     )
     def get(self, request):

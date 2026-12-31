@@ -5,6 +5,7 @@ from django.db.models import Case, IntegerField, Q, Sum, When
 
 from apps.accounting.models.account import Account
 from apps.accounting.models.entry import JournalEntry, JournalItem
+from apps.accounting.services.cost_centers import lines_of
 
 ZERO = Decimal("0.00")
 
@@ -40,6 +41,7 @@ class GeneralLedgerReportService:
         account=None,
         partner=None,
         branch=None,
+        cost_center=None,
     ):
         queryset = (
             JournalItem.objects.filter(
@@ -47,7 +49,8 @@ class GeneralLedgerReportService:
                 entry__status="posted",
                 entry__is_deleted=False,
             )
-            .select_related("entry", "account", "partner")
+            .filter(lines_of(cost_center))
+            .select_related("entry", "account", "partner", "cost_center")
             .annotate(
                 line_side_order=Case(
                     When(debit__gt=Decimal("0.00"), then=0),
@@ -104,6 +107,7 @@ class GeneralLedgerReportService:
                     "account_code": item.account.code,
                     "account_name": item.account.name,
                     "partner": item.partner.name if item.partner else None,
+                    "cost_center": item.cost_center.name if item.cost_center else None,
                     "debit": item.debit,
                     "credit": item.credit,
                     "running_balance": running_balance,
@@ -153,13 +157,14 @@ class FinancialReportService:
         }
 
     @classmethod
-    def income_statement(cls, company, start_date=None, end_date=None, branch=None):
+    def income_statement(cls, company, start_date=None, end_date=None, branch=None, cost_center=None):
         rows = cls._account_rows(
             ("income", "expense"),
             company=company,
             start_date=start_date,
             end_date=end_date,
             branch=branch,
+            cost_center=cost_center,
         )
         income = cls._section("income", rows)
         expenses = cls._section("expense", rows)
@@ -244,9 +249,10 @@ class FinancialReportService:
         return queryset
 
     @classmethod
-    def _account_rows(cls, account_types, company, start_date=None, end_date=None, branch=None):
+    def _account_rows(cls, account_types, company, start_date=None, end_date=None, branch=None, cost_center=None):
         totals = (
             cls.posted_items(account_types, company, start_date, end_date, branch)
+            .filter(lines_of(cost_center))
             .values(
                 "account_id",
                 "account__code",

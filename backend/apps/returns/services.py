@@ -256,6 +256,7 @@ def _write_entry(document, cost):
         date=document.date,
         reference=document.number,
         notes=f"{about}: {document.reason}",
+        center=document.invoice.cost_center,
         lines=lines,
     )
 

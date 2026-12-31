@@ -235,11 +235,12 @@ class SalesService:
             ),
         )
 
-        for original_item in original_entry.items.select_related("account", "partner"):
+        for original_item in original_entry.items.select_related("account", "partner", "cost_center"):
             JournalItem.objects.create(
                 entry=reversal_entry,
                 account=original_item.account,
                 partner=original_item.partner,
+                cost_center=original_item.cost_center,
                 description=f"Reversal: {original_item.description}",
                 debit=original_item.credit,
                 credit=original_item.debit,

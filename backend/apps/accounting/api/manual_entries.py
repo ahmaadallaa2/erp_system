@@ -2,6 +2,7 @@ from decimal import Decimal
 
 from rest_framework import serializers
 
+from apps.accounting.api.cost_center_field import CostCenterField
 from apps.accounting.models import Account
 from apps.accounting.services.entries import Line
 from apps.core.models.company import Branch
@@ -15,6 +16,7 @@ class EntryLineSerializer(serializers.Serializer):
     account = serializers.PrimaryKeyRelatedField(queryset=Account.objects.none())
     partner = serializers.PrimaryKeyRelatedField(queryset=Partner.objects.none(), allow_null=True, default=None)
     description = serializers.CharField(max_length=255, allow_blank=True, default="")
+    cost_center = CostCenterField(allow_null=True, default=None)
     debit = serializers.DecimalField(**MONEY)
     credit = serializers.DecimalField(**MONEY)
 
@@ -72,7 +74,7 @@ class ManualEntrySerializer(serializers.Serializer):
             "reference": data["reference"],
             "notes": about,
             "lines": [
-                Line(i["account"], i["debit"] - i["credit"], i["description"] or about, i["partner"])
+                Line(i["account"], i["debit"] - i["credit"], i["description"] or about, i["partner"], i["cost_center"])
                 for i in data["items"]
             ],
         }

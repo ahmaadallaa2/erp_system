@@ -1,6 +1,8 @@
 from rest_framework import serializers
 
+from apps.accounting.api.cost_center_field import CostCenterField
 from apps.accounting.models.account import Account
+from apps.accounting.services import cost_centers
 from apps.partners.models import Partner
 
 
@@ -25,7 +27,22 @@ class ReportDateRangeFilterSerializer(serializers.Serializer):
         return attrs
 
 
-class GeneralLedgerFilterSerializer(ReportDateRangeFilterSerializer):
+class OneCenterField(serializers.Field):
+    """A cost center with those under it, or `none`: what belongs to no center."""
+
+    def to_internal_value(self, value):
+        if value == cost_centers.NONE:
+            return value
+        center = CostCenterField()
+        center.bind(self.field_name, self.parent)
+        return center.run_validation(value)
+
+
+class IncomeStatementFilterSerializer(ReportDateRangeFilterSerializer):
+    cost_center = OneCenterField(required=False)
+
+
+class GeneralLedgerFilterSerializer(IncomeStatementFilterSerializer):
     account = serializers.PrimaryKeyRelatedField(
         queryset=Account.objects.none(),
         required=False,
@@ -59,6 +76,7 @@ class GeneralLedgerRowSerializer(serializers.Serializer):
     account_code = serializers.CharField()
     account_name = serializers.CharField()
     partner = serializers.CharField(allow_null=True)
+    cost_center = serializers.CharField(allow_null=True)
     debit = report_amount()
     credit = report_amount()
     running_balance = report_amount()

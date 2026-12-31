@@ -5,6 +5,7 @@ from django.db.models import Q
 from django.core.exceptions import ValidationError
 
 from apps.accounting.models import Journal, JournalEntry, JournalItem, Account
+from apps.accounting.services import cost_centers
 from apps.accounting.services.system_accounts import system_account
 
 
@@ -144,6 +145,7 @@ class AccountingService:
             credit=total_purchase_amount
         )
 
+        cost_centers.charge(entry, invoice.cost_center)
         entry.post()
 
         return entry
@@ -258,6 +260,7 @@ class AccountingService:
                 credit=total_cogs
             )
 
+        cost_centers.charge(entry, invoice.cost_center)
         entry.post()
 
         return entry
@@ -355,5 +358,6 @@ class AccountingService:
                 credit=Decimal(payment.amount)
             )
 
+        cost_centers.charge(entry, payment.cost_center)
         entry.post()
         return entry
