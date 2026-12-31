@@ -1,4 +1,5 @@
 from django.core.exceptions import ValidationError as DjangoValidationError
+from django.db import transaction
 
 from rest_framework import status, viewsets
 from rest_framework.permissions import IsAuthenticated
@@ -21,6 +22,7 @@ from apps.core.api.lists import statuses
 from apps.core.api.pagination import OptionalPagination
 from apps.core.models.pricing import reprice
 from apps.core.services.due_dates import overdue
+from apps.core.services.locks import lock, lock_documents_of
 from apps.users.api.permissions import (
     CanCancelSalesInvoice,
     CanPostSalesInvoice,
@@ -196,17 +198,17 @@ class SalesInvoiceViewSet(viewsets.ModelViewSet):
 
         serializer.save(company=user.company)
 
+    @transaction.atomic
     def perform_update(self, serializer):
-        invoice = self.get_object()
-
-        if invoice.status != "draft":
+        if lock(serializer.instance).status != "draft":
             raise ValidationError("Only draft invoices can be updated.")
 
         # A discount on the invoice changes every line.
         reprice(serializer.save())
 
+    @transaction.atomic
     def perform_destroy(self, instance):
-        if instance.status != "draft":
+        if lock(instance).status != "draft":
             raise ValidationError("Only draft invoices can be deleted.")
 
         instance.delete()
@@ -336,9 +338,10 @@ class SalesInvoiceItemViewSet(viewsets.ModelViewSet):
 
         return qs
 
+    @transaction.atomic
     def perform_create(self, serializer):
         user = self.request.user
-        invoice = serializer.validated_data["invoice"]
+        invoice = lock(serializer.validated_data["invoice"])
 
         if invoice.company_id != user.company_id:
             raise ValidationError(
@@ -350,16 +353,16 @@ class SalesInvoiceItemViewSet(viewsets.ModelViewSet):
 
         serializer.save()
 
+    @transaction.atomic
     def perform_update(self, serializer):
-        item = self.get_object()
-
-        if item.invoice.status != "draft":
+        if any(invoice.status != "draft" for invoice in lock_documents_of(serializer, "invoice")):
             raise ValidationError("Only items of draft invoices can be updated.")
 
         serializer.save()
 
+    @transaction.atomic
     def perform_destroy(self, instance):
-        if instance.invoice.status != "draft":
+        if lock(instance.invoice).status != "draft":
             raise ValidationError("Only items of draft invoices can be deleted.")
 
         instance.delete()

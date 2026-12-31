@@ -5,7 +5,7 @@ from django.db.models import Sum
 from django.utils import timezone
 
 from apps.core.services.periods import refusal
-from apps.inventory.models import StockBalance, StockMovement
+from apps.inventory.models import Product, StockBalance, StockMovement
 
 
 class StockService:
@@ -27,7 +27,8 @@ class StockService:
         if closed:
             raise ValueError(closed)
 
-        items = list(transaction_obj.items.select_related('product'))
+        # One order for every document: two that move the same products never wait for each other in a circle.
+        items = sorted(transaction_obj.items.select_related('product'), key=lambda item: item.product_id)
         if not items:
             raise ValueError("Cannot post an empty stock transaction.")
 
@@ -161,6 +162,13 @@ class StockService:
         incoming_qty = Decimal(incoming_qty)
         incoming_unit_cost = Decimal(incoming_unit_cost)
 
+        # Locked and read again before the quantities: another receipt of this product may have changed the cost.
+        old_avg_cost = (
+            Product.all_objects.select_for_update(no_key=True)
+            .values_list('average_cost', flat=True)
+            .get(pk=product.pk)
+        ) or Decimal("0.00")
+
         total_qty = (
             StockBalance.objects.filter(product=product, company=product.company)
             .aggregate(total=Sum('quantity'))
@@ -169,7 +177,6 @@ class StockService:
         )
 
         old_total_qty = total_qty - incoming_qty
-        old_avg_cost = product.average_cost or Decimal("0.00")
 
         if total_qty <= 0:
             new_avg_cost = incoming_unit_cost

@@ -115,9 +115,14 @@ class PaymentAllocationService:
     @staticmethod
     def release_for_payment(payment):
         """Undo every allocation of a payment, e.g. when it is cancelled."""
-        for allocation in payment.allocations.select_related("invoice_content_type"):
+        # One order, so two payments of the same invoices never wait for each other in a circle.
+        for allocation in payment.allocations.select_related("invoice_content_type").order_by("invoice_object_id"):
             invoice_model = allocation.invoice_content_type.model_class()
             invoice = invoice_model.objects.select_for_update().get(pk=allocation.invoice_object_id)
+            # While this waited, the invoice may have been cancelled or returned and have freed the amount itself.
+            allocation = payment.allocations.filter(pk=allocation.pk).first()
+            if allocation is None:
+                continue
             invoice.amount_paid -= allocation.amount
             invoice.save(update_fields=["amount_paid", "updated_at"])
             allocation.soft_delete()

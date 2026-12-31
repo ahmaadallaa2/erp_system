@@ -29,8 +29,8 @@ def system_account(company, role):
     found = Account.objects.filter(company=company, system_role=role, is_deleted=False).first()
     if found:
         return found
-    # Two documents that need it first at the same moment make it once.
-    Company.objects.select_for_update().get(pk=company.pk)
+    # Two documents that need it first at the same moment make it once. `no_key`: see core/services/locks.
+    Company.objects.select_for_update(no_key=True).get(pk=company.pk)
     found = Account.objects.filter(company=company, system_role=role, is_deleted=False).first()
     if found:
         return found

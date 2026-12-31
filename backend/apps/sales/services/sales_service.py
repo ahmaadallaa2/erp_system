@@ -4,6 +4,7 @@ from django.db import transaction
 from django.utils import timezone
 
 from apps.core.models.pricing import check_discount
+from apps.core.services.locks import lock
 from apps.accounting.models import JournalEntry, JournalItem
 from apps.accounting.services.accounting_service import AccountingService
 from apps.accounting.services.payment_allocation_service import PaymentAllocationService
@@ -26,6 +27,7 @@ class SalesService:
         - تغيير حالة الفاتورة إلى posted
         """
 
+        lock(invoice)
         if invoice.status != "draft":
             raise ValueError("Only draft sales invoices can be posted.")
 
@@ -46,6 +48,7 @@ class SalesService:
         ]
 
         stock_tx = None
+        cost_of_goods = Decimal("0.00")
 
         # نعمل حركة مخزنية فقط لو فيه أصناف تحتاج صرف فعلي من المخزن
         if stock_items:
@@ -65,18 +68,20 @@ class SalesService:
 
             for item in stock_items:
                 product = item.product
+                unit_cost = product.average_cost or Decimal("0.00")
+                cost_of_goods += item.quantity * unit_cost
 
                 StockService.create_movement(
                     transaction_obj=stock_tx,
                     product=product,
                     quantity=item.quantity,
-                    unit_cost=product.average_cost or Decimal("0.00"),
+                    unit_cost=unit_cost,
                     note=f"From Sales Invoice {invoice.invoice_number}",
                 )
 
             StockService.post_transaction(stock_tx, user=user)
 
-        journal_entry = AccountingService.create_sales_invoice_entry(invoice)
+        journal_entry = AccountingService.create_sales_invoice_entry(invoice, cost_of_goods=cost_of_goods)
         invoice.journal_entry = journal_entry
         invoice.status = "posted"
         invoice.posted_by = user
@@ -97,6 +102,7 @@ class SalesService:
     @staticmethod
     @transaction.atomic
     def cancel_invoice(invoice, user=None, reason=""):
+        lock(invoice)
         if invoice.status == "draft":
             raise ValueError("Draft sales invoices cannot be cancelled.")
 

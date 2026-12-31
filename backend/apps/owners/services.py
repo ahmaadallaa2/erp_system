@@ -45,7 +45,7 @@ def capital_account(company):
 
 def _lock_company(company):
     """Two people who spend the same profit, or change the shares, at the same moment must see each other."""
-    return Company.objects.select_for_update().get(pk=company.pk)
+    return Company.objects.select_for_update(no_key=True).get(pk=company.pk)
 
 
 # ---------- Shares ----------

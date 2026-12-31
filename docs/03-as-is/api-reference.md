@@ -49,6 +49,7 @@ Sales invoices, purchase invoices, payments and stock transactions share one lif
 
 - Only `draft` documents can be edited or deleted, and only draft documents accept new line items.
 - Posting creates the stock movements and/or journal entry and is irreversible; cancelling a posted document creates reversing entries.
+- Two requests for one document at the same moment run one after the other ([ADR-0023](../adr/0023-locks-of-documents.md)). The second one sees what the first one did: a second post or cancel, and a change of a draft that was just posted, answer `400`.
 - Deletes of master data and documents are soft deletes (the record is hidden, not removed).
 
 ### Errors

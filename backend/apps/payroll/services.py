@@ -306,7 +306,7 @@ def missing_salaries(run):
 
 @transaction.atomic
 def start_run(user, *, branch, month, notes="") -> PayrollRun:
-    Company.objects.select_for_update().get(pk=user.company_id)
+    Company.objects.select_for_update(no_key=True).get(pk=user.company_id)
     if month > dashboard_today():
         raise ValidationError({"month": "This month has not started yet."})
     if PayrollRun.objects.filter(branch=branch, month=month).exclude(status=Run.CANCELLED).exists():
