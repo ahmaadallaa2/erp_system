@@ -30,6 +30,8 @@ export interface Partner {
   /** The rep that new documents of a customer start with. */
   sales_rep: string | null;
   sales_rep_name: string | null;
+  price_level: string | null;
+  price_level_name: string | null;
 }
 
 /** What a customer owes the company; negative when the company owes them. */

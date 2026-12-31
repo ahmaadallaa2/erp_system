@@ -259,6 +259,8 @@ ul.note { padding-inline-start: 30px; }
 .lines td.lines__del { padding-block-start: 14px; }
 .lines .fld__error, .lines .fld__hint, .lines .warn-text { margin: 4px 0 0; }
 .lines .warn-text { line-height: 18px; }
+.lines__pick { margin-block-start: 6px; }
+.inp[readonly] { background: transparent; border-style: dashed; }
 .lines__add { margin-block-start: 14px; }
 .lines + .fld__hint { margin-block-start: 10px; }
 .lines__name { font-weight: 500; }

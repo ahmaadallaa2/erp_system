@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router";
 import { LineEditor } from "../../components/documents/LineEditor";
-import { checkLines, emptyLine, nothingSaved, saveDocument, savedFrom, toLines, type Line, type Saved } from "../../components/documents/lines";
+import { checkLines, emptyLine, inUnit, nothingSaved, saveDocument, savedFrom, toLines, type Line, type Saved } from "../../components/documents/lines";
 import { invoiceMoney } from "../../components/documents/money";
+import { usePricesFixed } from "../../components/documents/prices";
 import { PartyField } from "../../components/documents/pickers";
 import { RepField, repBody, useReps, type RepChoice } from "../../components/documents/RepField";
 import { useLeaveGuard } from "../../components/documents/useLeaveGuard";
@@ -28,7 +29,7 @@ import { SIDE, loadInvoice, type InvoiceDetail } from "./lib/invoice";
 import type { InvoiceKind } from "./lib/kind";
 
 const takesStock = (lines: Line[]) => lines.some((l) => l.product?.stocked);
-const lineBody = (l: Line) => ({ product: l.product?.id, quantity: l.quantity, unit_price: l.price, discount_percent: l.discount || "0" });
+const lineBody = (l: Line) => ({ product: l.product?.id, ...inUnit(l, "unit_price"), discount_percent: l.discount || "0" });
 
 /** Creates an invoice (/sales/new) or changes a draft (/sales/:id/edit). */
 export function InvoiceFormPage({ session, kind }: { session: Session; kind: InvoiceKind }) {
@@ -134,6 +135,7 @@ function InvoiceForm({ session, kind, invoice, places }: { session: Session; kin
   const { values: v, set, errors: e } = form;
   const reps = useReps(session, !buying);
   const vat = useVat();
+  const fixed = usePricesFixed(session) && !buying;
   const [discounts, setDiscounts] = useState(() => initial.discount_amount !== "" || initial.lines.some((l) => l.discount));
   const guard = useLeaveGuard(form.dirty);
   const stock = useStock(session, buying ? "" : v.warehouse);
@@ -203,14 +205,14 @@ function InvoiceForm({ session, kind, invoice, places }: { session: Session; kin
 
       <div className="panel">
         <h2 className="panel__title">{t("doc.lines")}</h2>
-        <LineEditor session={session} lines={v.lines} errors={e} priceLabel={t("sales.dlg.c.price")} priceFrom={price} discounts={discounts} available={buying ? null : stock} belowCost={buying ? undefined : v.discount_amount} onChange={(lines) => set({ lines })} />
+        <LineEditor session={session} lines={v.lines} errors={e} priceLabel={t("sales.dlg.c.price")} priceFrom={price} units sale={buying ? undefined : { customer: v.party?.id ?? null }} discounts={discounts} available={buying ? null : stock} belowCost={buying ? undefined : v.discount_amount} onChange={(lines) => set({ lines })} />
         <div className="doc-foot">
           <div className="doc-foot__notes">
             <TextAreaField label={t("ui.notes")} rows={3} value={v.notes} error={e.notes} onChange={(notes) => set({ notes })} />
           </div>
           <div className="totals">
             {(buying || discounts || taxed) && row(t("doc.goods"), money.goods)}
-            {discounts ? (
+            {fixed && !discounts ? null : discounts ? (
               <NumberField label={t("vat.discount")} suffix={cur} value={v.discount_amount} error={e.discount_amount} onChange={(discount_amount) => set({ discount_amount })} />
             ) : (
               <button type="button" className="link-btn totals__add" onClick={() => setDiscounts(true)}>{t("vat.discount.add")}</button>

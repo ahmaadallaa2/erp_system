@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router";
 import { LineEditor } from "../../components/documents/LineEditor";
-import { checkLines, emptyLine, toLines } from "../../components/documents/lines";
+import { checkLines, emptyLine, inUnit, toLines } from "../../components/documents/lines";
 import { invoiceMoney } from "../../components/documents/money";
 import { PartyField } from "../../components/documents/pickers";
 import { RepField, repBody, useReps, type RepChoice } from "../../components/documents/RepField";
@@ -121,7 +121,7 @@ function OrderForm({ session, kind, order, places }: { session: Session; kind: I
         has_vat: x.has_vat,
         discount_amount: x.discount_amount || "0",
         notes: x.notes,
-        lines: x.lines.filter((l) => l.product).map((l) => ({ product: l.product?.id, quantity: l.quantity, unit_price: l.price, discount_percent: l.discount || "0" })),
+        lines: x.lines.filter((l) => l.product).map((l) => ({ product: l.product?.id, ...inUnit(l, "unit_price"), discount_percent: l.discount || "0" })),
       };
       id = (order ? await api.put<Order>(`${ORDERS_PATH}${id}/`, body) : await api.post<Order>(ORDERS_PATH, body)).id;
     });
@@ -146,7 +146,7 @@ function OrderForm({ session, kind, order, places }: { session: Session; kind: I
       </div>
       <div className="panel">
         <h2 className="panel__title">{t("doc.lines")}</h2>
-        <LineEditor session={session} lines={v.lines} errors={e} priceLabel={t("sales.dlg.c.price")} priceFrom={price} discounts={discounts} belowCost={buying ? undefined : v.discount_amount} onChange={(lines) => set({ lines })} />
+        <LineEditor session={session} lines={v.lines} errors={e} priceLabel={t("sales.dlg.c.price")} priceFrom={price} units sale={buying ? undefined : { customer: v.party?.id ?? null }} discounts={discounts} belowCost={buying ? undefined : v.discount_amount} onChange={(lines) => set({ lines })} />
         <div className="doc-foot">
           <div className="doc-foot__notes"><TextAreaField label={t("ord.notes." + kind)} hint={t("ord.notes.hint")} rows={3} value={v.notes} error={e.notes} onChange={(notes) => set({ notes })} /></div>
           <div className="totals">

@@ -2,6 +2,7 @@ import { Link } from "react-router";
 import { CheckField, NumberField, SelectField, TextAreaField, TextField, useForm, type Errors } from "../../components/ui/form";
 import { RecordDialog } from "../../components/ui/RecordDialog";
 import { useToast } from "../../components/ui/Toast";
+import { usePriceLevels } from "../../components/documents/prices";
 import { useReps } from "../../components/documents/RepField";
 import { can } from "../../lib/access";
 import { api } from "../../lib/api";
@@ -29,6 +30,9 @@ export function PartnerDialog({ partner, start, readOnly, onSaved, onClose }: Pr
   const session = useSession();
   const user = session?.user;
   const reps = useReps(session as Session);
+  const levels = usePriceLevels(session as Session);
+  // A price level changes what everything costs them, so it needs the right to change prices.
+  const setsLevel = levels.length > 0 && can(user, "sales.price.edit");
   const vat = useVat();
   const canSetLimit = can(user, "partners.credit.edit");
   const initial = {
@@ -50,6 +54,7 @@ export function PartnerDialog({ partner, start, readOnly, onSaved, onClose }: Pr
     payment_days: partner?.payment_days?.toString() ?? "",
     initial_balance: inputText(partner?.initial_balance ?? "0"),
     sales_rep: partner?.sales_rep ?? "",
+    price_level: partner?.price_level ?? "",
     notes: partner?.notes ?? "",
     is_active: partner?.is_active ?? true,
   };
@@ -69,8 +74,9 @@ export function PartnerDialog({ partner, start, readOnly, onSaved, onClose }: Pr
   const { values: v, set, errors: e } = form;
 
   const save = async (values: typeof initial) => {
-    const { sales_rep, ...fields } = values;
-    const body = { ...fields, ...(repChoices.length ? { sales_rep: values.partner_type === "supplier" ? null : sales_rep || null } : {}), name: values.name.trim(), credit_limit: values.credit_limit || "0", payment_days: values.payment_days ? Number(values.payment_days) : null, initial_balance: values.initial_balance || "0" };
+    const { sales_rep, price_level, ...fields } = values;
+    const level = setsLevel ? { price_level: values.partner_type === "supplier" ? null : price_level || null } : {};
+    const body = { ...fields, ...level, ...(repChoices.length ? { sales_rep: values.partner_type === "supplier" ? null : sales_rep || null } : {}), name: values.name.trim(), credit_limit: values.credit_limit || "0", payment_days: values.payment_days ? Number(values.payment_days) : null, initial_balance: values.initial_balance || "0" };
     const saved = partner ? await api.patch<Partner>(`/partners/partners/${partner.id}/`, body) : await api.post<Partner>("/partners/partners/", body);
     toast(t(partner ? "ui.saved" : "ui.created", { name: saved.name }));
     onSaved(saved);
@@ -105,6 +111,9 @@ export function PartnerDialog({ partner, start, readOnly, onSaved, onClose }: Pr
       )}
       {repChoices.length > 0 && v.partner_type !== "supplier" && (
         <SelectField label={t("rep.one")} value={v.sales_rep} error={e.sales_rep} hint={t("rep.usual.hint")} placeholder={t("rep.none")} options={repChoices} onChange={(sales_rep) => set({ sales_rep })} />
+      )}
+      {setsLevel && v.partner_type !== "supplier" && (
+        <SelectField label={t("price.level")} value={v.price_level} error={e.price_level} hint={t("price.level.hint")} placeholder={t("price.level.none")} options={levels.filter((l) => l.is_active || l.id === partner?.price_level).map((l) => ({ value: l.id, label: l.name }))} onChange={(price_level) => set({ price_level })} />
       )}
       <NumberField label={t("partners.limit")} suffix={cur} value={v.credit_limit} error={e.credit_limit} hint={t(canSetLimit ? "partners.limit.hint" : "credit.limit.who")} disabled={!canSetLimit} onChange={(credit_limit) => set({ credit_limit })} />
       <TextField label={t("credit.days")} maxLength={3} value={v.payment_days} error={e.payment_days} hint={t("credit.days.hint")} onChange={(payment_days) => set({ payment_days })} />

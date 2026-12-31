@@ -1,7 +1,7 @@
 import { useCallback, useState } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router";
 import { LinesTable } from "../../components/documents/LinesTable";
-import { inTypedOrder } from "../../components/documents/lines";
+import { asWritten, inTypedOrder } from "../../components/documents/lines";
 import { PaymentBadge, StatusBadge } from "../../components/documents/status";
 import { ConfirmDialog } from "../../components/ui/Dialog";
 import { DeleteDialog } from "../../components/ui/DeleteDialog";
@@ -123,7 +123,7 @@ function Invoice({ session, kind, invoice, reload }: { session: Session; kind: I
 
       <div className="panel">
         <h2 className="panel__title">{t("doc.lines")}</h2>
-        <LinesTable rows={inTypedOrder(invoice.items).map((i) => ({ id: i.id, name: i.product_name, code: i.product_sku, unit: i.unit_name, quantity: i.quantity, price: i.unit_price, off: i.discount_percent, total: decimalText(toCents(i.line_total) + toCents(i.discount_share)).replace(/,/g, "") }))} priceLabel={t("sales.dlg.c.price")} />
+        <LinesTable rows={inTypedOrder(invoice.items).map((i) => ({ id: i.id, name: i.product_name, code: i.product_sku, ...asWritten(i), off: i.discount_percent, total: decimalText(toCents(i.line_total) + toCents(i.discount_share)).replace(/,/g, "") }))} priceLabel={t("sales.dlg.c.price")} />
         <div className="doc-foot">
           <div className="doc-foot__notes">
             {invoice.notes && <><h3 className="fld__label">{t("ui.notes")}</h3><p className="doc-notes" dir="auto">{invoice.notes}</p></>}

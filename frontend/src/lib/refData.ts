@@ -69,6 +69,15 @@ export interface Rep {
   can_edit: boolean;
 }
 
+/** A price list with a name: wholesale, export. */
+export interface PriceLevel {
+  id: string;
+  name: string;
+  is_active: boolean;
+  customer_count: number;
+  price_count: number;
+}
+
 interface Lists {
   branches: Branch[];
   warehouses: Warehouse[];
@@ -76,6 +85,7 @@ interface Lists {
   categories: Category[];
   accounts: Account[];
   reps: Rep[];
+  priceLevels: PriceLevel[];
 }
 
 const PATHS: Record<keyof Lists, string> = {
@@ -85,6 +95,7 @@ const PATHS: Record<keyof Lists, string> = {
   categories: "/inventory/categories/",
   accounts: "/accounting/accounts/",
   reps: "/sales/reps/",
+  priceLevels: "/sales/price-levels/",
 };
 
 const kept = new Map<string, Promise<unknown>>();

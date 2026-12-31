@@ -1,6 +1,6 @@
 import { isDecimal, lineCents, toCents } from "../../lib/decimal";
 import type { Vat } from "../../lib/vat";
-import type { Line } from "./lines";
+import { baseQuantity, type Line } from "./lines";
 
 /*
  * The money of an invoice while it is being written, in cents, with the rounding of the server
@@ -53,7 +53,7 @@ export function atOrBelowCost(lines: Line[], discountText: string, costs: Readon
   return (line) => {
     const value = lineValue(line);
     const cost = centsOf(costs.get(line.product?.id ?? "") ?? "0");
-    const quantity = centsOf(line.quantity);
+    const quantity = baseQuantity(line) ?? 0n;
     if (value === null || cost === 0n || quantity === 0n || line.price === "") return false;
     return goods === 0n || value * (goods - discount) * 100n <= quantity * cost * goods;
   };
