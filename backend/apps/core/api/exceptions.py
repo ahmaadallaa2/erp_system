@@ -7,7 +7,6 @@ from rest_framework.exceptions import APIException, ValidationError
 from rest_framework.settings import api_settings
 from rest_framework.views import exception_handler as drf_exception_handler
 
-UNIQUE_VIOLATION = "23505"
 
 
 @contextmanager
@@ -27,9 +26,11 @@ class Conflict(APIException):
     default_code = "conflict"
 
 
-def _is_twice(error):
-    """Two requests saved the same record at one moment, and the database took only the first."""
-    return getattr(error.__cause__, "pgcode", None) == UNIQUE_VIOLATION
+# What the database refuses when two requests come at one moment, and what the second one is told.
+AT_ONE_MOMENT = {
+    "23505": "Somebody else saved the same record at this moment.",
+    "23503": "Somebody else deleted or used this record at this moment.",
+}
 
 
 def exception_handler(exc, context):
@@ -38,8 +39,9 @@ def exception_handler(exc, context):
     Models call full_clean() in save() and raise Django's ValidationError,
     which DRF does not handle: without this the client gets a 500.
     """
-    if isinstance(exc, IntegrityError) and _is_twice(exc):
-        exc = Conflict("Somebody else saved the same record at this moment.")
+    if isinstance(exc, IntegrityError):
+        told = AT_ONE_MOMENT.get(getattr(exc.__cause__, "pgcode", None))
+        exc = Conflict(told) if told else exc
     if isinstance(exc, DjangoValidationError):
         if hasattr(exc, "error_dict"):
             detail = {

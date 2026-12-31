@@ -98,7 +98,7 @@ const KNOWN: [RegExp, string][] = [
   [/^An invoice was made from this document/, "srv.ord.invoiced"],
   [/^Only (.+) of '(.+)' is left/, "srv.ord.left"],
   // Another request was first
-  [/^Somebody else saved the same record/, "srv.sameMoment"],
+  [/^Somebody else (?:saved the same|deleted or used this) record/, "srv.sameMoment"],
   [/^Row (\d+): this record was deleted/, "srv.row.deleted"],
   [/^This document was deleted/, "srv.deleted"],
   [/^This line was moved/, "srv.line.moved"],
