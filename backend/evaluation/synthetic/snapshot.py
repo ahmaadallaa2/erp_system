@@ -43,20 +43,33 @@ EXCLUDED_FIELDS = {"id", "created_at", "updated_at", "password", "last_login", "
 
 # Columns the ERP got after wethaq-syn-v1 was frozen (ADR-0007). The generator leaves them at their default, and the
 # fingerprint does not cover them: with them, the frozen database would no longer match its own manifest.
+IN_UNIT = ("unit", "unit_factor", "entered_quantity")
 ADDED_LATER = {
     Account: {"system_role"},
-    Company: {"enforce_credit_limit", "books_closed_until", "post_stock_entries", "vat_registered", "vat_rate", "currency"},
+    Company: {
+        "enforce_credit_limit", "books_closed_until", "post_stock_entries", "vat_registered", "vat_rate", "currency",
+        "lock_prices",
+    },
     JournalEntry: {"is_manual", "reversal_of"},
-    Partner: {"payment_days", "street", "building_number", "district", "postal_code"},
-    Payment: {"is_refund"},
-    Product: {"tax_category", "tax_reason"},
+    Partner: {
+        "payment_days", "street", "building_number", "district", "postal_code", "sales_rep", "price_level",
+        "category", "sales_stopped", "sales_stopped_reason",
+    },
+    Payment: {"is_refund", "sales_rep"},
+    Product: {
+        "tax_category", "tax_reason", "minimum_price", "maximum_stock", "part_number", "brand", "origin_country", "size", "color",
+        "main_supplier",
+    },
+    StockMovement: {*IN_UNIT},
     PurchaseInvoice: {"due_date", "discount_amount", "tax_amount", "has_vat", "returned_amount", "returned_tax"},
     PurchaseInvoiceItem: {
         "discount_percent", "discount_share", "tax_category", "tax_rate", "returned_quantity", "returned_net",
+        *IN_UNIT, "entered_price",
     },
-    SalesInvoice: {"due_date", "discount_amount", "tax_amount", "returned_amount", "returned_tax"},
+    SalesInvoice: {"due_date", "discount_amount", "tax_amount", "returned_amount", "returned_tax", "sales_rep"},
     SalesInvoiceItem: {
         "discount_percent", "discount_share", "tax_category", "tax_rate", "returned_quantity", "returned_net",
+        *IN_UNIT, "entered_price",
     },
     StockTransaction: {"reason", "reversal_of"},
 }

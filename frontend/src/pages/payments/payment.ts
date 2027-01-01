@@ -14,6 +14,9 @@ export interface Payment {
   payment_method: "cash" | "bank";
   partner: string;
   partner_name: string;
+  /** The sales rep who collected it, for the money of a customer. */
+  sales_rep: string | null;
+  sales_rep_name: string | null;
   branch: string;
   branch_name: string;
   account: string;

@@ -13,6 +13,8 @@ export interface InvoiceQuery {
   search: string;
   /** Id of a customer or supplier, or "all". */
   party: string;
+  /** Id of a sales rep, or "all". */
+  rep: string;
   /** Dates as YYYY-MM-DD, or "" for no limit. */
   from: string;
   to: string;
@@ -30,6 +32,7 @@ interface ApiInvoice {
   id: string;
   invoice_number: string;
   customer_name?: string;
+  sales_rep_name?: string | null;
   supplier_name?: string;
   date?: string;
   invoice_date?: string;
@@ -91,7 +94,7 @@ export async function loadInvoiceOverview(kind: InvoiceKind, access: string): Pr
 const COLUMN = { no: "number", date: "date", total: "total" };
 
 function filtersOf(kind: InvoiceKind, query: InvoiceQuery) {
-  return { search: query.search.trim(), [API[kind].party]: query.party === "all" ? undefined : query.party, date_from: query.from, date_to: query.to };
+  return { search: query.search.trim(), [API[kind].party]: query.party === "all" ? undefined : query.party, sales_rep: query.rep === "all" ? undefined : query.rep, date_from: query.from, date_to: query.to };
 }
 
 /** The filters, the tab and the order of the list, as the API names them. */
@@ -110,6 +113,7 @@ const rowOf = (kind: InvoiceKind) => (i: ApiInvoice): Invoice => ({
   no: i.invoice_number,
   date: i[API[kind].date] ?? "",
   partyName: i.customer_name ?? i.supplier_name ?? "",
+  rep: i.sales_rep_name ?? "",
   status: i.status,
   total: i.total_amount,
   net: i.net_amount,

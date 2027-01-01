@@ -1,6 +1,6 @@
 import { isDecimal, lineCents, toCents } from "../../lib/decimal";
 import type { Vat } from "../../lib/vat";
-import type { Line } from "./lines";
+import { baseQuantity, type Line } from "./lines";
 
 /*
  * The money of an invoice while it is being written, in cents, with the rounding of the server
@@ -42,4 +42,19 @@ export function invoiceMoney(lines: Line[], discountText: string, extras: bigint
   const net = goods - discount + extras;
   const tax = vat?.registered ? half(taxable * centsOf(vat.rate), 10000n) : 0n;
   return { goods, discount, net, tax, total: net + tax };
+}
+
+/**
+ * Which lines are sold at or below cost, after their own discount and their part of the one on the document. A product
+ * without a known cost is not one of them. The report of the server says the same after posting.
+ */
+export function atOrBelowCost(lines: Line[], discountText: string, costs: ReadonlyMap<string, string>): (line: Line) => boolean {
+  const { goods, discount } = invoiceMoney(lines, discountText, 0n, null);
+  return (line) => {
+    const value = lineValue(line);
+    const cost = centsOf(costs.get(line.product?.id ?? "") ?? "0");
+    const quantity = baseQuantity(line) ?? 0n;
+    if (value === null || cost === 0n || quantity === 0n || line.price === "") return false;
+    return goods === 0n || value * (goods - discount) * 100n <= quantity * cost * goods;
+  };
 }

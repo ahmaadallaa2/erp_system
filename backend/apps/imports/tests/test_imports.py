@@ -50,6 +50,16 @@ class ImportTests(ErpTestCase):
         # The system goes on after the largest code of its own shape.
         self.assertEqual(pump.sku, "PROD-000901")
 
+    def test_details_of_products(self):
+        titles = [*PRODUCTS, "العلامة التجارية", "رقم القطعة", "الحد الأقصى", "المورد الرئيسي"]
+        rows = [[None, "Hose", "Piece", None, 5, "Bosch", "007", 50, "supplier"], [None, "Cap", "Piece", None, 5, None, None, None, self.supplier.code]]
+        self.assertTrue(self.send("products", titles, *rows, save=True)["saved"])
+        hose = Product.objects.get(name="Hose")
+        self.assertEqual((hose.brand, hose.part_number, hose.maximum_stock, hose.main_supplier), ("Bosch", "007", D("50"), self.supplier))
+        self.assertEqual(Product.objects.get(name="Cap").main_supplier, self.supplier)
+        report = self.send("products", titles, [None, "Lid", "Piece", None, 5, None, None, None, "Customer"])
+        self.assertEqual(self.errors(report), [(2, "المورد الرئيسي", "There is no supplier 'Customer'.")])
+
     def test_all_or_nothing(self):
         report = self.send(
             "products", PRODUCTS,

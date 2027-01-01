@@ -59,7 +59,7 @@ export function Steps({ rows, user, bare, onPerson }: { rows: Step[]; user: Sess
                 <dl className="step__changes">
                   {step.changes.map((c) => (
                     <div key={c.field}>
-                      <dt>{has(t, "act.f." + c.field) ? t("act.f." + c.field) : lang === "ar" ? c.label : c.field.replace(/_/g, " ")}</dt>
+                      <dt>{has(t, "act.f." + c.field) ? t("act.f." + c.field) : lang === "ar" || c.field.startsWith("detail:") ? c.label : c.field.replace(/_/g, " ")}</dt>
                       {c.field === "password" ? (
                         <dd>{t("act.changed")}</dd>
                       ) : (

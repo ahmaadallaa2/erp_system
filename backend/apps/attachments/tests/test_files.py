@@ -65,6 +65,13 @@ class FilesCase(ErpTestCase):
 
 
 class AttachmentTests(FilesCase):
+    def test_a_record_that_is_deleted_meanwhile(self):
+        def deleted(file):
+            Expense.objects.filter(pk=self.expense.pk).delete()
+
+        with mock.patch("apps.attachments.services.check_file", side_effect=deleted):
+            self.assertIn("deleted", str(self.add(SimpleUploadedFile("a.pdf", PDF), 400)))
+
     def test_a_receipt_is_added_read_and_deleted(self):
         added = self.add(SimpleUploadedFile("إيصال.pdf", PDF), by=self.accountant, note="October")
         self.assertEqual((added["name"], added["file_type"], added["size"], added["added_by"]), ("إيصال.pdf", "pdf", len(PDF), "Accountant"))

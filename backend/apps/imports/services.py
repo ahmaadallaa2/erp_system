@@ -8,6 +8,7 @@ from django.db import transaction
 
 from apps.core.api.lists import fold
 from apps.core.models import Sequence
+from apps.core.services.locks import lock
 from apps.inventory.api.serializers.master_data import ProductSerializer
 from apps.inventory.models import Category, Product, StockMovement, StockTransaction, Unit
 from apps.partners.api.serializers import PartnerSerializer
@@ -163,6 +164,13 @@ class RecordImporter(Importer):
         return values
 
     def save(self):
+        # In one order, so that two imports of the same records do not wait for each other.
+        known = [(number, existing) for number, _, existing, _ in self.ready if existing is not None]
+        for number, existing in sorted(known, key=lambda row: row[1].pk):
+            try:
+                lock(existing)
+            except ValidationError as exc:
+                raise ValidationError(f"Row {number}: this record was deleted meanwhile.") from exc
         # Codes from the file go in first, so that a code made for another row cannot be one of them.
         for number, code, existing, serializer in sorted(self.ready, key=lambda r: (not r[1], r[0])):
             try:
@@ -210,6 +218,11 @@ class ProductImporter(RecordImporter):
         # The last one wins: a top-level category before one inside another.
         self.categories = {fold(c.name): c.pk for c in rows}
         self.missing = {}
+        self.suppliers = {}
+        for supplier in Partner.objects.filter(company=self.company, partner_type__in=("supplier", "both")).order_by("-created_at"):
+            # The oldest of two with one name, as a person would find first. A code comes before a name.
+            self.suppliers[fold(supplier.name)] = supplier.pk
+        self.suppliers |= {fold(code): pk for code, pk in Partner.objects.filter(company=self.company, partner_type__in=("supplier", "both")).values_list("code", "pk")}
 
     def data(self, number, values):
         values = dict(values)
@@ -219,6 +232,12 @@ class ProductImporter(RecordImporter):
                 self.refuse(number, "unit", f"There is no unit '{values['unit']}'. Add it on the Units page first.")
                 return None
             values["unit"] = unit
+        if values.get("main_supplier"):
+            supplier = self.suppliers.get(fold(values["main_supplier"]))
+            if supplier is None:
+                self.refuse(number, "main_supplier", f"There is no supplier '{values['main_supplier']}'.")
+                return None
+            values["main_supplier"] = supplier
         name = values.pop("category", None)
         if name:
             if len(name) > Category._meta.get_field("name").max_length:

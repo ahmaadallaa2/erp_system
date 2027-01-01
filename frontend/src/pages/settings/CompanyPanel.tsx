@@ -14,10 +14,10 @@ import { ErrorState, LoadingCard } from "../../components/ui/states";
 
 const FIELDS = ["name", "tax_number", "commercial_record", "email", "phone", "website", "address"] as const;
 /** Rules a company turns on for itself. */
-const RULES = ["enforce_credit_limit", "post_stock_entries"] as const;
+const RULES = ["enforce_credit_limit", "lock_prices", "post_stock_entries"] as const;
 const SWITCHES = [...RULES, "vat_registered"] as const;
 type Company = { logo: string | null } & Record<(typeof FIELDS)[number], string> & Record<(typeof SWITCHES)[number], boolean> & { vat_rate: string };
-const NONE: Company = { logo: null, name: "", tax_number: "", commercial_record: "", email: "", phone: "", website: "", address: "", enforce_credit_limit: false, post_stock_entries: false, vat_registered: false, vat_rate: "15" };
+const NONE: Company = { logo: null, name: "", tax_number: "", commercial_record: "", email: "", phone: "", website: "", address: "", enforce_credit_limit: false, post_stock_entries: false, lock_prices: false, vat_registered: false, vat_rate: "15" };
 
 export async function loadCompany(): Promise<Company> {
   const company = await api.get<Record<string, string | boolean | null>>("/company/");

@@ -54,6 +54,7 @@
 .alert { margin: 0 0 16px; padding: 10px 12px; border: 1px solid var(--color-danger); border-radius: var(--radius-small); background: var(--color-danger-soft-bg); font-size: var(--text-sm); line-height: 21px; color: var(--color-danger); }
 .panel + .alert { margin-block: 16px 0; }
 .warn-text { color: var(--color-danger); font-size: var(--text-xs); font-weight: 500; }
+.good-text { color: var(--color-green); font-weight: 500; }
 
 /* Only looking: nothing to fill in or to choose. */
 fieldset:disabled .fld__opt, fieldset:disabled .inp-wrap--select svg { display: none; }
@@ -258,6 +259,8 @@ ul.note { padding-inline-start: 30px; }
 .lines td.lines__del { padding-block-start: 14px; }
 .lines .fld__error, .lines .fld__hint, .lines .warn-text { margin: 4px 0 0; }
 .lines .warn-text { line-height: 18px; }
+.lines__pick { margin-block-start: 6px; }
+.inp[readonly] { background: transparent; border-style: dashed; }
 .lines__add { margin-block-start: 14px; }
 .lines + .fld__hint { margin-block-start: 10px; }
 .lines__name { font-weight: 500; }

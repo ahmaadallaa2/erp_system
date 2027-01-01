@@ -120,13 +120,14 @@ export interface PurchasesView extends ViewBase {
 }
 
 export interface InventoryView extends ViewBase {
-  value: string;
+  /** The values are null for a user who may not see cost. */
+  value: string | null;
   items: number;
-  warehouses: ShareRow[];
-  categories: ShareRow[];
+  warehouses: ShareRow[] | null;
+  categories: ShareRow[] | null;
   low_stock: { count: number; products: LowStockRow[] };
   monthly: StockMonth[] | null;
-  not_sold: { days: number; since: string; count: number; value: string; products: NotSoldRow[] } | null;
+  not_sold: { days: number; since: string; count: number; value: string | null; products: NotSoldRow[] } | null;
 }
 
 export interface FinanceView extends ViewBase {

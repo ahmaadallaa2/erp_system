@@ -1,3 +1,4 @@
+from django.db import transaction
 from django.db.models import Q
 
 from rest_framework import serializers, status, viewsets
@@ -18,6 +19,7 @@ from apps.inventory.services import documents
 from apps.core.api import lists
 from apps.core.api.exceptions import refused
 from apps.core.api.pagination import OptionalPagination
+from apps.core.services.locks import lock, lock_line
 from apps.users.api.permissions import (
     CanPostStockTransaction,
     HasBranchAccess,
@@ -144,7 +146,7 @@ class StockTransactionViewSet(viewsets.ModelViewSet):
             qs = lists.order(qs, self.request.query_params.get("ordering"), ORDERING)
 
         # One query for the lines of all transactions, with the names they show.
-        return qs.select_related("reversed_by").prefetch_related("items__product__unit")
+        return qs.select_related("reversed_by").prefetch_related("items__product__unit", "items__unit__unit")
 
     def perform_create(self, serializer):
         user = self.request.user
@@ -154,16 +156,16 @@ class StockTransactionViewSet(viewsets.ModelViewSet):
 
         serializer.save(company=user.company)
 
+    @transaction.atomic
     def perform_update(self, serializer):
-        obj = self.get_object()
-
-        if obj.status != "draft":
+        if lock(serializer.instance).status != "draft":
             raise ValidationError("Only draft transactions can be updated.")
 
         serializer.save()
 
+    @transaction.atomic
     def perform_destroy(self, instance):
-        if instance.status != "draft":
+        if lock(instance).status != "draft":
             raise ValidationError("Only draft transactions can be deleted.")
 
         instance.delete()
@@ -278,9 +280,10 @@ class StockMovementViewSet(viewsets.ModelViewSet):
 
         return qs
 
+    @transaction.atomic
     def perform_create(self, serializer):
         user = self.request.user
-        tx = serializer.validated_data["transaction"]
+        tx = lock(serializer.validated_data["transaction"])
         product = serializer.validated_data["product"]
 
         if tx.company_id != user.company_id:
@@ -303,16 +306,17 @@ class StockMovementViewSet(viewsets.ModelViewSet):
 
         serializer.save()
 
+    @transaction.atomic
     def perform_update(self, serializer):
-        obj = self.get_object()
-
-        if obj.transaction.status != "draft":
+        documents = lock_line(serializer.instance, "transaction", serializer.validated_data.get("transaction"))
+        if any(document.status != "draft" for document in documents.values()):
             raise ValidationError("Cannot update items after posting.")
 
         serializer.save()
 
+    @transaction.atomic
     def perform_destroy(self, instance):
-        if instance.transaction.status != "draft":
+        if any(document.status != "draft" for document in lock_line(instance, "transaction").values()):
             raise ValidationError("Cannot delete items after posting.")
 
         instance.delete()

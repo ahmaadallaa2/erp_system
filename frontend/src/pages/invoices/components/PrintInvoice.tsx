@@ -1,5 +1,5 @@
 import { createPortal } from "react-dom";
-import { inTypedOrder } from "../../../components/documents/lines";
+import { asWritten, inTypedOrder } from "../../../components/documents/lines";
 import { usePrint } from "../../../components/documents/usePrint";
 import { can } from "../../../lib/access";
 import { api } from "../../../lib/api";
@@ -106,8 +106,8 @@ export function PrintInvoice({ kind, invoice, data, order, onDone }: { kind: Inv
             <tr key={i.id}>
               <td className="sheet-n num">{n + 1}</td>
               <td><bdi>{i.product_name}</bdi> <span className="sheet-code num">{i.product_sku}</span></td>
-              <td className="sheet-num"><span className="num">{quantityText(i.quantity)}</span> <bdi>{i.unit_name}</bdi></td>
-              <td className="sheet-num"><span className="num">{decimalText(i.unit_price)}</span></td>
+              <td className="sheet-num"><span className="num">{quantityText(asWritten(i).quantity)}</span> <bdi>{asWritten(i).unit}</bdi></td>
+              <td className="sheet-num"><span className="num">{decimalText(asWritten(i).price)}</span></td>
               {offs && <td className="sheet-num"><span className="num">{Number(i.discount_percent) ? quantityText(i.discount_percent) + "%" : "—"}</span></td>}
               {taxed && <td className="sheet-num">{i.tax_category === "S" ? <span className="num">{quantityText(i.tax_rate)}%</span> : t("vat.c." + i.tax_category)}</td>}
               <td className="sheet-num"><span className="num">{decimalText(toCents(i.line_total) + toCents(i.discount_share))}</span></td>

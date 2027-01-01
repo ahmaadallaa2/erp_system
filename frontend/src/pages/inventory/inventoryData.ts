@@ -33,7 +33,8 @@ export interface Balance {
   qty: number;
   unit: Named;
   /** Quantity × average cost, in cents. */
-  valueCents: number;
+  /** Null for a user who may not see cost. */
+  valueCents: number | null;
 }
 
 /**

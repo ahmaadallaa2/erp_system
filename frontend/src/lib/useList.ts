@@ -45,7 +45,7 @@ export function usePagedList<T>(path: string, params: Record<string, string | un
   const { data, ...remote } = useRemote<ApiPage<T>>(load, { count: 0, results: [] }, true);
   /** Every row the filters leave, on all pages: for a file. */
   const every = useCallback(() => everyPage<T>(path, { ...params, search: search.trim() }), [path, params, search]);
-  return { ...remote, rows: data.results, total: data.count, every };
+  return { ...remote, answer: data, rows: data.results, total: data.count, every };
 }
 
 /** A short list read whole: searched and cut into pages here. */

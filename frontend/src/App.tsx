@@ -74,6 +74,12 @@ const CountsPage = later(async () => (await import("./pages/counts/CountsPage"))
 const CountPage = later(async () => (await import("./pages/counts/CountPage")).CountPage);
 const StatementPage = later(async () => (await import("./pages/statement/StatementPage")).StatementPage);
 const AgeingPage = later(async () => (await import("./pages/statement/AgeingPage")).AgeingPage);
+const RepsPage = later(async () => (await import("./pages/reps/RepsPage")).RepsPage);
+const LabelsPage = later(async () => (await import("./pages/labels/LabelsPage")).LabelsPage);
+const StockReportsPage = later(async () => (await import("./pages/stock-reports/StockReportsPage")).StockReportsPage);
+const BoughtPage = later(async () => (await import("./pages/partners/BoughtPage")).BoughtPage);
+const PricesPage = later(async () => (await import("./pages/prices/PricesPage")).PricesPage);
+const SalesProfitPage = later(async () => (await import("./pages/profit/SalesProfitPage")).SalesProfitPage);
 const VatPage = later(async () => (await import("./pages/vat/VatPage")).VatPage);
 const ReturnsPage = later(async () => (await import("./pages/returns/ReturnsPage")).ReturnsPage);
 const ReturnFormPage = later(async () => (await import("./pages/returns/ReturnFormPage")).ReturnFormPage);
@@ -181,7 +187,13 @@ const router = createBrowserRouter(
       <Route path="/stock-counts" element={page("counts", (s) => <CountsPage session={s} />)} />
       <Route path="/stock-counts/:id" element={page("counts", (s) => <CountPage session={s} />)} />
       <Route path="/partners/:id/statement" element={page("partners", (s) => <StatementPage session={s} />)} />
+      <Route path="/partners/:id/bought" element={page("partners", (s) => <BoughtPage session={s} />)} />
+      <Route path="/stock-reports" element={page("stockReports", (s) => <StockReportsPage session={s} />)} />
+      <Route path="/labels" element={page("labels", (s) => <LabelsPage session={s} />)} />
       <Route path="/ageing" element={page("ageing", (s) => <AgeingPage session={s} />)} />
+      <Route path="/reps" element={page("reps", (s) => <RepsPage session={s} />)} />
+      <Route path="/prices" element={page("prices", (s) => <PricesPage session={s} />)} />
+      <Route path="/profit" element={page("profit", (s) => <SalesProfitPage session={s} />)} />
       <Route path="/vat" element={page("vat", (s) => <VatPage session={s} />)} />
       <Route path="/orders" element={page("orders", (s) => <OrdersPage session={s} />)} />
       <Route path="/orders/new" element={page("orders", (s) => <OrderFormPage session={s} />)} />
