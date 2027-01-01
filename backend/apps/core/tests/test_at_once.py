@@ -619,8 +619,8 @@ class CostTests(ErpTestCase):
         """A purchase that is posted while the sale runs changes the average cost between the two."""
         invoice, post = self.sale(post=False), StockService.post_transaction
 
-        def with_a_purchase(document, user=None):
-            result = post(document, user=user)
+        def with_a_purchase(document, **options):
+            result = post(document, **options)
             type(self.product).objects.filter(pk=self.product.pk).update(average_cost=D("15"))
             return result
 
