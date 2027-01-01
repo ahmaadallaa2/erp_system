@@ -1,6 +1,5 @@
 from django.db import models
 from django.db.models import F, Q
-from django.db.models.functions import Upper
 from django.utils.translation import gettext_lazy as _
 
 from apps.core.models import BaseModel
@@ -12,6 +11,8 @@ class StockLot(BaseModel):
     company = models.ForeignKey("core.Company", on_delete=models.CASCADE, related_name="stock_lots")
     product = models.ForeignKey("inventory.Product", on_delete=models.PROTECT, related_name="lots")
     number = models.CharField(_("الرقم"), max_length=100)
+    # What makes two numbers one: see `lots.key`. Kept, so that the database and the code cannot differ on it.
+    key = models.CharField(max_length=300, editable=False)
     is_serial = models.BooleanField(default=False)
     made_on = models.DateField(_("تاريخ الإنتاج"), null=True, blank=True)
     expires_on = models.DateField(_("تاريخ الانتهاء"), null=True, blank=True)
@@ -21,7 +22,7 @@ class StockLot(BaseModel):
         verbose_name_plural = _("أرقام التتبع")
         ordering = ["number"]
         constraints = [
-            models.UniqueConstraint("product", Upper("number"), name="unique_lot_number_per_product"),
+            models.UniqueConstraint(fields=["product", "key"], name="unique_lot_number_per_product"),
             models.CheckConstraint(
                 condition=Q(made_on=None) | Q(expires_on=None) | Q(expires_on__gte=F("made_on")), name="lot_expires_after_it_was_made"
             ),

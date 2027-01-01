@@ -212,7 +212,8 @@ def _check_lots(document, goods, original):
         numbers = left.get(line.product_id)
         if numbers is None or not lots.is_tracked(line.product):
             continue
-        named = {entry["number"]: Decimal(entry["quantity"]) for entry in line.lots}
+        known = {lots.key(number): number for number in numbers}
+        named = {known.get(lots.key(e["number"]), e["number"]): Decimal(e["quantity"]) for e in line.lots}
         for number, quantity in named.items():
             if quantity > numbers.get(number, ZERO):
                 raise ValidationError(f"'{number}' of '{line.product.name}' is not on the invoice, or came back already.")

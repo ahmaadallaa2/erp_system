@@ -86,6 +86,7 @@ const KNOWN: [RegExp, string][] = [
   [/^One document names at most (\d+) numbers/, "srv.lot.most"],
   [/^A line names at most (\d+) numbers/, "srv.lot.mostLine"],
   [/^A number has only letters/, "srv.lot.signs"],
+  [/^A number has at most 100 letters/, "srv.lot.long"],
   [/^A serial number is written when/, "srv.lot.both"],
   [/^This product has numbers of the other kind/, "srv.lot.otherKind"],
   [/^This product has numbers that were written on receipt/, "srv.lot.onReceipt"],

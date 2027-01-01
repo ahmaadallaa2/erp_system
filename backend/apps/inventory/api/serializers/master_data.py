@@ -218,17 +218,16 @@ class ProductSerializer(CostFieldsMixin, serializers.ModelSerializer):
 
         if value("tracking") != Product.Tracking.NONE and value("product_type") == "service":
             raise serializers.ValidationError({"tracking": "A service has no stock, so it has no numbers."})
-        if value("tracking") == Product.Tracking.SERIAL and value("tracked_on") == Product.TrackedOn.IN:
-            # A piece that leaves without its number would stay in stock on paper, and could be sold again.
-            raise serializers.ValidationError({"tracked_on": "A serial number is written when the goods leave, too."})
-        if self.instance:
-            self._check_tracking(self.instance, attrs)
+        self._check_tracking(self.instance or Product(), attrs)
         return attrs
 
     @staticmethod
     def _check_tracking(product, values):
         way = [values.get(name, getattr(product, name)) for name in ("tracking", "tracked_on")]
-        refusal = way != [product.tracking, product.tracked_on] and lots.refuse_tracking(product, *way)
+        if way == [Product.Tracking.SERIAL, Product.TrackedOn.IN]:
+            # A piece that leaves without its number would stay in stock on paper, and could be sold again.
+            raise serializers.ValidationError({"tracked_on": "A serial number is written when the goods leave, too."})
+        refusal = not product._state.adding and way != [product.tracking, product.tracked_on] and lots.refuse_tracking(product, *way)
         if refusal:
             raise serializers.ValidationError({"tracking": refusal})
 

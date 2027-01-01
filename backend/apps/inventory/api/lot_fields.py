@@ -5,6 +5,10 @@ from decimal import Decimal
 
 from rest_framework import serializers
 
+from apps.inventory.services.lots import MOST_IN_DOCUMENT
+
+# Letters and signs, by their class, that print as nothing.
+BLANKS = "\u115f\u1160\u2800\u3164\uffa0"
 MOST = 2000
 
 
@@ -16,11 +20,14 @@ class _EntrySerializer(serializers.Serializer):
 
     def validate_number(self, number):
         # Characters that nobody sees would make two numbers of one.
-        if any(unicodedata.category(letter) in ("Cc", "Cf", "Zl", "Zp") for letter in number):
+        if any(unicodedata.category(letter)[0] in "CMZ" and letter != " " or letter in BLANKS for letter in number):
             raise serializers.ValidationError("A number has only letters, digits and signs that can be seen.")
         # The same digits, also from an Arabic keyboard: a scanner reads 0 to 9.
-        number = unicodedata.normalize("NFKC", number)
-        return "".join(str(unicodedata.decimal(letter, letter)) for letter in number)[:100]
+        number = " ".join(unicodedata.normalize("NFKC", number).split())
+        number = "".join(str(unicodedata.decimal(letter, letter)) for letter in number)
+        if len(number) > 100:
+            raise serializers.ValidationError("A number has at most 100 letters.")
+        return number
 
     def validate(self, attrs):
         if attrs["made_on"] and attrs["expires_on"] and attrs["expires_on"] < attrs["made_on"]:
@@ -69,3 +76,9 @@ class LineWithLots:
         if getattr(view, "action", None) == "list" and getattr(self.root, "child", None) is not self:
             data.pop("lots", None)
         return data
+
+
+def check_document(lines):
+    """What a document with its lines in one request may name."""
+    if sum(len(line.get("lots") or ()) for line in lines) > MOST_IN_DOCUMENT:
+        raise serializers.ValidationError(f"One document names at most {MOST_IN_DOCUMENT} numbers.")

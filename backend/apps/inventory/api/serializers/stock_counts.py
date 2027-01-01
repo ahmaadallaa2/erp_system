@@ -2,7 +2,7 @@ from decimal import Decimal
 
 from rest_framework import serializers
 
-from apps.inventory.api.lot_fields import LotsField
+from apps.inventory.api.lot_fields import LotsField, check_document
 from apps.inventory.models import Category, StockCount, Warehouse
 from apps.inventory.services import stock_counts as service
 from apps.users.roles import has_erp_action_permission, user_can_access_branch_id
@@ -39,6 +39,7 @@ class CountedLinesSerializer(serializers.Serializer):
     lines = CountedSerializer(many=True, allow_empty=False, max_length=2000)
 
     def validate_lines(self, value):
+        check_document(value)
         company = self.context["request"].user.company
         products = {p.pk: p for p in service.products_of(company).filter(pk__in=[line["product"] for line in value])}
         try:

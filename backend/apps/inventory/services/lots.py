@@ -12,7 +12,6 @@ from types import SimpleNamespace
 
 from django.db import transaction
 from django.db.models import Case, Count, F, Q, Sum, When
-from django.db.models.functions import Upper
 
 from apps.core.models.audit import AuditLog
 from apps.core.models.base import log_change
@@ -103,9 +102,11 @@ def _move_line(document, item, seen, as_it_was, fresh_on):
             raise ValueError(f"'{number}' of '{name}' is on the document twice.")
         before.add(key(number))
     lots = _lots(product, kind, named)
-    for lot in lots.values():
-        if fresh_on and lot.expires_on and lot.expires_on < fresh_on:
-            raise ValueError(f"The batch '{lot.number}' of '{name}' expired on {lot.expires_on}.")
+    for number, _, _, written in named if fresh_on else ():
+        # Where people write numbers only on a sale, the date is on its line.
+        ends = min(filter(None, (lots[key(number)].expires_on, written)), default=None)
+        if ends and ends < fresh_on:
+            raise ValueError(f"The batch '{number}' of '{name}' expired on {ends}.")
     found = [(lots[key(number)], quantity) for number, quantity, _, _ in named]
     if product.tracked_on == On.OUT:
         if serial and kind != "TRANSFER":
@@ -126,8 +127,8 @@ def _lots(product, kind, named) -> dict:
     for number, quantity, _, _ in named:
         if serial and quantity != ONE:
             raise ValueError(f"The serial number '{number}' of '{product.name}' is for one piece.")
-    rows = StockLot.objects.annotate(same=Upper("number")).filter(product=product, same__in=[key(number) for number, *_ in named])
-    known = {key(lot.number): lot for lot in rows}
+    rows = StockLot.objects.filter(product=product, key__in=[key(number) for number, *_ in named])
+    known = {lot.key: lot for lot in rows}
     new = [each for each in named if key(each[0]) not in known]
     if new:
         if kind != "IN" and product.tracked_on != On.OUT:
@@ -135,12 +136,12 @@ def _lots(product, kind, named) -> dict:
         # Another document may write the same number now: the database keeps the first, and both read it.
         StockLot.objects.bulk_create(
             [
-                StockLot(company_id=product.company_id, product=product, number=number, is_serial=serial, made_on=made, expires_on=expires)
+                StockLot(company_id=product.company_id, product=product, number=number, key=key(number), is_serial=serial, made_on=made, expires_on=expires)
                 for number, _, made, expires in new
             ],
             batch_size=1000, ignore_conflicts=True,
         )  # fmt: skip
-        known = {key(lot.number): lot for lot in rows.all()}
+        known = {lot.key: lot for lot in rows.all()}
     for number, _, made, expires in named:
         lot = known[key(number)]
         if lot.is_serial != serial:
@@ -253,7 +254,7 @@ def name_stock(product, warehouse, lots):
         raise ValueError(f"The serial number '{moved_before.lot.number}' of '{product.name}' has moved with a document already.")
     _put([(known[key(number)], quantity) for number, quantity, _, _ in named], warehouse, product.name)
     told = ", ".join(f"{number} ({quantity})" if quantity != ONE else number for number, quantity, _, _ in named)
-    log_change(product, AuditLog.ACTION_UPDATE, {"numbered_stock": {"old": None, "new": f"{warehouse.name}: {told}"[:2000]}})
+    log_change(product, AuditLog.ACTION_UPDATE, {"numbered_stock": {"old": None, "new": f"{warehouse.name}: {told}"}})
 
 
 # --- Reading -----------------------------------------------------------------

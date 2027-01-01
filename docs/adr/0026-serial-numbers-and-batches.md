@@ -24,8 +24,8 @@ Related: [FEAT-007](../05-features/FEAT-007-serials-and-expiry/requirements.md) 
 8. **The once-a-day step.** `DailyCheck` keeps the last day for each company. The first request of the day for notifications claims the day and does the steps; `manage.py daily_checks` does the same where a scheduler exists. A step that fails is logged, and stops neither the others nor the request. Cheques and documents of employees will use the same list of steps.
 
 9. **The way of tracking keeps the meaning of the history.** It does not change while numbers are in stock, a product with serial numbers does not become one with batches or the other way, and one whose numbers were written on receipt keeps writing them there. The change and a posting lock the same rows, and each reads the product again after its lock.
-10. **A stock document has a link to its invoice** (`sales_invoice`, `purchase_invoice`). Before, only the text of `reference` said it, and a person may write anything there. Documents from before the link are still found by the text.
-11. **`sn-1` and `SN-1` are one number**, Arabic digits are kept as 0 to 9, and characters that nobody sees are refused.
+10. **A stock document has a link to its invoice** (`sales_invoice`, `purchase_invoice`). Before, only the text of `reference` said it, and a person may write anything there. Migration `inventory.0012` gives it to older documents, by the notes that the services wrote.
+11. **`sn-1` and `SN-1` are one number** (`StockLot.key`), Arabic digits are kept as 0 to 9, and characters that nobody sees are refused.
 
 ## Consequences
 

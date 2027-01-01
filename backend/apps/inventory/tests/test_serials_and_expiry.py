@@ -2,6 +2,7 @@
 
 from datetime import date
 from decimal import Decimal
+from importlib import import_module
 
 from django.db import IntegrityError, connection, transaction
 from django.test import override_settings
@@ -409,8 +410,39 @@ class FromTheReviewTests(Case):
         self.buy(self.phone, "1", names("\u0661\u0662"))
         self.assertIn("12", self.where(self.phone))
         body = {"invoice": str(self.sale(post=False).pk), "product": str(self.phone.pk), "quantity": "1", "unit_price": "1"}
-        for number in ("SN\u200b1", "SN\u202e1", "S\nN"):
+        for number in ("SN\u200b1", "SN\u202e1", "S\nN", "SN1\u3164", "SN1\ufe0f", "SN\u034f1"):
             self.assertIn("lots", self.send("post", "/api/sales/invoice-items/", {**body, "lots": names(number)}, 400))
+
+    def test_letters_whose_capitals_are_written_in_two_ways(self):
+        self.buy(self.phone, "2", names("stra\u00dfe", "\u01f0"))
+        self.sell(self.phone, "1", names("STRA\u00dfE"))
+        self.assertEqual(set(self.where(self.phone)), {"\u01f0"})
+        self.buy(self.phone, "1", names("S N2"))
+        self.assertIn("in stock already", self.buy(self.phone, "1", names("s  n2"), 400))
+
+    def test_the_date_on_the_line_of_a_sale(self):
+        """Where numbers are written only when goods leave, nobody wrote the date before."""
+        juice = self.new_product("Juice", "9", "5")
+        self.send("patch", self.product_path(juice), {"tracking": "batch", "tracked_on": "out"})
+        self.sell(juice, "1", [batch("B", "1")])
+        self.assertIn("expired", self.sell(juice, "1", [batch("B", "1", "2026-01-01")], 400))
+
+    def test_a_return_in_other_letters(self):
+        self.buy(self.phone, "1", names("SN-1"))
+        sale = self.sell(self.phone, "1", names("SN-1"))
+        body = {"kind": "sales", "invoice": str(sale.pk), "date": TODAY, "reason": "x", "warehouse": str(self.warehouse.pk), "lines": [{"item": str(sale.items.get().pk), "quantity": "1", "lots": names("sn-1")}]}
+        self.send("post", f"/api/returns/{self.send('post', '/api/returns/', body, 201)['id']}/post/")
+        self.assertEqual(set(self.where(self.phone)), {"SN-1"})
+
+    def test_invoices_from_before_the_link_get_it(self):
+        sale = self.sale((self.new_product("Lamp", "9", "5"), "2", "10"))
+        document = StockTransaction.objects.get(sales_invoice=sale)
+        typed = self.document("OUT", sale.items.get().product, "1", [], reason="use")
+        StockTransaction.objects.filter(pk=typed).update(reference=sale.invoice_number)
+        StockTransaction.objects.filter(pk=document.pk).update(sales_invoice=None)
+        with connection.schema_editor() as editor:
+            import_module("apps.inventory.migrations.0012_link_older_documents").link(None, editor)
+        self.assertEqual(list(StockTransaction.objects.filter(sales_invoice=sale).values_list("pk", flat=True)), [document.pk])
 
     def test_dates_that_do_not_fit(self):
         self.buy(self.milk, "1", [batch("M", "1", "2026-12-01")])

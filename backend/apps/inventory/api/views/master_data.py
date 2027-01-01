@@ -15,6 +15,7 @@ from drf_spectacular.utils import (
     OpenApiTypes,
 )
 
+from apps.inventory.services import lots
 from apps.inventory.models.category import Category
 from apps.inventory.models.product import Product
 from apps.inventory.models.attribute import ProductAttribute, ProductAttributeValue
@@ -329,6 +330,9 @@ class ProductViewSet(viewsets.ModelViewSet):
     @transaction.atomic
     def perform_update(self, serializer):
         # Read again: a purchase that was posted meanwhile has changed the average cost.
+        # A posting locks the balances before the product, so a change of the tracking does too.
+        if {"tracking", "tracked_on"} & serializer.validated_data.keys():
+            lots.lock_for_tracking(serializer.instance)
         lock(serializer.instance)
         serializer.save()
 

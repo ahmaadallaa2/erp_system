@@ -2,7 +2,7 @@ from decimal import Decimal
 
 from rest_framework import serializers
 
-from apps.inventory.api.lot_fields import LotsField
+from apps.inventory.api.lot_fields import LotsField, check_document
 from apps.inventory.models import StockBalance, TransferRequest, Warehouse
 from apps.inventory.services import transfer_requests as service
 
@@ -27,6 +27,10 @@ class NewTransferRequestSerializer(serializers.Serializer):
     destination_warehouse = CompanyWarehouseField(queryset=Warehouse.objects.none())
     notes = serializers.CharField(required=False, allow_blank=True, default="", max_length=2000)
     lines = NewTransferLineSerializer(many=True, allow_empty=False, max_length=MAX_LINES)
+
+    def validate_lines(self, lines):
+        check_document(lines)
+        return lines
 
 
 class _NamedLineSerializer(serializers.Serializer):
