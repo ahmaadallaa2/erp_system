@@ -54,6 +54,7 @@ interface ApiLedgerRow {
   account_code: string;
   account_name: string;
   partner: string | null;
+  cost_center?: string | null;
   debit: string;
   credit: string;
   running_balance: string;
@@ -88,6 +89,7 @@ function ledgerLines(rows: ApiLedgerRow[]): LedgerLine[] {
     account: r.account_code,
     accountName: both(r.account_name),
     partner: r.partner ? both(r.partner) : null,
+    center: r.cost_center ?? "",
     debitCents: cents(r.debit),
     creditCents: cents(r.credit),
     runningCents: cents(r.running_balance),

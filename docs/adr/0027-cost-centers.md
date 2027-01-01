@@ -16,7 +16,8 @@ Related: [FEAT-008](../05-features/FEAT-008-cost-centers/requirements.md) · [AD
 2. **What takes a document back uses the center it had.** A cancellation copies the center of each line, and a return takes that of its invoice, also when it was closed since.
 3. **A center may have others under it and be used itself.** The report shows what was charged to the center (`own`) and that with everything under it (`total`). The sum of all `own` and of what has no center is the income statement.
 4. **An account can ask for a center** (`requires_cost_center`). It is checked where a person can choose one: invoices, expenses, payments and manual entries. Returns, cancellations, payrolls, stock documents and distributions are not refused, because nobody could answer the question there.
-5. **A wrong center is corrected with a manual entry** on the same account: debit one center, credit the other. A posted document does not change.
+5. **A wrong center is corrected with a manual entry** on the same account: debit one center, credit the other. A posted document does not change. An account that asks for a center lets a line without one pass when it only takes out of "without a center" what the same entry gives to a center. For such corrections a manual entry may name a closed center; documents may not.
+6. **An account asks only while there is a center to choose.** The setting needs an open center, and the last open one is neither closed nor deleted while an account asks.
 
 ## Consequences
 

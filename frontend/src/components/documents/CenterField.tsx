@@ -21,10 +21,10 @@ export function centerOptions(centers: CostCenter[], chosen: string): { value: s
   return centers.filter((c) => c.is_active || c.id === chosen).map((c) => ({ value: c.id, label: centerName(c) }));
 }
 
-/** Chooses the cost center of a document. It is not there for a company without cost centers. */
+/** Chooses the cost center of a document. It is not there for a company without cost centers, unless an account asks for one. */
 export function CenterField({ centers, value, error, required, onChange }: { centers: CostCenter[]; value: string; error?: string; required?: boolean; onChange: (center: string) => void }) {
   const { t } = useI18n();
   const options = centerOptions(centers, value);
-  if (options.length === 0) return null;
+  if (options.length === 0 && !required && !error) return null;
   return <SelectField label={t("cc.one")} value={value} error={error} required={required} placeholder={t("cc.none")} options={options} onChange={onChange} />;
 }

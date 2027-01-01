@@ -14,6 +14,7 @@ from apps.core.api.pagination import OptionalPagination
 from apps.core.models import Company
 from apps.core.models.audit import AuditLog
 from apps.core.models.base import log_change
+from apps.core.services.locks import lock
 from apps.users.api.permissions import HasERPResourcePermission, IsCompanyMember, report_branch
 
 from .report_serializers import ReportDateRangeFilterSerializer, report_amount
@@ -41,7 +42,20 @@ class CostCenterSerializer(serializers.ModelSerializer):
     def validate_parent(self, parent):
         if parent and self.instance and parent.pk in service.with_children(self.instance):
             raise serializers.ValidationError("A cost center cannot be under itself.")
+        if parent and service.depth_under(parent, self.instance) > service.MOST_LEVELS:
+            raise serializers.ValidationError(f"Cost centers have at most {service.MOST_LEVELS} levels.")
         return parent
+
+    def validate_is_active(self, active):
+        if not active and self.instance:
+            keep_one_open(self.instance)
+        return active
+
+
+def keep_one_open(center):
+    """While an account asks for a center there is one to choose, or its documents could not be posted at all."""
+    if service.is_asked_for(center.company) and not service.has_open(center.company, without=center.pk):
+        raise ValidationError("An account asks for a cost center, and this is the last open one. Change the account first.")
 
 
 @extend_schema_view(
@@ -71,10 +85,13 @@ class CostCenterViewSet(viewsets.ModelViewSet):
     def perform_update(self, serializer):
         # One change of the tree at a time: two of them together could put two centers under each other.
         Company.objects.select_for_update(no_key=True).get(pk=self.request.user.company_id)
+        # Read again, or an older copy would take back what somebody else saved while this waited.
+        lock(serializer.instance)
         serializer.validate_parent(serializer.validated_data.get("parent"))
         serializer.save()
 
     def perform_destroy(self, center):
+        keep_one_open(center)
         try:
             with transaction.atomic():
                 log_change(center, AuditLog.ACTION_DELETE, {"name": {"new": center.name}})

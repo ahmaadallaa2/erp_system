@@ -12,6 +12,7 @@ import { forget, type Account } from "../../lib/refData";
 import type { Session } from "../../lib/session";
 import { useListState, useWholeList } from "../../lib/useList";
 import { PlusIcon } from "../invoices/components/icons";
+import { useCenters } from "../../components/documents/CenterField";
 import { AccountDialog } from "./AccountDialog";
 
 interface ChartRow extends Account {
@@ -34,6 +35,7 @@ const textOf = (a: ChartRow) => a.code + " " + a.name;
 /** The chart of accounts, as a tree. Whoever runs the books adds accounts under its groups and renames them. */
 export function AccountsPage({ session }: { session: Session }) {
   const { t } = useI18n();
+  const centers = useCenters(session);
   const list = useListState();
   const [type, setType] = useFilter("type");
   const keep = useCallback((a: ChartRow) => !type || a.account_type === type, [type]);
@@ -80,7 +82,7 @@ export function AccountsPage({ session }: { session: Session }) {
         onClear={() => { list.setQuery(""); setType(""); }}
         empty={{ title: t("coa.empty.title"), body: t("coa.empty.body") }}
       />
-      {open && <AccountDialog account={open === "new" ? null : open} groups={groups} onSaved={() => { forget("accounts"); void data.reload(); }} onClose={() => setOpen(null)} />}
+      {open && <AccountDialog account={open === "new" ? null : open} groups={groups} centers={centers} onSaved={() => { forget("accounts"); void data.reload(); }} onClose={() => setOpen(null)} />}
     </PageShell>
   );
 }

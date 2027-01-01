@@ -46,6 +46,13 @@ const emptyLine = (): Line => ({ key: "line-" + ++counter, account: null, partne
 const isEmpty = (l: Line) => !l.account && !l.debit && !l.credit;
 const cents = (value: string) => (isDecimal(value) ? toCents(value) : 0n);
 
+/** As on the server: a line that only takes an amount out of "without a center", and gives it to one on the same account. */
+function movesToCenter(lines: Line[], line: Line): boolean {
+  const net = (given: boolean) => lines.filter((l) => l.account?.id === line.account?.id && !!l.center === given).reduce((sum, l) => sum + cents(l.debit) - cents(l.credit), 0n);
+  const [without, given] = [net(false), net(true)];
+  return without * given < 0n && without * without <= given * given;
+}
+
 /** Writes a manual journal entry (/journal/new) or changes its draft (/journal/:id/edit). */
 export function EntryFormPage({ session }: { session: Session }) {
   const { t } = useI18n();
@@ -113,7 +120,7 @@ function EntryForm({ session, start }: { session: Session; start: Start }) {
         const at = "lines." + l.key;
         if (!l.account) e[at] = t("je.line.account");
         else if (PARTY.has(l.account.code) && !l.partner) e[at] = t("je.line.partner");
-        else if (l.account.requires_cost_center && !l.center) e[at] = t("cc.needed");
+        else if (l.account.requires_cost_center && !l.center && !movesToCenter(used, l)) e[at] = t("cc.needed");
         else if ([l.debit, l.credit].some((x) => x && !isDecimal(x)) || cents(l.debit) > 0n === cents(l.credit) > 0n) e[at] = t("je.line.amount");
       }
       return e;
@@ -142,7 +149,7 @@ function EntryForm({ session, start }: { session: Session; start: Start }) {
         branch: x.branch || null,
         reference: x.reference,
         description: x.description,
-        items: x.lines.filter((l) => !isEmpty(l)).map((l) => ({ account: l.account?.id, partner: l.partner?.id ?? null, ...(centers.length ? { cost_center: l.center || null } : {}), debit: l.debit || "0", credit: l.credit || "0" })),
+        items: x.lines.filter((l) => !isEmpty(l)).map((l) => ({ account: l.account?.id, partner: l.partner?.id ?? null, cost_center: l.center || null, debit: l.debit || "0", credit: l.credit || "0" })),
       };
       id = (entry ? await api.put<Entry>(`/accounting/journal-entries/${id}/`, body) : await api.post<Entry>("/accounting/journal-entries/", body)).id;
     });

@@ -3,7 +3,7 @@ import { RecordDialog } from "../../components/ui/RecordDialog";
 import { useToast } from "../../components/ui/Toast";
 import { api } from "../../lib/api";
 import { useI18n } from "../../lib/i18n";
-import type { Account } from "../../lib/refData";
+import type { Account, CostCenter } from "../../lib/refData";
 
 type Row = Account & { parent: string | null };
 
@@ -11,7 +11,7 @@ type Row = Account & { parent: string | null };
 const STANDARD = new Set(["1000", "1001", "1002", "1003", "1004", "2000", "2001", "3000", "3001", "4000", "4001", "5000", "5001", "5002", "5003"]);
 
 /** Adds an account under a group, or renames one. */
-export function AccountDialog({ account, groups, onSaved, onClose }: { account: Row | null; groups: Row[]; onSaved: () => void; onClose: () => void }) {
+export function AccountDialog({ account, groups, centers, onSaved, onClose }: { account: Row | null; groups: Row[]; centers: CostCenter[]; onSaved: () => void; onClose: () => void }) {
   const { t } = useI18n();
   const toast = useToast();
   const fixed = account !== null && STANDARD.has(account.code);
@@ -43,7 +43,7 @@ export function AccountDialog({ account, groups, onSaved, onClose }: { account: 
       <TextField wide label={t("ui.name")} required maxLength={255} value={v.name} error={e.name} onChange={(name) => set({ name })} />
       <TextField label={t("ui.code")} required maxLength={50} disabled={fixed} value={v.code} error={e.code} onChange={(code) => set({ code })} />
       <SelectField label={t("coa.parent")} required disabled={fixed} value={v.parent} error={e.parent} placeholder={v.parent ? undefined : fixed ? "—" : t("ui.choose")} options={choices.map((g) => ({ value: g.id, label: `${g.code} ${g.name}` }))} onChange={(parent) => set({ parent })} />
-      {(!account || account.is_postable) && <CheckField wide label={t("cc.require")} hint={t("cc.require.hint")} checked={v.requires_cost_center} onChange={(requires_cost_center) => set({ requires_cost_center })} />}
+      {(centers.length > 0 || v.requires_cost_center) && (!account || account.is_postable) && <CheckField wide label={t("cc.require")} hint={t("cc.require.hint")} checked={v.requires_cost_center} onChange={(requires_cost_center) => set({ requires_cost_center })} />}
       {account && !fixed && <CheckField wide label={t("ui.active")} hint={t("coa.active.hint")} checked={v.is_active} onChange={(is_active) => set({ is_active })} />}
     </RecordDialog>
   );

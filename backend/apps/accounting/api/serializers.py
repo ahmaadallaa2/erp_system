@@ -9,6 +9,7 @@ from apps.accounting.models.journal import Journal
 from apps.accounting.models.account import Account
 from apps.accounting.models.payment import Payment
 from apps.accounting.models.payment_allocation import PaymentAllocation
+from apps.accounting.services import cost_centers
 from apps.accounting.services.payment_allocation_service import (
     INVOICE_TYPES,
     PaymentAllocationService,
@@ -55,6 +56,11 @@ class AccountEditSerializer(serializers.ModelSerializer):
     class Meta:
         model = Account
         fields = ["id", "code", "name", "parent", "is_active", "requires_cost_center"]
+
+    def validate_requires_cost_center(self, value):
+        if value and not cost_centers.has_open(self.context["request"].user.company):
+            raise serializers.ValidationError("Add a cost center first.")
+        return value
 
     def validate_parent(self, value):
         if value is None or value.company_id != self.context["request"].user.company_id or value.is_postable:

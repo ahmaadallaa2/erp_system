@@ -177,8 +177,7 @@ export interface Choice {
   label: string;
 }
 
-/** The browser's own select: short lists, and the best picker on a phone. */
-/** The select of a form without its label: in a table the column names it. */
+/** The browser's own select: short lists, and the best picker on a phone. In a table the column names it. */
 export function SelectInput({ value, onChange, options, placeholder, ...rest }: { value: string; onChange: (value: string) => void; options: Choice[]; placeholder?: string } & Omit<SelectHTMLAttributes<HTMLSelectElement>, "value" | "onChange">) {
   return (
     <span className="inp-wrap inp-wrap--select">

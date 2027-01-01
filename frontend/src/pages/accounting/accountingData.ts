@@ -38,6 +38,8 @@ export interface LedgerLine {
   accountName: Bilingual;
   /** The partner on the line, or null when there is none. */
   partner: Bilingual | null;
+  /** The cost center of the line. */
+  center?: string;
   debitCents: number;
   creditCents: number;
   /** Running balance of the account, in cents. */

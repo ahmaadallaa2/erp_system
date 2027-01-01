@@ -252,7 +252,7 @@ export function LedgerTable({ groups, loading, showRunning = true }: { groups: L
                     <td className="cell-muted">
                       {href ? <Link className="ref-link" to={href}><span className="num">{r.ref}</span></Link> : <span className="num">{r.ref}</span>}
                     </td>
-                    <td className="cell-bidi" dir="auto" title={r.partner?.[lang]}>{r.partner ? r.partner[lang] : <span aria-hidden="true">—</span>}</td>
+                    <td className="cell-bidi" dir="auto" title={r.partner?.[lang]}>{r.partner ? r.partner[lang] : !r.center && <span aria-hidden="true">—</span>}{r.center && <span className="fld__hint">{r.center}</span>}</td>
                     <td className="num-col"><Amount cents={r.debitCents} /></td>
                     <td className="num-col"><Amount cents={r.creditCents} /></td>
                     <td className="num-col cell-end">{balance(r.runningCents)}</td>

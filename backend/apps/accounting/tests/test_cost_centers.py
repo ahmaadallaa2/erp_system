@@ -9,7 +9,7 @@ from apps.accounting.models import Account, CostCenter, JournalItem, Payment
 from apps.accounting.services.payment_service import PaymentService
 from apps.core.models.audit import AuditLog
 from apps.core.models.company import Branch, Company
-from apps.core.tests.erp import ErpTestCase
+from apps.core.tests.erp import ErpAtOnceTestCase, ErpTestCase
 from apps.purchases.services.purchase_service import PurchaseService
 from apps.sales.services.sales_service import SalesService
 from apps.users.roles import ROLE_ACCOUNTANT, ROLE_ACCOUNTING_MANAGER, ROLE_INVENTORY_USER, ROLE_SALES_USER
@@ -188,6 +188,45 @@ class CostCenterTests(ErpTestCase):
         self.write((self.rent, "10", self.north), (self.cash, "-10", None))
         self.agrees()
 
+    def test_an_old_cost_moves_to_a_center_on_an_account_that_asks(self):
+        self.fund()
+        self.expense("100")
+        self.call("patch", f"/api/accounting/accounts/{self.rent.pk}/", {"requires_cost_center": True})
+        self.write((self.rent, "60", self.works), (self.rent, "-60", None))
+        rows = {row["name"]: row["own"]["expenses"] for row in self.agrees()["rows"]}
+        self.assertEqual(rows["Works"], "60.00")
+        # The other way would put a cost where the company does not want one.
+        self.write((self.rent, "100", None), (self.rent, "-60", self.works), (self.cash, "-40", None), post=400)
+        self.write((self.rent, "100", None), (self.rent, "-100", None), post=400)
+
+    def test_there_is_always_a_center_to_choose(self):
+        account = f"/api/accounting/accounts/{self.rent.pk}/"
+        for center in (self.shops, self.north):
+            self.call("patch", f"{CENTERS}{center.pk}/", {"is_active": False})
+        self.call("patch", account, {"requires_cost_center": True})
+        self.call("patch", f"{CENTERS}{self.works.pk}/", {"is_active": False}, 400)
+        self.call("delete", f"{CENTERS}{self.works.pk}/", status=400)
+        self.call("patch", account, {"requires_cost_center": False})
+        self.call("patch", f"{CENTERS}{self.works.pk}/", {"is_active": False})
+        self.assertIn("requires_cost_center", self.call("patch", account, {"requires_cost_center": True}, 400))
+
+    def test_a_closed_parent_with_figures_of_its_own(self):
+        self.fund()
+        self.expense("100", self.shops)
+        self.write((self.rent, "100", self.north), (self.rent, "-100", self.shops))
+        self.write((self.rent, "100", self.shops), (self.cash, "-100", None))
+        self.write((self.rent, "-200", self.shops), (self.cash, "200", None))
+        CostCenter.objects.filter(pk=self.shops.pk).update(is_active=False)
+        self.assertEqual([row["name"] for row in self.agrees()["rows"]], ["Shops", "North shop", "Works"])
+
+    def test_the_tree_is_not_deeper_than_its_limit(self):
+        parent = None
+        for n in range(20):
+            parent = self.center(f"D{n}", f"Level {n}", parent=parent)
+        self.call("post", CENTERS, {"code": "D20", "name": "x", "parent": str(parent.pk)}, 400)
+        self.call("patch", f"{CENTERS}{self.shops.pk}/", {"parent": str(parent.parent.pk)}, 400)
+        self.call("patch", f"{CENTERS}{self.works.pk}/", {"parent": str(parent.parent.pk)})
+
     # --- Reports ---------------------------------------------------------------
 
     def test_filters_take_the_centers_under_one(self):
@@ -228,3 +267,12 @@ class CostCenterTests(ErpTestCase):
             self.expense("1", self.center(f"3{n}", f"C{n}", parent=self.north))
         with self.assertNumQueries(known):
             self.report()
+
+
+class AtOnceTests(ErpAtOnceTestCase):
+    def test_two_changes_of_one_center(self):
+        center = CostCenter.objects.create(company=self.company, code="1", name="Shops")
+        path = f"{CENTERS}{center.pk}/"
+        replies = self.at_once(("patch", path, {"name": "Shop"}), ("patch", path, {"is_active": False}), hold=[self.company])
+        center.refresh_from_db()
+        self.assertEqual(([reply.status_code for reply in replies], center.name, center.is_active), ([200, 200], "Shop", False))
