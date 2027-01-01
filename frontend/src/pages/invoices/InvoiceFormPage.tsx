@@ -205,7 +205,7 @@ function InvoiceForm({ session, kind, invoice, places }: { session: Session; kin
 
       <div className="panel">
         <h2 className="panel__title">{t("doc.lines")}</h2>
-        <LineEditor session={session} lines={v.lines} errors={e} priceLabel={t("sales.dlg.c.price")} priceFrom={price} units sale={buying ? undefined : { customer: v.party?.id ?? null }} discounts={discounts} available={buying ? null : stock} moves={{ move: buying ? "IN" : "OUT", warehouse: v.warehouse, freshOn: buying ? undefined : v.date }} belowCost={buying ? undefined : v.discount_amount} onChange={(lines) => set({ lines })} />
+        <LineEditor session={session} lines={v.lines} errors={e} priceLabel={t("sales.dlg.c.price")} priceFrom={price} units sale={buying ? undefined : { customer: v.party?.id ?? null }} discounts={discounts} available={buying ? null : stock} moves={{ bought: buying, move: buying ? "IN" : "OUT", warehouse: v.warehouse, freshOn: buying ? undefined : v.date }} belowCost={buying ? undefined : v.discount_amount} onChange={(lines) => set({ lines })} />
         <div className="doc-foot">
           <div className="doc-foot__notes">
             <TextAreaField label={t("ui.notes")} rows={3} value={v.notes} error={e.notes} onChange={(notes) => set({ notes })} />

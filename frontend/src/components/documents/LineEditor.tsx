@@ -37,7 +37,7 @@ interface Props {
   /** A sale: its prices come from the price lists, for this customer. */
   sale?: { customer: string | null };
   /** How the goods move, for the serial numbers and batches of tracked products. */
-  moves?: { move: Move; warehouse: string; freshOn?: string };
+  moves?: { move: Move; warehouse: string; freshOn?: string; /** From a supplier: what gets its number when it leaves has none yet. */ bought?: boolean };
 }
 
 /** The lines of an invoice or a stock document. Enter goes to the next line and adds one after the last. */
@@ -60,10 +60,11 @@ export function LineEditor({ session, lines, onChange, errors, priceLabel, price
     now.current = now.current.map((l) => (l.key === key ? { ...l, ...part } : l));
     onChange(now.current);
   };
-  // The numbers that were chosen are in the warehouse of before.
+  // The numbers that were chosen are in the warehouse of before. One that is only written on leaving is in none.
   const place = useRef(moves?.warehouse);
   useEffect(() => {
-    if (place.current && moves && moves.move !== "IN" && moves.warehouse !== place.current && now.current.some((l) => l.lots?.length)) onChange(now.current.map((l) => (l.lots?.length ? { ...l, lots: [] } : l)));
+    const gone = (l: Line) => Boolean(l.lots?.length) && l.product?.tracked_on !== "out";
+    if (place.current && moves && moves.move !== "IN" && moves.warehouse !== place.current && now.current.some(gone)) onChange(now.current.map((l) => (gone(l) ? { ...l, lots: [] } : l)));
     place.current = moves?.warehouse;
   }, [moves?.warehouse]); // eslint-disable-line react-hooks/exhaustive-deps
   const { products, keep } = useProducts(session, lines, Boolean(units) || belowCost !== undefined);
@@ -177,7 +178,7 @@ export function LineEditor({ session, lines, onChange, errors, priceLabel, price
                   )}
                   {base !== null && <p className="fld__hint">{t("unit.equals", { n: quantityText(decimalText(base).replace(/,/g, "")), unit: product?.unit_name ?? "" })}</p>}
                   {held !== null && <p className={short ? "warn-text" : "fld__hint"}>{t("doc.available", { n: quantityText(held) })}</p>}
-                  {moves && l.product && isTracked(l.product) && (moves.move !== "IN" || l.product.tracked_on !== "out" || Boolean(l.lots?.length)) && <LotsField product={l.product} {...moves} needed={baseQuantity(l) ?? 0n} lots={l.lots ?? []} onChange={(lots) => change(l.key, { lots })} />}
+                  {moves && l.product && isTracked(l.product) && (!moves.bought || l.product.tracked_on !== "out" || Boolean(l.lots?.length)) && <LotsField product={l.product} move={moves.move} warehouse={moves.warehouse} freshOn={moves.freshOn} needed={baseQuantity(l) ?? 0n} lots={l.lots ?? []} onChange={(lots) => change(l.key, { lots })} />}
                   {error("lots") && <p className="fld__error">{error("lots")}</p>}
                   {error("quantity") && <p className="fld__error">{error("quantity")}</p>}
                 </td>

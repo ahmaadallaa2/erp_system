@@ -11,7 +11,7 @@ import { Actions, Modal } from "../ui/Dialog";
 import { NumberInput } from "../ui/form";
 import { TrashIcon } from "../ui/RowActions";
 import { ErrorState, LoadingCard } from "../ui/states";
-import { fill, MOST_GIVEN, mustName, namedCents, readNumbers, sameNumber, type LotEntry, type Move, type Tracked } from "./lots";
+import { fill, MOST_GIVEN, mustName, namedCents, readNumbers, sameNumber, seen, type LotEntry, type Move, type Tracked } from "./lots";
 
 interface Props {
   product: Tracked & { id: string; name: string };
@@ -52,7 +52,9 @@ function LotsDialog(p: Props & { serial: boolean; onClose: () => void }) {
   // Goods that come in get new numbers, and so do goods whose number is only written when they leave.
   const typed = !p.from && (p.move === "IN" || p.product.tracked_on === "out");
   const named = namedCents(lots);
-  const bad = lots.some((l) => !l.number.trim() || !isDecimal(l.quantity) || toCents(l.quantity) === 0n || Boolean(l.made_on && l.expires_on && l.expires_on < l.made_on)) || new Set(lots.map((l) => l.number.trim().toUpperCase())).size !== lots.length;
+  const late = lots.some((l) => l.made_on && l.expires_on && l.expires_on < l.made_on); // said beside the date
+  const bare = lots.some((l) => !l.number.trim() || !isDecimal(l.quantity) || toCents(l.quantity) === 0n) || new Set(lots.map((l) => l.number.trim().toUpperCase())).size !== lots.length;
+  const bad = late || bare;
   return (
     <Modal title={`${t(p.serial ? "lot.serials" : "lot.batches")}: ${p.product.name}`} onClose={p.onClose} size={p.serial && typed ? "md" : "lg"}>
       {/* React sends the keys of the dialog to the line that opened it, too. */}
@@ -60,7 +62,7 @@ function LotsDialog(p: Props & { serial: boolean; onClose: () => void }) {
         <div className="modal__body">
           <p className="note" role="status">{t("lot.named", { n: count(named), of: count(p.needed) })}</p>
           {typed ? p.serial ? <TypedSerials lots={lots} onChange={setLots} /> : <TypedBatches lots={lots} left={p.needed - named} onChange={setLots} /> : <Choice {...p} lots={lots} onChange={setLots} />}
-          {bad && <p className="fld__error" role="status">{t("lot.wrong")}</p>}
+          {bare && <p className="fld__error" role="status">{t("lot.wrong")}</p>}
         </div>
         <Actions
           primary={<button type="button" className="btn btn--primary" aria-disabled={bad || undefined} onClick={() => { if (bad) return; p.onChange(lots.map((l) => ({ ...l, number: l.number.trim() }))); p.onClose(); }}>{t("lot.done")}</button>}
@@ -144,10 +146,10 @@ function Choice({ product, warehouse, needed, lots, from, freshOn, serial, onCha
   return (
     <>
       <div className="sales-filters">
-        <input className="inp lots-find" dir="ltr" data-autofocus aria-label={t("lot.find")} placeholder={t("lot.find")} value={query} onChange={(e) => setQuery(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); scan(query); } }} />
+        <input className="inp lots-find" dir="ltr" data-autofocus aria-label={t("lot.find")} placeholder={t("lot.find")} value={query} onChange={(e) => setQuery(seen(e.target.value))} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); scan(query); } }} />
         {!from && <button type="button" className="btn btn--outline" onClick={() => onChange(fill(data, needed))}>{t(serial ? "lot.auto" : "lot.first")}</button>}
       </div>
-      {found.length === 0 ? <p className="fld__hint">{rows.length ? t("lot.noMatch") : <>{t(freshOn ? "lot.noneFresh" : "lot.none")} {t("lot.none.hint")}</>}</p> : (
+      {found.length === 0 ? <p className="fld__hint">{rows.length ? t("lot.noMatch") : <>{t(freshOn && !serial ? "lot.noneFresh" : "lot.none")} {t("lot.none.hint")}</>}</p> : (
         <div className="lines lines--read">
           <table aria-label={t(serial ? "lot.serials" : "lot.batches")}>
             <thead><tr><th scope="col">{t(serial ? "lot.serial" : "lot.batch")}</th>{!serial && <th scope="col" className="num-col lines__qty">{t("lot.held")}</th>}<th scope="col" className="lines__price">{t("lot.expires")}</th><th scope="col" className="lines__qty">{t(serial ? "lot.pick" : "sales.dlg.c.qty")}</th></tr></thead>

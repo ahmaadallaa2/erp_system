@@ -1,5 +1,4 @@
 import { toCents } from "../../lib/decimal";
-import { isolate } from "../../lib/format";
 
 export type Tracking = "none" | "serial" | "batch";
 /** When the numbers of a product are written. */
@@ -24,8 +23,11 @@ export const isTracked = (p: Tracked | null | undefined): boolean => (p?.trackin
 export const mustName = (p: Tracked, move: Move): boolean => isTracked(p) && NEEDED[move].includes(p.tracked_on ?? "both");
 export const namedCents = (lots: LotEntry[]): bigint => lots.reduce((sum, l) => sum + toCents(l.quantity || "0"), 0n);
 
+/** Without the marks of direction that text copied from a page or a message can carry. Nobody sees them. */
+export const seen = (text: string): string => text.replace(/[\u061c\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, "");
+
 /** Serial numbers as they are scanned or pasted: one on each line, or with commas. Each once. */
-export const readNumbers = (text: string): string[] => [...new Map(text.split(/[\n,;،؛\t]+/).map((s) => s.trim()).filter(Boolean).map((s) => [s.toUpperCase(), s])).values()];
+export const readNumbers = (text: string): string[] => [...new Map(seen(text).split(/[\n,;،؛\t]+/).map((s) => s.trim()).filter(Boolean).map((s) => [s.toUpperCase(), s])).values()];
 /** `sn-1` and `SN-1` are one number, as on the server. */
 export const sameNumber = (a: string, b: string): boolean => a.trim().toUpperCase() === b.trim().toUpperCase();
 /** The server gives this many of what a warehouse holds. With more, it does the searching. */
@@ -42,8 +44,3 @@ export function fill(held: LotEntry[], needed: bigint): LotEntry[] {
   });
 }
 const centsText = (cents: bigint): string => `${cents / 100n}.${String(cents % 100n).padStart(2, "0")}`;
-
-/** The numbers in one line of text, for a page or for paper. */
-export const lotsText = (lots: LotEntry[] | undefined, isSerial: boolean, quantity: (q: string) => string, day: (iso: string) => string, comma: string): string =>
-  // Each part keeps its own direction, or an Arabic date beside a Latin number loses its order.
-  (lots ?? []).map((l) => isolate(isolate(l.number) + (isSerial ? "" : ` (${quantity(l.quantity)}${l.expires_on ? comma + isolate(day(l.expires_on)) : ""})`))).join(comma);

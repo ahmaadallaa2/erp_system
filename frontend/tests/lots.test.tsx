@@ -1,7 +1,8 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { useState } from "react";
 import { beforeEach, describe, expect, test } from "vitest";
-import { fill, lotsText, mustName, readNumbers, sameNumber, type LotEntry, type Tracked } from "../src/components/documents/lots";
+import { fill, mustName, readNumbers, sameNumber, type LotEntry, type Tracked } from "../src/components/documents/lots";
+import { LotsText } from "../src/components/documents/LotsText";
 import { LotsField } from "../src/components/documents/LotsField";
 import { serverText } from "../src/lib/serverText";
 import { LangProvider } from "../src/lib/i18n";
@@ -60,8 +61,12 @@ describe("the numbers of a line", () => {
   });
 
   test("an Arabic date beside a Latin number keeps its order", () => {
-    const text = lotsText([{ number: "B-1", quantity: "4", expires_on: "2027-01-10" }], false, (q) => q, () => "10 يناير 2027", "، ");
-    expect(text).toBe("\u2068\u2068B-1\u2069 (4، \u206810 يناير 2027\u2069)\u2069");
+    localStorage.setItem("wethaq.lang", "ar");
+    const { container } = render(<LangProvider><LotsText serial={false} lots={[{ number: "B-1", quantity: "4", expires_on: "2027-01-10" }]} /></LangProvider>);
+    expect([...container.querySelectorAll("bdi bdi")].map((part) => part.textContent)).toEqual(["B-1", "10 يناير 2027"]);
+    // What is copied is the number, with nothing hidden in it.
+    expect(container.textContent).toBe("B-1 (4، 10 يناير 2027)");
+    expect(readNumbers("\u2068RB-1\u2069، \u200eRB-2")).toEqual(["RB-1", "RB-2"]);
     expect(serverText((_, v) => String(v?.[3]), "The batch 'B' of 'Milk' expired on 2026-12-20.")).toBe("\u20682026\u201112\u201120\u2069");
   });
 

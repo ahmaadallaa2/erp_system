@@ -1,6 +1,6 @@
 import { createPortal } from "react-dom";
 import { asWritten, inTypedOrder } from "../../../components/documents/lines";
-import { lotsText } from "../../../components/documents/lots";
+import { LotsText } from "../../../components/documents/LotsText";
 import { usePrint } from "../../../components/documents/usePrint";
 import { can } from "../../../lib/access";
 import { api } from "../../../lib/api";
@@ -106,7 +106,7 @@ export function PrintInvoice({ kind, invoice, data, order, onDone }: { kind: Inv
           {inTypedOrder(invoice.items).map((i, n) => (
             <tr key={i.id}>
               <td className="sheet-n num">{n + 1}</td>
-              <td><bdi>{i.product_name}</bdi> <span className="sheet-code num">{i.product_sku}</span>{i.lots && i.lots.length > 0 && <p className="sheet-code"><bdi>{lotsText(i.lots, i.tracking === "serial", quantityText, (day) => isoDateText(day, lang), t("ui.comma"))}</bdi></p>}</td>
+              <td><bdi>{i.product_name}</bdi> <span className="sheet-code num">{i.product_sku}</span>{i.lots && i.lots.length > 0 && <p className="sheet-code"><LotsText lots={i.lots} serial={i.tracking === "serial"} /></p>}</td>
               <td className="sheet-num"><span className="num">{quantityText(asWritten(i).quantity)}</span> <bdi>{asWritten(i).unit}</bdi></td>
               <td className="sheet-num"><span className="num">{decimalText(asWritten(i).price)}</span></td>
               {offs && <td className="sheet-num"><span className="num">{Number(i.discount_percent) ? quantityText(i.discount_percent) + "%" : "—"}</span></td>}
