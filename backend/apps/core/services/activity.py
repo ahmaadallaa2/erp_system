@@ -146,7 +146,12 @@ def read(rows, before=None):
             step.at = row.timestamp
             step.action = row.action if row.action == "create" else step.action
             for name, value in changes.items():
-                step.changes[name] = {"old": value.get("old"), "new": step.changes.get(name, value).get("new")}
+                later = step.changes.get(name, value)
+                new = later.get("new")
+                if later is not value and value.get("old") is None and later.get("old") is None and value.get("new"):
+                    # Neither took the place of the other: two lists of numbers that were written one after the other.
+                    new = f"{value['new']}; {new}"
+                step.changes[name] = {"old": value.get("old"), "new": new}
             continue
         if row.action == "update" and not changes:
             continue

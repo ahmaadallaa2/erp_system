@@ -41,6 +41,11 @@ def _entries(lots):
         yield entry["number"], Decimal(entry.get("quantity") or ONE), made, expires
 
 
+def plain(quantity) -> str:
+    """3 and not 3.00, for a sentence."""
+    return f"{Decimal(quantity).normalize():f}"
+
+
 def key(number: str) -> str:
     """`sn-1` and `SN-1` are one number."""
     return number.upper()
@@ -97,7 +102,7 @@ def _move_line(document, item, seen, as_it_was, fresh_on):
         named = [(lot.number, quantity, None, None) for lot, quantity in first_to_expire(product, source, item.quantity, fresh_on)]
     total = sum((quantity for _, quantity, _, _ in named), ZERO)
     if total > item.quantity or (total < item.quantity and must_name(product, kind) and not as_it_was):
-        raise ValueError(f"The {'serial numbers' if serial else 'batches'} of '{name}' are for {total}, and the quantity is {item.quantity}.")
+        raise ValueError(f"The {'serial numbers' if serial else 'batches'} of '{name}' are for {plain(total)}, and the quantity is {plain(item.quantity)}.")
     # A batch may be on two lines, one of them free of charge. A piece is there once.
     before = seen if serial else set()
     for number, *_ in named:
@@ -190,7 +195,7 @@ def _take(found, warehouse, name):
         if held < quantity:
             if lot.is_serial:
                 raise ValueError(f"The serial number '{lot.number}' of '{name}' is not in '{warehouse.name}'.")
-            raise ValueError(f"Only {held} of the batch '{lot.number}' of '{name}' is in '{warehouse.name}'.")
+            raise ValueError(f"Only {plain(held)} of the batch '{lot.number}' of '{name}' is left in '{warehouse.name}'.")
     _add(found, balances, -1)
 
 
@@ -249,7 +254,7 @@ def name_stock(product, warehouse, lots):
     named = list(_entries(lots))
     total, free = sum((quantity for _, quantity, _, _ in named), ZERO), unnamed(product, warehouse)
     if total > free:
-        raise ValueError(f"Only {max(free, ZERO)} of '{product.name}' in '{warehouse.name}' has no number.")
+        raise ValueError(f"Only {plain(max(free, ZERO))} of '{product.name}' in '{warehouse.name}' has no number.")
     known = _lots(product, "IN", named)
     moved_before = MovementLot.objects.filter(lot__in=[lot for lot in known.values() if lot.is_serial]).select_related("lot").first()
     if moved_before:
@@ -288,6 +293,15 @@ def of_documents(documents) -> dict:
     for row in MovementLot.objects.filter(movement__transaction__in=documents).select_related("lot"):
         numbers = found[row.lot.product_id]
         numbers[row.lot.number] = numbers.get(row.lot.number, ZERO) + row.quantity
+    return found
+
+
+def expiry_of(numbers) -> dict:
+    """{product id: {number: expiry date}} for {product id: numbers}, as `of_documents` gives them."""
+    found = defaultdict(dict)
+    wanted = {number for names in numbers.values() for number in names}
+    for lot in StockLot.objects.filter(product__in=list(numbers), number__in=wanted, expires_on__isnull=False):
+        found[lot.product_id][lot.number] = lot.expires_on.isoformat()
     return found
 
 

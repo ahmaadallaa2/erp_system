@@ -76,7 +76,8 @@ class ReturnableLineSerializer(serializers.Serializer):
 
     def get_lots(self, item) -> list[dict]:
         left = self.context.get("lots", {}).get(item.product_id, {})
-        return [{"number": number, "quantity": str(quantity)} for number, quantity in left.items()]
+        ends = self.context.get("expiry", {}).get(item.product_id, {})
+        return [{"number": number, "quantity": str(quantity), "expires_on": ends.get(number)} for number, quantity in left.items()]
 
     def get_left(self, item) -> str:
         return str(left_to_return(item))

@@ -1,8 +1,9 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { useState } from "react";
 import { beforeEach, describe, expect, test } from "vitest";
-import { fill, mustName, readNumbers, sameNumber, type LotEntry, type Tracked } from "../src/components/documents/lots";
+import { fill, lotsText, mustName, readNumbers, sameNumber, type LotEntry, type Tracked } from "../src/components/documents/lots";
 import { LotsField } from "../src/components/documents/LotsField";
+import { serverText } from "../src/lib/serverText";
 import { LangProvider } from "../src/lib/i18n";
 import { serve, signIn } from "./helpers";
 
@@ -56,5 +57,16 @@ describe("the numbers of a line", () => {
   test("when a number must be written", () => {
     const p = (tracked_on: Tracked["tracked_on"]): Tracked => ({ tracking: "batch", tracked_on });
     expect([mustName(p("in"), "OUT"), mustName(p("in"), "IN"), mustName(p("out"), "OUT"), mustName({}, "OUT")]).toEqual([false, true, true, false]);
+  });
+
+  test("an Arabic date beside a Latin number keeps its order", () => {
+    const text = lotsText([{ number: "B-1", quantity: "4", expires_on: "2027-01-10" }], false, (q) => q, () => "10 يناير 2027", "، ");
+    expect(text).toBe("\u2068\u2068B-1\u2069 (4، \u206810 يناير 2027\u2069)\u2069");
+    expect(serverText((_, v) => String(v?.[3]), "The batch 'B' of 'Milk' expired on 2026-12-20.")).toBe("\u20682026\u201112\u201120\u2069");
+  });
+
+  test("a message about quantities has one full stop", () => {
+    const said = serverText((_, v) => `${v?.[2]} ${v?.[3]}`, "The serial numbers of 'Phone' are for 2, and the quantity is 3.");
+    expect(said).toBe("2 3");
   });
 });

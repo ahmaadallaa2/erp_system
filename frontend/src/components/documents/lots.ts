@@ -1,4 +1,5 @@
 import { toCents } from "../../lib/decimal";
+import { isolate } from "../../lib/format";
 
 export type Tracking = "none" | "serial" | "batch";
 /** When the numbers of a product are written. */
@@ -43,5 +44,6 @@ export function fill(held: LotEntry[], needed: bigint): LotEntry[] {
 const centsText = (cents: bigint): string => `${cents / 100n}.${String(cents % 100n).padStart(2, "0")}`;
 
 /** The numbers in one line of text, for a page or for paper. */
-export const lotsText = (lots: LotEntry[] | undefined, isSerial: boolean, quantity: (q: string) => string, day: (iso: string) => string): string =>
-  (lots ?? []).map((l) => l.number + (isSerial ? "" : ` (${quantity(l.quantity)}${l.expires_on ? ", " + day(l.expires_on) : ""})`)).join("، ");
+export const lotsText = (lots: LotEntry[] | undefined, isSerial: boolean, quantity: (q: string) => string, day: (iso: string) => string, comma: string): string =>
+  // Each part keeps its own direction, or an Arabic date beside a Latin number loses its order.
+  (lots ?? []).map((l) => isolate(isolate(l.number) + (isSerial ? "" : ` (${quantity(l.quantity)}${l.expires_on ? comma + isolate(day(l.expires_on)) : ""})`))).join(comma);

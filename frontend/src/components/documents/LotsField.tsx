@@ -60,9 +60,10 @@ function LotsDialog(p: Props & { serial: boolean; onClose: () => void }) {
         <div className="modal__body">
           <p className="note" role="status">{t("lot.named", { n: count(named), of: count(p.needed) })}</p>
           {typed ? p.serial ? <TypedSerials lots={lots} onChange={setLots} /> : <TypedBatches lots={lots} left={p.needed - named} onChange={setLots} /> : <Choice {...p} lots={lots} onChange={setLots} />}
+          {bad && <p className="fld__error" role="status">{t("lot.wrong")}</p>}
         </div>
         <Actions
-          primary={<button type="button" className="btn btn--primary" disabled={bad} onClick={() => { p.onChange(lots.map((l) => ({ ...l, number: l.number.trim() }))); p.onClose(); }}>{t("lot.done")}</button>}
+          primary={<button type="button" className="btn btn--primary" aria-disabled={bad || undefined} onClick={() => { if (bad) return; p.onChange(lots.map((l) => ({ ...l, number: l.number.trim() }))); p.onClose(); }}>{t("lot.done")}</button>}
           secondary={<button type="button" className="btn btn--outline" onClick={p.onClose}>{t("ui.cancel")}</button>}
         />
       </div>
@@ -76,7 +77,7 @@ function TypedSerials({ lots, onChange }: { lots: LotEntry[]; onChange: (lots: L
   return (
     <label className="fld">
       <span className="fld__label">{t("lot.type")}</span>
-      <textarea className="inp" rows={9} dir="ltr" data-autofocus value={text} onChange={(e) => { setText(e.target.value); onChange(readNumbers(e.target.value).map((number) => ({ number, quantity: "1" }))); }} />
+      <textarea className="inp inp--area" rows={9} dir="ltr" data-autofocus value={text} onChange={(e) => { setText(e.target.value); onChange(readNumbers(e.target.value).map((number) => ({ number, quantity: "1" }))); }} />
       <span className="fld__hint">{t("lot.type.hint")}</span>
     </label>
   );
@@ -146,7 +147,7 @@ function Choice({ product, warehouse, needed, lots, from, freshOn, serial, onCha
         <input className="inp lots-find" dir="ltr" data-autofocus aria-label={t("lot.find")} placeholder={t("lot.find")} value={query} onChange={(e) => setQuery(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); scan(query); } }} />
         {!from && <button type="button" className="btn btn--outline" onClick={() => onChange(fill(data, needed))}>{t(serial ? "lot.auto" : "lot.first")}</button>}
       </div>
-      {found.length === 0 ? <p className="fld__hint">{t(rows.length ? "lot.noMatch" : "lot.none")}</p> : (
+      {found.length === 0 ? <p className="fld__hint">{rows.length ? t("lot.noMatch") : <>{t(freshOn ? "lot.noneFresh" : "lot.none")} {t("lot.none.hint")}</>}</p> : (
         <div className="lines lines--read">
           <table aria-label={t(serial ? "lot.serials" : "lot.batches")}>
             <thead><tr><th scope="col">{t(serial ? "lot.serial" : "lot.batch")}</th>{!serial && <th scope="col" className="num-col lines__qty">{t("lot.held")}</th>}<th scope="col" className="lines__price">{t("lot.expires")}</th><th scope="col" className="lines__qty">{t(serial ? "lot.pick" : "sales.dlg.c.qty")}</th></tr></thead>
@@ -160,7 +161,7 @@ function Choice({ product, warehouse, needed, lots, from, freshOn, serial, onCha
                     <td data-label={t("lot.expires")}>{orBlank(l.expires_on && isoDateText(l.expires_on, lang))}</td>
                     <td data-label={t(serial ? "lot.pick" : "sales.dlg.c.qty")}>
                       {serial ? <input type="checkbox" aria-label={l.number} checked={chosen.has(l.number)} onChange={(e) => put(l, e.target.checked ? "1" : "")} /> : <NumberInput aria-label={`${t("sales.dlg.c.qty")} ${l.number}`} aria-invalid={over || undefined} value={chosen.get(l.number) ?? ""} onChange={(q) => put(l, q)} />}
-                      {over && <p className="fld__error">{t("lot.only", { n: quantityText(l.quantity) })}</p>}
+                      {over && <p className="fld__error">{freshOn && l.expires_on && l.expires_on < freshOn ? t("lot.s.expired") : t("lot.only", { n: quantityText(l.quantity) })}</p>}
                     </td>
                   </tr>
                 );

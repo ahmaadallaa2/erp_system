@@ -33,6 +33,7 @@ function valueText(t: TFn, field: string, value: string | null): string {
   if (value === null) return t("act.nothing");
   if (value === "True" || value === "False") return t(value === "True" ? "act.yes" : "act.no");
   if (field === "roles") return value.split(", ").map((role) => (has(t, "roles." + role) ? t("roles." + role) : role)).join("، ");
+  if (field === "tracking" || field === "tracked_on") return t((field === "tracking" ? "lot.t." : "lot.on.") + value);
   if (has(t, "act.v." + value)) return t("act.v." + value);
   return /^-?\d+\.\d+$/.test(value) ? moneyText(Number(value)) : value;
 }

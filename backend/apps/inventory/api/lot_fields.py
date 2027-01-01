@@ -30,6 +30,10 @@ class _EntrySerializer(serializers.Serializer):
         return number
 
     def validate(self, attrs):
+        # When only a part of the line is sent, the framework leaves the defaults out. An entry is always whole.
+        if "number" not in attrs:
+            raise serializers.ValidationError({"number": "This field is required."})
+        attrs = {"quantity": Decimal("1.00"), "made_on": None, "expires_on": None, **attrs}
         if attrs["made_on"] and attrs["expires_on"] and attrs["expires_on"] < attrs["made_on"]:
             raise serializers.ValidationError({"expires_on": "The expiry date is before the production date."})
         return attrs

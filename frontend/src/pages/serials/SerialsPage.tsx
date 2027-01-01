@@ -72,7 +72,7 @@ export function SerialsPage({ session }: { session: Session }) {
     { key: "product", header: t("sales.dlg.c.product"), sort: "product", text: (l) => l.product_name, cell: (l) => l.product_name },
     { key: "code", header: t("ui.code"), extra: true, cell: (l) => l.product_sku },
     { key: "kind", header: t("inv.c.type"), width: 120, cell: (l) => t(l.is_serial ? "lot.serial" : "lot.batch") },
-    { key: "place", header: t("inv.c.branch"), width: 190, cell: (l) => orBlank(l.places.map((p) => p.warehouse_name).join("، ")) },
+    { key: "place", header: t("inv.c.branch"), width: 190, cell: (l) => orBlank(l.places.map((p) => p.warehouse_name).join(t("ui.comma"))) },
     { key: "quantity", header: t("inv.c.qty"), width: 130, end: true, sort: "quantity", out: (l) => quantityText(l.quantity), cell: (l) => <span><span className="num">{quantityText(l.quantity)}</span> <bdi>{l.unit_name}</bdi></span> },
     { key: "made", header: t("lot.made"), extra: true, cell: (l) => (l.made_on ? isoDateText(l.made_on, lang) : "") },
     { key: "expires", header: t("lot.expires"), width: 160, sort: "expires_on", cell: (l) => orBlank(l.expires_on && <span className={"cell-date" + (toCents(l.quantity) && l.expires_on < today ? " warn-text" : "")}>{isoDateText(l.expires_on, lang)}</span>) },

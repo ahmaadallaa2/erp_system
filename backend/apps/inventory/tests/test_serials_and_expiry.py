@@ -3,13 +3,16 @@
 from datetime import date
 from decimal import Decimal
 from importlib import import_module
+from io import StringIO
 
+from django.core.management import call_command
 from django.db import IntegrityError, connection, transaction
 from django.test import override_settings
 from django.test.utils import CaptureQueriesContext
 
 from apps.core.models.audit import AuditLog
 from apps.core.models.company import Branch, Company
+from apps.core.services import activity
 from apps.core.tests.erp import ErpAtOnceTestCase, ErpTestCase
 from apps.inventory.models import LotBalance, MovementLot, Product, StockBalance, StockLot, StockMovement, StockTransaction, Warehouse
 from apps.inventory.services import lots
@@ -203,7 +206,7 @@ class BatchTests(Case):
         self.buy(self.milk, "10", [batch("M1", "6", "2026-12-10", "2026-11-01"), batch("M2", "4", "2026-12-01")])
         self.assertIn("is known with another date", self.buy(self.milk, "1", [batch("M1", "1", "2027-01-01")], 400))
         self.buy(self.milk, "1", [batch("M1", "1")])
-        self.assertIn("Only 4.00 of the batch 'M2'", self.sell(self.milk, "5", [batch("M2", "5")], 400))
+        self.assertIn("Only 4 of the batch 'M2'", self.sell(self.milk, "5", [batch("M2", "5")], 400))
         self.sell(self.milk, "5", [batch("M2", "4"), batch("M1", "1")])
         self.assertEqual(self.where(self.milk), {"M1": ("Main", D("6"))})
         self.agrees(self.milk)
@@ -254,7 +257,7 @@ class TrackingTests(Case):
         self.sell(self.product, "1", names("A"))
         self.assertEqual((self.stock_of(), StockMovement.objects.count()), (D("99"), 1))
         many = [batch(f"N{n}", "1") for n in range(99)]
-        self.assertIn("Only 98.00", str(self.send("post", LOTS + "name-stock/", {**body, "lots": many}, 400)))
+        self.assertIn("Only 98", str(self.send("post", LOTS + "name-stock/", {**body, "lots": many}, 400)))
 
     def test_a_purchase_from_before_cannot_take_numbered_goods_back(self):
         pump = self.new_product("Tube")
@@ -473,6 +476,47 @@ class FromTheReviewTests(Case):
         few, many = queries(0, 10), queries(1000, 200)
         self.assertLessEqual(many, few)
         self.assertEqual(self.where(self.phone), {})
+
+
+    # --- What QA found --------------------------------------------------------
+
+    def test_the_numbers_of_a_saved_draft_change(self):
+        """A page sends only the numbers and the quantities, and the framework adds no defaults to a part of a line."""
+        phone = self.new_product("Phone", **SERIAL)
+        for kind, lines in (("purchases", "/api/purchases/invoice-items/"), ("sales", "/api/sales/invoice-items/")):
+            head = {"warehouse": str(self.warehouse.pk), "branch": str(self.branch.pk)}
+            head |= {"customer": str(self.customer.pk), "date": TODAY} if kind == "sales" else {"supplier": str(self.supplier.pk), "invoice_date": TODAY}
+            pk = self.send("post", f"/api/{kind}/invoices/", head, 201)["id"]
+            line = self.send("post", lines, {"invoice": pk, "product": str(phone.pk), "quantity": "2", "unit_price": "9", "lots": names("A")}, 201)["id"]
+            saved = self.send("patch", f"{lines}{line}/", {"lots": [{"number": "A"}, {"number": "B", "quantity": "1"}]})["lots"]
+            self.assertEqual([(e["number"], e["quantity"], e["expires_on"]) for e in saved], [("A", "1.00", None), ("B", "1.00", None)])
+            self.send("patch", f"{lines}{line}/", {"lots": [{"quantity": "1"}]}, 400)
+        draft = self.send("post", STOCK, {"transaction_type": "IN", "source_warehouse": str(self.warehouse.pk), "date": TODAY}, 201)["id"]
+        line = self.send("post", LINES, {"transaction": draft, "product": str(phone.pk), "quantity": "1", "unit_cost": "9", "lots": names("A")}, 201)["id"]
+        self.assertEqual(self.send("patch", f"{LINES}{line}/", {"lots": [{"number": "C"}]})["lots"][0]["number"], "C")
+
+    def test_the_command_of_the_day(self):
+        out = StringIO()
+        call_command("daily_checks", stdout=out)
+        self.assertEqual(out.getvalue(), f"{Company.objects.count()} companies checked.\n")
+
+    def test_what_can_come_back_has_its_date(self):
+        milk = self.new_product("Milk", **BATCH)
+        self.buy(milk, "3", [batch("M1", "3", "2027-02-01")])
+        sale = self.sell(milk, "2", [batch("M1", "2")])
+        row = self.send("get", f"/api/returns/returnable/?kind=sales&invoice={sale.pk}")[0]
+        self.assertEqual(row["lots"], [{"number": "M1", "quantity": "2.00", "expires_on": "2027-02-01"}])
+
+    def test_numbers_written_twice_are_both_in_the_log(self):
+        lamp = self.new_product("Lamp", "3", "10")
+        Product.objects.filter(pk=lamp.pk).update(**SERIAL)
+        AuditLog.objects.all().delete()  # a record that is new tells only that
+        for number in "AB":
+            lamp.refresh_from_db()
+            lots.name_stock(lamp, self.warehouse, names(number))
+        steps, _ = activity.read(activity.rows_of_record(lamp))
+        told = [change["new"] for step in steps for change in step.changes if change["field"] == "numbered_stock"]
+        self.assertEqual(told, ["Main: A; Main: B"])
 
 
 class AccessTests(Case):

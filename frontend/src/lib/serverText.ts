@@ -1,4 +1,5 @@
 import type { ApiError } from "./api";
+import { isolate } from "./format";
 import type { TFn } from "./types";
 
 /*
@@ -70,14 +71,14 @@ const KNOWN: [RegExp, string][] = [
   [/^The customer has a place with this name/, "srv.place.twice"],
   [/^Choose a day that has passed/, "srv.day.future"],
   // Serial numbers and batches
-  [/^The (?:serial numbers|batches) of '(.+)' are for ([\d.]+), and the quantity is ([\d.]+)/, "srv.lot.count"],
+  [/^The (?:serial numbers|batches) of '(.+)' are for (\d+(?:\.\d+)?), and the quantity is (\d+(?:\.\d+)?)/, "srv.lot.count"],
   [/^'(.+)' of '(.+)' is on the document twice/, "srv.lot.twice"],
   [/^The serial number '(.+)' of '(.+)' is for one piece/, "srv.lot.one"],
   [/^The batch '(.+)' of '(.+)' expired on ([\d-]+)/, "srv.lot.expired"],
   [/^'(.+)' of '(.+)' is not known/, "srv.lot.unknown"],
   [/^'(.+)' of '(.+)' is known with another date/, "srv.lot.date"],
   [/^The serial number '(.+)' of '(.+)' is not in '(.+)'/, "srv.lot.notHere"],
-  [/^Only ([\d.]+) of the batch '(.+)' of '(.+)' is in '(.+)'/, "srv.lot.only"],
+  [/^Only ([\d.]+) of the batch '(.+)' of '(.+)' is left in '(.+)'/, "srv.lot.only"],
   [/^The serial number '(.+)' of '(.+)' is in stock already/, "srv.lot.already"],
   [/^The serial number '(.+)' of '(.+)' has moved with a document already/, "srv.lot.moved"],
   [/^What is left of '(.+)' in '(.+)' has expired/, "srv.lot.leftExpired"],
@@ -250,11 +251,14 @@ const KNOWN: [RegExp, string][] = [
   [/^سند الصرف يجب/, "srv.paymentSupplier"],
 ];
 
+/** A date stays in one piece and in its order, also in an Arabic sentence. */
+const day = (part: string) => (/^\d{4}-\d{2}-\d{2}$/.test(part) ? isolate(part.replace(/-/g, "\u2011")) : part);
+
 /** A server message in the page language. One that is not known is shown as it came: a reason in the other language beats none. */
 export function serverText(t: TFn, message: string): string {
   for (const [pattern, key] of KNOWN) {
     const m = pattern.exec(message.trim());
-    if (m) return t(key, Object.fromEntries(m.slice(1).map((part, i) => [String(i + 1), part ?? ""])));
+    if (m) return t(key, Object.fromEntries(m.slice(1).map((part, i) => [String(i + 1), day(part ?? "")])));
   }
   return message;
 }

@@ -180,6 +180,7 @@
 .invoice-table tbody tr { block-size: 56px; border-block-start: 1px solid var(--color-border-card); }
 .invoice-table th:first-child, .invoice-table td:first-child { padding-inline-start: 12px; }
 .invoice-table .cell-date { color: var(--color-text-muted); }
+.invoice-table .cell-date.warn-text { color: var(--color-danger); }
 .invoice-table .num-col { text-align: end; }
 .invoice-table tbody .num-col { font-weight: 500; }
 .invoice-table .cell-action { padding-inline-end: 24px; text-align: end; }
