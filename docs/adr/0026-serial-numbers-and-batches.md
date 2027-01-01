@@ -35,6 +35,7 @@ Related: [FEAT-007](../05-features/FEAT-007-serials-and-expiry/requirements.md) 
 - The tracking of a product cannot change while numbers of it are in stock.
 - The JSON of a draft is not a foreign key: a number that has left since is refused when the document is posted, with its name.
 - A return without the goods does not say which serial number came back.
+- A piece that came back while its product was not tracked keeps no number, and the old one is not written on it again: nothing says that it is the same piece.
 - When a count finds as many pieces as the books but another serial number, the count changes nothing. An issue and a receipt correct it.
 - A batch is one for the whole company: a user of one branch does not change its dates while another branch holds some of it.
 - The page of the differences of stock (FEAT-006) does not compare the numbers with the balance. `unnamed` is where such a difference would be seen.

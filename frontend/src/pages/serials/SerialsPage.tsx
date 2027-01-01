@@ -98,7 +98,7 @@ export function SerialsPage({ session }: { session: Session }) {
 function LotDialog({ session, lot, edits, onSaved, onClose }: { session: Session; lot: Lot; edits: boolean; onSaved: () => void; onClose: () => void }) {
   const { t, lang } = useI18n();
   const toast = useToast();
-  const { data, status, forbidden, reload } = useRemote<(Lot & { history: Step[] }) | null>(useCallback(() => api.get(`${PATH}${lot.id}/`), [lot.id]), null);
+  const { data, status, forbidden, reload } = useRemote<(Lot & { history: Step[]; history_cut: boolean }) | null>(useCallback(() => api.get(`${PATH}${lot.id}/`), [lot.id]), null);
   const [dating, setDating] = useState(false);
   const opens = { sales_invoice: "sales.invoice.view", purchase_invoice: "purchases.invoice.view", stock_transaction: "inventory.stock_transaction.view", return: "" } as const;
   const form = useForm({ made_on: lot.made_on ?? "", expires_on: lot.expires_on ?? "" }, (v): Errors => (v.made_on && v.expires_on && v.expires_on < v.made_on ? { expires_on: t("lot.order") } : {}));
@@ -121,6 +121,7 @@ function LotDialog({ session, lot, edits, onSaved, onClose }: { session: Session
               {data.expires_on && <div><dt>{t("lot.expires")}</dt><dd>{isoDateText(data.expires_on, lang)}</dd></div>}
             </dl>
             <h3 className="panel__title">{t("lot.history")}</h3>
+            {data.history_cut && <p className="fld__hint">{t("lot.history.cut", { n: data.history.length })}</p>}
             {data.history.length === 0 ? <p className="fld__hint">{t("lot.history.none")}</p> : (
               <div className="lines lines--read">
                 <table aria-label={t("lot.history")}>

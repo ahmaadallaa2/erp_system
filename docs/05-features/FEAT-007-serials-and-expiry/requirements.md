@@ -18,7 +18,7 @@ A product is not tracked until somebody says so, and its documents then ask for 
 | R04 | never hold a serial number in two places, and never sell one twice | Also when two users post at the same moment. The database refuses it as well |
 | R05 | suggest the batch that expires first, and refuse to sell one that expired before the day of the invoice | A product whose batches are written only on receipt takes the first one by itself |
 | R06 | tell people before a batch expires | One message for a warehouse, on a day when another batch comes near its date, as many days before as the company chose (30) |
-| R07 | show where a number is and every document that moved it | A document opens from the history only for a user who may read it |
+| R07 | show where a number is and the last 200 documents that moved it | A document opens from the history only for a user who may read it |
 | R08 | give numbers to goods that were in stock before the product was tracked | Quantities, cost and the books stay as they are |
 
 ## Access

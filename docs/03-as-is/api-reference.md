@@ -514,7 +514,7 @@ A line of a sale, a purchase, a return, a stock document, a transfer request or 
 | Method | Path | Notes |
 | --- | --- | --- |
 | GET | `/api/inventory/lots/` | Pages. `product`, `warehouse`, `state` (`in_stock`, `expiring`, `expired`, `gone`), `search` in number, product and SKU, `ordering` |
-| GET | `/api/inventory/lots/{id}/` | One number with `history`: every posted document that moved it. `source` is null for a user who may not read that invoice |
+| GET | `/api/inventory/lots/{id}/` | One number with `history`: the last 200 posted documents that moved it (`history_cut` says that there are older ones). `source` is null for a user who may not read that invoice |
 | PATCH | `/api/inventory/lots/{id}/` | `made_on`, `expires_on` only. Needs `inventory.stock_balance.edit`, and a user of one branch gets `400` while another branch holds some of it |
 | GET | `/api/inventory/lots/available/` | `product`, `warehouse` (both required), `quantity`, `fresh_on`, `search`. What expires first is first, with how much of it is `suggested` |
 | GET | `/api/inventory/lots/unnamed/` | `product`, `warehouse`. `{"quantity"}` in stock without a number |

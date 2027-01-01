@@ -66,10 +66,13 @@ def move(document, items, *, as_it_was=False, fresh_on=None):
     Moves the lots that the lines name. `as_it_was`: a cancelled document takes back what it moved, also when it named
     nothing. `fresh_on`: a sale on this day gives no batch that has expired.
     """
-    # Read again now that the balances are locked: the tracking may have changed since (see `change_tracking`).
-    ways = {pk: way for pk, *way in Product.all_objects.filter(pk__in={i.product_id for i in items}).values_list("pk", "tracking", "tracked_on")}
+    # Read again now that the balances are locked: the tracking may have changed since (see `lock_for_tracking`). A
+    # first receipt had no balance to lock, so the products that are tracked are locked too, after the balances.
+    products = Product.all_objects.filter(pk__in={item.product_id for item in items})
+    tracked = products.exclude(tracking=Tracking.NONE).select_for_update(no_key=True).order_by("pk")
+    ways = {pk: way for pk, *way in tracked.values_list("pk", "tracking", "tracked_on")}
     for item in items:
-        item.product.tracking, item.product.tracked_on = ways[item.product_id]
+        item.product.tracking, item.product.tracked_on = ways.get(item.product_id, (Tracking.NONE, On.BOTH))
     items = [item for item in items if is_tracked(item.product)]
     if sum(len(item.lots) for item in items) > MOST_IN_DOCUMENT:
         raise ValueError(f"One document names at most {MOST_IN_DOCUMENT} numbers.")

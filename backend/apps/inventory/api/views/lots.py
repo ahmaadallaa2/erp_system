@@ -75,9 +75,10 @@ class LotStepSerializer(serializers.Serializer):
 
 class LotHistorySerializer(LotSerializer):
     history = LotStepSerializer(many=True, read_only=True)
+    history_cut = serializers.BooleanField(read_only=True, help_text="There are older documents than the 200 shown.")
 
     class Meta(LotSerializer.Meta):
-        fields = [*LotSerializer.Meta.fields, "history"]
+        fields = [*LotSerializer.Meta.fields, "history", "history_cut"]
 
 
 class _PlaceField(serializers.PrimaryKeyRelatedField):
@@ -255,6 +256,7 @@ class LotViewSet(mixins.ListModelMixin, mixins.UpdateModelMixin, viewsets.Generi
         self.kwargs["pk"] = pk
         lot = self.get_object()
         lot.history = list(self._steps(lot))
+        lot.history_cut = len(lot.history) == lots.STEPS_SHOWN
         return Response(LotHistorySerializer(lot).data)
 
     def _steps(self, lot):

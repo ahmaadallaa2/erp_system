@@ -12,8 +12,6 @@ from apps.core.services.locks import lock_by_id
 from apps.inventory.models import StockTransaction
 from apps.inventory.services import lots
 from apps.inventory.services.stock_service import StockService
-from apps.purchases.models import PurchaseInvoice
-from apps.sales.models import SalesInvoice
 
 CENT = Decimal("0.01")
 OPPOSITE = {"IN": "OUT", "OUT": "IN", "TRANSFER": "TRANSFER"}
@@ -99,11 +97,8 @@ def why_not_cancel(document):
         return "This document belongs to a stock count. Correct it with a new count."
     if hasattr(document, "invoice_return"):
         return "This document belongs to a return, and a posted return is final."
-    number = (document.reference or "").removeprefix("REV-")
-    for invoice in (SalesInvoice, PurchaseInvoice):
-        same = {"company": document.company, "warehouse": document.source_warehouse, "invoice_number": number}
-        if number and invoice.objects.filter(**same).exclude(status="draft").exists():
-            return "This document belongs to an invoice. Cancel the invoice instead."
+    if document.sales_invoice_id or document.purchase_invoice_id:
+        return "This document belongs to an invoice. Cancel the invoice instead."
     return None
 
 
