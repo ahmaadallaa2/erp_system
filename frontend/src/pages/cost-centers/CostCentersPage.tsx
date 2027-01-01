@@ -122,6 +122,7 @@ function ReportView() {
       <DataTable
         {...data}
         label={t("cc.v.report")}
+        about={[periodLabel(period, lang), ...(sums ? [`${t("cc.total")}: ${t("acc.k.income")} ${decimalText(sums.income)}, ${t("acc.k.expenses")} ${decimalText(sums.expenses)}, ${t("acc.k.net")} ${decimalText(sums.net)} ${cur}`.replace(/, /g, t("ui.comma"))] : [])]}
         columns={columns}
         rowKey={(r) => r.id}
         page={list.page}
