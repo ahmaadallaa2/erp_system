@@ -411,3 +411,10 @@ class NamesOfDetailsTests(Case):
         self.assertEqual(self.read(path, search="supplier")["results"][0]["supplier_name"], "Supplier")
         self.assertIsNone(self.read(f"{path}{change.pk}/", by=self.seller)["supplier_name"])
         self.assertEqual(self.read(path, by=self.seller, search="supplier")["count"], 0)
+        # Also in the reply of the change itself, and when one is opened.
+        Product.objects.filter(pk=self.product.pk).update(main_supplier=self.supplier)
+        body = {"supplier": str(self.supplier.pk), "method": "percent", "value": "5", "rounding": "0.01"}
+        seen = self.send("post", path + "preview/", body)
+        made = self.send("post", path, {**body, "token": seen["token"]}, 201)
+        self.assertEqual(made["supplier_name"], self.supplier.name)
+        self.assertEqual(self.read(f"{path}{made['id']}/")["supplier_name"], self.supplier.name)

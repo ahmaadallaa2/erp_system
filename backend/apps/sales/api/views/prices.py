@@ -164,7 +164,7 @@ class PriceChangeViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, views
     def retrieve(self, request, pk=None):
         change = self.get_object()
         lines = change.lines.select_related("product__unit", "unit__unit")
-        return Response({**PriceChangeSerializer(change).data, "lines": ChangeRowSerializer(lines, many=True).data})
+        return Response({**PriceChangeSerializer(change, context=self.get_serializer_context()).data, "lines": ChangeRowSerializer(lines, many=True).data})
 
     def _chosen(self, serializer_class):
         serializer = serializer_class(data=self.request.data, context={"request": self.request})
@@ -187,4 +187,4 @@ class PriceChangeViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, views
     def create(self, request):
         chosen = self._chosen(ApplyChangeSerializer)
         change = prices.apply(request.user, chosen.pop("token"), **chosen)
-        return Response(PriceChangeSerializer(self.get_queryset().get(pk=change.pk)).data, status=201)
+        return Response(PriceChangeSerializer(self.get_queryset().get(pk=change.pk), context=self.get_serializer_context()).data, status=201)
