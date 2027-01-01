@@ -5,19 +5,22 @@ from django.db.models import Sum
 from django.utils import timezone
 
 from apps.core.services.periods import refusal
-from apps.inventory.models import StockBalance, StockMovement
+from apps.inventory.models import Product, StockBalance, StockMovement
+from apps.inventory.services import lots
 
 
 class StockService:
     @staticmethod
     @transaction.atomic
-    def post_transaction(transaction_obj, user=None):
+    def post_transaction(transaction_obj, user=None, *, as_it_was=False, fresh_on=None):
         """
         ترحيل الحركة المخزنية:
         - تحديث أرصدة المخزون
         - تحديث متوسط التكلفة عند الوارد
         - منع الصرف لو الكمية غير كافية
         - تحويل الحالة إلى posted
+
+        `as_it_was` and `fresh_on` are for the serial numbers and batches: see `lots.move`.
         """
 
         if transaction_obj.status != 'draft':
@@ -27,7 +30,8 @@ class StockService:
         if closed:
             raise ValueError(closed)
 
-        items = list(transaction_obj.items.select_related('product'))
+        # One order for every document: two that move the same products never wait for each other in a circle.
+        items = sorted(transaction_obj.items.select_related('product'), key=lambda item: item.product_id)
         if not items:
             raise ValueError("Cannot post an empty stock transaction.")
 
@@ -92,15 +96,20 @@ class StockService:
                 if not destination_warehouse:
                     raise ValueError("Destination warehouse is required for transfer transactions.")
 
-                source_balance, _ = StockBalance.objects.select_for_update().get_or_create(
-                    company=company,
-                    product=product,
-                    warehouse=source_warehouse,
-                    defaults={
-                        'quantity': Decimal("0.00"),
-                        'reserved_quantity': Decimal("0.00"),
-                    }
-                )
+                # Always in the same order, so that a transfer back at the same moment does not wait in a circle.
+                balances = {}
+                for warehouse in sorted((source_warehouse, destination_warehouse), key=lambda place: place.pk):
+                    balances[warehouse.pk], _ = StockBalance.objects.select_for_update().get_or_create(
+                        company=company,
+                        product=product,
+                        warehouse=warehouse,
+                        defaults={
+                            'quantity': Decimal("0.00"),
+                            'reserved_quantity': Decimal("0.00"),
+                        }
+                    )
+                source_balance = balances[source_warehouse.pk]
+                destination_balance = balances[destination_warehouse.pk]
 
                 available_qty = source_balance.quantity - source_balance.reserved_quantity
                 if available_qty < quantity:
@@ -108,16 +117,6 @@ class StockService:
                         f"Insufficient stock for product '{product}' in source warehouse. "
                         f"Available: {available_qty}, Required: {quantity}"
                     )
-
-                destination_balance, _ = StockBalance.objects.select_for_update().get_or_create(
-                    company=company,
-                    product=product,
-                    warehouse=destination_warehouse,
-                    defaults={
-                        'quantity': Decimal("0.00"),
-                        'reserved_quantity': Decimal("0.00"),
-                    }
-                )
 
                 source_balance.quantity -= quantity
                 destination_balance.quantity += quantity
@@ -127,6 +126,8 @@ class StockService:
 
             else:
                 raise ValueError(f"Unsupported transaction type: {tx_type}")
+
+        lots.move(transaction_obj, items, as_it_was=as_it_was, fresh_on=fresh_on)
 
         transaction_obj.status = 'posted'
         transaction_obj.posted_by = user
@@ -138,7 +139,7 @@ class StockService:
         return transaction_obj
 
     @staticmethod
-    def create_movement(transaction_obj, product, quantity, unit_cost=None, note=None):
+    def create_movement(transaction_obj, product, quantity, unit_cost=None, note=None, lots=()):
         """
         إنشاء سطر حركة مخزنية أثناء كون المستند Draft.
         """
@@ -150,7 +151,8 @@ class StockService:
             product=product,
             quantity=quantity,
             unit_cost=unit_cost or Decimal("0.00"),
-            note=note
+            note=note,
+            lots=list(lots),
         )
 
     @staticmethod
@@ -161,6 +163,15 @@ class StockService:
         incoming_qty = Decimal(incoming_qty)
         incoming_unit_cost = Decimal(incoming_unit_cost)
 
+        # Locked and read again before the quantities: another receipt of this product may have changed the cost.
+        old_avg_cost = (
+            Product.all_objects.select_for_update(no_key=True)
+            .values_list('average_cost', flat=True)
+            .get(pk=product.pk)
+        ) or Decimal("0.00")
+        # What the log says the cost was before.
+        product._original_state["average_cost"] = old_avg_cost
+
         total_qty = (
             StockBalance.objects.filter(product=product, company=product.company)
             .aggregate(total=Sum('quantity'))
@@ -169,7 +180,6 @@ class StockService:
         )
 
         old_total_qty = total_qty - incoming_qty
-        old_avg_cost = product.average_cost or Decimal("0.00")
 
         if total_qty <= 0:
             new_avg_cost = incoming_unit_cost

@@ -2,6 +2,7 @@ from decimal import Decimal
 
 from rest_framework import serializers
 
+from apps.inventory.api.lot_fields import LotsField, check_document
 from apps.inventory.models import StockBalance, TransferRequest, Warehouse
 from apps.inventory.services import transfer_requests as service
 
@@ -18,6 +19,7 @@ class CompanyWarehouseField(serializers.PrimaryKeyRelatedField):
 class NewTransferLineSerializer(serializers.Serializer):
     product = serializers.UUIDField()
     quantity = serializers.DecimalField(max_digits=12, decimal_places=2, min_value=Decimal("0.01"))
+    lots = LotsField(default=list)
 
 
 class NewTransferRequestSerializer(serializers.Serializer):
@@ -25,6 +27,19 @@ class NewTransferRequestSerializer(serializers.Serializer):
     destination_warehouse = CompanyWarehouseField(queryset=Warehouse.objects.none())
     notes = serializers.CharField(required=False, allow_blank=True, default="", max_length=2000)
     lines = NewTransferLineSerializer(many=True, allow_empty=False, max_length=MAX_LINES)
+
+    def validate_lines(self, lines):
+        check_document(lines)
+        return lines
+
+
+class _NamedLineSerializer(serializers.Serializer):
+    line = serializers.IntegerField()
+    lots = LotsField(required=True)
+
+
+class ApproveSerializer(serializers.Serializer):
+    lines = _NamedLineSerializer(many=True, required=False, max_length=MAX_LINES, help_text="Serial numbers and batches that go.")
 
 
 class RejectSerializer(serializers.Serializer):
@@ -44,6 +59,9 @@ class _LineSerializer(serializers.Serializer):
     product_sku = serializers.CharField(source="product.sku")
     unit_name = serializers.CharField(source="product.unit.name", default="")
     quantity = serializers.DecimalField(max_digits=12, decimal_places=2)
+    tracking = serializers.CharField(source="product.tracking")
+    tracked_on = serializers.CharField(source="product.tracked_on")
+    lots = serializers.JSONField()
     available = serializers.SerializerMethodField(
         help_text="What the source warehouse can give now. Only for whoever decides the request."
     )

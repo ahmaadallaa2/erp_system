@@ -12,6 +12,7 @@ from django.db.models.signals import post_delete
 from django.dispatch import receiver
 
 from apps.core.models import Attachment
+from apps.core.services.locks import lock
 from apps.core.services.pictures import open_picture
 from apps.users.roles import has_erp_action_permission, user_can_access_branch_object
 
@@ -120,7 +121,7 @@ def check_file(file):
 def attach(user, record, file, note=""):
     check_file(file)
     # Two files at the same moment count one after the other.
-    type(record).objects.select_for_update().get(pk=record.pk)
+    lock(record)
     if of(record).count() >= MAX_FILES:
         raise ValidationError({"file": f"A record holds at most {MAX_FILES} files."})
     return Attachment.objects.create(

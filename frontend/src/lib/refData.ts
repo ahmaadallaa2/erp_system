@@ -53,20 +53,62 @@ export interface Account {
   is_system: boolean;
 }
 
+/** Who sells to a customer. */
+export interface Rep {
+  id: string;
+  name: string;
+  phone: string;
+  user: string | null;
+  user_name: string | null;
+  /** Null: sells for every branch. */
+  branch: string | null;
+  branch_name: string | null;
+  is_active: boolean;
+  customer_count: number;
+  /** Reps of every branch are changed by whoever sees every branch. */
+  can_edit: boolean;
+}
+
+/** A price list with a name: wholesale, export. */
+export interface PriceLevel {
+  id: string;
+  name: string;
+  is_active: boolean;
+  customer_count: number;
+  price_count: number;
+}
+
+/** A name that the company added: a detail of products, or a category of partners. */
+export interface Named {
+  id: string;
+  name: string;
+  is_active: boolean;
+  product_count?: number;
+  partner_count?: number;
+}
+
 interface Lists {
+  productDetails: Named[];
+  partnerCategories: Named[];
   branches: Branch[];
   warehouses: Warehouse[];
   units: Unit[];
   categories: Category[];
   accounts: Account[];
+  reps: Rep[];
+  priceLevels: PriceLevel[];
 }
 
 const PATHS: Record<keyof Lists, string> = {
+  productDetails: "/inventory/product-attributes/",
+  partnerCategories: "/partners/categories/",
   branches: "/branches/",
   warehouses: "/inventory/warehouses/",
   units: "/inventory/units/",
   categories: "/inventory/categories/",
   accounts: "/accounting/accounts/",
+  reps: "/sales/reps/",
+  priceLevels: "/sales/price-levels/",
 };
 
 const kept = new Map<string, Promise<unknown>>();

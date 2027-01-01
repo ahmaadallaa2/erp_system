@@ -18,6 +18,7 @@ class Notification(models.Model):
         PAYROLL_TO_PAY = "payroll_to_pay", _("مسير معتمد للصرف")
         OWNER_MOVEMENT_SENT = "owner_movement_sent", _("حركة شريك بانتظارك")
         DISTRIBUTION_SENT = "distribution_sent", _("توزيع أرباح بانتظارك")
+        LOTS_EXPIRE = "lots_expire", _("تشغيلات تنتهي صلاحيتها قريبًا")
         # An answer to something this user asked for.
         TRANSFER_APPROVED = "transfer_approved", _("قُبل طلب التحويل")
         TRANSFER_REJECTED = "transfer_rejected", _("رُفض طلب التحويل")
@@ -48,3 +49,10 @@ class Notification(models.Model):
 
     def __str__(self):
         return f"{self.kind} {self.number}"
+
+
+class DailyCheck(models.Model):
+    """The day a company was last looked at for what is due (`notifications/daily.py`)."""
+
+    company = models.OneToOneField("core.Company", on_delete=models.CASCADE, related_name="+", primary_key=True)
+    day = models.DateField()

@@ -80,7 +80,9 @@ class StockCountViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, viewse
     )
     @action(detail=True, methods=["put"])
     def lines(self, request, pk=None):
-        service.record(self.get_object().pk, self._read(CountedLinesSerializer)["lines"])
+        lines = self._read(CountedLinesSerializer)["lines"]
+        named = {product: lots for product, _, lots in lines if lots is not None}
+        service.record(self.get_object().pk, {product: counted for product, counted, _ in lines}, named)
         return self._reply(pk)
 
     @extend_schema(

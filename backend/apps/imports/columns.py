@@ -42,6 +42,13 @@ PRODUCTS = [
     Column("cost_price", "سعر التكلفة", "Cost price", NUMBER),
     Column("sale_price", "سعر البيع", "Sale price", NUMBER),
     Column("reorder_point", "حد الطلب", "Reorder point", NUMBER),
+    Column("maximum_stock", "الحد الأقصى", "Maximum stock", NUMBER),
+    Column("part_number", "رقم القطعة", "Part number"),
+    Column("brand", "العلامة التجارية", "Brand"),
+    Column("origin_country", "بلد المنشأ", "Country of origin"),
+    Column("size", "المقاس", "Size"),
+    Column("color", "اللون", "Colour"),
+    Column("main_supplier", "المورد الرئيسي", "Main supplier", hint_ar="باسمه أو كوده كما في صفحة الموردين.", hint_en="Its name or code, as on the suppliers page."),
     Column(
         "tax_category", "الضريبة", "VAT", CHOICE,
         choices={"S": ("خاضع للضريبة", "Standard"), "Z": ("ضريبة صفرية", "Zero-rated"), "E": ("معفى", "Exempt")},

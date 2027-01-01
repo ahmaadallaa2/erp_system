@@ -19,6 +19,10 @@ interface ApiItem {
   quantity: string;
   unit_price: string;
   line_total: string;
+  /** What was typed, when the line is in another unit of the product. */
+  entered_unit_name: string | null;
+  entered_quantity: string | null;
+  entered_price: string | null;
 }
 
 interface ApiProduct {
@@ -74,9 +78,9 @@ export async function loadInvoiceLines(path: "sales" | "purchases", id: string, 
     return {
       id: item.id,
       product: p?.name ?? null,
-      unit: p?.unit ?? null,
-      quantity: Number(item.quantity),
-      unitCents: cents(item.unit_price),
+      unit: item.entered_unit_name ?? p?.unit ?? null,
+      quantity: Number(item.entered_quantity ?? item.quantity),
+      unitCents: cents(item.entered_price ?? item.unit_price),
       totalCents: cents(item.line_total),
     };
   });

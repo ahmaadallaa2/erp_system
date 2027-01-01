@@ -46,6 +46,18 @@ describe("filters live in the address", () => {
     open(Page, "/x?status=nonsense&page=-4");
     expect(list).toMatchObject({ status: "all", page: 1, sort: { key: "date", dir: "desc" } });
   });
+  test("another tab starts with its own order", async () => {
+    const Tabs = () => {
+      const [, setTab] = useFilter("tab", "a", ["a", "b"]);
+      const [sort] = useSort("date", "desc");
+      return <button type="button" onClick={() => setTab("b")}>{sort.key}</button>;
+    };
+    const address = open(Tabs, "/x?sort=total&q=ali");
+    expect(screen.getByRole("button").textContent).toBe("total");
+    fireEvent.click(screen.getByRole("button"));
+    await waitFor(() => expect(address()).toBe("/x?q=ali&tab=b"));
+    expect(screen.getByRole("button").textContent).toBe("date");
+  });
   test("changes of one press are written together, and start at the first page", async () => {
     const address = open(Page, "/x?page=3&kind=sales");
     act(() => {

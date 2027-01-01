@@ -1,5 +1,7 @@
 import { useCallback, useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
+import { LotsField } from "../../components/documents/LotsField";
+import { isTracked, type LotEntry } from "../../components/documents/lots";
 import { ProductPicker } from "../../components/documents/pickers";
 import { StatusBadge } from "../../components/documents/status";
 import { useLeaveGuard } from "../../components/documents/useLeaveGuard";
@@ -67,7 +69,7 @@ function CountView({ session, doc, reload }: { session: Session; doc: StockCount
     });
   }, [doc.lines, query, show]);
 
-  const put = async (lines: { product: string; counted: string | null }[]) => {
+  const put = async (lines: { product: string; counted: string | null; lots?: LotEntry[] }[]) => {
     setBusy(true);
     setError(null);
     try {
@@ -145,7 +147,7 @@ function CountView({ session, doc, reload }: { session: Session; doc: StockCount
                     <th scope="row"><bdi className="lines__name">{l.product_name}</bdi> <span className="lines__code num">{l.product_sku}</span></th>
                     {sees && <td data-label={t("cnt.expected")} className="num-col"><span className="num">{quantityText(l.expected ?? "0")}</span></td>}
                     <td data-label={t("cnt.counted")}>{editable ? <NumberInput className="line-qty" aria-label={t("cnt.counted.of", { name: l.product_name })} aria-invalid={value !== "" && !isDecimal(value) ? true : undefined} value={value} onChange={(q) => type(l, q)} /> : l.counted === null ? orBlank("") : <span className="num">{quantityText(l.counted)}</span>}</td>
-                    {sees && <td data-label={t("cnt.difference")} className="num-col">{off === null ? orBlank("") : <span className={"num" + (off.startsWith("-") ? " warn-text" : "")} dir="ltr">{(Number(off) > 0 ? "+" : "") + quantityText(off)}</span>}</td>}
+                    {sees && <td data-label={t("cnt.difference")} className="num-col">{off === null ? orBlank("") : <span className={"num" + (off.startsWith("-") ? " warn-text" : "")} dir="ltr">{(Number(off) > 0 ? "+" : "") + quantityText(off)}</span>}{off !== null && toCents(off.replace("-", "")) > 0n && isTracked(l) && (editable ? <LotsField product={{ ...l, id: l.product, name: l.product_name }} move={off.startsWith("-") ? "OUT" : "IN"} warehouse={doc.warehouse} needed={toCents(off.replace("-", ""))} lots={l.lots} onChange={(lots) => void put([{ product: l.product, counted: l.counted, lots }])} /> : l.lots.length > 0 && <p className="fld__hint"><bdi>{l.lots.map((x) => x.number).join("، ")}</bdi></p>)}</td>}
                   </tr>
                 );
               })}

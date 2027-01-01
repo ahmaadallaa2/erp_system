@@ -11,6 +11,7 @@ from apps.inventory.services import transfer_requests as service
 from apps.users.api.permissions import HasERPResourcePermission, IsCompanyMember
 
 from ..serializers.transfer_requests import (
+    ApproveSerializer,
     NewTransferRequestSerializer,
     RejectSerializer,
     TransferRequestRowSerializer,
@@ -70,10 +71,11 @@ class TransferRequestViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, v
         made = service.create_request(request.user, **self._read(NewTransferRequestSerializer))
         return self._reply(made.pk, status.HTTP_201_CREATED)
 
-    @extend_schema(summary="Approve: the stock moves now", tags=TAGS, request=None)
+    @extend_schema(summary="Approve: the stock moves now", tags=TAGS, request=ApproveSerializer)
     @action(detail=True, methods=["post"])
     def approve(self, request, pk=None):
-        service.approve(self.get_object().pk, request.user)
+        named = {line["line"]: line["lots"] for line in self._read(ApproveSerializer).get("lines", [])}
+        service.approve(self.get_object().pk, request.user, named)
         return self._reply(pk)
 
     @extend_schema(summary="Reject with a reason", tags=TAGS, request=RejectSerializer)

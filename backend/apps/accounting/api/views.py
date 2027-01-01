@@ -1,6 +1,7 @@
 from decimal import Decimal
 
 from django.core.exceptions import ValidationError as DjangoValidationError
+from django.db import transaction
 from django.db.models import DecimalField, OuterRef, Q, Subquery, Sum, Value
 from django.db.models.functions import Coalesce
 
@@ -26,6 +27,7 @@ from apps.accounting.services.payment_allocation_service import PaymentAllocatio
 from apps.accounting.services.payment_service import PaymentService
 from apps.core.api import lists
 from apps.core.api.pagination import DefaultPagination, OptionalPagination
+from apps.core.services.locks import lock
 from apps.users.api.permissions import (
     CanAllocatePayment,
     CanCancelPayment,
@@ -408,7 +410,7 @@ class PaymentViewSet(viewsets.ModelViewSet):
         qs = Payment.objects.filter(
             is_deleted=False,
             company=user.company,
-        ).select_related("partner", "branch", "account").order_by("-date", "-created_at")
+        ).select_related("partner", "sales_rep", "branch", "account").order_by("-date", "-created_at")
         qs = scope_queryset_to_user_branch(qs, user, "branch_id")
         qs = qs.annotate(
             allocated_total=Coalesce(
@@ -449,16 +451,16 @@ class PaymentViewSet(viewsets.ModelViewSet):
 
         return qs
 
+    @transaction.atomic
     def perform_update(self, serializer):
-        payment = self.get_object()
-
-        if payment.status != "draft":
+        if lock(serializer.instance).status != "draft":
             raise ValidationError("Only draft payments can be updated.")
 
         serializer.save()
 
+    @transaction.atomic
     def perform_destroy(self, instance):
-        if instance.status != "draft":
+        if lock(instance).status != "draft":
             raise ValidationError("Only draft payments can be deleted.")
 
         instance.delete()

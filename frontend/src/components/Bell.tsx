@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import { momentText } from "../lib/dates";
 import { useI18n } from "../lib/i18n";
+import { isolate } from "../lib/format";
 import { readNotices, useUnread, type Notice } from "../lib/notifications";
 import { recordHref } from "../lib/records";
 import { errorText } from "../lib/serverText";
@@ -12,6 +13,7 @@ import "./bell.css";
 
 /** The record a message is about, by the start of its kind, and the menu icon of that page. */
 const ABOUT: [prefix: string, record: string, icon: string][] = [
+  ["lots_expire", "", "serials"],
   ["transfer_", "transfer", "transfers"],
   ["advance_", "advance", "advances"],
   ["payroll_", "payroll", "payroll"],
@@ -53,13 +55,13 @@ export function Bell({ session }: { session: Session }) {
             <ul>
               {rows.map((n) => {
                 const about = ABOUT.find(([prefix]) => n.kind.startsWith(prefix));
-                const href = about && recordHref(session.user, about[1], n.record_id);
+                const href = n.kind === "lots_expire" ? "/serials?state=expiring" : about && recordHref(session.user, about[1], n.record_id);
                 const inside = (
                   <>
                     <svg className="bell__icon" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" dangerouslySetInnerHTML={{ __html: ICONS[about?.[2] ?? "dashboard"] }} />
                     <span className="bell__text">
                       <span className="bell__what">{t("ntf." + n.kind)} <bdi className="num">{n.number}</bdi></span>
-                      {n.detail && <span className="bell__detail"><bdi>{n.detail}</bdi></span>}
+                      {n.detail && <span className="bell__detail"><bdi>{n.detail.replace(/\d{4}-\d{2}-\d{2}/g, isolate)}</bdi></span>}
                       <span className="bell__when">{[n.actor_name, momentText(n.created_at, lang)].filter(Boolean).join(lang === "ar" ? "، " : ", ")}</span>
                     </span>
                     {!n.is_read && <span className="bell__new"><span className="sr-only">{t("ntf.new")}</span></span>}

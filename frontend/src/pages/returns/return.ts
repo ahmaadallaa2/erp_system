@@ -1,3 +1,4 @@
+import type { LotEntry, TrackedOn, Tracking } from "../../components/documents/lots";
 import type { InvoiceKind } from "../invoices/lib/kind";
 
 export const RETURNS_PATH = "/returns/";
@@ -25,6 +26,9 @@ export interface ReturnLine {
   product_sku: string;
   unit_name: string;
   quantity: string;
+  lots: LotEntry[];
+  tracking: Tracking;
+  tracked_on: TrackedOn;
   /** After the discounts of the invoice, before VAT. */
   net_amount: string;
   tax_category: string;
@@ -33,6 +37,8 @@ export interface ReturnLine {
 
 /** Goods of an invoice that go back: a credit note to a customer, or a return to a supplier. */
 export interface InvoiceReturn extends ReturnRow {
+  sales_rep: string | null;
+  sales_rep_name: string | null;
   partner: string;
   branch: string;
   /** Null when the goods did not move, as when they are damaged. */
@@ -54,10 +60,15 @@ export interface InvoiceReturn extends ReturnRow {
 /** A line of the invoice, and what of it can still be returned. */
 export interface ReturnableLine {
   item: string;
+  product: string;
   product_name: string;
   product_sku: string;
   unit_name: string;
   is_service: boolean;
+  /** The numbers of the invoice that can still come back. */
+  lots: LotEntry[];
+  tracking: Tracking;
+  tracked_on: TrackedOn;
   quantity: string;
   left: string;
   line_total: string;

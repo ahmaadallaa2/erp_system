@@ -25,6 +25,7 @@ from apps.accounting.services.system_accounts import system_account
 from apps.core.api.exceptions import Conflict
 from apps.core.models import Company
 from apps.core.services.clock import dashboard_today
+from apps.core.services.locks import lock_by_id
 from apps.notifications.services import Kind, people_who_may, settled, tell
 from apps.users.roles import has_erp_action_permission, scope_queryset_to_user_branch
 
@@ -96,7 +97,7 @@ def last_payroll(employee):
 @transaction.atomic
 def set_salary(employee, user, effective_from, **parts) -> Salary:
     """The salary from a month on. A month that has an approved payroll does not change any more."""
-    employee = Employee.objects.select_for_update().get(pk=employee.pk)
+    employee = lock_by_id(Employee, employee.pk)
     last = last_payroll(employee)
     if last and effective_from <= last:
         raise ValidationError({"effective_from": f"The payroll of {last:%Y-%m} is approved. Choose a later month."})
@@ -133,7 +134,7 @@ def with_balance(advances):
 
 
 def _locked(model, pk, *statuses):
-    row = model.objects.select_for_update().get(pk=pk)
+    row = lock_by_id(model, pk)
     if row.status not in statuses:
         raise Conflict("The document has changed. Refresh the page.")
     return row
@@ -272,7 +273,7 @@ def open_advances(employees, month, *, lock=False):
     rows = Advance.objects.filter(employee__in=employees, status=Asked.PAID)
     if lock:
         # Locked apart from the sum, which PostgreSQL does not lock.
-        list(rows.select_for_update().order_by("pk").values_list("pk"))
+        list(rows.select_for_update(no_key=True).order_by("pk").values_list("pk"))
     open_ones = defaultdict(list)
     for advance in with_balance(rows).filter(balance__gt=0).order_by("paid_on", "number"):
         open_ones[advance.employee_id].append(advance)
@@ -306,7 +307,7 @@ def missing_salaries(run):
 
 @transaction.atomic
 def start_run(user, *, branch, month, notes="") -> PayrollRun:
-    Company.objects.select_for_update().get(pk=user.company_id)
+    Company.objects.select_for_update(no_key=True).get(pk=user.company_id)
     if month > dashboard_today():
         raise ValidationError({"month": "This month has not started yet."})
     if PayrollRun.objects.filter(branch=branch, month=month).exclude(status=Run.CANCELLED).exists():

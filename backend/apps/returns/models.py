@@ -6,10 +6,12 @@ from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
 from apps.core.models import BaseModel, Sequence
+from apps.core.models.lots import NamesLots
 from apps.core.models.pricing import ZERO, TaxCategory, cents
+from apps.sales.models.rep_field import HasSalesRep
 
 
-class InvoiceReturn(BaseModel):
+class InvoiceReturn(HasSalesRep, BaseModel):
     """
     Goods of a posted invoice that go back, all or some: a credit note to a customer, or a return to a supplier.
 
@@ -116,7 +118,7 @@ class InvoiceReturn(BaseModel):
         super().save(*args, **kwargs)
 
 
-class InvoiceReturnLine(models.Model):
+class InvoiceReturnLine(NamesLots):
     invoice_return = models.ForeignKey(InvoiceReturn, on_delete=models.CASCADE, related_name="lines")
     sales_item = models.ForeignKey(
         "sales.SalesInvoiceItem", on_delete=models.PROTECT, null=True, blank=True, related_name="returned"

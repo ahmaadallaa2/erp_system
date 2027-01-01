@@ -72,8 +72,8 @@ def issue(document):
     unit = linked_unit(document.company)
     if unit is None:
         return None
-    # One at a time: each document holds the hash of the one before it.
-    unit = ZatcaUnit.objects.select_for_update().select_related("company").get(pk=unit.pk)
+    # One at a time: each document holds the hash of the one before it. The company is read and not locked.
+    unit = ZatcaUnit.objects.select_for_update(of=("self",), no_key=True).select_related("company").get(pk=unit.pk)
     customer = document.partner if isinstance(document, InvoiceReturn) else document.customer
     missing = missing_for_customer(customer)
     if missing:
@@ -167,7 +167,7 @@ def _items(document, returned):
 def _lines(document, returned):
     lines = []
     for item in _items(document, returned):
-        net = item.net_amount if returned else item.line_total
+        net, quantity = (item.net_amount if returned else item.line_total), item.quantity
         if returned:
             # The price after the discounts of the invoice, so that quantity x price is what goes back.
             price = cents(net / item.quantity)
@@ -177,10 +177,13 @@ def _lines(document, returned):
                 gross = cents(price * item.quantity)
         else:
             price, gross = item.unit_price, item.gross_value
+            if item.unit_id:
+                # As it is written on the invoice: price x quantity has to give the value of the line.
+                price, quantity = item.entered_price, item.entered_quantity
         lines.append(
             xml.Line(
                 name=item.product.name,
-                quantity=item.quantity,
+                quantity=quantity,
                 unit_price=price,
                 gross=gross,
                 net=net,
@@ -234,6 +237,10 @@ def qr_of(document) -> str:
 # --- Linking the company -----------------------------------------------------
 
 
+# What linking writes. The place in the chain is not a part of it: a posting may take the next one at the same moment.
+LINK = ["private_key", "token", "secret", "certificate_expires", "linked_at", "updated_by", "updated_at"]
+
+
 def link(unit, otp, transport=None):
     """
     Links the company with a one-time code from its Fatoora account: a new key, a certificate for trying, the six
@@ -269,7 +276,8 @@ def link(unit, otp, transport=None):
     unit.token, unit.secret = seal(final["binarySecurityToken"]), seal(final["secret"])
     unit.certificate_expires = certificate.not_valid_after_utc
     unit.linked_at = timezone.now()
-    unit.save()
+    # The certificates are for this environment, whatever was chosen while ZATCA was asked.
+    unit.save(update_fields=[*LINK, "environment"])
     return unit
 
 
@@ -302,7 +310,7 @@ def unlink(unit):
     unit.linked_at = None
     unit.private_key = unit.token = unit.secret = ""
     unit.certificate_expires = None
-    unit.save()
+    unit.save(update_fields=LINK)
 
 
 # --- Sending -----------------------------------------------------------------

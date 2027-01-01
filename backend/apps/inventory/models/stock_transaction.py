@@ -120,6 +120,10 @@ class StockTransaction(BaseModel):
 
     reason = models.CharField(_("السبب"), max_length=20, choices=Reason.choices, blank=True, default='')
 
+    # The invoice this document moved the goods of, or took them back for. Older ones only carry its number as text.
+    sales_invoice = models.ForeignKey("sales.SalesInvoice", on_delete=models.SET_NULL, null=True, blank=True, editable=False, related_name="stock_documents")
+    purchase_invoice = models.ForeignKey("purchases.PurchaseInvoice", on_delete=models.SET_NULL, null=True, blank=True, editable=False, related_name="stock_documents")
+
     reversal_of = models.OneToOneField(
         'self',
         on_delete=models.PROTECT,

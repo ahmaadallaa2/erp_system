@@ -1,3 +1,4 @@
+import { asWritten } from "../../components/documents/lines";
 import { useCallback, useState } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router";
 import { StatusBadge } from "../../components/documents/status";
@@ -89,6 +90,7 @@ function OrderView({ session, order, reload }: { session: Session; order: Order;
         <dl className="detail">
           <div><dt>{t(`doc.${side}`)}</dt><dd><bdi>{order.partner_name}</bdi></dd></div>
           <div><dt>{t("sales.c.date")}</dt><dd>{isoDateText(order.date, lang)}</dd></div>
+          {order.sales_rep_name && <div><dt>{t("rep.one")}</dt><dd><bdi>{order.sales_rep_name}</bdi></dd></div>}
           {order.until && <div><dt>{t("ord.until." + kind)}</dt><dd>{isoDateText(order.until, lang)}</dd></div>}
           <div><dt>{t("ui.branch")}</dt><dd><bdi>{order.branch_name}</bdi></dd></div>
           {order.warehouse_name && <div><dt>{t(kind === "sales" ? "doc.warehouse.out" : "doc.warehouse.in")}</dt><dd><bdi>{order.warehouse_name}</bdi></dd></div>}
@@ -180,10 +182,10 @@ function OrderLines({ order }: { order: Order }) {
           {order.lines.map((l) => (
             <tr key={l.id}>
               <th scope="row"><bdi className="lines__name">{l.product_name}</bdi> <span className="lines__code num">{l.product_sku}</span></th>
-              <td data-label={t("sales.dlg.c.qty")} className="num-col">{quantity(l.quantity, l.unit_name)}</td>
-              {progress && <td data-label={t("ord.invoiced." + kind)} className="num-col">{quantity(l.invoiced)}</td>}
-              {progress && <td data-label={t("ord.left")} className="num-col">{quantity(l.left)}</td>}
-              <td data-label={t("sales.dlg.c.price")} className="num-col"><span className="num">{decimalText(l.unit_price)}</span></td>
+              <td data-label={t("sales.dlg.c.qty")} className="num-col">{quantity(asWritten(l).quantity, asWritten(l).unit)}</td>
+              {progress && <td data-label={t("ord.invoiced." + kind)} className="num-col">{quantity(l.invoiced, l.unit ? l.unit_name : undefined)}</td>}
+              {progress && <td data-label={t("ord.left")} className="num-col">{quantity(l.left, l.unit ? l.unit_name : undefined)}</td>}
+              <td data-label={t("sales.dlg.c.price")} className="num-col"><span className="num">{decimalText(asWritten(l).price)}</span></td>
               {offs && <td data-label={t("vat.off")} className="num-col"><span className="num">{Number(l.discount_percent) ? quantityText(l.discount_percent) + "%" : "—"}</span></td>}
               <td data-label={t("sales.dlg.c.total")} className="num-col"><span className="num">{decimalText(toCents(l.line_total) + toCents(l.discount_share))}</span></td>
             </tr>

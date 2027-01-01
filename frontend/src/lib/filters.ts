@@ -20,6 +20,8 @@ function useWrite() {
     const first = pending === null;
     pending ??= new URLSearchParams(window.location.search);
     if (!("page" in changes)) pending.delete("page");
+    // Another tab has other columns, so the order of this one means nothing there.
+    if ("tab" in changes || "view" in changes) pending.delete("sort");
     for (const [key, value] of Object.entries(changes)) {
       if (value === null) pending.delete(key);
       else pending.set(key, value);

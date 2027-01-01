@@ -5,6 +5,7 @@ from rest_framework.decorators import action
 from rest_framework.permissions import BasePermission, IsAuthenticated
 from rest_framework.response import Response
 
+from apps.inventory.services.lots import expiry_of
 from apps.core.api import lists
 from apps.core.api.exceptions import refused
 from apps.core.api.pagination import DefaultPagination
@@ -57,7 +58,7 @@ class ReturnViewSet(mixins.RetrieveModelMixin, viewsets.GenericViewSet):
         user = self.request.user
         rows = scope_queryset_to_user_branch(InvoiceReturn.objects.filter(company=user.company), user, "branch_id")
         return rows.select_related(
-            "branch", "warehouse", "posted_by", "sales_invoice__customer", "purchase_invoice__supplier"
+            "branch", "warehouse", "posted_by", "sales_rep", "sales_invoice__customer", "purchase_invoice__supplier"
         ).prefetch_related("lines__product__unit")
 
     @extend_schema(
@@ -99,7 +100,8 @@ class ReturnViewSet(mixins.RetrieveModelMixin, viewsets.GenericViewSet):
         pk = serializers.UUIDField().run_validation(request.query_params.get("invoice"))
         invoice = invoice_of(request.user, request.query_params["kind"], pk)
         items = invoice.items.select_related("product__unit").order_by("created_at")
-        return Response(ReturnableLineSerializer(items, many=True).data)
+        left = services.lots_left(invoice, request.query_params["kind"] == "sales")
+        return Response(ReturnableLineSerializer(items, many=True, context={"lots": left, "expiry": expiry_of(left)}).data)
 
     @extend_schema(summary="Write a return as a draft", tags=TAGS, request=WriteReturnSerializer, responses={201: ReturnSerializer})
     def create(self, request):

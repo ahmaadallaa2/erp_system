@@ -5,6 +5,7 @@ from django.db import transaction
 
 from apps.accounting.models import JournalEntry
 from apps.accounting.services import entries
+from apps.core.services.locks import lock_by_id
 
 
 @transaction.atomic
@@ -44,7 +45,7 @@ def delete(pk):
 
 @transaction.atomic
 def reverse(pk, reason):
-    entry = JournalEntry.objects.select_for_update().get(pk=pk)
+    entry = lock_by_id(JournalEntry, pk)
     if not entry.is_manual:
         raise ValidationError("This entry belongs to a document. Cancel the document instead.")
     if hasattr(entry, "reversed_by"):
@@ -59,7 +60,7 @@ def reverse(pk, reason):
 
 
 def _draft(pk):
-    entry = JournalEntry.objects.select_for_update().get(pk=pk)
+    entry = lock_by_id(JournalEntry, pk)
     if not entry.is_manual or entry.status != "draft":
         raise ValidationError("Only the draft of a manual entry can be changed.")
     return entry

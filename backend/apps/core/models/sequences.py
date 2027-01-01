@@ -52,12 +52,14 @@ class Sequence(models.Model):
             except cls.DoesNotExist:
                 # 2. لو لم يكن موجوداً، ننشئه
                 try:
-                    sequence = cls.objects.create(
-                        key=key,
-                        prefix=prefix,
-                        padding=padding,
-                        current_value=0 # يبدأ من صفر لأنه سيزيد في الخطوة التالية
-                    )
+                    # A savepoint, so the transaction goes on when another request made it first.
+                    with transaction.atomic():
+                        sequence = cls.objects.create(
+                            key=key,
+                            prefix=prefix,
+                            padding=padding,
+                            current_value=0 # يبدأ من صفر لأنه سيزيد في الخطوة التالية
+                        )
                 except IntegrityError:
                     # في حالة نادرة جداً: مستخدم آخر سبَقنا بجزء من الثانية وأنشأه
                     # نجلب السجل الذي تم إنشاؤه للتو ونقفله

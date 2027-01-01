@@ -59,7 +59,7 @@ function ReturnView({ session, doc, reload }: { session: Session; doc: InvoiceRe
         <div className="doc-head__badges"><StatusBadge voucher status={doc.status} /></div>
         <div className="doc-head__actions">
           {draft && may("post") && <button type="button" className="btn btn--primary" onClick={() => setOpen("post")}>{t("sales.post")}</button>}
-          {!draft && toCents(doc.refundable) > 0n && can(session.user, "accounting.payment.create") && <Link className="btn btn--outline" to={`/payments/new?type=${kind === "sales" ? "outbound" : "inbound"}&refund=1&partner=${doc.partner}&amount=${doc.refundable}&branch=${doc.branch}`}>{t("pay.refund.make." + kind)}</Link>}
+          {!draft && toCents(doc.refundable) > 0n && can(session.user, "accounting.payment.create") && <Link className="btn btn--outline" to={`/payments/new?type=${kind === "sales" ? "outbound" : "inbound"}&refund=1&partner=${doc.partner}&amount=${doc.refundable}&branch=${doc.branch}${doc.sales_rep ? "&rep=" + doc.sales_rep : ""}`}>{t("pay.refund.make." + kind)}</Link>}
           <button type="button" className="btn btn--outline" onClick={() => setPrinting(true)}>{t("print.button")}</button>
           {draft && may("create") && <Link className="btn btn--outline" to={`/returns/${doc.id}/edit`}>{t("ui.edit")}</Link>}
           {draft && may("create") && <button type="button" className="btn btn--outline btn--outline-danger" onClick={() => setOpen("delete")}>{t("ui.delete")}</button>}
@@ -69,6 +69,7 @@ function ReturnView({ session, doc, reload }: { session: Session; doc: InvoiceRe
       <div className="panel">
         <dl className="detail">
           <div><dt>{t(`doc.${side}`)}</dt><dd><bdi>{doc.partner_name}</bdi></dd></div>
+          {doc.sales_rep_name && <div><dt>{t("rep.one")}</dt><dd><bdi>{doc.sales_rep_name}</bdi></dd></div>}
           <div><dt>{t("ret.invoice")}</dt><dd><Link className="ref-link" to={`${nav}/${doc.invoice}`}><span className="num">{doc.invoice_number}</span></Link></dd></div>
           <div><dt>{t("ret.date")}</dt><dd>{isoDateText(doc.date, lang)}</dd></div>
           <div><dt>{t("ui.branch")}</dt><dd><bdi>{doc.branch_name}</bdi></dd></div>
@@ -82,7 +83,7 @@ function ReturnView({ session, doc, reload }: { session: Session; doc: InvoiceRe
       </div>
       <div className="panel">
         <h2 className="panel__title">{t("doc.lines")}</h2>
-        <LinesTable rows={doc.lines.map((l) => ({ id: l.item, name: l.product_name, code: l.product_sku, unit: l.unit_name, quantity: l.quantity, total: l.net_amount }))} />
+        <LinesTable rows={doc.lines.map((l) => ({ id: l.item, name: l.product_name, code: l.product_sku, unit: l.unit_name, quantity: l.quantity, lots: l.lots, tracking: l.tracking, total: l.net_amount }))} />
         <div className="doc-foot">
           <div />
           <div className="totals">
