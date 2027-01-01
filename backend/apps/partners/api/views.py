@@ -215,7 +215,7 @@ class PartnerViewSet(viewsets.ModelViewSet):
     def bought(self, request, pk=None):
         params = request.query_params
         found = bought(request.user.company, self.get_object(), report_branch(request.user))
-        found = rows.search(found, params.get("search"), "name", "sku")
+        found = rows.search(found, params.get("search"), "name", "sku", "barcode")
         page = self.paginate_queryset(rows.order(found, params.get("ordering") or "-last_date", BOUGHT_ORDER))
         return self.get_paginated_response(BoughtSerializer(page, many=True).data)
 

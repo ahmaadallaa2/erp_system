@@ -7,6 +7,7 @@ from decimal import Decimal
 from django.db.models import Case, DecimalField, F, Max, Sum, When
 
 from apps.inventory.models import Product, StockBalance, StockMovement, StockTransaction, Warehouse
+from apps.purchases.models import PurchaseInvoiceItem
 from apps.sales.models import SalesInvoiceItem
 
 ZERO = Decimal("0.00")
@@ -111,11 +112,18 @@ def _cancelled(company):
     return answer
 
 
+def _sent_back(company):
+    """{(warehouse, number of the purchase, product): how much of it the supplier took back}."""
+    rows = PurchaseInvoiceItem.objects.filter(invoice__company=company, invoice__status="posted", returned_quantity__gt=0).order_by()
+    rows = rows.values_list("invoice__warehouse", "invoice__invoice_number", "product").annotate(back=Sum("returned_quantity"))
+    return {tuple(where): back for *where, back in rows}
+
+
 def _receipts(company, products):
     """
     When goods came to a warehouse, the newest first: (product, warehouse, warehouse they left or None, day, quantity).
-    A document that was cancelled and the one that cancels it are left out, and so are goods that a customer brought
-    back: they are as old as the stock they came from.
+    A document that was cancelled and the one that cancels it are left out, and so are goods that went back to the
+    supplier, and goods that a customer brought back: they are as old as the stock they came from.
     """
     rows = StockMovement.objects.filter(
         transaction__transaction_type__in=("IN", "TRANSFER"), transaction__company=company, transaction__status="posted",
@@ -125,12 +133,16 @@ def _receipts(company, products):
         "product_id", "transaction__transaction_type", "transaction__source_warehouse_id", "transaction__destination_warehouse_id",
         "transaction__reference", "transaction__date", "quantity",
     )  # fmt: skip
-    cancelled = _cancelled(company)
+    cancelled, sent_back = _cancelled(company), _sent_back(company)
     for product, kind, source, destination, reference, day, quantity in rows.iterator():
         if kind == "TRANSFER":
             yield product, destination, source, day, quantity
         elif not cancelled(source, reference):
-            yield product, source, None, day, quantity
+            back = min(quantity, sent_back.get((source, reference, product), ZERO))
+            if back:
+                sent_back[source, reference, product] -= back
+            if quantity > back:
+                yield product, source, None, day, quantity - back
 
 
 def stock_age(company, branch, today, warehouse=None) -> list[dict]:

@@ -108,7 +108,7 @@ function ProductsPanel({ session }: { session: Session }) {
   return (
     <>
       <div className="sales-filters">
-        <SearchBox value={list.query} onChange={list.setQuery} label={t("products.search")} />
+        <SearchBox value={list.query} onChange={list.setQuery} label={t("products.search.all")} />
         <Select value={type} label={t("inv.type")} options={[{ value: "", label: t("sales.all") }, ...PRODUCT_TYPES.map((x) => ({ value: x, label: t("products.t." + x) }))]} onChange={(x) => { setType(x); }} />
         <Select value={category} label={t("products.category") + ":"} options={[{ value: "", label: t("sales.all") }, ...categoryChoices(categories, category)]} onChange={(x) => { setCategory(x); }} />
         {filters.length > 0 && <Select value={detail} label={t("detail.filter") + ":"} options={[{ value: "", label: t("sales.all") }, ...filters]} onChange={(x) => { setDetail(x); setValue(""); }} />}

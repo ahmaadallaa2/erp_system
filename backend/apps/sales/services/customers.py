@@ -33,7 +33,7 @@ def bought(company, customer, branch=None) -> list[dict]:
         lines.order_by("product_id", "-invoice__date", "-invoice__posted_at", "-pk")
         .distinct("product_id")
         .values(
-            "product_id", "invoice_id", "invoice__invoice_number", "product__name", "product__sku", "discount_percent",
+            "product_id", "invoice_id", "invoice__invoice_number", "product__name", "product__sku", "product__barcode", "discount_percent",
             price=Coalesce("entered_price", "unit_price"), unit_name=Coalesce("unit__unit__name", "product__unit__name"),
         )
     )  # fmt: skip
@@ -42,6 +42,7 @@ def bought(company, customer, branch=None) -> list[dict]:
             "product": row["product_id"],
             "name": row["product__name"],
             "sku": row["product__sku"],
+            "barcode": row["product__barcode"],
             "last_price": row["price"],
             "last_unit": row["unit_name"],
             "last_discount": row["discount_percent"],

@@ -240,6 +240,16 @@ class StockReportTests(Case):
         self.document("TRANSFER", "10", "2026-11-10", to=self.second)
         self.assertEqual([row["warehouse_name"] for row in self.rows("not-sold")], ["Second"])
 
+    def test_goods_that_went_back_to_the_supplier_make_nothing_new(self):
+        self.document("IN", "100", "2026-01-01")
+        bill = self.purchase((self.goods, "30", "10"), invoice_date="2026-11-10")
+        for quantity, recent in (("20", "10.00"), ("10", "0.00")):
+            body = {"kind": "purchases", "invoice": str(bill.pk), "date": "2026-11-12", "reason": "x", "warehouse": str(self.warehouse.pk), "lines": [{"item": str(bill.items.get().pk), "quantity": quantity}]}
+            made = self.send("post", "/api/returns/", body, 201)
+            self.send("post", f"/api/returns/{made['id']}/post/")
+            row = self.rows("stock-age")[0]
+            self.assertEqual((row["d30"], row["older"]), (recent, "100.00"))
+
     def test_a_reference_that_a_person_wrote_is_no_cancellation(self):
         self.document("IN", "5", "2026-11-10", reference="REV-2026/7")
         self.assertEqual(self.rows("stock-age")[0]["d30"], "5.00")

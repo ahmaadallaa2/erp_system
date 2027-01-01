@@ -24,8 +24,8 @@ import { Label } from "./Label";
 import { goodsOf, LIMITS, MAX_COPIES, MAX_LABELS, PARTS, readOptions, SIZES, withVat, type Goods, type Options } from "./label";
 
 const KEPT = "wethaq-labels";
-/** Bars thinner than this, in millimetres, are not read by common scanners. */
-const THINNEST = 0.19;
+/** Two dots of a common label printer (203 dpi), in millimetres. It prints thinner bars unevenly, and scanners miss them. */
+const THINNEST = 0.25;
 
 interface Row {
   key: number;
@@ -151,8 +151,8 @@ export function LabelsPage({ session }: { session: Session }) {
           {vat.registered && options.parts.includes("price") && <CheckField label={t("label.vat")} checked={options.withVat} onChange={(on) => change({ withVat: on })} />}
         </div>
         <div className="form-grid">
-          <SelectField label={t("label.size")} value={custom ? "custom" : size} options={[...SIZES.map((s) => ({ value: s as string, label: t("label.mm", { w: s.split("x")[0], h: s.split("x")[1] }) })), { value: "custom", label: t("label.custom") }]} onChange={(s) => { setCustom(s === "custom"); if (s !== "custom") change({ width: Number(s.split("x")[0]), height: Number(s.split("x")[1]) }); }} />
-          <SelectField label={t("label.paper")} value={options.paper} hint={t("label.paper.hint." + options.paper)} options={(["roll", "a4"] as const).map((p) => ({ value: p, label: t("label.paper." + p) }))} onChange={(p) => change({ paper: p as Options["paper"] })} />
+          <SelectField required label={t("label.size")} value={custom ? "custom" : size} options={[...SIZES.map((s) => ({ value: s as string, label: t("label.mm", { w: s.split("x")[0], h: s.split("x")[1] }) })), { value: "custom", label: t("label.custom") }]} onChange={(s) => { setCustom(s === "custom"); if (s !== "custom") change({ width: Number(s.split("x")[0]), height: Number(s.split("x")[1]) }); }} />
+          <SelectField required label={t("label.paper")} value={options.paper} hint={t("label.paper.hint." + options.paper)} options={(["roll", "a4"] as const).map((p) => ({ value: p, label: t("label.paper." + p) }))} onChange={(p) => change({ paper: p as Options["paper"] })} />
           {custom && (["width", "height"] as const).map((side) => <Side key={side} side={side} value={options[side]} onChange={(n) => change({ [side]: n })} />)}
         </div>
       </section>

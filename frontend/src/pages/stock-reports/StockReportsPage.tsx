@@ -99,7 +99,7 @@ function Report({ session, tab }: { session: Session; tab: Tab }) {
       </div>
       <DataTable
         {...data}
-        label={t("strep." + tab) + (tab === "stock-at" ? ` ${isoDateText(date, lang)}` : "")}
+        label={t("strep." + tab) + (tab === "stock-at" ? ` ${isoDateText(date, lang)}` : tab === "not-sold" ? ` (${t("strep.days", { n: days })})` : "")}
         columns={columns}
         rowKey={(r) => r.product + r.warehouse}
         page={list.page}

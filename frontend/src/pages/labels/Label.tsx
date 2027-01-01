@@ -15,8 +15,8 @@ export function Label({ goods, price, company, options }: { goods: Goods; price:
   const size = Math.min(4, (options.height - 2.4) / (lines * 1.35 + (code ? 2.6 : 0)));
   return (
     <div className="label" style={{ inlineSize: `${options.width}mm`, blockSize: `${options.height}mm`, fontSize: `${size.toFixed(2)}mm` }}>
-      {has("company") && <p><bdi>{company}</bdi></p>}
-      {has("name") && <p className="label__name"><bdi>{goods.name}</bdi>{goods.other && !has("price") && <> / <bdi>{goods.unit}</bdi></>}</p>}
+      {has("company") && <p dir="auto">{company}</p>}
+      {has("name") && <p className="label__name" dir="auto"><bdi>{goods.name}</bdi>{goods.other && !has("price") && <> / <bdi>{goods.unit}</bdi></>}</p>}
       {has("code") && <p className="num" dir="ltr">{goods.sku}</p>}
       {code && (
         <svg className="label__bars" viewBox={`0 0 ${code.width} 10`} preserveAspectRatio="none" shapeRendering="crispEdges" role="img" aria-label={goods.code}>
