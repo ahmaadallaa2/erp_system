@@ -1,6 +1,7 @@
 from decimal import Decimal
 
 from drf_spectacular.utils import extend_schema_field
+from django.db import transaction
 from rest_framework import serializers
 
 from apps.accounting.api.cost_center_field import CostCenterMixin
@@ -15,6 +16,7 @@ from apps.accounting.services.payment_allocation_service import (
     PaymentAllocationService,
 )
 from apps.accounting.services.chart_of_accounts_seed import STANDARD_CHART_OF_ACCOUNTS
+from apps.core.models.company import Company
 from apps.sales.api.rep_field import SalesRepMixin
 from apps.users.api.branch_field import DocumentBranchMixin
 
@@ -61,6 +63,15 @@ class AccountEditSerializer(serializers.ModelSerializer):
         if value and not cost_centers.has_open(self.context["request"].user.company):
             raise serializers.ValidationError("Add a cost center first.")
         return value
+
+    def save(self, **kwargs):
+        if not self.validated_data.get("requires_cost_center"):
+            return super().save(**kwargs)
+        # Somebody may be closing the last open center at this moment.
+        with transaction.atomic():
+            Company.objects.select_for_update(no_key=True).get(pk=self.context["request"].user.company_id)
+            self.validate_requires_cost_center(True)
+            return super().save(**kwargs)
 
     def validate_parent(self, value):
         if value is None or value.company_id != self.context["request"].user.company_id or value.is_postable:

@@ -7,7 +7,7 @@ from django.core.exceptions import ValidationError
 from django.db.models import Count, DecimalField, F, Q, Sum
 from django.db.models.functions import Coalesce
 
-from apps.accounting.models import Account, CostCenter
+from apps.accounting.models import Account, CostCenter, JournalItem
 
 ZERO = Decimal("0.00")
 # In a filter: the lines that belong to no center.
@@ -24,27 +24,38 @@ def charge(entry, center):
 
 def check(entry):
     """
-    Refuses a line without a center on an account for which the company asks for one. One that only takes an amount out
-    of "without a center", and gives it to a center on the same account, is how an old or a payroll line is corrected.
+    Refuses a line without a center on an account for which the company asks for one. An old or a payroll line is
+    corrected with an entry that only takes out of what the account has without a center, and gives it to a center.
     """
-    sums = entry.items.filter(account__requires_cost_center=True).order_by().values("account__name")
+    sums = entry.items.filter(account__requires_cost_center=True).order_by().values("account", "account__name")
     sums = sums.annotate(
         lines=Count("pk", filter=Q(cost_center=None)),
         without=_net(Q(cost_center=None)),
         given=_net(Q(cost_center__isnull=False)),
     )
     for account in sums:
-        without, given = account["without"], account["given"]
-        if account["lines"] and not (without * given < 0 and abs(without) <= abs(given)):
+        if account["lines"] and not _corrects(account):
             raise ValidationError(f"The account '{account['account__name']}' needs a cost center.")
 
 
-def _net(which):
+def _corrects(account) -> bool:
+    without, given = account["without"], account["given"]
+    if not (without * given < 0 and abs(without) <= abs(given)):
+        return False
+    # Locked, so that two corrections at the same moment do not take the same amount out twice.
+    Account.objects.select_for_update(no_key=True).get(pk=account["account"])
+    posted = JournalItem.objects.filter(account=account["account"], cost_center=None, entry__status="posted", entry__is_deleted=False)
+    there = posted.aggregate(net=_net())["net"]
+    return without * there < 0 and abs(without) <= abs(there)
+
+
+def _net(which=None):
     return Coalesce(Sum(F("debit") - F("credit"), filter=which), ZERO, output_field=DecimalField(max_digits=20, decimal_places=2))
 
 
 def is_asked_for(company) -> bool:
-    return Account.objects.filter(company=company, requires_cost_center=True, is_deleted=False).exists()
+    """By an account that something can be posted to."""
+    return Account.objects.filter(company=company, requires_cost_center=True, is_postable=True, is_active=True, is_deleted=False).exists()
 
 
 def has_open(company, without=None) -> bool:

@@ -83,14 +83,18 @@ class CostCenterViewSet(viewsets.ModelViewSet):
 
     @transaction.atomic
     def perform_update(self, serializer):
-        # One change of the tree at a time: two of them together could put two centers under each other.
+        # One change of the tree at a time: two of them together could put two centers under each other, or close the
+        # last two open ones.
         Company.objects.select_for_update(no_key=True).get(pk=self.request.user.company_id)
         # Read again, or an older copy would take back what somebody else saved while this waited.
         lock(serializer.instance)
         serializer.validate_parent(serializer.validated_data.get("parent"))
+        serializer.validate_is_active(serializer.validated_data.get("is_active", True))
         serializer.save()
 
+    @transaction.atomic
     def perform_destroy(self, center):
+        Company.objects.select_for_update(no_key=True).get(pk=center.company_id)
         keep_one_open(center)
         try:
             with transaction.atomic():

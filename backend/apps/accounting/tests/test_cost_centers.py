@@ -198,6 +198,16 @@ class CostCenterTests(ErpTestCase):
         # The other way would put a cost where the company does not want one.
         self.write((self.rent, "100", None), (self.rent, "-60", self.works), (self.cash, "-40", None), post=400)
         self.write((self.rent, "100", None), (self.rent, "-100", None), post=400)
+        self.write((self.rent, "60", None), (self.rent, "-60", self.works), post=400)
+        # Only 40 is left without a center.
+        self.write((self.rent, "50", self.works), (self.rent, "-50", None), post=400)
+        self.write((self.rent, "40", self.works), (self.rent, "-40", None))
+
+    def test_two_accounts_of_one_name_are_two(self):
+        self.fund()
+        twin = Account.objects.create(company=self.company, code="5102", name=self.rent.name, parent=self.rent.parent, account_type="expense", normal_balance="debit")
+        Account.objects.filter(pk__in=[twin.pk, self.rent.pk]).update(requires_cost_center=True)
+        self.write((self.rent, "100", self.works), (twin, "-40", None), (self.cash, "-60", None), post=400)
 
     def test_there_is_always_a_center_to_choose(self):
         account = f"/api/accounting/accounts/{self.rent.pk}/"
@@ -209,6 +219,11 @@ class CostCenterTests(ErpTestCase):
         self.call("patch", account, {"requires_cost_center": False})
         self.call("patch", f"{CENTERS}{self.works.pk}/", {"is_active": False})
         self.assertIn("requires_cost_center", self.call("patch", account, {"requires_cost_center": True}, 400))
+        # Nobody can post to an account that is closed, so it does not hold the last center.
+        self.call("patch", f"{CENTERS}{self.works.pk}/", {"is_active": True})
+        self.call("patch", account, {"requires_cost_center": True})
+        Account.objects.filter(pk=self.rent.pk).update(is_active=False)
+        self.call("patch", f"{CENTERS}{self.works.pk}/", {"is_active": False})
 
     def test_a_closed_parent_with_figures_of_its_own(self):
         self.fund()
@@ -276,3 +291,16 @@ class AtOnceTests(ErpAtOnceTestCase):
         replies = self.at_once(("patch", path, {"name": "Shop"}), ("patch", path, {"is_active": False}), hold=[self.company])
         center.refresh_from_db()
         self.assertEqual(([reply.status_code for reply in replies], center.name, center.is_active), ([200, 200], "Shop", False))
+
+    def test_the_last_two_centers_are_not_closed_together(self):
+        account = Account.objects.get(company=self.company, code="5002")
+        centers = [CostCenter.objects.create(company=self.company, code=code, name=code) for code in "12"]
+        Account.objects.filter(pk=account.pk).update(requires_cost_center=True)
+        shut = [("patch", f"{CENTERS}{center.pk}/", {"is_active": False}) for center in centers]
+        self.assertEqual(sorted(reply.status_code for reply in self.at_once(*shut, hold=[self.company])), [200, 400])
+        Account.objects.filter(pk=account.pk).update(requires_cost_center=False)
+        last = CostCenter.objects.get(is_active=True)
+        asks = ("patch", f"/api/accounting/accounts/{account.pk}/", {"requires_cost_center": True})
+        for second in (("patch", f"{CENTERS}{last.pk}/", {"is_active": False}), ("delete", f"{CENTERS}{last.pk}/")):
+            self.assertEqual(self.at_once(asks, second, hold=[self.company])[1].status_code, 400)
+            Account.objects.filter(pk=account.pk).update(requires_cost_center=False)
