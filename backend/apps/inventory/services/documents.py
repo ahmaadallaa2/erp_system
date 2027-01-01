@@ -8,10 +8,10 @@ from django.utils import timezone
 from apps.accounting.models import Account
 from apps.accounting.services.entries import Line, journal, reverse_entry, write_entry
 from apps.accounting.services.system_accounts import system_account
+from apps.core.services.locks import lock_by_id
 from apps.inventory.models import StockTransaction
+from apps.inventory.services import lots
 from apps.inventory.services.stock_service import StockService
-from apps.purchases.models import PurchaseInvoice
-from apps.sales.models import SalesInvoice
 
 CENT = Decimal("0.01")
 OPPOSITE = {"IN": "OUT", "OUT": "IN", "TRANSFER": "TRANSFER"}
@@ -75,8 +75,8 @@ def cancel(pk, user, reason):
         reversal_of=document,
     )
     for item in document.items.select_related("product"):
-        StockService.create_movement(reversal, item.product, item.quantity, item.unit_cost)
-    StockService.post_transaction(reversal, user=user)
+        StockService.create_movement(reversal, item.product, item.quantity, item.unit_cost, lots=lots.moved(item))
+    StockService.post_transaction(reversal, user=user, as_it_was=True)
     if document.journal_entry:
         reversal.journal_entry = reverse_entry(
             document.journal_entry, reference=reversal.reference, notes=reversal.notes
@@ -97,13 +97,10 @@ def why_not_cancel(document):
         return "This document belongs to a stock count. Correct it with a new count."
     if hasattr(document, "invoice_return"):
         return "This document belongs to a return, and a posted return is final."
-    number = (document.reference or "").removeprefix("REV-")
-    for invoice in (SalesInvoice, PurchaseInvoice):
-        same = {"company": document.company, "warehouse": document.source_warehouse, "invoice_number": number}
-        if number and invoice.objects.filter(**same).exclude(status="draft").exists():
-            return "This document belongs to an invoice. Cancel the invoice instead."
+    if document.sales_invoice_id or document.purchase_invoice_id:
+        return "This document belongs to an invoice. Cancel the invoice instead."
     return None
 
 
 def _locked(pk):
-    return StockTransaction.objects.select_for_update(of=("self",)).select_related("company").get(pk=pk)
+    return lock_by_id(StockTransaction, pk)

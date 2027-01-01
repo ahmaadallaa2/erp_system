@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useState, type ReactNode } from "react";
 import { Link } from "react-router";
+import { useReps } from "../../components/documents/RepField";
 import { StatusBadge } from "../../components/documents/status";
 import { Money } from "../../components/Money";
 import { Select } from "../../components/Select";
@@ -40,11 +41,13 @@ export function InvoiceListPage({ session, ns }: { session: Session; ns: Invoice
   const list = useListState();
   const [tab, setTab] = useFilter<Tab>("tab", "all", TABS);
   const [party, setParty] = useFilter("party", "all");
+  const [rep, setRep] = useFilter("rep", "all");
+  const reps = useReps(session, ns === "sales");
   const [range, setRange] = useRange();
   const [sort, setSort] = useSort<InvoiceSortKey>("date", "desc");
   const search = useSettled(list.query);
   const access = session.access;
-  const query = useMemo<InvoiceQuery>(() => ({ tab, search, party, from: range.from, to: range.to, sort, page: list.page }), [tab, search, party, range, sort, list.page]);
+  const query = useMemo<InvoiceQuery>(() => ({ tab, search, party, rep, from: range.from, to: range.to, sort, page: list.page }), [tab, search, party, rep, range, sort, list.page]);
   const { status, data, forbidden, updating, reload } = useInvoices(ns, access, query);
   const every = useCallback(() => loadEveryInvoice(ns, query), [ns, query]);
 
@@ -96,6 +99,7 @@ export function InvoiceListPage({ session, ns }: { session: Session; ns: Invoice
     { key: "no", header: t("sales.c.no"), width: 162, sort: "no", cell: (r) => <Link className="row-link" to={`/${ns}/${r.id}`}><span className="num">{r.no}</span></Link> },
     { key: "date", header: t("sales.c.date"), width: 150, sort: "date", cell: (r) => <span className="cell-date">{isoDateText(r.date, lang)}</span> },
     { key: "party", header: t(`${ns}.c.customer`), sort: "party", text: (r) => r.partyName, cell: (r) => r.partyName },
+    ...(reps.length > 0 ? [{ key: "rep", header: t("rep.one"), width: 150, extra: true, cell: (r) => orBlank(r.rep && <bdi>{r.rep}</bdi>) } satisfies Column<Invoice>] : []),
     { key: "branch", header: t("ui.branch"), width: 150, extra: true, cell: (r) => <bdi>{r.branch}</bdi> },
     { key: "warehouse", header: t("inv.c.branch"), width: 170, extra: true, cell: (r) => <bdi>{r.warehouse}</bdi> },
     { key: "due", header: t("credit.due"), width: 150, extra: true, cell: (r) => (r.due ? isoDateText(r.due, lang) : orBlank("")) },
@@ -159,6 +163,7 @@ export function InvoiceListPage({ session, ns }: { session: Session; ns: Invoice
           <div className={"sales-filters" + (loading || failed ? " is-loading" : "")} inert={loading || failed}>
             <SearchBox value={list.query} onChange={list.setQuery} label={t(`${ns}.search`)} />
             <Select value={party} label={t(`${ns}.customer`)} options={[{ value: "all", label: t("sales.all") }, ...data.parties.map((c) => ({ value: c.id, label: c.name }))]} onChange={setParty} />
+            {reps.length > 0 && <Select value={rep} label={t("rep.one") + ":"} options={[{ value: "all", label: t("sales.all") }, ...reps.map((r) => ({ value: r.id, label: r.name }))]} onChange={setRep} />}
             <DateRange value={range} onChange={setRange} />
           </div>
         )}
@@ -178,7 +183,7 @@ export function InvoiceListPage({ session, ns }: { session: Session; ns: Invoice
             updating={updating}
             retry={reload}
             filtered={!nothing}
-            onClear={() => { setTab("all"); list.setQuery(""); setParty("all"); setRange(NO_RANGE); }}
+            onClear={() => { setTab("all"); list.setQuery(""); setParty("all"); setRep("all"); setRange(NO_RANGE); }}
             empty={{ title: t(`${ns}.empty.title`), body: t("sales.empty.body"), action: add }}
             sort={sort}
             // Dates and totals read best largest first; numbers and names from the start.

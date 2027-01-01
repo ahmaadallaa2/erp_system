@@ -5,11 +5,12 @@ from django.utils import timezone
 from apps.accounting.models import Expense
 from apps.accounting.services.entries import Line, lock_account, money_journal, reverse_entry, write_entry
 from apps.accounting.services.system_accounts import system_account
+from apps.core.services.locks import lock_by_id
 
 
 @transaction.atomic
 def post(pk, user):
-    expense = Expense.objects.select_for_update().get(pk=pk)
+    expense = lock_by_id(Expense, pk)
     if expense.status != Expense.Status.DRAFT:
         raise ValidationError("Only draft expenses can be posted.")
     money = lock_account(expense.paid_from)
@@ -25,6 +26,8 @@ def post(pk, user):
         date=expense.date,
         reference=expense.number,
         notes=about,
+        center=expense.cost_center,
+        ask_center=True,
         lines=[
             Line(expense.account, expense.amount - expense.tax_amount, about),
             *([Line(system_account(expense.company, "vat_input"), expense.tax_amount, about)] if expense.tax_amount else []),
@@ -40,7 +43,7 @@ def post(pk, user):
 
 @transaction.atomic
 def cancel(pk, user, reason):
-    expense = Expense.objects.select_for_update().get(pk=pk)
+    expense = lock_by_id(Expense, pk)
     if expense.status != Expense.Status.POSTED:
         raise ValidationError("Only posted expenses can be cancelled.")
     reverse_entry(

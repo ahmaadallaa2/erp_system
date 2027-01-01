@@ -20,7 +20,8 @@ _TABLE = str.maketrans(_FROM, _TO, _DROPPED)
 
 
 def fold(text):
-    return text.lower().translate(_TABLE).strip()
+    # PostgreSQL has no text with a NUL in it.
+    return text.lower().replace("\0", "").translate(_TABLE).strip()
 
 
 def folded(column):
@@ -49,6 +50,14 @@ def order(queryset, value, allowed):
         raise ValidationError({"ordering": f"Choose one of: {', '.join(allowed)}."})
     column = F(allowed[name])
     return queryset.order_by(column.desc() if value.startswith("-") else column.asc(), "-id")
+
+
+def uuid_parameter(name, value):
+    """An id from the address. Anything else is refused with the name of the parameter."""
+    try:
+        return serializers.UUIDField().run_validation(value)
+    except serializers.ValidationError as error:
+        raise ValidationError({name: error.detail}) from error
 
 
 def statuses(value, allowed=("draft", "posted", "cancelled")):

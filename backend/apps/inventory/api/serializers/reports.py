@@ -1,6 +1,7 @@
 from rest_framework import serializers
 
 from apps.inventory.models import Product, Warehouse
+from apps.users.api.cost import CostFieldsMixin
 
 
 class ProductMovementHistoryFilterSerializer(serializers.Serializer):
@@ -46,7 +47,8 @@ class ProductMovementHistoryFilterSerializer(serializers.Serializer):
         return attrs
 
 
-class ProductMovementHistoryRowSerializer(serializers.Serializer):
+class ProductMovementHistoryRowSerializer(CostFieldsMixin, serializers.Serializer):
+    cost_fields = ("unit_cost",)
     date = serializers.DateField()
     transaction_id = serializers.UUIDField()
     transaction_number = serializers.CharField(allow_blank=True, allow_null=True)
@@ -89,7 +91,9 @@ class WarehouseBalanceFilterSerializer(serializers.Serializer):
             )
 
 
-class WarehouseBalanceRowSerializer(serializers.Serializer):
+class WarehouseBalanceRowSerializer(CostFieldsMixin, serializers.Serializer):
+    cost_fields = ("average_cost", "estimated_value")
+
     warehouse_id = serializers.UUIDField()
     warehouse_name = serializers.CharField()
     product_id = serializers.UUIDField()
@@ -98,5 +102,5 @@ class WarehouseBalanceRowSerializer(serializers.Serializer):
     quantity = serializers.DecimalField(max_digits=12, decimal_places=2)
     reorder_point = serializers.DecimalField(max_digits=10, decimal_places=2)
     is_low_stock = serializers.BooleanField()
-    average_cost = serializers.DecimalField(max_digits=12, decimal_places=2)
-    estimated_value = serializers.DecimalField(max_digits=24, decimal_places=2)
+    average_cost = serializers.DecimalField(max_digits=12, decimal_places=2, allow_null=True)
+    estimated_value = serializers.DecimalField(max_digits=24, decimal_places=2, allow_null=True)

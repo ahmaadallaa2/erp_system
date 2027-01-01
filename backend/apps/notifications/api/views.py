@@ -5,6 +5,7 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from apps.notifications import daily
 from apps.notifications.models import Notification
 
 TAGS = ["Notifications"]
@@ -40,6 +41,8 @@ class NotificationsView(APIView):
         responses=NotificationListSerializer,
     )
     def get(self, request):
+        if request.user.company_id:
+            daily.run(request.user.company)
         mine = Notification.objects.filter(user=request.user)
         only_count = request.query_params.get("count") == "true"
         rows = [] if only_count else mine.select_related("actor")[:SHOWN]

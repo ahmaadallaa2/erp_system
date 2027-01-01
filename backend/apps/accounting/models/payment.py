@@ -7,9 +7,11 @@ from django.utils.translation import gettext_lazy as _
 from django.utils import timezone
 
 from apps.core.models import SoftDeleteModel, Sequence
+from apps.accounting.models.cost_center import HasCostCenter
+from apps.sales.models.rep_field import HasSalesRep
 
 
-class Payment(SoftDeleteModel):
+class Payment(HasSalesRep, HasCostCenter, SoftDeleteModel):
     PAYMENT_TYPES = [
         ('inbound', _('سند قبض (من عميل)')),
         ('outbound', _('سند صرف (لمورد)')),

@@ -71,6 +71,7 @@ function ExpenseView({ session, doc, reload }: { session: Session; doc: Expense;
         <p className="big-amount">{amount}</p>
         <dl className="detail">
           <div><dt>{t("exp.account")}</dt><dd><bdi>{doc.account_name}</bdi></dd></div>
+          {doc.cost_center_name && <div><dt>{t("cc.one")}</dt><dd><bdi>{doc.cost_center_name}</bdi></dd></div>}
           <div><dt>{t("exp.from")}</dt><dd><bdi>{doc.paid_from_name}</bdi></dd></div>
           <div><dt>{t("sales.c.date")}</dt><dd>{isoDateText(doc.date, lang)}</dd></div>
           <div><dt>{t("ui.branch")}</dt><dd><bdi>{doc.branch_name}</bdi></dd></div>

@@ -4,6 +4,7 @@ import json
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 from io import StringIO
+from unittest import mock
 
 import httpx
 from cryptography import x509
@@ -14,10 +15,12 @@ from django.core.management import call_command
 from django.test import SimpleTestCase, override_settings
 from lxml import etree
 
-from apps.core.tests.erp import ErpTestCase
+from apps.core.tests.erp import ErpAtOnceTestCase, ErpTestCase
+from apps.inventory.models import ProductUnit, Unit
 from apps.returns.models import InvoiceReturn
 from apps.users.roles import ROLE_ACCOUNTANT, ROLE_SALES_USER
 from apps.zatca import qr, services, signing
+from apps.zatca.api.serializers import UnitSerializer
 from apps.zatca.models import FIRST_HASH, EInvoice, ZatcaUnit
 from apps.zatca.secrets import SecretUnreadable, seal, unseal
 from apps.zatca.xml import CAC, CBC, INVOICE
@@ -78,8 +81,9 @@ class FakeZatca:
         return httpx.Response(status, json=answer)
 
 
-@override_settings(ANALYTICS_FIXED_TODAY="2026-11-15")
-class ZatcaTestCase(ErpTestCase):
+class Linked:
+    """What a linked company needs. For a TestCase of `apps.core.tests.erp`."""
+
     @classmethod
     def setUpTestData(cls):
         super().setUpTestData()
@@ -118,6 +122,90 @@ class ZatcaTestCase(ErpTestCase):
         reply = self.client.post(f"/api/returns/{made['id']}/post/")
         self.assertEqual(reply.status_code, 200, reply.data)
         return InvoiceReturn.objects.get(pk=made["id"])
+
+
+@override_settings(ANALYTICS_FIXED_TODAY="2026-11-15")
+class ZatcaTestCase(Linked, ErpTestCase):
+    pass
+
+
+@override_settings(ANALYTICS_FIXED_TODAY="2026-11-15")
+class VatRateTests(Linked, ErpAtOnceTestCase):
+    def test_a_new_rate_and_a_posting_do_not_block_each_other(self):
+        self.link()
+        self.sale()  # makes the VAT account, so that only the chain of ZATCA is left to wait for
+        sale = self.sale(post=False)
+        posted, changed = self.at_once(
+            ("post", f"/api/sales/invoices/{sale.pk}/post/"), ("patch", "/api/company/", {"vat_rate": "5"}), hold=[sale]
+        )
+        self.assertEqual((posted.status_code, changed.status_code), (200, 200))
+        sale.refresh_from_db()
+        self.assertEqual((sale.status, sale.tax_amount), ("posted", D("6.00")))
+
+
+class UnitTests(ZatcaTestCase):
+    def test_a_line_in_cartons_is_issued_as_it_was_written(self):
+        """100.00 for a carton of 12 is no price in cents for a piece: 12 x 8.33 is not 100."""
+        self.link()
+        carton = ProductUnit.objects.create(product=self.product, unit=Unit.objects.create(name="Carton", short_name="ctn"), factor=12)
+        sale = self.sale(post=False)
+        sale.items.all().delete()
+        body = {
+            "invoice": str(sale.pk), "product": str(self.product.pk), "unit": str(carton.pk), "entered_quantity": "2", "entered_price": "100",
+        }  # fmt: skip
+        self.assertEqual(self.client.post("/api/sales/invoice-items/", body, format="json").status_code, 201)
+        self.assertEqual(self.client.post(f"/api/sales/invoices/{sale.pk}/post/").status_code, 200)
+        issued = EInvoice.objects.get()
+        line = etree.fromstring(issued.xml.encode()).find(".//cac:InvoiceLine", NS)
+        found = [line.findtext(path, namespaces=NS) for path in ("cbc:InvoicedQuantity", "cbc:LineExtensionAmount", "cac:Price/cbc:PriceAmount")]
+        self.assertEqual([D(value) for value in found], [D("2"), D("200"), D("100")])
+
+
+class ChainTests(ZatcaTestCase):
+    """The unit is read, a sale is posted, and then the unit is saved."""
+
+    def setUp(self):
+        super().setUp()
+        self.link()
+
+    def _next_place_is_free(self):
+        self.zatca_unit.refresh_from_db()
+        self.assertEqual((self.zatca_unit.counter, self.zatca_unit.last_hash), (1, EInvoice.objects.get().hash))
+        if self.zatca_unit.linked_at:
+            self.sale()
+            self.assertEqual(sorted(EInvoice.objects.values_list("counter", flat=True)), [1, 2])
+
+    def test_a_change_of_the_address(self):
+        check = UnitSerializer.is_valid
+
+        def with_a_sale(serializer, **options):
+            result = check(serializer, **options)
+            self.sale()
+            return result
+
+        with mock.patch.object(UnitSerializer, "is_valid", with_a_sale):
+            reply = self.client.patch("/api/zatca/unit/", {"street": "Tahlia"}, format="json")
+        self.assertEqual((reply.status_code, reply.data["street"]), (200, "Tahlia"))
+        self._next_place_is_free()
+
+    def test_linking_again(self):
+        old = ZatcaUnit.objects.get(pk=self.zatca_unit.pk)
+        self.sale()
+        services.link(old, "123456", self.zatca.transport)
+        self._next_place_is_free()
+
+    def test_the_environment_belongs_to_the_certificates(self):
+        old = ZatcaUnit.objects.get(pk=self.zatca_unit.pk)
+        ZatcaUnit.objects.filter(pk=old.pk).update(environment="production" if old.environment != "production" else "simulation")
+        services.link(old, "123456", self.zatca.transport)
+        self.zatca_unit.refresh_from_db()
+        self.assertEqual(self.zatca_unit.environment, old.environment)
+
+    def test_unlinking(self):
+        old = ZatcaUnit.objects.get(pk=self.zatca_unit.pk)
+        self.sale()
+        services.unlink(old)
+        self._next_place_is_free()
 
 
 class SigningTests(ZatcaTestCase):

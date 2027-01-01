@@ -16,7 +16,7 @@ import { Steps, type Activity, type Step } from "./steps";
 
 const KINDS = [
   "sales_invoice", "purchase_invoice", "return", "order", "payment", "expense", "journal_entry", "stock_transaction", "stock_count", "transfer_request",
-  "partner", "product", "category", "warehouse", "account", "owner", "owner_movement", "distribution", "employee", "salary", "advance", "payroll", "user", "branch", "company", "fiscal_year", "numbering",
+  "partner", "sales_rep", "sales_target", "price_level", "product_price", "customer_price", "product", "product_unit", "product_attribute", "partner_category", "cost_center", "delivery_place", "category", "warehouse", "account", "owner", "owner_movement", "distribution", "employee", "salary", "advance", "payroll", "user", "branch", "company", "fiscal_year", "numbering",
 ];
 const ACTIONS = ["create", "update", "delete"];
 const NONE: Activity = { rows: [], next: null, people: [] };

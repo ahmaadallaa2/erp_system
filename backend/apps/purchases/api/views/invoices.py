@@ -1,4 +1,5 @@
 from django.core.exceptions import ValidationError as DjangoValidationError
+from django.db import transaction
 
 from rest_framework import status, viewsets
 from rest_framework.permissions import IsAuthenticated
@@ -22,6 +23,7 @@ from apps.core.api.lists import statuses
 from apps.core.api.pagination import OptionalPagination
 from apps.core.models.pricing import reprice
 from apps.core.services.due_dates import overdue
+from apps.core.services.locks import lock, lock_line
 from apps.users.api.permissions import (
     CanCancelPurchaseInvoice,
     CanPostPurchaseInvoice,
@@ -180,9 +182,9 @@ class PurchaseInvoiceViewSet(viewsets.ModelViewSet):
         if self.action == "list":
             qs = lists.order(qs, params.get("ordering"), ORDERING)
         if self.action != "summary":
-            qs = qs.select_related("supplier", "branch", "warehouse")
+            qs = qs.select_related("supplier", "cost_center", "branch", "warehouse")
             # One query for the lines of all invoices, with the names they show.
-            qs = qs.prefetch_related("items__product__unit")
+            qs = qs.prefetch_related("items__product__unit", "items__unit__unit")
 
         return qs
 
@@ -208,18 +210,18 @@ class PurchaseInvoiceViewSet(viewsets.ModelViewSet):
 
         serializer.save(company=user.company)
 
+    @transaction.atomic
     def perform_update(self, serializer):
-        invoice = self.get_object()
-
-        if invoice.status != "draft":
+        if lock(serializer.instance).status != "draft":
             raise ValidationError("Only draft purchase invoices can be updated.")
 
         invoice = serializer.save()
         # Lines keep the total up to date when they are saved; a change of the shipping or clearance cost must too.
         reprice(invoice)
 
+    @transaction.atomic
     def perform_destroy(self, instance):
-        if instance.status != "draft":
+        if lock(instance).status != "draft":
             raise ValidationError("Only draft purchase invoices can be deleted.")
 
         instance.delete()
@@ -349,9 +351,10 @@ class PurchaseInvoiceItemViewSet(viewsets.ModelViewSet):
 
         return qs
 
+    @transaction.atomic
     def perform_create(self, serializer):
         user = self.request.user
-        invoice = serializer.validated_data["invoice"]
+        invoice = lock(serializer.validated_data["invoice"])
 
         if invoice.company_id != user.company_id:
             raise ValidationError(
@@ -365,18 +368,24 @@ class PurchaseInvoiceItemViewSet(viewsets.ModelViewSet):
 
         serializer.save()
 
+    @transaction.atomic
     def perform_update(self, serializer):
-        item = self.get_object()
-
-        if item.invoice.status != "draft":
+        item = serializer.instance
+        invoices = lock_line(item, "invoice", serializer.validated_data.get("invoice"))
+        if any(invoice.status != "draft" for invoice in invoices.values()):
             raise ValidationError(
                 "Only items of draft purchase invoices can be updated."
             )
 
+        left = item.invoice_id
         serializer.save()
+        if item.invoice_id != left:
+            # A line that moves takes its value out of the invoice it leaves.
+            invoices[left].recalculate()
 
+    @transaction.atomic
     def perform_destroy(self, instance):
-        if instance.invoice.status != "draft":
+        if any(invoice.status != "draft" for invoice in lock_line(instance, "invoice").values()):
             raise ValidationError(
                 "Only items of draft purchase invoices can be deleted."
             )

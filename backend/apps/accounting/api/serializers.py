@@ -1,18 +1,23 @@
 from decimal import Decimal
 
 from drf_spectacular.utils import extend_schema_field
+from django.db import transaction
 from rest_framework import serializers
 
+from apps.accounting.api.cost_center_field import CostCenterMixin
 from apps.accounting.models.entry import JournalEntry, JournalItem
 from apps.accounting.models.journal import Journal
 from apps.accounting.models.account import Account
 from apps.accounting.models.payment import Payment
 from apps.accounting.models.payment_allocation import PaymentAllocation
+from apps.accounting.services import cost_centers
 from apps.accounting.services.payment_allocation_service import (
     INVOICE_TYPES,
     PaymentAllocationService,
 )
 from apps.accounting.services.chart_of_accounts_seed import STANDARD_CHART_OF_ACCOUNTS
+from apps.core.models.company import Company
+from apps.sales.api.rep_field import SalesRepMixin
 from apps.users.api.branch_field import DocumentBranchMixin
 
 
@@ -33,6 +38,7 @@ class AccountLookupSerializer(serializers.ModelSerializer):
             "is_postable",
             "is_active",
             "is_system",
+            "requires_cost_center",
         ]
         read_only_fields = fields
 
@@ -51,7 +57,21 @@ class AccountEditSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Account
-        fields = ["id", "code", "name", "parent", "is_active"]
+        fields = ["id", "code", "name", "parent", "is_active", "requires_cost_center"]
+
+    def validate_requires_cost_center(self, value):
+        if value and not cost_centers.has_open(self.context["request"].user.company):
+            raise serializers.ValidationError("Add a cost center first.")
+        return value
+
+    def save(self, **kwargs):
+        if not self.validated_data.get("requires_cost_center"):
+            return super().save(**kwargs)
+        # Somebody may be closing the last open center at this moment.
+        with transaction.atomic():
+            Company.objects.select_for_update(no_key=True).get(pk=self.context["request"].user.company_id)
+            self.validate_requires_cost_center(True)
+            return super().save(**kwargs)
 
     def validate_parent(self, value):
         if value is None or value.company_id != self.context["request"].user.company_id or value.is_postable:
@@ -110,6 +130,7 @@ class JournalItemLineSerializer(serializers.ModelSerializer):
     account_name = serializers.CharField(source="account.name", read_only=True)
     partner_id = serializers.UUIDField(source="partner.id", read_only=True)
     partner_name = serializers.CharField(source="partner.name", read_only=True)
+    cost_center_name = serializers.CharField(source="cost_center.name", read_only=True, default=None)
 
     class Meta:
         model = JournalItem
@@ -120,6 +141,8 @@ class JournalItemLineSerializer(serializers.ModelSerializer):
             "account_name",
             "partner_id",
             "partner_name",
+            "cost_center",
+            "cost_center_name",
             "debit",
             "credit",
             "description",
@@ -220,7 +243,8 @@ class JournalEntryDetailSerializer(serializers.ModelSerializer):
         return None
 
 
-class PaymentSerializer(DocumentBranchMixin, serializers.ModelSerializer):
+class PaymentSerializer(SalesRepMixin, CostCenterMixin, DocumentBranchMixin, serializers.ModelSerializer):
+    rep_customer_field = "partner"
     journal_entry_id = serializers.UUIDField(read_only=True)
     partner_name = serializers.CharField(source="partner.name", read_only=True)
     branch_name = serializers.CharField(source="branch.name", read_only=True)
@@ -238,6 +262,10 @@ class PaymentSerializer(DocumentBranchMixin, serializers.ModelSerializer):
             "voucher_number",
             "partner",
             "partner_name",
+            "sales_rep",
+            "sales_rep_name",
+            "cost_center",
+            "cost_center_name",
             "payment_type",
             "is_refund",
             "payment_method",
@@ -289,6 +317,15 @@ class PaymentSerializer(DocumentBranchMixin, serializers.ModelSerializer):
             )
 
         return super().validate(attrs)
+
+    def rep_customer(self, attrs):
+        """Only the money of a customer has a rep: a receipt, or a refund that takes one back."""
+
+        def value(name, default=None):
+            return attrs[name] if name in attrs else getattr(self.instance, name, default)
+
+        from_customer = (value("payment_type") == "inbound") != bool(value("is_refund", False))
+        return super().rep_customer(attrs) if from_customer else None
 
     def validate_partner(self, value):
         request = self.context["request"]

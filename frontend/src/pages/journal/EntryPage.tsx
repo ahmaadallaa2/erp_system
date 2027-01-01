@@ -64,6 +64,7 @@ export function EntryPage({ session }: { session: Session }) {
                 <tr>
                   <th scope="col">{t("acc.c.account")}</th>
                   <th scope="col">{t("acc.c.partner")}</th>
+                  {entry.items.some((i) => i.cost_center) && <th scope="col">{t("cc.one")}</th>}
                   <th scope="col" className="num-col lines__price">{t("acc.c.debit")} ({cur})</th>
                   <th scope="col" className="num-col lines__price">{t("acc.c.credit")} ({cur})</th>
                 </tr>
@@ -73,6 +74,7 @@ export function EntryPage({ session }: { session: Session }) {
                   <tr key={i.id}>
                     <th scope="row"><span className="num lines__code">{i.account_code}</span> <bdi className="lines__name">{i.account_name}</bdi></th>
                     <td data-label={t("acc.c.partner")}>{orBlank(i.partner_name && <bdi>{i.partner_name}</bdi>)}</td>
+                    {entry.items.some((x) => x.cost_center) && <td data-label={t("cc.one")}>{orBlank(i.cost_center_name && <bdi>{i.cost_center_name}</bdi>)}</td>}
                     <td data-label={t("acc.c.debit")} className="num-col">{amount(i.debit)}</td>
                     <td data-label={t("acc.c.credit")} className="num-col">{amount(i.credit)}</td>
                   </tr>

@@ -6,6 +6,7 @@ from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
 from apps.core.models import BaseModel, Sequence
+from apps.core.models.lots import NamesLots
 
 
 class StockCount(BaseModel):
@@ -54,7 +55,7 @@ class StockCount(BaseModel):
         super().save(*args, **kwargs)
 
 
-class StockCountLine(models.Model):
+class StockCountLine(NamesLots):
     count = models.ForeignKey(StockCount, on_delete=models.CASCADE, related_name="lines")
     product = models.ForeignKey("inventory.Product", on_delete=models.PROTECT, related_name="+")
     expected = models.DecimalField(

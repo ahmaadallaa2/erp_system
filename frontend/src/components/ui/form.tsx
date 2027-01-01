@@ -1,4 +1,4 @@
-import { useCallback, useId, useRef, useState, type InputHTMLAttributes, type ReactNode } from "react";
+import { useCallback, useId, useRef, useState, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes } from "react";
 import { useI18n } from "../../lib/i18n";
 import { ApiError } from "../../lib/api";
 import { toDecimalText } from "../../lib/decimal";
@@ -177,22 +177,28 @@ export interface Choice {
   label: string;
 }
 
-/** The browser's own select: short lists, and the best picker on a phone. */
+/** The browser's own select: short lists, and the best picker on a phone. In a table the column names it. */
+export function SelectInput({ value, onChange, options, placeholder, ...rest }: { value: string; onChange: (value: string) => void; options: Choice[]; placeholder?: string } & Omit<SelectHTMLAttributes<HTMLSelectElement>, "value" | "onChange">) {
+  return (
+    <span className="inp-wrap inp-wrap--select">
+      <select {...rest} className="inp" value={value} onChange={(e) => onChange(e.target.value)}>
+        {(placeholder !== undefined || !options.some((o) => o.value === value)) && <option value="">{placeholder ?? "—"}</option>}
+        {options.map((o) => (
+          <option key={o.value} value={o.value}>{o.label}</option>
+        ))}
+      </select>
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+        <path d="M4 6l4 4 4-4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    </span>
+  );
+}
+
 export function SelectField({ value, onChange, options, placeholder, disabled, ...field }: Base & { value: string; onChange: (value: string) => void; options: Choice[]; placeholder?: string; disabled?: boolean }) {
   return (
     <Field {...field}>
       {(a) => (
-        <span className="inp-wrap inp-wrap--select">
-          <select id={a.id} className="inp" value={value} disabled={disabled} aria-describedby={a.describedBy} aria-invalid={a.invalid} aria-required={a.required} onChange={(e) => onChange(e.target.value)}>
-            {(placeholder !== undefined || !options.some((o) => o.value === value)) && <option value="">{placeholder ?? "—"}</option>}
-            {options.map((o) => (
-              <option key={o.value} value={o.value}>{o.label}</option>
-            ))}
-          </select>
-          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-            <path d="M4 6l4 4 4-4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-        </span>
+        <SelectInput id={a.id} value={value} options={options} placeholder={placeholder} disabled={disabled} aria-describedby={a.describedBy} aria-invalid={a.invalid} aria-required={a.required} onChange={onChange} />
       )}
     </Field>
   );

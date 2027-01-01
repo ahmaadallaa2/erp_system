@@ -20,7 +20,7 @@ interface ApiProduct {
   name: string;
   sku: string;
   unit: string | null;
-  average_cost: string;
+  average_cost: string | null;
   reorder_point: string | null;
 }
 interface ApiUnit {
@@ -105,7 +105,7 @@ export async function loadInventory(access: string): Promise<InventoryData> {
         qty,
         unit: both(unit?.name ?? ""),
         // Integer arithmetic: quantity in hundredths times cost in ten-thousandths, so no float product can round a cent wrong.
-        valueCents: Math.round((Math.round(qty * 100) * Math.round(Number(product?.average_cost ?? 0) * 10000)) / 10000),
+        valueCents: product?.average_cost === null ? null : Math.round((Math.round(qty * 100) * Math.round(Number(product?.average_cost ?? 0) * 10000)) / 10000),
       };
     }),
   };

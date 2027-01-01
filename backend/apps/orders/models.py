@@ -10,6 +10,7 @@ from apps.core.models import BaseModel, Sequence
 from apps.core.models.pricing import ZERO, PricedDocument, PricedDocumentLine
 from apps.purchases.models import PurchaseInvoiceItem
 from apps.sales.models import SalesInvoiceItem
+from apps.sales.models.rep_field import HasSalesRep
 
 QUANTITY = models.DecimalField(max_digits=12, decimal_places=2)
 
@@ -28,7 +29,7 @@ class OrderQuerySet(models.QuerySet):
         return self.annotate(left=Coalesce(Subquery(left), ZERO, output_field=QUANTITY))
 
 
-class Order(PricedDocument, BaseModel):
+class Order(HasSalesRep, PricedDocument, BaseModel):
     """
     What was agreed before there is an invoice: a quotation to a customer, or a purchase order to a supplier.
 

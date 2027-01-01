@@ -1,5 +1,7 @@
 import { useCallback, useState } from "react";
 import { Link, useParams } from "react-router";
+import { LotsField } from "../../components/documents/LotsField";
+import { isTracked, type LotEntry } from "../../components/documents/lots";
 import { ConfirmDialog } from "../../components/ui/Dialog";
 import { PageShell } from "../../components/ui/PageShell";
 import { ErrorState, LoadingCard } from "../../components/ui/states";
@@ -12,7 +14,7 @@ import { useI18n } from "../../lib/i18n";
 import { errorText } from "../../lib/serverText";
 import type { Session } from "../../lib/session";
 import { useRemote } from "../../lib/useRemote";
-import { TRANSFERS, TRANSFERS_PATH, type TransferRequest } from "./transfer";
+import { TRANSFERS, TRANSFERS_PATH, type TransferLine, type TransferRequest } from "./transfer";
 import { TransferBadge } from "./TransferBadge";
 
 export function TransferPage({ session }: { session: Session }) {
@@ -30,9 +32,12 @@ function TransferView({ session, doc, reload }: { session: Session; doc: Transfe
   const { t, lang } = useI18n();
   const toast = useToast();
   const [open, setOpen] = useState<"approve" | "reject" | "withdraw" | null>(null);
+  /** The numbers that go, from whoever takes the goods off the shelf. */
+  const [named, setNamed] = useState<Record<number, LotEntry[]>>({});
+  const lotsOf = (l: TransferLine) => named[l.id] ?? l.lots;
   const short = doc.lines.some((l) => l.available !== null && toCents(l.quantity) > toCents(l.available));
   const act = (step: "approve" | "reject" | "withdraw") => async (reason?: string) => {
-    await api.post(`${TRANSFERS_PATH}${doc.id}/${step}/`, step === "reject" ? { reason } : {});
+    await api.post(`${TRANSFERS_PATH}${doc.id}/${step}/`, step === "reject" ? { reason } : step === "approve" ? { lines: doc.lines.filter(isTracked).map((l) => ({ line: l.id, lots: lotsOf(l) })) } : {});
     toast(t("trq.toast." + step, { no: doc.number }));
     await reload();
   };
@@ -75,8 +80,8 @@ function TransferView({ session, doc, reload }: { session: Session; doc: Transfe
             <tbody>
               {doc.lines.map((l) => (
                 <tr key={l.id}>
-                  <th scope="row"><bdi className="lines__name">{l.product_name}</bdi> <span className="lines__code num">{l.product_sku}</span></th>
-                  <td data-label={t("trq.wanted")} className="num-col"><span><span className="num">{quantityText(l.quantity)}</span> <bdi className="lines__unit">{l.unit_name}</bdi></span></td>
+                  <th scope="row"><bdi className="lines__name">{l.product_name}</bdi> <span className="lines__code num">{l.product_sku}</span>{!doc.can_decide && l.lots.length > 0 && <p className="fld__hint"><bdi>{l.lots.map((x) => x.number).join("، ")}</bdi></p>}</th>
+                  <td data-label={t("trq.wanted")} className="num-col"><span><span className="num">{quantityText(l.quantity)}</span> <bdi className="lines__unit">{l.unit_name}</bdi></span>{doc.can_decide && isTracked(l) && <LotsField product={{ ...l, id: l.product, name: l.product_name }} move="TRANSFER" warehouse={doc.source_warehouse.id} needed={toCents(l.quantity)} lots={lotsOf(l)} onChange={(lots) => setNamed((now) => ({ ...now, [l.id]: lots }))} />}</td>
                   {doc.can_decide && <td data-label={t("trq.available")} className="num-col"><span className={"num" + (l.available !== null && toCents(l.quantity) > toCents(l.available) ? " warn-text" : "")}>{quantityText(l.available ?? "0")}</span></td>}
                 </tr>
               ))}

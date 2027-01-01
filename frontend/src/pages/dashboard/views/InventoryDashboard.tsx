@@ -32,6 +32,7 @@ export function InventoryDashboard(props: ViewProps) {
   const { data: d, source } = useView("inventory", props);
   const seesMoves = can(session.user, "inventory.stock_transaction.view");
   const seesIdle = seesMoves || can(session.user, "sales.invoice.view");
+  const seesCost = can(session.user, "inventory.cost.view");
   const today = inMoney(t, "dv.today");
   const name = (p: { sku: string | null; name: string }, under?: string) => {
     const to = stockLink(session, p);
@@ -46,12 +47,12 @@ export function InventoryDashboard(props: ViewProps) {
   return (
     <>
       <KpiBand
-        source={source} cells={seesIdle ? 4 : 3} label={t("a11y.kpis")}
+        source={source} cells={2 + Number(seesIdle) + Number(seesCost)} label={t("a11y.kpis")}
         items={d ? [
-          { label: t("dv.stockValue"), figure: { value: d.value }, note: t("dv.stockValueNote") },
+          ...(d.value ? [{ label: t("dv.stockValue"), figure: { value: d.value }, note: t("dv.stockValueNote") }] : []),
           { label: t("dv.items"), figure: { value: d.items }, count: true, note: t("dv.itemsNote") },
           { label: t("dv.lowStock"), figure: { value: d.low_stock.count }, count: true, note: t("dv.lowStockNote") },
-          ...(d.not_sold ? [{ label: t("dv.notSold"), figure: { value: d.not_sold.count }, count: true, note: t("dv.notSoldNote", { v: moneyOf(t, d.not_sold.value) }) }] : []),
+          ...(d.not_sold ? [{ label: t("dv.notSold"), figure: { value: d.not_sold.count }, count: true, note: d.not_sold.value ? t("dv.notSoldNote", { v: moneyOf(t, d.not_sold.value) }) : undefined }] : []),
         ] : []}
       />
       {seesMoves && (
@@ -79,20 +80,20 @@ export function InventoryDashboard(props: ViewProps) {
         </Card>
         {seesIdle && (
           <Card
-            source={source} title={t("dv.notSoldList")} sub={d?.not_sold ? t("dv.mostValue", { n: d.not_sold.products.length, all: intText(d.not_sold.count) }) : t("dv.today")} height={10 * ROW + 37}
+            source={source} title={t("dv.notSoldList")} sub={d?.not_sold ? t(seesCost ? "dv.mostValue" : "dv.mostStock", { n: d.not_sold.products.length, all: intText(d.not_sold.count) }) : t("dv.today")} height={10 * ROW + 37}
             denied={d ? d.not_sold === null : false} empty={d?.not_sold?.count === 0 && t("dv.empty.idle")}
           >
             <ProductTable
-              caption={t("dv.notSoldList")} head={[t("dv.product"), t("dv.left"), t("dv.valueCur", { cur: currencyLabel(t) })]}
-              rows={(d?.not_sold?.products ?? []).map((p) => ({ key: p.id, cells: [name(p, p.last_sale ? t("dv.lastSale", { d: isoDateText(p.last_sale, lang) }) : t("dv.neverSold")), qty(p.quantity, p.unit), <span className="num">{formatValue(p.value, "currency")}</span>] }))}
+              caption={t("dv.notSoldList")} head={[t("dv.product"), t("dv.left"), ...(seesCost ? [t("dv.valueCur", { cur: currencyLabel(t) })] : [])]}
+              rows={(d?.not_sold?.products ?? []).map((p) => ({ key: p.id, cells: [name(p, p.last_sale ? t("dv.lastSale", { d: isoDateText(p.last_sale, lang) }) : t("dv.neverSold")), qty(p.quantity, p.unit), ...(p.value ? [<span className="num">{formatValue(p.value, "currency")}</span>] : [])] }))}
             />
           </Card>
         )}
       </div>
-      <div className="dash-row">
-        <RankCard source={source} title={t("dv.valueByWarehouse")} sub={today} nameTitle={t("dv.warehouse")} expect={5} look="parts" empty={t("dv.empty.stock")} rows={d && shareRows(t, d.warehouses)} />
-        <RankCard source={source} title={t("dv.valueByCategory")} sub={today} nameTitle={t("dv.category")} expect={5} look="parts" empty={t("dv.empty.stock")} rows={d && shareRows(t, d.categories)} />
-      </div>
+      {seesCost && <div className="dash-row">
+        <RankCard source={source} title={t("dv.valueByWarehouse")} sub={today} nameTitle={t("dv.warehouse")} expect={5} look="parts" empty={t("dv.empty.stock")} rows={d && shareRows(t, d.warehouses ?? [])} />
+        <RankCard source={source} title={t("dv.valueByCategory")} sub={today} nameTitle={t("dv.category")} expect={5} look="parts" empty={t("dv.empty.stock")} rows={d && shareRows(t, d.categories ?? [])} />
+      </div>}
     </>
   );
 }

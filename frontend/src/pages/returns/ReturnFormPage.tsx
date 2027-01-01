@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router";
+import { LotsField } from "../../components/documents/LotsField";
+import { isTracked, type LotEntry } from "../../components/documents/lots";
 import { useLeaveGuard } from "../../components/documents/useLeaveGuard";
 import { usePlaces } from "../../components/documents/usePlaces";
 import { NoAccessPage } from "../../components/NoAccessPage";
@@ -79,6 +81,7 @@ function ReturnForm({ session, start, places }: { session: Session; start: Start
       moves: goods && (draft ? draft.warehouse !== null : true),
       warehouse: draft?.warehouse ?? invoice.warehouse?.id ?? "",
       quantities: Object.fromEntries(lines.map((l) => [l.item, before.get(l.item) ?? ""])) as Record<string, string>,
+      lots: Object.fromEntries(draft?.lines.map((l) => [l.item, l.lots]) ?? []) as Record<string, LotEntry[]>,
     },
     (v) => {
       const e: Errors = {};
@@ -108,7 +111,7 @@ function ReturnForm({ session, start, places }: { session: Session; start: Start
         date: x.date,
         reason: x.reason,
         warehouse: x.moves ? x.warehouse : null,
-        lines: Object.entries(x.quantities).filter(([, q]) => q && toCents(q) > 0n).map(([item, quantity]) => ({ item, quantity })),
+        lines: Object.entries(x.quantities).filter(([, q]) => q && toCents(q) > 0n).map(([item, quantity]) => ({ item, quantity, lots: x.moves ? (x.lots[item] ?? []) : [] })),
       };
       id = (draft ? await api.put<InvoiceReturn>(`${RETURNS_PATH}${id}/`, body) : await api.post<InvoiceReturn>(RETURNS_PATH, body)).id;
     });
@@ -150,6 +153,7 @@ function ReturnForm({ session, start, places }: { session: Session; start: Start
                   <td data-label={t("ret.quantity")}>
                     <NumberInput className="line-qty" aria-label={t("ret.quantity.of", { name: l.product_name })} aria-invalid={e["q." + l.item] ? true : undefined} disabled={toCents(l.left) === 0n} value={v.quantities[l.item]} onChange={(q) => put(l.item, q)} />
                     {e["q." + l.item] && <p className="fld__error">{e["q." + l.item]}</p>}
+                    {v.moves && isTracked(l) && isDecimal(v.quantities[l.item] || "0") && toCents(v.quantities[l.item] || "0") > 0n && <LotsField product={{ ...l, id: l.product, name: l.product_name }} move={kind === "sales" ? "IN" : "OUT"} warehouse={v.warehouse} needed={toCents(v.quantities[l.item])} lots={v.lots[l.item] ?? []} from={l.lots.length ? l.lots : undefined} onChange={(lots) => set({ lots: { ...v.lots, [l.item]: lots } })} />}
                   </td>
                 </tr>
               ))}

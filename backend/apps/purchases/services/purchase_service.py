@@ -4,10 +4,13 @@ from django.db import transaction
 from django.utils import timezone
 
 from apps.core.models.pricing import cents, check_discount
+from apps.core.services.locks import lock
 from apps.accounting.models import JournalEntry, JournalItem
 from apps.accounting.services.accounting_service import AccountingService
 from apps.accounting.services.payment_allocation_service import PaymentAllocationService
 from apps.inventory.models import StockTransaction
+from apps.inventory.services import lots
+from apps.inventory.services.invoice_stock import stock_document
 from apps.inventory.services.stock_service import StockService
 
 
@@ -24,6 +27,7 @@ class PurchaseService:
         - تغيير حالة الفاتورة إلى posted
         """
 
+        lock(invoice)
         if invoice.status != 'draft':
             raise ValueError("Only draft invoices can be posted.")
 
@@ -69,6 +73,7 @@ class PurchaseService:
         # 1. إنشاء StockTransaction
         # =====================================
         stock_tx = StockTransaction.objects.create(
+            purchase_invoice=invoice,
             company=invoice.company,
             transaction_type='IN',
             source_warehouse=invoice.warehouse,
@@ -86,7 +91,8 @@ class PurchaseService:
                 product=item.product,
                 quantity=item.quantity,
                 unit_cost=allocated_unit_costs[item.id],
-                note=f"From Purchase Invoice {invoice.invoice_number}"
+                note=f"From Purchase Invoice {invoice.invoice_number}",
+                lots=item.lots,
             )
 
         # =====================================
@@ -191,6 +197,7 @@ class PurchaseService:
     @staticmethod
     @transaction.atomic
     def cancel_invoice(invoice, user=None, reason=""):
+        lock(invoice)
         if invoice.status == "draft":
             raise ValueError("Draft purchase invoices cannot be cancelled.")
 
@@ -236,21 +243,7 @@ class PurchaseService:
 
     @staticmethod
     def _get_original_stock_transaction(invoice):
-        stock_tx = (
-            StockTransaction.objects
-            .filter(
-                company=invoice.company,
-                transaction_type="IN",
-                status="posted",
-                reference=invoice.invoice_number,
-                # Invoice numbers repeat across branches; the warehouse belongs to one.
-                source_warehouse=invoice.warehouse,
-            )
-            .prefetch_related("items__product")
-            .order_by("-created_at")
-            .first()
-        )
-
+        stock_tx = stock_document(invoice)
         if not stock_tx:
             raise ValueError("Original posted stock transaction was not found.")
 
@@ -259,6 +252,7 @@ class PurchaseService:
     @staticmethod
     def _create_reversal_stock_transaction(invoice, original_stock_tx, user=None):
         reversal_stock_tx = StockTransaction.objects.create(
+            purchase_invoice=invoice,
             company=invoice.company,
             transaction_type="OUT",
             source_warehouse=original_stock_tx.source_warehouse,
@@ -277,9 +271,10 @@ class PurchaseService:
                 quantity=original_item.quantity,
                 unit_cost=original_item.unit_cost,
                 note=f"Reversal of Purchase Invoice {invoice.invoice_number}",
+                lots=lots.moved(original_item),
             )
 
-        StockService.post_transaction(reversal_stock_tx, user=user)
+        StockService.post_transaction(reversal_stock_tx, user=user, as_it_was=True)
         return reversal_stock_tx
 
     @staticmethod
@@ -307,11 +302,12 @@ class PurchaseService:
             ),
         )
 
-        for original_item in original_entry.items.select_related("account", "partner"):
+        for original_item in original_entry.items.select_related("account", "partner", "cost_center"):
             JournalItem.objects.create(
                 entry=reversal_entry,
                 account=original_item.account,
                 partner=original_item.partner,
+                cost_center=original_item.cost_center,
                 description=f"Reversal: {original_item.description}",
                 debit=original_item.credit,
                 credit=original_item.debit,

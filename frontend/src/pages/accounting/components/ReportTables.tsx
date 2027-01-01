@@ -202,6 +202,7 @@ export function LedgerTable({ groups, loading, showRunning = true }: { groups: L
       <span className="sr-only">{t("sales.unavailable")}</span>
     </>
   );
+  const centers = groups?.some((g) => g.rows.some((r) => r.center));
   const balance = (cents: number) => (showRunning ? <span className="num">{moneyText(cents / 100)}</span> : dash);
   return (
     <Shell label={t("acc.tab.ledger")} loading={loading}>
@@ -219,7 +220,7 @@ export function LedgerTable({ groups, loading, showRunning = true }: { groups: L
           <th scope="col">{t("acc.c.date")}</th>
           <th scope="col">{t("acc.c.entry")}</th>
           <th scope="col">{t("acc.c.ref")}</th>
-          <th scope="col">{t("acc.c.partner")}</th>
+          <th scope="col">{t("acc.c.partner")}{centers && " / " + t("cc.one")}</th>
           <th scope="col" className="num-col">{t("acc.c.debit")} ({cur})</th>
           <th scope="col" className="num-col">{t("acc.c.credit")} ({cur})</th>
           <th scope="col" className="num-col cell-end">{t("acc.c.running")} ({cur})</th>
@@ -252,7 +253,7 @@ export function LedgerTable({ groups, loading, showRunning = true }: { groups: L
                     <td className="cell-muted">
                       {href ? <Link className="ref-link" to={href}><span className="num">{r.ref}</span></Link> : <span className="num">{r.ref}</span>}
                     </td>
-                    <td className="cell-bidi" dir="auto" title={r.partner?.[lang]}>{r.partner ? r.partner[lang] : <span aria-hidden="true">—</span>}</td>
+                    <td className="cell-bidi" dir="auto" title={r.partner?.[lang]}>{r.partner ? r.partner[lang] : !r.center && <span aria-hidden="true">—</span>}{r.partner && r.center && t("ui.comma")}{r.center && <span className="cell-muted">{r.center}</span>}</td>
                     <td className="num-col"><Amount cents={r.debitCents} /></td>
                     <td className="num-col"><Amount cents={r.creditCents} /></td>
                     <td className="num-col cell-end">{balance(r.runningCents)}</td>

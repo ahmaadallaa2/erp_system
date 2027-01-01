@@ -1,4 +1,5 @@
 import type { ApiError } from "./api";
+import { isolate } from "./format";
 import type { TFn } from "./types";
 
 /*
@@ -17,6 +18,39 @@ const KNOWN: [RegExp, string][] = [
   [/^Ensure that there are no more than 2 decimal places/, "srv.decimals"],
   [/^Ensure this value is greater than or equal to/, "srv.positive"],
   [/^Invalid pk|object does not exist/, "srv.missing"],
+  [/^This sales rep belongs to another branch/, "srv.rep.branch"],
+  [/^This sales rep is closed/, "srv.rep.closed"],
+  [/^A sales rep with this name/, "srv.rep.name"],
+  [/^This user is already a sales rep/, "srv.rep.user"],
+  [/^This sales rep is on documents/, "srv.rep.used"],
+  [/^There is a target for this month/, "srv.target.twice"],
+  [/^A price level with this name/, "srv.level.name"],
+  [/^There is a price for this product/, "srv.price.twice"],
+  [/^This unit belongs to another product/, "srv.unit.other"],
+  [/^This unit is closed/, "srv.unit.closed"],
+  [/^This unit is on documents/, "srv.unit.used"],
+  [/^This is the unit of the product itself/, "srv.unit.itself"],
+  [/^The product has this unit already/, "srv.unit.twice"],
+  [/^The product has other units/, "srv.unit.fixed"],
+  [/is ordered by (.+): choose a quantity/, "srv.unit.order"],
+  [/^This barcode is on another/, "srv.barcode.used"],
+  [/has more than two decimals\.$/, "unit.doesNotFit"],
+  [/^This quantity is too large/, "srv.quantity.large"],
+  [/^The price of '(.+)' is ([\d.]+), and you may not change it/, "srv.price.locked"],
+  [/^The price of '(.+)' is under its lowest price \(([\d.]+)\)/, "srv.price.minimum"],
+  [/^The lowest price is more than/, "srv.minimum.over"],
+  [/^You may not give a discount/, "srv.price.discount"],
+  [/^Prices have changed since the preview/, "srv.price.stale"],
+  [/^No price changes/, "srv.price.none"],
+  [/^The cut must be less than/, "srv.price.cut"],
+  [/^This change gives a price/, "srv.price.wrong"],
+  [/^The price of '(.+)' would be zero/, "srv.price.zero"],
+  [/^This is less than 0\.01 for one unit/, "srv.price.small"],
+  [/^This does not change\. Close the unit/, "srv.unit.stays"],
+  [/^This changes more than (\d+) prices/, "srv.price.many"],
+  [/^User does not have permission to change the price level/, "srv.level.right"],
+  [/^This price level is closed/, "srv.level.closed"],
+  [/^Customers have this price level/, "srv.level.used"],
   [/^A company with this name already exists/, "srv.company.name"],
   [/already exists\.?$/, "srv.exists"],
   [/^User does not have permission|^You do not have permission/, "srv.forbidden"],
@@ -28,6 +62,55 @@ const KNOWN: [RegExp, string][] = [
   [/^This password is entirely numeric/, "srv.pw.numeric"],
   [/^The password is too similar/, "srv.pw.similar"],
   [/^The current password is not correct/, "srv.pw.current"],
+  [/^Sales to '(.+)' are stopped\. (.+)$/, "srv.stopped.why"],
+  [/^Sales to '(.+)' are stopped\.$/, "srv.stopped"],
+  [/^User does not have permission to stop or allow sales/, "srv.stop.who"],
+  [/^A category with this name already exists/, "srv.name.twice"],
+  [/^A detail with this name already exists/, "srv.name.twice"],
+  [/^Partners have this category/, "srv.pcat.used"],
+  [/^The customer has a place with this name/, "srv.place.twice"],
+  [/^Choose a day that has passed/, "srv.day.future"],
+  // Serial numbers and batches
+  [/^The (?:serial numbers|batches) of '(.+)' are for (\d+(?:\.\d+)?), and the quantity is (\d+(?:\.\d+)?)/, "srv.lot.count"],
+  [/^'(.+)' of '(.+)' is on the document twice/, "srv.lot.twice"],
+  [/^The serial number '(.+)' of '(.+)' is for one piece/, "srv.lot.one"],
+  [/^The batch '(.+)' of '(.+)' expired on ([\d-]+)/, "srv.lot.expired"],
+  [/^'(.+)' of '(.+)' is not known/, "srv.lot.unknown"],
+  [/^'(.+)' of '(.+)' is known with another date/, "srv.lot.date"],
+  [/^The serial number '(.+)' of '(.+)' is not in '(.+)'/, "srv.lot.notHere"],
+  [/^Only ([\d.]+) of the batch '(.+)' of '(.+)' is left in '(.+)'/, "srv.lot.only"],
+  [/^The serial number '(.+)' of '(.+)' is in stock already/, "srv.lot.already"],
+  [/^The serial number '(.+)' of '(.+)' has moved with a document already/, "srv.lot.moved"],
+  [/^What is left of '(.+)' in '(.+)' has expired/, "srv.lot.leftExpired"],
+  [/^'(.+)' of '(.+)' is known as a (?:serial number|batch)/, "srv.lot.kind"],
+  [/^The expiry date of '(.+)' of '(.+)' is before/, "srv.lot.order"],
+  [/^One document names at most (\d+) numbers/, "srv.lot.most"],
+  [/^A line names at most (\d+) numbers/, "srv.lot.mostLine"],
+  [/^A number has only letters/, "srv.lot.signs"],
+  [/^A number has at most 100 letters/, "srv.lot.long"],
+  [/^A serial number is written when/, "srv.lot.both"],
+  [/^This product has numbers of the other kind/, "srv.lot.otherKind"],
+  [/^This product has numbers that were written on receipt/, "srv.lot.onReceipt"],
+  [/^Another branch holds this batch/, "srv.lot.branch"],
+  [/^The serial number '(.+)' of '(.+)' has left already/, "srv.lot.left"],
+  [/^The serial number '(.+)' of '(.+)' has not left/, "srv.lot.notLeft"],
+  [/^Name the numbers of '(.+)': what is left in '(.+)'/, "srv.lot.name"],
+  [/^'(.+)' has no numbers in stock/, "srv.lot.noStock"],
+  [/^Only (-?[\d.]+) of '(.+)' in '(.+)' has no number/, "srv.lot.free"],
+  [/^'(.+)' of '(.+)' is not on the invoice/, "srv.lot.notOnInvoice"],
+  [/^Name the numbers of '(.+)' that come back/, "srv.lot.back"],
+  [/^The account '(.+)' needs a cost center/, "srv.cc.needed"],
+  [/^This cost center is closed/, "srv.cc.closed"],
+  [/^A cost center with this code/, "srv.cc.code"],
+  [/^A cost center cannot be under itself/, "srv.cc.self"],
+  [/^This cost center is used/, "srv.cc.used"],
+  [/^Add a cost center first/, "srv.cc.first"],
+  [/^An account asks for a cost center/, "srv.cc.last"],
+  [/^Cost centers have at most (\d+) levels/, "srv.cc.deep"],
+  [/^A number is there twice/, "srv.lot.sameTwice"],
+  [/^There are numbers of this product in stock/, "srv.lot.change"],
+  [/^A service has no stock/, "srv.lot.service"],
+  [/^The expiry date is before/, "lot.order"],
   // Users, branches, categories
   [/deactivate your own account/, "srv.user.self"],
   [/cannot assign the system_admin type/, "srv.user.systemAdmin"],
@@ -91,6 +174,11 @@ const KNOWN: [RegExp, string][] = [
   [/^ZATCA could not be reached/, "srv.zatca.down"],
   [/^An invoice was made from this document/, "srv.ord.invoiced"],
   [/^Only (.+) of '(.+)' is left/, "srv.ord.left"],
+  // Another request was first
+  [/^Somebody else (?:saved the same|deleted or used this) record/, "srv.sameMoment"],
+  [/^Row (\d+): this record was deleted/, "srv.row.deleted"],
+  [/^This document was deleted/, "srv.deleted"],
+  [/^This line was moved/, "srv.line.moved"],
   // Owners
   [/^The document has changed\. Refresh/, "srv.changed"],
   [/^There is an owner with this name/, "srv.own.name"],
@@ -148,6 +236,7 @@ const KNOWN: [RegExp, string][] = [
   [/^'(.+)' is already here\. To change it, write its code: (.+)$/, "srv.imp.here"],
   [/^The same value is in row (\d+)/, "srv.imp.twice"],
   [/^There is no unit '(.+)'/, "srv.imp.unit"],
+  [/^There is no supplier '(.+)'/, "srv.imp.supplier"],
   [/^There is no category '(.+)'/, "srv.imp.category"],
   [/^There is no product with the code '(.+)'/, "srv.imp.code"],
   [/^There is no product named '(.+)'/, "srv.imp.name"],
@@ -170,11 +259,14 @@ const KNOWN: [RegExp, string][] = [
   [/^سند الصرف يجب/, "srv.paymentSupplier"],
 ];
 
+/** A date stays in one piece and in its order, also in an Arabic sentence. */
+const day = (part: string) => (/^\d{4}-\d{2}-\d{2}$/.test(part) ? isolate(part.replace(/-/g, "\u2011")) : part);
+
 /** A server message in the page language. One that is not known is shown as it came: a reason in the other language beats none. */
 export function serverText(t: TFn, message: string): string {
   for (const [pattern, key] of KNOWN) {
     const m = pattern.exec(message.trim());
-    if (m) return t(key, Object.fromEntries(m.slice(1).map((part, i) => [String(i + 1), part ?? ""])));
+    if (m) return t(key, Object.fromEntries(m.slice(1).map((part, i) => [String(i + 1), day(part ?? "")])));
   }
   return message;
 }

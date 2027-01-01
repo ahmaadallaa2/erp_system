@@ -4,6 +4,7 @@ from django.db import transaction
 from django.utils import timezone
 
 from apps.core.api.exceptions import Conflict
+from apps.core.services.locks import lock_by_id
 from apps.inventory.models import (
     Category,
     Product,
@@ -44,9 +45,10 @@ def start(user, *, warehouse, date, category=None, notes=""):
 
 
 @transaction.atomic
-def record(pk, quantities):
-    """Saves what was counted: {product: quantity or None}. A product that was not on the list is added to it."""
+def record(pk, quantities, named=None):
+    """Saves what was counted: {product: quantity or None}, and {product: numbers that were found or are missing}. A product that was not on the list is added to it."""
     count = _draft(pk)
+    named = named or {}
     lines = {line.product_id: line for line in count.lines.all()}
     changed = []
     for product, counted in quantities.items():
@@ -54,12 +56,12 @@ def record(pk, quantities):
         if line is None:
             held = StockBalance.objects.filter(warehouse=count.warehouse, product=product).first()
             line = StockCountLine(count=count, product=product, expected=held.quantity if held else ZERO)
-            line.counted = counted
+            line.counted, line.lots = counted, named.get(product, [])
             line.save()
         else:
-            line.counted = counted
+            line.counted, line.lots = counted, named.get(product, line.lots)
             changed.append(line)
-    StockCountLine.objects.bulk_update(changed, ["counted"])
+    StockCountLine.objects.bulk_update(changed, ["counted", "lots"])
     count.save(update_fields=["updated_at"])
 
 
@@ -70,10 +72,19 @@ def post(pk, user):
     lines = [line for line in count.lines.select_related("product").order_by("product__sku") if line.counted is not None]
     if not lines:
         raise ValueError("Enter the counted quantities first.")
-    over = [(line.product, line.counted - line.expected) for line in lines if line.counted > line.expected]
-    under = [(line.product, line.expected - line.counted) for line in lines if line.counted < line.expected]
-    count.receipt = _correct(count, "IN", StockTransaction.Reason.SURPLUS, over, user)
-    count.issue = _correct(count, "OUT", StockTransaction.Reason.SHORTAGE, under, user)
+    over = [(line.product, line.counted - line.expected, line.lots) for line in lines if line.counted > line.expected]
+    under = [(line.product, line.expected - line.counted, line.lots) for line in lines if line.counted < line.expected]
+    count.receipt = _document(count, "IN", StockTransaction.Reason.SURPLUS, over)
+    count.issue = _document(count, "OUT", StockTransaction.Reason.SHORTAGE, under)
+    # Both have their numbers, and now the balances, in the order in which every stock document takes them. Posting one
+    # after the other would hold some of them while it waits for the rest.
+    products = [product.pk for product, *_ in over + under]
+    balances = StockBalance.objects.filter(warehouse=count.warehouse, product__in=products).order_by("product_id")
+    list(balances.select_for_update().values_list("pk"))
+    for document in (count.receipt, count.issue):
+        if document:
+            documents.post(document.pk, user)
+            document.refresh_from_db()
     count.status = StockCount.Status.POSTED
     count.posted_by = user
     count.posted_at = timezone.now()
@@ -81,7 +92,7 @@ def post(pk, user):
     return count
 
 
-def _correct(count, kind, reason, differences, user):
+def _document(count, kind, reason, differences):
     if not differences:
         return None
     document = StockTransaction.objects.create(
@@ -93,11 +104,11 @@ def _correct(count, kind, reason, differences, user):
         reason=reason,
         notes=f"Stock count {count.number}",
     )
-    for product, quantity in differences:
+    for product, quantity, named in differences:
         # What is found comes in at the average cost, so the average does not change.
         cost = product.average_cost if kind == "IN" else ZERO
-        StockMovement.objects.create(transaction=document, product=product, quantity=quantity, unit_cost=cost)
-    return documents.post(document.pk, user)
+        StockMovement.objects.create(transaction=document, product=product, quantity=quantity, unit_cost=cost, lots=named)
+    return document
 
 
 @transaction.atomic
@@ -125,7 +136,7 @@ def products_of(company):
 
 
 def _draft(pk):
-    count = StockCount.objects.select_for_update().get(pk=pk)
+    count = lock_by_id(StockCount, pk)
     if count.status != StockCount.Status.DRAFT:
         raise Conflict()
     return count

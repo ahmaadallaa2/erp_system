@@ -54,6 +54,7 @@ interface ApiLedgerRow {
   account_code: string;
   account_name: string;
   partner: string | null;
+  cost_center?: string | null;
   debit: string;
   credit: string;
   running_balance: string;
@@ -88,6 +89,7 @@ function ledgerLines(rows: ApiLedgerRow[]): LedgerLine[] {
     account: r.account_code,
     accountName: both(r.account_name),
     partner: r.partner ? both(r.partner) : null,
+    center: r.cost_center ?? "",
     debitCents: cents(r.debit),
     creditCents: cents(r.credit),
     runningCents: cents(r.running_balance),
@@ -104,15 +106,19 @@ function openingBalances(report: ApiTrialBalance): Record<string, number> {
   return opening;
 }
 
-/** The four reports of a period, loaded together so the page shows one state for all of them. */
-export async function loadReports(access: string, period: Period): Promise<Reports> {
+/**
+ * The four reports of a period, loaded together so the page shows one state for all of them. `center`: a cost center, or
+ * "none"; only the income statement and the ledger can be of one.
+ */
+export async function loadReports(access: string, period: Period, center = ""): Promise<Reports> {
   const { start, end } = periodRange(period);
   const query = `?start_date=${start}&end_date=${end}`;
+  const one = center && `&cost_center=${encodeURIComponent(center)}`;
   const [trial, income, balance, ledger, before] = await Promise.all([
     apiRequest<ApiTrialBalance>("/accounting/reports/trial-balance/" + query, access),
-    apiRequest<ApiIncomeStatement>("/accounting/reports/income-statement/" + query, access),
+    apiRequest<ApiIncomeStatement>("/accounting/reports/income-statement/" + query + one, access),
     apiRequest<ApiBalanceSheet>("/accounting/reports/balance-sheet/" + query, access),
-    apiRequest<ApiLedgerRow[]>("/accounting/reports/general-ledger/" + query, access),
+    apiRequest<ApiLedgerRow[]>("/accounting/reports/general-ledger/" + query + one, access),
     // Everything up to the day before the period: the ledger's opening balances.
     apiRequest<ApiTrialBalance>("/accounting/reports/trial-balance/?end_date=" + dayBefore(start), access),
   ]);

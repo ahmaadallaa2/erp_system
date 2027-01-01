@@ -7,11 +7,12 @@ from django.db.models import Q
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
+from apps.accounting.models.cost_center import HasCostCenter
 from apps.core.models import Sequence, SoftDeleteModel
 from apps.core.models.pricing import cents
 
 
-class Expense(SoftDeleteModel):
+class Expense(HasCostCenter, SoftDeleteModel):
     """Money a branch spends on something other than goods: rent, salaries, electricity."""
 
     class Status(models.TextChoices):

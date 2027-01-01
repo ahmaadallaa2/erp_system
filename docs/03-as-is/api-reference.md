@@ -49,6 +49,7 @@ Sales invoices, purchase invoices, payments and stock transactions share one lif
 
 - Only `draft` documents can be edited or deleted, and only draft documents accept new line items.
 - Posting creates the stock movements and/or journal entry and is irreversible; cancelling a posted document creates reversing entries.
+- Two requests for one document at the same moment run one after the other ([ADR-0023](../adr/0023-locks-of-documents.md)). The second one sees what the first one did: a second post or cancel, and a change of a draft that was just posted, answer `400`.
 - Deletes of master data and documents are soft deletes (the record is hidden, not removed).
 
 ### Errors
@@ -142,6 +143,15 @@ The rules come from `ROLE_MODEL_PERMISSIONS` in `users/roles.py`. Login returns 
 | Read e-invoices | `GET /api/zatca/documents/` | CompanyAdmin, SalesManager, Accountant, AccountingManager, Auditor |
 | Send e-invoices | `POST /api/zatca/documents/{id}/send/`, `/send-waiting/` | CompanyAdmin, SalesManager, Accountant, AccountingManager |
 | Read a statement and the ages of debts | `GET /api/partners/partners/{id}/statement/`, `GET /api/partners/ageing/` | CompanyAdmin, BranchManager, sales, purchase and accounting roles, Auditor |
+| Read sales reps | `GET /api/sales/reps/` | CompanyAdmin, BranchManager, sales and accounting roles, Auditor |
+| Write sales reps and targets | `/api/sales/reps/`, `/api/sales/targets/` | CompanyAdmin, SalesManager |
+| Read price levels, prices and their history | `GET /api/sales/price-levels/`, `/product-prices/`, `/customer-prices/`, `/price-changes/` | CompanyAdmin, BranchManager, SalesUser, SalesManager, InventoryManager, Accountant, AccountingManager, Auditor |
+| Write them, and change many prices | the same addresses | CompanyAdmin, SalesManager |
+| Give another price than the suggested one when `lock_prices` is on, and a price level to a customer (`sales.price.edit`) | sales invoices, quotations, partners | CompanyAdmin, BranchManager, SalesManager |
+| Sell under `minimum_price` (`sales.price.below_minimum`) | sales invoices, quotations | CompanyAdmin, SalesManager |
+| Read targets | `GET /api/sales/targets/` | CompanyAdmin, BranchManager, SalesManager, AccountingManager, Auditor |
+| Read collections by rep, and the profit of sales | `GET /api/sales/collections/`, `/api/sales/profit/` | CompanyAdmin, BranchManager, SalesManager, Accountant, AccountingManager, Auditor |
+| See what goods cost (`inventory.cost.view`) | `cost_price`, `average_cost`, `estimated_value` and the value of the stock | Every role that reads products, except SalesUser: they get `null` |
 | Change a customer's credit limit | `PATCH /api/partners/partners/{id}/` | CompanyAdmin, SalesManager |
 | Post payment | `POST /api/accounting/payments/{id}/post/` | CompanyAdmin, Accountant, AccountingManager |
 | Cancel payment | `POST /api/accounting/payments/{id}/cancel/` | CompanyAdmin, AccountingManager |
@@ -314,10 +324,10 @@ The figures behind the charts of the dashboard. Read-only; the server works out 
 
 | View | Needs | Content |
 | --- | --- | --- |
-| `overview/` | any company user | `sales`, `purchases` (`total`, `count`, `average`, `unpaid`, `monthly`), `profit` (`net_profit`, `monthly`), `cash` (`money_in`, `money_out`, `net`, `monthly`), `inventory` (`value`, `items`, `low_stock_count`). A part is `null` without its permission: `sales.invoice.view`, `purchases.invoice.view`, `accounting.reports.view`, `accounting.payment.view`, `inventory.stock_balance.view` |
+| `overview/` | any company user | `sales`, `purchases` (`total`, `count`, `average`, `unpaid`, `monthly`), `profit` (`net_profit`, `monthly`), `cash` (`money_in`, `money_out`, `net`, `monthly`), `inventory` (`value`, `null` without `inventory.cost.view`; `items`, `low_stock_count`). A part is `null` without its permission: `sales.invoice.view`, `purchases.invoice.view`, `accounting.reports.view`, `accounting.payment.view`, `inventory.stock_balance.view` |
 | `sales/` | `sales.invoice.view` | `revenue`, `invoice_count`, `average_invoice`, `unpaid`, `monthly` (with `year_earlier`), `top_customers`, `top_products`, `categories` (top level), `branches` |
 | `purchases/` | `purchases.invoice.view` | `total`, `invoice_count`, `average_invoice`, `unpaid`, `monthly`, `shipping`, `clearance`, `top_suppliers`, `top_products` |
-| `inventory/` | `inventory.stock_balance.view` | `value`, `items`, `warehouses`, `categories`, `low_stock`; `monthly` (`quantity_in`, `quantity_out`) also needs `inventory.stock_transaction.view`; `not_sold` needs that or `sales.invoice.view`. Both are `null` otherwise |
+| `inventory/` | `inventory.stock_balance.view` | `value`, `items`, `warehouses`, `categories`, `low_stock`; `monthly` (`quantity_in`, `quantity_out`) also needs `inventory.stock_transaction.view`; `not_sold` needs that or `sales.invoice.view`. Both are `null` otherwise. Without `inventory.cost.view` every value is `null` and the rows are in the order of the quantity |
 | `finance/` | `accounting.reports.view` | `profit` (`revenue`, `cost_of_goods`, `expenses`, `net_profit`, `monthly`), `cash`, `receivables` and `payables` (`total`, `unallocated_payments`, `ages`), each `null` without the permission of its documents |
 | `days/?measure=sales\|purchases` | the `view` permission of that kind of invoice | `days`: every day of the period (`date`, `total`, `count`), days without an invoice too. `total`, `active_days` (days with an invoice), `average` over those days, and `best`, `null` when nothing was posted. At most 400 days |
 
@@ -348,7 +358,7 @@ A user without company-wide access works in their own branch, and gets `403` whe
 
 | Code | Meaning |
 | --- | --- |
-| `no_product_profit` | Sales lines do not store their cost, so there is no profit per product |
+| `no_product_profit` | The profit of each product is not here: `GET /api/sales/profit/?by=product` has it |
 | `age_not_overdue` | Invoices have no due date: `ages` (`0_30`, `31_60`, `61_90`, `over_90`) are days since the invoice date, never "overdue" |
 | `company_expenses_excluded` | Expenses booked on the company, without a branch, are missing from the profit of a branch |
 | `ledger_dates` | Profit follows the ledger: a cancellation counts on the day it was made, so it can differ from the sales view |
@@ -392,6 +402,8 @@ Customers and suppliers. See [roles](#roles-and-permissions).
 Partner fields: `name` (required), `partner_type` (default `customer`), `phone`, `mobile`, `email`, `website`, `address`, `city`, `tax_number`, `commercial_record`, `credit_limit`, `initial_balance`, `is_active`, `notes`, `responsible` (user UUID). Read-only: `id`, `company`, `code` (generated: `CUST-`, `SUP-`, `PRT-`), `current_balance`, `created_at`, `updated_at`.
 
 - `credit_limit` is changed by CompanyAdmin and SalesManager (`partners.credit.edit`). Others may send it back unchanged.
+- `price_level` (or `null`): the prices new sales of the customer start with; read-only `price_level_name`. Changing it needs `sales.price.edit`.
+- `sales_rep` (or `null`): the rep whom new documents of the customer start with; read-only `sales_rep_name`. A supplier has none.
 - `payment_days` (or `null`): a new invoice of the partner that does not send `due_date` is due that many days after its date.
 
 ### Statement and ages
@@ -401,6 +413,18 @@ Partner fields: `name` (required), `partner_type` (default `customer`), `phone`,
 `GET /api/partners/ageing/?side=customer|supplier` returns the unpaid posted invoices by partner and by the days since they were due: `not_due`, `d30`, `d60`, `d90`, `older`, `total`, and `unallocated` (payments that no invoice has used yet), with `totals` and `as_of`. An invoice without a due date counts from its own date.
 
 Both need `partners.statement.view`: every role that sells, buys, manages a branch, or works in accounting, and the auditor.
+
+### Categories, delivery branches and what a customer bought
+
+Requirements: [FEAT-006](../05-features/FEAT-006-details-and-stock-reports/requirements.md).
+
+| Method | Path | Notes |
+| --- | --- | --- |
+| GET, POST, PATCH, DELETE | `/api/partners/categories/` | `name` (once), `is_active`; `partner_count` is read only. One that partners have is closed, not deleted |
+| GET, POST, PATCH, DELETE | `/api/partners/places/?partner=` | Where goods of a customer go: `partner`, `name` (once for a customer), `address`, `city`, `phone`, `is_active` |
+| GET | `/api/partners/partners/{id}/bought/` | What a customer bought on posted invoices, without what came back: `last_price` (for `last_unit`, before the discount), `last_discount`, `last_date`, `last_invoice`, `quantity`, `total` (before VAT). Query: `search`, `ordering`, `page`. Needs `sales.invoice.view` |
+
+A partner has `category`, `sales_stopped` and `sales_stopped_reason`, and the list takes `category` and `sales_stopped`. With `sales_stopped` on, a new invoice or quotation for the customer, sending or invoicing a quotation, and posting a draft answer `400` with the reason. Changing it needs `partners.credit.edit`.
 
 ---
 
@@ -415,8 +439,10 @@ Reading and writing need a [role](#roles-and-permissions); units are readable by
 | GET / POST | `/api/inventory/units/` | List (query: `search`) / create units. |
 | GET / PUT / PATCH / DELETE | `/api/inventory/units/{id}/` | Unit detail. |
 | GET / POST | `/api/inventory/categories/` | List (query: `search`) / create categories. `DELETE` on one is refused with `400` while it has products or subcategories. |
-| GET / POST | `/api/inventory/products/` | List (query: `category`, `product_type` = `storable`/`service`/`consumable`, `search` in name, SKU and barcode, `is_active`) / create products. |
+| GET / POST | `/api/inventory/products/` | List (query: `category`, `product_type` = `storable`/`service`/`consumable`, `search` in name, SKU, barcode, part number and brand, `is_active`, `brand`, `size`, `color`, `origin_country`, `main_supplier`, `attribute=<id>:<value>`, `ids`: at most 100 with commas) / create products. |
 | GET / PUT / PATCH / DELETE | `/api/inventory/products/{id}/` | Product detail. |
+| GET | `/api/inventory/products/values/` | The values products have for each detail, to choose a filter from: `{detail: [{value, label}]}` |
+| GET, POST, PATCH, DELETE | `/api/inventory/product-attributes/` | Details that the company adds to its products: `name` (once), `is_active`. Whoever may change products may change them |
 | GET / POST | `/api/inventory/warehouses/` | List (query: `branch`, `warehouse_type` = `main`/`sub`, `search`) / create warehouses. |
 | GET / PUT / PATCH / DELETE | `/api/inventory/warehouses/{id}/` | Warehouse detail. |
 
@@ -424,7 +450,9 @@ Key payloads:
 
 - **Unit:** `name` (required), `short_name` (required), `is_active`.
 - **Category:** `name` (required, unique under the same parent), `parent` (category UUID or null), `description`, `is_active`.
-- **Product:** `name` (required), `unit` (required UUID), `category`, `barcode`, `product_type` (default `storable`), `description`, `cost_price`, `sale_price`, `reorder_point`, `income_account`, `expense_account`, `is_active`. Read-only: `id`, `company`, `sku` (generated). `average_cost` is recalculated automatically when inbound stock is posted.
+- **Product:** `name` (required), `unit` (required UUID), `category`, `barcode`, `product_type` (default `storable`), `description`, `cost_price`, `sale_price`, `reorder_point`, `income_account`, `expense_account`, `is_active`. Read-only: `id`, `company`, `sku` (generated). `average_cost` is recalculated automatically when inbound stock is posted. `cost_price` and `average_cost` are `null` for a user without `inventory.cost.view`. `minimum_price` (or `null`) is the lowest price for one unit of the product, after every discount. `units` has the other units; `search` finds their barcodes too.
+- **Details of a product:** `part_number`, `brand`, `origin_country`, `size`, `color`, `main_supplier`, `maximum_stock` (or `null`) and `attributes`, `{id of the detail: value}`. An empty value takes a detail away, and one that is not sent stays.
+- **Units of a product** — `/api/inventory/product-units/?product=`: `product`, `unit`, `factor` (how many of the product's own unit are in it, two decimals, at most 100,000), `barcode` (on one product or unit of the company), `sale_price` (`null`: the price of the product times the factor), `is_active`. Whoever may change the product may change them. A unit that is on a document is closed, not deleted.
 - **Warehouse:** `name` (required), `branch` (required UUID; a branch user can only write warehouses of the own branch), `warehouse_type` (`main`/`sub`), `keeper` (user UUID), `address`, `is_active`. Read-only: `code`.
 
 ### Stock transactions
@@ -477,6 +505,23 @@ A receipt or an issue may carry a `reason`: `opening` or `surplus` for `IN`; `da
 
 Posting adds the difference between what was counted and the balance when the count began, so sales during the count stay counted in. It creates one receipt and one issue at most (`receipt`, `issue`). A line without `counted` is left as it is. `expected`, `difference` and `summary` are null for a user who may not post the count, while it is a draft: whoever counts is not shown what should be there.
 
+### Serial numbers and batches
+
+A product has `tracking` (`none`, `serial`, `batch`) and `tracked_on` (`both`, `in`, `out`: when people write the numbers; a serial number is not `in`). Neither changes while numbers of the product are in stock, nor into a way that its history does not fit. ADR-0026.
+
+A line of a sale, a purchase, a return, a stock document, a transfer request or a stock count takes `lots`: `[{"number", "quantity", "made_on", "expires_on"}]`, at most 2,000. `quantity` is in the unit of the product, and `1` for a serial number. `lots` is not in the lists of documents. The dates are for goods that come in. A draft may name fewer; posting answers `400` when the numbers do not fit the quantity, a serial number is somewhere else, or a batch expired before the day of the sale. A transfer request takes them on `approve/`: `{"lines": [{"line", "lots"}]}`.
+
+| Method | Path | Notes |
+| --- | --- | --- |
+| GET | `/api/inventory/lots/` | Pages. `product`, `warehouse`, `state` (`in_stock`, `expiring`, `expired`, `gone`), `search` in number, product and SKU, `ordering` |
+| GET | `/api/inventory/lots/{id}/` | One number with `history`: the last 200 posted documents that moved it (`history_cut` says that there are older ones). `source` is null for a user who may not read that invoice |
+| PATCH | `/api/inventory/lots/{id}/` | `made_on`, `expires_on` only. Needs `inventory.stock_balance.edit`, and a user of one branch gets `400` while another branch holds some of it |
+| GET | `/api/inventory/lots/available/` | `product`, `warehouse` (both required), `quantity`, `fresh_on`, `search`. What expires first is first, with how much of it is `suggested` |
+| GET | `/api/inventory/lots/unnamed/` | `product`, `warehouse`. `{"quantity"}` in stock without a number |
+| POST | `/api/inventory/lots/name-stock/` | `{"product", "warehouse", "lots"}`: numbers for those goods. Nothing moves. Needs `inventory.stock_balance.edit` |
+
+`expiry_notice_days` of the company (`PATCH /api/company/`, default 30) says how long before the date people are told.
+
 ### Balances and inventory reports
 
 See [roles](#roles-and-permissions); branch users only see their branch's warehouses.
@@ -488,8 +533,15 @@ See [roles](#roles-and-permissions); branch users only see their branch's wareho
 | PATCH | `/api/inventory/stock-balances/{id}/` | — | `reorder_point` (0 or more) and `location` only. **Roles:** CompanyAdmin, InventoryManager (`inventory.stock_balance.edit`) |
 | GET | `/api/inventory/reports/warehouse-balances/` | `warehouse`, `product`, `low_stock` (bool) | `warehouse_id`, `warehouse_name`, `product_id`, `product_name`, `product_code`, `quantity`, `reorder_point`, `is_low_stock`, `average_cost`, `estimated_value` |
 | GET | `/api/inventory/reports/product-movements/` | `product`, `warehouse`, `start_date`, `end_date`, `transaction_type` (`IN`/`OUT`/`TRANSFER`) | `date`, `transaction_id`, `transaction_number`, `reference`, `transaction_type`, `product_id`, `product_name`, `warehouse_id`, `warehouse_name`, `quantity_in`, `quantity_out`, `unit_cost`, `notes` |
+| GET | `/api/inventory/reports/over-maximum/` | `warehouse` | `quantity`, `maximum`, `excess`, `value` of the excess |
+| GET | `/api/inventory/reports/stock-at/` | `date` (required), `warehouse` | `quantity` at the end of that day, from the movements |
+| GET | `/api/inventory/reports/stock-age/` | `warehouse` | `d30`, `d60`, `d90`, `d180`, `older`, `oldest`, `value`, `old_value` |
+| GET | `/api/inventory/reports/not-sold/` | `days` (default 90), `warehouse` | `last_sale`, `idle_days`, `value` |
+| GET | `/api/inventory/reports/differences/` | `warehouse` | `quantity`, `moved`, `difference`. Needs `inventory.stock_transaction.view` too |
 
-Both reports are limited to the user's branch, unless the user has company-wide access. A user with neither gets `403`.
+The last five also have `product`, `name`, `sku`, `unit`, `warehouse` and `warehouse_name`, and take `search`, `ordering` and `page`. A value is `null` without `inventory.cost.view`.
+
+All of them are limited to the user's branch, unless the user has company-wide access. A user with neither gets `403`.
 
 ---
 
@@ -499,7 +551,7 @@ Credit sales invoices. See [roles](#roles-and-permissions).
 
 | Method | Path | Description |
 | --- | --- | --- |
-| GET | `/api/sales/invoices/` | List. Query: `page`, `page_size`, `status` (one or more: `draft,posted`), `customer` (UUID), `date_from`, `date_to`, `unpaid=true` (posted, with an amount due), `search` (number or customer name), `ordering` (`number`, `date`, `customer`, `total`). |
+| GET | `/api/sales/invoices/` | List. Query: `page`, `page_size`, `status` (one or more: `draft,posted`), `customer` (UUID), `sales_rep` (UUID), `date_from`, `date_to`, `unpaid=true` (posted, with an amount due), `search` (number or customer name), `ordering` (`number`, `date`, `customer`, `total`). |
 | GET | `/api/sales/invoices/summary/` | `draft`, `posted`, `cancelled`: `{count, total}` each, and `oldest_draft` `{id, number, date}` or `null`. Takes the filters of the list, except `status`. |
 | POST | `/api/sales/invoices/` | Create a draft. `branch` is optional; see below. |
 | GET / PUT / PATCH / DELETE | `/api/sales/invoices/{id}/` | Detail; update and delete only while draft. |
@@ -513,6 +565,55 @@ Credit sales invoices. See [roles](#roles-and-permissions).
 - **Invoice payload:** `customer` (required), `warehouse` (required before posting when the invoice has stock items), `date`, `notes`.
 - **Invoice response adds (read-only):** `id`, `invoice_number`, `customer_name`, `company`, `branch`, `branch_name`, `warehouse_name`, `status`, `total_amount`, `amount_paid`, `amount_due`, `payment_status` (`unpaid`, `partially_paid`, `paid`), `journal_entry_id`, `posted_by`, `posted_at`, `cancelled_by`, `cancelled_at`, `cancellation_reason`, `items[]`.
 - **Item payload:** `invoice` (required), `product` (required), `quantity` (required), `unit_price` (required), `notes`. Read-only: `line_total`, `product_name`, `product_sku`, `product_type`, `unit_name`.
+
+### Lines in another unit
+
+Sales, purchases, quotations, orders and stock documents ([ADR-0025](../adr/0025-units-and-prices.md)). A line without `unit` works as before.
+
+- Send `unit` (the id of a unit of that product), `entered_quantity` and `entered_price` in place of `quantity` and `unit_price`. A stock line sends `unit`, `entered_quantity` and `unit_cost`, which stays the cost of one unit of the product.
+- The reply has all of them: `quantity` and `unit_price` for the unit of the product, and `unit`, `entered_unit_name`, `unit_factor`, `entered_quantity`, `entered_price`. They are `null` on a line in the unit of the product.
+- `400` when the conversion needs more than two decimals, or the unit is closed or belongs to another product. A line keeps the factor it was written with. `unit: null` goes back to the unit of the product and needs `quantity` and `unit_price` again.
+
+### Prices
+
+| Method | Path | Notes |
+| --- | --- | --- |
+| GET | `/api/sales/prices/?products=&customer=` | For each product (ids with commas) and each of its units: `factor` (of today), `price`, `source` (`customer`, `level`, `product`) and `minimum`. Needs `sales.price_list.view`, because it tells what was agreed with a customer |
+| GET, POST, PATCH, DELETE | `/api/sales/price-levels/` | `name` (once), `is_active`. A level that customers have is closed, not deleted |
+| GET, POST, PATCH, DELETE | `/api/sales/product-prices/` | `level`, `product`, `unit` (`null`: that of the product), `price`. Query: `level`, `product`, `search`, `ordering`, `page` |
+| GET, POST, PATCH, DELETE | `/api/sales/customer-prices/` | The same for one `customer` |
+| POST | `/api/sales/price-changes/preview/` | `level` (`null`: the usual prices), `category` (with those inside it), `supplier` (bought from them), `method` (`percent`, `amount`), `value`, `rounding`, `from_sale_price` (work out the level from the usual prices). Returns `rows` and a `token`. Saves nothing |
+| POST | `/api/sales/price-changes/` | The same body with the `token`. `409` when a price has changed since. At most 5,000 prices |
+| GET | `/api/sales/price-changes/`, `/{id}/` | The history, and one change with its prices before and after |
+
+With `lock_prices` on (`PATCH /api/company/`), a sales line of a user without `sales.price.edit` has to carry the suggested price and no discount. When they change the customer of a draft, the lines take the prices of the new one. What somebody with the right wrote stays only for the same product, unit, factor, price and customer, and a discount may not become a larger part of the goods.
+
+### Sales reps, targets and collections
+
+Requirements: [FEAT-004](../05-features/FEAT-004-sales-reps-and-profit/requirements.md). A company without reps gets the same documents as before.
+
+| Method | Path | Notes |
+| --- | --- | --- |
+| GET, POST | `/api/sales/reps/` | `name` (once in the company), `phone`, `user` (once), `branch` (`null`: every branch), `is_active`. Query: `search`, `is_active`, `ordering` (`name`, `branch`). With `page` the list has pages, without it is a plain list. `customer_count` is read-only |
+| GET, PATCH, DELETE | `/api/sales/reps/{id}/` | A rep who is on a document or a customer is not deleted (`400`): set `is_active` to `false` |
+| GET, POST | `/api/sales/targets/` | `month` (any day of it), `sales_rep` or `customer` (one of them), `amount`, `invoice_count`. Query: `month`, `of` (`rep`, `customer`), `search`, `ordering` (`month`, `amount`) |
+| GET, PATCH, DELETE | `/api/sales/targets/{id}/` | One target for each rep or customer in a month |
+| GET | `/api/sales/collections/` | `rows` by rep (`receipt_count`, `received`, `refunded`, `net`) and `totals`, of posted receipts and refunds of customers. Query: `start_date`, `end_date`, `branch`, `search`, `ordering` |
+
+- `sales_rep` is optional on sales invoices, quotations and receipts, with the read-only `sales_rep_name`. A new document that does not send it takes the rep of the customer, if that rep is active and sells for the branch. `null` leaves it empty. A quotation gives its rep to its invoices, and an invoice to its returns.
+- `achieved_amount` and `achieved_count` of a target are the net sales, after returns, and the number of the posted invoices of that month. `amount_percent` and `count_percent` are `null` when the target does not ask for them.
+- A user of one branch sees the reps of the branch and those of every branch, and the figures of the branch. They change only reps of the branch and targets of those reps (`can_edit`); the rest answers `403`.
+
+### Profit of sales
+
+Decision: [ADR-0024](../adr/0024-profit-from-the-cost-of-the-sale.md). Posted invoices by the day of the invoice, without VAT, after discounts and returns, with the cost of their stock document. Needs `sales.profit.view`. Both take `start_date`, `end_date`, `branch` (as the views of the dashboard), `customer`, `sales_rep`, `product`, `category`, `search`, `ordering`, `page` and `page_size` (at most 5,000, for a file).
+
+| Method | Path | Notes |
+| --- | --- | --- |
+| GET | `/api/sales/profit/?by=` | `by`: `product`, `invoice`, `category`, `customer`, `rep`, `branch`, `month`. Rows: `id`, `name`, `code`, `date`, `sales`, `sales_with_cost`, `cost`, `profit`, `margin` (percent of the sales with a cost, or `null`), `sales_without_cost`, `quantity`, `invoice_count`. `totals` are of all rows, before the search |
+| GET | `/api/sales/profit/lines/?problem=` | Lines of `below_cost` (at the cost or under it), `no_cost` (goods that left at zero) or `service` |
+
+`ledger` compares the totals with the accounts of sales and of the cost of goods sold: `report`, `ledger`, `other_days` (returns and cancellations, which the ledger counts on their own day), `other_entries` (written by hand) and `difference`, which has to be zero. It is `null` when the report is limited to a customer, rep, product or category.
 
 **Discounts and VAT** (sales and purchases). Prices are before VAT.
 
@@ -727,6 +828,16 @@ These steps are only for an entry with `is_manual: true`. The entry of a documen
 
 `POST …/{id}/post/` debits the expense account and credits `paid_from`; it is refused when the account does not hold the amount. `POST …/{id}/cancel/` `{ "cancellation_reason" }` posts the reversal. A branch manager records the expenses of the branch and does not post them.
 
+### Cost centers
+
+| Method | Path | Notes |
+| --- | --- | --- |
+| GET, POST | `/api/accounting/cost-centers/` | `code` (once), `name`, `parent` (or null), `is_active`. Query: `search`, `ordering` (`code`, `name`); pages when `page` is sent. Writing needs `accounting.cost_center.edit` |
+| GET, PATCH, DELETE | `/api/accounting/cost-centers/{id}/` | One that is used, or has others under it, is not deleted: `400`. Nor is the last open one closed or deleted while an account asks for a center. At most 20 levels |
+| GET | `/api/accounting/reports/cost-centers/` | `start_date`, `end_date`. `rows` in the order of the tree with `level`, `own` and `total` (`income`, `expenses`, `net`), `without_center`, and `total`, which is the income statement of these days |
+
+Sales and purchase invoices, expenses and payments take `cost_center` (or null), and so does each line of a manual entry. Posting gives it to every line of the entry. An account with `requires_cost_center` refuses them without one (`400`). `cost_center=<id>` or `cost_center=none` filters the ledger and the income statement; a center includes those under it. ADR-0027.
+
 ### Closing a period
 
 `GET /api/accounting/closing/` (report readers) returns `closed_until` (a date or `null`). With `until=YYYY-MM-DD` it also counts the drafts up to that day in `drafts`: `sales`, `purchases`, `payments`, `expenses`, `stock_transactions`, `journal_entries`, `owners`, `payroll`.
@@ -888,6 +999,8 @@ A row: `at`, `user_name` (null for a change from before the log knew people), `a
 | --- | --- | --- |
 | GET | `/api/notifications/` | `{"unread", "rows"}`: the newest 30 messages of the signed-in user. `?count=true` gives only the number |
 | POST | `/api/notifications/read/` | `{"up_to": id}` marks the messages up to this one as read |
+
+The first request of the day also does what is looked at once a day (batches that expire soon). `manage.py daily_checks` does the same.
 
 A row: `kind` (`Notification.Kind`), `record_id`, `number`, `actor_name`, `detail`, `created_at`, `is_read`.
 

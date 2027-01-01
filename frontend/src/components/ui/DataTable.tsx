@@ -33,6 +33,8 @@ export interface Column<T> {
 
 interface Props<T> {
   label: string;
+  /** What a report is about, for its paper and its file: the period first, then the totals. */
+  about?: string[];
   columns: Column<T>[];
   /** Rows of the current page. */
   rows: T[];
@@ -130,7 +132,7 @@ export function DataTable<T>(p: Props<T>) {
           {p.every && <SavedViews />}
           {p.columns.length > 3 && <ColumnMenu all={p.columns} {...choice} />}
           {/* A file has every column; paper has those that are on the page. */}
-          {p.every && <TableTools title={p.label} load={async (what) => tableOf(what === "print" ? columns : p.columns, await p.every!())} />}
+          {p.every && <TableTools title={p.label} about={p.about} load={async (what) => tableOf(what === "print" ? columns : p.columns, await p.every!())} />}
         </div>
       )}
       <div className="invoice-table data-table" aria-busy={loading || p.updating || undefined}>

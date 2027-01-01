@@ -35,6 +35,14 @@ class Company(SoftDeleteModel):
         default=False,
         help_text=_("ينشئ قيدًا عند ترحيل إذن إضافة أو صرف أو جرد."),
     )
+    expiry_notice_days = models.PositiveSmallIntegerField(
+        _("أيام التنبيه قبل انتهاء الصلاحية"), default=30, validators=[MaxValueValidator(365)]
+    )
+    lock_prices = models.BooleanField(
+        _("تثبيت أسعار البيع"),
+        default=False,
+        help_text=_("يبيع المستخدم بالسعر المقترح دون تغيير أو خصم، إلا من له صلاحية تغيير الأسعار."),
+    )
     vat_registered = models.BooleanField(
         _("مسجلة في ضريبة القيمة المضافة"),
         default=False,

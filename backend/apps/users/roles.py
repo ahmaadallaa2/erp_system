@@ -92,6 +92,7 @@ ROLE_ACTIONS = {
     "accounting.journal_entry.reverse": {ROLE_COMPANY_ADMIN, ROLE_ACCOUNTING_MANAGER},
     "accounting.account.create": {ROLE_COMPANY_ADMIN, ROLE_ACCOUNTING_MANAGER},
     "accounting.account.edit": {ROLE_COMPANY_ADMIN, ROLE_ACCOUNTING_MANAGER},
+    "accounting.cost_center.create": {ROLE_COMPANY_ADMIN, ROLE_ACCOUNTING_MANAGER},
     "accounting.period.close": {ROLE_COMPANY_ADMIN, ROLE_ACCOUNTING_MANAGER},
     "accounting.period.reopen": {ROLE_COMPANY_ADMIN},
     # A sales user edits customers, but does not raise the limit that stops their own invoices.
@@ -165,6 +166,69 @@ ROLE_ACTIONS = {
     "payroll.run.create": {ROLE_COMPANY_ADMIN, ROLE_ACCOUNTING_MANAGER, ROLE_ACCOUNTANT},
     "payroll.run.approve": {ROLE_COMPANY_ADMIN},
     "payroll.run.pay": {ROLE_COMPANY_ADMIN, ROLE_ACCOUNTING_MANAGER, ROLE_ACCOUNTANT},
+    # Who sells, what they should sell, and what they collected.
+    "sales.rep.view": {
+        ROLE_COMPANY_ADMIN,
+        ROLE_BRANCH_MANAGER,
+        ROLE_SALES_USER,
+        ROLE_SALES_MANAGER,
+        ROLE_ACCOUNTANT,
+        ROLE_ACCOUNTING_MANAGER,
+        ROLE_AUDITOR,
+    },
+    "sales.rep.create": {ROLE_COMPANY_ADMIN, ROLE_SALES_MANAGER},
+    "sales.target.view": {
+        ROLE_COMPANY_ADMIN,
+        ROLE_BRANCH_MANAGER,
+        ROLE_SALES_MANAGER,
+        ROLE_ACCOUNTING_MANAGER,
+        ROLE_AUDITOR,
+    },
+    "sales.target.create": {ROLE_COMPANY_ADMIN, ROLE_SALES_MANAGER},
+    "sales.collection.view": {
+        ROLE_COMPANY_ADMIN,
+        ROLE_BRANCH_MANAGER,
+        ROLE_SALES_MANAGER,
+        ROLE_ACCOUNTANT,
+        ROLE_ACCOUNTING_MANAGER,
+        ROLE_AUDITOR,
+    },
+    # Price levels, special prices and changing many at once. Whoever reads products reads the prices.
+    "sales.price_list.view": {
+        ROLE_COMPANY_ADMIN,
+        ROLE_BRANCH_MANAGER,
+        ROLE_SALES_USER,
+        ROLE_SALES_MANAGER,
+        ROLE_INVENTORY_MANAGER,
+        ROLE_ACCOUNTANT,
+        ROLE_ACCOUNTING_MANAGER,
+        ROLE_AUDITOR,
+    },
+    "sales.price_list.create": {ROLE_COMPANY_ADMIN, ROLE_SALES_MANAGER},
+    # On a sale: another price than the suggested one when the company locks its prices, and one under the lowest.
+    "sales.price.edit": {ROLE_COMPANY_ADMIN, ROLE_BRANCH_MANAGER, ROLE_SALES_MANAGER},
+    "sales.price.below_minimum": {ROLE_COMPANY_ADMIN, ROLE_SALES_MANAGER},
+    # What goods cost, and what a sale earned. A sales user gets neither, in no reply of the API.
+    "inventory.cost.view": {
+        ROLE_COMPANY_ADMIN,
+        ROLE_BRANCH_MANAGER,
+        ROLE_SALES_MANAGER,
+        ROLE_PURCHASE_USER,
+        ROLE_PURCHASE_MANAGER,
+        ROLE_INVENTORY_USER,
+        ROLE_INVENTORY_MANAGER,
+        ROLE_ACCOUNTANT,
+        ROLE_ACCOUNTING_MANAGER,
+        ROLE_AUDITOR,
+    },
+    "sales.profit.view": {
+        ROLE_COMPANY_ADMIN,
+        ROLE_BRANCH_MANAGER,
+        ROLE_SALES_MANAGER,
+        ROLE_ACCOUNTANT,
+        ROLE_ACCOUNTING_MANAGER,
+        ROLE_AUDITOR,
+    },
     "partners.statement.view": {
         ROLE_COMPANY_ADMIN,
         ROLE_BRANCH_MANAGER,
@@ -387,6 +451,7 @@ for _resource, (_app, _model) in {**MASTER_DATA_RESOURCES, **DOCUMENT_RESOURCES}
 for _resource in (
     "accounting.expense",
     "accounting.journal_entry",
+    "accounting.cost_center",
     "inventory.stock_count",
     "owners.owner",
     "owners.movement",
@@ -394,9 +459,23 @@ for _resource in (
     "payroll.employee",
     "payroll.advance",
     "payroll.run",
+    "sales.rep",
+    "sales.target",
+    "sales.price_list",
 ):
     for _verb in ("edit", "delete"):
         ROLE_ACTIONS[f"{_resource}.{_verb}"] = set(ROLE_ACTIONS[f"{_resource}.create"])
+
+# Whoever writes something that can belong to a cost center chooses one, and whoever reads the reports filters by one.
+ROLE_ACTIONS["accounting.cost_center.view"] = set().union(
+    *(
+        ROLE_ACTIONS[action]
+        for action in (
+            "sales.invoice.create", "purchases.invoice.create", "accounting.payment.create", "accounting.expense.create",
+            "accounting.journal_entry.create", "accounting.reports.view",
+        )
+    )
+)  # fmt: skip
 
 # Units are shared by all companies, so no company role may delete one. A
 # company's legal identity (name, tax number, commercial record) is set by

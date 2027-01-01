@@ -26,10 +26,10 @@ function useKpis(d: Overview | null): KpiItem[] {
     purchases && { label: t("dv.purchases"), figure: purchases.total, months: spark(purchases.monthly, (m) => m.total) },
     profit && { label: t("dv.netProfit"), figure: profit.net_profit, polarity: "up-good" as const, months: spark(profit.monthly, (m) => m.net_profit) },
     cash && { label: t("dv.netCash"), figure: cash.net, polarity: "up-good" as const, months: spark(cash.monthly, (m) => m.net) },
-    inventory && { label: t("dv.stockValue"), figure: { value: inventory.value }, note: t("dv.stockValueNote") },
+    inventory?.value && { label: t("dv.stockValue"), figure: { value: inventory.value }, note: t("dv.stockValueNote") },
     inventory && { label: t("dv.lowStock"), figure: { value: inventory.low_stock_count }, count: true, note: t("dv.lowStockNote") },
     inventory && { label: t("dv.items"), figure: { value: inventory.items }, count: true, note: t("dv.itemsNote") },
-  ].filter((k): k is NonNullable<typeof k> => !!k).slice(0, MAX_KPIS);
+  ].filter((k) => !!k).slice(0, MAX_KPIS);
 }
 
 /** Sales beside purchases, or the one of them that the user reads. */

@@ -12,6 +12,7 @@ import { forget, type Account } from "../../lib/refData";
 import type { Session } from "../../lib/session";
 import { useListState, useWholeList } from "../../lib/useList";
 import { PlusIcon } from "../invoices/components/icons";
+import { useCenters } from "../../components/documents/CenterField";
 import { AccountDialog } from "./AccountDialog";
 
 interface ChartRow extends Account {
@@ -34,6 +35,7 @@ const textOf = (a: ChartRow) => a.code + " " + a.name;
 /** The chart of accounts, as a tree. Whoever runs the books adds accounts under its groups and renames them. */
 export function AccountsPage({ session }: { session: Session }) {
   const { t } = useI18n();
+  const centers = useCenters(session);
   const list = useListState();
   const [type, setType] = useFilter("type");
   const keep = useCallback((a: ChartRow) => !type || a.account_type === type, [type]);
@@ -54,6 +56,7 @@ export function AccountsPage({ session }: { session: Session }) {
     { key: "type", header: t("inv.c.type"), width: 180, cell: (a) => t("coa.t." + a.account_type) },
     { key: "side", header: t("coa.side"), width: 150, cell: (a) => t(a.normal_balance === "debit" ? "acc.c.debit" : "acc.c.credit") },
     { key: "use", header: t("coa.use"), width: 200, cell: (a) => t(a.is_postable ? "coa.postable" : "coa.group") },
+    { key: "center", header: t("cc.require"), width: 200, extra: true, cell: (a) => t(a.requires_cost_center ? "cc.yes" : "cc.no") },
     { key: "active", header: t("sales.c.status"), width: 130, cell: (a) => <ActiveBadge active={a.is_active} /> },
   ];
 
@@ -79,7 +82,7 @@ export function AccountsPage({ session }: { session: Session }) {
         onClear={() => { list.setQuery(""); setType(""); }}
         empty={{ title: t("coa.empty.title"), body: t("coa.empty.body") }}
       />
-      {open && <AccountDialog account={open === "new" ? null : open} groups={groups} onSaved={() => { forget("accounts"); void data.reload(); }} onClose={() => setOpen(null)} />}
+      {open && <AccountDialog account={open === "new" ? null : open} groups={groups} centers={centers} onSaved={() => { forget("accounts"); void data.reload(); }} onClose={() => setOpen(null)} />}
     </PageShell>
   );
 }

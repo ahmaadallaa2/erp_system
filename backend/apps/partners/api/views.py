@@ -1,5 +1,6 @@
 from decimal import Decimal
 
+from django.db import transaction
 from django.db.models import DecimalField, OuterRef, Subquery, Sum, Value
 from django.db.models.functions import Coalesce
 
@@ -16,14 +17,23 @@ from drf_spectacular.utils import (
     OpenApiTypes,
 )
 
-from apps.core.api import lists
-from apps.core.api.pagination import OptionalPagination
+from apps.core.api import lists, rows
+from apps.core.api.pagination import DefaultPagination, OptionalPagination
+from apps.core.services.locks import lock
 from apps.partners.models import Partner
 from apps.accounting.models.entry import JournalItem
 from apps.partners.services.statement import statement
-from apps.users.api.permissions import HasERPResourcePermission, IsCompanyMember, report_branch
-from .serializers import PartnerSerializer
+from apps.sales.services.customers import bought
+from apps.users.api.permissions import HasERPActionPermission, HasERPResourcePermission, IsCompanyMember, report_branch
+from .serializers import BoughtSerializer, PartnerSerializer
 from .statement import CanReadStatements, PeriodSerializer, StatementSerializer
+
+
+BOUGHT_ORDER = ["name", "last_date", "last_price", "quantity", "total"]
+
+
+class CanReadSales(HasERPActionPermission):
+    action = "sales.invoice.view"
 
 
 def with_balance_totals(queryset):
@@ -106,6 +116,8 @@ class PartnerViewSet(viewsets.ModelViewSet):
     pagination_class = OptionalPagination
 
     def get_permissions(self):
+        if self.action == "bought":
+            return [IsAuthenticated(), IsCompanyMember(), CanReadSales()]
         if self.action == "statement":
             return [IsAuthenticated(), IsCompanyMember(), CanReadStatements()]
         return [permission() for permission in [IsAuthenticated, IsCompanyMember, HasERPResourcePermission]]
@@ -116,11 +128,21 @@ class PartnerViewSet(viewsets.ModelViewSet):
         qs = Partner.objects.filter(
             is_deleted=False,
             company=user.company,
-        ).order_by("name", "id")
+        ).select_related("sales_rep", "price_level", "category").order_by("name", "id")
+
+        if self.detail:
+            # The filters are for lists: what is searched for among the products of a customer is not their name.
+            return with_balance_totals(qs) if self.request.method in SAFE_METHODS else qs
 
         partner_type = self.request.query_params.get("partner_type")
         if partner_type in ["customer", "supplier", "both"]:
             qs = qs.filter(partner_type=partner_type)
+
+        category = self.request.query_params.get("category")
+        if category:
+            qs = qs.filter(category=lists.uuid_parameter("category", category))
+        if self.request.query_params.get("sales_stopped") in ("true", "false"):
+            qs = qs.filter(sales_stopped=self.request.query_params["sales_stopped"] == "true")
 
         qs = lists.active(qs, self.request.query_params.get("is_active"))
         qs = lists.search(qs, self.request.query_params.get("search"), "name", "code", "phone", "mobile")
@@ -137,6 +159,11 @@ class PartnerViewSet(viewsets.ModelViewSet):
             raise ValidationError("Authenticated user is not assigned to a company.")
 
         serializer.save(company=user.company)
+
+    def perform_update(self, serializer):
+        with transaction.atomic():
+            lock(serializer.instance)
+            serializer.save()
 
     @extend_schema(
         summary="List customers",
@@ -177,6 +204,20 @@ class PartnerViewSet(viewsets.ModelViewSet):
             return self.get_paginated_response(self.get_serializer(page, many=True).data)
         serializer = self.get_serializer(queryset, many=True)
         return Response(serializer.data)
+
+    @extend_schema(
+        summary="Products a customer bought, with the last price and day",
+        tags=["Partners"],
+        parameters=[lists.SEARCH_PARAMETER, lists.ordering_parameter(BOUGHT_ORDER)],
+        responses=BoughtSerializer(many=True),
+    )
+    @action(detail=True, methods=["get"], pagination_class=DefaultPagination)
+    def bought(self, request, pk=None):
+        params = request.query_params
+        found = bought(request.user.company, self.get_object(), report_branch(request.user))
+        found = rows.search(found, params.get("search"), "name", "sku", "barcode")
+        page = self.paginate_queryset(rows.order(found, params.get("ordering") or "-last_date", BOUGHT_ORDER))
+        return self.get_paginated_response(BoughtSerializer(page, many=True).data)
 
     @extend_schema(
         summary="Statement of a customer or a supplier",

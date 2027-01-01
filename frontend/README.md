@@ -39,7 +39,14 @@ Sign-in and the Sales list need the backend running, `http://localhost:5173` all
 | `/journal/new`, `/journal/:id/edit` | Writes a manual journal entry | Backend | `src/pages/journal/EntryFormPage.tsx` |
 | `/stock-counts`, `/stock-counts/:id` | Stock counts: what a warehouse really holds, and posting the differences | Backend | `src/pages/counts/` |
 | `/partners/:id/statement` | Statement of a customer or a supplier, and its print sheet | Backend | `src/pages/statement/` |
+| `/partners/:id/bought` | What a customer bought, with the last price and date | Backend | `src/pages/partners/BoughtPage.tsx` |
+| `/stock-reports` | Age of the stock, goods that do not sell, over the maximum, stock on a past day, and balances that are not the sum of their movements | Backend | `src/pages/stock-reports/` |
+| `/serials` | Serial numbers and batches: where each one is, when it expires, what moved it, and numbers for stock that has none | Backend | `src/pages/serials/`; on documents `src/components/documents/LotsField.tsx` |
+| `/labels` | Barcode labels, drawn and printed by the browser (Code 128, `src/lib/barcode.ts`) | Backend | `src/pages/labels/` |
 | `/ageing` | Unpaid invoices by partner and age | Backend | `src/pages/statement/AgeingPage.tsx` |
+| `/reps` | Sales reps, their targets with what was achieved, and what each collected | Backend | `src/pages/reps/` |
+| `/prices` | Price levels, their prices, prices of one customer, changing many at once with a preview, and the history | Backend | `src/pages/prices/` |
+| `/profit` | Profit of sales by product, invoice, customer, rep…, compared with the ledger, and the lines sold at or below cost | Backend | `src/pages/profit/` |
 | `/vat` | The figures of the VAT return | Backend | `src/pages/vat/` |
 | `/orders`, `/orders/new`, `/orders/:id`, `/orders/:id/edit` | Quotations (`?kind=sales`) and purchase orders (`?kind=purchases`), and making their invoices | Backend | `src/pages/orders/` |
 | `/returns`, `/returns/new`, `/returns/:id` | Returns of sales and of purchases, opened from the invoice | Backend | `src/pages/returns/` |
@@ -59,6 +66,7 @@ Sign-in and the Sales list need the backend running, `http://localhost:5173` all
 | `/partners` | Customers and suppliers: list, create, edit, delete | Backend | `src/pages/partners/` |
 | `/products` | Products and units: list, create, edit, delete | Backend | `src/pages/products/` |
 | `/warehouses` | Warehouses: list, create, edit, delete | Backend | `src/pages/warehouses/` |
+| `/cost-centers` | What each cost center earned and cost, and the tree of centers | Backend | `src/pages/cost-centers/`; on documents `src/components/documents/CenterField.tsx` |
 | `/journal`, `/journal/:id` | Journal entries, read only, linked to their document | Backend | `src/pages/journal/` |
 | `/accounts` | Chart of accounts, read only | Backend | `src/pages/accounts/` |
 | `/profile` | The signed-in user: roles, own name and phone, password, light or dark | Backend | `src/pages/profile/` |
@@ -92,10 +100,11 @@ In `src/components/ui/`. Use them for a new page instead of writing the same thi
 | `Toast` | "Saved" after an action |
 | `Picker` | one record from a long list, searched on the server |
 
-`src/components/documents/` holds what invoices, payments and stock documents share: the partner and product pickers, the line editor, the saved lines, and `saveDocument`. The API saves a document in several calls (the header, then each line), so `saveDocument` remembers what the server already has: after a refused line the next save sends only the rest. The total shown while typing is counted in cents with the server's rounding; the saved total always comes from the API.
+`src/components/documents/` holds what invoices, payments and stock documents share: the partner and product pickers, the line editor, the saved lines, and `saveDocument`. `prices.ts` has the suggested price of a line, the products of the lines (units, cost) and whether this user may change a price. A line shows what was typed: use `asWritten`, not `quantity` and `unit_price`. `RepField.tsx` is the sales rep of a document. It is there only when the company has reps. The API saves a document in several calls (the header, then each line), so `saveDocument` remembers what the server already has: after a refused line the next save sends only the rest. The total shown while typing is counted in cents with the server's rounding; the saved total always comes from the API.
 
 
 
+- A cost is `null` for a user who may not see it. Leave the field out then: never show it as zero, and never send it back.
 - Numbers are typed and sent as decimal text (`src/lib/decimal.ts`), never as floats; Arabic digits work.
 - The backend answers some rules in English and some in Arabic. `src/lib/serverText.ts` turns the known ones into dictionary keys. Add a pattern there when a page can meet a new one. Figures the message carries are caught by the pattern and shown (`{1}`, `{2}`).
 - Short lists that forms choose from (branches, warehouses, units, categories, accounts) come from `src/lib/refData.ts`. Call `forget()` after changing one.
@@ -318,6 +327,6 @@ Language is stored in `localStorage["wethaq.lang"]`.
 
 ## Not done yet
 
-- **Dashboard.** The finance dashboard shows unpaid amounts by the age of the invoice, not by its due date. The page "Ageing of debts" goes by the due date. Sales lines store no cost, so there is no profit per product. The invoice lists have no branch filter.
+- **Dashboard.** The finance dashboard shows unpaid amounts by the age of the invoice, not by its due date. The page "Ageing of debts" goes by the due date. The profit of each product is on the page "Sales profit". The invoice lists have no branch filter.
 - Live updates (polling).
 - **Mobile layouts** of the accounting reports: their tables scroll sideways.

@@ -68,11 +68,13 @@ export function InventoryPage({ session }: { session: Session }) {
           <p className="sales-kpis__label">{t("inv.k.low")}</p>
           <p className="sales-kpis__value">{figure(<span className="num">{balances.filter(isLowStock).length}</span>)}</p>
         </div>
-        <div className="sales-kpis__item">
-          <p className="sales-kpis__label">{t("inv.k.value")}</p>
-          <p className="sales-kpis__value">{figure(<Money value={balances.reduce((s, b) => s + b.valueCents, 0) / 100} />)}</p>
-          <p className="sales-kpis__label inv-kpis__note">{t("inv.k.note")}</p>
-        </div>
+        {can(session.user, "inventory.cost.view") && (
+          <div className="sales-kpis__item">
+            <p className="sales-kpis__label">{t("inv.k.value")}</p>
+            <p className="sales-kpis__value">{figure(<Money value={balances.reduce((s, b) => s + (b.valueCents ?? 0), 0) / 100} />)}</p>
+            <p className="sales-kpis__label inv-kpis__note">{t("inv.k.note")}</p>
+          </div>
+        )}
       </section>
 
       <div className="sales-tabs">
@@ -113,7 +115,7 @@ function Balances({ session, remote }: { session: Session; remote: ReturnType<ty
             (!q || [b.code, b.name.ar, b.name.en].some((text) => foldSearch(text).includes(q)))
         ),
         sort,
-        (b, key) => (key === "name" ? b.name[lang] : key === "code" ? b.code : key === "qty" ? b.qty : b.valueCents),
+        (b, key) => (key === "name" ? b.name[lang] : key === "code" ? b.code : key === "qty" ? b.qty : (b.valueCents ?? 0)),
         lang
       ),
     [balances, place, stock, q, sort, lang]
@@ -127,7 +129,7 @@ function Balances({ session, remote }: { session: Session; remote: ReturnType<ty
     { key: "status", header: t("inv.c.status"), width: 140, cell: (b) => <StockBadge status={b.status} /> },
     { key: "reorder", header: t("products.reorder"), width: 130, end: true, extra: true, cell: (b) => <span className="num">{inputText(b.reorder)}</span> },
     { key: "qty", header: t("inv.c.qty"), width: 150, end: true, sort: "qty", cell: (b) => <span><span className="num">{b.qty.toLocaleString("en-US")}</span> <bdi>{b.unit[lang]}</bdi></span> },
-    { key: "value", header: `${t("inv.c.value")} (${currencyLabel(t)})`, width: 170, end: true, sort: "value", cell: (b) => <span className="num">{moneyText(b.valueCents / 100)}</span> },
+    ...(can(session.user, "inventory.cost.view") ? [{ key: "value", header: `${t("inv.c.value")} (${currencyLabel(t)})`, width: 170, end: true, sort: "value", cell: (b) => <span className="num">{moneyText((b.valueCents ?? 0) / 100)}</span> } satisfies Column<Balance>] : []),
   ];
   const [editing, setEditing] = useState<Balance | null>(null);
   const canEdit = can(session.user, "inventory.stock_balance.edit");

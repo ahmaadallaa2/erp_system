@@ -1,3 +1,5 @@
+import type { LotEntry, TrackedOn, Tracking } from "../../components/documents/lots";
+
 export type TransferStatus = "pending" | "approved" | "rejected" | "withdrawn";
 
 export interface TransferRow {
@@ -23,6 +25,9 @@ export interface TransferLine {
   product_sku: string;
   unit_name: string;
   quantity: string;
+  lots: LotEntry[];
+  tracking: Tracking;
+  tracked_on: TrackedOn;
   /** What the source warehouse can give now; only for whoever decides. */
   available: string | null;
 }

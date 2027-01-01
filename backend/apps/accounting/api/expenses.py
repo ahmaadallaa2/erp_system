@@ -1,3 +1,4 @@
+from django.db import transaction
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import OpenApiParameter, extend_schema, extend_schema_view
 from rest_framework import serializers, viewsets
@@ -6,10 +7,12 @@ from rest_framework.exceptions import ValidationError
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 
+from apps.accounting.api.cost_center_field import CostCenterMixin
 from apps.accounting.models import Expense
 from apps.accounting.services import expenses as service
 from apps.core.api import lists
 from apps.core.api.pagination import DefaultPagination
+from apps.core.services.locks import lock
 from apps.users.api.branch_field import DocumentBranchMixin
 from apps.users.api.permissions import HasBranchAccess, HasERPResourcePermission, IsCompanyMember
 from apps.users.roles import scope_queryset_to_user_branch
@@ -18,7 +21,7 @@ TAGS = ["Expenses"]
 ORDERING = {"number": "number", "date": "date", "amount": "amount", "account": "account__name"}
 
 
-class ExpenseSerializer(DocumentBranchMixin, serializers.ModelSerializer):
+class ExpenseSerializer(CostCenterMixin, DocumentBranchMixin, serializers.ModelSerializer):
     branch_name = serializers.CharField(source="branch.name", read_only=True)
     account_name = serializers.CharField(source="account.name", read_only=True)
     paid_from_name = serializers.CharField(source="paid_from.name", read_only=True)
@@ -27,7 +30,7 @@ class ExpenseSerializer(DocumentBranchMixin, serializers.ModelSerializer):
         model = Expense
         fields = [
             "id", "number", "date", "status", "branch", "branch_name", "account", "account_name", "paid_from",
-            "paid_from_name", "amount", "has_vat", "tax_amount", "payee", "reference", "notes", "journal_entry", "posted_at", "cancelled_at",
+            "paid_from_name", "amount", "has_vat", "tax_amount", "payee", "reference", "notes", "cost_center", "cost_center_name", "journal_entry", "posted_at", "cancelled_at",
             "cancellation_reason",
         ]  # fmt: skip
         read_only_fields = ["number", "status", "tax_amount", "journal_entry", "posted_at", "cancelled_at", "cancellation_reason"]
@@ -70,7 +73,7 @@ class ExpenseViewSet(viewsets.ModelViewSet):
     def get_queryset(self):
         user, params = self.request.user, self.request.query_params
         rows = Expense.objects.filter(company=user.company, is_deleted=False)
-        rows = scope_queryset_to_user_branch(rows, user, "branch_id").select_related("branch", "account", "paid_from")
+        rows = scope_queryset_to_user_branch(rows, user, "branch_id").select_related("branch", "account", "paid_from", "cost_center")
         if self.action != "list":
             return rows
         filters = _FilterSerializer(data=params)
@@ -83,10 +86,12 @@ class ExpenseViewSet(viewsets.ModelViewSet):
         rows = lists.search(rows, params.get("search"), "number", "payee", "reference", "account__name")
         return lists.order(rows, params.get("ordering") or "-date", ORDERING)
 
+    @transaction.atomic
     def perform_update(self, serializer):
         self._only_draft(serializer.instance)
         serializer.save()
 
+    @transaction.atomic
     def perform_destroy(self, instance):
         self._only_draft(instance)
         instance.delete()
@@ -107,7 +112,7 @@ class ExpenseViewSet(viewsets.ModelViewSet):
 
     @staticmethod
     def _only_draft(expense):
-        if expense.status != "draft":
+        if lock(expense).status != "draft":
             raise ValidationError("Only draft expenses can be changed or deleted.")
 
 

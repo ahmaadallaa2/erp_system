@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router";
+import { centerOptions, useCenters } from "../../components/documents/CenterField";
 import { useLeaveGuard } from "../../components/documents/useLeaveGuard";
 import { NoAccessPage } from "../../components/NoAccessPage";
 import { Submit } from "../../components/ui/Dialog";
-import { FormAlert, NumberInput, SelectField, TextAreaField, TextField, useForm, type Errors } from "../../components/ui/form";
+import { FormAlert, NumberInput, SelectField, SelectInput, TextAreaField, TextField, useForm, type Errors } from "../../components/ui/form";
 import { PageShell } from "../../components/ui/PageShell";
 import { Picker } from "../../components/ui/Picker";
 import { TrashIcon } from "../../components/ui/RowActions";
@@ -30,6 +31,7 @@ interface Line {
   key: string;
   account: Account | null;
   partner: { id: string; name: string } | null;
+  center: string;
   debit: string;
   credit: string;
 }
@@ -40,9 +42,16 @@ interface Start {
 }
 
 let counter = 0;
-const emptyLine = (): Line => ({ key: "line-" + ++counter, account: null, partner: null, debit: "", credit: "" });
+const emptyLine = (): Line => ({ key: "line-" + ++counter, account: null, partner: null, center: "", debit: "", credit: "" });
 const isEmpty = (l: Line) => !l.account && !l.debit && !l.credit;
 const cents = (value: string) => (isDecimal(value) ? toCents(value) : 0n);
+
+/** As on the server: a line that only takes an amount out of "without a center", and gives it to one on the same account. */
+function movesToCenter(lines: Line[], line: Line): boolean {
+  const net = (given: boolean) => lines.filter((l) => l.account?.id === line.account?.id && !!l.center === given).reduce((sum, l) => sum + cents(l.debit) - cents(l.credit), 0n);
+  const [without, given] = [net(false), net(true)];
+  return without * given < 0n && without * without <= given * given;
+}
 
 /** Writes a manual journal entry (/journal/new) or changes its draft (/journal/:id/edit). */
 export function EntryFormPage({ session }: { session: Session }) {
@@ -83,6 +92,7 @@ function EntryForm({ session, start }: { session: Session; start: Start }) {
   const cur = currencyLabel(t);
   const { entry, accounts, branches } = start;
   const wide = seesWholeCompany(session);
+  const centers = useCenters(session);
   const form = useForm(
     {
       date: entry?.date ?? serverDay(),
@@ -94,6 +104,7 @@ function EntryForm({ session, start }: { session: Session; start: Start }) {
             key: i.id,
             account: accounts.find((a) => a.code === i.account_code) ?? null,
             partner: i.partner_id ? { id: i.partner_id, name: i.partner_name ?? "" } : null,
+            center: i.cost_center ?? "",
             debit: toCents(i.debit) ? inputText(i.debit) : "",
             credit: toCents(i.credit) ? inputText(i.credit) : "",
           }))
@@ -109,6 +120,7 @@ function EntryForm({ session, start }: { session: Session; start: Start }) {
         const at = "lines." + l.key;
         if (!l.account) e[at] = t("je.line.account");
         else if (PARTY.has(l.account.code) && !l.partner) e[at] = t("je.line.partner");
+        else if (l.account.requires_cost_center && !l.center && !movesToCenter(used, l)) e[at] = t("cc.needed");
         else if ([l.debit, l.credit].some((x) => x && !isDecimal(x)) || cents(l.debit) > 0n === cents(l.credit) > 0n) e[at] = t("je.line.amount");
       }
       return e;
@@ -137,7 +149,7 @@ function EntryForm({ session, start }: { session: Session; start: Start }) {
         branch: x.branch || null,
         reference: x.reference,
         description: x.description,
-        items: x.lines.filter((l) => !isEmpty(l)).map((l) => ({ account: l.account?.id, partner: l.partner?.id ?? null, debit: l.debit || "0", credit: l.credit || "0" })),
+        items: x.lines.filter((l) => !isEmpty(l)).map((l) => ({ account: l.account?.id, partner: l.partner?.id ?? null, cost_center: l.center || null, debit: l.debit || "0", credit: l.credit || "0" })),
       };
       id = (entry ? await api.put<Entry>(`/accounting/journal-entries/${id}/`, body) : await api.post<Entry>("/accounting/journal-entries/", body)).id;
     });
@@ -166,6 +178,7 @@ function EntryForm({ session, start }: { session: Session; start: Start }) {
               <tr>
                 <th scope="col">{t("acc.c.account")}</th>
                 <th scope="col">{t("acc.c.partner")}</th>
+                {centers.length > 0 && <th scope="col">{t("cc.one")}</th>}
                 <th scope="col" className="lines__price">{t("acc.c.debit")} ({cur})</th>
                 <th scope="col" className="lines__price">{t("acc.c.credit")} ({cur})</th>
                 <th scope="col" className="lines__del"><span className="sr-only">{t("sales.c.actions")}</span></th>
@@ -183,6 +196,7 @@ function EntryForm({ session, start }: { session: Session; start: Start }) {
                       {error && <p className="fld__error">{error}</p>}
                     </td>
                     <td data-label={t("acc.c.partner")}><Picker value={l.partner?.name ?? ""} label={t("je.line.n.partner", { n })} search={findPartner} disabled={!party} placeholder={party ? t("je.line.partner.ph") : undefined} onPick={(o) => change(l.key, { partner: { id: o.id, name: o.data.name } })} /></td>
+                    {centers.length > 0 && <td data-label={t("cc.one")}><SelectInput aria-label={t("je.line.n.center", { n })} value={l.center} placeholder={t("cc.none")} options={centerOptions(centers, l.center, t("cc.closed"))} onChange={(center) => change(l.key, { center })} /></td>}
                     <td data-label={t("acc.c.debit")}><NumberInput aria-label={t("je.line.n.debit", { n })} aria-invalid={error ? true : undefined} value={l.debit} onChange={(debit) => change(l.key, { debit, ...(debit ? { credit: "" } : {}) })} /></td>
                     <td data-label={t("acc.c.credit")}><NumberInput aria-label={t("je.line.n.credit", { n })} aria-invalid={error ? true : undefined} value={l.credit} onChange={(credit) => change(l.key, { credit, ...(credit ? { debit: "" } : {}) })} /></td>
                     <td className="lines__del"><button type="button" className="icon-btn icon-btn--danger" aria-label={t("doc.line.remove", { n })} title={t("doc.line.remove", { n })} onClick={() => set({ lines: v.lines.length > 2 ? v.lines.filter((x) => x.key !== l.key) : v.lines.map((x) => (x.key === l.key ? emptyLine() : x)) })}><TrashIcon /></button></td>
